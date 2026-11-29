@@ -49,7 +49,7 @@ extends RefCounted
 const ROOT := "res://aircraft/"
 const DEFAULT_ID := "c172"
 const FILES := {
-	"config": "config.json", "aero": "aero.json", "hull": "hull.json", "checklists": "checklists.json",
+	"config": "config.json", "aero": "aero.json", "aero_extra": "aero_extra.json", "hull": "hull.json", "checklists": "checklists.json",
 	"panel": "panel.json", "exterior": "models/exterior.glb", "interior": "models/interior.glb",
 	"sounds": "sounds/", "preview": "preview.jpg", "planform": "models/planform.json",
 }

@@ -63,6 +63,7 @@ func _init(aircraft: AircraftDef = null) -> void:
 	cfg = def.config()
 	mb = MassBalance.new(cfg)
 	aero = Aero.new(def.path("aero"), cfg.metrics)
+	aero.aero_extra = AeroExtra.for_def(def)  # post-stall and slipstream terms (aircraft/<id>/aero_extra.json), null without
 	units = PowerUnit.from_config(cfg, def.section("damage").get("prop_hubs_m", []))
 	engine = units[0].engine
 	prop = units[0].thruster
@@ -203,6 +204,8 @@ func step(dt: float) -> void:
 		var f_u := u.thrust_dir * th.thrust
 		f_thr += f_u
 		m_thr += r_eng.cross(f_u) + Vector3(-th.sense * th.torque, 0.0, 0.0)
+		if aero.aero_extra != null:  # spiral slipstream on the fin
+			m_thr.z += aero.aero_extra.slipstream_yaw(th.torque, th.sense, th.v_induced, v_air.x, atmo.density, th.diameter)
 		h_prop += th.angular_momentum()
 
 	# --- ground
