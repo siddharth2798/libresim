@@ -38,6 +38,8 @@ static func press(action: String) -> bool:
 		var w: Dictionary = ControlActions.SETS[action]
 		for p in w:
 			Props.set_v(p, w[p])
+		if action.begins_with("fcu_") and (action.ends_with("_push") or action.ends_with("_pull")):  # fcu_hdg_push -> hdg_sel
+			CockpitKnob.bump(action.get_slice("_", 1) + "_sel", action.ends_with("_pull"))
 	elif ControlActions.STEPS.has(action):
 		var s: Array = ControlActions.STEPS[action]
 		Props.set_v(s[0], clampf(Props.get_f(s[0]) + float(s[1]), 0.0, 1.0))

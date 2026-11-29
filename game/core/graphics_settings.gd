@@ -13,28 +13,29 @@ extends Node
 ## 0 = off, Forward+ only), cloud_light (light samples per cloud step), real_lights (real SpotLights on the nearest
 ## apron floodlights, world/apron_lamps.gd; Mobile lights a mesh with 8 spots, so Mobile is held to 4),
 ## apron_shadows (how many of them cast shadows, Forward+ only), vfog (volumetric fog level 0..3, Forward+ only,
-## world/vfog_rules.gd), post_aa (edge filter when neither TAA nor FSR2 runs, core/screen_aa.gd).
+## world/vfog_rules.gd), post_aa (edge filter when neither TAA nor FSR2 runs, core/screen_aa.gd), finish (aircraft paint
+## 0 plain, 1 clearcoat + weathering, 2 glossy clearcoat; aircraft/common/finish_tiers.gd).
 const PRESETS := {
 	"low": {"renderer": "mobile", "scale": 0.7, "fsr": true, "msaa": 0, "post_aa": "smaa", "shadow": 0.0, "pssm": 0,
 		"atlas": 2048, "soft": 1, "pos_soft": 1, "glow": false, "lod_k": 1.2, "bld": 4000.0, "trees": 1200.0,
 		"tree_density": 0.5, "tree_lod": 0.0, "clouds": 10, "cloud_light": 1, "wisps": 0, "rain": 1500,
-		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": false, "real_lights": 2, "apron_shadows": 0, "vfog": 0},
+		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": false, "real_lights": 2, "apron_shadows": 0, "vfog": 0, "finish": 0},
 	"medium": {"renderer": "mobile", "scale": 0.85, "fsr": true, "msaa": 0, "post_aa": "smaa", "shadow": 700.0, "pssm": 1, "split1": 0.12,
 		"atlas": 2048, "soft": 2, "pos_soft": 2, "glow": true, "lod_k": 1.4, "bld": 6000.0, "trees": 1800.0,
 		"tree_density": 0.8, "tree_lod": 90.0, "clouds": 16, "cloud_light": 1, "wisps": 40, "rain": 3000,
-		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 4, "apron_shadows": 0, "vfog": 0},
+		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 4, "apron_shadows": 0, "vfog": 0, "finish": 1},
 	"high": {"renderer": "forward_plus", "scale": 1.0, "fsr": false, "msaa": 1, "post_aa": "smaa", "shadow": 1800.0, "pssm": 2,
 		"atlas": 4096, "soft": 3, "pos_soft": 2, "glow": true, "lod_k": 1.6, "bld": 9000.0, "trees": 2200.0,
 		"tree_density": 1.0, "tree_lod": 120.0, "clouds": 24, "cloud_light": 2, "wisps": 80, "rain": 5000,
-		"ssao": true, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 10, "apron_shadows": 0, "vfog": 1},
+		"ssao": true, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 10, "apron_shadows": 0, "vfog": 1, "finish": 2},
 	"ultra": {"renderer": "forward_plus", "scale": 1.0, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 4000.0, "pssm": 2,
 		"atlas": 8192, "soft": 4, "pos_soft": 3, "glow": true, "lod_k": 2.0, "bld": 12000.0, "trees": 3000.0,
 		"tree_density": 1.2, "tree_lod": 150.0, "clouds": 40, "cloud_light": 3, "wisps": 120, "rain": 8000,
-		"ssao": true, "ssil": false, "ssr": 48, "taa": true, "ae": true, "real_lights": 16, "apron_shadows": 1, "vfog": 2},
+		"ssao": true, "ssil": false, "ssr": 48, "taa": true, "ae": true, "real_lights": 16, "apron_shadows": 1, "vfog": 2, "finish": 2},
 	"max": {"renderer": "forward_plus", "scale": 1.25, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 6000.0, "pssm": 2,
 		"atlas": 8192, "soft": 5, "pos_soft": 4, "glow": true, "lod_k": 2.4, "bld": 16000.0, "trees": 4000.0,
 		"tree_density": 1.4, "tree_lod": 250.0, "clouds": 64, "cloud_light": 4, "wisps": 160, "rain": 10000,
-		"ssao": true, "ssil": true, "ssr": 64, "taa": true, "ae": true, "real_lights": 24, "apron_shadows": 2, "cloud_dist": 60000.0, "vfog": 3},
+		"ssao": true, "ssil": true, "ssr": 64, "taa": true, "ae": true, "real_lights": 24, "apron_shadows": 2, "cloud_dist": 60000.0, "vfog": 3, "finish": 2},
 }
 const ORDER := ["low", "medium", "high", "ultra", "max"]
 const SPLIT1 := 0.03  # world/flight.tscn Sun: the first split's share of the shadow distance

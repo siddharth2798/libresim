@@ -101,31 +101,49 @@ func test_fcu_knob_springs_on_push_and_pull() -> String:
 	var it := {"node": node, "basis": Basis(), "pos": Vector3.ZERO, "map": [[0.0, 0.0], [360.0, 4050.0]], "move": "rotate",
 		"push": {"controls/fcu/hdg_managed": true}, "pull": {"controls/fcu/hdg_managed": false}, "off": 0.0, "push_t": 0.0}
 	Props.set_v("controls/fcu/hdg_managed", false)
-	it["sig"] = CockpitLevers.signature(it)
+	CockpitLevers.init_motion(it, "hdg_sel")
 	if CockpitLevers.watch_push(it):
 		err = "moved with nothing changed"
-	Props.set_v("controls/fcu/hdg_managed", true)  # a key, the 2D FCU or the knob pushed it
+	ControlSteps.press("fcu_hdg_push")  # the key (the 2D card and the 3D click go through CockpitKnob.click)
 	if err == "" and (not CockpitLevers.watch_push(it) or CockpitLevers.push_target(it) <= 0.0):
 		err = "push did not spring the knob in"
+	Props.set_v("controls/fcu/hdg_managed", false)  # the autoflight refuses NAV (no route): the knob must stay in
+	if err == "" and (CockpitLevers.watch_push(it) or CockpitLevers.push_target(it) <= 0.0):
+		err = "a refused HDG push pulled the knob back out"
 	it["push_t"] = 0.0
 	if err == "" and CockpitLevers.push_target(it) != 0.0:
 		err = "knob stayed in"
-	Props.set_v("controls/fcu/hdg_managed", false)
+	Props.set_v("controls/fcu/hdg_managed", true)  # the MCDU DIR TO: no hand on the knob, no motion
+	if err == "" and CockpitLevers.watch_push(it):
+		err = "the knob moved for a mode change with no push"
+	CockpitKnob.click(FcuActions.knob_item("hdg"), true)  # the 2D card pulls it
 	if err == "" and (not CockpitLevers.watch_push(it) or CockpitLevers.push_target(it) >= 0.0):
 		err = "pull did not spring the knob out"
+	CockpitKnob.click(FcuActions.knob_item("hdg"), true)  # pulled again while already selected: still moves
+	if err == "" and not CockpitLevers.watch_push(it):
+		err = "a second pull did not move the knob"
+	var spd := {"push": {"controls/fcu/spd_managed": true}, "pull": {"controls/fcu/spd_managed": false},
+		"when_on": {"prop": "controls/fcu/spd_mach", "set": {"drive": "controls/fcu/mach_sel"}}}
+	CockpitLevers.init_motion(spd, "spd_sel")
+	Props.set_v("controls/fcu/spd_mach", true)  # Mach window: the SPD knob still springs
+	spd["id"] = "spd_sel"
+	CockpitKnob.click(spd, false)
+	if err == "" and (not CockpitLevers.watch_push(spd) or CockpitLevers.push_target(spd) <= 0.0 or not Props.get_b("controls/fcu/spd_managed")):
+		err = "SPD push in Mach did not spring the knob or manage the speed"
 	it["off"] = CockpitLevers.PUSH_M
 	CockpitLevers.apply(it, 0.0)
 	if err == "" and not node.position.is_equal_approx(Vector3(CockpitLevers.PUSH_M, 0, 0)):
 		err = "offset not along the knob axis %s" % node.position
 	var vs := {"push": {"controls/fcu/vs_fpm": 0.0, "controls/fcu/vs_managed": false, "controls/fcu/vert_select": "LEVEL"},
 		"pull": {"controls/fcu/vs_managed": false, "controls/fcu/vert_select": "VS"}}
-	Props.set_v("controls/fcu/vs_managed", true)
-	Props.set_v("controls/fcu/vert_select", "MANAGED")
-	vs["sig"] = CockpitLevers.signature(vs)
-	Props.set_v("controls/fcu/vert_select", "OPEN")  # the ALT knob pulled: the V/S knob must not move
-	Props.set_v("controls/fcu/vs_managed", false)
+	CockpitLevers.init_motion(vs, "vs_sel")
+	ControlSteps.press("fcu_alt_pull")  # the ALT knob pulled: the V/S knob must not move
 	if err == "" and CockpitLevers.watch_push(vs):
 		err = "V/S knob moved for the ALT knob"
+	ControlSteps.press("fcu_vs_push")  # vert_select is consumed by the autoflight before a frame sees it: the counter is not
+	Props.set_v("controls/fcu/vert_select", "")
+	if err == "" and (not CockpitLevers.watch_push(vs) or CockpitLevers.push_target(vs) <= 0.0):
+		err = "V/S key push did not spring the knob"
 	node.free()
 	lv.free()
 	_end()

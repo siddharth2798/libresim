@@ -99,10 +99,7 @@ static func item_drags(item: Dictionary) -> bool:
 ## The button came up on a lever grab: a knob that was not dragged was clicked (push, or pull with Shift).
 static func release(item: Dictionary, shift: bool) -> void:
 	if not item.is_empty() and kind(item) == "knob" and _moved < CLICK_PX:
-		CockpitKnob.click(item, shift)
-		if item.get("push" if not shift else "pull") is Dictionary:  # moves even when the mode was already that
-			CockpitLevers.start_push(item, shift)
-			item["sig"] = CockpitLevers.signature(item)
+		CockpitKnob.click(item, shift)  # a push / pull bumps the knob's motion counter: it moves even when the mode was already that
 	_moved = 0.0
 
 

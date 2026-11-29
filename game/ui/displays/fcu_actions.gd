@@ -25,7 +25,11 @@ static func knob_item(key: String) -> Dictionary:
 	if not lev.has("alt_sel"):  # the card is shown only for an aircraft with an FCU; the A320's knobs otherwise
 		lev = AircraftDef.load_def("a320").section("cockpit").get("levers", {})
 	var item: Variant = lev.get(key + "_sel")
-	return (item as Dictionary).duplicate(true) if item is Dictionary else {}
+	if not item is Dictionary:
+		return {}
+	var out: Dictionary = (item as Dictionary).duplicate(true)
+	out["id"] = key + "_sel"  # a click springs the 3D knob too (CockpitKnob.bump)
+	return out
 
 
 ## Turn knob `key` by `detents` (+ = clockwise / more), the way the cockpit knob turns.

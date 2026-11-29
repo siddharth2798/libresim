@@ -16,16 +16,16 @@ extends Node
 ##   momentary  true: a pushbutton that springs back. The pivot pressed in for CockpitPick.PRESS_S after a click,
 ##           whatever the latched value (an FCU button lights for the mode, it does not stay pushed in).
 ##   push / pull  (FCU knobs, CockpitKnob) the knob also springs in (push) or out (pull) along its axis by PUSH_M for
-##           PUSH_S whenever the properties become that spec's values, however they were set (a click on the knob, a
-##           key, the 2D FCU panel). A click that changes nothing (already managed) still moves it (CockpitPick.release).
+##           PUSH_S on every pilot push / pull: a click on the knob, the key, the 2D FCU card (each bumps
+##           CockpitKnob.motion_path). A push that changes nothing (already managed) still moves it; the autoflight
+##           withdrawing the mode (HDG pushed with no route) does not pull it back out.
 ## Other keys (kind, value, step ...) are for CockpitPick / CockpitKnob and kept on the item.
 
 const PUSH_M := 0.004  # push / pull travel of an FCU knob along its axis
 const PUSH_S := 0.25  # how long it stays pushed in or pulled out
 const PUSH_RATE := 0.06  # m/s
-const SPEC_KEYS := ["push", "pull"]
 
-var _items: Array = []  # {node, basis, pos, drive, terms, map, move, sign, lag, rate, value, push_dir, push_t, off, sig}
+var _items: Array = []  # {node, basis, pos, drive, terms, map, move, sign, lag, rate, value, push_dir, push_t, off, id, motion, seen}
 var _active := false
 
 
@@ -46,7 +46,7 @@ func build(interior: Node, cfg: Dictionary) -> int:
 		it.merge({"node": node, "basis": node.transform.basis, "pos": node.position, "drive": drive, "terms": parse_drive(drive),
 			"map": map, "move": str(s.get("move", "rotate")), "sign": float(s.get("sign", 1.0)), "lag": float(s.get("lag", 0.0)),
 			"rate": float(s.get("rate", 0.0)), "value": NAN, "press_t": 0.0, "push_t": 0.0, "push_dir": 0.0, "off": 0.0}, true)
-		it["sig"] = signature(it)
+		init_motion(it, str(k))
 		_items.append(it)
 	set_process(not _items.is_empty())
 	return _items.size()
@@ -112,6 +112,7 @@ func _process(dt: float) -> void:
 		_active = true
 		for it in _items:
 			it.value = NAN
+			sync_motion(it)
 	for it in _items:
 		if it.press_t > 0.0:
 			it.press_t = maxf(it.press_t - dt, 0.0)
@@ -127,59 +128,38 @@ func _process(dt: float) -> void:
 		apply(it, v)
 
 
-## The values of the properties a knob's push / pull spec writes ([] for other levers).
-static func signature(item: Dictionary) -> Array:
-	var out := []
-	for k in SPEC_KEYS:
-		var spec: Variant = item.get(k)
-		if spec is Dictionary:
-			for p in spec:
-				out.append(Props.get_v(str(p), null))
-	return out
+## A push / pull knob watches its two motion counters (CockpitKnob.motion_path): [push path, pull path]; others get none.
+static func init_motion(item: Dictionary, id: String) -> void:
+	if not (item.get("push") is Dictionary or item.get("pull") is Dictionary):
+		return
+	item["id"] = id
+	item["motion"] = [CockpitKnob.motion_path(id, false), CockpitKnob.motion_path(id, true)]
+	item["seen"] = [0, 0]
+	sync_motion(item)
 
 
-## True when `spec` {prop: value} is what the properties hold now.
-static func spec_holds(spec: Variant) -> bool:
-	if not spec is Dictionary or (spec as Dictionary).is_empty():
-		return false
-	for p in spec:
-		var v: Variant = Props.get_v(str(p), null)
-		var w: Variant = spec[p]
-		if v == null:
-			return false
-		if v is String or w is String:
-			if str(v) != str(w):
-				return false
-		elif not is_equal_approx(float(v), float(w)):
-			return false
-	return true
+## Take the counters as they are (a push made outside the cockpit view does not play on the way in).
+static func sync_motion(item: Dictionary) -> void:
+	var m: Variant = item.get("motion")
+	if m is Array:
+		for i in 2:
+			item.seen[i] = int(Props.get_v(m[i], 0))
 
 
-## True when a push / pull property differs from `item.sig` (no allocation: this runs every frame for each knob).
-static func sig_changed(item: Dictionary) -> bool:
-	var sig: Array = item.get("sig", [])
-	var i := 0
-	for k in SPEC_KEYS:
-		var spec: Variant = item.get(k)
-		if spec is Dictionary:
-			for p in spec:
-				var v: Variant = Props.get_v(str(p), null)
-				if i >= sig.size() or typeof(sig[i]) != typeof(v) or sig[i] != v:
-					return true
-				i += 1
-	return false
-
-
-## A knob whose push / pull properties changed to one spec's values starts that motion; true when one started.
+## A pilot push / pull of this knob since the last look (its counter moved) starts that motion; true when one started.
+## Mode changes alone (the autoflight withdrawing HDG managed, the MCDU DIR TO) do not move the knob. No allocation.
 static func watch_push(item: Dictionary) -> bool:
-	if not (item.has("push") or item.has("pull")) or not sig_changed(item):
+	var m: Variant = item.get("motion")
+	if not m is Array:
 		return false
-	item["sig"] = signature(item)
-	for k in SPEC_KEYS:
-		if spec_holds(item.get(k)):
-			start_push(item, k == "pull")
-			return true
-	return false
+	var started := false
+	for i in 2:
+		var n := int(Props.get_v(m[i], 0))
+		if n != int(item.seen[i]):
+			item.seen[i] = n
+			start_push(item, i == 1)
+			started = true
+	return started
 
 
 ## Spring the knob in (push) or out (pull) for PUSH_S.

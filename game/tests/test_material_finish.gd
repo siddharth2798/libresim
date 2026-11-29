@@ -3,8 +3,21 @@ extends RefCounted
 ## factor are pure; nothing here loads a glb.
 
 
+var _preset := ""
+
+
+## The tier follows the player's saved preset: tests pin one and put it back.
+func _pin(p: String) -> void:
+	_preset = Graphics.preset
+	Graphics.preset = p
+
+
+func _unpin() -> void:
+	Graphics.preset = _preset
+
+
 func test_a320_material_table() -> String:
-	var t: Dictionary = MaterialFinish.table("a320")
+	var t: Dictionary = MaterialFinish.table("a320", FinishTiers.MEDIUM)
 	var want := {
 		"a320_fuselage": [0.48, 0.0],
 		"a320_engine": [0.36, 0.02],
@@ -33,7 +46,57 @@ func test_a320_material_table() -> String:
 		return "c172 must not take the A320 finish table"
 	if MaterialFinish.legend_names().has("a320_screen"):
 		return "a320_screen is a display, not a window or a legend light"
+	if fuse.get("tint", Color.WHITE).v > 0.92:
+		return "fuselage paint is not toned below pure white: %s" % fuse.get("tint")
 	return ""
+
+
+## Low pays for no clearcoat, High+ gets the glossiest one; every preset names its tier.
+func test_finish_follows_the_preset() -> String:
+	var low: Dictionary = MaterialFinish.table("a320", FinishTiers.LOW)
+	var high: Dictionary = MaterialFinish.table("a320", FinishTiers.HIGH)
+	if low.a320_fuselage.has("clearcoat") or low.a320_engine.has("clearcoat"):
+		return "Low still has a clearcoat"
+	if float(high.a320_fuselage.clearcoat) <= 0.22 or float(high.a320_fuselage.clearcoat_roughness) >= 0.4:
+		return "High fuselage coat not glossier than Medium: %s" % high.a320_fuselage
+	if FinishTiers.weathered(FinishTiers.LOW) or not FinishTiers.weathered(FinishTiers.MEDIUM):
+		return "weathering pass: off on Low, on from Medium"
+	var want := {"low": 0, "medium": 1, "high": 2, "ultra": 2, "max": 2}
+	for p in want:
+		if FinishTiers.of_preset(p) != want[p] or not Graphics.PRESETS[p].has("finish"):
+			return "preset %s finish %s, want %s" % [p, FinishTiers.of_preset(p), want[p]]
+	return ""
+
+
+## Changing the preset in flight restamps the live materials: the coat and the weathering pass follow.
+func test_retier_switches_coat_and_weathering() -> String:
+	_pin("high")
+	var root := Node3D.new()
+	var mesh := ArrayMesh.new()
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3.ZERO, Vector3.RIGHT, Vector3.UP])
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var paint := StandardMaterial3D.new()
+	paint.resource_name = "a320_fuselage"
+	mesh.surface_set_material(0, paint)
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	root.add_child(mi)
+	MaterialFinish.stamp_surfaces(root, "a320", true)
+	var live := mi.get_active_material(0) as StandardMaterial3D
+	var err := ""
+	if live == null or not live.clearcoat_enabled or live.next_pass == null:
+		err = "High: no coat or no weathering pass"
+	FinishTiers.retier(root, FinishTiers.LOW)
+	if err == "" and (live.clearcoat_enabled or live.next_pass != null):
+		err = "Low kept the coat (%s) or the weathering pass" % live.clearcoat_enabled
+	FinishTiers.retier(root, FinishTiers.HIGH)
+	if err == "" and (not live.clearcoat_enabled or not is_equal_approx(live.clearcoat, 0.42) or live.next_pass == null):
+		err = "back to High did not restore the coat and the pass"
+	root.free()
+	_unpin()
+	return err
 
 
 func test_cabin_glow_follows_the_sun() -> String:
@@ -52,6 +115,13 @@ func test_cabin_glow_follows_the_sun() -> String:
 
 ## The livery pass duplicates the material and swaps albedo. Roughness, metal and clearcoat stay.
 func test_albedo_swap_keeps_shading() -> String:
+	_pin("medium")
+	var err := _albedo_swap()
+	_unpin()
+	return err
+
+
+func _albedo_swap() -> String:
 	var src := StandardMaterial3D.new()
 	src.resource_name = "a320_fuselage"
 	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
@@ -65,8 +135,8 @@ func test_albedo_swap_keeps_shading() -> String:
 	d.albedo_texture = swapped
 	d.next_pass = src.next_pass
 	MaterialFinish.restamp(d)
-	if not is_equal_approx(d.roughness, 0.48) or not is_equal_approx(d.metallic, 0.0):
-		return "fuselage shading lost on albedo swap (rough %s metal %s)" % [d.roughness, d.metallic]
+	if d.roughness_texture == null or not is_equal_approx(d.roughness, 1.0) or not is_equal_approx(d.metallic, 1.0):
+		return "fuselage roughness / metal map lost on albedo swap (rough %s metal %s)" % [d.roughness, d.metallic]
 	if d.albedo_texture != swapped:
 		return "albedo texture was not the swapped one"
 	if not d.clearcoat_enabled or not is_equal_approx(d.clearcoat, 0.22) or not is_equal_approx(d.clearcoat_roughness, 0.4):
@@ -97,7 +167,7 @@ func test_bind_maps_keeps_table_shading() -> String:
 	var alb_img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	alb_img.fill(Color.WHITE)
 	var alb := ImageTexture.create_from_image(alb_img)
-	var row: Dictionary = MaterialFinish.table("a320")["a320_fuselage"]
+	var row: Dictionary = MaterialFinish.table("a320", FinishTiers.MEDIUM)["a320_fuselage"]
 	var fuse := StandardMaterial3D.new()
 	fuse.resource_name = "a320_fuselage"
 	fuse.albedo_texture = alb
@@ -113,8 +183,11 @@ func test_bind_maps_keeps_table_shading() -> String:
 		return "fuselage normal missing"
 	if not is_equal_approx(fuse.ao_light_affect, 0.15) or not is_equal_approx(fuse.normal_scale, 0.65):
 		return "fuselage map strength ao %s scale %s" % [fuse.ao_light_affect, fuse.normal_scale]
-	if not is_equal_approx(fuse.roughness, float(row.roughness)) or not is_equal_approx(fuse.metallic, float(row.metallic)):
-		return "fuselage roughness changed"
+	if fuse.roughness_texture == null or fuse.metallic_texture != fuse.roughness_texture \
+			or fuse.roughness_texture_channel != BaseMaterial3D.TEXTURE_CHANNEL_RED or fuse.metallic_texture_channel != BaseMaterial3D.TEXTURE_CHANNEL_GREEN:
+		return "fuselage roughness / metal map not bound as R / G of one texture"
+	if not is_equal_approx(fuse.roughness, 1.0) or not is_equal_approx(fuse.metallic, 1.0):
+		return "with the map bound the numbers must be 1.0 multipliers (%s %s)" % [fuse.roughness, fuse.metallic]
 	if not fuse.clearcoat_enabled or not is_equal_approx(fuse.clearcoat, float(row.clearcoat)) or not is_equal_approx(fuse.clearcoat_roughness, float(row.clearcoat_roughness)):
 		return "fuselage clearcoat changed"
 	if fuse.albedo_texture != alb:
@@ -179,7 +252,9 @@ func test_fan_blades_stay_metal() -> String:
 	cowl.name = "engine_cowl"
 	cowl.mesh = mesh
 	root.add_child(cowl)
+	_pin("high")
 	MaterialFinish.stamp_surfaces(root, "a320", true)
+	_unpin()
 	var blade := fan.get_surface_override_material(0) as StandardMaterial3D
 	var skin := cowl.get_surface_override_material(0) as StandardMaterial3D
 	root.free()
@@ -196,14 +271,15 @@ func test_fan_blades_stay_metal() -> String:
 	return ""
 
 
-## Missing roughness and metal pngs are not bound. The stand-in is AO and normals only.
-## bind_maps leaves the caller's roughness and metal; restamp keeps the table's numbers.
+## Only the fuselage has a roughness / metal map in the repo (exterior_panels_rm.png). Every other material keeps the caller's
+## numbers: bind_maps binds no map that is not there.
 func test_missing_roughness_metal_maps_keep_numbers() -> String:
+	if not ResourceLoader.exists("res://aircraft/a320/models/exterior_panels_rm.png"):
+		return "exterior_panels_rm.png missing (tools/a320_rough_metal.py)"
 	var img := Image.create(4, 4, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0.25, 0.25, 0.25))
 	var tex := ImageTexture.create_from_image(img)
 	var cases := [
-		["a320_fuselage", true, 0.48, 0.0],
 		["a320_engine", true, 0.52, 0.04],
 		["a320_gear", true, 0.55, 0.05],
 		["a320_plain_333", true, 0.4, 0.3],
@@ -222,15 +298,12 @@ func test_missing_roughness_metal_maps_keep_numbers() -> String:
 			return "%s bound a roughness or metal map that is not in the repo" % c[0]
 		if not is_equal_approx(mat.roughness, float(c[2])) or not is_equal_approx(mat.metallic, float(c[3])):
 			return "%s roughness %s metal %s" % [c[0], mat.roughness, mat.metallic]
-	var fuse := StandardMaterial3D.new()
-	fuse.resource_name = "a320_fuselage"
-	fuse.roughness = 0.11
-	fuse.metallic = 0.22
-	MaterialFinish.restamp(fuse)
-	if fuse.roughness_texture != null or fuse.metallic_texture != null:
-		return "restamp bound a missing roughness or metal map"
-	if not is_equal_approx(fuse.roughness, 0.48) or not is_equal_approx(fuse.metallic, 0.0):
-		return "restamp roughness %s metal %s" % [fuse.roughness, fuse.metallic]
+	var eng := StandardMaterial3D.new()
+	eng.resource_name = "a320_engine"
+	eng.roughness = 0.11
+	MaterialFinish.restamp(eng)
+	if eng.roughness_texture != null or not is_equal_approx(eng.roughness, 0.36):
+		return "restamp engine roughness %s map %s" % [eng.roughness, eng.roughness_texture]
 	return ""
 
 

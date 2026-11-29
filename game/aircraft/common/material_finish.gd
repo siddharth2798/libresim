@@ -13,12 +13,15 @@ const _MODEL := "res://aircraft/a320/models/"
 
 static var _weather: ShaderMaterial
 
-static func table(aircraft_id: String) -> Dictionary:
+## Roughness and metal per material; the clearcoat and paint tint follow the graphics preset (FinishTiers; tier -1 = the
+## running preset). With the fuselage roughness / metal map bound, bind_maps turns its numbers into 1.0 multipliers.
+static func table(aircraft_id: String, tier: int = -1) -> Dictionary:
 	if aircraft_id != "a320":
 		return {}
+	var t := tier if tier >= 0 else FinishTiers.level()
 	return {
-		"a320_fuselage": {"roughness": 0.48, "metallic": 0.0, "clearcoat": 0.22, "clearcoat_roughness": 0.4},
-		"a320_engine": {"roughness": 0.36, "metallic": 0.02, "clearcoat": 0.16, "clearcoat_roughness": 0.45},
+		"a320_fuselage": FinishTiers.apply("a320_fuselage", {"roughness": 0.48, "metallic": 0.0}, t),
+		"a320_engine": FinishTiers.apply("a320_engine", {"roughness": 0.36, "metallic": 0.02}, t),
 		"a320_inlet": {"roughness": 0.14, "metallic": 1.0},
 		"a320_spinner": {"roughness": 0.3, "metallic": 0.8},
 		"a320_gear": {"roughness": 0.55, "metallic": 0.05},
@@ -81,15 +84,18 @@ static func bind_maps(mat: BaseMaterial3D, tex: Texture2D = null, exterior: bool
 	mat.normal_texture = nrm
 	mat.normal_scale = float(spec.scale)
 
+## <stem>_rm.png (R roughness, G metal; tools/a320_rough_metal.py) when it is in the repo: the map holds the absolute values,
+## so the material's numbers become 1.0 multipliers.
 static func _bind_scalar_maps(mat: BaseMaterial3D, stem: String) -> void:
-	if stem == "":
+	var rm := _load_tex(_MODEL + stem + "_rm.png") if stem != "" else null
+	if rm == null:
 		return
-	var rough := _load_tex(_MODEL + stem + "_roughness.png")
-	var met := _load_tex(_MODEL + stem + "_metal.png")
-	if rough != null:
-		mat.roughness_texture = rough
-	if met != null:
-		mat.metallic_texture = met
+	mat.roughness_texture = rm
+	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	mat.metallic_texture = rm
+	mat.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	mat.roughness = 1.0
+	mat.metallic = 1.0
 
 static func _load_tex(path: String) -> Texture2D:
 	if path == "" or not ResourceLoader.exists(path):
@@ -154,7 +160,7 @@ static func stamp_surfaces(root: Node, aircraft_id: String, exterior: bool) -> v
 				_write(d, spec[src_name])
 			bind_maps(d, null, exterior)
 			if exterior and src_name == "a320_fuselage":
-				d.next_pass = _weather_mat()
+				d.next_pass = _weather_mat() if FinishTiers.weathered(FinishTiers.level()) else null
 			elif exterior and src_name == "a320_glass":
 				_cabin_glass(d)
 			made[src_name] = d
@@ -177,10 +183,12 @@ static func _fan_blade(mi: MeshInstance3D, i: int) -> BaseMaterial3D:
 static func _write(mat: BaseMaterial3D, spec: Dictionary) -> void:
 	mat.roughness = float(spec.roughness)
 	mat.metallic = float(spec.metallic)
+	mat.clearcoat_enabled = spec.has("clearcoat")  # a tier without one turns it off (FinishTiers)
 	if spec.has("clearcoat"):
-		mat.clearcoat_enabled = true
 		mat.clearcoat = float(spec.clearcoat)
 		mat.clearcoat_roughness = float(spec.clearcoat_roughness)
+	if spec.has("tint"):
+		mat.albedo_color = spec.tint
 
 static func _pane(spec: Dictionary) -> ShaderMaterial:
 	var sh := ShaderMaterial.new()
@@ -217,19 +225,29 @@ func follow(glb: Node, cg: Vector3, def: AircraftDef) -> void:
 	_glb = glb
 	_cg = cg
 	_model = get_parent() as Node3D
-	if _weather != null:
-		_bind_exhaust(def)
-		_weather.set_shader_parameter("cg", cg)
-		_weather.set_shader_parameter("amount", 1.0)
-		_push_frame()
+	_weather_mat()  # made even on Low, so a preset raised in flight finds the exhausts bound
+	FinishTiers.bind_exhaust(_weather, def)
+	_weather.set_shader_parameter("cg", cg)
+	_weather.set_shader_parameter("amount", 1.0)
+	_push_frame()
 	_paint_glass(_glow_now() * CABIN_GLOW_MAX)
+	_tier = FinishTiers.level()
+	var g := get_node_or_null("/root/Graphics")
+	if g != null and g.has_signal("changed"):
+		g.changed.connect(_on_preset)
+
+func _on_preset(_p: String) -> void:
+	var t := FinishTiers.level()
+	if t != _tier and _glb != null:
+		_tier = t
+		FinishTiers.retier(_glb, t)
 
 func _process(_dt: float) -> void:
 	var e := _glow_now() * CABIN_GLOW_MAX
 	if not is_equal_approx(e, _glow):
 		_glow = e
 		_paint_glass(e)
-	if _weather != null and _model != null:
+	if _model != null and FinishTiers.weathered(_tier):  # Low draws no weathering pass: nothing to feed
 		_push_frame()
 
 func _exit_tree() -> void:
@@ -240,23 +258,6 @@ func _push_frame() -> void:
 	if _model == null or _weather == null:
 		return
 	_weather.set_shader_parameter("aircraft_inv", _model.global_transform.affine_inverse())
-
-func _bind_exhaust(def: AircraftDef) -> void:
-	var n := 0
-	for e in def.section("exhausts").get("list", []):
-		if n >= 4 or not (e is Dictionary):
-			continue
-		var p: Array = e.get("pos", [])
-		if p.size() < 3:
-			continue
-		var raw: Array = e.get("dir", [1.0, 0.0, 0.0])
-		var dir := Vector3(float(raw[0]), float(raw[1]), float(raw[2])) if raw.size() >= 3 else Vector3(1, 0, 0)
-		if dir.length_squared() < 1e-8:
-			dir = Vector3(1, 0, 0)
-		_weather.set_shader_parameter("nozzle%d" % n, Vector3(float(p[0]), float(p[1]), float(p[2])))
-		_weather.set_shader_parameter("dir%d" % n, dir)
-		n += 1
-	_weather.set_shader_parameter("nozzle_count", float(n))
 
 func _paint_glass(energy: float) -> void:
 	if _glb == null:
@@ -280,3 +281,4 @@ var _glb: Node
 var _model: Node3D
 var _cg := Vector3.ZERO
 var _glow := -1.0
+var _tier := FinishTiers.HIGH
