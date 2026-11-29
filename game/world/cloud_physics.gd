@@ -14,6 +14,18 @@ var _t := 0.0  # storm clock (s), environment/storm_clock_s; it stops while Weat
 var _situation := int(Props.get_v("meta/situation", 0))  # bumped by a loaded save: then the saved clock is taken
 var _land := 1.0
 var _land_timer := 0.0
+var last_c := {}  # the conditions of the last update (up_at samples the same air elsewhere)
+
+
+## Vertical air (m/s, + up) from thermals and storm drafts at ENU p, in the conditions of the last update (world/span_gust.gd
+## samples it at each wingtip). dens: the cloud density at the aircraft (the thermal's in-cloud boost).
+func up_at(p: Vector3, agl: float, dens: float) -> float:
+	if last_c.is_empty():
+		return 0.0
+	var up := CloudConvection.thermal(p, agl, last_c, dens)
+	if str(last_c.kind) == CloudField.CUMULONIMBUS and float(last_c.storms) > 0.0:
+		up -= float(CloudStorm.sample(p, agl, _t, last_c.wind_en, float(last_c.storms), float(last_c.base_m)).wind.z)
+	return up
 
 
 ## Conditions from the weather Props (and the sun) as the pure functions want them.
@@ -85,6 +97,7 @@ func update(dt: float, pos: Vector3, agl: float, terrain: TerrainQuadtree) -> Di
 			if lc >= 0:
 				_land = CloudConvection.land_factor(lc)
 	c.land = _land
+	last_c = c
 	var r := evaluate(c, pos, agl, _t)
 	Props.set_v("environment/ac_cloud_density", r.density)
 	Props.set_v("environment/ac_in_cloud", r.in_cloud)

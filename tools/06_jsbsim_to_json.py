@@ -35,9 +35,11 @@ SPECS = {
         "unusable_fuel_kg": 1.5 * 2.72,
         # rigging = fixed ground-adjustable trim tabs (normalised, + = right roll / right pedal) so
         # 100 KIAS level (mid 90-110 KIAS cruise) is hands-off neutral with the default solo pilot
-        # (180 lb left seat + engine torque). Solved at zero roll/yaw acceleration at trim; see
-        # docs/FDM-VS-FLIGHTGEAR.md.
-        "aileron_rigging": 0.033, "rudder_rigging": 0.004,
+        # (180 lb left seat + engine torque + the spiral slipstream on the fin, game/aircraft/c172/aero_extra.json).
+        # Solved for a neutral 60 s hands-off at 100 KCAS by game/tests/debug_rigging.tscn; see docs/FDM-VS-FLIGHTGEAR.md.
+        # (Without the slipstream term it was 0.033 / 0.004: JSBSim has no such term, so compare hands-off with
+        # tools/18_compare_fdm.py --rig=0.033,0.004 against our FDM with aero_extra.json "slipstream" removed.)
+        "aileron_rigging": 0.0277, "rudder_rigging": 0.0701,
         # weak wings-level pull, aileron per rad of bank (flight_controls.gd; the real c172p holds bank by itself)
         "roll_stability": 1.0,
         # actuator rate limits: full -1..1 travel time, FlightGear c172p FCS <kinematic>
