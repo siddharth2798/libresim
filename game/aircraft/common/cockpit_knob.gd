@@ -12,6 +12,19 @@ extends RefCounted
 ##              SPD knob turns the Mach window, drive controls/fcu/mach_sel, while SPD/MACH is on); see active()
 ##   push       {prop: value, ...} written on a click; pull: the same on Shift+click (FCU managed / selected,
 ##              BARO QNH / STD). A knob with `values` and no push / pull steps to the next / previous value instead.
+##   id         the knob's cockpit.levers key (hdg_sel, baro_cpt): a push / pull also bumps the counter motion_path(id, pull),
+##              which CockpitLevers watches to spring the 3D knob. Only pilot input bumps it (a click, the key, the 2D FCU
+##              card), so the autoflight withdrawing a mode (HDG pushed with no route) does not pop the knob back out.
+
+
+## The counter a push (or pull) of knob `id` bumps.
+static func motion_path(id: String, pull: bool) -> String:
+	return "cockpit/knob/%s/%s" % [id, "pull" if pull else "push"]
+
+
+static func bump(id: String, pull: bool) -> void:
+	var p := motion_path(id, pull)
+	Props.set_v(p, int(Props.get_v(p, 0)) + 1)
 
 
 static func turn(item: Dictionary, drag_dy: float) -> void:
@@ -30,6 +43,8 @@ static func click(item: Dictionary, pull: bool) -> void:
 	if spec is Dictionary:
 		for p in spec:
 			Props.set_v(str(p), spec[p])
+		if str(item.get("id", "")) != "":
+			bump(str(item.id), pull)
 	elif item.get("values") is Array:
 		Props.set_v(str(item.drive), value_after(item, current(item), -1 if pull else 1, true))
 
