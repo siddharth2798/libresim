@@ -23,6 +23,8 @@ const HlodScenes := preload("res://tests/showcase_hlod_scenes.gd")
 const TreeScenes := preload("res://tests/showcase_tree_scenes.gd")
 const DawnScenes := preload("res://tests/showcase_dawn_scenes.gd")
 const SeaScenes := preload("res://tests/showcase_sea_scenes.gd")
+const CloudShapeScenes := preload("res://tests/showcase_cloud_shape_scenes.gd")
+const CloudAB := preload("res://tests/bench_cloud_ab.gd")  # --cloud-ab=<s>: fixed vs adaptive cloud stepping
 const BuildingScenes := preload("res://tests/showcase_building_scenes.gd")
 const Mask := preload("res://tests/showcase_mask.gd")
 const Setup := preload("res://tests/showcase_setup.gd")
@@ -54,7 +56,7 @@ var _film_w := 1600  # saved frame width (px)
 
 ## Every scene by name (tests/test_showcase_scenes.gd checks their cameras).
 static func all_scenes() -> Dictionary:
-	return Scenes.SCENES.merged(CloudScenes.scenes()).merged(LightScenes.scenes()).merged(VehicleScenes.scenes()).merged(JetwayScenes.scenes()).merged(FlybyScenes.scenes()).merged(FogScenes.scenes()).merged(TerminalScenes.scenes()).merged(FilmScenes.scenes()).merged(HlodScenes.scenes()).merged(TreeScenes.scenes()).merged(DawnScenes.scenes()).merged(SeaScenes.scenes()).merged(BuildingScenes.scenes())
+	return Scenes.SCENES.merged(CloudScenes.scenes()).merged(LightScenes.scenes()).merged(VehicleScenes.scenes()).merged(JetwayScenes.scenes()).merged(FlybyScenes.scenes()).merged(FogScenes.scenes()).merged(TerminalScenes.scenes()).merged(FilmScenes.scenes()).merged(HlodScenes.scenes()).merged(TreeScenes.scenes()).merged(DawnScenes.scenes()).merged(SeaScenes.scenes()).merged(CloudShapeScenes.scenes()).merged(BuildingScenes.scenes())
 
 
 func _ready() -> void:
@@ -199,6 +201,8 @@ func _flight(def: Dictionary) -> void:
 			await Views.taxi_banner(self, d.taxi_banner)
 			continue
 		var tag := "" if views.size() == 1 else "_%d" % i
+		if CloudAB.wanted():
+			await CloudAB.run(self, f, _name, CloudAB.secs())
 		if _bench > 0.0:
 			print(BenchProbe.line(_name, Graphics.preset, Graphics.renderer(), await BenchProbe.measure(self, _bench)))
 			tag += "_%s_%s" % [Graphics.preset, Graphics.renderer()]

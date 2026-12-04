@@ -10,7 +10,10 @@ extends Node
 ## shadow distance, default SPLIT1: Medium's two splits need 0.12, or past 21 m the aircraft fell into a split too coarse
 ## to keep its own shadow), atlas / soft / pos_soft (shadow
 ## atlas size, soft filter quality of sun and omni / spot lights), ssao / ssil / taa (Forward+ only), ssr (ray steps,
-## 0 = off, Forward+ only), cloud_light (light samples per cloud step), real_lights (real SpotLights on the nearest
+## 0 = off, Forward+ only), cloud_light (light samples per cloud step), cloud_detail_3d (the C1 cloud shape: 3D erosion,
+## curl warp, per-cell tops; off on Low / Medium and on the Compatibility fallback, CloudLayer.detail_3d_for),
+## cloud_adaptive (C2 adaptive cloud stepping, world/cloud_march.gdshaderinc; off everywhere until its pictures are
+## checked: it costs more march time than the fixed steps, measured +30-100 %), real_lights (real SpotLights on the nearest
 ## apron floodlights, world/apron_lamps.gd; Mobile lights a mesh with 8 spots, so Mobile is held to 4),
 ## apron_shadows (how many of them cast shadows, Forward+ only), vfog (volumetric fog level 0..3, Forward+ only,
 ## world/vfog_rules.gd), post_aa (edge filter when neither TAA nor FSR2 runs, core/screen_aa.gd), finish (aircraft paint
@@ -18,23 +21,23 @@ extends Node
 const PRESETS := {
 	"low": {"renderer": "mobile", "scale": 0.7, "fsr": true, "msaa": 0, "post_aa": "smaa", "shadow": 0.0, "pssm": 0,
 		"atlas": 2048, "soft": 1, "pos_soft": 1, "glow": false, "lod_k": 1.2, "bld": 4000.0, "trees": 1200.0,
-		"tree_density": 0.5, "tree_lod": 0.0, "clouds": 10, "cloud_light": 1, "wisps": 0, "rain": 1500,
+		"tree_density": 0.5, "tree_lod": 0.0, "clouds": 10, "cloud_light": 1, "cloud_detail_3d": false, "cloud_adaptive": false, "wisps": 0, "rain": 1500,
 		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": false, "real_lights": 2, "apron_shadows": 0, "vfog": 0, "finish": 0},
 	"medium": {"renderer": "mobile", "scale": 0.85, "fsr": true, "msaa": 0, "post_aa": "smaa", "shadow": 700.0, "pssm": 1, "split1": 0.12,
 		"atlas": 2048, "soft": 2, "pos_soft": 2, "glow": true, "lod_k": 1.4, "bld": 6000.0, "trees": 1800.0,
-		"tree_density": 0.8, "tree_lod": 90.0, "clouds": 16, "cloud_light": 1, "wisps": 40, "rain": 3000,
+		"tree_density": 0.8, "tree_lod": 90.0, "clouds": 16, "cloud_light": 1, "cloud_detail_3d": false, "cloud_adaptive": false, "wisps": 40, "rain": 3000,
 		"ssao": false, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 4, "apron_shadows": 0, "vfog": 0, "finish": 1},
 	"high": {"renderer": "forward_plus", "scale": 1.0, "fsr": false, "msaa": 1, "post_aa": "smaa", "shadow": 1800.0, "pssm": 2,
 		"atlas": 4096, "soft": 3, "pos_soft": 2, "glow": true, "lod_k": 1.6, "bld": 9000.0, "trees": 2200.0,
-		"tree_density": 1.0, "tree_lod": 120.0, "clouds": 24, "cloud_light": 2, "wisps": 80, "rain": 5000,
+		"tree_density": 1.0, "tree_lod": 120.0, "clouds": 24, "cloud_light": 2, "cloud_detail_3d": true, "cloud_adaptive": false, "wisps": 80, "rain": 5000,
 		"ssao": true, "ssil": false, "ssr": 0, "taa": false, "ae": true, "real_lights": 10, "apron_shadows": 0, "vfog": 1, "finish": 2},
 	"ultra": {"renderer": "forward_plus", "scale": 1.0, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 4000.0, "pssm": 2,
 		"atlas": 8192, "soft": 4, "pos_soft": 3, "glow": true, "lod_k": 2.0, "bld": 12000.0, "trees": 3000.0,
-		"tree_density": 1.2, "tree_lod": 150.0, "clouds": 40, "cloud_light": 3, "wisps": 120, "rain": 8000,
+		"tree_density": 1.2, "tree_lod": 150.0, "clouds": 40, "cloud_light": 3, "cloud_detail_3d": true, "cloud_adaptive": false, "wisps": 120, "rain": 8000,
 		"ssao": true, "ssil": false, "ssr": 48, "taa": true, "ae": true, "real_lights": 16, "apron_shadows": 1, "vfog": 2, "finish": 2},
 	"max": {"renderer": "forward_plus", "scale": 1.25, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 6000.0, "pssm": 2,
 		"atlas": 8192, "soft": 5, "pos_soft": 4, "glow": true, "lod_k": 2.4, "bld": 16000.0, "trees": 4000.0,
-		"tree_density": 1.4, "tree_lod": 250.0, "clouds": 64, "cloud_light": 4, "wisps": 160, "rain": 10000,
+		"tree_density": 1.4, "tree_lod": 250.0, "clouds": 64, "cloud_light": 4, "cloud_detail_3d": true, "cloud_adaptive": false, "wisps": 160, "rain": 10000,
 		"ssao": true, "ssil": true, "ssr": 64, "taa": true, "ae": true, "real_lights": 24, "apron_shadows": 2, "cloud_dist": 60000.0, "vfog": 3, "finish": 2},
 }
 const ORDER := ["low", "medium", "high", "ultra", "max"]
@@ -301,6 +304,8 @@ func apply_to_scene(root: Node) -> void:
 		if "light_steps" in cl:  # light samples per raymarch step (world/cloud_layer.gd)
 			cl.light_steps = s.cloud_light
 		if "max_dist" in cl: cl.max_dist = s.get("cloud_dist", 25000.0)  # cloud march range (m), longer on Max; fades out before it (G4)
+		if "detail_3d" in cl: cl.detail_3d = CloudLayer.detail_3d_for(s, RenderingServer.get_current_rendering_method())  # CLOUD-PLAN C1
+		if "adaptive" in cl: cl.adaptive = s.get("cloud_adaptive", false)  # CLOUD-PLAN C2 adaptive stepping
 	if cam and cam.get_node_or_null("CloudWisps"):
 		cam.get_node("CloudWisps").set_count(s.wisps)  # in-cloud wisps (motion cue), none on Low
 	if cam and cam.get_node_or_null("SunGlare"):

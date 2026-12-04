@@ -137,5 +137,5 @@ static func env_for(fdm_node: FdmNode) -> Dictionary:
 			return top
 	var c := CloudPhysics.conditions()
 	if float(c.cover) > 0.0:
-		env.cloud = func(q: Vector3) -> float: return CloudField.density(q, c.base_m, c.cover, c.drift)
+		env.cloud = func(q: Vector3) -> float: return CloudField.density(q, c.base_m, c.cover, c.drift, c.shear)
 	return env

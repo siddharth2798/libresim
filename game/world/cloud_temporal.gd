@@ -67,6 +67,14 @@ static func march_jitter(frame: int, scale: int, view_px: Vector2) -> Vector2:
 	return jitter_uv(frame, scale, view_px) if MARCH_JITTER else Vector2.ZERO
 
 
+## Shift of the march's per-pixel step offset this frame (0..1, the golden-ratio sequence: even cover in a few frames).
+## The offset is interleaved gradient noise, which has a diagonal structure; still, the sharper C1 detail showed it as
+## diagonal stripes about 10 px apart on cloud walls. Moving it every frame lets the history average it away. Zero at
+## full resolution (Compatibility: no history, so a moving offset would only flicker).
+static func step_phase(frame: int, scale: int) -> float:
+	return fposmod(float(frame) * 0.6180339887, 1.0) if scale > 1 else 0.0
+
+
 ## Cloud extinction per metre at density 1 (volumetric_clouds.gdshader), and the near field with no cloud at all.
 ## cloud_upscale.gdshader applies max_alpha() to every pixel of both upscale passes (see there).
 const CLOUD_EXT := 0.006

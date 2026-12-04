@@ -12,6 +12,12 @@ const PRIORITY := 10
 var steps := 24  # set by graphics presets
 var light_steps := 1  # samples along the sun ray per march step (graphics presets: 1..4)
 var max_dist := 25000.0  # m: end of the march (graphics presets "cloud_dist"); the cloud fades out before it
+var detail_3d := false  # C1 shape (3D erosion, curl warp, per-cell tops): graphics preset "cloud_detail_3d", detail_3d_for
+var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphics preset "cloud_adaptive"
+var shear := Vector2.ZERO  # m: lean downwind per 900 m of height (CloudShape.shear_now, set by SkyTime)
+var kind := ""  # the cloud kind (environment/cloud_kind, set by SkyTime): cumulus draws a 2.5 km slab on the 3D path
+var slab := CloudField.THICK  # m: the drawn slab, CloudField.slab_m(kind, 3D drawn); the shader's cloud_thick
+var _shape_bound := false  # the 3D noise textures are on the material (once CloudShape has built them)
 var _mat := ShaderMaterial.new()
 var _lo: NoiseTexture2D
 var _hi: NoiseTexture2D
@@ -23,7 +29,7 @@ var drift := Vector2.ZERO
 var air_haze := 1.8e-5  # clear-air haze extinction (1/m) for the clouds' aerial perspective (SkyTime)
 var mean_d := Vector3.ZERO  # mean density at 20 / 50 / 80 % of the layer height (the far veil, _update_mean)
 var _mean_key := -1
-var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, 0)
+var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, drawn slab m)
 var _screen: QuadMesh
 var _up: CloudUpscale
 ## Write-on-change (PERFORMANCE-RULES 10): update_layer and set_inside run every frame, but most of their values
@@ -38,7 +44,7 @@ const _GLOBAL_STEP := {&"cloud_uv_off": 1.0e-5, &"cloud_shadow": 0.002, &"cloud_
 
 func _init() -> void:
 	# air_haze is ~2e-5 1/m: any change counts; positions in metres follow at a centimetre
-	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01}
+	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01, &"shear": 0.5}
 
 
 func _ready() -> void:
@@ -50,6 +56,7 @@ func _ready() -> void:
 	_up.bind(self)
 	add_child(_up)
 	_mat.shader = preload("res://world/volumetric_clouds.gdshader")
+	CloudShape.start()  # the C1 noise, on a worker thread (the physics twin uses it on every preset)
 	_lo = _noise(256, 0.012, 4, 1)
 	_hi = _noise(256, 0.03, 3, 2)
 	_lo.changed.connect(func(): _img_lo = _lo.get_image())
@@ -87,6 +94,8 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	visible = cover > 0.01 and steps > 0
 	_p.stage(&"cam_world", cam_world)
 	_p.stage(&"cloud_base", base)
+	slab = CloudField.slab_m(kind, _shape_3d_on())
+	_p.stage(&"cloud_thick", slab)
 	_p.stage(&"coverage", cover)
 	_p.stage(&"wind_offset", drift)
 	_p.stage(&"sun_dir", sun_dir)
@@ -98,11 +107,31 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_p.stage(&"air_haze", air_haze)
 	_p.stage(&"light_steps", clampi(light_steps, 1, 4))
 	_p.stage(&"base_dark", base_dark)
+	_p.stage(&"shear", shear)
+	_p.stage(&"shape_3d", 1.0 if _shape_3d_on() else 0.0)
+	_p.stage(&"adaptive", 1.0 if adaptive else 0.0)
 	_p.flush()
 	_update_mean()
 	_publish_shadow(sun_dir, sun_col, base_dark)
 	if _up != null and get_parent() is Camera3D:
 		_up.call_deferred("sync")
+
+
+## Whether the preset's cloud_detail_3d applies on this renderer: the Compatibility fallback keeps the cheap 2D path
+## (CLOUD-PLAN: no new features there), whatever the preset.
+static func detail_3d_for(preset: Dictionary, method: String) -> bool:
+	return bool(preset.get("cloud_detail_3d", false)) and method != "gl_compatibility"
+
+
+## True while the 3D shape is drawn: asked for (detail_3d) and its noise is on the material. The textures are made once,
+## the first frame CloudShape has the noise (built off the main thread); until then the 2D shape is drawn.
+func _shape_3d_on() -> bool:
+	if detail_3d and not _shape_bound and CloudShape.is_ready():
+		var t := CloudShape.textures()
+		_mat.set_shader_parameter("shape_tex", t[0])
+		_mat.set_shader_parameter("detail_3d", t[1])
+		_shape_bound = true
+	return detail_3d and _shape_bound
 
 
 ## Full-resolution march on this mesh. Off while CloudUpscale draws the half / quarter-res path (the node stays visible).
@@ -116,7 +145,7 @@ func set_screen_draw(on: bool) -> void:
 ## Mean density of the layer at three heights (CPU twin of the shader's density over one 9 km noise tile), for
 ## the far veil beyond max_dist (volumetric_clouds.gdshader): recomputed when the coverage changes by 1 %.
 func _update_mean() -> void:
-	var key := roundi(cover * 100.0) if _img_lo != null and _img_hi != null else -1
+	var key := (roundi(cover * 100.0) * 2 + (1 if _shape_3d_on() else 0)) * 10000 + roundi(slab)
 	if key == _mean_key:
 		return
 	_mean_key = key
@@ -126,7 +155,7 @@ func _update_mean() -> void:
 		var sum := 0.0
 		for j in N:
 			for i in N:
-				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + 900.0 * (0.2 + 0.3 * k)))
+				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + slab * (0.2 + 0.3 * k)))
 		m[k] = sum / (N * N)
 	mean_d = m
 	_mat.set_shader_parameter("mean_density", mean_d)
@@ -148,7 +177,7 @@ func _publish_shadow(sun_dir: Vector3, sun_col: Color, base_dark: float) -> void
 	var st := clampf(sun_col.get_luminance() * 1.1, 0.0, 1.0) * clampf(cover * 3.0, 0.0, 1.0) \
 		* (1.0 - clampf(base_dark * 2.0, 0.0, 1.0)) * (1.0 if steps > 0 else 0.0)
 	var wb := FloatingOrigin.wrap_base_value()
-	shadow = Vector4(base, cover, st, 0.0)
+	shadow = Vector4(base, cover, st, slab)  # w: the drawn slab, so tall cells throw tall shadows (cloud_shadow.gdshaderinc)
 	_set_global(&"cloud_shadow", shadow)
 	_set_global(&"cloud_uv_off", Vector2(fposmod(wb.x + drift.x, 9000.0), fposmod(wb.y + drift.y, 9000.0)) / 9000.0)
 	_set_global(&"cloud_sun", sun_dir.normalized())
@@ -166,22 +195,7 @@ func _set_global(name: StringName, v: Variant) -> void:
 	global_writes += 1
 
 
-static func _sample(img: Image, uv: Vector2) -> float:
-	if img == null:
-		return 0.0
-	var w := img.get_width()
-	var x := fposmod(uv.x, 1.0) * w
-	var y := fposmod(uv.y, 1.0) * w
-	return img.get_pixel(int(x) % w, int(y) % w).r
-
-
-## CPU copy of the shader's density() at world ENU p (for in-cloud fog / effects).
+## CPU copy of the drawn density at world ENU p (for in-cloud fog / effects): CloudField's twin on the shape this
+## layer draws (2D or the C1 3D shape), with its shear.
 func density_at(p: Vector3) -> float:
-	var h := (p.z - base) / 900.0
-	if h < 0.0 or h > 1.0 or cover <= 0.0:
-		return 0.0
-	var q := (Vector2(p.x, p.y) + drift) / 9000.0
-	var cov := _sample(_img_lo, q) - (1.0 - cover) * 0.82
-	var dome := cov * 2.6 - h * h * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4
-	var detail := _sample(_img_hi, q * 6.0 + Vector2(h * 0.35, -h * 0.27))
-	return clampf((dome - (1.0 - detail) * 0.32) * 2.2, 0.0, 1.0)
+	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab)

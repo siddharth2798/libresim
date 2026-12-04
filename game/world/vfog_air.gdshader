@@ -17,6 +17,7 @@ uniform vec4 cloud_shadow = vec4(0.0);  // x cloud base (m), y coverage, z shado
 uniform vec2 cloud_uv_off = vec2(0.0);
 uniform vec3 cloud_sun = vec3(0.0, 1.0, 0.0);
 uniform sampler2D cloud_noise : filter_linear_mipmap, repeat_enable;
+#include "res://world/cloud_shadow.gdshaderinc"  // cloud_shade(), as terrain.gdshader
 uniform vec2 pattern_origin = vec2(0.0);
 
 uniform float cut = 0.0;  // 1/m removed in the cloud shadows below the base (>= the thin air, >= 0.002)
@@ -49,10 +50,7 @@ float sun_through(vec2 en, float alt) {
 	if (cloud_shadow.z <= 0.0 || cloud_sun.y <= 0.02 || alt > cloud_shadow.x + 600.0) {
 		return 1.0;
 	}
-	float t = (cloud_shadow.x + 360.0 - alt) / max(cloud_sun.y, 0.05);
-	vec2 q = (en + vec2(cloud_sun.x, -cloud_sun.z) * t) / 9000.0 + cloud_uv_off;
-	float cov = textureLod(cloud_noise, q, 0.0).r - (1.0 - cloud_shadow.y) * 0.82;
-	return 1.0 - smoothstep(0.0, 0.3, cov * 2.6 - 0.2) * clamp(cloud_shadow.z * 1.6, 0.0, 1.0);
+	return 1.0 - cloud_shade(en, alt, 0.3, 0.05) * clamp(cloud_shadow.z * 1.6, 0.0, 1.0);
 }
 
 void fog() {
