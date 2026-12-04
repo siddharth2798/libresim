@@ -224,6 +224,8 @@ func test_roof_material_step_twins_the_pipeline() -> String:
 	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
 	if not main.contains("pitched_roof(band, id, roof, v_world, n_world)") or (main + inc).contains("dFdxFine"):
 		return "building.gdshader does not use pitched_roof, or uses dFdxFine"
+	if not main.contains("NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;"):
+		return "the derivative normal is not faced to the viewer (walls go black on the Compatibility renderer)"
 	return ""
 
 

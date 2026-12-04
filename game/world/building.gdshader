@@ -85,6 +85,9 @@ vec3 roof_palette(float r, vec3 img) {  // flat roofs: imagery, bare concrete, w
 void fragment() {
 	vec3 n_world = normalize(cross(dFdx(v_world), dFdy(v_world)));
 	NORMAL = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
+	// The derivative cross product flips with the window y axis (OpenGL / Compatibility vs Vulkan / Metal):
+	// face it to the viewer on every renderer, or the Compatibility path lights every wall from behind (black).
+	NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;
 	float s = floor(v_c0.a * 255.0 + 0.5);
 	float rtype = mod(s, 4.0);
 	float H = (floor(v_c1.r * 255.0 + 0.5) + 256.0 * floor(v_c1.g * 255.0 + 0.5)) * 0.01;  // 0 = old BLD1 tile
