@@ -13,6 +13,7 @@ var steps := 24  # set by graphics presets
 var light_steps := 1  # samples along the sun ray per march step (graphics presets: 1..4)
 var max_dist := 25000.0  # m: end of the march (graphics presets "cloud_dist"); the cloud fades out before it
 var detail_3d := false  # C1 shape (3D erosion, curl warp, per-cell tops): graphics preset "cloud_detail_3d", detail_3d_for
+var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphics preset "cloud_adaptive"
 var shear := Vector2.ZERO  # m: lean of the layer top downwind (CloudShape.shear_now, set by SkyTime)
 var _shape_bound := false  # the 3D noise textures are on the material (once CloudShape has built them)
 var _mat := ShaderMaterial.new()
@@ -104,6 +105,7 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_p.stage(&"base_dark", base_dark)
 	_p.stage(&"shear", shear)
 	_p.stage(&"shape_3d", 1.0 if _shape_3d_on() else 0.0)
+	_p.stage(&"adaptive", 1.0 if adaptive else 0.0)
 	_p.flush()
 	_update_mean()
 	_publish_shadow(sun_dir, sun_col, base_dark)
