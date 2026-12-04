@@ -55,7 +55,7 @@ func _process(dt: float) -> void:
 
 func _fetch() -> void:
 	var place := LivePlace.of(str(Session.setup.get("airport", "VAJJ")))
-	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)))
+	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)), float(place.lat), float(place.lon))
 	var h := float(Session.setup.get("time_h", 10.0))
 	_src.start(place, float(Props.get_v("weather/wind_dir_deg", Session.setup.get("wind_dir_deg", 270.0))), h > rs.x and h < rs.y, str(Session.setup.get("weather", "Fair")))
 

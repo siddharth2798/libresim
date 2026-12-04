@@ -156,6 +156,7 @@ func _reset() -> void:
 		Props.set_v("controls/throttle", 0.0)
 		Props.set_v("controls/pitch_trim", float(AircraftDef.current().section("start").get("pitch_trim", 0.0)))
 	airports.focus(fdm_node.position_enu())  # the placed aircraft's runways and taxiways, before the first frame (the others as they come near)
+	SkySite.start_at(fdm_node.position_enu())  # the sun and moon of this place from the first frame (the sky follows the aircraft after that)
 	Props.set_v("controls/flaps", _air_flaps if _air_ft > 0.0 else 0)
 	for k in ["master_bat", "master_alt", "avionics"]:
 		Props.set_v("controls/electrical/" + k, true)

@@ -19,8 +19,9 @@ const COLORS := {
 
 var time_h := 10.0
 var day_of_year := 45.0
+var site := Vector2(SkyTime.LAT, SkyTime.LON)  # lat, lon of the chosen airport: the sun is not the same everywhere
 var _bands: Array = []
-var _bands_day := -1.0
+var _bands_key := Vector3(-1.0, 0.0, 0.0)
 var _drag := false
 
 
@@ -31,9 +32,10 @@ func _ready() -> void:
 	tooltip_text = "Click or drag to set the time of day. Colours: night, twilight, day for the chosen month."
 
 
-func set_state(h: float, day: float) -> void:
+func set_state(h: float, day: float, at := Vector2(SkyTime.LAT, SkyTime.LON)) -> void:
 	time_h = h
 	day_of_year = day
+	site = at
 	queue_redraw()
 
 
@@ -64,9 +66,10 @@ func _gui_input(ev: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if _bands_day != day_of_year:  # the bands only depend on the date
-		_bands = DayMath.bands(day_of_year)
-		_bands_day = day_of_year
+	var key := Vector3(day_of_year, site.x, site.y)
+	if _bands_key != key:  # the bands only depend on the date and the place
+		_bands = DayMath.bands(day_of_year, site.x, site.y)
+		_bands_key = key
 	var font := get_theme_default_font()
 	for b in _bands:
 		var x0 := DayMath.x_from_time(b[0], size.x, PAD)
@@ -78,11 +81,11 @@ func _draw() -> void:
 		var w := font.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
 		var tx := clampf(x - w * 0.5, 0.0, size.x - w)
 		draw_string(font, Vector2(tx, BAR_Y + BAR_H + 16.0), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MenuTheme.DIM)
-	var rs := DayMath.sun_times(day_of_year)
+	var rs := DayMath.sun_times(day_of_year, site.x, site.y)
 	_label_at(font, rs.x, "↑ " + DayMath.clock(rs.x), Color("ffd9a0"))
 	_label_at(font, rs.y, DayMath.clock(rs.y) + " ↓", Color("ffb4a0"))
 	var mx := DayMath.x_from_time(time_h, size.x, PAD)
-	var day := DayMath.phase_at(time_h, day_of_year) == DayMath.Phase.DAY
+	var day := DayMath.phase_at(time_h, day_of_year, site.x, site.y) == DayMath.Phase.DAY
 	draw_line(Vector2(mx, BAR_Y - 3.0), Vector2(mx, BAR_Y + BAR_H + 3.0), Color.WHITE, 2.0)
 	draw_circle(Vector2(mx, BAR_Y + BAR_H * 0.5), 8.0, Color("ffd45a") if day else Color("dfe6f2"))
 	draw_arc(Vector2(mx, BAR_Y + BAR_H * 0.5), 8.0, 0.0, TAU, 24, Color.WHITE, 1.5, true)

@@ -43,9 +43,9 @@ static func illumination(ph: float) -> float:
 
 ## Moon (elevation, azimuth) in radians: the moon sits `phase` of a turn east of the sun
 ## along the ecliptic (orbit inclination ignored), so it rises ~50 min later each day.
-static func moon_position(hours_ist: float, day: float) -> Vector2:
+static func moon_position(hours_ist: float, day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> Vector2:
 	var ph := phase(hours_ist, day)
-	return SkyTime.sun_position(hours_ist - ph * 24.0, day + ph * 365.25)
+	return SkyTime.sun_position(hours_ist - ph * 24.0, day + ph * 365.25, lat_deg, lon_deg)
 
 
 static func to_render_dir(p: Vector2) -> Vector3:
@@ -55,7 +55,8 @@ static func to_render_dir(p: Vector2) -> Vector3:
 ## Called by SkyTime each frame. night: 0 day .. 1 full night; occl: cloud occlusion.
 func update_night(hours: float, day_of_year: float, night: float, occl: float, sun_dir: Vector3,
 		env: Environment, sky: SkyParams) -> void:
-	var mp := moon_position(hours, day_of_year)
+	var site := SkySite.latlon()
+	var mp := moon_position(hours, day_of_year, site.x, site.y)
 	moon_dir = to_render_dir(mp)
 	var k := illumination(phase(hours, day_of_year))
 	var up := smoothstep(deg_to_rad(-1.0), deg_to_rad(12.0), mp.x)

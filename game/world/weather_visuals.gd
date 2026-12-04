@@ -85,18 +85,19 @@ static func rain_particles(preset_max: int, rain: float) -> int:
 
 
 ## Local sunrise / sunset (IST hours) for day_of_year: the sun's upper limb at the
-## horizon with standard refraction (-0.833 deg). Returns Vector2(sunrise, sunset).
-static func sun_rise_set(day: float) -> Vector2:
-	var rise := _cross(day, 5.0, 8.0, true)
-	var set_h := _cross(day, 16.5, 20.0, false)
+## horizon with standard refraction (-0.833 deg). Returns Vector2(sunrise, sunset), at the given place
+## (default Mumbai-Pune; in flight SkySite.latlon(), on the start screen SkySite.of_airport()).
+static func sun_rise_set(day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> Vector2:
+	var rise := _cross(day, 5.0, 8.0, true, lat_deg, lon_deg)
+	var set_h := _cross(day, 16.5, 20.0, false, lat_deg, lon_deg)
 	return Vector2(rise, set_h)
 
 
-static func _cross(day: float, a: float, b: float, rising: bool) -> float:
+static func _cross(day: float, a: float, b: float, rising: bool, lat_deg: float, lon_deg: float) -> float:
 	var h0 := deg_to_rad(-0.833)
 	for i in 40:  # bisection on the elevation
 		var m := (a + b) * 0.5
-		var above := SkyTime.sun_position(m, day).x > h0
+		var above := SkyTime.sun_position(m, day, lat_deg, lon_deg).x > h0
 		if above == rising:
 			b = m
 		else:

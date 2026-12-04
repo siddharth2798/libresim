@@ -47,3 +47,6 @@ void cls_blend(ivec4 c, vec4 w, out vec3 tint, out float desat, out vec4 amp, ou
 float cls_weight(ivec4 c, vec4 w, int k) {
 	return dot(w, vec4(c.x == k ? 1.0 : 0.0, c.y == k ? 1.0 : 0.0, c.z == k ? 1.0 : 0.0, c.w == k ? 1.0 : 0.0));
 }
+
+// the season's gentle green / straw on the class corners above (terrain_season(), called in terrain.gdshader)
+#include "res://world/terrain_season.gdshaderinc"

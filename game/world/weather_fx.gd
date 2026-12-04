@@ -6,13 +6,21 @@ extends Node
 ## cloud field, drifting with it, none above the cloud tops; the physics uses environment/ac_precip, the same field
 ## (local_rate) worked out by Weather at the aircraft),
 ## environment/wetness (lags the rain), environment/lightning (0..1 flash), and the
-## global shader params precip, wetness, rain_airspeed (windshield drops, wet terrain).
+## global shader params precip, wetness, rain_airspeed (windshield drops, wet terrain), and the sea state of the wind
+## (environment/sea_state and the global `sea_state`, world/sea_state.gd): it builds and eases over about a minute and is
+## written only when it moved a step (about half a level of the wave scales), never every frame. It also publishes the
+## global `season_shift` (world/terrain_season.gd: the ground greens in the monsoon, goes straw when dry, same curve as the trees).
 
 const CLOUD_THICK := 900.0  # m, as volumetric_clouds.gdshader
 const WET_UP := 1.0 / 90.0  # wetness per second while it rains hard
 const DRY := 1.0 / 900.0  # drying per second
+const SEA_STEP := 0.004  # sea state change that is written (a shader scale moves under 0.01 per step)
 
 var rain_max := 6000  # particles at full rain, set by the graphics preset
+var sea_writes := 0  # times the sea state was written (tests)
+var _sea := -1.0  # slewed sea state, -1 = not yet taken
+var _sea_pub := -1.0  # the value last written
+var season := TerrainSeason.new()  # the ground's seasonal colour (global season_shift), written only on change
 var _rain: RainParticles
 var _wet := -1.0
 var _flash := 0.0
@@ -62,6 +70,8 @@ func _process(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("wetness", _wet)
 	RenderingServer.global_shader_parameter_set("rain_airspeed", ias)
 	_lightning(dt, precip, Props.get_f("weather/cloud_cover"))
+	_sea_step(dt)
+	season.step(Props.get_f("weather/day_of_year", TerrainSeason.IMAGERY_DAY))
 	if cam == null:
 		return
 	# rain velocity relative to the camera, render frame (x east, y up, z south)
@@ -75,6 +85,18 @@ func _process(dt: float) -> void:
 	_rain.update_rain(rain, rel, amb, cam)
 	var cockpit := cam is CameraRig and (cam as CameraRig).mode == CameraRig.Mode.COCKPIT
 	(_rain.draw_pass_1.surface_get_material(0) as ShaderMaterial).set_shader_parameter("near_fade", 2.2 if cockpit else 1.2)
+
+
+## The sea follows the wind (mean and gust setting): slewed so a wind change builds the sea over about a minute, written
+## to the shader only when it moved SEA_STEP (or arrived), so a steady wind costs nothing after the first frame.
+func _sea_step(dt: float) -> void:
+	var target := SeaState.state(Props.get_f("weather/wind_kt"), Props.get_f("weather/gust_kt"))
+	_sea = SeaState.slew(_sea, target, dt)
+	if _sea_pub < 0.0 or absf(_sea - _sea_pub) >= SEA_STEP or (_sea == target and _sea != _sea_pub):
+		_sea_pub = _sea
+		sea_writes += 1
+		Props.set_v("environment/sea_state", _sea)
+		RenderingServer.global_shader_parameter_set("sea_state", _sea)
 
 
 ## Monsoon thunderstorms: occasional double/triple flickers lighting the cloud and the scene.

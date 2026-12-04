@@ -51,7 +51,8 @@ static func conditions() -> Dictionary:
 static func _sun_elev() -> float:
 	if Props.has("environment/sun_elev_deg"):
 		return Props.get_f("environment/sun_elev_deg")
-	var sp := SkyTime.sun_position(Props.get_f("weather/time_h", 10.0), Props.get_f("weather/day_of_year", 45.0))
+	var site := SkySite.latlon()
+	var sp := SkyTime.sun_position(Props.get_f("weather/time_h", 10.0), Props.get_f("weather/day_of_year", 45.0), site.x, site.y)
 	return rad_to_deg(sp.x)
 
 

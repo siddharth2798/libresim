@@ -2,9 +2,10 @@ class_name DayMath
 extends RefCounted
 ## Pure maths of the day strip (ui/menu/day_strip.gd): sunrise and sunset, which part of the day
 ## (night / twilight / day) an hour belongs to, and the pixel <-> time mapping. The sun comes from
-## the game's own code (SkyTime.sun_position for the region, WeatherVisuals.sun_rise_set), so the
-## strip shows the same sun the flight will have. The game has one sky for the whole map (lat 18.75 N,
-## lon 73.4 E, SkyTime.LAT / LON): every airport shares these times, they depend on the date only.
+## the game's own code (SkyTime.sun_position, WeatherVisuals.sun_rise_set), so the strip shows the
+## same sun the flight will have. The sun depends on the place: every function takes the latitude and
+## longitude of the chosen airport (SkySite.of_airport) and defaults to Mumbai-Pune (SkyTime.LAT / LON).
+## IST is the clock everywhere in India, so nothing else changes with the place.
 
 enum Phase { NIGHT, TWILIGHT, DAY }
 
@@ -15,30 +16,30 @@ const SAMPLE_H := 1.0 / 12.0  # band resolution (5 min)
 
 
 ## Vector2(sunrise, sunset) in IST hours for the day of the year (WeatherVisuals.sun_rise_set).
-static func sun_times(day: float) -> Vector2:
-	return WeatherVisuals.sun_rise_set(day)
+static func sun_times(day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> Vector2:
+	return WeatherVisuals.sun_rise_set(day, lat_deg, lon_deg)
 
 
 ## Sun elevation in degrees at an IST hour on a day of the year.
-static func elevation_deg(h: float, day: float) -> float:
-	return rad_to_deg(SkyTime.sun_position(h, day).x)
+static func elevation_deg(h: float, day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> float:
+	return rad_to_deg(SkyTime.sun_position(h, day, lat_deg, lon_deg).x)
 
 
-static func phase_at(h: float, day: float) -> Phase:
-	var el := elevation_deg(h, day)
+static func phase_at(h: float, day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> Phase:
+	var el := elevation_deg(h, day, lat_deg, lon_deg)
 	if el > -0.833:  # the same horizon the sunrise / sunset times use
 		return Phase.DAY
 	return Phase.TWILIGHT if el > TWILIGHT_DEG else Phase.NIGHT
 
 
 ## The day as consecutive bands [[from_h, to_h, Phase], ...] covering 0..24, at 5 min resolution.
-static func bands(day: float) -> Array:
+static func bands(day: float, lat_deg := SkyTime.LAT, lon_deg := SkyTime.LON) -> Array:
 	var out := []
 	var n := int(round(24.0 / SAMPLE_H))
 	var start := 0.0
-	var cur := phase_at(0.5 * SAMPLE_H, day)
+	var cur := phase_at(0.5 * SAMPLE_H, day, lat_deg, lon_deg)
 	for i in range(1, n):
-		var p := phase_at((i + 0.5) * SAMPLE_H, day)
+		var p := phase_at((i + 0.5) * SAMPLE_H, day, lat_deg, lon_deg)
 		if p != cur:
 			out.append([start, i * SAMPLE_H, cur])
 			start = i * SAMPLE_H

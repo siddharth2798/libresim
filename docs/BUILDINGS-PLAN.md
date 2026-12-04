@@ -1,0 +1,188 @@
+# Buildings plan: less "every building is the same box"
+
+Status: PLAN ONLY (nothing implemented). Written 2026-12-04 from reading the code and from web searches
+(forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
+benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
+
+## 1. What exists today (verified in code)
+
+Pipeline: `tools/04_osm_extract.py` -> `tools/10_buildings.py` + `tools/building_geom.py` -> `buildings/<tx>_<ty>.bin` (BLD2)
+-> `game/world/buildings.gd` (one MeshInstance3D per level-0 tile, one shared `building.gdshader` material, radius 9 km,
+hidden above 2,500 m AGL) -> `game/world/building.gdshader` (all look is procedural, no textures).
+
+Already good (do not redo): per-building hash gives wall colour (Indian palette), window shape and rhythm, shopfronts with
+signs, balconies, glass curtain-wall towers, weathering and rain streaks, floor slabs, night windows, parapet strip,
+stairwell boxes, hexagonal water tanks on big flat roofs, tiled hip roofs on small 4-corner buildings (30 % in the grid,
+75 % in the Konkan-Kerala corridor), researched terminal look, landmark terminal models.
+
+## 2. Why they still read as "the same shape" (causes, in order of effect)
+
+1. **Silhouette is always an extruded footprint with a flat top.** Only two roof forms exist: flat and hip, and hip is only
+   for 4-corner footprints under 150 m2 and under 7.5 m. No gable, no skillion, no shed, no dome, no pitched-with-overhang.
+2. **The OSM `building=*` value is thrown away.** `04_osm_extract.py` keeps only height and the outer ring. A temple, a
+   warehouse, a house, an apartment block and a school are all built by the same code.
+3. **Height comes from footprint area plus a hash** where OSM has no tag (most of India). So height tracks area, not use or
+   neighbourhood, and nothing ever steps back (no podium + tower, no setbacks, no stilted ground floor).
+4. **Only the first outer ring of an area is used** (`rings[0]`): multi-polygon buildings lose their parts and every
+   courtyard is filled in. `building:part`, `roof:shape`, `building:colour`, `roof:colour`, `building:material` are ignored.
+5. **One footprint = one prism.** No L, U or T massing is derived from the footprint shape; no annexes, no chimneys, no
+   rooftop clutter beyond one stairwell box and one tank.
+6. **Neighbourhood character is missing.** Dense informal housing (chawl or slum) with tin and tarpaulin roofs, uneven
+   heights, and rooftop tanks looks like planned apartment blocks. Industrial sheds look like houses.
+7. **Roof colour is one 10 m (grid) or 20 m (corridor) Sentinel-2 pixel per building**, so neighbouring roofs share a tone.
+   (The shader already varies roof material by hash, which helps; it is a cheap fix, not a cause.)
+
+## 3. How other sims do it (what to borrow, what not)
+
+Sources are forum threads, wiki pages and press articles; none is official engine documentation.
+
+| Sim | Method | Take | Leave |
+|---|---|---|---|
+| MSFS 2020/2024 | Photogrammetry for ~400 cities (mostly US); elsewhere Blackshark.ai AI reconstructs footprint, storeys and roof from satellite imagery, plus OSM data ([TechCrunch](https://techcrunch.com/2020/08/17/meet-the-startup-that-helped-microsoft-build-the-world-of-flight-simulator), [PC Gamer](https://www.pressreader.com/usa/pc-gamer-us/20201229/284670439721263), [forum](https://forums.flightsimulator.com/t/auto-gen-buildings-a-real-improvement-in-fs2024/692547)). Users complain of same-height blocks, wrong roofs, no churches, mosques, temples, farms or factories ([forum](https://forums.flightsimulator.com/t/with-the-power-of-ai-these-days-as-in-2023-24-rather-than-2020-im-surprised-auto-gen-buildings-in-fs2020-still-look-so-poor-in-many-places/633094)). | The lesson: footprint alone is not enough; storeys and roof must come from data, and culturally specific building types matter. | The AI pipeline (needs a trained model and imagery licence). |
+| X-Plane (OSM2XP, scenery tools) | Buildings are **facades** (a parametric wall with floor and window rules, optional roof) plus 3D objects, chosen per building type; autogen works on city blocks ([facade overview](https://developer.x-plane.com/article/facade-overview/), [OSM2XP](https://github.com/32kda/osm2xp)). Roof is a solid colour sampled from a spot on the facade texture, several spots chosen at random. | Type-driven facade and roof choice; a block-level view of density and height. Our shader already does the facade part procedurally. | Facade texture libraries (art assets). |
+| FlightGear (osm2city) | Procedural from OSM: building types, `roof:shape`, parts, a registry that matches facade textures to roofs with requires/provides ([osm2city](https://wiki.flightgear.org/OSM2City), [textures](https://wiki.flightgear.org/Osm2city.py_Textures)). Texture choice is mostly random; the project itself lists "more diversified facade textures" as a wish ([proposal](https://wiki.flightgear.org/Hackathon_Proposal:_more_diversified_facade_textures_osm2city)). | The tag-driven approach: read `building`, `roof:shape`, `building:part`, levels, colour and material, and pick geometry and look from them. Same free data we already have. | The texture atlas (one small atlas was its known limit). |
+
+Conclusion: the realistic and art-free route is osm2city's: **use more of the OSM tags, derive massing and roof forms
+procedurally, and classify neighbourhoods from land-use data**. Our shader already does what X-Plane facades do.
+
+## 4. Rules every step obeys
+
+- **No art assets.** Geometry is generated in `tools/` from footprints, tags and land-use data; look stays in the shader.
+- **Pipeline, not runtime** (rules 1, 9). Everything is built offline in `10_buildings.py`; runtime cost is mesh size only.
+- **Vertex and memory budget** (rules 20, 21, 22). Corridor meshes are about 0.3 GB for 1.8 M buildings with a ~600 MB budget.
+  Add detail only for buildings that can show it (large or tall or near a landmark), never one extra vertex per house.
+  Measure vertices per tile before and after in `10_buildings.py` output and keep the total under budget.
+- **Far-to-near detail split** (rules 2, 15). Fine detail (ridges, AC units, chimneys, cornices) goes in a second surface or
+  mesh per tile that is hidden past about 1.5 km; the base mesh stays as it is.
+- **Format compatibility.** Keep BLD2 readable; any new vertex data goes through a new magic (BLD3) with the game still
+  reading BLD1 and BLD2, or through spare bits in CUSTOM0/CUSTOM1 (`building_geom.py` header lists the layout).
+- **Every graphics form** (rules 24-26). Shader changes work on Low (Mobile), High (Forward+) and the Compatibility fallback;
+  no `dFdxFine`, no vendor checks; uniforms only on change.
+- **Files under 300 lines.** `10_buildings.py` is 288 and `building_geom.py` 181: new code goes in new modules
+  (e.g. `building_roofs.py`, `building_massing.py`, `building_class.py`), not into those files.
+- **Collisions stay correct.** `.col` footprints and heights must match the new silhouettes (roof rise included), as hip
+  roofs already do (`rise`).
+- **Tests fail on old behaviour** (rule 32): structure tests on the generated bin (roof types present, height distribution
+  by class, vertex budget) plus `tests/test_trees_buildings.gd` additions; muted frame captures for the look.
+- **Docs** (rule 39): `docs/USAGE.md` and `docs/site/index.html` with every step; pipeline inputs registered in `run.sh`
+  (`OUT`, `IN`, `DEP`, per `docs/RUN-SH.md`).
+
+## 5. The plan (each step ships alone)
+
+### B0. Measure and keep more of the data (2 days, no risk)
+- `04_osm_extract.py`: also write, per building, the `building=*` value (small enum), `building:levels` and `height`
+  separately (so we know which heights are real), `roof:shape`, `roof:levels`, `building:colour`, `roof:colour`,
+  `building:material`, `amenity` (place_of_worship, school, hospital), `religion`, `building:part` flag, and keep **all
+  outer rings and inner rings** of an area (courtyards). New footprint file version; the old reader stays.
+- Report (counts only, no data read into chat): how many buildings carry each tag in Mumbai-Pune and in the corridor; the
+  share with a real height; the share with `roof:shape`. This decides how far B1-B3 can lean on OSM versus on guessing.
+- Baseline: `10_buildings.py` vertices per tile, mesh MB, `tools/bench.sh` on a dense Mumbai approach, muted captures at four
+  fixed spots (dense Mumbai, Pune outskirts, Kochi, a Konkan village) for before and after. Label "measured on Apple M4 only".
+
+### B1. Classify every building (1 week, low risk)
+- New `tools/building_class.py` returns a class per building from: `building=*` tag; `amenity`/`religion`; footprint area,
+  aspect ratio and corner count; **land-use context** (OSM `landuse` residential, industrial, commercial, retail; WorldCover
+  built-up class already in `terrain/wc`; distance to an airport apron). Classes (initial): house, low-rise informal (chawl
+  or slum cluster), apartment block, high-rise tower, commercial or shop row, industrial shed, warehouse, institution
+  (school, hospital), place of worship, farm or outbuilding, garage or small shed.
+- Class is stored in spare bits of the style byte (6 bits of `pid` already hash colour; extend to class + hash) and drives
+  height, roof form (B2), massing (B3) and shader look (B4). Class tables live in one data file (JSON) so they are tunable
+  without code changes.
+- Heights by class replace the area-only guess: informal housing 1-3 floors with a wide spread; apartment blocks 4-14;
+  towers from the OSM tag, else only where land use and footprint justify it; sheds 5-9 m; small houses 1-2 floors.
+  Heights in a **neighbourhood vary smoothly with a low-frequency noise field** (blocks of similar height, a few outliers),
+  which breaks "every roof at the same level" without randomness that looks like static.
+- Test: class and height distributions per region are stable and deterministic; a building keeps its class when re-run.
+
+### B2. Real roof forms (1.5 weeks, medium risk, biggest visible win)
+- New `tools/building_roofs.py`: gable, skillion (shed), hip (extended beyond 4 corners using the minimum-area bounding
+  rectangle and straight-skeleton-free "ridge along the long axis"), half-hip, pyramid, mansard-lite, dome (place of
+  worship by `religion` and `roof:shape=dome`), saw-tooth for large industrial, barrel for warehouses; overhang (eave) of
+  0.3-0.6 m on pitched roofs. Pick: tag first (`roof:shape`), else class rules, else weighted hash per region (Konkan and
+  Kerala favour pitched tiled roofs; Mumbai flat RCC with tanks).
+- Ridge direction follows the longer axis of the oriented bounding rectangle; non-rectangular footprints use the largest
+  inscribed rectangle for the ridge and flat-top the rest, so there are no broken meshes. Anything that fails a validity
+  check falls back to today's flat roof (never an error).
+- Shader: roof material per roof form (the tile-course code exists; add corrugated metal and asbestos sheet for sheds
+  and informal housing, ridge-line cap, shade each slope by its normal).
+- Collision: `.col` top height includes the rise. Test: every roof form generates a closed, outward-facing, non-degenerate
+  mesh on fuzzed footprints; the fallback triggers for bad input.
+
+### B3. Massing and clutter (1.5 weeks, medium risk)
+- **Setbacks and podium + tower** for towers and big apartment blocks: a podium of 2-4 floors over the footprint, tower on
+  an inset ring (reuse `inset_ring`), optionally a top step and crown. **Stilted ground floor (pilotis)** for some
+  Mumbai-style blocks (ground floor columns only; shader draws the dark open storey).
+- **Footprint-driven wings:** for L, U, T and courtyard shapes (now possible once inner rings are kept), vary the height
+  per wing by a small step so one block reads as several volumes.
+- **Parts:** honour `building:part` with their own heights and roof shapes (landmarks, stepped hotels).
+- **Rooftop clutter**, in the near-detail surface only: AC units on balconies and roofs, chimneys on industrial,
+  solar water heaters, antenna masts, water tanks (cylindrical black tanks are a Mumbai signature; hex tanks exist),
+  and bigger stair and lift boxes. Counts scale by class and area; none for small houses.
+- **Petrol pump canopies, cooling towers, storage tanks, chimneys:** from `man_made`, `power` and `amenity=fuel` tags,
+  only where tagged.
+- Test: heights never exceed the tagged value; podium + tower stays inside the footprint; vertex totals within budget.
+
+### B4. Neighbourhood look in the shader (1 week, low-medium risk)
+- Class and region drive the palette: informal housing in repainted blues, greens and unpainted brick with tarpaulin and
+  sheet roofs; industrial in grey and blue sheet; Kerala in tiled red and cream; Mumbai towers glass or painted concrete.
+- Per-building roof tone: mix the Sentinel pixel with the hash palette and **dither across the roof edge using the pixel
+  neighbourhood** so adjacent roofs do not share exactly one colour; honour `building:colour` and `roof:colour`.
+- Places of worship: white, saffron or green by tag; domes and spires light up at night.
+- Contact and ambient occlusion between close buildings (a fake darkening of the lower wall by the footprint-to-neighbour
+  distance, baked into a vertex attribute offline) so dense areas read as clusters, not isolated boxes.
+- All in `building.gdshader` (244 lines now): move the palettes into a new `building_palette.gdshaderinc` first.
+
+### B5. Landmarks and variety limits (open-ended, optional)
+- Researched landmark models exist for terminals (`terminal_ref.py`). The same data-file approach can hold a short list of
+  famous towers, temples and stadiums (footprint match plus massing recipe), built procedurally, never modelled by hand.
+- A per-region "style card" file (palette, roof weights, height curves) so adding a region means editing data, in line with
+  regions-as-data work.
+
+## 6. Per-preset behaviour
+
+| Preset | Base mesh | Near detail surface | Notes |
+|---|---|---|---|
+| Low | classes, roof forms (cheap), setbacks off | off | same vertex count as today plus roof rise |
+| Medium | classes, roof forms, setbacks | within 1 km | clutter limited to tanks and AC |
+| High | all | within 1.5 km | full clutter |
+| Ultra / Max | all | within 2.5 km | contact darkening baked in |
+| Compatibility | as Low | off | no extra shader features |
+
+Radius, shadows and visibility follow the existing `SceneryQuality` and `VisRanges`; no new quality system.
+
+## 7. Risks
+
+- **Mesh budget.** Roof forms and setbacks add vertices on 1.8 M buildings. Mitigation: classes decide; houses get cheap
+  roofs; clutter is near-only; a hard per-tile budget with measured reporting in `10_buildings.py`.
+- **Wrong guesses read as wrong, not as plain.** A temple tagged as a warehouse looks odd. Mitigation: tags first,
+  heuristics only where unambiguous; unclassified buildings keep today's look.
+- **Polygon edge cases** (thin, concave, self-touching footprints). Mitigation: validity checks and the flat-roof fallback;
+  fuzz tests.
+- **Collision mismatch** with new silhouettes. Mitigation: `.col` generated from the same height numbers; test compares them.
+- **OSM tag coverage may be thin in India.** B0 measures it first; if tags are sparse, B1 heuristics carry more weight.
+- **Re-run cost.** Step 10 is the slowest (about 20 min); step 04 re-runs when its code changes. Keep the stage split so a
+  look-only change (shader) triggers no rebuild.
+
+## 8. Non-goals
+
+- Photogrammetry or AI reconstruction (data and licence, outside the rules).
+- Hand-made building models or texture libraries (no art team).
+- Interiors.
+
+## 9. Effort and order
+
+| Step | Effort | Risk | Needs |
+|---|---|---|---|
+| B0 data, baseline | 2 days | none | none |
+| B1 classes and heights | 1 week | low | B0 |
+| B2 roof forms | 1.5 weeks | medium | B1 |
+| B3 massing and clutter | 1.5 weeks | medium | B1, B2 |
+| B4 neighbourhood look | 1 week | low-medium | B1 |
+| B5 landmarks and region style cards | open | low | B1 |
+
+Recommended start: **B0 then B1**, then B2. B2 changes the skyline most; B1 first because every later step reads the class.
+
+## 10. Docs to update when steps ship
+
+`docs/USAGE.md` (pipeline step 04 and 10 notes, class table, new tests), `docs/site/index.html` handbook (what players see),
+`docs/RUN-SH.md` (step 04 and 10 outputs), `docs/PERFORMANCE-RULES.md` (building budget numbers), `docs/GRAPHICS-PLAN.md` (pointer to this file).

@@ -1,8 +1,9 @@
 extends Node
 ## The day strip of the Weather step (ui/menu/day_math.gd, day_strip.gd): sunrise and sunset from the
 ## game's own sun, the night / twilight / day bands, the pixel <-> time maths and the input handling.
-## Real-world reference (timeanddate.com, Mumbai): 14 Feb sunrise about 07:10, sunset about 18:40 IST;
-## the game has one sky for the whole map (SkyTime.LAT / LON), so every airport shares these times.
+## Real-world reference (timeanddate.com, Mumbai): 14 Feb sunrise about 07:10, sunset about 18:40 IST.
+## These tests use the default place (Mumbai-Pune, SkyTime.LAT / LON); the sun moves with the chosen airport
+## (SkySite.of_airport, passed to DayMath): tests/test_sky_site.gd checks Kochi against Mumbai.
 
 const FEB := 45.0  # day of the year of the game's default date (14 Feb)
 const JUN := 172.0
