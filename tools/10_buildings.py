@@ -12,7 +12,7 @@ Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD3", u32 nverts, u32
         nverts * u8 rgba (CUSTOM0: rgb = roof colour, a = pid << 2 | roof type),
         nverts * u8 rgba (CUSTOM1: wall height cm lo/hi, parapet band / rooftop kind,
           wall height fraction),
-        nidx * u32 indices (walls, parapet, flat or hipped roofs, rooftop boxes and tanks).
+        nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
         Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height).
         The game still reads BLD2 and the old BLD1 (no CUSTOM1).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
@@ -40,6 +40,7 @@ from osgeo import gdal
 import building_class as bc
 import building_context as bx
 import building_geom as bg
+import building_roofs as br
 import building_stats
 import building_tags as BT
 import common as c
@@ -230,9 +231,9 @@ def build_tile(path):
     x0, y0 = hts.x0, hts.y0
     acc = bg.Acc()
     colrec = []
-    pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # tiled hip roofs: common in Konkan / Kerala (0.75), rarer in the cities (0.3)
+    pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
     items = footprints(path)
-    for (_b, _ri, ring, a, (cx, cy)), (cls, h) in zip(items, classify_tile(tx, ty, items)):
+    for (b, _ri, ring, a, (cx, cy)), (cls, h) in zip(items, classify_tile(tx, ty, items)):
         n = len(ring)
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
         pi = int(np.clip((cx - x0) / res, 0, npx))
@@ -248,7 +249,8 @@ def build_tile(path):
         if not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             def rnd(k, cx=cx, cy=cy):
                 return (math.sin(cx * 12.9898 + cy * 78.233 + k * 37.719) * 43758.5453) % 1.0
-            rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, pitch_prob, a, term, cls)
+            roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
+            rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, roof, a, term, cls)
         colrec.append(struct.pack("<Hff", n, base, base + h + rise) + ring.astype("<f4").tobytes())
     if not acc.pos:
         return path.stem, 0, 0
