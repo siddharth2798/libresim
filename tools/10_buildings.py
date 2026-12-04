@@ -45,8 +45,7 @@ DST = c.OUT / "buildings"
 MIN_AREA = 20.0
 SIMPLIFY = 0.6  # m, Douglas-Peucker
 DEFAULT_H = 9.0  # 04_osm_extract marks untagged buildings with this
-CORRIDOR_VRT = c.RAW / "imagery" / "corridor" / "s2_corridor.vrt"
-GRID = R.grid_tiles()
+GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
 
 
 def read_tile(path):
@@ -128,8 +127,8 @@ class Heights:
 def roof_colours(tx, ty):
     """(rgb image, metres per pixel) for a level-0 tile; both sources are in the world TM."""
     x0, y0, s = tx * c.TILE_SIZE, ty * c.TILE_SIZE, c.TILE_SIZE
-    src, res = ((c.RAW / "imagery" / "s2.tif", 10.0) if (tx, ty) in GRID
-                else (CORRIDOR_VRT, c.CORRIDOR_IMG_RES))
+    reg = c.REGISTRY[R.tile_region(tx, ty)]
+    src, res = c.RAW / reg.img_source, reg.img_res_m
     n = int(s / res)
     ds = gdal.Translate("", str(src), format="MEM", projWin=[x0, y0 + s, x0 + s, y0], width=n, height=n)
     return np.dstack([ds.GetRasterBand(b).ReadAsArray() for b in (1, 2, 3)]), res
@@ -222,7 +221,7 @@ def build_tile(path):
     x0, y0 = hts.x0, hts.y0
     acc = bg.Acc()
     colrec = []
-    pitch_prob = 0.3 if (tx, ty) in GRID else 0.75  # tiled hip roofs: common in Konkan / Kerala, rarer in the cities
+    pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # tiled hip roofs: common in Konkan / Kerala (0.75), rarer in the cities (0.3)
     for tagged_h, ring in read_tile(path):
         if len(ring) < 3:
             continue
@@ -266,9 +265,11 @@ def build_tile(path):
 def main():
     DST.mkdir(parents=True, exist_ok=True)
     files = sorted(SRC.glob("*.bin"))
-    if not CORRIDOR_VRT.exists():
-        print(f"WARNING: {CORRIDOR_VRT} missing: corridor tiles skipped")
-        files = [f for f in files if tuple(map(int, f.stem.split("_"))) in GRID]
+    for reg in c.REGISTRY.corridors:  # a missing grid imagery file stays a hard error, as before
+        src =c.RAW / reg.img_source
+        if not src.exists():
+            print(f"WARNING: {src} missing: {reg.id} tiles skipped")
+            files = [f for f in files if R.tile_region(*map(int, f.stem.split("_"))) != reg.id]
     tv, skipped = 0, []
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 12) as ex:
         for name, nv, ni in ex.map(build_tile, files):
