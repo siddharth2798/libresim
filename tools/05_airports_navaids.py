@@ -1,5 +1,5 @@
 """OurAirports CSV -> data/processed/airports.json, navaids.json (world metres + lat/lon).
-Covers both regions: the Mumbai-Pune BBOX and the Konkan-Kerala corridor (osm_regions)."""
+Covers every region of tools/regions/ (Mumbai-Pune grid, Konkan-Kerala corridor, ...; osm_regions)."""
 import csv
 import json
 
@@ -67,8 +67,9 @@ def main():
             "elev_m": round(num(a["elevation_ft"], 0.0) * FT, 2),
             "runways": runways, "freqs": freqs.get(a["ident"], []),
         })
-        if R.region_of(lon, lat) != "mumbai_pune":
-            airports[-1]["region"] = "konkan_kerala"
+        region = R.region_of(lon, lat)
+        if region != R.BASE_REGION:  # the base region's airports carry no tag
+            airports[-1]["region"] = region
 
     navaids = []
     for n in read("navaids"):

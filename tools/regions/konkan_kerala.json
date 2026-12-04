@@ -1,0 +1,22 @@
+{
+  "id": "konkan_kerala",
+  "label": "Konkan-Kerala corridor",
+  "order": 1,
+  "kind": "corridor",
+  "coast": [[72.82, 18.40], [72.95, 17.95], [73.10, 17.50], [73.28, 17.00], [73.33, 16.55],
+            [73.47, 16.06], [73.66, 15.75], [73.80, 15.45], [73.95, 15.10], [74.12, 14.80],
+            [74.35, 14.40], [74.55, 13.97], [74.70, 13.35], [74.82, 12.87], [74.98, 12.50],
+            [75.20, 12.10], [75.36, 11.87], [75.62, 11.50], [75.77, 11.25], [75.88, 10.90],
+            [76.02, 10.55], [76.17, 10.20], [76.24, 9.80]],
+  "sea_deg": 0.30,
+  "land_deg": 1.05,
+  "dem": {"source": "copernicus-glo30", "res_m": 30.0},
+  "imagery": {"source": "imagery/corridor/s2_corridor.vrt", "res_m": 20.0, "level": 1},
+  "airports": {"icao_prefixes": ["VA", "VO"]},
+  "buildings": {
+    "roof_pitch_prob": 0.75,
+    "density": {"zone_airport_m": 8000.0, "zone_city_m": 6000.0, "zone_town_m": 3000.0,
+                "small_m2": 60.0, "thin_every": 4,
+                "airport_types": ["small_airport", "medium_airport", "large_airport"]}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "id": "mumbai_pune",
+  "label": "Mumbai-Pune",
+  "order": 0,
+  "kind": "grid",
+  "bbox": [72.75, 18.30, 74.10, 19.30],
+  "tiles": {"x": [-9, 10], "y": [-7, 8]},
+  "dem": {"source": "copernicus-glo30", "res_m": 30.0},
+  "imagery": {"source": "imagery/s2.tif", "res_m": 10.0, "level": 0},
+  "terrain_meta": "meta.json",
+  "airports": {"icao_prefixes": ["VA"]},
+  "buildings": {"roof_pitch_prob": 0.3}
+}
