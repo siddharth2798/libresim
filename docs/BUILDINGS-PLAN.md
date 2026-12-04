@@ -1,6 +1,6 @@
 # Buildings plan: less "every building is the same box"
 
-Status: PLAN ONLY (nothing implemented). Written 2026-12-04 from reading the code and from web searches
+Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2-B5 planned. Written 2026-12-04 from reading the code and from web searches
 (forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
 benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
 
@@ -137,6 +137,33 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   famous towers, temples and stadiums (footprint match plus massing recipe), built procedurally, never modelled by hand.
 - A per-region "style card" file (palette, roof weights, height curves) so adding a region means editing data, in line with
   regions-as-data work.
+
+### B0 / B1 results (2026-12-04, measured on Apple M4 only)
+
+- **Footprints** (`04_osm_extract.py` + `building_tags.py`, BFP2): 2,383,588 buildings and parts in 1,718 tiles
+  (191 MB), 66.9 k land-use polygons (15 MB). The old footprint layout is still read.
+- **Tag coverage** (counts only): Mumbai-Pune 579,312 buildings + 883 parts: type other than `yes` 10.5 %, real height
+  (`height` or `building:levels`) 4.8 %, `roof:shape` 0.30 %, `roof:colour` 2.7 %, `building:colour` 0.03 %, material
+  0.45 %, amenity 0.45 %, religion 0.15 %, inner rings 0.70 %, several outer rings 0.03 %. Corridor 1,802,202 + 1,191
+  parts: type 12.3 %, real height 0.99 %, `roof:shape` 0.11 %, colours about 0.05 %, amenity 1.37 %, religion 0.45 %,
+  inner rings 0.04 %. `residential=slum` land use is almost absent (5 polygons). So B1-B3 lean on footprint and
+  land-use rules; `roof:shape` can only steer B2 for a few landmarks.
+- **Classes** (`10_buildings.py` report): grid house 51.4 %, informal 5.4 %, apartment 34.7 %, tower 0.6 %, commercial
+  1.2 %, industrial 3.3 %, warehouse 0.5 %, institution 1.3 %, worship 0.2 %, farm 0.2 %, shed 1.0 %, airport 0.1 %;
+  corridor house 82.6 %, apartment 11.8 %, institution 1.8 %, shed 1.3 %, commercial 0.9 %, worship 0.6 %, the rest
+  under 0.5 % each. Corridor tiles without WorldCover data read built-up 0.5 (neutral).
+- **Budget**: vertices 33.66 M (BLD2) -> 33.13 M (BLD3, -1.6 %; grid 10.75 M -> 10.72 M, corridor 22.91 M -> 22.41 M;
+  densest tile 595 k -> 593 k); mesh files 364 -> 357 MB, collision 79 -> 79 MB. Lower houses take fewer hip-roof
+  misses and parapets; every multipolygon outer ring is now built (a few more buildings).
+- **Captures**: `tests/showcase_building_scenes.gd` (`bld_mumbai_dense`, `bld_pune_outskirts`, `bld_kochi`,
+  `bld_konkan_village`, two views each) at Low (Mobile), High (Forward+) and Low (Compatibility), before and after.
+  Small houses drop to 1-2 floors, apartment blocks cluster at similar heights, a few towers rise in dense blocks.
+  Found while checking: on the Compatibility renderer buildings draw nearly black (before and after; not from B1).
+- **Bench** (`SCENES=bld_mumbai_dense PRESETS="low high" RENDERERS="mobile forward_plus" tools/bench.sh`, windows in the
+  foreground, Metal): baseline draws / objects 248 and 244 (Low Mobile, two views), 344 and 352 (High Mobile), 362 and
+  358 (Low Forward+), 483 and 513 (High Forward+). Frame times were noisy (another session benchmarked the GPU at the same
+  time; 60-193 fps). The "after" round is still to run: windowed launches were paused at the user's request. B1 adds no
+  object, material or draw call (same meshes per tile, -1.6 % vertices), so draws should not change.
 
 ## 6. Per-preset behaviour
 

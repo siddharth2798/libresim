@@ -9,6 +9,10 @@ extends Node3D
 var radius := 9000.0  # graphics presets
 const HIDE_AGL := 2500.0
 const MAX_LOADS := 2  # tiles finished per frame
+const FORMATS := ["BLD1", "BLD2", "BLD3"]
+## Building classes of BLD3 tiles (tools/ref/building_classes.json "classes", same order).
+const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",
+	"institution", "worship", "farm", "shed", "airport"]
 
 var _tiles := {}  # Vector2i -> MeshInstance3D (or null while loading)
 var _done: Array = []
@@ -70,7 +74,7 @@ func _load(k: Vector2i) -> void:
 	var raw := FileAccess.get_file_as_bytes(_path(k))
 	var b := raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
 	var magic := b.slice(0, 4).get_string_from_ascii() if b.size() >= 12 else ""
-	if magic != "BLD1" and magic != "BLD2":
+	if not magic in FORMATS:
 		return
 	var nv := b.decode_u32(4)
 	var ni := b.decode_u32(8)
@@ -81,8 +85,9 @@ func _load(k: Vector2i) -> void:
 	o += nv * 12
 	arrays[Mesh.ARRAY_CUSTOM0] = b.slice(o, o + nv * 4)
 	o += nv * 4
-	# BLD2 (tools/building_geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros
-	if magic == "BLD2":
+	# BLD2 (tools/building_geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros.
+	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()).
+	if magic != "BLD1":
 		arrays[Mesh.ARRAY_CUSTOM1] = b.slice(o, o + nv * 4)
 		o += nv * 4
 	else:
@@ -97,6 +102,11 @@ func _load(k: Vector2i) -> void:
 	_mutex.lock()
 	_done.append([k, mesh])
 	_mutex.unlock()
+
+
+## Building class index of a BLD3 vertex from its CUSTOM1 bytes (low 4 bits of the wall height; 0 on BLD1 / BLD2).
+static func class_of(custom1_r: int, magic: String) -> int:
+	return custom1_r & 15 if magic == "BLD3" else 0
 
 
 ## Roof height (m AMSL) of the building containing world (east, north), else -INF.

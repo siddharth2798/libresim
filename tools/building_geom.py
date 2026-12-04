@@ -1,9 +1,11 @@
-"""Building mesh pieces for 10_buildings.py (BLD2 vertex layout).
+"""Building mesh pieces for 10_buildings.py (BLD3 vertex layout; BLD2 is the same without classes).
 
 Per vertex: position, CUSTOM0 = (roof rgb from imagery, style), CUSTOM1 = (height cm lo, hi, band, wall).
   style  = (pid << 2) | roof type (0 flat, 1 hip roof, 2 terminal); pid 0..63 is a per-building hash
            the shader turns into wall colour, window style and so on.
   height = wall height incl. parapet in cm (16 bit); the shader lays floors out from the ground.
+           BLD3: the low 4 bits hold the building class (building_class.py, 0 = unclassified), so the
+           height the shader reads is off by at most 15 cm; class = byte 0 & 15 on every vertex.
   band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank.
   wall   = 0 on the ground ring, 255 on every other ring (the shader interpolates height above ground).
 Terminals (term = Term(...) from terminal_ref.py): roof type 2; walls get their own top ring, so on
@@ -20,6 +22,7 @@ import numpy as np
 from shapely.geometry import Polygon
 
 KIND_BOX, KIND_TANK = 250, 253
+CLASS_MASK = 15
 ROOF_TERMINAL = 2
 BAND_IN = 200
 PARAPET_W, PARAPET_H = 0.55, 0.45
@@ -134,14 +137,15 @@ def hip_roof(acc, q, y_eave, rise_k, t, rgb, style, hcm, x0, y0, base_idx):
     return rise
 
 
-def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, pitch_prob, area, term=None):
+def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, pitch_prob, area, term=None, cls=0):
     """Walls + roof of one CCW footprint; returns extra height above base + h (hip roof rise).
-    term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building."""
+    term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
+    cls: building class (building_class.py), stored in the low 4 bits of the wall-height field (BLD3)."""
     n = len(ring)
     pitched = term is None and n == 4 and area < 150.0 and h <= 7.5 and rnd(1) < pitch_prob
     inner = None if pitched or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
     ph = PARAPET_H if inner is not None else 0.0
-    hcm = int(min(65535, round((h + ph) * 100)))
+    hcm = (min(65535, int(round((h + ph) * 100))) & ~CLASS_MASK & 0xFFFF) | (cls & CLASS_MASK)
     if term is not None:
         pid = int(round(min(max(term[2], 0.0), 1.0) * 63))
         style = (pid << 2) | ROOF_TERMINAL

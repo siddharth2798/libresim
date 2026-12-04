@@ -130,9 +130,11 @@ func test_atlas_layout_and_pixels() -> String:
 	return ""
 
 
-func _write_tile(path: String, bld2: bool) -> void:
+func _write_tile(path: String, bld2: bool, magic := "") -> void:
 	var b := PackedByteArray()
-	b.append_array("BLD2".to_ascii_buffer() if bld2 else "BLD1".to_ascii_buffer())
+	if magic == "":
+		magic = "BLD2" if bld2 else "BLD1"
+	b.append_array(magic.to_ascii_buffer())
 	var head := PackedByteArray()
 	head.resize(8)
 	head.encode_u32(0, 3)
@@ -169,6 +171,39 @@ func test_buildings_load_bld2_and_the_old_bld1_layout() -> String:
 	DirAccess.remove_absolute(dir)
 	bl.free()
 	return err
+
+
+## Buildings plan B1: BLD3 tiles (class in the low 4 bits of the wall height) load like BLD2, unknown magics are
+## refused, and the class list twins tools/ref/building_classes.json.
+func test_buildings_load_bld3_with_classes() -> String:
+	var dir := OS.get_user_data_dir().path_join("bld3_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	_write_tile(dir.path_join("7_7.bin"), true, "BLD3")
+	_write_tile(dir.path_join("8_7.bin"), true, "BLD9")
+	var bl := Buildings.new()
+	bl._dir = dir
+	bl._load(Vector2i(7, 7))
+	bl._load(Vector2i(8, 7))
+	var err := ""
+	if bl._done.size() != 1 or bl._done[0][0] != Vector2i(7, 7):
+		err = "expected only the BLD3 tile to load, got %d meshes" % bl._done.size()
+	elif not ((bl._done[0][1] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM1):
+		err = "BLD3 tile lacks CUSTOM1"
+	for f in ["7_7.bin", "8_7.bin"]:
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+	bl.free()
+	if err != "":
+		return err
+	if Buildings.class_of(48 + 3, "BLD3") != 3 or Buildings.class_of(48 + 3, "BLD2") != 0:
+		return "class_of decodes the low 4 bits of BLD3 only"
+	var json_path := ProjectSettings.globalize_path("res://").path_join("../tools/ref/building_classes.json")
+	var table = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if typeof(table) != TYPE_DICTIONARY:
+		return "cannot read %s" % json_path
+	if table["classes"] != Buildings.CLASSES:
+		return "Buildings.CLASSES differs from building_classes.json"
+	return "" if Buildings.CLASSES.size() <= 16 else "more classes than 4 bits"
 
 
 func test_building_windows_light_up_only_at_night() -> String:
