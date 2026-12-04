@@ -11,6 +11,7 @@ uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D scene_depth : filter_nearest, repeat_disable; // copied frame depth when the march is a smaller view (G7)
 uniform float use_scene_depth = 0.0; // 0: depth_tex. Low / Medium stay on this path (march_jitter stays 0)
 uniform vec2 march_jitter = vec2(0.0); // temporal sample offset, in full-view UV
+uniform float step_phase = 0.0; // per-frame shift of the step offset (CloudTemporal.step_phase), 0 at full resolution
 uniform float depth_flip = 0.0; // 1: scene_depth's v axis is opposite SCREEN_UV
 uniform vec3 cam_world = vec3(0.0);   // camera ENU (east, north, up) m
 uniform vec3 sun_dir = vec3(0.3, 0.8, 0.2);  // render frame, towards the sun
@@ -190,7 +191,7 @@ void fragment() {
 	vec4 pk = vec4(phase_k(cs, 1.0), phase_k(cs, ms_a), phase_k(cs, a2), phase_k(cs, a2 * ms_a));
 	float away = 0.5 - 0.5 * cs;
 	vec3 acc = vec3(1.0, 0.0, 0.0);  // transmittance, and the weighted mean distance of what is seen (for the haze)
-	march(ro, rd, kc, t0, t1, ign(FRAGCOORD.xy), sun_enu, pk, oct, away, light, acc);
+	march(ro, rd, kc, t0, t1, fract(ign(FRAGCOORD.xy) + step_phase), sun_enu, pk, oct, away, light, acc);
 	float trans = acc.x, tw = acc.y, ww = acc.z;
 	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
 	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
