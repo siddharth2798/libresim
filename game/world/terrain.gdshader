@@ -160,7 +160,7 @@ void fragment() {
 	vec3 col = texture(img_tex, uv).rgb;
 	// Sentinel-2 mosaics are dark and slightly blue-shifted; lift for daylight.
 	col = pow(col, vec3(0.85)) * 1.15;
-	float water = smoothstep(0.88, 0.97, texture(lc_tex, lc_uv).r);
+	float lc_r = texture(lc_tex, lc_uv).r, water = smoothstep(0.88, 0.97, lc_r);
 	// road / river ribbons from the signed-distance tile (terrain_roads.gdshaderinc): crisp edges whatever the
 	// imagery shows; rivers join the water branch below, roads are painted over the ground further down
 	float ro_e = 8.0, road = 0.0, river = 0.0, bank = 0.0;
@@ -197,6 +197,7 @@ void fragment() {
 	}
 	col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), c_desat * cls_k);
 	col *= mix(vec3(1.0), c_tint, cls_k);
+	col = terrain_season(col, cc, cw, lc_r, cls_k, textureSize(wc_tex, 0).x > 1);
 	// macro: slow tonal drift (m-scale to km-scale) so far ground is not a flat smear
 	float macro = fbm(v_en * 0.0011) - 0.5 + 0.6 * (fbm(v_en * 0.011) - 0.5);
 	col *= 1.0 + macro * 0.5 * land * smoothstep(300.0, 2500.0, v_dist) * (1.0 - 0.8 * night_level);  // night: no blotches
