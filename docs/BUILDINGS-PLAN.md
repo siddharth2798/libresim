@@ -1,6 +1,7 @@
 # Buildings plan: less "every building is the same box"
 
-Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2-B5 planned. Written 2026-12-04 from reading the code and from web searches
+Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2 implemented 2026-12-05 (see "B2 results");
+B3-B5 planned. Written 2026-12-04 from reading the code and from web searches
 (forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
 benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
 
@@ -164,6 +165,18 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   358 (Low Forward+), 483 and 513 (High Forward+). Frame times were noisy (another session benchmarked the GPU at the same
   time; 60-193 fps). The "after" round is still to run: windowed launches were paused at the user's request. B1 adds no
   object, material or draw call (same meshes per tile, -1.6 % vertices), so draws should not change.
+
+### B2 results (2026-12-05, measured on Apple M4 only)
+
+- `tools/building_roofs.py` (choice) and `tools/building_roof_mesh.py` (meshes); `world/building_roof.gdshaderinc` (materials).
+  Pitched forms are built only on convex, near-rectangular 4-corner footprints (edges 2-60 m, corners 60-120 deg); the
+  plan's inscribed-rectangle ridge for other footprints is not done (they keep the flat roof). Half-hip is a hip with
+  short hip ends; mansard and gambrel tags map to hip; dome on any footprint with room for it.
+- Material sits in the band byte of roof vertices (kind x 40); no format change (still BLD3), no game reader change.
+- Budget: vertices 33.13 M -> 37.18 M (+12 %; grid 10.72 M -> 11.04 M, corridor 22.41 M -> 26.14 M; densest tile
+  593 k -> 613 k), mesh files 357 -> 405 MB, collision 79 MB. Two-sided slopes add indices, not vertices.
+- Not done yet: the muted before / after captures and bench (windowed Godot launches are paused at the user's request);
+  the eave underside is lit like the top (the derived normal cannot tell the sides apart).
 
 ## 6. Per-preset behaviour
 

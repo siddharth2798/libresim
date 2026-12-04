@@ -166,7 +166,7 @@ def test_landuse_and_cover_context():
 def test_bld3_class_bits_keep_height():
     for cls in range(len(bc.CLASS_NAMES)):
         acc = bg.Acc()
-        bg.add_building(acc, SQ * 3.0, 0.0, 0.0, 10.0, 23.47, (100, 100, 100), 5, lambda k: 0.9, 0.0, 900.0, None, cls)
+        bg.add_building(acc, SQ * 3.0, 0.0, 0.0, 10.0, 23.47, (100, 100, 100), 5, lambda k: 0.9, None, 900.0, None, cls)
         hcm = {lo | hi << 8 for lo, hi, _, _ in acc.c1}
         assert len(hcm) == 1
         v = hcm.pop()

@@ -1,7 +1,8 @@
 shader_type spatial;
 render_mode fog_disabled;  // haze is applied below (aerial perspective, as terrain.gdshader)
 // OSM buildings (tools/10_buildings.py, tools/building_geom.py). Per vertex:
-//   CUSTOM0 = roof colour from imagery (rgb) + style (a = pid << 2 | roof type, 0 flat / 1 hip roof / 2 terminal:
+//   CUSTOM0 = roof colour from imagery (rgb) + style (a = pid << 2 | roof type, 0 flat / 1 pitched roof or dome
+//             (material in the band byte, building_roof.gdshaderinc) / 2 terminal:
 //             building_terminal.gdshaderinc, cladding colour on the walls, curtain-wall glazing, even night glow)
 //   CUSTOM1 = wall height in cm (rg, 16 bit), parapet band / rooftop kind (b), height fraction (a)
 // Everything else is procedural and seeded by a hash of the building: wall colour, window shape and
@@ -79,12 +80,7 @@ vec3 roof_palette(float r, vec3 img) {  // flat roofs: imagery, bare concrete, w
 	return mix(base, vec3(0.34, 0.42, 0.32), 0.65);
 }
 
-vec3 tile_palette(float r) {
-	if (r < 0.45) return vec3(0.46, 0.20, 0.12);
-	if (r < 0.75) return vec3(0.58, 0.28, 0.16);
-	if (r < 0.90) return vec3(0.30, 0.16, 0.10);
-	return vec3(0.24, 0.24, 0.25);
-}
+#include "res://world/building_roof.gdshaderinc"
 
 void fragment() {
 	vec3 n_world = normalize(cross(dFdx(v_world), dFdy(v_world)));
@@ -106,13 +102,8 @@ void fragment() {
 			col = band > 251.0 ? vec3(0.04, 0.045, 0.05) : cap * 0.85;
 		} else if (rtype > 1.5) {  // passenger terminal: the researched roof colour
 			col = terminal_roof(roof, v_world, band);
-		} else if (rtype > 0.5) {  // hip roof: tile courses
-			col = mix(tile_palette(rb(id, 12.0)), roof * 1.2, 0.12);
-			float course = v_world.y / 0.17;
-			float fc = fwidth(course);
-			float lines = smoothstep(0.0, 0.25, fract(course));
-			col *= mix(0.88, 0.8 + 0.2 * lines, 1.0 - smoothstep(0.3, 0.7, fc));
-			col *= 0.88 + 0.24 * vnoise(v_world.xz * 0.9 + v_world.y * 1.3);
+		} else if (rtype > 0.5) {  // pitched roof or dome: material from the band byte (building_roof.gdshaderinc)
+			col = pitched_roof(band, id, roof, v_world, n_world);
 		} else {
 			col = roof_palette(rb(id, 10.0), roof);
 			col *= 0.86 + 0.28 * vnoise(v_world.xz * 0.33 + id * 40.0);  // stains and patches
@@ -133,7 +124,9 @@ void fragment() {
 		float age = rb(id, 9.0);
 		vec3 pal = wall_palette(rb(id, 1.0)) * (0.9 + 0.2 * rb(id, 2.0));
 		bool tower = Hh > 32.0 && rb(id, 3.0) < 0.6;
-		if (rtype > 1.5) {  // passenger terminal (no storey windows, balconies or shops)
+		if (rtype > 0.5 && rtype < 1.5 && abs(band - 3.0 * ROOF_KIND_STEP) < 1.0) {  // the steep lower rings of a dome
+			col = pitched_roof(band, id, roof, v_world, n_world);
+		} else if (rtype > 1.5) {  // passenger terminal (no storey windows, balconies or shops)
 			terminal_wall(v_c0.rgb, band / 200.0, floor(s / 4.0) / 63.0, u, hg, Hh, id, night, fog_color, col, emit, gloss);
 		} else if (band > 240.0) {  // sides of a rooftop box / tank
 			col = band > 251.0 ? vec3(0.05, 0.055, 0.06) : pal * 0.8 + 0.1;
