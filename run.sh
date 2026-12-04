@@ -138,7 +138,8 @@ What you see:
 Options:
   --setup-only        do everything but don't launch the game
   --skip-data         skip raw downloads and the pipeline; launch even if data is incomplete
-  --region=R          mumbai_pune | all (default all = also fetch the Konkan-Kerala corridor)
+  --region=R          all (default: also fetches the corridor regions) or the id of one region, i.e. a file in
+                      tools/regions/ (mumbai_pune, konkan_kerala). The corridor is fetched when R is a corridor region.
   --a320              optional: also fetch the FlightGear A320-family data (GPL-2.0-only, ~2.5 MB, tools/22_a320_fetch.sh,
                       pinned commit) and regenerate game/aircraft/a320/{aero,config}.json (step 06a).
                       This does not download the aircraft pack. Build that archive with tools/package/make_pack.sh
@@ -170,7 +171,10 @@ while (($#)); do
   esac
   shift
 done
-case "$REGION" in mumbai_pune|all) ;; *) echo "bad --region=$REGION (mumbai_pune|all)"; exit 2 ;; esac
+[[ $REGION == all || ( $REGION =~ ^[a-z0-9_]+$ && -f tools/regions/$REGION.json ) ]] \
+  || { echo "bad --region=$REGION (all, or the id of a file in tools/regions/)"; exit 2; }
+# Is the corridor (raw data from tools/01d) wanted? Always for "all"; for one region only when its kind is corridor.
+wants_corridor() { [[ $REGION == all ]] || grep -q '"kind": *"corridor"' "tools/regions/$REGION.json"; }
 for f in "${!FORCE[@]}"; do [[ -n ${OUT[$f]:-} ]] || { echo "unknown --force-step=$f"; exit 2; }; done
 
 # ---------------------------------------------------------------- logging / errors
@@ -373,7 +377,7 @@ header 4 "Raw data (data/raw)"
 if ((SKIP_DATA)); then note "skipped (--skip-data)"
 else
   for id in "${RAW_IDS[@]}"; do if raw_active "$id"; then raw_item "$id"; fi; done
-  if [[ $REGION != all ]]; then note "skip  corridor (--region=$REGION)"
+  if ! wants_corridor; then note "skip  corridor (--region=$REGION)"
   elif [[ -z $CORRIDOR ]]; then note "skip  corridor (tools/01d_fetch_corridor.* not present yet)"; fi
 fi
 
