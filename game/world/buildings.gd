@@ -21,10 +21,15 @@ var _mat := ShaderMaterial.new()
 var _timer := 0.0
 var _dir := ""
 var collision := BuildingCollision.new()
+## The Compatibility (OpenGL) renderer in Godot 4.7.2 passes one channel per 4 bytes of a custom attribute
+## (RGBA8: only red, buildings drew red; RGBA half: red and green), so there the customs are uploaded as RGBA
+## floats: 24 more bytes per vertex, that renderer only.
+var float_customs := false
 
 
 func _ready() -> void:
 	_mat.shader = preload("res://world/building.gdshader")
+	float_customs = Graphics.renderer() == "gl_compatibility"
 	_dir = Paths.data("buildings")
 	FloatingOrigin.shifted.connect(func(_d): _reposition())
 
@@ -97,11 +102,24 @@ func _load(k: Vector2i) -> void:
 	arrays[Mesh.ARRAY_INDEX] = b.slice(o, o + ni * 4).to_int32_array()
 	var mesh := ArrayMesh.new()
 	var rgba := Mesh.ARRAY_CUSTOM_RGBA8_UNORM
+	if float_customs:
+		arrays[Mesh.ARRAY_CUSTOM0] = to_floats(arrays[Mesh.ARRAY_CUSTOM0], nv)
+		arrays[Mesh.ARRAY_CUSTOM1] = to_floats(arrays[Mesh.ARRAY_CUSTOM1], nv)
+		rgba = Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var fmt := (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
 	_mutex.lock()
 	_done.append([k, mesh])
 	_mutex.unlock()
+
+
+## RGBA8 custom bytes (nv x 4) as RGBA floats with the same 0..1 values (nv x 4 floats), converted natively.
+static func to_floats(rgba8: PackedByteArray, nv: int) -> PackedFloat32Array:
+	if nv == 0:
+		return PackedFloat32Array()
+	var img := Image.create_from_data(nv, 1, false, Image.FORMAT_RGBA8, rgba8)
+	img.convert(Image.FORMAT_RGBAF)
+	return img.get_data().to_float32_array()
 
 
 ## Building class index of a BLD3 vertex from its CUSTOM1 bytes (low 4 bits of the wall height; 0 on BLD1 / BLD2).

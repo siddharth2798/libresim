@@ -206,6 +206,38 @@ func test_buildings_load_bld3_with_classes() -> String:
 	return "" if Buildings.CLASSES.size() <= 16 else "more classes than 4 bits"
 
 
+## Compatibility renderer: Godot 4.7.2 passes one channel per 4 bytes of a custom attribute there (RGBA8 buildings
+## drew red), so Buildings uploads the customs as RGBA floats with the same 0..1 values on that renderer only.
+func test_compat_customs_are_floats_with_the_same_values() -> String:
+	var f := Buildings.to_floats(PackedByteArray([200, 180, 160, 12, 0, 255, 1, 128]), 2)
+	var want := [200, 180, 160, 12, 0, 255, 1, 128]
+	if f.size() != 8:
+		return "expected 8 floats, got %d" % f.size()
+	for i in 8:
+		if absf(f[i] - want[i] / 255.0) > 1e-6:
+			return "channel %d: %.6f, want %.6f" % [i, f[i], want[i] / 255.0]
+	var dir := OS.get_user_data_dir().path_join("bldf_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	_write_tile(dir.path_join("7_7.bin"), true, "BLD3")
+	var bl := Buildings.new()
+	bl._dir = dir
+	bl.float_customs = true
+	bl._load(Vector2i(7, 7))
+	var err := ""
+	if bl._done.size() != 1:
+		err = "float tile did not load"
+	else:
+		var fmt: int = (bl._done[0][1] as ArrayMesh).surface_get_format(0)
+		var c0 := (fmt >> Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) & Mesh.ARRAY_FORMAT_CUSTOM_MASK
+		var c1 := (fmt >> Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) & Mesh.ARRAY_FORMAT_CUSTOM_MASK
+		if c0 != Mesh.ARRAY_CUSTOM_RGBA_FLOAT or c1 != Mesh.ARRAY_CUSTOM_RGBA_FLOAT:
+			err = "customs are not RGBA floats (%d, %d)" % [c0, c1]
+	DirAccess.remove_absolute(dir.path_join("7_7.bin"))
+	DirAccess.remove_absolute(dir)
+	bl.free()
+	return err
+
+
 ## Buildings plan B2: the shader decodes the pitched-roof material with the same step as tools/building_roofs.py,
 ## handles all four kinds, and keeps no renderer-specific derivative (dFdxFine) that the Compatibility path lacks.
 func test_roof_material_step_twins_the_pipeline() -> String:

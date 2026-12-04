@@ -159,7 +159,8 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - **Captures**: `tests/showcase_building_scenes.gd` (`bld_mumbai_dense`, `bld_pune_outskirts`, `bld_kochi`,
   `bld_konkan_village`, two views each) at Low (Mobile), High (Forward+) and Low (Compatibility), before and after.
   Small houses drop to 1-2 floors, apartment blocks cluster at similar heights, a few towers rise in dense blocks.
-  Found while checking: on the Compatibility renderer buildings draw nearly black (before and after; not from B1).
+  Found while checking: on the Compatibility renderer buildings draw nearly black (before and after; not from B1;
+  fixed with B2).
 - **Bench** (`SCENES=bld_mumbai_dense PRESETS="low high" RENDERERS="mobile forward_plus" tools/bench.sh`, windows in the
   foreground, Metal): baseline draws / objects 248 and 244 (Low Mobile, two views), 344 and 352 (High Mobile), 362 and
   358 (Low Forward+), 483 and 513 (High Forward+). Frame times were noisy (another session benchmarked the GPU at the same
@@ -175,8 +176,12 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - Material sits in the band byte of roof vertices (kind x 40); no format change (still BLD3), no game reader change.
 - Budget: vertices 33.13 M -> 37.18 M (+12 %; grid 10.72 M -> 11.04 M, corridor 22.41 M -> 26.14 M; densest tile
   593 k -> 613 k), mesh files 357 -> 405 MB, collision 79 MB. Two-sided slopes add indices, not vertices.
-- Not done yet: the muted before / after captures and bench (windowed Godot launches are paused at the user's request);
-  the eave underside is lit like the top (the derived normal cannot tell the sides apart).
+- Captures (muted) at Low (Mobile) and High (Forward+): tiled hip and gable roofs with eaves on Pune and Kochi houses,
+  flat roofs kept on blocks and towers; no holes. Bench on `bld_mumbai_dense`: draws unchanged (244-513), 4-6 ms
+  average frames (quiet machine; the B0 baseline run was noisy).
+- Compatibility renderer fixed (it drew buildings black, then red, before B0 too): normal faced to the viewer, customs
+  uploaded as RGBA floats on that renderer only (+24 bytes per vertex there). Verified in captures at Pune and Kochi.
+- The eave underside is lit like the top (the derived normal cannot tell the sides apart).
 
 ## 6. Per-preset behaviour
 
