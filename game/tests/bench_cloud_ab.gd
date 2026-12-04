@@ -69,11 +69,17 @@ static func run(s: Node, f: Node, scene: String, sec: float) -> void:
 	print("CLOUDAB scene=%s preset=%s renderer=%s steps=%d march_vp=%s fixed_ms=%.3f adaptive_ms=%.3f fixed_gpu=%.3f adaptive_gpu=%.3f fixed_march_gpu=%.3f adaptive_march_gpu=%.3f" % [
 		scene, Graphics.preset, Graphics.renderer(), layer.steps, march != null and march.render_target_update_mode != SubViewport.UPDATE_DISABLED,
 		m[0][0], m[1][0], m[0][1], m[1][1], m[0][2], m[1][2]])
-	for v in 2:  # the same sky with each stepping, back to back (separate runs differ by the cloud drift)
+	# The same sky with each stepping, back to back (separate runs differ by the cloud drift). Strobes and beacon are
+	# held lit while the pair is saved: their lights also light the aircraft's skin, so one picture caught in a flash
+	# and one between flashes made the aircraft look veiled in a dim overcast (a timing artefact, not cloud).
+	var steady = Props.get_v("debug/lights_steady", null)
+	Props.set_v("debug/lights_steady", true)
+	for v in 2:
 		layer.adaptive = v == 1
 		for i in 30:
 			await RenderingServer.frame_post_draw
 		await s.save("_fixed" if v == 0 else "_adaptive")
+	Props.set_v("debug/lights_steady", steady if steady != null else false)
 	layer.adaptive = force > 0.5 if force >= 0.0 else bool(Graphics.PRESETS[Graphics.preset].get("cloud_adaptive", false))
 	for i in 30:
 		await RenderingServer.frame_post_draw
