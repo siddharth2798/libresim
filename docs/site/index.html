@@ -534,6 +534,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="overview-region">The region</h3>
 <ul>
   <li><strong>Detailed area.</strong> About 145 × 115 km around Mumbai, Navi Mumbai, Thane creek, the Western Ghats and Pune. Terrain is 30 m, imagery 10 m, with 3D buildings from OpenStreetMap.</li>
+  <li><strong>Buildings by kind.</strong> Every building is sorted into a kind (house, dense low housing, apartment block, tower, shop row, factory, warehouse, school or hospital, temple, mosque or church, farm building, shed, airport building) from its map tags, its footprint and the land use around it. The kind sets its height: low, uneven housing in dense quarters, blocks of similar apartment heights, towers only where they are tagged or the district is dense, low sheds in industrial areas. A height on the map always wins.</li>
   <li><strong>Outer ring.</strong> 90 m terrain and 80 m imagery out to about 245 km: Nashik, Ahmednagar, Satara, Kolhapur and the Konkan coast.</li>
   <li><strong>Corridor.</strong> A coastal strip to Kochi at 30 m terrain and 20 m imagery, with Goa, Mangaluru, Kannur, Kozhikode and Kochi, and 13 more airfields.</li>
   <li><strong>Beyond.</strong> Out to about 490 km the terrain is filled from the nearest real data, so the world has no edge.</li>
@@ -1839,7 +1840,7 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
     <tr><td class="mono">05</td><td>Airports and navaids</td></tr>
     <tr><td class="mono">28</td><td>Indian ATS airways from the AAI eAIP, the first time over the network</td></tr>
     <tr><td class="mono">29</td><td>Real ILS records (ident, frequency, category) from the AAI eAIP aerodrome pages, the first time over the network. Offline, it keeps the earlier download</td></tr>
-    <tr><td class="mono">04</td><td>OpenStreetMap extract: runways, roads, water, buildings</td></tr>
+    <tr><td class="mono">04</td><td>OpenStreetMap extract: runways, roads, water, buildings with their tags and courtyards, land use</td></tr>
     <tr><td class="mono">02 / 03</td><td>Height tiles, then imagery tiles</td></tr>
     <tr><td class="mono">06</td><td>C172 flight-model JSON. 06a is the A320, only with <code>--a320</code></td></tr>
     <tr><td class="mono">09</td><td>Runways and taxiways</td></tr>
@@ -1848,7 +1849,7 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
     <tr><td class="mono">13 / 15</td><td>Stands, jetways, taxi graph, and terminal outlines</td></tr>
     <tr><td class="mono">17</td><td>Levelled aprons, smoothed taxiways, no water or trees on the airfield</td></tr>
     <tr><td class="mono">20 / 21 / 27</td><td>Road and river masks, shore distance, airport pavement</td></tr>
-    <tr><td class="mono">14 / 16 / 10</td><td>ILS (the real records of step 29 matched to runway ends, with <code>tools/ils_overrides.json</code>; simulated on the other long runways of airports with no real ILS), landmark terminal models, 3D buildings</td></tr>
+    <tr><td class="mono">14 / 16 / 10</td><td>ILS (the real records of step 29 matched to runway ends, with <code>tools/ils_overrides.json</code>; simulated on the other long runways of airports with no real ILS), landmark terminal models, 3D buildings (each with a kind and a height from it)</td></tr>
   </tbody>
 </table></div>
 <p>The world origin is a local transverse Mercator at 18.75 N, 73.40 E, so map metres are the sim's east-north metres. Juhu is about (−59540, 38628), Mumbai (−55997, 37576), Pune (54856, −18505). Sources and licences are in <a href="#credits">REF 3</a>. The long form, including how to regenerate an aircraft model, is <code>docs/USAGE.md</code>.</p>
