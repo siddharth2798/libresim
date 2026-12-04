@@ -44,8 +44,8 @@ func test_menu_opens_on_the_home_screen_only() -> String:
 		err = "no other screen should be built yet: %s" % [s._screens.keys()]
 	elif s._brand.visible:
 		err = "the small top-bar logo should be hidden on the home screen"
-	elif s.screen("home")._cards.size() != 2:
-		err = "home needs exactly the Free flight and Training cards"
+	elif s.screen("home")._cards.size() != 3:
+		err = "home needs exactly the Free flight, Training and Challenges cards"
 	_close(s)
 	return err
 
@@ -58,10 +58,11 @@ func test_menu_home_choices_and_secondary_actions_emit() -> String:
 	h.open_page.connect(func(p): got.append(p))
 	h._cards[0].pressed.emit()
 	h._cards[1].pressed.emit()
+	h._cards[2].pressed.emit()
 	for b in h._more:
 		b.pressed.emit()
 	h.free()
-	if got != ["flight", "training", "saves", "controls", "options"]:
+	if got != ["flight", "training", "challenges", "saves", "controls", "options"]:
 		return "unexpected signals: %s" % [got]
 	return ""
 
@@ -81,6 +82,13 @@ func test_menu_home_keys_and_remembered_choice() -> String:
 	_key(KEY_2)
 	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[1]:
 		err = "key 2 should focus Training"
+	_key(KEY_3)
+	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[2]:
+		err = "key 3 should focus Challenges"
+	UserOptions._v["start_mode"] = "challenges"
+	h.enter()
+	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[2]:
+		err = "the remembered Challenges card should have the focus"
 	UserOptions._v["start_mode"] = keep
 	_close(s)
 	return err
@@ -173,7 +181,7 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 func test_menu_other_pages_return_home() -> String:
 	var s := _open()
 	var err := ""
-	for id in ["saves", "controls", "options", "training"]:
+	for id in ["saves", "controls", "options", "training", "challenges"]:
 		s.go(id)
 		if _visible_ids(s) != [id] or s.screen(id).pages.size() != 1:
 			err = "%s should show alone" % id

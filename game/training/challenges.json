@@ -1,0 +1,187 @@
+{
+  "_doc": "Challenges: the lesson schema (lessons.json _doc) flown with no coaching, scored out of 1000 (training/challenge_catalog.gd, challenge_score.gd). Extra keys: goal (goal card line), setup.radios ({nav1: {ils: [airport, runway]}}, core/setup_radios.gd), marks (spot at mark_m, stop_line at stop_m: m past the threshold), mark_m (the mark metric is along - mark_m), stop_m, grades[].weight (default 1). Grade bands are first estimates: tune them by flying (docs/CHALLENGES-PLAN.md step 4).",
+  "challenges": [
+    {
+      "id": "xwind_pune",
+      "aircraft": ["c172"],
+      "title": "Crosswind at Pune",
+      "summary": "A gusty wind straight across runway 28 on a hot afternoon. Crab on final, lower the wing into the wind and touch down without drifting.",
+      "goal": "Land on the centreline with no sideways drift at touchdown, and keep it straight on the roll-out.",
+      "learn": ["Touchdown on the centreline", "Nose along the runway at touchdown", "No sideways drift", "Sink rate", "Roll-out straightness"],
+      "minutes": 4,
+      "setup": {"airport": "VAPO", "runway": "28", "start": "air", "air_ft": 1000.0, "air_nm": 3.0, "air_kt": 80.0, "cold": false, "time_h": 15.0, "weather": "Clear",
+                "wind_dir_deg": 4.0, "wind_kt": 15.0, "gust_kt": 20.0, "turbulence": 0.3, "convection": 0.0, "storms": 0.0, "temp_c": 34.0,
+                "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+      "markers": [],
+      "incomplete": "Crosswind landing not completed",
+      "crash_tip": "Crab into the wind on final; just before touchdown lower the right wing and use left rudder to line the nose up with the runway.",
+      "abort": [
+        {"steps": [0, 0], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched down before the runway.", "tip": "Hold the approach path down to the threshold; add a little power if you are sinking short."},
+        {"steps": [0, 0], "when": [["agl", "<", 100], ["dist", ">", 900]], "for": 2.0, "reason": "You got too low, too far from the runway.", "tip": "Stay on the 3° path: two red and two white lights on the PAPI."},
+        {"steps": [0, 0], "when": [["cross", "abs>", 60], ["dist", "<", 1000], ["dist", ">", 0]], "for": 4.0, "reason": "The wind blew you off the approach.", "tip": "Point the nose a little into the wind (to the right) so the aircraft tracks along the extended centreline."},
+        {"steps": [0, 1], "when": [["cross", "abs>", 400], ["dist", ">", 500]], "for": 8.0, "reason": "You are far off the runway centreline.", "tip": "Turn toward the runway early and hold a crab angle into the wind."},
+        {"steps": [1, 1], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold and let the aircraft settle."},
+        {"steps": [2, 2], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Aim at the numbers, not at the threshold edge."},
+        {"steps": [2, 2], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "After touchdown hold the yoke into the wind (to the right) and close the throttle."},
+        {"steps": [2, 2], "when": [["cross", "abs>", 30]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder and keep the right aileron in as you slow down."},
+        {"steps": [2, 2], "when": [["rem", "<", -20]], "for": 0.5, "reason": "You ran off the end of the runway.", "tip": "Brake once the nose wheel is on the ground."}
+      ],
+      "steps": [
+        {"title": "Final", "text": "Fly the approach to runway 28. The wind is from the right: crab into it.",
+         "done": [["along", ">=", -15], ["agl", "<", 150]]},
+        {"title": "Touch down", "text": "Lower the right wing, line the nose up with the left rudder and touch down on the right main wheel first.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_cross", "metric": "cross"}, {"name": "td_crab", "metric": "crab"}, {"name": "td_drift", "metric": "drift"}, {"name": "td_vs", "metric": "vs"}]},
+        {"title": "Roll out", "text": "Keep straight with the rudder, aileron into the wind, and slow to walking pace.",
+         "done": [["gs", "<=", 10]],
+         "track": [{"name": "roll_cl", "metric": "cross", "reduce": "absmax"}]}
+      ],
+      "grades": [
+        {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-3, 3], "ok": [-8, 8], "unit": "m", "weight": 2},
+        {"label": "Nose off the runway line", "source": "rec", "name": "td_crab", "good": [-3, 3], "ok": [-8, 8], "unit": "°", "weight": 2},
+        {"label": "Sideways drift", "source": "rec", "name": "td_drift", "good": [-0.5, 0.5], "ok": [-1.5, 1.5], "unit": "m/s", "weight": 2},
+        {"label": "Touchdown sink rate", "source": "rec", "name": "td_vs", "good": [-250, 20], "ok": [-500, 50], "unit": "fpm", "weight": 1},
+        {"label": "Roll-out straightness", "source": "trk", "name": "roll_cl", "good": [0, 4], "ok": [0, 10], "unit": "m max", "weight": 1}
+      ]
+    },
+    {
+      "id": "ils_mumbai_night",
+      "aircraft": ["c172"],
+      "title": "Monsoon ILS into Mumbai",
+      "summary": "Night, heavy rain and a 600 ft cloud base. Fly the ILS to runway 27 by instruments and land when the approach lights appear.",
+      "goal": "Fly the ILS by instruments through the cloud, see the lights at 200 ft and land.",
+      "learn": ["Localizer, average and worst", "Glideslope, average and worst", "Approach speed", "Touchdown point and centreline"],
+      "minutes": 7,
+      "setup": {"airport": "VABB", "runway": "27", "start": "air", "air_ft": 2000.0, "air_nm": 8.0, "air_kt": 90.0, "cold": false, "time_h": 21.5, "day_of_year": 200.0,
+                "weather": "Monsoon", "cloud_base_ft": 600.0, "visibility_m": 2500.0, "precip": 0.9, "turbulence": 0.45, "convection": 0.3, "storms": 0.0,
+                "wind_dir_deg": 240.0, "wind_kt": 14.0, "gust_kt": 22.0,
+                "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0,
+                "radios": {"nav1": {"ils": ["VABB", "27"]}}},
+      "markers": [],
+      "incomplete": "ILS approach not completed",
+      "crash_tip": "Fly the needles, not the window: small corrections, and do not go below 200 ft until you see the runway lights.",
+      "abort": [
+        {"steps": [0, 0], "when": [["ils_ok", "==", 0]], "for": 60.0, "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway 27 ILS. Turn toward the localizer needle and hold your height until the glideslope needle comes down."},
+        {"steps": [0, 1], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched the ground during the approach (step {n}, {step}).", "tip": "Keep the glideslope needle centred; never descend below it."},
+        {"steps": [0, 1], "when": [["agl", "<", 300], ["dist", ">", 2000]], "for": 2.0, "reason": "Too low, too far out (step {n}, {step}).", "tip": "If the glideslope needle goes up, add power and stop the descent."},
+        {"steps": [1, 1], "when": [["alt", "<", 1023], ["loc", "abs>", 2.5]], "for": 4.0, "reason": "Unstable approach: far off the localizer below 1,000 ft. This is a go-around.", "tip": "Small heading changes of 2 to 5 degrees; a full-scale needle needs a correction early, not late."},
+        {"steps": [1, 1], "when": [["alt", "<", 1023], ["gs_dots", "abs>", 2.5]], "for": 4.0, "reason": "Unstable approach: far off the glideslope below 1,000 ft. This is a go-around.", "tip": "Set about 1,900 RPM and 80 knots on the glideslope; adjust with small power changes."},
+        {"steps": [2, 2], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold."},
+        {"steps": [3, 3], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Follow the glideslope down to the touchdown zone lights."},
+        {"steps": [3, 3], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown."},
+        {"steps": [3, 3], "when": [["cross", "abs>", 35]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder."},
+        {"steps": [3, 3], "when": [["rem", "<", -20]], "for": 0.5, "reason": "You ran off the end of the runway.", "tip": "Brake once the nose wheel is down."}
+      ],
+      "steps": [
+        {"title": "Intercept", "text": "NAV1 is on the runway 27 ILS. Fly the localizer and hold your height until the glideslope comes down to you.",
+         "done": [["ils_ok", "==", 1], ["loc", "abs<", 0.5], ["gs_dots", "abs<", 0.5]], "hold": 3},
+        {"title": "Fly the ILS to 200 ft", "text": "Keep both needles centred. The approach lights appear only near the minimum.",
+         "done": [["alt", "<=", 223]],
+         "track": [{"name": "loc_avg", "metric": "loc", "reduce": "absavg"}, {"name": "gs_avg", "metric": "gs_dots", "reduce": "absavg"},
+                   {"name": "loc_max", "metric": "loc", "reduce": "absmax"}, {"name": "gs_max", "metric": "gs_dots", "reduce": "absmax"},
+                   {"name": "app_ias", "metric": "ias", "reduce": "avg"}]},
+        {"title": "Land", "text": "Lights in sight: continue visually and land in the touchdown zone.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_vs", "metric": "vs"}]},
+        {"title": "Roll out", "text": "Keep straight and slow down.",
+         "done": [["gs", "<=", 15]]}
+      ],
+      "grades": [
+        {"label": "Localizer, average", "source": "trk", "name": "loc_avg", "good": [0, 0.3], "ok": [0, 0.8], "unit": "dots", "weight": 2},
+        {"label": "Glideslope, average", "source": "trk", "name": "gs_avg", "good": [0, 0.3], "ok": [0, 0.8], "unit": "dots", "weight": 2},
+        {"label": "Localizer, worst", "source": "trk", "name": "loc_max", "good": [0, 1], "ok": [0, 2], "unit": "dots", "weight": 0.5},
+        {"label": "Glideslope, worst", "source": "trk", "name": "gs_max", "good": [0, 1], "ok": [0, 2], "unit": "dots", "weight": 0.5},
+        {"label": "Approach speed", "source": "trk", "name": "app_ias", "good": [75, 85], "ok": [68, 92], "unit": "kt avg", "weight": 1},
+        {"label": "Touchdown point", "source": "rec", "name": "td_along", "good": [150, 500], "ok": [60, 800], "unit": "m past the threshold", "weight": 1},
+        {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-4, 4], "ok": [-10, 10], "unit": "m", "weight": 1}
+      ]
+    },
+    {
+      "id": "spot_juhu",
+      "aircraft": ["c172"],
+      "title": "Spot landing at Juhu",
+      "summary": "A precision landing on Juhu's runway 08, in from the sea: put the main wheels on a white bar 150 m past the threshold.",
+      "goal": "Touch down with your main wheels on the white bar, 150 m past the threshold.",
+      "learn": ["Distance from the bar", "Touchdown on centreline", "Sink rate"],
+      "minutes": 3,
+      "setup": {"airport": "VAJJ", "runway": "08", "start": "air", "air_ft": 700.0, "air_nm": 2.0, "air_kt": 75.0, "cold": false, "time_h": 9.0, "weather": "Fair",
+                "wind_dir_deg": 80.0, "wind_kt": 8.0, "gust_kt": 0.0, "turbulence": 0.1, "convection": 0.1, "storms": 0.0,
+                "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+      "markers": [],
+      "marks": ["spot"],
+      "mark_m": 150.0,
+      "incomplete": "Spot landing not completed",
+      "crash_tip": "Fly a steady approach at 65 knots and aim a little before the bar; the flare carries you onto it.",
+      "abort": [
+        {"steps": [0, 0], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched down before the runway.", "tip": "Hold the approach path down to the threshold."},
+        {"steps": [0, 0], "when": [["agl", "<", 80], ["dist", ">", 700]], "for": 2.0, "reason": "You got too low, too far from the runway.", "tip": "Stay on the 3° path; add power if you are low."},
+        {"steps": [1, 1], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold."},
+        {"steps": [2, 2], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Aim a little before the bar, not before the runway."},
+        {"steps": [2, 2], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown."},
+        {"steps": [2, 2], "when": [["cross", "abs>", 30]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder."},
+        {"steps": [2, 2], "when": [["rem", "<", -20]], "for": 0.5, "reason": "You ran off the end of the runway.", "tip": "Brake once the nose wheel is down."}
+      ],
+      "steps": [
+        {"title": "Final", "text": "Fly the approach to runway 08. Find the white bar past the threshold.",
+         "done": [["along", ">=", -15], ["agl", "<", 120]]},
+        {"title": "Touch down on the bar", "text": "Flare and put the main wheels on the white bar.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_mark", "metric": "mark"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_vs", "metric": "vs"}]},
+        {"title": "Roll out", "text": "Keep straight and slow down.",
+         "done": [["gs", "<=", 10]]}
+      ],
+      "grades": [
+        {"label": "Distance from the bar", "source": "rec", "name": "td_mark", "good": [-3, 6], "ok": [-12, 30], "unit": "m", "weight": 4},
+        {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-3, 3], "ok": [-8, 8], "unit": "m", "weight": 1},
+        {"label": "Touchdown sink rate", "source": "rec", "name": "td_vs", "good": [-250, 20], "ok": [-500, 50], "unit": "fpm", "weight": 1}
+      ]
+    },
+    {
+      "id": "short_konkan",
+      "aircraft": ["c172"],
+      "title": "Short field in the Konkan",
+      "summary": "A 992 m strip in the Raigad hills. Full flaps, 61 knots, touch down at the start of runway 18 and stop before the red line.",
+      "goal": "Short-field landing: full flaps, touch down near the start of the runway and stop before the red line, 450 m in.",
+      "learn": ["Stopping point", "Touchdown point", "Touchdown speed", "Approach speed"],
+      "minutes": 4,
+      "setup": {"airport": "IN-0259", "runway": "18", "start": "air", "air_ft": 800.0, "air_nm": 2.5, "air_kt": 70.0, "cold": false, "time_h": 7.5, "weather": "Fair",
+                "wind_dir_deg": 190.0, "wind_kt": 6.0, "gust_kt": 0.0, "turbulence": 0.1, "convection": 0.1, "storms": 0.0, "temp_c": 32.0,
+                "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+      "markers": [],
+      "marks": ["stop_line"],
+      "mark_m": 60.0,
+      "stop_m": 450.0,
+      "incomplete": "Short-field landing not completed",
+      "crash_tip": "Full flaps and 61 knots on final; close the throttle at the threshold, touch down at the slowest speed and brake hard once the nose wheel is down.",
+      "abort": [
+        {"steps": [0, 0], "when": [["dist", "<", 600]], "for": 1.0, "reason": "You were not set up for a short-field landing by 600 m out.", "tip": "Set full flaps (30°) and slow to 61 knots well before short final."},
+        {"steps": [0, 1], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched down before the runway.", "tip": "Aim at the start of the runway, not before it."},
+        {"steps": [0, 1], "when": [["agl", "<", 100], ["dist", ">", 900]], "for": 2.0, "reason": "You got too low, too far from the runway: the hills are close.", "tip": "Stay on the 3° path; add power if you are low."},
+        {"steps": [2, 2], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated down the runway.", "tip": "Close the throttle at the threshold; do not hold the aircraft off."},
+        {"steps": [3, 3], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Aim at the start of the runway."},
+        {"steps": [3, 3], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown."},
+        {"steps": [3, 3], "when": [["cross", "abs>", 25]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder while braking."},
+        {"steps": [3, 3], "when": [["rem", "<", 0]], "for": 0.3, "reason": "You ran off the end of the runway.", "tip": "Brake hard (hold B) as soon as the nose wheel is down."}
+      ],
+      "steps": [
+        {"title": "Configure", "text": "Full flaps (30°) and slow to 61 knots.",
+         "done": [["flaps", ">=", 3], ["ias", "between", [58, 66]]], "hold": 3},
+        {"title": "Short final", "text": "Hold 61 knots on the 3° path to the start of the runway.",
+         "done": [["along", ">=", -15], ["agl", "<", 100]],
+         "track": [{"name": "app_ias", "metric": "ias", "reduce": "avg"}]},
+        {"title": "Touch down", "text": "Close the throttle and touch down at the slowest safe speed.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_ias", "metric": "ias"}]},
+        {"title": "Stop", "text": "Brake hard (B) and stop before the red line.",
+         "done": [["gs", "<=", 2]],
+         "record": [{"name": "stop_along", "metric": "along"}]}
+      ],
+      "grades": [
+        {"label": "Stopping point", "source": "rec", "name": "stop_along", "good": [0, 330], "ok": [0, 450], "unit": "m past the threshold", "weight": 3},
+        {"label": "Touchdown point", "source": "rec", "name": "td_along", "good": [20, 100], "ok": [0, 200], "unit": "m past the threshold", "weight": 2},
+        {"label": "Touchdown speed", "source": "rec", "name": "td_ias", "good": [45, 52], "ok": [42, 57], "unit": "kt", "weight": 1},
+        {"label": "Approach speed", "source": "trk", "name": "app_ias", "good": [59, 64], "ok": [56, 68], "unit": "kt avg", "weight": 1}
+      ]
+    }
+  ]
+}

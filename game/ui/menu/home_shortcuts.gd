@@ -1,6 +1,6 @@
 class_name HomeShortcuts
 extends RefCounted
-## What the home screen offers besides the two big cards: "Fly again" (the last Free-flight setup, saved by
+## What the home screen offers besides the three big cards: "Fly again" (the last Free-flight setup, saved by
 ## Session.save() in user://last_flight.json) and "Continue" (the lesson after the last one flown). Pure
 ## functions, no nodes; each one answers {} when there is nothing to offer, so the home screen shows a
 ## shortcut only when its data exists. Nothing here writes a file.
@@ -104,6 +104,23 @@ static func progress_info(list: Array, stars: Dictionary) -> Dictionary:
 ## it is given (TrainingLogic.load_stars()); nothing is written.
 static func lesson_marks(list: Array, stars: Dictionary) -> Array:
 	return list.map(func(l): return {"title": str(l.title), "stars": clampi(int(stars.get(str(l.id), 0)), 0, 3)})
+
+
+## Texts for the Challenges card: {title: "Spot landing at Juhu · best 812", detail: "2 of 4 challenges flown"}, the highest
+## best of those flown; {} when none was flown. `bests`: ChallengeScore.load_bests().
+static func challenge_info(list: Array, bests: Dictionary) -> Dictionary:
+	var top := {}
+	var n := 0
+	for c in list:
+		var e: Dictionary = bests.get(str(c.id), {})
+		if e.is_empty():
+			continue
+		n += 1
+		if top.is_empty() or int(e.best) > int(top.best):
+			top = {"title": str(c.title), "best": int(e.best)}
+	if n == 0:
+		return {}
+	return {"title": "%s · best %d" % [top.title, top.best], "detail": "%d of %d challenges flown" % [n, list.size()]}
 
 
 ## Saved flights tile line: "No saves yet", else the newest save "Name · 11-04".

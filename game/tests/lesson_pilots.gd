@@ -11,7 +11,7 @@ static func tick(p: Node, dt: float) -> void:
 	if p.ts.run.is_empty():
 		return
 	match Session.training:
-		"landing": landing(p, dt)
+		"landing", "xwind_pune", "spot_juhu", "short_konkan", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
 		"takeoff": takeoff(p, dt)
 		"cruise": cruise(p, dt)
 

@@ -34,4 +34,9 @@ static func draw(c: Control, kind: String, lit: bool) -> void:
 			c.draw_line(Vector2(0, -0.12), Vector2(0.86, 0.04), accent, 0.07)
 			c.draw_line(Vector2(0.86, 0.04), Vector2(0.86, 0.5), accent, 0.07)
 			c.draw_circle(Vector2(0.86, 0.56), 0.1, accent)
+		"challenges":  # a target: two rings and the bull's-eye
+			c.draw_set_transform(centre, 0.0, Vector2.ONE * r * 0.6)
+			c.draw_arc(Vector2.ZERO, 0.95, 0.0, TAU, 48, MenuTheme.TEXT, 0.14, true)
+			c.draw_arc(Vector2.ZERO, 0.56, 0.0, TAU, 40, Color(MenuTheme.TEXT, 0.65), 0.14, true)
+			c.draw_circle(Vector2.ZERO, 0.22, accent)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

@@ -18,6 +18,7 @@ const Flow := preload("res://ui/menu/start_flow.gd")
 ## Single-page screens: name -> [title, page script, prompt]. Each sits in a Frame with a Back button.
 const PAGES := {
 	"training": ["Training", "res://ui/menu/training_page.gd", "Learn to take off, cruise and land, one lesson at a time."],
+	"challenges": ["Challenges", "res://ui/menu/challenges_page.gd", "Hard situations, no help, a score to beat."],
 	"saves": ["Saved flights", "res://ui/menu/saves_page.gd", "Pick up where you left off."],
 	"controls": ["Controls", "res://ui/menu/controls_page.gd", "Keyboard, joystick and gamepad."],
 	"options": ["Options", "res://ui/menu/options_page.gd", "Sound, graphics and flight-control feel."],
@@ -192,8 +193,8 @@ func _build(id: String) -> Control:
 	fr.add_page(p)
 	fr.prompt.text = "%s  ·  %s" % [info[0], info[2]]
 	fr.back_pressed.connect(go.bind("home"))
-	if p.has_signal("start_requested"):  # Training: the bar's big button starts the lesson
-		fr.set_primary("START LESSON  ▶")
+	if p.has_signal("start_requested"):  # Training, Challenges: the bar's big button starts the lesson / challenge
+		fr.set_primary(p.primary_text() if p.has_method("primary_text") else "START LESSON  ▶")
 		fr.primary_pressed.connect(p.start)
 		p.start_requested.connect(_start_lesson)
 		p.changed.connect(func(): fr.summary.text = p.summary())

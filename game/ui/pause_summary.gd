@@ -25,7 +25,7 @@ static func context(flight: Node) -> String:
 		parts.append("Flight from %s" % apt)
 	parts.append(clock())
 	if Session.training != "":
-		parts.append("Lesson: %s" % TrainingLogic.find(Session.training).get("title", Session.training))
+		parts.append("%s: %s" % ["Challenge" if Session.mode == "challenge" else "Lesson", TrainingLogic.current().get("title", Session.training)])
 	if flight and flight.fdm_node.replaying:
 		parts.append("Replay")
 	return "  ·  ".join(parts)

@@ -1,0 +1,81 @@
+class_name TrainingSnapshot
+extends RefCounted
+## The flight as lesson / challenge metrics (training_logic.gd conditions, grades), built at 30 Hz by training_session.gd.
+## Runway-relative metrics use the start runway of the setup (Session.setup airport / runway):
+##   along (m past the threshold), cross (m right of the centreline), dist (m before the threshold), rem (m of runway left),
+##   gp / gp_dev (angle above the threshold crossing point, its deviation from 3°),
+##   crab (heading minus runway heading, wrapped ±180, + nose right), drift (sideways ground speed, m/s, + to the right),
+##   mark (along - mark_m of the lesson; 0 without one).
+## Radio: loc / gs_dots (NAV1 localizer / glideslope deviation in dots, unclamped; + = needle right / up, fly that way),
+##   ils_ok (1 while NAV1 receives a localizer and its glideslope).
+
+var rw := {}  # {thr: Vector2, hdg: deg true, elev: m, length: m}; {} when the runway is unknown
+var mark_m := 0.0
+var _u := Vector2.ZERO  # runway direction (east, north)
+var _r := Vector2.ZERO  # to the right of the runway direction
+
+
+## Use runway `runway` of `airport` from the runway data (`runways`: runways.json "runways"), or set rw to {}.
+func find_runway(runways: Array, airport: String, runway: String) -> void:
+	rw = {}
+	for r in runways:
+		if r.airport != airport:
+			continue
+		for i in 2:
+			var e: Dictionary = r.ends[i]
+			if e.ident == runway or (runway == "" and i == 0):
+				set_runway(Vector2(e.x, e.y), float(e.heading_true), float(e.h), float(r.length))
+				return
+
+
+func set_runway(thr: Vector2, hdg_deg: float, elev: float, length: float) -> void:
+	rw = {"thr": thr, "hdg": hdg_deg, "elev": elev, "length": length}
+	var h := deg_to_rad(hdg_deg)
+	_u = Vector2(sin(h), cos(h))
+	_r = Vector2(cos(h), -sin(h))
+
+
+## Runway-relative part from a position (ENU m), heading (deg true), track (deg true) and ground speed (m/s).
+func runway_metrics(pos: Vector3, hdg_deg: float, track_deg: float, gs_mps: float) -> Dictionary:
+	var out := {"along": 0.0, "cross": 0.0, "gp": 0.0, "gp_dev": 0.0, "dist": 0.0, "rem": 0.0, "crab": 0.0, "drift": 0.0, "mark": 0.0}
+	if rw.is_empty():
+		return out
+	var rel: Vector2 = Vector2(pos.x, pos.y) - (rw.thr as Vector2)
+	out.along = rel.dot(_u)
+	out.cross = rel.dot(_r)
+	if out.along < -50.0:
+		out.gp = rad_to_deg(atan2(pos.z - float(rw.elev) - TrainingMarkers.TCH, -out.along))
+		out.gp_dev = out.gp - TrainingMarkers.PATH_DEG
+	out.dist = maxf(-out.along, 0.0)
+	out.rem = float(rw.length) - out.along
+	out.crab = wrapf(hdg_deg - float(rw.hdg), -180.0, 180.0)
+	out.drift = gs_mps * sin(deg_to_rad(track_deg - float(rw.hdg)))
+	out.mark = out.along - mark_m
+	return out
+
+
+## The whole snapshot from Props and the aircraft position.
+func take(pos: Vector3) -> Dictionary:
+	var p := Props
+	var hdg := fposmod(rad_to_deg(p.get_f("fdm/heading_rad")), 360.0)
+	var gs := p.get_f("fdm/groundspeed_mps")
+	var s := runway_metrics(pos, hdg, rad_to_deg(p.get_f("fdm/track_rad")), gs)
+	s.merge({
+		"ias": Units.mps_to_kt(p.get_f("fdm/cas_mps")), "gs": Units.mps_to_kt(gs),
+		"agl": Units.m_to_ft(p.get_f("fdm/agl_m")), "alt": Units.m_to_ft(pos.z),
+		"vs": Units.mps_to_fpm(p.get_f("fdm/vs_mps")), "hdg": hdg,
+		"bank": rad_to_deg(p.get_f("fdm/roll_rad")), "pitch": rad_to_deg(p.get_f("fdm/pitch_rad")),
+		"throttle": p.get_f("controls/throttle"), "rpm": p.get_f("engine/rpm"), "flaps": float(p.get_v("controls/flaps", 0)),
+		"wow": 1.0 if p.get_b("fdm/wow") else 0.0, "brake": maxf(p.get_f("controls/brake_left"), p.get_f("controls/brake_right")),
+		"pitch_in": p.get_f("controls/pitch"), "pos": pos})
+	s.merge(radio_metrics())
+	return s
+
+
+## NAV1 ILS deviations (avionics/nav_radios.gd publishes them at 30 Hz).
+static func radio_metrics() -> Dictionary:
+	var p := Props
+	var loc := p.get_b("avionics/nav1/valid") and str(p.get_v("avionics/nav1/kind", "")) == "ILS"
+	var gs := loc and p.get_b("avionics/nav1/gs_valid")
+	return {"loc": p.get_f("avionics/nav1/cdi_raw") if loc else 0.0, "gs_dots": p.get_f("avionics/nav1/gs_raw") if gs else 0.0,
+		"ils_ok": 1.0 if gs else 0.0}

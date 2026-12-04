@@ -28,15 +28,16 @@ static func lessons_for(aircraft_id: String) -> Array:
 	return load_lessons().filter(func(l): return suits(l, aircraft_id))
 
 
-## Start a lesson (Session.begin_lesson). If the current aircraft is not one it is written for, the
-## flight is set up with the first aircraft it lists; end_lesson() restores the pilot's own choice.
-static func begin(lesson: Dictionary, assist: String) -> void:
+## Start a lesson (Session.begin_lesson); `kind` "challenge" for a challenge (ChallengeCatalog.begin). If the current
+## aircraft is not one it is written for, the flight is set up with the first aircraft it lists; end_lesson() restores
+## the pilot's own choice.
+static func begin(lesson: Dictionary, assist: String, kind := "lesson") -> void:
 	var setup: Dictionary = lesson.setup
 	var current := str(setup.get("aircraft", Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
 	if not suits(lesson, current):  # decided first: the airborne defaults the lesson leaves open follow that aircraft
 		setup = setup.duplicate()
 		setup.aircraft = str(lesson.aircraft[0])
-	Session.begin_lesson(lesson.id, setup, assist)
+	Session.begin_lesson(lesson.id, setup, assist, kind)
 
 
 static func find(id: String) -> Dictionary:
@@ -44,6 +45,13 @@ static func find(id: String) -> Dictionary:
 		if l.id == id:
 			return l
 	return {}
+
+
+## The lesson or challenge being flown (Session.training, Session.mode), {} in a free flight.
+static func current() -> Dictionary:
+	if Session.training == "":
+		return {}
+	return ChallengeCatalog.find(Session.training) if Session.mode == "challenge" else find(Session.training)
 
 
 static func new_run(lesson: Dictionary) -> Dictionary:
@@ -195,9 +203,9 @@ static func _track(run: Dictionary, tr: Dictionary, v: float) -> void:
 		"absmax": run.trk[k] = maxf(float(run.trk.get(k, 0.0)), absf(v))
 		"max": run.trk[k] = maxf(float(run.trk.get(k, -INF)), v)
 		"min": run.trk[k] = minf(float(run.trk.get(k, INF)), v)
-		"avg":
+		"avg", "absavg":
 			var a: Dictionary = run.trk.get(k, {"sum": 0.0, "n": 0})
-			a.sum += v
+			a.sum += absf(v) if tr.reduce == "absavg" else v
 			a.n += 1
 			run.trk[k] = a
 
