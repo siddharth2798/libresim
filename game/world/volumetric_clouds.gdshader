@@ -4,20 +4,15 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_
 // first of (scene depth, layer exit), so clouds sit correctly in front of or behind
 // terrain and the aircraft, from below, inside or above the layer.
 // Density = coverage map (domes, taller where coverage is stronger) eroded by detail
-// noise; both from tiling noise textures (cheap on integrated GPUs).
+// noise; both from tiling noise textures (cheap on integrated GPUs). density() and its uniforms (noise, base,
+// thickness, coverage, drift, shear, the C1 3D shape) are in cloud_density.gdshaderinc, shared with the parity probe.
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D scene_depth : filter_nearest, repeat_disable; // copied frame depth when the march is a smaller view (G7)
 uniform float use_scene_depth = 0.0; // 0: depth_tex. Low / Medium stay on this path (march_jitter stays 0)
 uniform vec2 march_jitter = vec2(0.0); // temporal sample offset, in full-view UV
 uniform float depth_flip = 0.0; // 1: scene_depth's v axis is opposite SCREEN_UV
-uniform sampler2D noise_lo : filter_linear_mipmap, repeat_enable;  // coverage (seamless)
-uniform sampler2D noise_hi : filter_linear_mipmap, repeat_enable;  // detail (seamless)
 uniform vec3 cam_world = vec3(0.0);   // camera ENU (east, north, up) m
-uniform float cloud_base = 1400.0;
-uniform float cloud_thick = 900.0;
-uniform float coverage = 0.4;
-uniform vec2 wind_offset = vec2(0.0);
 uniform vec3 sun_dir = vec3(0.3, 0.8, 0.2);  // render frame, towards the sun
 uniform vec3 sun_color : source_color = vec3(1.0, 0.97, 0.92);
 uniform vec3 ambient : source_color = vec3(0.5, 0.56, 0.66);
@@ -55,6 +50,7 @@ uniform float sun_gain = 1.0;  // overall scale of the sun term
 global uniform vec3 fog_color;
 global uniform float haze_density;
 #include "res://world/haze_sky.gdshaderinc"
+#include "res://world/cloud_density.gdshaderinc"
 
 void vertex() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -62,23 +58,6 @@ void vertex() {
 #else
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);  // QuadMesh 1x1 -> full screen
 #endif
-}
-
-// Texel sizes in metres (256 px tiling over 9000 m, detail at 6x): the noise is sampled at the mip
-// that matches the march step, so detail finer than the step is averaged away instead of aliasing
-// into salt-and-pepper speckle along the cloud edges (a point sample per step on 5 m texels).
-const float LO_TEXEL = 35.0;
-const float HI_TEXEL = 5.9;
-
-float density(vec3 p, float step_m) {
-	float h = (p.z - cloud_base) / cloud_thick;
-	if (h < 0.0 || h > 1.0) return 0.0;
-	vec2 q = (p.xy + wind_offset) / 9000.0;
-	float cov = textureLod(noise_lo, q, max(log2(step_m / LO_TEXEL), 0.0)).r - (1.0 - coverage) * 0.82;
-	float dome = cov * 2.6 - h * h * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4;
-	if (dome < -0.3) return 0.0;
-	float detail = textureLod(noise_hi, q * 6.0 + vec2(h * 0.35, -h * 0.27), max(log2(step_m / HI_TEXEL) - 2.5, 0.0)).r;
-	return clamp((dome - (1.0 - detail) * 0.32) * 2.2, 0.0, 1.0);
 }
 
 // Henyey-Greenstein phase times 4 pi (mean 1 over the sphere); c = cos(view ray, sun).
