@@ -44,10 +44,15 @@ vec3 ray_at(vec3 ro, vec3 rd, float kc, float t) {
 // One full sample at distance t standing for a segment dt; adds to light and acc = (transmittance, tw, ww).
 float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, float away, inout vec3 light, inout vec3 acc) {
 	// far cloud blends into the layer's mean density, the veil that goes on beyond max_dist (no cut edge)
-	float d = mix(density(p, dt), mean_at((p.z - cloud_base) / cloud_thick), smoothstep(FAR_SHARE * max_dist, max_dist, t));
+	float cell_h;
+	float far_w = smoothstep(FAR_SHARE * max_dist, max_dist, t);
+	float h_slab = (p.z - cloud_base) / cloud_thick;
+	float d = mix(density_h(p, dt, cell_h), mean_at(h_slab), far_w);
 	if (clear_r > 0.0) d *= smoothstep(0.5 * clear_r, clear_r, t);
 	if (d > 0.01) {
-		float h = (p.z - cloud_base) / cloud_thick;
+		// height shading by the cell's own height (C2): dark base, bright top in every cell; the far veil, a mean over
+		// the slab, by the slab share
+		float h = mix(cell_h, clamp(h_slab, 0.0, 1.0), far_w);
 		float od = sun_od(p, sun_enu, dt);
 		float hl = 0.4 + 0.6 * h;
 		float lit = exp(-od) * hl;  // the old sun share: the ambient keeps it, so only the sun term changes

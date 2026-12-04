@@ -47,9 +47,13 @@ float cell_top(float b, float cov, float slab_m, float core) {
 	return slab_m - (slab_m - TOP_MIN_M) * (1.0 - pow(bt, 1.0 + extra)) * (1.0 - smoothstep(0.8, 1.0, cov));
 }
 
-float density(vec3 p, float step_m) {
+// density() and, in cell_h, how far up its own cell p is (0 base .. 1 that cell's top; the slab share on the 2D
+// path and in flat decks, whose top is the slab top): the march shades by it (C2 height shading), so every cell has a
+// dark base and a bright top whatever the slab.
+float density_h(vec3 p, float step_m, out float cell_h) {
 	float hm = p.z - cloud_base;
 	float h = hm / cloud_thick;
+	cell_h = clamp(h, 0.0, 1.0);
 	if (h < 0.0 || h > 1.0) return 0.0;
 	vec2 en = p.xy - shear * (hm / SLAB_REF_M) + wind_offset;
 	vec2 q = en / TILE_M;
@@ -66,6 +70,7 @@ float density(vec3 p, float step_m) {
 	float core = textureLod(noise_lo, q + w / TILE_M, lod).r;
 	float cov = core - (1.0 - coverage) * 0.82;
 	float hn = hm / cell_top(s.b, coverage, cloud_thick, core);
+	cell_h = clamp(hn, 0.0, 1.0);
 	float dome = cov * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
 	if (dome < -0.3) return 0.0;
 	vec3 u = vec3(en + w, p.z) / DETAIL_M;
@@ -73,4 +78,9 @@ float density(vec3 p, float step_m) {
 	// would otherwise average the billows away; the 3D path runs only where the temporal history (G7) smooths the noise
 	float detail = textureLod(detail_3d, u, clamp(log2(step_m / DETAIL_TEXEL) - 3.0, 0.0, 2.0)).r;
 	return clamp((dome + (EROSION_3D - EROSION) * 0.5 - (1.0 - detail) * EROSION_3D) * SHARP_3D, 0.0, 1.0);
+}
+
+float density(vec3 p, float step_m) {
+	float cell_h;
+	return density_h(p, step_m, cell_h);
 }

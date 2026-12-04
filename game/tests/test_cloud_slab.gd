@@ -116,6 +116,59 @@ func test_layer_draws_the_deep_slab_only_on_the_3d_path() -> String:
 	return "" if twin < 1e-6 else "CloudLayer.density_at must follow the deep slab it draws"
 
 
+static func _const(src: String, name: String) -> float:
+	var m := RegEx.create_from_string("const float " + name + " = ([0-9.eE+-]+);").search(src)
+	return float(m.get_string(1)) if m != null else NAN
+
+
+func test_one_shadow_projection_with_a_tall_plane() -> String:
+	var inc := FileAccess.get_file_as_string("res://world/cloud_shadow.gdshaderinc")
+	var want := {"SHADOW_REF_M": CloudShape.SLAB_REF_M, "SHADOW_TALL_SPAN_M": CloudShape.TOP_POW_M,
+		"SHADOW_CORE_LO": CloudShape.CORE_LO, "SHADOW_CORE_HI": CloudShape.CORE_HI, "SHADOW_LOW_M": 360.0}
+	for k in want:
+		if not is_equal_approx(_const(inc, k), float(want[k])):
+			return "cloud_shadow.gdshaderinc %s = %s, want %s" % [k, _const(inc, k), want[k]]
+	if _const(inc, "SHADOW_TALL_M") <= _const(inc, "SHADOW_LOW_M") or _const(inc, "SHADOW_TALL_M") >= CloudField.CU_DEPTH:
+		return "the tall shadow plane must sit inside the tall cells, above the low plane"
+	if not inc.contains("cloud_shadow.w - SHADOW_REF_M"):
+		return "the tall plane must follow the drawn slab (cloud_shadow.w), off at 900 m"
+	for path in ["res://world/terrain.gdshader", "res://world/terrain_water.gdshaderinc", "res://world/vfog_air.gdshader"]:
+		var src := FileAccess.get_file_as_string(path)
+		if not src.contains("cloud_shade(") or src.contains("cloud_shadow.x + 360.0"):
+			return "%s must take the shadow from cloud_shade(), not its own copy" % path
+	return ""
+
+
+func test_shadow_global_carries_the_drawn_slab() -> String:
+	var layer := CloudLayer.new()
+	layer.steps = 24
+	layer._ready()
+	CloudShape.ensure()
+	layer.kind = CloudField.CUMULUS
+	var sun := Color(1.0, 0.95, 0.9)
+	layer.update_layer(Vector3.ZERO, BASE, 0.5, Vector2.ZERO, Vector3.UP, sun, Color.GRAY)
+	var flat := layer.shadow.w
+	layer.detail_3d = true
+	layer.update_layer(Vector3.ZERO, BASE, 0.5, Vector2.ZERO, Vector3.UP, sun, Color.GRAY)
+	var deep := layer.shadow.w
+	layer.free()
+	if not is_equal_approx(flat, CloudField.THICK) or not is_equal_approx(deep, CloudField.CU_DEPTH):
+		return "cloud_shadow.w must be the drawn slab (900 on the 2D path, 2500 for tall cumulus), got %s / %s" % [flat, deep]
+	return ""
+
+
+func test_height_shading_follows_the_cell() -> String:
+	var dens := FileAccess.get_file_as_string("res://world/cloud_density.gdshaderinc")
+	var march := FileAccess.get_file_as_string("res://world/cloud_march.gdshaderinc")
+	if not dens.contains("float density_h(vec3 p, float step_m, out float cell_h)") or not dens.contains("cell_h = clamp(hn, 0.0, 1.0);"):
+		return "density_h must report the height within the cell's own top on the 3D path"
+	if not dens.contains("return density_h(p, step_m, cell_h);"):
+		return "density() must be density_h() (one shape)"
+	if not march.contains("density_h(p, dt, cell_h)") or not march.contains("float h = mix(cell_h, clamp(h_slab, 0.0, 1.0), far_w);"):
+		return "the march must shade by the cell's own height (the slab share only in the far veil)"
+	return ""
+
+
 func test_shader_takes_the_cell_top_in_metres() -> String:
 	var src := FileAccess.get_file_as_string("res://world/cloud_density.gdshaderinc")
 	if not src.contains("float cell_top(float b, float cov, float slab_m, float core)") or not src.contains("hm / cell_top(s.b, coverage, cloud_thick, core)"):

@@ -29,7 +29,7 @@ var drift := Vector2.ZERO
 var air_haze := 1.8e-5  # clear-air haze extinction (1/m) for the clouds' aerial perspective (SkyTime)
 var mean_d := Vector3.ZERO  # mean density at 20 / 50 / 80 % of the layer height (the far veil, _update_mean)
 var _mean_key := -1
-var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, 0)
+var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, drawn slab m)
 var _screen: QuadMesh
 var _up: CloudUpscale
 ## Write-on-change (PERFORMANCE-RULES 10): update_layer and set_inside run every frame, but most of their values
@@ -177,7 +177,7 @@ func _publish_shadow(sun_dir: Vector3, sun_col: Color, base_dark: float) -> void
 	var st := clampf(sun_col.get_luminance() * 1.1, 0.0, 1.0) * clampf(cover * 3.0, 0.0, 1.0) \
 		* (1.0 - clampf(base_dark * 2.0, 0.0, 1.0)) * (1.0 if steps > 0 else 0.0)
 	var wb := FloatingOrigin.wrap_base_value()
-	shadow = Vector4(base, cover, st, 0.0)
+	shadow = Vector4(base, cover, st, slab)  # w: the drawn slab, so tall cells throw tall shadows (cloud_shadow.gdshaderinc)
 	_set_global(&"cloud_shadow", shadow)
 	_set_global(&"cloud_uv_off", Vector2(fposmod(wb.x + drift.x, 9000.0), fposmod(wb.y + drift.y, 9000.0)) / 9000.0)
 	_set_global(&"cloud_sun", sun_dir.normalized())
