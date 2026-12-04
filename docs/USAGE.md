@@ -228,7 +228,7 @@ The first run imports the project (a few seconds). The data is read from `../dat
 
 ### Start screen
 
-The logo splash shows first, then the home screen with two cards: **Free flight** and **Training**. Click one, or press **1** / **2** (or Left / Right) and **Enter**; the last choice is focused. Links below open **Saved flights**, **Controls** and **Options**; **Handbook**, **Credits** and **Quit** are in the top bar. Tab and arrows reach everything. **◀ Back** or **Esc** returns to home.
+The logo splash shows first, then the home screen with three cards: **Free flight**, **Training** and **Challenges**. Click one, or press **1** / **2** / **3** (or Left / Right) and **Enter**; the last choice is focused. The Challenges card shows how many challenges you have flown and your highest best. Links below open **Saved flights**, **Controls** and **Options**; **Handbook**, **Credits** and **Quit** are in the top bar. Tab and arrows reach everything. **◀ Back** or **Esc** returns to home.
 - **Fly again (R)** (Free flight card) starts your last Free-flight setup (`user://last_flight.json`) after the same check as **Fly now**. Not shown when the save is missing or damaged.
 - **Continue: <lesson> (C)** (Training card) starts the lesson after the last one you flew, with full guidance. The card lists every lesson's stars (`user://training.json`). Not shown before the first or after the last lesson.
 
@@ -324,6 +324,22 @@ The landing lesson starts 3 nm out (1,000 ft, 80 kt, flaps up, on the 3° path).
 - **A lesson never leaves you stuck:** if you can no longer finish it (touched down or left the runway too early, far too low or high, floated off the end, settled back after rotating, flew into the ground, crashed) it ends with a "not completed" card (what happened, in which step, what to work on). **Try again** and **F5** put the aircraft back at the lesson start from any state.
 - Lessons are data in `game/training/lessons.json`: steps (`any_order` for tolerant ones), conditions, gauges, grades, `abort` rules. `--air-kt=` sets the IAS of an airborne start.
 
+**Challenges** (home → Challenges, or `--challenge=ID`): hard situations flown with no help, scored out of 1000; your best is kept. Your Free-flight setup is not changed. Plan and rationale: `docs/CHALLENGES-PLAN.md`.
+
+| Challenge (`id`) | Where | Conditions | Scored on |
+|---|---|---|---|
+| **Crosswind at Pune** (`xwind_pune`) | VAPO 28, 3 nm, 1,000 ft | 15 kt gusting 20 from 004°, 34 °C | touchdown on the centreline, nose off the runway line, sideways drift, sink rate, roll-out |
+| **Monsoon ILS into Mumbai** (`ils_mumbai_night`) | VABB 27, 8 nm, 2,000 ft (below the glideslope) | 21:30, Monsoon with a 600 ft base, 2.5 km, heavy rain, 240/14G22; NAV1 already on the ILS | localizer and glideslope (average and worst, in dots), approach speed, touchdown point and centreline |
+| **Spot landing at Juhu** (`spot_juhu`) | VAJJ 08 (in from the sea), 2 nm, 700 ft | Fair, 080/8 | distance of the touchdown from a white bar 150 m past the threshold (short is worse than long), centreline, sink rate |
+| **Short field in the Konkan** (`short_konkan`) | IN-0259 18 (992 m, Raigad hills; a ridge 1.5 km short of 36 is in the way of a 3° approach), 2.5 nm, 800 ft | 07:30, 32 °C, 190/6 | where you stop (red line at 450 m), touchdown point and speed, approach speed |
+
+- **In flight:** a goal card (title, clock, goal, the current phase) and no hints, gauges or markers. Warnings that stand for real cues still sound. Ground marks that are part of the task (the spot bar, the stop line) show at every help level.
+- **Result:** the score, 1–3 stars (800 and up 3, 550 and up 2), each scored item as a percentage, and "New best!" or your best. A run that cannot be finished (the lesson abort rules, a crash, **any landing-gear failure**) ends "not completed" with no score.
+- **Scoring** (`training/challenge_score.gd`): each item is 100 % inside its `good` band, falling linearly to 40 % at the edge of its `ok` band, and 0 beyond it or when it never happened. Total = 1000 × the weighted mean (`weight`, default 1). Bests: `user://challenges.json` (`{id: {best, stars, date, attempts}}`), written only in an interactive game.
+- **Data:** `game/training/challenges.json` uses the lesson schema plus `goal`, `setup.radios` (`{"nav1": {"ils": ["VABB", "27"]}}` tunes NAV1 and the OBS from `ils.json`, `core/setup_radios.gd`), `marks` (`spot` at `mark_m`, `stop_line` at `stop_m`, `training/challenge_marks.gd`), `mark_m`, `stop_m` and grade `weight`. New metrics for both lessons and challenges (`training/training_snapshot.gd`): `crab` (heading minus runway heading), `drift` (sideways m/s, + right), `mark` (m past `mark_m`), `loc` / `gs_dots` (NAV1 ILS deviation in dots, unclamped), `ils_ok`; new track reduce `absavg`.
+- **Code:** `training/challenge_catalog.gd` (load, find, begin), `training/challenge_hud.gd` (extends the lesson HUD), `training/training_cli.gd` (`--lesson`, `--challenge`), `ui/menu/challenges_page.gd`; `Session.mode` is `"lesson"` or `"challenge"`. Tests: `tests/test_challenges.gd`, `tests/test_challenges_page.gd`; fly one with the scripted pilot: `godot --headless --audio-driver Dummy --fixed-fps 120 --path game res://tests/landing_probe.tscn -- --challenge=spot_juhu` (prints `PROBE SCORE`).
+- **Grade bands are first estimates.** Tune them by flying (plan step 4). Gusts and turbulence are random, so two attempts are not identical yet.
+
 **In flight:**
 - **Esc** opens the pause screen: the flight stops behind a blurred backdrop, and the engine, wind, cockpit, radio and spoken callouts go silent until you resume (menu volume is left as you set it; this mute is not saved). Resuming is instant. The left column: **Resume flight**, **Options**, **Weather & time** (F10), **Controls & keys** (J), **Save / Load flight** (F11), **Failures** (F9), **Checklists** (F2), **Instant replay** (R), **Restart flight** (F5), **Quit to main menu**, **Quit game**; the page shows on the right. ↑ ↓ move down the list, ← → cross between list and page, **Enter** selects, the mouse works. **Esc** backs out one level (text field, page, resume). Other keys are ignored while paused; a pad pause button works like Esc. Restart and the two Quit entries need a second click ("Click again to confirm", cancelled by Esc or after 3 s).
 - **Save / load:** Esc → Save / Load flight, **F11** quick-save, **Shift+F11** quick-load. A save keeps position, motion, engine state, fuel, damage, switches, radios, failures, weather and time (`user://saves/`).
@@ -373,6 +389,7 @@ cd game
 | `--fail=ID[,ID…]` / `--fail=ID@min` | failures at start / after N minutes, e.g. `--fail=vacuum_pump,mag_left` (ids: `game/systems/failure_catalog.gd`) |
 | `--random-failures` | one random failure 2–30 min after start |
 | `--lesson=…` | start a training lesson (see "Training mode") |
+| `--challenge=ID` | start a challenge: `xwind_pune`, `ils_mumbai_night`, `spot_juhu`, `short_konkan` (see "Challenges") |
 | `--menu` | open the start screen pre-filled with these options |
 | `--record` | record the session (video + sound) |
 | `--clean` | hide all UI (screenshots) |

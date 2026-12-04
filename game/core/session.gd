@@ -47,6 +47,7 @@ var interactive_override := -1
 ## Training: lesson id ("" = free flight) and assist level (full | light | off). A lesson rewrites `setup`; the
 ## free-flight setup is kept and restored when the menu opens again (end_lesson).
 var training := ""
+var mode := "lesson"  # what `training` names: "lesson" (lessons.json) or "challenge" (challenges.json)
 var assist := "full"
 var _lesson_backup := {}
 var skip_menu := false  # flight options were given on the command line
@@ -116,9 +117,11 @@ func apply_air_defaults(keep: Array = []) -> void:
 
 
 ## Start a lesson: remember the free-flight setup, then let `fn` overwrite it for the lesson.
-func begin_lesson(id: String, lesson_setup: Dictionary, assist_level: String) -> void:
+func begin_lesson(id: String, lesson_setup: Dictionary, assist_level: String, kind := "lesson") -> void:
+	mode = kind
 	if _lesson_backup.is_empty():
 		_lesson_backup = setup.duplicate(true)
+	setup.erase("radios")  # only the lesson's own (core/setup_radios.gd), never a previous one's
 	if lesson_setup.has("weather"):
 		apply_weather_preset(lesson_setup.weather)
 	for k in lesson_setup:
@@ -143,6 +146,7 @@ func end_lesson() -> void:
 		setup = _lesson_backup
 		_lesson_backup = {}
 	training = ""
+	mode = "lesson"
 
 
 ## Fuel and station loads of a (newly chosen) aircraft: its aircraft.json payload.defaults, else the game
@@ -238,16 +242,8 @@ func _parse_args(args: PackedStringArray) -> void:
 	apply_air_defaults(air_given)  # what was not given: the aircraft's own height, distance and speed
 	setup.air_custom = not air_given.is_empty()
 	setup.air_kt_given = "air_kt" in air_given
-	if cmd.has("lesson"):  # --lesson=landing[,light]; live weather stays off so the lesson repeats
-		setup.live_weather = false
-		setup.live_pack = {}
-		var parts: PackedStringArray = str(cmd.lesson).split(",")
-		var lesson := TrainingLogic.find(parts[0])
-		if lesson.is_empty():
-			push_warning("unknown lesson: " + parts[0])
-		else:
-			TrainingLogic.begin(lesson, parts[1] if parts.size() > 1 else "full")
-			skip_menu = true
+	if TrainingCli.apply(cmd):  # --lesson=landing[,light] / --challenge=xwind_pune (training/training_cli.gd)
+		skip_menu = true
 
 
 func _wind(v: String) -> void:  # "270/15" or "270/15G25"

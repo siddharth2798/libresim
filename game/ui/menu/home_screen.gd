@@ -1,12 +1,12 @@
 extends VBoxContainer
-## Start screen, first page: one question, "What would you like to do?", and two large cards: Free
-## flight or Training. When there is history each card also offers a shortcut: "Fly again" (the last
-## Free-flight setup) and "Continue: <next lesson>" (data and rules in home_shortcuts.gd). Saved flights,
-## Controls and Options sit quietly below. Left / Right or 1 / 2 pick a card, R / C use a shortcut, Enter
-## confirms; the last choice is remembered (UserOptions start_mode) and focused next time. Focus order
-## (arrows and Tab): the cards, the shortcuts that are shown, the quiet links.
+## Start screen, first page: one question, "What would you like to do?", and three large cards: Free
+## flight, Training or Challenges. When there is history the first two also offer a shortcut: "Fly again" (the last
+## Free-flight setup) and "Continue: <next lesson>" (data and rules in home_shortcuts.gd); Challenges shows how many
+## were flown and the best score. Saved flights, Controls and Options sit quietly below. Left / Right or 1 / 2 / 3 pick
+## a card, R / C use a shortcut, Enter confirms; the last choice is remembered (UserOptions start_mode) and focused next
+## time. Focus order (arrows and Tab): the cards, the shortcuts that are shown, the quiet links.
 
-signal choose(mode: String)  # "flight" | "training"
+signal choose(mode: String)  # "flight" | "training" | "challenges"
 signal open_page(page: String)  # "saves" | "controls" | "options"
 signal fly_again  # start the last Free-flight setup (start_screen runs the readiness check)
 signal continue_lesson(id: String)  # start this lesson (the one after the last one flown)
@@ -17,6 +17,7 @@ const LOGO := "res://branding/logo.png"
 const MODES := [
 	["flight", "Free flight", "Fly anywhere: pick the airport, aircraft, weather and failures.", "Press 1"],
 	["training", "Training", "Guided lessons: take off, cruise and land, one step at a time.", "Press 2"],
+	["challenges", "Challenges", "Crosswinds, night rain, spot and short-field landings. Beat your score.", "Press 3"],
 ]
 ## [icon, title, page, line under the title]; the Saved flights line is the newest save.
 const MORE := [["save", "Saved flights", "saves", ""], ["pad", "Controls", "controls", "Keyboard, joystick, gamepad"],
@@ -24,8 +25,8 @@ const MORE := [["save", "Saved flights", "saves", ""], ["pad", "Controls", "cont
 const MIN_K := 0.5
 const MAX_K := 1.4
 const MARGIN_X := 56.0  # the start screen's side margins (start_screen.gd)
-const CARDS_W := 884.0  # two cards (410) + their gap (24) + a little air
-const HINT := "Left / Right or 1 / 2 to choose  ·  Enter to confirm"
+const CARDS_W := 1164.0  # three cards (Card.BASE_SIZE.x 360) + two gaps (24) + a little air
+const HINT := "Left / Right or 1 / 2 / 3 to choose  ·  Enter to confirm"
 
 var _cards: Array[Button] = []
 var _logo: TextureRect
@@ -116,6 +117,8 @@ func refresh() -> void:
 	tc.set_last(prog.get("detail", ""), prog.get("title", ""))
 	tc.set_marks(HomeShortcuts.lesson_marks(list, stars) if not prog.is_empty() else [])
 	tc.set_action("Continue: %s  (C)" % _next_lesson.title if not _next_lesson.is_empty() else "", true, "Start the next lesson (key C)")
+	var cp := HomeShortcuts.challenge_info(ChallengeCatalog.load_all(), ChallengeScore.load_bests())
+	_cards[2].set_last(cp.get("detail", ""), cp.get("title", ""))
 	_more[0].set_sub(HomeShortcuts.saves_line(Situation.list_saves()))
 	_hint.text = HINT + ("  ·  R fly again" if fc.action_btn.visible else "") + ("  ·  C continue" if tc.action_btn.visible else "")
 	_link_focus()
@@ -140,7 +143,7 @@ func _link_focus() -> void:
 		order[i].focus_previous = order[i].get_path_to(order[(i - 1 + order.size()) % order.size()])
 	for i in _cards.size():
 		var c: Button = _cards[i]
-		var low: Control = c.action_btn if c.action_btn.visible else _more[0 if i == 0 else n - 1]
+		var low: Control = c.action_btn if c.action_btn.visible else _more[mini(i, n - 1)]
 		c.focus_neighbor_left = c.get_path_to(_cards[maxi(i - 1, 0)])
 		c.focus_neighbor_right = c.get_path_to(_cards[mini(i + 1, _cards.size() - 1)])
 		c.focus_neighbor_top = c.get_path_to(c)
@@ -150,10 +153,10 @@ func _link_focus() -> void:
 		s.focus_neighbor_left = s.get_path_to(sc[maxi(side - 1, 0)] if side >= 0 else s)
 		s.focus_neighbor_right = s.get_path_to(sc[mini(side + 1, sc.size() - 1)] if side >= 0 else s)
 		s.focus_neighbor_top = s.get_path_to(c)
-		s.focus_neighbor_bottom = s.get_path_to(_more[0 if i == 0 else n - 1])
+		s.focus_neighbor_bottom = s.get_path_to(_more[mini(i, n - 1)])
 	for i in n:
 		var b := _more[i]
-		var up: Control = _cards[1 if i == n - 1 else 0]
+		var up: Control = _cards[mini(i, _cards.size() - 1)]  # each quiet link sits under a card
 		if up.action_btn.visible:
 			up = up.action_btn
 		b.focus_neighbor_left = b.get_path_to(_more[maxi(i - 1, 0)])
@@ -178,7 +181,7 @@ func _gap(h: float) -> Control:
 
 ## The home screen follows the room it has, in UI units (the window divided by the UI scale): 1.0 at 1280x720, up to
 ## 1.4 in a bigger window, and down to 0.5 when a large UI scale (125 to 200 %) or a small window leaves less than the
-## design size, so the two cards and the three links always fit side by side instead of running off the screen.
+## design size, so the three cards and the three links always fit side by side instead of running off the screen.
 ## It reads the viewport size, which already is the window in UI units (UiScale).
 func _apply_scale() -> void:
 	var k := scale_for(get_viewport_rect().size)
@@ -196,7 +199,7 @@ func _apply_scale() -> void:
 
 
 ## The home screen's scale for a viewport of this many UI units: the height sets it (720 = 1.0), the width caps it so
-## two cards (410 each) with their gap and the screen margins fit. Clamped to MIN_K .. MAX_K.
+## the three cards (360 each) with their gaps and the screen margins fit. Clamped to MIN_K .. MAX_K.
 static func scale_for(units: Vector2) -> float:
 	return clampf(minf(units.y / 720.0, (units.x - MARGIN_X) / CARDS_W), MIN_K, MAX_K)
 
@@ -205,7 +208,7 @@ static func scale_for(units: Vector2) -> float:
 func enter() -> void:
 	refresh()
 	var last: String = str(UserOptions.get_v("start_mode"))
-	_cards[1 if last == "training" else 0].grab_focus()
+	_cards[maxi(MODES.map(func(m): return m[0]).find(last), 0)].grab_focus()
 
 
 func _pick(i: int) -> void:
@@ -229,6 +232,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_pick(0)
 		KEY_2, KEY_KP_2:
 			_pick(1)
+		KEY_3, KEY_KP_3:
+			_pick(2)
 		KEY_R:
 			if not _cards[0].action_btn.visible:
 				return
@@ -239,7 +244,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_on_continue()
 		KEY_LEFT, KEY_RIGHT:
 			if get_viewport().gui_get_focus_owner() == null:  # a focused card moves the focus itself
-				_pick(0 if e.keycode == KEY_LEFT else 1)
+				_pick(0 if e.keycode == KEY_LEFT else _cards.size() - 1)
 		KEY_ENTER, KEY_KP_ENTER:
 			if get_viewport().gui_get_focus_owner() == null:  # a focused button presses itself
 				enter()

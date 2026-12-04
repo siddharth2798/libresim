@@ -468,6 +468,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#install" data-k="install run.sh macos linux apple silicon a320 download"><span class="no">GEN 2</span><span>Install and run</span></a></li>
         <li><a href="#start-screen" data-k="start screen livery registration fly anyway weather live menu route waypoints flight plan"><span class="no">GEN 3</span><span>Start a flight</span></a></li>
         <li><a href="#training" data-ac="c172" data-k="training lessons takeoff cruise landing c172"><span class="no">GEN 4</span><span>Training</span></a></li>
+        <li><a href="#challenges" data-ac="c172" data-k="challenges score best crosswind ils monsoon night spot landing short field konkan juhu pune mumbai"><span class="no">GEN 5</span><span>Challenges</span></a></li>
         <li class="part">OPS · Flying</li>
         <li><a href="#controls" data-k="keyboard mouse joystick gamepad keys cameras pause sound audio volume thrustmaster captain pack map sidestick quadrant bind assign mapping identify buttons"><span class="no">OPS 1</span><span>Controls, views, pause</span></a></li>
         <li><a href="#c172" data-ac="c172" data-k="cessna 172 skyhawk walkthrough how to fly start to finish no autopilot trim cold start mixture magnetos starter taxi takeoff landing shutdown"><span class="no">OPS 2</span><span>Cessna 172S</span></a></li>
@@ -749,7 +750,7 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
   <a href="#ss-rest">The other steps</a>
   <a href="#ss-options">Options and controls</a>
 </nav>
-<p>After the splash, the home screen asks what you want to do. <strong>Free flight</strong> and <strong>Training</strong> are the two cards. <kbd>1</kbd> / <kbd>2</kbd> or the arrow keys move, <kbd>Enter</kbd> confirms. Handbook, Credits and Quit sit in the top bar.</p>
+<p>After the splash, the home screen asks what you want to do. <strong>Free flight</strong>, <strong>Training</strong> and <strong>Challenges</strong> are the three cards. <kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> or the arrow keys move, <kbd>Enter</kbd> confirms. Handbook, Credits and Quit sit in the top bar.</p>
 
 <h3 id="ss-home">Home</h3>
 <ul>
@@ -855,6 +856,26 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
   <li>If the lesson can no longer be finished it ends with what happened and what to work on. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
 </ul>
 <p>ATC stays quiet in a lesson unless you call. Callouts are on for Full guidance and Hints only, even if you left them off. Minimal leaves them as you set them.</p>
+</section>
+
+<section id="challenges" class="only-c172">
+<h2><span class="no">GEN 5</span><span class="badge c172">C172</span>Challenges</h2>
+<p>Hard situations with no help and a score out of 1000 to beat. Start them from the Challenges card (<kbd>3</kbd> on the home screen) or with <code>--challenge=</code> and an id from the table. They do not change your free-flight setup and never fetch live weather.</p>
+<div class="tbl"><table>
+  <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
+  <tbody>
+    <tr><td>Crosswind at Pune <code>xwind_pune</code></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
+    <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glideslope at 8 nm</td><td>Localizer and glideslope (average and worst), approach speed, touchdown</td></tr>
+    <tr><td>Spot landing at Juhu <code>spot_juhu</code></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
+    <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. Full flaps, 61 kt, stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li>The card on the left shows the goal, a clock and what to do now. There are no hints, gauges or markers, but warnings that stand for real cues still sound.</li>
+  <li>The result gives the score, one to three stars (550 and 800 are the steps), each scored item as a percentage and your best. Your best only goes up.</li>
+  <li>A run that cannot be finished, a crash or a broken landing gear ends "not completed" with no score. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
+  <li>Gusts and turbulence are not the same on every attempt.</li>
+</ul>
 </section>
 
 <p class="part-head">Part OPS · Flying</p>

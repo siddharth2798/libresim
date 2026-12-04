@@ -7,6 +7,9 @@ extends Node
 ## Assist level (Session.assist): full = markers + gauges + hints; light = card + hints + callouts; off = card and warnings only.
 ## A lesson ends graded (all steps done) or "not completed" (touched down or left the approach too early, crashed ...: abort
 ## rules in lessons.json): the pilot always gets a result card. Try again / F5 restarts it.
+## A challenge (Session.mode "challenge", challenge_catalog.gd) runs the same way with no coaching: a goal card with a clock
+## (challenge_hud.gd), its own ground marks (challenge_marks.gd) and a score out of 1000 with a saved best (challenge_score.gd).
+## The snapshot (metrics) is training_snapshot.gd.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
@@ -15,12 +18,14 @@ var airports: AirportBuilder
 var terrain: TerrainQuadtree
 var run: Dictionary = {}
 var _lesson: Dictionary
-var _hud: TrainingHud
+var _hud: TrainingHud  # a ChallengeHud in a challenge
 var _markers: TrainingMarkers
+var _marks: ChallengeMarks  # a challenge's own ground marks (spot, stop line), at every assist level
+var _shot := TrainingSnapshot.new()
 var _rw := {}
-var _u := Vector2.ZERO  # runway direction (east, north)
-var _r := Vector2.ZERO  # to the right of the runway direction
 var _last_along := -1.0e9
+var challenge := false
+var score := {}  # a finished challenge's ChallengeScore.score() plus best / new_best
 var _snap := {}
 var _tick := TickRate.new(TICK_HZ)
 var result_kind := ""  # "" while flying the lesson, then "complete" or "incomplete"
@@ -33,18 +38,26 @@ func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
 	if Session.training == "":
 		set_physics_process(false)
 		return
-	_lesson = TrainingLogic.find(Session.training)
+	challenge = Session.mode == "challenge"
+	_lesson = TrainingLogic.current()
 	if _lesson.is_empty():
-		push_warning("unknown lesson %s" % Session.training)
+		push_warning("unknown %s %s" % [Session.mode, Session.training])
 		set_physics_process(false)
 		return
-	_hud = TrainingHud.new()
+	_hud = ChallengeHud.new() if challenge else TrainingHud.new()
 	get_parent().get_node("UI").add_child(_hud)
 	_hud.setup(_lesson, Session.assist)
 	_hud.retry.connect(retry)
 	_hud.next_lesson.connect(_next_lesson)
 	_hud.to_menu.connect(_to_menu)
-	_find_runway()
+	if airports != null and airports.data != null:
+		_shot.find_runway(airports.data.runways, str(Session.setup.airport), str(Session.setup.runway))
+	_shot.mark_m = float(_lesson.get("mark_m", 0.0))
+	_rw = _shot.rw
+	if not _rw.is_empty() and not (_lesson.get("marks", []) as Array).is_empty():
+		_marks = ChallengeMarks.new()
+		get_parent().add_child(_marks)
+		_marks.setup(_lesson, _rw, t.height_at if t else Callable())
 	if Session.assist == "full" and not _rw.is_empty():
 		_markers = TrainingMarkers.new()
 		get_parent().add_child(_markers)
@@ -76,6 +89,7 @@ func restart() -> void:
 		return
 	run = TrainingLogic.new_run(_lesson)
 	result_kind = ""
+	score = {}
 	_last_along = -1.0e9
 	_hud.reset()
 	_hud.show_step(0)
@@ -87,46 +101,9 @@ func restart() -> void:
 		_markers._highlight_next(-1.0e9)
 
 
-func _find_runway() -> void:
-	var s: Dictionary = Session.setup
-	if airports == null or airports.data == null:
-		return
-	for r in airports.data.runways:
-		if r.airport != s.airport:
-			continue
-		for i in 2:
-			var e: Dictionary = r.ends[i]
-			if e.ident == s.runway or (s.runway == "" and i == 0):
-				_rw = {"thr": Vector2(e.x, e.y), "hdg": float(e.heading_true), "elev": float(e.h), "length": float(r.length)}
-				var h := deg_to_rad(float(_rw.hdg))
-				_u = Vector2(sin(h), cos(h))
-				_r = Vector2(cos(h), -sin(h))
-				return
-
-
+## The flight as metrics now (training_snapshot.gd); the probes' scripted pilots read it too (tests/lesson_pilots.gd).
 func _snapshot() -> Dictionary:
-	var p := Props
-	var pos := fdm_node.position_enu()
-	var along := 0.0
-	var cross := 0.0
-	var gp := 0.0
-	var gp_dev := 0.0
-	if not _rw.is_empty():
-		var rel: Vector2 = Vector2(pos.x, pos.y) - (_rw.thr as Vector2)
-		along = rel.dot(_u)
-		cross = rel.dot(_r)
-		if along < -50.0:
-			gp = rad_to_deg(atan2(pos.z - float(_rw.elev) - TrainingMarkers.TCH, -along))
-			gp_dev = gp - TrainingMarkers.PATH_DEG
-	return {
-		"ias": Units.mps_to_kt(p.get_f("fdm/cas_mps")), "gs": Units.mps_to_kt(p.get_f("fdm/groundspeed_mps")),
-		"agl": Units.m_to_ft(p.get_f("fdm/agl_m")), "alt": Units.m_to_ft(pos.z),
-		"vs": Units.mps_to_fpm(p.get_f("fdm/vs_mps")), "hdg": fposmod(rad_to_deg(p.get_f("fdm/heading_rad")), 360.0),
-		"bank": rad_to_deg(p.get_f("fdm/roll_rad")), "pitch": rad_to_deg(p.get_f("fdm/pitch_rad")),
-		"throttle": p.get_f("controls/throttle"), "rpm": p.get_f("engine/rpm"), "flaps": float(p.get_v("controls/flaps", 0)),
-		"wow": 1.0 if p.get_b("fdm/wow") else 0.0, "brake": maxf(p.get_f("controls/brake_left"), p.get_f("controls/brake_right")),
-		"pitch_in": p.get_f("controls/pitch"), "along": along, "cross": cross, "gp": gp, "gp_dev": gp_dev,
-		"dist": maxf(-along, 0.0), "rem": float(_rw.get("length", 0.0)) - along if not _rw.is_empty() else 0.0, "pos": pos}
+	return _shot.take(fdm_node.position_enu())
 
 
 func _physics_process(dt: float) -> void:
@@ -142,14 +119,21 @@ func update(dt: float) -> void:
 	if fdm_node.fdm.damage.crashed:
 		_abort(TrainingLogic.abort(run, "You crashed during step {n}, {step}.", str(_lesson.get("crash_tip", ""))), true)
 		return
+	if challenge and not fdm_node.fdm.damage.gear_failed.is_empty():  # a broken landing earns no score
+		var ev: Array = fdm_node.fdm.damage.events
+		var why: String = "The landing gear failed during step {n}, {step}" + ((": " + str(ev.back())) if not ev.is_empty() else ".")
+		_abort(TrainingLogic.abort(run, why, str(_lesson.get("crash_tip", ""))), false)
+		return
 	_snap = _snapshot()
 	_update_rings()
 	var ev := TrainingLogic.step(run, _snap, dt)
-	if Session.assist != "off":
+	if Session.assist != "off" or challenge:  # a challenge keeps its warnings (stand-ins for real cues); no hints or gauges
 		for c in ev.say:
 			_coach(str(c[0]), int(c[1]))
 	if not run.done:
 		_hud.update_gauges(_snap, run.s0)
+		if challenge:
+			(_hud as ChallengeHud).set_time(run.t)
 	if ev.completed >= 0:
 		for k in ev.skipped:
 			_notify("✓  " + str(_lesson.steps[k].title), "", Notifications.INFO)
@@ -205,6 +189,13 @@ func _abort(info: Dictionary, crashed: bool) -> void:
 
 func _finish() -> void:
 	result_kind = "complete"
+	if challenge:
+		score = ChallengeScore.score(run)
+		score.merge(ChallengeScore.save_best(str(_lesson.id), int(score.total), int(score.stars)))
+		(_hud as ChallengeHud).show_score(score)
+		if _markers:
+			_markers.clear_beacon()
+		return
 	var grade := TrainingLogic.grade(run)
 	TrainingLogic.save_stars(_lesson.id, grade.stars)
 	var lessons := TrainingLogic.lessons_for(str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))

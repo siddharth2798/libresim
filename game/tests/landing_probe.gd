@@ -98,7 +98,9 @@ func _report() -> void:
 	print("PROBE END t=%.1f step=%d done=%s kind=%s step times=%s" % [t, run.step + 1, run.done, kind, _times.map(func(x): return snappedf(x, 0.1))])
 	if not run.aborted.is_empty():
 		print("PROBE ABORT %s | %s | tip: %s" % [run.aborted.title, run.aborted.reason, run.aborted.tip])
-	if kind == "complete":
+	if kind == "complete" and ts.challenge:
+		print("PROBE SCORE %d stars=%d items=%s" % [ts.score.total, ts.score.stars, ts.score.items.map(func(i): return "%s=%.1f(%d%%)" % [i.label, i.value, roundi(i.frac * 100.0)])])
+	elif kind == "complete":
 		var g := TrainingLogic.grade(run)
 		print("PROBE GRADE stars=%d items=%s" % [g.stars, g.items.map(func(i): return "%s=%.1f(%d)" % [i.label, i.value, i.points])])
 	if args.has("pics"):
