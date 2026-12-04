@@ -37,9 +37,10 @@ global uniform sampler2D apron_mask : filter_linear, repeat_disable;  // ApronMa
 global uniform vec4 apron_mask_box;  // its SW corner (pattern frame, like v_en) and size (m); z = 0: none
 #include "res://world/terrain_landcover.gdshaderinc"
 global uniform sampler2D cloud_noise : filter_linear_mipmap, repeat_enable;  // CloudLayer coverage noise
-global uniform vec4 cloud_shadow;   // x cloud base (m), y coverage, z shadow strength
+global uniform vec4 cloud_shadow;   // x cloud base (m), y coverage, z shadow strength, w drawn slab (m)
 global uniform vec2 cloud_uv_off;   // noise phase of the pattern frame (wrap base + wind drift)
 global uniform vec3 cloud_sun;      // towards the sun, render frame
+#include "res://world/cloud_shadow.gdshaderinc"  // cloud_shade(): the shadow projection, also used by water and vfog
 
 varying float v_dist;
 varying float v_alt;  // absolute altitude of the vertex (render y)
@@ -233,13 +234,8 @@ void fragment() {
 	}
 	// cloud shadows: where the sun's ray to this ground point crosses the cloud layer's coverage noise
 	if (cloud_shadow.z > 0.0 && cloud_sun.y > 0.08) {
-		float t = (cloud_shadow.x + 360.0 - v_alt) / cloud_sun.y;
-		if (t > 0.0 && t < 80000.0) {
-			vec2 q = (v_en + vec2(cloud_sun.x, -cloud_sun.z) * t) / 9000.0 + cloud_uv_off;
-			float cov = textureLod(cloud_noise, q, 0.0).r - (1.0 - cloud_shadow.y) * 0.82;
-			float sh = smoothstep(0.0, 0.45, cov * 2.6 - 0.2) * cloud_shadow.z * smoothstep(0.08, 0.3, cloud_sun.y);
-			col *= 1.0 - 0.55 * sh * (1.0 - 0.6 * water);
-		}
+		float sh = cloud_shade(v_en, v_alt, 0.45, 0.08) * cloud_shadow.z * smoothstep(0.08, 0.3, cloud_sun.y);
+		col *= 1.0 - 0.55 * sh * (1.0 - 0.6 * water);
 	}
 	if (water > 0.0) {
 		vec4 sd4 = texture(sd_tex, lc_uv);

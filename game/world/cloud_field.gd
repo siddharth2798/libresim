@@ -65,8 +65,8 @@ static func _bilinear(img: Image, uv: Vector2) -> float:
 		lerpf(img.get_pixel(xa, yb).r, img.get_pixel(xb, yb).r, fx), fy)
 
 
-## Physics depth (m) of a cloud kind: the drawn 900 m layer for stratiform and clear-sky wisps; cumulus towers to
-## CU_DEPTH and cumulonimbus to CB_TOP_M AMSL over the strongest cores (density_deep). The visual pass keeps the 900 m slab.
+## Physics depth (m) of a cloud kind: the 900 m layer for stratiform and clear-sky wisps; cumulus cells to CU_DEPTH
+## (their own tops inside it, CloudShape.top_m) and cumulonimbus to CB_TOP_M AMSL over the strongest cores (density_deep).
 static func depth_m(base_m: float, kind_name := "") -> float:
 	if kind_name == CUMULONIMBUS:
 		return maxf(CB_TOP_M - base_m, THICK)
@@ -77,29 +77,40 @@ static func top_m(base_m: float, kind_name := "") -> float:
 	return base_m + depth_m(base_m, kind_name)
 
 
-## Density with the towers: the drawn layer as density(), and above its top, for cumulus and cumulonimbus, the columns
-## that are still cloud at the layer top, thinning out over the last 40 % to the kind's top. Continuous at the layer top.
+## The slab density() works in (CLOUD-PLAN C2): CU_DEPTH for cumulus and cumulonimbus on the detailed (3D) shape, which
+## gives each cell its own top so a deep slab adds a few tall cells; THICK for stratiform, clear-sky wisps and the 2D
+## shape (Low, Medium, the fallback, which keep the 900 m layer). The physics always passes detailed = true.
+static func slab_m(kind_name: String, detailed: bool) -> float:
+	return CU_DEPTH if detailed and (kind_name == CUMULUS or kind_name == CUMULONIMBUS) else THICK
+
+
+## The physics density: density() in the kind's slab (cumulus to CU_DEPTH, the same cells as drawn on High+), and for
+## cumulonimbus above that slab the columns still in cloud at its top, thinning out over the last 40 % to CB_TOP_M
+## (the tower is physics only until C3). Continuous at the slab top.
 static func density_deep(p: Vector3, base_m: float, cover: float, drift: Vector2, kind_name := "", shear := Vector2.ZERO) -> float:
-	var slab_top := base_m + THICK
+	var slab := slab_m(kind_name, true)
+	var slab_top := base_m + slab
 	if p.z < slab_top:
-		return density(p, base_m, cover, drift, shear)
+		return density(p, base_m, cover, drift, shear, true, slab)
 	var top := top_m(base_m, kind_name)
 	if p.z >= top or top <= slab_top + 1.0:
 		return 0.0
-	var col := density(Vector3(p.x, p.y, slab_top - 0.01), base_m, cover, drift, shear)
+	var col := density(Vector3(p.x, p.y, slab_top - 0.01), base_m, cover, drift, shear, true, slab)
 	return col * (1.0 - smoothstep(0.6, 1.0, (p.z - slab_top) / (top - slab_top)))
 
 
 ## Cloud density 0..1 at ENU p (east, north, up AMSL), zero below the base and above the top: the shader's density()
-## (world/cloud_density.gdshaderinc) at mip 0. shear: metres the layer top sits downwind of its base (CloudShape.shear).
+## (world/cloud_density.gdshaderinc) at mip 0. shear: metres cloud 900 m up sits downwind of its base (CloudShape.shear).
 ## detailed: the C1 shape (curl warp, per-cell tops, 3D erosion, CloudShape), drawn on High and up; false is the 2D
 ## shape that Low, Medium and the Compatibility fallback draw. The physics always uses the detailed shape, so flying
-## does not depend on the graphics preset; CloudLayer.density_at follows what is drawn.
-static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, shear := Vector2.ZERO, detailed := true) -> float:
-	var h := (p.z - base_m) / THICK
+## does not depend on the graphics preset; CloudLayer.density_at follows what is drawn. slab: the shader's cloud_thick
+## (slab_m); the detailed shape is measured in metres, so a deeper slab only adds height for the tall cells.
+static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, shear := Vector2.ZERO, detailed := true, slab := THICK) -> float:
+	var hm := p.z - base_m
+	var h := hm / slab
 	if h < 0.0 or h > 1.0 or cover <= 0.0:
 		return 0.0
-	var en := Vector2(p.x, p.y) - shear * h + drift
+	var en := Vector2(p.x, p.y) - shear * (hm / CloudShape.SLAB_REF_M) + drift
 	var q := en / TILE_M
 	if not detailed:
 		var cov := lo(q) - (1.0 - cover) * 0.82
@@ -107,10 +118,11 @@ static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, she
 		var detail := hi(q * 6.0 + Vector2(h * 0.35, -h * 0.27))
 		return clampf((dome - (1.0 - detail) * CloudShape.EROSION) * 2.2, 0.0, 1.0)
 	var s := CloudShape.shape_at(q)
-	var w := Vector2(s.x, s.y) * (CloudShape.CURL_M * (0.5 + 0.5 * h))
-	var cov3 := lo(q + w / TILE_M) - (1.0 - cover) * 0.82
-	var hn := h / CloudShape.top_of(s.z, cover)
-	var dome3 := cov3 * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4
+	var w := Vector2(s.x, s.y) * (CloudShape.CURL_M * (0.5 + 0.5 * minf(hm / CloudShape.SLAB_REF_M, 1.0)))
+	var core := lo(q + w / TILE_M)
+	var cov3 := core - (1.0 - cover) * 0.82
+	var hn := hm / CloudShape.top_m(s.z, cover, slab, core)
+	var dome3 := cov3 * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, CloudShape.BASE_RAMP_M, hm)) * 0.4
 	if dome3 < -0.3:
 		return 0.0
 	var d3 := CloudShape.detail_at(Vector3(en.x + w.x, en.y + w.y, p.z) / CloudShape.DETAIL_M)

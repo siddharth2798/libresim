@@ -143,6 +143,8 @@ vec4 quad_mean(vec4 v, vec2 fc) {
 	return v;
 }
 
+#include "res://world/cloud_march.gdshaderinc"
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	float depth = texture(depth_tex, SCREEN_UV).r;
@@ -180,39 +182,16 @@ void fragment() {
 	}
 	float tx = min(t1, scene_dist);  // where the ray really leaves the layer (or hits the scene)
 	t1 = min(tx, max_dist);
-	float dt = max(t1 - t0, 0.0) / float(steps);
-	float t = t0 + dt * ign(FRAGCOORD.xy);
-	float trans = 1.0;
 	vec3 light = vec3(0.0);
-	float tw = 0.0, ww = 0.0;  // weighted mean distance of what is seen (for the haze)
 	vec3 sun_enu = vec3(sun_dir.x, -sun_dir.z, sun_dir.y);
 	float cs = dot(rd, normalize(sun_enu));  // the phase is constant along the ray: once per pixel
 	int oct = clamp(ms_octaves, 1, 4);
 	float a2 = ms_a * ms_a;
 	vec4 pk = vec4(phase_k(cs, 1.0), phase_k(cs, ms_a), phase_k(cs, a2), phase_k(cs, a2 * ms_a));
 	float away = 0.5 - 0.5 * cs;
-	for (int i = 0; i < (t1 > t0 ? steps : 0); i++) {
-		vec3 p = ro + rd * t;
-		p.z += kc * t * t;
-		// far cloud blends into the layer's mean density, the veil that goes on beyond max_dist (no cut edge)
-		float d = mix(density(p, dt), mean_at((p.z - cloud_base) / cloud_thick), smoothstep(0.55 * max_dist, max_dist, t));
-		if (clear_r > 0.0) d *= smoothstep(0.5 * clear_r, clear_r, t);
-		if (d > 0.01) {
-			float h = (p.z - cloud_base) / cloud_thick;
-			float od = sun_od(p, sun_enu, dt);
-			float hl = 0.4 + 0.6 * h;
-			float lit = exp(-od) * hl;  // the old sun share: the ambient keeps it, so only the sun term changes
-			vec3 c = ambient * (1.0 - lit) + sun_color * (sun_energy(od, pk, oct, away) * hl);
-			c *= 1.0 - base_dark * (1.0 - h) * (1.0 - h);
-			float a = 1.0 - exp(-d * dt * 0.006);
-			light += trans * a * c;
-			tw += trans * a * t;
-			ww += trans * a;
-			trans *= 1.0 - a;
-			if (trans < 0.03) break;
-		}
-		t += dt;
-	}
+	vec3 acc = vec3(1.0, 0.0, 0.0);  // transmittance, and the weighted mean distance of what is seen (for the haze)
+	march(ro, rd, kc, t0, t1, ign(FRAGCOORD.xy), sun_enu, pk, oct, away, light, acc);
+	float trans = acc.x, tw = acc.y, ww = acc.z;
 	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
 	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
 	// instead of stopping at the end of the march. Lit like the average of what the march saw.

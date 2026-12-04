@@ -213,12 +213,13 @@ func _update_clouds(dt: float, occl: float, rain: float, hor: Color, light: floa
 	var amb := Color(0.5, 0.56, 0.66).lerp(Color(0.06, 0.07, 0.1) + NightSky.CITY_GLOW * 0.8, 1.0 - day).lerp(hor * 0.95, occl)
 	layer.air_haze = _env.fog_density  # clear-air extinction, before CloudInside turns it into the in-cloud fog
 	layer.shear = CloudShape.shear_now()  # tops lean downwind (CLOUD-PLAN C1), the same lean as the physics
+	layer.kind = str(Props.get_v("environment/cloud_kind", ""))  # cumulus draws its 2.5 km cells on the 3D path (C2)
 	layer.update_layer(w, Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0)), Props.get_f("weather/cloud_cover"),
 		_drift, light_dir, sun_col, amb, occl * 0.5 + rain * 0.25)
 	var d := layer.density_at(w)
 	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
-	if w.z > base_m + WeatherFx.CLOUD_THICK:  # above the drawn layer: inside a cumulus / cumulonimbus tower (physics only)
-		d = maxf(d, CloudField.density_deep(w, base_m, Props.get_f("weather/cloud_cover"), _drift, str(Props.get_v("environment/cloud_kind", "")), layer.shear))
+	if w.z > base_m + layer.slab:  # above the drawn slab: inside a tower the physics has and this preset does not draw
+		d = maxf(d, CloudField.density_deep(w, base_m, Props.get_f("weather/cloud_cover"), _drift, layer.kind, layer.shear))
 	Props.set_v("environment/in_cloud", d > 0.05)
 	# in-cloud look (fog ramping with the density, readable aircraft in outside views, light, wisps): world/cloud_inside.gd
 	_inside.update(dt, cam, _env, params, _sun, layer, d, _env.fog_density, light, hor, _drift, light_dir)

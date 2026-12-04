@@ -99,12 +99,7 @@ float water_sky_blend(float fres) {
 float water_sun_vis(vec2 en, float alt) {
 	float vis = smoothstep(0.03, 0.14, cloud_sun.y) * (1.0 - smoothstep(0.55, 0.92, cloud_shadow.y));
 	if (vis <= 0.0 || cloud_shadow.z <= 0.0) { return vis; }
-	float t = (cloud_shadow.x + 360.0 - alt) / max(cloud_sun.y, 0.08);
-	if (t > 0.0 && t < 80000.0) {
-		vec2 q = (en + vec2(cloud_sun.x, -cloud_sun.z) * t) / 9000.0 + cloud_uv_off;
-		float cov = textureLod(cloud_noise, q, 0.0).r - (1.0 - cloud_shadow.y) * 0.82;
-		vis *= 1.0 - smoothstep(0.0, 0.45, cov * 2.6 - 0.2) * clamp(cloud_shadow.z * 1.5, 0.0, 1.0);
-	}
+	vis *= 1.0 - cloud_shade(en, alt, 0.45, 0.08) * clamp(cloud_shadow.z * 1.5, 0.0, 1.0);
 	return vis;
 }
 

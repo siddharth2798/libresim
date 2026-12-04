@@ -18,7 +18,11 @@ func test_shader_constants_twin_the_script() -> String:
 	var src := FileAccess.get_file_as_string(INC)
 	if src == "":
 		return "cannot read " + INC
-	var want := {"CURL_M": CloudShape.CURL_M, "TOP_MIN": CloudShape.TOP_MIN, "EROSION": CloudShape.EROSION,
+	if not is_equal_approx(CloudShape.TOP_MIN_M, CloudShape.TOP_MIN * CloudShape.SLAB_REF_M):
+		return "TOP_MIN_M must be TOP_MIN of the 900 m slab"
+	var want := {"CURL_M": CloudShape.CURL_M, "TOP_MIN_M": CloudShape.TOP_MIN_M, "EROSION": CloudShape.EROSION,
+		"SLAB_REF_M": CloudShape.SLAB_REF_M, "TOP_POW_M": CloudShape.TOP_POW_M, "BASE_RAMP_M": CloudShape.BASE_RAMP_M,
+		"CORE_W": CloudShape.CORE_W, "CORE_LO": CloudShape.CORE_LO, "CORE_HI": CloudShape.CORE_HI,
 		"EROSION_3D": CloudShape.EROSION_3D, "SHARP_3D": CloudShape.SHARP_3D,
 		"DETAIL_M": CloudShape.DETAIL_M, "TILE_M": CloudField.TILE_M}
 	for k in want:
