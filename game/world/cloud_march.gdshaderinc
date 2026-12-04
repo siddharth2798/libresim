@@ -24,12 +24,15 @@ const float FAR_SHARE = 0.55;  // CloudMarch.FAR_SHARE: share of max_dist where 
 
 // Cheap and conservative: could there be cloud at p? Only the coverage domes, at the probe step's mip, with every
 // cell at the full slab height and a margin for the blur, the curl warp and the 3D erosion bias.
+// (Taller slabs: every cell's top is at most the slab top, so h * h with h the share of the slab stays an upper bound.)
 bool maybe_cloud(vec3 p, float step_m) {
-	float h = (p.z - cloud_base) / cloud_thick;
+	float hm = p.z - cloud_base;
+	float h = hm / cloud_thick;
 	if (h < 0.0 || h > 1.0) return false;
-	vec2 q = (p.xy - shear * h + wind_offset) / TILE_M;
+	vec2 q = (p.xy - shear * (hm / SLAB_REF_M) + wind_offset) / TILE_M;
 	float cov = textureLod(noise_lo, q, max(log2(step_m / LO_TEXEL), 0.0)).r - (1.0 - coverage) * 0.82;
-	return cov * 2.6 - h * h * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4 > -0.3 - SKIP_MARGIN;
+	float ramp = max(smoothstep(0.0, BASE_RAMP_M, hm), smoothstep(0.0, 0.1, h));  // the smaller base penalty of both paths
+	return cov * 2.6 - h * h * 1.1 - (1.0 - ramp) * 0.4 > -0.3 - SKIP_MARGIN;
 }
 
 vec3 ray_at(vec3 ro, vec3 rd, float kc, float t) {

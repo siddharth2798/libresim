@@ -4,7 +4,7 @@
 // shape_3d 0 (Low, Medium, the Compatibility fallback): the coverage map turned into domes, eroded by a 2D detail
 // noise, as before C1. shape_3d 1 (High and up, docs/CLOUD-PLAN.md C1): the lookups swirl along a curl warp, each
 // cell has its own top inside the slab, and a 3D noise erodes billowy edges that change with height. Both lean
-// downwind with the wind shear (shear: metres at the layer top; free, so on every path).
+// downwind with the wind shear (shear: metres per 900 m of height; free, so on every path).
 
 uniform sampler2D noise_lo : filter_linear_mipmap, repeat_enable;  // coverage (seamless)
 uniform sampler2D noise_hi : filter_linear_mipmap, repeat_enable;  // 2D detail (seamless), shape_3d 0
@@ -12,10 +12,10 @@ uniform sampler2D shape_tex : filter_linear_mipmap, repeat_enable;  // R, G curl
 uniform sampler3D detail_3d : filter_linear_mipmap, repeat_enable;  // 3D erosion noise (CloudShape), shape_3d 1
 uniform float shape_3d = 0.0;
 uniform float cloud_base = 1400.0;
-uniform float cloud_thick = 900.0;
+uniform float cloud_thick = 900.0;  // m: the drawn slab (CloudField.slab_m: 900, or 2500 for cumulus on the 3D path)
 uniform float coverage = 0.4;
 uniform vec2 wind_offset = vec2(0.0);
-uniform vec2 shear = vec2(0.0);  // m (east, north): how far downwind the layer top sits over its base (CloudShape.shear)
+uniform vec2 shear = vec2(0.0);  // m (east, north): how far downwind cloud 900 m up sits over its base (CloudShape.shear)
 
 // Texel sizes in metres (256 px tiling over 9000 m, 2D detail at 6x, 3D detail 64 voxels over DETAIL_M): the noise is
 // sampled at the mip that matches the march step, so detail finer than the step is averaged away instead of aliasing
@@ -26,15 +26,32 @@ const float TILE_M = 9000.0;
 const float DETAIL_M = 1500.0;  // CloudShape.DETAIL_M
 const float DETAIL_TEXEL = 23.4;  // DETAIL_M / CloudShape.DETAIL_N
 const float CURL_M = 220.0;  // CloudShape.CURL_M
-const float TOP_MIN = 0.45;  // CloudShape.TOP_MIN
 const float EROSION = 0.32;  // CloudShape.EROSION
 const float EROSION_3D = 0.8;  // CloudShape.EROSION_3D
 const float SHARP_3D = 4.0;  // CloudShape.SHARP_3D
+// C2: the 3D shape is measured in metres from the base, so the 900 m slab keeps C1's shape and a 2.5 km slab
+// (cumulus on High+, CloudField.slab_m) adds a few tall cells instead of stretching them all
+const float SLAB_REF_M = 900.0;  // CloudShape.SLAB_REF_M: the shear lean and curl growth are per this height
+const float TOP_MIN_M = 405.0;  // CloudShape.TOP_MIN_M: lowest per-cell top
+const float TOP_POW_M = 1600.0;  // CloudShape.TOP_POW_M
+const float BASE_RAMP_M = 90.0;  // CloudShape.BASE_RAMP_M
+const float CORE_W = 0.6;  // CloudShape.CORE_W
+const float CORE_LO = 0.6;  // CloudShape.CORE_LO
+const float CORE_HI = 0.9;  // CloudShape.CORE_HI
+
+// Per-cell top (m above the base) for top field value b in a slab of slab_m, raw coverage core (CloudShape.top_m).
+float cell_top(float b, float cov, float slab_m, float core) {
+	float extra = max(slab_m - SLAB_REF_M, 0.0) / TOP_POW_M;
+	float cw = CORE_W * min(extra, 1.0);
+	float bt = clamp(b * (1.0 - cw) + cw * smoothstep(CORE_LO, CORE_HI, core), 0.0, 1.0);
+	return slab_m - (slab_m - TOP_MIN_M) * (1.0 - pow(bt, 1.0 + extra)) * (1.0 - smoothstep(0.8, 1.0, cov));
+}
 
 float density(vec3 p, float step_m) {
-	float h = (p.z - cloud_base) / cloud_thick;
+	float hm = p.z - cloud_base;
+	float h = hm / cloud_thick;
 	if (h < 0.0 || h > 1.0) return 0.0;
-	vec2 en = p.xy - shear * h + wind_offset;
+	vec2 en = p.xy - shear * (hm / SLAB_REF_M) + wind_offset;
 	vec2 q = en / TILE_M;
 	float lod = max(log2(step_m / LO_TEXEL), 0.0);
 	if (shape_3d < 0.5) {
@@ -45,11 +62,11 @@ float density(vec3 p, float step_m) {
 		return clamp((dome - (1.0 - detail) * EROSION) * 2.2, 0.0, 1.0);
 	}
 	vec4 s = textureLod(shape_tex, q, lod);
-	vec2 w = (s.rg * 2.0 - 1.0) * (CURL_M * (0.5 + 0.5 * h));  // m: more swirl towards the top
-	float cov = textureLod(noise_lo, q + w / TILE_M, lod).r - (1.0 - coverage) * 0.82;
-	float top = 1.0 - (1.0 - TOP_MIN) * (1.0 - s.b) * (1.0 - smoothstep(0.8, 1.0, coverage));
-	float hn = h / top;
-	float dome = cov * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4;
+	vec2 w = (s.rg * 2.0 - 1.0) * (CURL_M * (0.5 + 0.5 * min(hm / SLAB_REF_M, 1.0)));  // m: more swirl higher up
+	float core = textureLod(noise_lo, q + w / TILE_M, lod).r;
+	float cov = core - (1.0 - coverage) * 0.82;
+	float hn = hm / cell_top(s.b, coverage, cloud_thick, core);
+	float dome = cov * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
 	if (dome < -0.3) return 0.0;
 	vec3 u = vec3(en + w, p.z) / DETAIL_M;
 	// sharper than the step on purpose (3 mips finer, at most mip 2 = ~90 m): the long steps of a 24..64-step march

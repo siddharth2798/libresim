@@ -15,13 +15,23 @@ const DETAIL_M := 1500.0  # m: one tile of the 3D noise (voxels of ~23 m)
 const SHAPE_N := 256  # shape map: R, G curl warp (0.5 = none), B per-cell top; tiles with the coverage noise (TILE_M)
 const TILE_M := 9000.0  # m: the coverage noise tile (CloudField.TILE_M)
 const CURL_M := 220.0  # m: largest sideways warp of the lookups (at the layer top; half of it at the base)
-const TOP_MIN := 0.45  # lowest per-cell top, as a share of the slab (the highest is the slab top)
+const TOP_MIN := 0.45  # lowest per-cell top, as a share of the 900 m slab (the highest is the slab top)
+## C2 (taller cumulus): the shape is measured in metres from the base, so the 900 m slab keeps the C1 shape exactly
+## and a 2.5 km slab (CloudField.slab_m) adds tall cells instead of stretching every cell.
+const SLAB_REF_M := 900.0  # the reference slab (CloudField.THICK): the shear lean and curl growth are per this height
+const TOP_MIN_M := 405.0  # m: lowest per-cell top (TOP_MIN x SLAB_REF_M)
+const TOP_POW_M := 1600.0  # m of slab above the reference per +1 of the top exponent: a 2.5 km slab squares the field,
+## so most cells stay under about 1 km and a few tower to the top
+const BASE_RAMP_M := 90.0  # m: the flat base fades in over this height (0.1 of the 900 m slab)
+const CORE_W := 0.6  # in a 2.5 km slab, the cell top follows the coverage core this much (towers grow from strong cells)
+const CORE_LO := 0.6  # raw coverage noise where a core starts counting ...
+const CORE_HI := 0.9  # ... and where it counts fully
 const EROSION := 0.32  # erosion depth of the 2D detail noise (as before C1)
 const EROSION_3D := 0.8  # deeper erosion by the 3D noise, so the billows show at a distance ...
 const SHARP_3D := 4.0  # ... with a firmer edge (the 2D path's ramp is 2.2); the mean erosion is added back, so the
 ## 3D shape covers about as much sky as the 2D one: bias (EROSION_3D - EROSION) x 0.5 (the noise's mean is ~0.5)
-const SHEAR_S := 45.0  # s: the layer top leans this many metres downwind per m/s of wind difference aloft vs surface
-const SHEAR_MAX := 400.0  # m: cap on that lean (a 900 m slab leans at most ~24 degrees)
+const SHEAR_S := 45.0  # s: 900 m up, cloud leans this many metres downwind per m/s of wind difference aloft vs surface
+const SHEAR_MAX := 400.0  # m: cap on that lean per 900 m (at most ~24 degrees; a 2.5 km tower leans proportionally more)
 const CELL_W := 0.7  # share of the cellular (billow) noise in the detail, the rest Perlin fbm
 
 static var _task := -1
@@ -211,9 +221,21 @@ static func detail_at(u: Vector3) -> float:
 	return lerpf(a, b, fz) / 255.0
 
 
-## Per-cell top (share of the slab, TOP_MIN..1) for the top field value b; even decks (cover 0.8 to 1) flatten out.
+## Per-cell top (m above the base, TOP_MIN_M..slab) for the top field value b in a slab of slab_m; even decks (cover
+## 0.8 to 1) flatten out to the slab top. At the 900 m slab this is C1's TOP_MIN..1 share, linear in b; taller slabs
+## raise b to a power (1 + extra / TOP_POW_M), so tall cells are the few.
+## core: the raw coverage noise there (0..1); in a deep slab tall tops grow from the strongest cores (CORE_W of the
+## field, weighted by how far the slab exceeds the reference, so the 900 m slab is unchanged).
+static func top_m(b: float, cover: float, slab_m := SLAB_REF_M, core := 0.0) -> float:
+	var extra := maxf(slab_m - SLAB_REF_M, 0.0) / TOP_POW_M
+	var cw := CORE_W * minf(extra, 1.0)
+	var bt := clampf(b * (1.0 - cw) + cw * smoothstep(CORE_LO, CORE_HI, core), 0.0, 1.0)
+	return slab_m - (slab_m - TOP_MIN_M) * (1.0 - pow(bt, 1.0 + extra)) * (1.0 - smoothstep(0.8, 1.0, cover))
+
+
+## top_m as a share of the 900 m slab (C1's form, kept for its tests).
 static func top_of(b: float, cover: float) -> float:
-	return 1.0 - (1.0 - TOP_MIN) * (1.0 - b) * (1.0 - smoothstep(0.8, 1.0, cover))
+	return top_m(b, cover) / SLAB_REF_M
 
 
 ## Lean of the layer top (ENU metres, east / north) for the surface and aloft winds (ENU m/s, the direction the air

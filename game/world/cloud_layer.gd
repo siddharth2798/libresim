@@ -14,7 +14,9 @@ var light_steps := 1  # samples along the sun ray per march step (graphics prese
 var max_dist := 25000.0  # m: end of the march (graphics presets "cloud_dist"); the cloud fades out before it
 var detail_3d := false  # C1 shape (3D erosion, curl warp, per-cell tops): graphics preset "cloud_detail_3d", detail_3d_for
 var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphics preset "cloud_adaptive"
-var shear := Vector2.ZERO  # m: lean of the layer top downwind (CloudShape.shear_now, set by SkyTime)
+var shear := Vector2.ZERO  # m: lean downwind per 900 m of height (CloudShape.shear_now, set by SkyTime)
+var kind := ""  # the cloud kind (environment/cloud_kind, set by SkyTime): cumulus draws a 2.5 km slab on the 3D path
+var slab := CloudField.THICK  # m: the drawn slab, CloudField.slab_m(kind, 3D drawn); the shader's cloud_thick
 var _shape_bound := false  # the 3D noise textures are on the material (once CloudShape has built them)
 var _mat := ShaderMaterial.new()
 var _lo: NoiseTexture2D
@@ -92,6 +94,8 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	visible = cover > 0.01 and steps > 0
 	_p.stage(&"cam_world", cam_world)
 	_p.stage(&"cloud_base", base)
+	slab = CloudField.slab_m(kind, _shape_3d_on())
+	_p.stage(&"cloud_thick", slab)
 	_p.stage(&"coverage", cover)
 	_p.stage(&"wind_offset", drift)
 	_p.stage(&"sun_dir", sun_dir)
@@ -141,7 +145,7 @@ func set_screen_draw(on: bool) -> void:
 ## Mean density of the layer at three heights (CPU twin of the shader's density over one 9 km noise tile), for
 ## the far veil beyond max_dist (volumetric_clouds.gdshader): recomputed when the coverage changes by 1 %.
 func _update_mean() -> void:
-	var key := roundi(cover * 100.0) * 2 + (1 if _shape_3d_on() else 0)
+	var key := (roundi(cover * 100.0) * 2 + (1 if _shape_3d_on() else 0)) * 10000 + roundi(slab)
 	if key == _mean_key:
 		return
 	_mean_key = key
@@ -151,7 +155,7 @@ func _update_mean() -> void:
 		var sum := 0.0
 		for j in N:
 			for i in N:
-				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + 900.0 * (0.2 + 0.3 * k)))
+				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + slab * (0.2 + 0.3 * k)))
 		m[k] = sum / (N * N)
 	mean_d = m
 	_mat.set_shader_parameter("mean_density", mean_d)
@@ -194,4 +198,4 @@ func _set_global(name: StringName, v: Variant) -> void:
 ## CPU copy of the drawn density at world ENU p (for in-cloud fog / effects): CloudField's twin on the shape this
 ## layer draws (2D or the C1 3D shape), with its shear.
 func density_at(p: Vector3) -> float:
-	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on())
+	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab)
