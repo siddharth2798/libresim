@@ -24,7 +24,7 @@ raw_label() { case $1 in
   a320) echo "FlightGear A320-family data (--a320, GPL-2.0-only)" ;;
   img) echo "Sentinel-2 imagery, 01b" ;; outer) echo "Sentinel-2 outer ring, 01c" ;;
   corridor) echo "Konkan-Kerala corridor, $CORRIDOR" ;; esac; }
-raw_active() { case $1 in a320) ((A320)) ;; corridor) [[ $REGION == all && -n $CORRIDOR ]] ;; *) return 0 ;; esac; }
+raw_active() { case $1 in a320) ((A320)) ;; corridor) wants_corridor && [[ -n $CORRIDOR ]] ;; *) return 0 ;; esac; }
 # Size (bytes) and time (s) of the items whose size no HTTP HEAD can tell (gdal over WMTS, git, the corridor script);
 # estimates from the data on the author's machine and from the notes in docs/USAGE.md section 2.
 declare -A EST_BYTES=([jsb]=5000000 [a320]=3000000 [img]=150000000 [outer]=30000000 [corridor]=1400000000)

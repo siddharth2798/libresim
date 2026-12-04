@@ -152,7 +152,7 @@ def stitch_to_base(levels):
     """mumbai_pune tiles are fixed (byte-identical); their edge samples differ slightly from the
     corridor's (whole-grid warp, edge-padded downsampling at the old grid boundary). Copy the
     shared edge into each adjacent corridor tile and fade the correction out over STITCH samples."""
-    base = {L["level"]: L["tiles"] for L in R.load_meta("mumbai_pune")["levels"][:3]}
+    base = {L["level"]: L["tiles"] for L in R.load_meta(c.REGISTRY.first_grid.id)["levels"][:3]}
     n, done = c.TILE_N, 0
     ramp = 1 - np.arange(STITCH) / STITCH
     load = lambda lv, k: np.fromfile(R.T / "h" / str(lv) / f"{k}.r16", "<u2").reshape(n + 1, n + 1)
@@ -182,7 +182,8 @@ def stitch_to_base(levels):
 
 
 def main_corridor(region, workers):
-    sets = {L: c.region_tiles(region, L) for L in range(3)}
+    img_level = c.REGISTRY[region].img_level
+    sets ={L: c.region_tiles(region, L) for L in range(3)}
     blocks = {}
     for L, tiles in sets.items():
         for tx, ty in tiles:
@@ -209,9 +210,9 @@ def main_corridor(region, workers):
     meta = {"region": region, "origin_lat": c.ORIGIN_LAT, "origin_lon": c.ORIGIN_LON,
             "proj": c.WORLD_PROJ, "tile_n": c.TILE_N, "tile_size_m": c.TILE_SIZE,
             "dem_res_m": c.DEM_RES, "h_scale": c.H_SCALE, "h_offset": c.H_OFFSET,
-            "img_n": c.IMG_N, "img_min_level": c.CORRIDOR_IMG_LEVEL, "levels": levels}
+            "img_n": c.IMG_N, "img_min_level": img_level, "levels": levels}
     for bit, d, ext in ((R.F_IMG, "img", "dds"), (R.F_LC, "lc", "r8.gz")):  # keep 03/11 output flagged
-        R.set_flag(meta, bit, lambda lv, tx, ty: lv >= c.CORRIDOR_IMG_LEVEL and
+        R.set_flag(meta, bit, lambda lv, tx, ty: lv >= img_level and
                    (R.T / d / str(lv) / f"{tx}_{ty}.{ext}").exists())
     R.save_meta(region, meta)
     print(f"{region}: flattened {nflat} feature cuts (incl. block overlaps); tiles per level:",
@@ -221,7 +222,7 @@ def main_corridor(region, workers):
 def main():
     args = R.parse_args(__doc__)
     for region in args.regions:
-        if region == "mumbai_pune":
+        if R.is_grid(region):
             main_mumbai_pune()
         else:
             main_corridor(region, args.workers)

@@ -12,7 +12,7 @@ Options not listed below (and everything after `--`) go to the game.
 |---|---|
 | `--setup-only` | do everything except launch the game |
 | `--skip-data` | skip downloads and the pipeline; launch even if data is incomplete |
-| `--region=mumbai_pune\|all` | default `all` also fetches the Konkan-Kerala corridor |
+| `--region=all\|<id>` | default `all` also fetches the corridor regions; `<id>` is a file in `tools/regions/` (`mumbai_pune`, `konkan_kerala`), the corridor is fetched when that region's `kind` is `corridor`; unknown or path-like ids are refused |
 | `--a320` | also fetch the FlightGear A320-family data and regenerate `game/aircraft/a320/{aero,config}.json` (step 06a) |
 | `--force-step=NN` | re-run pipeline step NN (repeatable) |
 | `--dry-run` | print the plan and what would run or be skipped, and why; change nothing |

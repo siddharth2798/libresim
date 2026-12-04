@@ -47,8 +47,7 @@ def write_tiles(d, items, magic):
 def main():
     fwd = c.transformer()
     policy = building_density.Policy(fwd, thin="--thin" in sys.argv)
-    grid = R.grid_tiles()
-    tiles_ok = grid | R.corridor_tiles()
+    tiles_ok = R.grid_tiles() | R.corridor_tiles()
 
     def line_xy(nodes):
         pts = []
@@ -122,7 +121,7 @@ def main():
                     continue
                 b = BT.from_tags(obj.id, tags, bring, part)
                 buildings[key].append(BT.pack(b))
-                cover.add("mumbai_pune" if key in grid else "konkan_kerala", b)
+                cover.add(R.tile_region(*key), b)
                 n_bld += 1
             elif (lu := BT.landuse_class(tags)):
                 for ring in rings:
