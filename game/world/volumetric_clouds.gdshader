@@ -190,13 +190,12 @@ void fragment() {
 	vec4 pk = vec4(phase_k(cs, 1.0), phase_k(cs, ms_a), phase_k(cs, a2), phase_k(cs, a2 * ms_a));
 	float away = 0.5 - 0.5 * cs;
 	vec3 acc = vec3(1.0, 0.0, 0.0);  // transmittance, and the weighted mean distance of what is seen (for the haze)
-	float t_end = march(ro, rd, kc, t0, t1, ign(FRAGCOORD.xy), sun_enu, pk, oct, away, light, acc);
+	march(ro, rd, kc, t0, t1, ign(FRAGCOORD.xy), sun_enu, pk, oct, away, light, acc);
 	float trans = acc.x, tw = acc.y, ww = acc.z;
 	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
 	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
 	// instead of stopping at the end of the march. Lit like the average of what the march saw.
-	// (also where the adaptive march ran out of budget before t1: the unsampled rest is the same statistical veil)
-	float v0 = t_end < t1 - 1.0 ? t_end : max(t0, max_dist), v1 = min(tx, 400000.0);
+	float v0 = max(t0, max_dist), v1 = min(tx, 400000.0);
 	if (v1 > v0 && trans > 0.03) {
 		float vm = 0.5 * (v0 + v1);
 		float dm = mean_at((ro.z + rd.z * vm + kc * vm * vm - cloud_base) / cloud_thick);

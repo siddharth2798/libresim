@@ -16,7 +16,7 @@ func test_shader_numbers_twin_the_script() -> String:
 	if src == "":
 		return "cannot read " + INC
 	var want := {"FINE_K": CloudMarch.FINE_K, "FINE_MIN": CloudMarch.FINE_MIN, "FINE_DIV": CloudMarch.FINE_DIV, "EMPTY_RUN": CloudMarch.EMPTY_RUN,
-		"SKIP_MARGIN": CloudMarch.SKIP_MARGIN, "FAR_SHARE": CloudMarch.FAR_SHARE, "RESERVE_DIV": CloudMarch.RESERVE_DIV}
+		"SKIP_MARGIN": CloudMarch.SKIP_MARGIN, "FAR_SHARE": CloudMarch.FAR_SHARE}
 	for k in want:
 		var v := _const(src, k)
 		if v == "" or not is_equal_approx(float(v), float(want[k])):
@@ -64,13 +64,11 @@ func test_budget_is_kept_and_the_ray_is_finished() -> String:
 			return "%d probes for %d steps" % [r.probes, steps]
 		var s: Array = r.samples
 		var end: float = (s[-1].x + s[-1].y) if not s.is_empty() else INF
-		if r.trans >= 0.03 and not s.is_empty() and end < minf(t1, c1) - 1.0 and r.t_end >= t1:
-			return "the march stopped at %.0f m before the cloud's far side %.0f / ray end %.0f without saying so (steps %d)" % [end, c1, t1, steps]
-		if r.t_end < t1 and absf(r.t_end - end) > 1.0:
-			return "t_end %.0f is not where sampling stopped (%.0f)" % [r.t_end, end]
-		for v in s:  # one point sample never stands for more than the fixed step (a longer one smeared cloud into bands)
-			if v.y > t1 / steps + 0.01:
-				return "a step of %.0f m is longer than the fixed step %.0f" % [v.y, t1 / steps]
+		if r.trans >= 0.03 and not s.is_empty() and end < minf(t1, c1) - 1.0:
+			return "the march stopped at %.0f m before the cloud's far side %.0f / ray end %.0f (steps %d)" % [end, c1, t1, steps]
+		for v in s:  # a point sample stands for at most ~2 fixed steps (kilometre-long ones smeared cloud into bands)
+			if v.y > 2.0 * t1 / steps + 0.01:
+				return "a step of %.0f m is longer than twice the fixed step %.0f" % [v.y, t1 / steps]
 	return ""
 
 
@@ -86,12 +84,16 @@ func test_inside_cloud_steps_are_fine_and_the_picture_converges() -> String:
 			inside += 1
 			if v.y > 20000.0 / 24.0 / CloudMarch.FINE_DIV + 1.0:
 				return "a fine step inside cloud is %.0f m" % v.y
-	# near the camera the share of the distance rules: a cloud 400 m away is stepped at about 12-20 m on a 3 km ray
+	# near the camera, on a 3 km ray, the first half of the budget steps through a cloud 400 m away at the floor of a
+	# quarter fixed step (31 m); the second half widens to reach the end of the ray
 	var near := _cloud(400.0, 900.0, 0.05)
 	var n: Dictionary = CloudMarch.run(near[0], near[1], 0.0, 3000.0, 24, 0.37, 25000.0, true)
+	var fine_near := 0
 	for v in n.samples:
-		if v.x > 400.0 and v.x < 900.0 and v.y > 32.0:
-			return "a fine step 400-900 m from the camera is %.0f m" % v.y
+		if v.x > 400.0 and v.x < 900.0 and v.y <= 32.0:
+			fine_near += 1
+	if fine_near < 8:  # 12 samples in the first half, a few before the edge (the bisection lands up to 1/8 step early)
+		return "only %d fine (<= 32 m) samples in a cloud 400-900 m away" % fine_near
 	if inside < 6:
 		return "only %d adaptive samples inside the cloud" % inside
 	var exact := exp(-0.05 * 1500.0 * CloudMarch.EXTINCTION)

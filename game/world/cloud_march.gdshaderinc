@@ -4,10 +4,11 @@
 // Adaptive (adaptive 1): cheap coverage-only probes at the fixed step through clear air; where one may hold cloud,
 // three more probes find the edge (bisection) and the march switches to fine steps, about FINE_K of the distance
 // (a pixel's footprint grows with it), back to probes after EMPTY_RUN clear fine samples. Full samples never exceed
-// `steps` (the preset's budget); the last steps / RESERVE_DIV of them are a reserve that widens towards the fixed step
-// (never beyond it: one point sample spread over kilometres drew a smeared band). When the budget runs out before t1,
-// march() returns where it stopped and the shader carries on from there with the layer's mean-density veil, as it
-// does beyond max_dist.
+// `steps` (the preset's budget). From half the budget on, a step is never shorter than what the rest of the budget
+// needs to reach t1, so every ray is marched to its end and no step grows past about twice the fixed one (the first
+// half covers at least an eighth of the ray at the FINE_DIV floor). Two rejected endings: a reserve that jumped to
+// kilometre-long steps smeared one point sample into a band, and handing an unfinished ray to the mean-density veil
+// drew a hard seam between neighbouring pixels that did and did not run out.
 // Beyond 0.55 x max_dist (where cloud blends into the far veil) it marches fixed steps. The fine step also chooses
 // the noise mip, so cloud close by shows its detail instead of the long step's blur.
 // Its GDScript twin is CloudMarch (world/cloud_march.gd; tests/test_cloud_march.gd compares the numbers).
@@ -20,7 +21,6 @@ const float FINE_DIV = 4.0;  // CloudMarch.FINE_DIV: a fine step is at least the
 const int EMPTY_RUN = 3;  // CloudMarch.EMPTY_RUN: clear fine samples before going back to probes
 const float SKIP_MARGIN = 0.15;  // CloudMarch.SKIP_MARGIN: a probe keeps cloud this far below the density cut-off
 const float FAR_SHARE = 0.55;  // CloudMarch.FAR_SHARE: share of max_dist where the far veil starts
-const int RESERVE_DIV = 6;  // CloudMarch.RESERVE_DIV: the last steps / 6 (at least 2) full samples spread over the rest
 
 // Cheap and conservative: could there be cloud at p? Only the coverage domes, at the probe step's mip, with every
 // cell at the full slab height and a margin for the blur, the curl warp and the 3D erosion bias.
@@ -59,11 +59,9 @@ float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, fl
 	return d;
 }
 
-// Returns where sampling stopped: t1 when the ray was marched to its end (or turned opaque), less when the adaptive
-// budget ran out first (the caller continues from there with the mean-density veil).
-float march(vec3 ro, vec3 rd, float kc, float t0, float t1, float jit, vec3 sun_enu, vec4 pk, int oct, float away,
+void march(vec3 ro, vec3 rd, float kc, float t0, float t1, float jit, vec3 sun_enu, vec4 pk, int oct, float away,
 		inout vec3 light, inout vec3 acc) {
-	if (t1 <= t0) return t1;
+	if (t1 <= t0) return;
 	float dt_c = (t1 - t0) / float(steps);
 	float t = t0 + dt_c * jit;
 	if (adaptive < 0.5) {
@@ -72,7 +70,7 @@ float march(vec3 ro, vec3 rd, float kc, float t0, float t1, float jit, vec3 sun_
 			if (acc.x < 0.03) break;
 			t += dt_c;
 		}
-		return t1;
+		return;
 	}
 	float far_t = FAR_SHARE * max_dist;
 	int full = 0;
@@ -97,7 +95,7 @@ float march(vec3 ro, vec3 rd, float kc, float t0, float t1, float jit, vec3 sun_
 			continue;
 		}
 		float dt = fine ? clamp(max(t * FINE_K, dt_c / FINE_DIV), FINE_MIN, dt_c) : dt_c;
-		if (steps - full <= max(steps / RESERVE_DIV, 2)) dt = max(dt, min((t1 - t) / float(max(steps - full, 1)), dt_c));
+		if (full * 2 >= steps) dt = max(dt, (t1 - t) / float(max(steps - full, 1)));  // the second half reaches t1
 		float d = march_sample(ray_at(ro, rd, kc, t), t, dt, sun_enu, pk, oct, away, light, acc);
 		full++;
 		if (fine) {
@@ -107,5 +105,4 @@ float march(vec3 ro, vec3 rd, float kc, float t0, float t1, float jit, vec3 sun_
 		t += dt;
 		floor_t = t;
 	}
-	return full >= steps && acc.x >= 0.03 ? min(t, t1) : t1;
 }

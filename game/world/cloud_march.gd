@@ -11,15 +11,13 @@ const FINE_DIV := 4.0  # a fine step is at least the fixed step / 4, so the budg
 const EMPTY_RUN := 3  # clear fine samples before going back to probes
 const SKIP_MARGIN := 0.15  # a probe keeps cloud this far below the density cut-off (maybe_cloud)
 const FAR_SHARE := 0.55  # share of max_dist where cloud blends into the far veil: fixed steps from there
-const RESERVE_DIV := 6  # the last steps / 6 (at least 2) full samples are spread over what is left of the ray
 const EXTINCTION := 0.006  # 1/m per unit density, as the shader's alpha
 
 
 ## March t0..t1 with `steps` (the preset's budget). maybe.call(t) -> bool is the cheap probe, dens.call(t, dt) -> float
-## the full sample. Returns {full: full samples, probes: cheap probes, samples: [Vector2(t, dt)], trans: transmittance,
-## t_end: t1, or where the adaptive budget ran out (the shader's mean-density veil covers the rest)}.
+## the full sample. Returns {full: full samples, probes: cheap probes, samples: [Vector2(t, dt)], trans: transmittance}.
 static func run(maybe: Callable, dens: Callable, t0: float, t1: float, steps: int, jit: float, max_dist: float, adaptive: bool) -> Dictionary:
-	var out := {"full": 0, "probes": 0, "samples": [], "trans": 1.0, "t_end": t1}
+	var out := {"full": 0, "probes": 0, "samples": [], "trans": 1.0}
 	if t1 <= t0 or steps <= 0:
 		return out
 	var dt_c := (t1 - t0) / steps
@@ -57,8 +55,8 @@ static func run(maybe: Callable, dens: Callable, t0: float, t1: float, steps: in
 			empty = 0
 			continue
 		var dt := clampf(maxf(t * FINE_K, dt_c / FINE_DIV), FINE_MIN, dt_c) if fine else dt_c
-		if steps - out.full <= maxi(steps / RESERVE_DIV, 2):
-			dt = maxf(dt, minf((t1 - t) / maxi(steps - out.full, 1), dt_c))  # the reserve widens, never past dt_c
+		if out.full * 2 >= steps:
+			dt = maxf(dt, (t1 - t) / maxi(steps - out.full, 1))  # the second half of the budget reaches t1
 		var d := _sample(out, dens, t, dt)
 		if fine:
 			empty = 0 if d > 0.01 else empty + 1
@@ -66,8 +64,6 @@ static func run(maybe: Callable, dens: Callable, t0: float, t1: float, steps: in
 				fine = false
 		t += dt
 		floor_t = t
-	if out.full >= steps and out.trans >= 0.03:
-		out.t_end = minf(t, t1)  # the budget ran out: the shader's veil carries on from here
 	return out
 
 
