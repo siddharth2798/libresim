@@ -131,9 +131,9 @@ def density(rgb):
 
 
 def classify_corridor(job):
-    level, tx, ty, size, water, areas, lines = job
+    region, level, tx, ty, size, water, areas, lines = job
     x0, y0, px = tx * size, ty * size, size / N
-    ds = gdal.Warp("", R.corridor_img_sources(), format="MEM", dstSRS=c.WORLD_PROJ,
+    ds = gdal.Warp("", R.corridor_img_sources(region), format="MEM", dstSRS=c.WORLD_PROJ,
                    outputBounds=(x0, y0, x0 + size, y0 + size), width=N, height=N,
                    resampleAlg="average", srcNodata=0, dstNodata=0)
     rgb = np.dstack([ds.GetRasterBand(b).ReadAsArray() for b in (1, 2, 3)]).astype(np.float32) / 255.0
@@ -167,7 +167,8 @@ def _pick(items, bbs, box):
 
 def main_corridor(region, workers):
     meta = R.load_meta(region)
-    osm = c.OUT / "osm"
+    img_level = c.REGISTRY[region].img_level
+    osm =c.OUT / "osm"
     water = json.loads((osm / "water.json").read_text()) if (osm / "water.json").exists() else []
     aero = json.loads((osm / "aeroways.json").read_text()) if (osm / "aeroways.json").exists() else {"lines": [], "areas": []}
     areas = [a["pts"] for a in aero["areas"]]
@@ -177,19 +178,19 @@ def main_corridor(region, workers):
     print(f"{region}: {len(water)} water polygons, {len(areas)} aeroway areas")
     jobs = []
     for L in meta["levels"]:
-        if L["level"] < c.CORRIDOR_IMG_LEVEL:
+        if L["level"] < img_level:
             continue
         S = L["size_m"]
         (OUT / str(L["level"])).mkdir(parents=True, exist_ok=True)
         for k in L["tiles"]:
             tx, ty = map(int, k.split("_"))
             box = (tx * S, ty * S, (tx + 1) * S, (ty + 1) * S)
-            jobs.append((L["level"], tx, ty, S, _pick(water, wbb, box), _pick(areas, abb, box), _pick(lines, lbb, box)))
+            jobs.append((region, L["level"], tx, ty, S, _pick(water, wbb, box), _pick(areas, abb, box), _pick(lines, lbb, box)))
     with ProcessPoolExecutor(workers) as ex:
         res = list(ex.map(classify_corridor, jobs, chunksize=4))
     print(f"{region}: {len(res)} lc tiles, water {np.mean([r[0] for r in res]) * 100:.0f}%, "
           f"trees {np.mean([r[1] for r in res]) * 100:.0f}%")
-    R.set_flag(meta, R.F_LC, lambda lv, tx, ty: lv >= c.CORRIDOR_IMG_LEVEL and
+    R.set_flag(meta, R.F_LC, lambda lv, tx, ty: lv >= img_level and
                (OUT / str(lv) / f"{tx}_{ty}.r8.gz").exists())
     R.save_meta(region, meta)
 
@@ -197,7 +198,7 @@ def main_corridor(region, workers):
 def main():
     args = R.parse_args(__doc__, default_workers=10)
     for region in args.regions:
-        if region == "mumbai_pune":
+        if R.is_grid(region):
             main_mumbai_pune(args.workers)
         else:
             main_corridor(region, args.workers)

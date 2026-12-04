@@ -1,13 +1,10 @@
 """Helpers shared by the vector/airport scripts (04, 05, 09, 10, 13, 14).
 
-The vector data covers the union of the Mumbai-Pune BBOX and the Konkan-Kerala corridor polygon
-(common.corridor_lonlat). OSM comes from two Geofabrik extracts that overlap along the Goa/Karnataka
+The vector data covers the union of every region in tools/regions/ (region_defs: the Mumbai-Pune
+grid BBOX, the Konkan-Kerala corridor polygon, ...). OSM comes from two Geofabrik extracts that overlap along the Goa/Karnataka
 and Maharashtra/Karnataka borders, so objects are de-duplicated by OSM id across files.
 """
 import math
-
-import shapely
-from shapely.prepared import prep
 
 import common as c
 
@@ -15,36 +12,25 @@ PBFS = [c.RAW / "osm" / "western-zone-latest.osm.pbf",   # Maharashtra, Goa
         c.RAW / "osm" / "southern-zone-latest.osm.pbf"]  # Karnataka, Kerala
 DEDUP_LAT = 18.6  # only objects south of this can be in both extracts (border overlap)
 
-_CORR = c.corridor_lonlat()
-shapely.prepare(_CORR)
-_CB = _CORR.bounds
+_REGIONS = c.REGISTRY.regions
+_CORRIDORS = c.REGISTRY.corridors
+BASE_REGION = _REGIONS[0].id  # airports outside it carry "region": <id> in airports.json
 
 
 def in_corridor(lon, lat, pad=0.0):
-    if pad:
-        return bool(shapely.contains_xy(corridor_buffer(pad), lon, lat))
-    return (_CB[0] <= lon <= _CB[2] and _CB[1] <= lat <= _CB[3]
-            and bool(shapely.contains_xy(_CORR, lon, lat)))
-
-
-_BUF = {}
-
-
-def corridor_buffer(pad):
-    if pad not in _BUF:
-        g = _CORR.buffer(pad)
-        shapely.prepare(g)
-        _BUF[pad] = g
-    return _BUF[pad]
+    """Inside any corridor region (padded by pad deg)."""
+    return any(r.contains(lon, lat, pad) for r in _CORRIDORS)
 
 
 def in_regions(lon, lat, pad=0.0):
-    """True inside the Mumbai-Pune BBOX or the Konkan-Kerala corridor (both padded by pad deg)."""
-    return c.in_bbox(lon, lat, pad) or in_corridor(lon, lat, pad)
+    """True inside any region of tools/regions/ (bbox or corridor polygon, padded by pad deg)."""
+    return c.REGISTRY.contains(lon, lat, pad)
 
 
 def region_of(lon, lat):
-    return "mumbai_pune" if c.in_bbox(lon, lat) else "konkan_kerala"
+    """Id of the first region covering the point; a point in none belongs to the fallback region
+    (legacy: everything outside the grid is the corridor)."""
+    return c.REGISTRY.region_of(lon, lat)
 
 
 def pbf_paths():
@@ -104,11 +90,25 @@ def region_filter(pad=0.0):
 
 
 def grid_tiles():
-    return set(c.region_tiles("mumbai_pune", 0))
+    """Level-0 tiles of every grid region."""
+    return {t for r in _REGIONS if r.kind == "grid" for t in c.region_tiles(r.id, 0)}
 
 
 def corridor_tiles():
-    return set(c.region_tiles("konkan_kerala", 0))
+    """Level-0 tiles of every corridor region (minus the earlier regions' tiles)."""
+    return {t for r in _CORRIDORS for t in c.region_tiles(r.id, 0)}
+
+
+_OWNER = {}
+
+
+def tile_region(tx, ty):
+    """Id of the region owning level-0 tile (tx, ty) (first region with it; the fallback region for a
+    tile no region has)."""
+    if not _OWNER:
+        for r in reversed(_REGIONS):  # earlier regions overwrite later ones
+            _OWNER.update({t: r.id for t in c.region_tiles(r.id, 0)})
+    return _OWNER.get((tx, ty), c.REGISTRY.fallback.id)
 
 
 def tile_of(x, y):

@@ -53,12 +53,12 @@ SEA, LAND = np.array([28, 52, 66], np.float32), np.array([112, 108, 80], np.floa
 
 
 def corridor_tile(job):
-    level, tx, ty, size = job
+    region, level, tx, ty, size = job
     out = R.T / "img" / str(level) / f"{tx}_{ty}.dds"
     if out.exists():
         return
     x0, y0 = tx * size, ty * size
-    ds = gdal.Warp("", R.corridor_img_sources(), format="MEM", dstSRS=c.WORLD_PROJ,
+    ds = gdal.Warp("", R.corridor_img_sources(region), format="MEM", dstSRS=c.WORLD_PROJ,
                    outputBounds=(x0, y0, x0 + size, y0 + size), width=c.IMG_N, height=c.IMG_N,
                    resampleAlg="average", srcNodata=0, dstNodata=0)
     img = np.dstack([ds.GetRasterBand(b).ReadAsArray() for b in (1, 2, 3)]).astype(np.uint8)
@@ -75,16 +75,17 @@ def corridor_tile(job):
 
 def main_corridor(region, workers):
     meta = R.load_meta(region)
+    img_level = c.REGISTRY[region].img_level
     jobs = []
     for L in meta["levels"]:
-        if L["level"] < c.CORRIDOR_IMG_LEVEL:
+        if L["level"] < img_level:
             continue
         (R.T / "img" / str(L["level"])).mkdir(parents=True, exist_ok=True)
-        jobs += [(L["level"], *map(int, k.split("_")), L["size_m"]) for k in L["tiles"]]
-    print(f"{region}: {len(jobs)} imagery tiles from {[p.split('/')[-1] for p in R.corridor_img_sources()]}")
+        jobs += [(region, L["level"], *map(int, k.split("_")), L["size_m"]) for k in L["tiles"]]
+    print(f"{region}: {len(jobs)} imagery tiles from {[p.split('/')[-1] for p in R.corridor_img_sources(region)]}")
     with ProcessPoolExecutor(workers) as ex:
         list(ex.map(corridor_tile, jobs, chunksize=4))
-    R.set_flag(meta, R.F_IMG, lambda lv, tx, ty: lv >= c.CORRIDOR_IMG_LEVEL and
+    R.set_flag(meta, R.F_IMG, lambda lv, tx, ty: lv >= img_level and
                (R.T / "img" / str(lv) / f"{tx}_{ty}.dds").exists())
     R.save_meta(region, meta)
 
@@ -92,7 +93,7 @@ def main_corridor(region, workers):
 def main():
     args = R.parse_args(__doc__)
     for region in args.regions:
-        if region == "mumbai_pune":
+        if R.is_grid(region):
             main_mumbai_pune(args.workers)
         else:
             main_corridor(region, args.workers)

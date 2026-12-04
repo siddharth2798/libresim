@@ -17,6 +17,7 @@ import common as c
 import ils_real
 
 MIN_LENGTH = 2000.0
+ICAO_PREFIXES = c.REGISTRY.icao_prefixes()  # ("VA", "VO"): union of the regions' airports.icao_prefixes
 FREQS = [108.1 + 0.2 * k for k in range(20)]  # ILS channels: odd tenths 108.10 ... 111.90
 SIM_WHERE_AIP_HAS_NONE = True  # airports whose AIP page lists no ILS (VOSH, VOSR) still get a simulated one
 
@@ -67,7 +68,7 @@ def build(rw, airports, corr, recs, pages, fwd):
             if rec is not None:
                 out.append(record(r, i, rec["ident"], rec["freq_mhz"], rec.get("gs_deg") or 3.0, False,
                                   rec.get("category"), rec.get("source")))
-        if r["length"] < MIN_LENGTH or not ap[:2] in ("VA", "VO"):
+        if r["length"] < MIN_LENGTH or not ap[:2] in ICAO_PREFIXES:
             continue
         sim_ok = ap not in real_ap and (ap not in pages or SIM_WHERE_AIP_HAS_NONE)
         for i in (0, 1):
@@ -82,7 +83,7 @@ def build(rw, airports, corr, recs, pages, fwd):
 def main():
     rw = json.loads((c.OUT / "runways.json").read_text())["runways"]
     ap = json.loads((c.OUT / "airports.json").read_text())
-    corr = {a["icao"] or a["ident"] for a in ap if a.get("region") == "konkan_kerala"}
+    corr = {a["icao"] or a["ident"] for a in ap if a.get("region")}  # airports outside the base region
     airports = {a["icao"] or a["ident"]: (a["x"], a["y"]) for a in ap}
     aip_file = c.OUT / "ils_aip.json"
     aip = json.loads(aip_file.read_text()) if aip_file.exists() else None

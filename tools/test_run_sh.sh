@@ -26,6 +26,7 @@ echo "== (ii) first-run plan in a scratch copy (empty data/, offline: built-in s
 S=$T/scratch; mkdir -p "$S/tools" "$T/home/.local/bin"
 cp run.sh "$S/"; cp tools/run_stale.sh tools/run_progress.sh tools/run_raw.sh tools/code_hash.py tools/requirements.txt \
   tools/22_a320_fetch.sh tools/01d_fetch_corridor.py "$S/tools/"
+mkdir -p "$S/tools/regions"; cp tools/regions/*.json "$S/tools/regions/"
 printf '#!/bin/sh\necho 4.7.2.stable.official.test\n' >"$T/home/.local/bin/godot"; chmod +x "$T/home/.local/bin/godot"
 (cd "$S" && HOME=$T/home RUN_OFFLINE=1 ./run.sh --dry-run --a320 >"$T/plan.txt" 2>&1) || bad "dry run exited non-zero"
 sed -n '/\[2\/8\] Plan/,/\[3\/8\]/p' "$T/plan.txt" | sed '$d'
@@ -38,6 +39,10 @@ check "dry run asked nothing" bash -c "! grep -q 'Continue?' '$T/plan.txt'"
 check "dry run wrote only data/run.log" test "$(cd "$S" && find data -type f | sort)" = "data/run.log"
 (cd "$S" && HOME=$T/home RUN_OFFLINE=1 ./run.sh --dry-run --region=mumbai_pune >"$T/plan2.txt" 2>&1) || bad "second dry run exited non-zero"
 check "--region=mumbai_pune leaves out the corridor" bash -c "! grep -q 'Konkan-Kerala corridor, tools' '$T/plan2.txt' || grep -q 'skip  corridor (--region' '$T/plan2.txt'"
+(cd "$S" && HOME=$T/home RUN_OFFLINE=1 ./run.sh --dry-run --region=konkan_kerala >"$T/plan3.txt" 2>&1) || bad "konkan_kerala dry run exited non-zero"
+check "--region=konkan_kerala (a corridor region) fetches the corridor" has "Konkan-Kerala corridor, tools" "$T/plan3.txt"
+check "--region=nonesuch is refused" bash -c "cd '$S' && ! HOME='$T/home' RUN_OFFLINE=1 ./run.sh --dry-run --region=nonesuch >'$T/plan4.txt' 2>&1 && grep -q 'bad --region=nonesuch' '$T/plan4.txt'"
+check "--region=../x is refused (id must be a plain name)" bash -c "cd '$S' && ! HOME='$T/home' RUN_OFFLINE=1 ./run.sh --dry-run --region=../x >'$T/plan5.txt' 2>&1 && grep -q 'bad --region' '$T/plan5.txt'"
 check "no stamps or hashes written" test ! -e "$S/data/.stamps"
 
 echo "== (iii) a comment edit does not make a step stale, a code edit does"
