@@ -183,6 +183,17 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   uploaded as RGBA floats on that renderer only (+24 bytes per vertex there). Verified in captures at Pune and Kochi.
 - The eave underside is lit like the top (the derived normal cannot tell the sides apart).
 
+### B3a results (2026-12-05, measured on Apple M4 only)
+
+- Done: podium + tower setbacks and a top step (`building_massing.py`), courtyards from inner rings, `building:part`
+  volumes replacing a parent they cover (`building_footprints.py`), per-volume `.col` records, near rooftop clutter in
+  `.det` files streamed per 960 m cell (`building_clutter.py`, `world/building_detail.gd`; ranges per section 6).
+- Budget: base mesh 37.18 M -> 37.28 M vertices (406 MB), collision 80 MB, clutter 13.35 M vertices in 123 MB
+  (grid 6.74 M / 63 MB, corridor 6.61 M / 61 MB; at most 404 k vertices in a tile). Meshes 529 MB in all, under the
+  ~600 MB budget; clutter is in memory only within its range.
+- Left for B3b and later: tagged structures (`man_made` chimneys, storage tanks, cooling and water towers, fuel
+  canopies; needs a 04 change), different heights per wing of L / U / T footprints, stilted ground floors (pilotis).
+
 ## 6. Per-preset behaviour
 
 | Preset | Base mesh | Near detail surface | Notes |

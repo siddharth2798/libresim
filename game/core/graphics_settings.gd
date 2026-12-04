@@ -285,6 +285,7 @@ func apply_to_scene(root: Node) -> void:
 	var b := root.get_node_or_null("Buildings")
 	if b:
 		b.radius = s.bld
+		b.set_detail_range(BuildingDetail.RANGES.get(preset, 1500.0))  # near rooftop clutter, off on Low
 	var tr := root.get_node_or_null("Trees")
 	if tr:
 		TreeQuality.apply(tr, s, preset)  # radius, density, near meshes, impostor atlas (world/tree_quality.gd)
