@@ -26,6 +26,11 @@ func has(path: String) -> bool:
 	return _p.has(path)
 
 
+## Removes a property (a test puts a property back to "unset" with it).
+func erase(path: String) -> void:
+	_p.erase(path)
+
+
 ## All properties under a prefix (for debugging / save files).
 func dump(prefix := "") -> Dictionary:
 	var out := {}

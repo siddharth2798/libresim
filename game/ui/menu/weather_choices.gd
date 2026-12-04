@@ -38,11 +38,12 @@ const NOTES := {  # one line under the weather presets (the chosen design's card
 }
 
 
-## Time for a TIMES entry: Dawn = sunrise, Dusk = sunset (to the nearest 5 min) for the date.
-static func preset_time(h: float, day: float) -> float:
+## Time for a TIMES entry: Dawn = sunrise, Dusk = sunset (to the nearest 5 min) for the date, at `site` = Vector2(lat, lon)
+## of the chosen airport (SkySite.of_setup; default Mumbai-Pune).
+static func preset_time(h: float, day: float, site := Vector2(SkyTime.LAT, SkyTime.LON)) -> float:
 	if h >= 0.0:
 		return h
-	var rs := DayMath.sun_times(day)
+	var rs := DayMath.sun_times(day, site.x, site.y)
 	return snappedf(rs.x if h == -1.0 else rs.y, 1.0 / 12.0)
 
 
@@ -80,8 +81,9 @@ static func weather_match(s: Dictionary) -> String:
 
 
 static func time_match(s: Dictionary) -> String:
+	var site := SkySite.of_setup(s)
 	for t in TIMES:
-		if absf(float(s.time_h) - preset_time(t[1], float(s.day_of_year))) < 0.01:
+		if absf(float(s.time_h) - preset_time(t[1], float(s.day_of_year), site)) < 0.01:
 			return t[0]
 	return ""
 

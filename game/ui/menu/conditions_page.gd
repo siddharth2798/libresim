@@ -81,7 +81,7 @@ func _build_weather(col: VBoxContainer) -> void:
 
 func _build_time(col: VBoxContainer) -> void:
 	_time_row = PresetRow.new().setup(TIMES.map(func(x): return x[0]), 3)
-	_time_row.picked.connect(func(n): _put("time_h", WeatherChoices.preset_time(WeatherChoices.time_value(n), float(Session.setup.day_of_year))))
+	_time_row.picked.connect(func(n): _put("time_h", WeatherChoices.preset_time(WeatherChoices.time_value(n), float(Session.setup.day_of_year), SkySite.of_setup(Session.setup))))
 	col.add_child(_time_row)
 	_strip = DayStrip.new()
 	_strip.time_picked.connect(func(h): _put("time_h", h))
@@ -139,8 +139,8 @@ func _show_more(open: bool) -> void:
 
 
 ## Time for a TIMES entry: Dawn = sunrise, Dusk = sunset (to the nearest 5 min) for the date.
-static func preset_time(h: float, day: float) -> float:
-	return WeatherChoices.preset_time(h, day)
+static func preset_time(h: float, day: float, site := Vector2(SkyTime.LAT, SkyTime.LON)) -> float:
+	return WeatherChoices.preset_time(h, day, site)
 
 
 ## Which preset row entry the values in `s` (a Session.setup) match, or "" for custom values
@@ -233,7 +233,7 @@ func _sync() -> void:
 	_time_row.select(WeatherChoices.time_match(s))
 	_wind_row.select(WeatherChoices.wind_match(s))
 	_month.select(clampi(int((float(s.day_of_year) - 1.0) / 30.4), 0, 11))
-	_strip.set_state(float(s.time_h), float(s.day_of_year))
+	_strip.set_state(float(s.time_h), float(s.day_of_year), SkySite.of_setup(s))  # the sun of the chosen airport
 	_sync_wind(s)
 	changed.emit()
 

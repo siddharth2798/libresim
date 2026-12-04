@@ -147,3 +147,7 @@ water_ssr={
 "type": "float",
 "value": 0.0
 }
+sea_state={
+"type": "float",
+"value": 0.43528
+}

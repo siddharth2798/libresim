@@ -133,7 +133,7 @@ func _fetch() -> void:
 	_status.text = "Reading the weather."
 	_lock(_refresh, true)
 	var place := LivePlace.of(str(Session.setup.get("airport", "VAJJ")))
-	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)))
+	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)), float(place.lat), float(place.lon))  # daylight at the airport
 	var h := float(Session.setup.get("time_h", 10.0))
 	var preset := str(Session.setup.get("weather", "Fair"))
 	if preset == "Live":

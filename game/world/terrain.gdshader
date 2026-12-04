@@ -245,8 +245,8 @@ void fragment() {
 		float sea = 1.0 - river / max(water, 0.001);  // 0 on river ribbons, which have no shore data
 		float sd_m = sd4.r * 255.0 - 128.0;
 		float chop = mix(0.28, 1.0, smoothstep(0.08, 0.4, sd4.g));  // sheltered water is calmer
-		vec2 g = wave_grad(v_en, TIME) * 1.4 * chop * (1.0 - smoothstep(150.0, 2500.0, v_dist));
-		g += water_fine_grad(v_en, TIME, v_dist, ro_aa) * mix(0.5, 1.0, chop);  // ripples (terrain_water)
+		vec2 g = wave_grad(v_en, TIME) * 1.4 * chop * sea_scale(SEA_WAVE) * (1.0 - smoothstep(150.0, 2500.0, v_dist));
+		g += water_fine_grad(v_en, TIME, v_dist, ro_aa) * mix(0.5, 1.0, chop) * sea_scale(SEA_RIPPLE);  // ripples (terrain_water)
 		vec3 nw = normalize(vec3(-g.x, 1.0, g.y));  // render frame: x east, y up, z south
 		vec3 nv = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 		float fres = pow(1.0 - clamp(dot(nv, VIEW), 0.0, 1.0), 4.0);

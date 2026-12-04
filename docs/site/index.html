@@ -819,7 +819,7 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
 <p>The GPS keeps the waypoint it is flying to while that waypoint is still the next point; if you removed or moved it, the next point ahead takes over. The mini-map, the ND and the controller's destination follow. <span class="only-a320">The MCDU F-PLN shows the new route, INIT takes the new cruise level (CRZ FL) and keeps your departure runway, and NAV keeps flying it; your FCU altitude is not touched.</span> Waypoints you have already passed stay in the plan, so a save or a restart flies the edited route.</p>
 
 <h3 id="ss-weather">Weather and time</h3>
-<p>Presets run from Clear to Monsoon. The day strip is a 24-hour bar; click or drag for quarter hours. Dawn and Dusk are the real sunrise and sunset for the month you pick, for the middle of the map (18.75 N, 73.4 E), not for each airport. The wind dial sets direction in 10° steps and draws the chosen runway. The headwind and crosswind line follows that aircraft's limit.</p>
+<p>Presets run from Clear to Monsoon. The day strip is a 24-hour bar; click or drag for quarter hours. Dawn and Dusk are the real sunrise and sunset for the month you pick, for the airport you chose, so Kochi's dawn is earlier than Mumbai's (about 06:45 against 07:08 in February). The wind dial sets direction in 10° steps and draws the chosen runway. The headwind and crosswind line follows that aircraft's limit.</p>
 <p><strong>More weather</strong> opens cloud, base, visibility, rain, turbulence, thermals, storm cells, icing, gusts, QNH, temperature, clock rate and month. Live weather is the switch on this page. It is off until you turn it on. Details are in <a href="#weather-live">OPS 7</a>.</p>
 
 <h3 id="ss-rest">Failures, recording, and the wait</h3>
@@ -1704,7 +1704,8 @@ flatpak run org.freesim.FreeSim</code></pre><button class="copy" type="button">C
 <p><span class="badge a320">A320</span>Wing and engine anti-ice run from engine bleed and cost a little thrust. Probes heat on their own. The warning display shows ICE DETECTED until anti-ice is on.</p>
 
 <h3 id="weather-time">Sun, moon and night</h3>
-<p>The sun is the real sun for this map. The default flight is 10:00 IST on 14 February. <kbd>F10</kbd> can run the clock faster. The moon has the phase and the place for the date, including a glitter path on the water. City glow sits on the horizon. Night exposure is lifted so the coast and the cloud decks stay readable.</p>
+<p>The sun and moon are the real ones for where your aircraft is. Fly from Mumbai to Kochi and the sun gets a little higher at noon and rises earlier, in small steps you do not notice. The default flight is 10:00 IST on 14 February. <kbd>F10</kbd> can run the clock faster. The moon has the phase and the place for the date, including a glitter path on the water. City glow sits on the horizon. Night exposure is lifted so the coast and the cloud decks stay readable.</p>
+<p>The sea follows the wind: glassy when it is calm, rougher with more whitecap foam and a wider sun glitter path as the wind and gusts rise. It builds and eases over about a minute after you change the wind. Sheltered backwaters and rivers stay calmer.</p>
 <p>Dawn and dusk follow the sun. In the half hour before sunrise the sky brightens from a dark blue, the last stars go out, and high cirrus only light up once the sun reaches them. A low sun is weak, so the first half hour after sunrise stays soft and dim, and full daylight comes as the sun climbs. Your eyes no longer adjust a sunrise to look like midday.</p>
 </section>
 

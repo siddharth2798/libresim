@@ -6,6 +6,8 @@ uniform sampler2D sd_tex : filter_linear, repeat_disable;
 // 1 when screen-space reflections are on (Forward+ high presets): the fake sky blend in the albedo is
 // lowered, SSR gives the real reflection; the rest stays as the fallback for rays that leave the screen.
 global uniform float water_ssr;
+// 0 (glass) .. 1 (storm sea) from the wind, published by WeatherFx (world/sea_state.gd)
+global uniform float sea_state;
 
 // --- tuning (all by eye) ---
 const float WATER_SKY_MAX = 0.85;        // cap of the fresnel sky blend (no SSR)
@@ -28,6 +30,17 @@ const float GLINT_SIG_FAR = 0.13;        // slope spread once the wave normals h
 const float GLINT_NEAR_WEIGHT = 0.25;    // the near lobe overlaps Godot's specular: keep it small
 const float SPARKLE_CELL = 2.6;          // m, glitter cell
 const float SPARKLE_MIX = 0.8;
+// sea state: every roughness scale is 1 at SEA_REF (the default 8 kt wind: the look the water always had), the first
+// number (lo) in a glass-flat sea, the second (hi) in the roughest. SEA_REF twins SeaState.REF_STATE, and the pairs
+// twin SeaState.WAVE / RIPPLE / FOAM / GLINT (tests/test_sea_state.gd).
+const float SEA_REF = 0.43528;
+const vec2 SEA_WAVE = vec2(0.3, 1.9);    // main wave slope
+const vec2 SEA_RIPPLE = vec2(0.6, 1.5);  // fine ripple slope
+const vec2 SEA_FOAM = vec2(0.55, 1.6);   // open-water foam coverage
+const vec2 SEA_GLINT = vec2(0.6, 1.4);   // glint slope spread (sigma)
+float sea_scale(vec2 lh) {
+	return sea_state < SEA_REF ? mix(lh.x, 1.0, sea_state / SEA_REF) : mix(1.0, lh.y, (sea_state - SEA_REF) / (1.0 - SEA_REF));
+}
 
 // integer-lattice hash (no sin: stays exact at large coordinates)
 float w_hash(vec2 p) {
@@ -104,7 +117,8 @@ vec3 water_glint(vec3 nw, vec3 vw, vec2 en, float alt, float dist, float px, flo
 	float c = max(dot(h, nw), 1e-3);
 	float t2 = (1.0 - c * c) / (c * c);                    // tan^2 of the facet tilt that mirrors the sun
 	float lost = smoothstep(150.0, 2500.0, dist);           // wave_grad fade: slope no longer in the normals
-	float s2 = GLINT_SIG_NEAR * GLINT_SIG_NEAR + lost * chop * GLINT_SIG_FAR * GLINT_SIG_FAR;
+	float sig_far = GLINT_SIG_FAR * sea_scale(SEA_GLINT);      // a rougher sea spreads the glint wider
+	float s2 = GLINT_SIG_NEAR * GLINT_SIG_NEAR + lost * chop * sig_far * sig_far;
 	float lobe = exp(-t2 / s2) * min(1.0, 0.01 / s2);       // wider lobe = dimmer peak (same energy)
 	if (lobe < 1e-3) { return vec3(0.0); }
 	// glitter: soft dots that twinkle, world-stable, only while a cell is several pixels wide
@@ -134,10 +148,11 @@ float shore_foam(float d, float open, vec2 en, float dist, float t) {
 	float dw = d + (n - 0.5) * 7.0;
 	float surf = smoothstep(0.2, 0.55, open);  // calm backwaters get only a thin swash line
 	k *= smoothstep(0.22, 0.4, open);           // rivers, creeks and ponds: no foam at all
-	float swash = (1.0 - smoothstep(0.2, 4.0 + 5.0 * n + 10.0 * surf, dw)) * (0.5 + 0.5 * surf);
+	float rough = mix(1.0, sea_scale(SEA_FOAM), surf);  // more breaking water in a rough sea, open water only
+	float swash = (1.0 - smoothstep(0.2, 4.0 + 5.0 * n + 10.0 * surf, dw)) * (0.5 + 0.5 * surf) * rough;
 	float ph = fract(dw / 22.0 + t * 0.08 + n * 0.25);  // fronts travel towards the shore
 	float front = smoothstep(0.0, 0.05, ph) * (1.0 - smoothstep(0.05, 0.5, ph));
 	float gate = smoothstep(0.3, 0.55, vnoise(en * vec2(0.035, 0.05) + 3.7 + vec2(t * 0.02, 0.0)));
-	float lines = front * gate * (1.0 - smoothstep(25.0, 110.0, d)) * (0.55 + 0.45 * surf);
+	float lines = front * gate * (1.0 - smoothstep(25.0, 110.0, d)) * (0.55 + 0.45 * surf) * rough;
 	return clamp(swash + lines, 0.0, 1.0) * k;
 }

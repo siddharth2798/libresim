@@ -1,7 +1,7 @@
 class_name SkyTime
 extends Node
-## Time of day: sun position for the region (lat 18.75 N, lon 73.4 E, IST = UTC+5:30),
-## light colour/energy, sky colours, haze and the visibility fog.
+## Time of day: sun position for the aircraft's place (world/sky_site.gd; Mumbai-Pune, lat 18.75 N, lon 73.4 E, without
+## one; IST = UTC+5:30), light colour/energy, sky colours, haze and the visibility fog.
 ## Props: weather/time_h (local IST hours, default 10.0), weather/day_of_year (default 45),
 ##        weather/time_rate (1 = real time, 0 = frozen). The clock and the cloud drift hold while paused or replaying.
 ## Publishes environment/sun_elev_deg, light_level, visibility_m and the global shader params
@@ -51,14 +51,15 @@ func _ready() -> void:
 	add_child(_night)
 
 
-## Returns Vector2(elevation, azimuth) in radians (azimuth from north, clockwise).
-static func sun_position(hours_ist: float, day: float) -> Vector2:
+## Returns Vector2(elevation, azimuth) in radians (azimuth from north, clockwise) at latitude `lat_deg` and longitude
+## `lon_deg` (default: Mumbai-Pune; in flight the callers pass SkySite.latlon(), the aircraft's).
+static func sun_position(hours_ist: float, day: float, lat_deg := LAT, lon_deg := LON) -> Vector2:
 	var decl := deg_to_rad(-23.44) * cos(TAU / 365.0 * (day + 10.0))
 	var b := TAU / 365.0 * (day - 81.0)
 	var eot := 9.87 * sin(2.0 * b) - 7.53 * cos(b) - 1.5 * sin(b)  # minutes
-	var solar := hours_ist + (4.0 * (LON - 82.5) + eot) / 60.0  # IST meridian 82.5 E
+	var solar := hours_ist + (4.0 * (lon_deg - 82.5) + eot) / 60.0  # IST meridian 82.5 E
 	var ha := deg_to_rad(15.0 * (solar - 12.0))
-	var lat := deg_to_rad(LAT)
+	var lat := deg_to_rad(lat_deg)
 	var el := asin(sin(lat) * sin(decl) + cos(lat) * cos(decl) * cos(ha))
 	var az := atan2(sin(ha), cos(ha) * sin(lat) - tan(decl) * cos(lat)) + PI
 	return Vector2(el, az)
@@ -68,7 +69,9 @@ func _process(dt: float) -> void:
 	var rate := 0.0 if SimHold.active() else Props.get_f("weather/time_rate")  # the clock stops in pause and replay
 	var t := fposmod(Props.get_f("weather/time_h") + dt * rate / 3600.0, 24.0)
 	Props.set_v("weather/time_h", t)
-	var sp := sun_position(snappedf(t, SUN_STEP_H), Props.get_f("weather/day_of_year", 45.0))
+	SkySite.follow()  # the sky of where the aircraft is (written only after a 5 km move)
+	var site := SkySite.latlon()
+	var sp := sun_position(snappedf(t, SUN_STEP_H), Props.get_f("weather/day_of_year", 45.0), site.x, site.y)
 	var el := sp.x
 	Props.set_v("environment/sun_elev_deg", rad_to_deg(el))
 	# light points FROM the sun: render frame x = east, z = south
