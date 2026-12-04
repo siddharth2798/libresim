@@ -120,18 +120,28 @@ def rooftop(acc, ring_in, y_roof, area, rnd, x0, y0, rgb, style, hcm):
                 break
 
 
-def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=None, cls=0):
+def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=None, cls=0, z0=None, holes=(),
+                 clutter=True):
     """Walls + roof of one CCW footprint; returns extra height above base + h (pitched roof rise or dome height).
     roof: building_roofs.Roof (pitched form on a valid quad, or a dome on the flat roof) or None (flat roof).
     term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
-    cls: building class (building_class.py), stored in the low 4 bits of the wall-height field (BLD3)."""
+    cls: building class (building_class.py), stored in the low 4 bits of the wall-height field (BLD3).
+    z0: the street level the facade counts floors from when this section starts higher (a tower on its podium:
+        base = podium top, z0 = ground); the wall-height field is then the full height from z0.
+    holes: CW inner rings (courtyards): walls facing into them, the roof triangulated around them (no parapet).
+    clutter: False leaves the stairwell box and tank off (a podium roof under a tower)."""
     n = len(ring)
+    z0 = base if z0 is None else z0
+    if holes:
+        roof = None
     if roof is not None and (term is not None or (roof.form in br.QUAD_FORMS and not br.quad_ok(ring))):
         roof = None  # never a broken mesh: invalid input keeps the flat roof
     pitched = roof is not None and roof.form in br.QUAD_FORMS
-    inner = None if pitched or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
+    inner = None if pitched or holes or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
     ph = PARAPET_H if inner is not None else 0.0
-    hcm = (min(65535, int(round((h + ph) * 100))) & ~CLASS_MASK & 0xFFFF) | (cls & CLASS_MASK)
+    full = base + h + ph - z0
+    hcm = (min(65535, int(round(full * 100))) & ~CLASS_MASK & 0xFFFF) | (cls & CLASS_MASK)
+    w0 = int(round(255 * min(max((base - z0) / max(full, 1e-6), 0.0), 1.0)))  # wall byte at this section's foot
     if term is not None:
         pid = int(round(min(max(term[2], 0.0), 1.0) * 63))
         style = (pid << 2) | ROOF_TERMINAL
@@ -145,7 +155,7 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
         style = (pid << 2) | (1 if pitched else 0)
         g = len(acc.pos)
         for p in ring:
-            acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, 0)
+            acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, w0)
     t0 = len(acc.pos)
     for p in ring:
         acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), rgb, style, hcm, 0 if inner is not None or pitched else BAND_IN, 255)
@@ -164,12 +174,29 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
             acc.ccw(t0 + k, t0 + k2, i0 + k2)
             acc.ccw(t0 + k, i0 + k2, i0 + k)
         roof_ring, roof0 = inner, i0
+    if holes:
+        verts, ends, tops = [roof_ring], [n], list(range(roof0, roof0 + n))
+        for hr in holes:  # courtyard walls (CW ring: faces point into the courtyard) and their top ring
+            m = len(hr)
+            hb = len(acc.pos)
+            for p in hr:
+                acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, w0)
+            for p in hr:
+                acc.vert(p[0] - x0, base + h, -(p[1] - y0), rgb, style, hcm, BAND_IN, 255)
+            acc.walls(hb, hb + m, m)
+            verts.append(np.asarray(hr, float))
+            ends.append(ends[-1] + m)
+            tops.extend(range(hb + m, hb + 2 * m))
+        tri = earcut.triangulate_float64(np.vstack(verts), np.array(ends, np.uint32))
+        for t in range(0, len(tri), 3):
+            acc.ccw(tops[int(tri[t])], tops[int(tri[t + 1])], tops[int(tri[t + 2])])
+        return 0.0
     tri = earcut.triangulate_float64(roof_ring, np.array([n], np.uint32))
     for t in range(0, len(tri), 3):
         acc.ccw(roof0 + int(tri[t]), roof0 + int(tri[t + 1]), roof0 + int(tri[t + 2]))
     if roof is not None and roof.form == "dome":  # on the flat roof, instead of a stairwell box and tank
         ctx = (x0, y0, rgb, (pid << 2) | 1, hcm, roof.kind * br.KIND_STEP)
         return rm.dome(acc, roof_ring, base + h, ctx, rnd)
-    if inner is not None and area >= BOX_MIN_AREA and term is None:
+    if inner is not None and area >= BOX_MIN_AREA and term is None and clutter:
         rooftop(acc, inner, base + h, area, rnd, x0, y0, rgb, style, hcm)
     return 0.0

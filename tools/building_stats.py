@@ -32,6 +32,17 @@ def tile_stats(path):
     return magic, nv, ni, hist
 
 
+def det_stats(path):
+    """(vertices, file bytes) of a near-detail tile (building_clutter.py BDT1)."""
+    b = gzip.decompress(path.read_bytes())
+    nc, o, nv = struct.unpack_from("<H", b, 4)[0], 6, 0
+    for _ in range(nc):
+        v, i = struct.unpack_from("<II", b, o + 2)
+        nv += v
+        o += 10 + v * 16 + i * 4
+    return nv, path.stat().st_size
+
+
 def report(name, rows, dst, keys):
     if not rows:
         print(f"{name}: no tiles")
@@ -41,9 +52,13 @@ def report(name, rows, dst, keys):
     mb = sum((dst / f"{k}.bin").stat().st_size for k in keys) / 1e6
     col = sum((dst / f"{k}.col").stat().st_size for k in keys if (dst / f"{k}.col").exists()) / 1e6
     gpu = (nv.sum() * 20 + ni.sum() * 4) / 1e6
+    dets = [det_stats(dst / f"{k}.det") for k in keys if (dst / f"{k}.det").exists()]
+    dv = np.array([d[0] for d in dets] or [0])
+    dmb = sum(d[1] for d in dets) / 1e6
     print(f"{name}: tiles {len(rows)}, vertices {nv.sum():,} (per tile median {int(np.median(nv)):,}, "
           f"p95 {int(np.percentile(nv, 95)):,}, max {nv.max():,}), indices {ni.sum():,}, "
-          f"files {mb:.0f} MB gz + collision {col:.0f} MB, GPU vertex+index {gpu:.0f} MB")
+          f"files {mb:.0f} MB gz + collision {col:.0f} MB, GPU vertex+index {gpu:.0f} MB; near detail "
+          f"{dv.sum():,} vertices in {len(dets)} tiles (max {dv.max():,} per tile), {dmb:.0f} MB gz")
     hists = [r[3] for r in rows if r[3] is not None]
     if hists:
         h = np.sum(hists, 0)

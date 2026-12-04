@@ -33,16 +33,16 @@ import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-import mapbox_earcut as earcut
 import numpy as np
 from osgeo import gdal
 
 import building_class as bc
-import building_context as bx
+import building_clutter as cl
+import building_footprints as bf
 import building_geom as bg
+import building_massing as bm
 import building_roofs as br
 import building_stats
-import building_tags as BT
 import common as c
 import osm_regions as R
 import terminal_ref
@@ -50,70 +50,7 @@ import terminal_ref
 gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
 DST = c.OUT / "buildings"
-MIN_AREA = 20.0
-SIMPLIFY = 0.6  # m, Douglas-Peucker
 GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
-
-
-def dp(pts, eps):
-    if len(pts) < 4:
-        return pts
-    a, b = pts[0], pts[-1]
-    d = b - a
-    L = np.hypot(*d) or 1e-9
-    dist = np.abs(d[0] * (pts[:, 1] - a[1]) - d[1] * (pts[:, 0] - a[0])) / L
-    k = int(np.argmax(dist))
-    if dist[k] > eps:
-        return np.vstack([dp(pts[:k + 1], eps)[:-1], dp(pts[k:], eps)])
-    return np.vstack([a, b])
-
-
-def simplify(ring):
-    if len(ring) <= 4:
-        return ring
-    # split the closed ring at the farthest point so DP has two open chains
-    k = int(np.argmax(np.hypot(*(ring - ring[0]).T)))
-    p = np.vstack([dp(ring[:k + 1], SIMPLIFY)[:-1], dp(np.vstack([ring[k:], ring[:1]]), SIMPLIFY)[:-1]])
-    return p if len(p) >= 3 else ring
-
-
-def area(p):
-    x, y = p[:, 0], p[:, 1]
-    return 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
-
-
-def footprints(path):
-    """[(Bld, ring index, CCW simplified outer ring, area, centroid)] of a footprint tile; parts skipped."""
-    out = []
-    for b in BT.read_tile(path):
-        if b.part:
-            continue  # building:part volumes: B3 (massing)
-        for k, (outer, _inners) in enumerate(b.rings):
-            if len(outer) < 3:
-                continue
-            ring = simplify(outer)
-            a = area(ring)
-            if abs(a) < MIN_AREA:
-                continue
-            ring = ring if a > 0 else ring[::-1]  # CCW seen from above
-            out.append((b, k, ring, abs(a), ring.mean(0)))
-    return out
-
-
-def classify_tile(tx, ty, items):
-    """[(class, height m)] per footprint, from tags, footprint and the tile's land-use context."""
-    if not items:
-        return []
-    ctx = bx.TileContext(tx, ty, [it[4] for it in items], [it[3] for it in items])
-    grid = (tx, ty) in GRID
-    out = []
-    for k, (b, ri, ring, a, (cx, cy)) in enumerate(items):
-        f = bc.Features(area=a, aspect=bx.aspect(ring), corners=len(ring), landuse=int(ctx.landuse[k]),
-                        builtup=float(ctx.builtup[k]), cover=float(ctx.cover[k]), airfield=on_airfield(cx, cy),
-                        grid=grid, cx=float(cx), cy=float(cy), key=bc.building_key(b.id, ri, cx, cy))
-        cls = bc.classify(b, f)
-        out.append((cls, bc.height(cls, b, f)))
-    return out
 
 
 class Heights:
@@ -230,11 +167,13 @@ def build_tile(path):
     npx = img.shape[0] - 1
     x0, y0 = hts.x0, hts.y0
     acc = bg.Acc()
+    cells = cl.Cells(x0, y0)
     colrec = []
     pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
-    items = footprints(path)
-    for (b, _ri, ring, a, (cx, cy)), (cls, h) in zip(items, classify_tile(tx, ty, items)):
-        n = len(ring)
+    items, parts = bf.footprints(path)
+    by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
+    for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
+        b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
         pi = int(np.clip((cx - x0) / res, 0, npx))
         pj = int(np.clip((y0 + c.TILE_SIZE - cy) / res, 0, npx))
@@ -245,13 +184,32 @@ def build_tile(path):
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
-        rise = 0.0
-        if not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
-            def rnd(k, cx=cx, cy=cy):
-                return (math.sin(cx * 12.9898 + cy * 78.233 + k * 37.719) * 43758.5453) % 1.0
+        col = [(ring, base, base + h)]
+        def rnd(j, cx=cx, cy=cy):
+            return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
+        if k in covered:  # drawn as its building:part volumes (B3); its own ring still collides
+            for p in by_parent[k]:
+                lo, hi = bf.part_span(p, h)
+                roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
+                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, style >> 2, rnd, roof, p.area,
+                                       None, cls, z0=base, clutter=False)
+                col.append((p.ring, base + lo, base + hi + rise))
+        elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
-            rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, roof, a, term, cls)
-        colrec.append(struct.pack("<Hff", n, base, base + h + rise) + ring.astype("<f4").tobytes())
+            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, roof, a, term, cls,
+                                  bc.CLASS_NAMES[cls], f.holes)
+            if term is None:  # near-detail clutter on the top section (.det)
+                cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
+                       holes=f.holes, facades=len(col) == 1)
+        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
+    cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
+    if colrec:  # also for a tile of landmark footprints only (they collide though drawn by their models)
+        write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
+    det = DST / f"{path.stem}.det"
+    if cells.cells:
+        write_atomic(det, gzip.compress(cl.pack(cells)[0], 6))
+    elif det.exists():
+        det.unlink()
     if not acc.pos:
         return path.stem, 0, 0
     p = np.asarray(acc.pos, "<f4")
@@ -259,8 +217,6 @@ def build_tile(path):
     data = (b"BLD3" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
-    cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
-    write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
     return path.stem, len(p), len(ix)
 
 
@@ -281,7 +237,9 @@ def main():
                 tv += nv
     size = sum(f.stat().st_size for f in DST.glob("*.bin"))
     size_c = sum(f.stat().st_size for f in DST.glob("*.col"))
-    print(f"tiles {len(files) - len(skipped)}, vertices {tv}, meshes {size / 1e6:.0f} MB, collision {size_c / 1e6:.0f} MB")
+    size_d = sum(f.stat().st_size for f in DST.glob("*.det"))
+    print(f"tiles {len(files) - len(skipped)}, vertices {tv}, meshes {size / 1e6:.0f} MB, collision {size_c / 1e6:.0f} MB, "
+          f"near detail {size_d / 1e6:.0f} MB")
     building_stats.report_dir(DST)  # per-tile vertex budget and class shares
     if skipped:
         print(f"SKIPPED {len(skipped)} tiles: no level-0 heights yet in terrain/h/0 (corridor terrain from 02); "

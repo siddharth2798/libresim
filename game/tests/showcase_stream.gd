@@ -15,6 +15,8 @@ static func busy(f: Node) -> bool:
 	if tr.visible and (not tr._atlas_ready or tr._in_flight > 0 or not tr._queue.is_empty() or not tr._done.is_empty() or tr._chunks.values().has(null)):
 		return true
 	var b: Buildings = f.get_node("Buildings")
+	if b.visible and b.detail != null and (not b.detail._done.is_empty() or b.detail._tiles.values().has(null)):
+		return true  # near rooftop clutter (world/building_detail.gd)
 	return b.visible and (not b._done.is_empty() or b._tiles.values().has(null))
 
 

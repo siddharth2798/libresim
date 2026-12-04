@@ -25,12 +25,27 @@ var collision := BuildingCollision.new()
 ## (RGBA8: only red, buildings drew red; RGBA half: red and green), so there the customs are uploaded as RGBA
 ## floats: 24 more bytes per vertex, that renderer only.
 var float_customs := false
+var detail: BuildingDetail  # near rooftop clutter (.det files), world/building_detail.gd; made in _ready
+var _detail_range := 1500.0
+
+
+## Draw distance (m) of the near rooftop clutter; 0 turns it off (graphics presets).
+func set_detail_range(m: float) -> void:
+	_detail_range = m
+	if detail != null:
+		detail.range_m = m
 
 
 func _ready() -> void:
 	_mat.shader = preload("res://world/building.gdshader")
 	float_customs = Graphics.renderer() == "gl_compatibility"
 	_dir = Paths.data("buildings")
+	detail = BuildingDetail.new()
+	detail.range_m = _detail_range
+	detail.float_customs = float_customs
+	detail._dir = _dir
+	detail.name = "Detail"
+	add_child(detail)
 	FloatingOrigin.shifted.connect(func(_d): _reposition())
 
 
