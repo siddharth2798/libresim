@@ -1,0 +1,118 @@
+extends RefCounted
+## Challenge logic that the review found wrong (training/challenges.json, training_logic.gd track "when",
+## training_snapshot.gd hat / td_sink, fdm/damage.gd gear_reason, training_session.gd gear_failure_reason).
+
+const ILS := "ils_mumbai_night"
+
+
+## Feed `snap` to the run for `secs` in 0.1 s frames; the first abort info, or {}.
+func _fly(run: Dictionary, snap: Dictionary, secs: float) -> Dictionary:
+	for i in int(roundf(secs * 10.0)):
+		var ev := TrainingLogic.step(run, snap, 0.1)
+		if not ev.aborted.is_empty():
+			return ev.aborted
+	return {}
+
+
+func _approach(extra: Dictionary) -> Dictionary:
+	var s := {"hat": 800.0, "agl": 800.0, "alt": 820.0, "dist": 4000.0, "along": -4000.0, "loc": 0.0, "gs_dots": 0.0,
+		"ils_ok": 1.0, "ias": 80.0, "wow": 0.0, "rem": 7000.0, "cross": 0.0}
+	s.merge(extra, true)
+	return s
+
+
+func test_lost_ils_signal_is_not_scored_as_centred() -> String:
+	var run := TrainingLogic.new_run(ChallengeCatalog.find(ILS))
+	run.step = 1
+	_fly(run, _approach({"loc": 1.0}), 2.0)
+	var ab := _fly(run, _approach({"loc": 0.0, "gs_dots": 0.0, "ils_ok": 0.0}), 2.0)  # no signal reads 0 dots
+	var avg := TrainingLogic.result(run, "trk", "loc_avg")
+	if not ab.is_empty() or absf(avg - 1.0) > 0.001:
+		return "2 s at 1 dot then 2 s without a signal: the average should stay 1 dot, got %.3f (%s)" % [avg, ab]
+	ab = _fly(run, _approach({"loc": 0.0, "gs_dots": 0.0, "ils_ok": 0.0}), 4.0)
+	return "" if str(ab.get("reason", "")).contains("lost the ILS") else "losing the ILS for 5 s should end the approach: %s" % ab
+
+
+func test_ils_intercept_within_a_dot_and_gate_at_1000_ft() -> String:
+	var ch := ChallengeCatalog.find(ILS)
+	var run := TrainingLogic.new_run(ch)
+	_fly(run, _approach({"hat": 1800.0, "agl": 1800.0, "loc": 0.8, "gs_dots": -0.6}), 3.5)
+	if run.step != 1:
+		return "both needles within one dot for 3 s should count as established (step %d)" % run.step
+	run = TrainingLogic.new_run(ch)
+	var ab := _fly(run, _approach({"hat": 1500.0, "agl": 1500.0, "loc": 1.6}), 3.0)
+	if not ab.is_empty():
+		return "1.6 dots at 1,500 ft is not yet a failure: %s" % ab
+	ab = _fly(run, _approach({"hat": 950.0, "agl": 950.0, "loc": 1.6}), 2.0)
+	if not str(ab.get("reason", "")).contains("not established"):
+		return "not established by 1,000 ft above the runway should end it with that reason: %s" % ab
+	return ""
+
+
+func test_minimums_are_height_above_the_threshold() -> String:
+	var s := TrainingSnapshot.new()
+	s.set_runway(Vector2.ZERO, 270.0, 100.0, 3000.0)  # a threshold 100 m above the sea
+	var hat := float(s.runway_metrics(Vector3(-1000, 0, 100.0 + Units.ft_to_m(200.0)), 270.0, 270.0, 40.0).hat)
+	if absf(hat - 200.0) > 0.5:
+		return "200 ft above a threshold at 100 m: hat %.1f" % hat
+	for c in ChallengeCatalog.load_all():
+		var conds := []
+		for st in c.steps:
+			conds.append_array(st.done)
+		for r in c.get("abort", []):
+			conds.append_array(r.when)
+		for cond in conds:
+			if str(cond[0]) == "alt":
+				return "%s: %s is a sea-level height; use hat (above the threshold)" % [c.id, cond]
+	var done: Array = ChallengeCatalog.find(ILS).steps[1].done
+	return "" if _has_cond(done, "hat", "<=", 200.0) else "the ILS minimum should be 200 ft above the threshold: %s" % [done]
+
+
+func _has_cond(conds: Array, metric: String, op: String, v: float) -> bool:
+	return conds.any(func(c): return str(c[0]) == metric and str(c[1]) == op and is_equal_approx(float(c[2]), v))
+
+
+func test_touchdown_sink_comes_from_the_damage_model() -> String:
+	var had := Props.has("damage/last_touchdown")
+	var keep = Props.get_v("damage/last_touchdown", {})
+	Props.set_v("damage/last_touchdown", {"sink_fpm": 320.0, "kias": 55.0})
+	var got := TrainingSnapshot.touchdown_sink()
+	Props.set_v("damage/last_touchdown", {})
+	var none := TrainingSnapshot.touchdown_sink()
+	if had:
+		Props.set_v("damage/last_touchdown", keep)
+	else:
+		Props.erase("damage/last_touchdown")
+	if absf(got - 320.0) > 0.001 or none != 0.0:
+		return "td_sink should read damage/last_touchdown sink_fpm (320, then 0 with none): %.1f, %.1f" % [got, none]
+	for c in ChallengeCatalog.load_all():
+		for st in c.steps:
+			for r in st.get("record", []):
+				if str(r.metric) == "vs":
+					return "%s records %s from the 30 Hz vs (late after contact); use td_sink" % [c.id, r.name]
+	return ""
+
+
+func test_short_field_starts_with_flaps_up() -> String:
+	var ch := ChallengeCatalog.find("short_konkan")
+	var def := AircraftDef.load_def(str(ch.aircraft[0]))
+	var sp := AirStart.spawn(def, ch.setup)
+	if int(sp.flaps) != 0:
+		return "the Configure step needs a start with flaps up, got flaps %d at %.0f kt" % [sp.flaps, sp.kias]
+	var configure: Array = ch.steps[0].done
+	return "" if _has_cond(configure, "flaps", ">=", 3.0) else "Configure should ask for full flaps: %s" % [configure]
+
+
+func test_gear_failure_reason_is_the_failure_itself() -> String:
+	var dm := Damage.new(AircraftDef.load_def("c172"))
+	var leg := {"name": "LEFT_MAIN", "wheel": true, "mu_d": 0.0, "pos": Vector3.ZERO}
+	dm._fail_gear(leg, "left main gear folded: touched down drifting sideways at 6 kt (side load)")
+	dm._fail_gear({"name": "NOSE", "wheel": true, "mu_d": 0.0, "pos": Vector3.ZERO}, "nose gear overloaded (3.1 x aircraft weight)")
+	dm.events.append("Tail strike — check the tail skid")
+	var why := TrainingSession.gear_failure_reason(dm)
+	if not why.contains("left main gear folded") or why.contains("Tail strike"):
+		return "the reason should be the first gear failure, not the latest event: %s" % why
+	dm.reset()
+	if dm.gear_reason != "":
+		return "reset should clear the gear failure reason"
+	return "" if TrainingSession.gear_failure_reason(dm).ends_with(".") else "no failure message: a plain sentence"

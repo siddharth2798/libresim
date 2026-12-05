@@ -1,5 +1,5 @@
 {
-  "_doc": "Challenges: the lesson schema (lessons.json _doc) flown with no coaching, scored out of 1000 (training/challenge_catalog.gd, challenge_score.gd). Extra keys: goal (goal card line), setup.radios ({nav1: {ils: [airport, runway]}}, core/setup_radios.gd), marks (spot at mark_m, stop_line at stop_m: m past the threshold), mark_m (the mark metric is along - mark_m), stop_m, grades[].weight (default 1). Grade bands are first estimates: tune them by flying (docs/CHALLENGES-PLAN.md step 4).",
+  "_doc": "Challenges: the lesson schema (lessons.json _doc) flown with no coaching, scored out of 1000 (training/challenge_catalog.gd, challenge_score.gd). Extra keys: goal (goal card line), setup.radios ({nav1: {ils: [airport, runway]}}, core/setup_radios.gd), marks (spot at mark_m, stop_line at stop_m: m past the threshold), mark_m (the mark metric is along - mark_m), stop_m, grades[].weight (default 1). Metrics beyond lessons.json: hat (ft above the threshold), td_sink (fpm at first wheel contact, + down); loc / gs_dots are 0 without a signal, so ILS tracks carry \"when\": [[\"ils_ok\", \"==\", 1]]. Grade bands are first estimates: tune them by flying (docs/CHALLENGES-PLAN.md step 4).",
   "challenges": [
     {
       "id": "xwind_pune",
@@ -31,7 +31,7 @@
          "done": [["along", ">=", -15], ["agl", "<", 150]]},
         {"title": "Touch down", "text": "Lower the right wing, line the nose up with the left rudder and touch down on the right main wheel first.",
          "done": [["wow", "==", 1]],
-         "record": [{"name": "td_cross", "metric": "cross"}, {"name": "td_crab", "metric": "crab"}, {"name": "td_drift", "metric": "drift"}, {"name": "td_vs", "metric": "vs"}]},
+         "record": [{"name": "td_cross", "metric": "cross"}, {"name": "td_crab", "metric": "crab"}, {"name": "td_drift", "metric": "drift"}, {"name": "td_sink", "metric": "td_sink"}]},
         {"title": "Roll out", "text": "Keep straight with the rudder, aileron into the wind, and slow to walking pace.",
          "done": [["gs", "<=", 10]],
          "track": [{"name": "roll_cl", "metric": "cross", "reduce": "absmax"}]}
@@ -40,7 +40,7 @@
         {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-3, 3], "ok": [-8, 8], "unit": "m", "weight": 2},
         {"label": "Nose off the runway line", "source": "rec", "name": "td_crab", "good": [-3, 3], "ok": [-8, 8], "unit": "°", "weight": 2},
         {"label": "Sideways drift", "source": "rec", "name": "td_drift", "good": [-0.5, 0.5], "ok": [-1.5, 1.5], "unit": "m/s", "weight": 2},
-        {"label": "Touchdown sink rate", "source": "rec", "name": "td_vs", "good": [-250, 20], "ok": [-500, 50], "unit": "fpm", "weight": 1},
+        {"label": "Touchdown sink rate", "source": "rec", "name": "td_sink", "good": [-20, 250], "ok": [-50, 500], "unit": "fpm", "weight": 1},
         {"label": "Roll-out straightness", "source": "trk", "name": "roll_cl", "good": [0, 4], "ok": [0, 10], "unit": "m max", "weight": 1}
       ]
     },
@@ -62,10 +62,12 @@
       "crash_tip": "Fly the needles, not the window: small corrections, and do not go below 200 ft until you see the runway lights.",
       "abort": [
         {"steps": [0, 0], "when": [["ils_ok", "==", 0]], "for": 60.0, "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway 27 ILS. Turn toward the localizer needle and hold your height until the glideslope needle comes down."},
+        {"steps": [0, 0], "when": [["hat", "<", 1000]], "for": 1.0, "reason": "You were not established on the ILS by 1,000 ft above the runway. This is a go-around.", "tip": "Get both needles within one dot while you are still high: hold your height on the localizer until the glideslope needle comes down to the centre, then start down."},
         {"steps": [0, 1], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched the ground during the approach (step {n}, {step}).", "tip": "Keep the glideslope needle centred; never descend below it."},
         {"steps": [0, 1], "when": [["agl", "<", 300], ["dist", ">", 2000]], "for": 2.0, "reason": "Too low, too far out (step {n}, {step}).", "tip": "If the glideslope needle goes up, add power and stop the descent."},
-        {"steps": [1, 1], "when": [["alt", "<", 1023], ["loc", "abs>", 2.5]], "for": 4.0, "reason": "Unstable approach: far off the localizer below 1,000 ft. This is a go-around.", "tip": "Small heading changes of 2 to 5 degrees; a full-scale needle needs a correction early, not late."},
-        {"steps": [1, 1], "when": [["alt", "<", 1023], ["gs_dots", "abs>", 2.5]], "for": 4.0, "reason": "Unstable approach: far off the glideslope below 1,000 ft. This is a go-around.", "tip": "Set about 1,900 RPM and 80 knots on the glideslope; adjust with small power changes."},
+        {"steps": [1, 1], "when": [["ils_ok", "==", 0]], "for": 5.0, "reason": "You lost the ILS signal: too far off the localizer for the glideslope (more than 8°). This is a go-around.", "tip": "Keep the localizer needle within the scale; turn toward it with 2 to 5 degree heading changes."},
+        {"steps": [1, 1], "when": [["hat", "<", 1000], ["loc", "abs>", 2]], "for": 4.0, "reason": "Unstable approach: localizer at full scale below 1,000 ft. This is a go-around.", "tip": "Small heading changes of 2 to 5 degrees; a needle moving off centre needs a correction early, not late."},
+        {"steps": [1, 1], "when": [["hat", "<", 1000], ["gs_dots", "abs>", 2]], "for": 4.0, "reason": "Unstable approach: glideslope at full scale below 1,000 ft. This is a go-around.", "tip": "Set about 1,900 RPM and 80 knots on the glideslope; adjust with small power changes."},
         {"steps": [2, 2], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold."},
         {"steps": [3, 3], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Follow the glideslope down to the touchdown zone lights."},
         {"steps": [3, 3], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown."},
@@ -74,21 +76,23 @@
       ],
       "steps": [
         {"title": "Intercept", "text": "NAV1 is on the runway 27 ILS. Fly the localizer and hold your height until the glideslope comes down to you.",
-         "done": [["ils_ok", "==", 1], ["loc", "abs<", 0.5], ["gs_dots", "abs<", 0.5]], "hold": 3},
+         "done": [["ils_ok", "==", 1], ["loc", "abs<", 1], ["gs_dots", "abs<", 1]], "hold": 3},
         {"title": "Fly the ILS to 200 ft", "text": "Keep both needles centred. The approach lights appear only near the minimum.",
-         "done": [["alt", "<=", 223]],
-         "track": [{"name": "loc_avg", "metric": "loc", "reduce": "absavg"}, {"name": "gs_avg", "metric": "gs_dots", "reduce": "absavg"},
-                   {"name": "loc_max", "metric": "loc", "reduce": "absmax"}, {"name": "gs_max", "metric": "gs_dots", "reduce": "absmax"},
+         "done": [["hat", "<=", 200]],
+         "track": [{"name": "loc_avg", "metric": "loc", "reduce": "absavg", "when": [["ils_ok", "==", 1]]},
+                   {"name": "gs_avg", "metric": "gs_dots", "reduce": "absavg", "when": [["ils_ok", "==", 1]]},
+                   {"name": "loc_max", "metric": "loc", "reduce": "absmax", "when": [["ils_ok", "==", 1]]},
+                   {"name": "gs_max", "metric": "gs_dots", "reduce": "absmax", "when": [["ils_ok", "==", 1]]},
                    {"name": "app_ias", "metric": "ias", "reduce": "avg"}]},
         {"title": "Land", "text": "Lights in sight: continue visually and land in the touchdown zone.",
          "done": [["wow", "==", 1]],
-         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_vs", "metric": "vs"}]},
+         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
         {"title": "Roll out", "text": "Keep straight and slow down.",
          "done": [["gs", "<=", 15]]}
       ],
       "grades": [
-        {"label": "Localizer, average", "source": "trk", "name": "loc_avg", "good": [0, 0.3], "ok": [0, 0.8], "unit": "dots", "weight": 2},
-        {"label": "Glideslope, average", "source": "trk", "name": "gs_avg", "good": [0, 0.3], "ok": [0, 0.8], "unit": "dots", "weight": 2},
+        {"label": "Localizer, average", "source": "trk", "name": "loc_avg", "good": [0, 0.5], "ok": [0, 1.2], "unit": "dots", "weight": 2},
+        {"label": "Glideslope, average", "source": "trk", "name": "gs_avg", "good": [0, 0.5], "ok": [0, 1.2], "unit": "dots", "weight": 2},
         {"label": "Localizer, worst", "source": "trk", "name": "loc_max", "good": [0, 1], "ok": [0, 2], "unit": "dots", "weight": 0.5},
         {"label": "Glideslope, worst", "source": "trk", "name": "gs_max", "good": [0, 1], "ok": [0, 2], "unit": "dots", "weight": 0.5},
         {"label": "Approach speed", "source": "trk", "name": "app_ias", "good": [75, 85], "ok": [68, 92], "unit": "kt avg", "weight": 1},
@@ -126,14 +130,14 @@
          "done": [["along", ">=", -15], ["agl", "<", 120]]},
         {"title": "Touch down on the bar", "text": "Flare and put the main wheels on the white bar.",
          "done": [["wow", "==", 1]],
-         "record": [{"name": "td_mark", "metric": "mark"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_vs", "metric": "vs"}]},
+         "record": [{"name": "td_mark", "metric": "mark"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
         {"title": "Roll out", "text": "Keep straight and slow down.",
          "done": [["gs", "<=", 10]]}
       ],
       "grades": [
         {"label": "Distance from the bar", "source": "rec", "name": "td_mark", "good": [-3, 6], "ok": [-12, 30], "unit": "m", "weight": 4},
         {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-3, 3], "ok": [-8, 8], "unit": "m", "weight": 1},
-        {"label": "Touchdown sink rate", "source": "rec", "name": "td_vs", "good": [-250, 20], "ok": [-500, 50], "unit": "fpm", "weight": 1}
+        {"label": "Touchdown sink rate", "source": "rec", "name": "td_sink", "good": [-20, 250], "ok": [-50, 500], "unit": "fpm", "weight": 1}
       ]
     },
     {
@@ -144,7 +148,7 @@
       "goal": "Short-field landing: full flaps, touch down near the start of the runway and stop before the red line, 450 m in.",
       "learn": ["Stopping point", "Touchdown point", "Touchdown speed", "Approach speed"],
       "minutes": 4,
-      "setup": {"airport": "IN-0259", "runway": "18", "start": "air", "air_ft": 800.0, "air_nm": 2.5, "air_kt": 70.0, "cold": false, "time_h": 7.5, "weather": "Fair",
+      "setup": {"airport": "IN-0259", "runway": "18", "start": "air", "air_ft": 800.0, "air_nm": 2.5, "air_kt": 75.0, "cold": false, "time_h": 7.5, "weather": "Fair",
                 "wind_dir_deg": 190.0, "wind_kt": 6.0, "gust_kt": 0.0, "turbulence": 0.1, "convection": 0.1, "storms": 0.0, "temp_c": 32.0,
                 "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
       "markers": [],
