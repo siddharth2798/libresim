@@ -4,9 +4,12 @@
 - **Spot landing** uses VAJJ **08**: a 3° approach to 26 hits a building about 250 m short of the threshold.
 - **Short field** uses IN-0259 **18**: a ridge about 1.5 km short of 36 brings a 3° path down to 99 ft above the ground.
 - **Gear failure ends a challenge.** Any landing-gear failure (for example a side-load fold) ends it "not completed". Before this, a landing that folded both main gears still scored 535.
-- The ILS intercept step needs both needles within 0.5 dot (not 1), so needle tracking starts once established.
-- **ILS minimums use altitude.** The minimums step and the 1,000 ft stable-approach rules use altitude above the threshold (`alt`, field 23 ft), not height above the ground. The ground and buildings under the Mumbai 27 approach sit about 30 m above the field, so "agl < 200" ended the step 1.4 km out.
-- Touchdown sink rate is recorded at the moment of touchdown (`td_vs`), not the minimum over the flare step.
+- **ILS needles are in real dots** (2 dots = full scale, as on the PFD; NAV1 publishes full-scale units). The intercept step needs both within 1 dot for 3 s; "unstable" is full scale (2 dots) for 4 s below 1,000 ft; bands: average 0.5 / 1.2 dots, worst 1 / 2 dots.
+- **ILS gates use height above the threshold** (`hat`), not altitude or AGL: the ground and buildings under the Mumbai 27 approach sit about 30 m above the field, so "agl < 200" ended the step 1.4 km out. Not established by 1,000 ft above the threshold ends the approach with that reason.
+- **A lost ILS signal is not scored as centred.** Needle tracks carry `"when": [["ils_ok", "==", 1]]`; losing the signal for 5 s on the approach ends it.
+- **Touchdown sink rate** is `td_sink`: the damage model's first-wheel-contact sink rate (120 Hz), not the 30 Hz `vs` sampled after contact.
+- **Short field** starts at 75 kt with flaps up (70 kt is the C172's own air start, which comes with full flaps), so Configure is a real step.
+- A gear failure's reason is the failure's own message (`Damage.gear_reason`), not the latest damage event.
 - Still open: section 4 (fixed weather seed), step 4 (tuning the bands by flying), step 5 (looking at the marks in every graphics form).
 
 Four scored challenges for the C172, built on the Training lesson engine. Each sets a hard situation, gives one goal, turns off the coaching and scores the result out of 1,000 against your personal best.

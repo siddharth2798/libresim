@@ -120,9 +120,7 @@ func update(dt: float) -> void:
 		_abort(TrainingLogic.abort(run, "You crashed during step {n}, {step}.", str(_lesson.get("crash_tip", ""))), true)
 		return
 	if challenge and not fdm_node.fdm.damage.gear_failed.is_empty():  # a broken landing earns no score
-		var ev: Array = fdm_node.fdm.damage.events
-		var why: String = "The landing gear failed during step {n}, {step}" + ((": " + str(ev.back())) if not ev.is_empty() else ".")
-		_abort(TrainingLogic.abort(run, why, str(_lesson.get("crash_tip", ""))), false)
+		_abort(TrainingLogic.abort(run, gear_failure_reason(fdm_node.fdm.damage), str(_lesson.get("crash_tip", ""))), false)
 		return
 	_snap = _snapshot()
 	_update_rings()
@@ -146,6 +144,13 @@ func update(dt: float) -> void:
 	elif not ev.aborted.is_empty():
 		_abort(ev.aborted, false)
 	_last_along = _snap.along
+
+
+## Why a challenge ended on a gear failure: the failure's own message, not the latest damage event (a tail strike or a
+## nose-first landing can come after it).
+static func gear_failure_reason(dm: Damage) -> String:
+	var why := "The landing gear failed during step {n}, {step}"
+	return why + (": " + dm.gear_reason if dm.gear_reason != "" else ".")
 
 
 func _enter_step(i: int) -> void:

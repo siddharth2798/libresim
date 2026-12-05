@@ -48,10 +48,13 @@ static func landing(p: Node, dt: float) -> void:
 			st.flaps_t = p.t
 		if p.t - st.flaps_t > 1.0:
 			Props.set_v("controls/flaps", 2)
+	var short_field := Session.training == "short_konkan"  # full flaps and 61 kt (the challenge starts with flaps up)
+	if short_field and flaps == 2 and ias < 70.0 and pilot != "noflaps":
+		Props.set_v("controls/flaps", 3)
 	if flaps >= 2:
 		v_tgt = 65.0
-	if s.along > -400.0:
-		v_tgt = 62.0
+	if s.along > -400.0 or (short_field and flaps >= 3):
+		v_tgt = 62.0 if not short_field else 61.0
 	if pilot == "fast":
 		v_tgt = 95.0
 	if p.t > react:
