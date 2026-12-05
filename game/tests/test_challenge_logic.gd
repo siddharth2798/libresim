@@ -150,3 +150,17 @@ func test_gear_failure_reason_is_the_failure_itself() -> String:
 	if dm.gear_reason != "":
 		return "reset should clear the gear failure reason"
 	return "" if TrainingSession.gear_failure_reason(dm).ends_with(".") else "no failure message: a plain sentence"
+
+
+## The probe pilot (tests/landing_aids.gd) aims where each lesson grades the touchdown, read from its data: the spot
+## landing at its bar, the short field near the start, an ILS on its glideslope (not one fixed 286 m path for all).
+func test_probe_pilot_aims_where_the_lesson_grades_touchdown() -> String:
+	var path := TrainingMarkers.TCH / tan(deg_to_rad(3.0))
+	var f := LandingAids.FLOAT_M
+	var want := {"spot_juhu": [120.0, 150.0], "short_konkan": [20.0, 100.0], ILS: [path + f - 1.0, path + f + 1.0]}
+	for id in want:
+		var a := LandingAids.aim(ChallengeCatalog.find(id)) + LandingAids.FLOAT_M  # where the wheels should touch
+		if a < float(want[id][0]) or a > float(want[id][1]):
+			return "%s: the pilot would touch down at %.0f m, want %s" % [id, a, want[id]]
+	var a := LandingAids.aim(TrainingLogic.find("landing")) + LandingAids.FLOAT_M
+	return "" if a >= 150.0 and a <= 700.0 else "landing lesson: touchdown at %.0f m, outside its good band" % a
