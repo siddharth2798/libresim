@@ -1,7 +1,8 @@
 """OSM building footprints -> per-tile 3D building meshes for Godot.
 
 Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py, BFP2 or the old layout; every outer
-        ring is built, building:part records are skipped until B3), osm/landuse/, terrain/wc/0/ (class
+        ring is built, building:part volumes replace a parent they cover), osm/structures/ (tagged
+        chimneys, tanks, silos, cooling and water towers, canopies: structure_mesh.py), osm/landuse/, terrain/wc/0/ (class
         context, building_context.py), level-0 DEM tiles
         (tiles without them are skipped; re-run after 02), roof colours from
         data/raw/imagery/s2.tif (10 m, Mumbai-Pune) or data/raw/imagery/corridor/s2_corridor.vrt
@@ -45,10 +46,13 @@ import building_roofs as br
 import building_stats
 import common as c
 import osm_regions as R
+import structure_mesh as sm
+import structure_tags as ST
 import terminal_ref
 
 gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
+SRC_ST = c.OUT / "osm" / "structures"
 DST = c.OUT / "buildings"
 GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
 
@@ -170,7 +174,7 @@ def build_tile(path):
     cells = cl.Cells(x0, y0)
     colrec = []
     pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
-    items, parts = bf.footprints(path)
+    items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
     for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
@@ -202,6 +206,9 @@ def build_tile(path):
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)
         colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
+    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (structure_mesh.py)
+        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes()
+                      for r, z0, z1 in sm.build(acc, s, hts.at, x0, y0))
     cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
     if colrec:  # also for a tile of landmark footprints only (they collide though drawn by their models)
         write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
@@ -222,7 +229,7 @@ def build_tile(path):
 
 def main():
     DST.mkdir(parents=True, exist_ok=True)
-    files = sorted(SRC.glob("*.bin"))
+    files = [SRC / n for n in sorted({f.name for f in SRC.glob("*.bin")} | {f.name for f in SRC_ST.glob("*.bin")})]
     for reg in c.REGISTRY.corridors:  # a missing grid imagery file stays a hard error, as before
         src =c.RAW / reg.img_source
         if not src.exists():

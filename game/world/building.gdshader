@@ -81,6 +81,7 @@ vec3 roof_palette(float r, vec3 img) {  // flat roofs: imagery, bare concrete, w
 }
 
 #include "res://world/building_roof.gdshaderinc"
+const float BAND_STRUCT = 246.0;  // twin of tools/structure_mesh.py BAND_STRUCT: tagged structure, own colour
 
 void fragment() {
 	vec3 n_world = normalize(cross(dFdx(v_world), dFdy(v_world)));
@@ -101,7 +102,9 @@ void fragment() {
 		// ---- roofs ----
 		float cover = 0.0;
 		vec3 cap = wall_palette(rb(id, 1.0)) * 1.2;
-		if (band > 240.0) {  // stairwell box top or water tank lid
+		if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure top (structure_mesh.py): its own colour
+			col = term_lin(v_c0.rgb) * (0.9 + 0.14 * vnoise(v_world.xz * 0.7 + id * 30.0));
+		} else if (band > 240.0) {  // stairwell box top or water tank lid
 			col = band > 251.0 ? vec3(0.04, 0.045, 0.05) : cap * 0.85;
 		} else if (rtype > 1.5) {  // passenger terminal: the researched roof colour
 			col = terminal_roof(roof, v_world, band);
@@ -131,6 +134,10 @@ void fragment() {
 			col = pitched_roof(band, id, roof, v_world, n_world);
 		} else if (rtype > 1.5) {  // passenger terminal (no storey windows, balconies or shops)
 			terminal_wall(v_c0.rgb, band / 200.0, floor(s / 4.0) / 63.0, u, hg, Hh, id, night, fog_color, col, emit, gloss);
+		} else if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure: painted or metal shell, streaks lower down
+			col = term_lin(v_c0.rgb) * (0.88 + 0.1 * vnoise(vec2(u * 0.4, v_world.y * 0.08) + id * 30.0));
+			col *= 0.86 + 0.14 * smoothstep(0.0, 6.0, hg);
+			gloss = 0.15;
 		} else if (band > 240.0) {  // sides of a rooftop box / tank
 			col = band > 251.0 ? vec3(0.05, 0.055, 0.06) : pal * 0.8 + 0.1;
 			gloss = band > 251.0 ? 0.4 : 0.0;
@@ -225,7 +232,7 @@ void fragment() {
 				}
 			}
 		}
-		if (band <= 240.0) {  // contact shadow: the wall meets the ground (not a tank up on the roof)
+		if (band <= 240.0 || abs(band - BAND_STRUCT) < 0.5) {  // contact shadow where a wall meets the ground (not a roof tank)
 			float seat = (1.0 - smoothstep(0.2, 2.2, hg)) * (1.0 - smoothstep(500.0, 1600.0, v_dist));
 			col *= 1.0 - 0.42 * seat;
 		}
