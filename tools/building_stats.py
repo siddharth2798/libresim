@@ -22,7 +22,7 @@ def tile_stats(path):
     magic = b[:4].decode("ascii", "replace")
     nv, ni = struct.unpack_from("<II", b, 4)
     hist = None
-    if magic == "BLD3":
+    if magic in ("BLD3", "BLD4"):
         o = 12 + nv * 12 + nv * 4
         c1 = np.frombuffer(b, np.uint8, nv * 4, o).reshape(nv, 4)
         # one building = one ground-ring run (wall byte 0); count classes on ground vertices of each run start

@@ -204,6 +204,20 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   (123 MB); draw calls unchanged (structures share the building mesh and material).
 - Left: per-wing heights of L / U / T footprints, stilted ground floors (pilotis).
 
+### B4a results (2026-12-05, measured on Apple M4 only)
+
+- Done: palettes in `world/building_palette.gdshaderinc`, chosen by class and look region: informal housing in
+  repainted blue, green, pink, bare brick and cement under blue tarpaulin and sheet roofs; industry and warehouses in
+  grey and blue sheet; Konkan villages in laterite, whitewash and ochre; Kerala in cream, white and pastels; places of
+  worship by religion (Hindu saffron or white, Muslim white or green, Sikh white or gold, Christian white or cream),
+  their domes and spires floodlit at night. BLD4 = BLD3 + look region (0 city, 1 Konkan, 2 Kerala north of 12.79 N)
+  in bits 4-5 of the wall height (the shader reads the height in 64 cm steps, at most 32 cm off); the religion rides
+  in a place of worship's pid; a tagged `roof:colour` on a flat roof is roof type 3, drawn as is. Roof colour is the
+  mean imagery pixel at the centroid and four corners pulled in, so neighbouring roofs differ.
+- Budget: no vertices or draw calls added; shader cost a few branches per fragment.
+- Left for B4b: contact / ambient occlusion between close buildings (needs a free vertex channel), `building:colour`
+  on walls (0.03-0.06 % tagged), per-fragment dither of the roof edge.
+
 ## 6. Per-preset behaviour
 
 | Preset | Base mesh | Near detail surface | Notes |

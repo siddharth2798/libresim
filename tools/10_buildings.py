@@ -7,14 +7,15 @@ Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py, BFP2 or t
         (tiles without them are skipped; re-run after 02), roof colours from
         data/raw/imagery/s2.tif (10 m, Mumbai-Pune) or data/raw/imagery/corridor/s2_corridor.vrt
         (20 m, Konkan-Kerala).
-Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD3", u32 nverts, u32 nidx,
+Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32 nidx,
         nverts * f32 xyz (tile-local render axes: x = east - tile_x0, y = height AMSL,
           z = -(north - tile_y0)),
         nverts * u8 rgba (CUSTOM0: rgb = roof colour, a = pid << 2 | roof type),
         nverts * u8 rgba (CUSTOM1: wall height cm lo/hi, parapet band / rooftop kind,
           wall height fraction),
         nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
-        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height).
+        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
+        look region in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
         The game still reads BLD2 and the old BLD1 (no CUSTOM1).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
@@ -39,6 +40,7 @@ from osgeo import gdal
 
 import building_class as bc
 import building_clutter as cl
+import building_context as bx
 import building_footprints as bf
 import building_geom as bg
 import building_massing as bm
@@ -168,8 +170,8 @@ def build_tile(path):
         return path.stem, -1, 0  # heights not generated yet
     hts = Heights(tx, ty)
     img, res = roof_colours(tx, ty)
-    npx = img.shape[0] - 1
     x0, y0 = hts.x0, hts.y0
+    region = bc.look_region((tx, ty) in GRID, y0 + c.TILE_SIZE * 0.5)  # B4 palettes: city, Konkan, Kerala
     acc = bg.Acc()
     cells = cl.Cells(x0, y0)
     colrec = []
@@ -179,15 +181,16 @@ def build_tile(path):
     for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
-        pi = int(np.clip((cx - x0) / res, 0, npx))
-        pj = int(np.clip((y0 + c.TILE_SIZE - cy) / res, 0, npx))
-        rgb = img[pj, pi].astype(int)
+        rgb = bx.roof_sample(img, res, x0, y0, ring, cx, cy)
         if (tx, ty) not in GRID and not rgb.any():  # corridor imagery gap
             rgb = np.array([150, 140, 130])
         term = None
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
+        pid = bc.worship_pid(b.religion, style >> 2) if bc.CLASS_NAMES[cls] == "worship" else style >> 2
+        look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)
+        rcol = (b.rcol >> 16 & 255, b.rcol >> 8 & 255, b.rcol & 255) if b.rcol >> 24 == 255 else None
         col = [(ring, base, base + h)]
         def rnd(j, cx=cx, cy=cy):
             return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
@@ -195,13 +198,13 @@ def build_tile(path):
             for p in by_parent[k]:
                 lo, hi = bf.part_span(p, h)
                 roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
-                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, style >> 2, rnd, roof, p.area,
-                                       None, cls, z0=base, clutter=False)
+                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, pid, rnd, roof, p.area,
+                                       None, look, z0=base, clutter=False)
                 col.append((p.ring, base + lo, base + hi + rise))
         elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
-            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, roof, a, term, cls,
-                                  bc.CLASS_NAMES[cls], f.holes)
+            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
+                                  bc.CLASS_NAMES[cls], f.holes, rcol)
             if term is None:  # near-detail clutter on the top section (.det)
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)
@@ -221,7 +224,7 @@ def build_tile(path):
         return path.stem, 0, 0
     p = np.asarray(acc.pos, "<f4")
     ix = np.asarray(acc.idx, "<u4")
-    data = (b"BLD3" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
+    data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
     return path.stem, len(p), len(ix)

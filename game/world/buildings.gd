@@ -9,8 +9,10 @@ extends Node3D
 var radius := 9000.0  # graphics presets
 const HIDE_AGL := 2500.0
 const MAX_LOADS := 2  # tiles finished per frame
-const FORMATS := ["BLD1", "BLD2", "BLD3"]
-## Building classes of BLD3 tiles (tools/ref/building_classes.json "classes", same order).
+const FORMATS := ["BLD1", "BLD2", "BLD3", "BLD4"]
+## Look regions of BLD4 tiles (bits 4-5 of the wall height; tools/building_class.py LOOK_REGIONS).
+const LOOK_REGIONS := ["city", "konkan", "kerala"]
+## Building classes of BLD3 / BLD4 tiles (tools/ref/building_classes.json "classes", same order).
 const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",
 	"institution", "worship", "farm", "shed", "airport"]
 
@@ -106,7 +108,8 @@ func _load(k: Vector2i) -> void:
 	arrays[Mesh.ARRAY_CUSTOM0] = b.slice(o, o + nv * 4)
 	o += nv * 4
 	# BLD2 (tools/building_geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros.
-	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()).
+	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()); BLD4 adds the look
+	# region in bits 4-5 (region_of()), the layout is otherwise the same.
 	if magic != "BLD1":
 		arrays[Mesh.ARRAY_CUSTOM1] = b.slice(o, o + nv * 4)
 		o += nv * 4
@@ -137,9 +140,15 @@ static func to_floats(rgba8: PackedByteArray, nv: int) -> PackedFloat32Array:
 	return img.get_data().to_float32_array()
 
 
-## Building class index of a BLD3 vertex from its CUSTOM1 bytes (low 4 bits of the wall height; 0 on BLD1 / BLD2).
+## Building class index of a BLD3 / BLD4 vertex from its CUSTOM1 bytes (low 4 bits of the wall height; 0 on
+## BLD1 / BLD2).
 static func class_of(custom1_r: int, magic: String) -> int:
-	return custom1_r & 15 if magic == "BLD3" else 0
+	return custom1_r & 15 if magic in ["BLD3", "BLD4"] else 0
+
+
+## Look region index (LOOK_REGIONS) of a BLD4 vertex: bits 4-5 of the wall height (B4 palettes); 0 before BLD4.
+static func region_of(custom1_r: int, magic: String) -> int:
+	return (custom1_r >> 4) & 3 if magic == "BLD4" else 0
 
 
 ## Roof height (m AMSL) of the building containing world (east, north), else -INF.

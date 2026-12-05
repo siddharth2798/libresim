@@ -1,11 +1,13 @@
-"""Building mesh pieces for 10_buildings.py (BLD3 vertex layout; BLD2 is the same without classes).
+"""Building mesh pieces for 10_buildings.py (BLD4 vertex layout; BLD2 is the same without classes).
 
 Per vertex: position, CUSTOM0 = (roof rgb from imagery, style), CUSTOM1 = (height cm lo, hi, band, wall).
-  style  = (pid << 2) | roof type (0 flat, 1 pitched roof or dome, 2 terminal); pid 0..63 is a per-building
-           hash the shader turns into wall colour, window style and so on.
+  style  = (pid << 2) | roof type (0 flat, 1 pitched roof or dome, 2 terminal, 3 flat in the tagged
+           roof:colour, rgb in sRGB); pid 0..63 is a per-building hash the shader turns into wall colour,
+           window style and so on (places of worship: religion x 8 + hash, B4).
   height = wall height incl. parapet in cm (16 bit); the shader lays floors out from the ground.
-           BLD3: the low 4 bits hold the building class (building_class.py, 0 = unclassified), so the
-           height the shader reads is off by at most 15 cm; class = byte 0 & 15 on every vertex.
+           BLD3: the low 4 bits hold the building class (building_class.py, 0 = unclassified); BLD4 also
+           the look region in bits 4-5 (0 city, 1 Konkan, 2 Kerala), so the shader reads the height in
+           64 cm steps (+32 cm, off by at most 32 cm); class = byte 0 & 15 on every vertex.
   band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank;
            on pitched roof and dome vertices (roof type 1) the roof material: kind x 40 (building_roofs.py:
            0 clay tile, 40 metal sheet, 80 cement sheet, 120 dome / spire finish).
@@ -29,7 +31,8 @@ import building_roofs as br
 
 KIND_BOX, KIND_TANK = 250, 253
 CLASS_MASK = 15
-ROOF_TERMINAL = 2
+LOOK_MASK = 63  # class (bits 0-3) and look region (bits 4-5) in the wall-height field (BLD4)
+ROOF_TERMINAL, ROOF_TAGGED = 2, 3
 BAND_IN = 200
 PARAPET_W, PARAPET_H = 0.55, 0.45
 PARAPET_MIN_AREA = 90.0
@@ -121,11 +124,13 @@ def rooftop(acc, ring_in, y_roof, area, rnd, x0, y0, rgb, style, hcm):
 
 
 def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=None, cls=0, z0=None, holes=(),
-                 clutter=True):
+                 clutter=True, roof_rgb=None):
     """Walls + roof of one CCW footprint; returns extra height above base + h (pitched roof rise or dome height).
     roof: building_roofs.Roof (pitched form on a valid quad, or a dome on the flat roof) or None (flat roof).
     term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
-    cls: building class (building_class.py), stored in the low 4 bits of the wall-height field (BLD3).
+    cls: building class (building_class.py) | look region << 4 (building_class.look_bits), stored in the low
+        6 bits of the wall-height field (BLD4).
+    roof_rgb: the OSM roof:colour (sRGB 0..255) for a flat roof: roof type 3, drawn as is (B4).
     z0: the street level the facade counts floors from when this section starts higher (a tower on its podium:
         base = podium top, z0 = ground); the wall-height field is then the full height from z0.
     holes: CW inner rings (courtyards): walls facing into them, the roof triangulated around them (no parapet).
@@ -140,7 +145,10 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
     inner = None if pitched or holes or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
     ph = PARAPET_H if inner is not None else 0.0
     full = base + h + ph - z0
-    hcm = (min(65535, int(round(full * 100))) & ~CLASS_MASK & 0xFFFF) | (cls & CLASS_MASK)
+    hcm = (min(65535, int(round(full * 100))) & ~LOOK_MASK & 0xFFFF) | (cls & LOOK_MASK)
+    tagged_roof = roof_rgb is not None and term is None and (roof is None or holes)
+    if tagged_roof:
+        rgb = roof_rgb
     w0 = int(round(255 * min(max((base - z0) / max(full, 1e-6), 0.0), 1.0)))  # wall byte at this section's foot
     if term is not None:
         pid = int(round(min(max(term[2], 0.0), 1.0) * 63))
@@ -152,7 +160,7 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
                 acc.vert(p[0] - x0, z, -(p[1] - y0), term[0], style, hcm, gb, 0 if z == base else 255)
         acc.walls(g, g + n, n)
     else:
-        style = (pid << 2) | (1 if pitched else 0)
+        style = (pid << 2) | (1 if pitched else ROOF_TAGGED if tagged_roof else 0)
         g = len(acc.pos)
         for p in ring:
             acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, w0)

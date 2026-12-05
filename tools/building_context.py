@@ -101,3 +101,16 @@ def aspect(ring):
     d = ring - ring.mean(0)
     ev = np.linalg.eigvalsh(d.T @ d / len(d))
     return float(np.sqrt(max(ev[1], 1e-9) / max(ev[0], 1e-9)))
+
+
+def roof_sample(img, res, x0, y0, ring, cx, cy):
+    """Roof colour (B4): the mean imagery pixel at the centroid and at up to four outline corners pulled 60 % of
+    the way in, so neighbouring roofs that share the centroid pixel still differ. img: (n, n, 3) north-up over the
+    tile at (x0, y0), res metres per pixel. Integer rgb."""
+    npx = img.shape[0] - 1
+    k = max(1, len(ring) // 4)
+    pts = [(cx, cy)] + [(cx + 0.4 * (x - cx), cy + 0.4 * (y - cy)) for x, y in ring[::k][:4]]
+    xy = np.asarray(pts, float)
+    pi = np.clip((xy[:, 0] - x0) / res, 0, npx).astype(int)
+    pj = np.clip((y0 + c.TILE_SIZE - xy[:, 1]) / res, 0, npx).astype(int)
+    return np.round(img[pj, pi].astype(float).mean(0)).astype(int)
