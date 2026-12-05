@@ -111,8 +111,9 @@ static func step(run: Dictionary, snap: Dictionary, dt: float) -> Dictionary:
 		run.held = 0.0
 	run.t += dt
 	run.step_t += dt
-	for tr in st.get("track", []):
-		_track(run, tr, value(snap, run.s0, tr.metric))
+	for tr in st.get("track", []):  # optional "when": only the frames where its conditions hold count
+		if all(tr.get("when", []), snap, run.s0):
+			_track(run, tr, value(snap, run.s0, tr.metric))
 	for w in st.get("warn", []):
 		if all(w.when, snap, run.s0) and run.t - float(run.cool.get(w.say, -999.0)) >= WARN_COOLDOWN:
 			run.cool[w.say] = run.t
