@@ -157,7 +157,7 @@ def build(acc, s, ground, x0, y0):
         if ring_area(ring) < 0:
             ring = ring[::-1]
         base = float(np.min(ground(ring[:, 0], ring[:, 1]))) - 0.3
-        em = Emit(acc, x0, y0, pid, (int(round(h * 100)) & ~15) & 0xFFFF)
+        em = Emit(acc, x0, y0, pid, (int(round(h * 100)) & ~63) & 0xFFFF)  # class 0, region 0 (BLD4)
         fascia = FASCIA[int(unit(s.id, 3) * len(FASCIA)) % len(FASCIA)]
         slab(em, ring.tolist(), base + h - CANOPY_T, base + h, fascia, (236, 236, 234), (214, 214, 210))
         for px, py in posts(ring):
@@ -171,7 +171,7 @@ def build(acc, s, ground, x0, y0):
     foot = np.asarray(circle(s.x, s.y, rmax, 12))
     base = float(np.min(ground(foot[:, 0], foot[:, 1]))) - 0.3
     top = max(z for _, z in prof)
-    em = Emit(acc, x0, y0, pid, (min(65535, int(round(top * 100))) & ~15) & 0xFFFF)
+    em = Emit(acc, x0, y0, pid, (min(65535, int(round(top * 100))) & ~63) & 0xFFFF)
     wall, cap = colours(s)
     lathe(em, s.x, s.y, prof, base, n, wall, cap)
     return [(foot, base, base + top)]

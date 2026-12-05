@@ -44,16 +44,17 @@ def _area(p):
     return 0.5 * float(np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1)))
 
 
-def build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, cls_name, holes=()):
+def build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, cls_name, holes=(), roof_rgb=None):
     """One building with its massing; returns (rise above base + h, [(ring, z_bottom, z_top)] collision volumes)."""
     plan = None if term is not None or holes or roof is not None else setback_plan(cls_name, ring, area, h, rnd)
     if plan is None:
-        rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, holes=holes)
+        rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, holes=holes,
+                               roof_rgb=roof_rgb)
         return rise, [(ring, base, base + h + rise)]
     col = []
     for i, (r, z_a, z_b) in enumerate(plan):
         last = i == len(plan) - 1
         bg.add_building(acc, r, x0, y0, base + z_a, z_b - z_a, rgb, pid, rnd, None, abs(_area(r)), None, cls,
-                        z0=base, clutter=last)
+                        z0=base, clutter=last, roof_rgb=roof_rgb)
         col.append((r, base, base + z_b))
     return 0.0, col

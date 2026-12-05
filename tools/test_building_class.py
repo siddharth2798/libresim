@@ -163,7 +163,7 @@ def test_landuse_and_cover_context():
     assert abs(bx.aspect(SQ) - 1.0) < 1e-6 and bx.aspect(np.array([[0, 0], [40, 0], [40, 10], [0, 10]], float)) > 3.5
 
 
-def test_bld3_class_bits_keep_height():
+def test_bld4_class_bits_keep_height():
     for cls in range(len(bc.CLASS_NAMES)):
         acc = bg.Acc()
         bg.add_building(acc, SQ * 3.0, 0.0, 0.0, 10.0, 23.47, (100, 100, 100), 5, lambda k: 0.9, None, 900.0, None, cls)
@@ -171,7 +171,7 @@ def test_bld3_class_bits_keep_height():
         assert len(hcm) == 1
         v = hcm.pop()
         assert v & bc.CLASS_MASK == cls
-        assert abs(v / 100.0 - (23.47 + bg.PARAPET_H)) <= 0.16
+        assert abs((v & ~bg.LOOK_MASK) / 100.0 + 0.32 - (23.47 + bg.PARAPET_H)) <= 0.33  # as the shader reads it
     assert bc.CLASS_MASK == bg.CLASS_MASK
 
 
