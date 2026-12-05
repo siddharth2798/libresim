@@ -10,6 +10,8 @@
 - **Touchdown sink rate** is `td_sink`: the damage model's first-wheel-contact sink rate (120 Hz), not the 30 Hz `vs` sampled after contact.
 - **Short field** starts at 75 kt with flaps up (70 kt is the C172's own air start, which comes with full flaps), so Configure is a real step.
 - A gear failure's reason is the failure's own message (`Damage.gear_reason`), not the latest damage event.
+- **A broken rule waits for the end of the flight.** In a challenge (`run.defer`) the first abort rule that fires is kept (`run.fault`) and the flight goes on; the "not completed" card shows after the last step or once the aircraft stands still on the ground. Crashes and gear failures still end it at once; lessons still stop at the rule.
+- The scripted probe pilot (`tests/lesson_pilots.gd`) takes its flaps and speeds from the lesson's own data (no challenge ids), adds half the gust factor, keeps a full gust below VFE, flies wing-low near the threshold in a crosswind (rudder in the air: `e2e_pilot.gd air_rudder`) and keeps a fading margin over ground higher than the runway.
 - Still open: section 4 (fixed weather seed), step 4 (tuning the bands by flying), step 5 (looking at the marks in every graphics form).
 
 Four scored challenges for the C172, built on the Training lesson engine. Each sets a hard situation, gives one goal, turns off the coaching and scores the result out of 1,000 against your personal best.

@@ -9,6 +9,8 @@ extends Node
 ## rules in lessons.json): the pilot always gets a result card. Try again / F5 restarts it.
 ## A challenge (Session.mode "challenge", challenge_catalog.gd) runs the same way with no coaching: a goal card with a clock
 ## (challenge_hud.gd), its own ground marks (challenge_marks.gd) and a score out of 1000 with a saved best (challenge_score.gd).
+## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
+## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
 ## The snapshot (metrics) is training_snapshot.gd.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
@@ -26,6 +28,7 @@ var _rw := {}
 var _last_along := -1.0e9
 var challenge := false
 var score := {}  # a finished challenge's ChallengeScore.score() plus best / new_best
+var _stopped_t := 0.0  # s standing still on the ground (flight_over)
 var _snap := {}
 var _tick := TickRate.new(TICK_HZ)
 var result_kind := ""  # "" while flying the lesson, then "complete" or "incomplete"
@@ -88,6 +91,8 @@ func restart() -> void:
 	if _lesson.is_empty():
 		return
 	run = TrainingLogic.new_run(_lesson)
+	run.defer = challenge  # a challenge's broken rule shows at the end of the flight, not mid-air
+	_stopped_t = 0.0
 	result_kind = ""
 	score = {}
 	_last_along = -1.0e9
@@ -143,7 +148,16 @@ func update(dt: float) -> void:
 			_enter_step(run.step)
 	elif not ev.aborted.is_empty():
 		_abort(ev.aborted, false)
+	elif not run.done and not run.fault.is_empty():  # a challenge with a fault ends once it stands still for 2 s (its
+		_stopped_t = _stopped_t + dt if standing(_snap) else 0.0  # steps may never finish: short of the runway, off it)
+		if _stopped_t >= 2.0:
+			_abort(TrainingLogic.end_with(run, run.fault), false)
 	_last_along = _snap.along
+
+
+## On the ground and (nearly) stopped.
+static func standing(snap: Dictionary) -> bool:
+	return float(snap.get("wow", 0.0)) > 0.5 and float(snap.get("gs", 99.0)) <= 2.0
 
 
 ## Why a challenge ended on a gear failure: the failure's own message, not the latest damage event (a tail strike or a
@@ -193,6 +207,9 @@ func _abort(info: Dictionary, crashed: bool) -> void:
 
 
 func _finish() -> void:
+	if challenge and not run.fault.is_empty():  # the steps were flown, but a rule was broken on the way: no score
+		_abort(TrainingLogic.end_with(run, run.fault), false)
+		return
 	result_kind = "complete"
 	if challenge:
 		score = ChallengeScore.score(run)

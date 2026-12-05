@@ -39,6 +39,15 @@ static func landing(p: Node, dt: float) -> void:
 		Props.set_v("controls/brake_right", b)
 		return
 	pl.roll_tgt = pl.bank_for_track(rwy_hdg - clampf(s.cross * 0.15, -25.0, 25.0), 15.0)
+	# crosswind: crab down final, then from 60 ft wing low: rudder lines the nose up with the runway, bank into the wind
+	# stops the sideways drift (drift + = to the right -> bank left) and walks back to the centreline
+	pl.air_rudder = s.agl < 80.0 and s.along > -300.0  # over the runway environment, not over trees short of it
+	if pl.air_rudder:
+		var lim := clampf(4.0 + float(s.agl) * 0.3, 4.0, 15.0)  # less bank the lower it is (a high wing: tips clear ~15°)
+		pl.hdg_tgt = rwy_hdg
+		pl.roll_tgt = clampf(-8.0 * float(s.drift) - 0.4 * float(s.cross), -lim, lim)
+	else:
+		pl.hdg_tgt = -1.0
 	var react := float(p.args.get("react", 4.0))
 	var ias: float = s.ias
 	var flaps: int = int(Props.get_v("controls/flaps", 0))
@@ -48,13 +57,16 @@ static func landing(p: Node, dt: float) -> void:
 			st.flaps_t = p.t
 		if p.t - st.flaps_t > 1.0:
 			Props.set_v("controls/flaps", 2)
-	var short_field := Session.training == "short_konkan"  # full flaps and 61 kt (the challenge starts with flaps up)
-	if short_field and flaps == 2 and ias < 70.0 and pilot != "noflaps":
-		Props.set_v("controls/flaps", 3)
+	var tg := _targets(p)  # flaps and speeds the lesson itself asks for (no lesson ids here)
+	if flaps == 2 and int(tg.flaps) > 2 and ias < 70.0 and pilot != "noflaps":
+		Props.set_v("controls/flaps", int(tg.flaps))
 	if flaps >= 2:
-		v_tgt = 65.0
-	if s.along > -400.0 or (short_field and flaps >= 3):
-		v_tgt = 62.0 if not short_field else 61.0
+		v_tgt = float(tg.v_app)
+	if s.along > -400.0 or flaps >= 3:
+		v_tgt = float(tg.v_short)
+	if flaps >= 2:  # half the gust factor on top, as pilots fly it: a lull then does not pitch the nose down onto the trees
+		var gust := maxf(float(Session.setup.get("gust_kt", 0.0)) - float(Session.setup.get("wind_kt", 0.0)), 0.0)
+		v_tgt = minf(v_tgt + 0.5 * gust, float(tg.vfe) - gust - 2.0)  # a full gust on top must stay below the flap limit
 	if pilot == "fast":
 		v_tgt = 95.0
 	if p.t > react:
@@ -70,12 +82,20 @@ static func landing(p: Node, dt: float) -> void:
 	# throttle holds the glide path from the height error and the sink-rate error
 	var dist := maxf(-float(s.along), 1.0)
 	var h_err: float = (s.pos.z - float(p.ts._rw.elev) - TrainingMarkers.TCH) - dist * tan(deg_to_rad(3.0))
+	if dist < 300.0:  # short final, by eye: the height over the ground counts too (a runway elevation in the data can be
+		# off), and the higher of the two readings wins, so a wrong elevation never adds power over the threshold
+		h_err = maxf(h_err, Units.ft_to_m(float(s.agl)) - TrainingMarkers.TCH - dist * tan(deg_to_rad(3.0)))
 	if pilot == "short":
 		h_err -= 60.0
 	h_err += float(p.args.get("hbias", 0.0)) + dist * tan(deg_to_rad(float(p.args.get("gpbias", 0.0))))
 	var vs_want := -Props.get_f("fdm/groundspeed_mps") * tan(deg_to_rad(3.0))
 	var vs_err := Props.get_f("fdm/vs_mps") - vs_want
-	var thr := clampf(0.28 - (0.004 * h_err + 0.06 * vs_err), 0.0, 1.0)
+	if dist < 1500.0:  # in close over ground higher than the runway (trees and roofs on it), keep half of that above the path
+		var fade := clampf((dist - 150.0) / 600.0, 0.0, 1.0)  # back on the path by 150 m out: the aim point stays put
+		h_err -= clampf(Units.ft_to_m(float(s.get("hat", 0.0)) - float(s.agl)), 0.0, 20.0) * 0.5 * fade
+	var k_h := 0.008 if dist < 1000.0 else 0.004  # the path loop stiffens in close, where the gusts' nose-down hurts most
+	var low := maxf(-h_err - 3.0, 0.0)  # metres below the path: below it, terrain is close, so add power faster than above
+	var thr := clampf(0.28 - (k_h * h_err + 0.06 * vs_err) + 0.02 * low, 0.0, 1.0)
 	if p.t < react:
 		thr = Props.get_f("controls/throttle")
 	elif (flaps < 2 and pilot != "noflaps") or ias > v_tgt + 8.0:
@@ -84,6 +104,43 @@ static func landing(p: Node, dt: float) -> void:
 	if s.agl < 25.0 and pilot != "fast":  # flare: idle, raise the nose to hold a small sink
 		Props.set_v("controls/throttle", 0.0)
 		pl.pitch_tgt = clampf(4.0 + 0.012 * (-150.0 - float(s.vs)), 2.0, 8.0)
+
+
+## What the lesson asks for, read from its own data (cached in p.st): flaps = the largest "flaps >=" in any step (2 if
+## none); v_app = the middle of a graded approach speed (a grade on a track of ias), else of a step's "ias between", else
+## 65 kt; v_short (short final) = v_app capped at 62 kt; vfe = the aircraft's flap limit (limits.vfe_kias, 85 kt if none).
+static func _targets(p: Node) -> Dictionary:
+	if p.st.has("targets"):
+		return p.st.targets
+	var lesson: Dictionary = p.ts._lesson
+	var t := {"flaps": 2, "v_app": 65.0, "v_short": 62.0, "vfe": 85.0}
+	var ias_tracks := []
+	var between := []
+	for stp in lesson.get("steps", []):
+		for c in stp.get("done", []):
+			if str(c[0]) == "flaps" and str(c[1]) == ">=":
+				t.flaps = maxi(int(t.flaps), int(c[2]))
+			if str(c[0]) == "ias" and str(c[1]) == "between":
+				between = c[2]
+		for tr in stp.get("track", []):
+			if str(tr.metric) == "ias":
+				ias_tracks.append(str(tr.name))
+	var band := []
+	for g in lesson.get("grades", []):
+		if str(g.source) == "trk" and str(g.name) in ias_tracks:
+			band = g.good
+	if band.is_empty():
+		band = between
+	if band.size() == 2:
+		t.v_app = (float(band[0]) + float(band[1])) * 0.5
+	t.v_short = minf(float(t.v_app), 62.0)
+	var vfe = AircraftDef.current().section("limits").get("vfe_kias", 85.0)  # a number or a table [[flap deg, kt], ...]
+	if vfe is Array:
+		t.vfe = (vfe as Array).reduce(func(m, e): return minf(m, float(e[1])), 999.0)
+	else:
+		t.vfe = float(vfe)
+	p.st.targets = t
+	return t
 
 
 ## Takeoff: full power, rudder on the centreline, rotate at 55 kt, climb at 74 kt.
