@@ -194,6 +194,16 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - Left for B3b and later: tagged structures (`man_made` chimneys, storage tanks, cooling and water towers, fuel
   canopies; needs a 04 change), different heights per wing of L / U / T footprints, stilted ground floors (pilotis).
 
+### B3b results (2026-12-05, measured on Apple M4 only)
+
+- Done: tagged structures (`structure_tags.py` STR1 from 04, `structure_mesh.py` in the base mesh, shader band 246):
+  2,193 storage tanks, 1,000 roof-only canopies (fuel forecourts), 575 water towers, 111 chimneys, 67 silos; no
+  cooling tower is tagged in the region. Heights are tagged on under 2 %, so sizes come from the outline or a default
+  per kind. Each has a `.col` volume.
+- Budget: base mesh 37.28 M -> 37.49 M vertices (+0.6 %, 406 -> 407 MB), collision 80 MB, clutter unchanged
+  (123 MB); draw calls unchanged (structures share the building mesh and material).
+- Left: per-wing heights of L / U / T footprints, stilted ground floors (pilotis).
+
 ## 6. Per-preset behaviour
 
 | Preset | Base mesh | Near detail surface | Notes |

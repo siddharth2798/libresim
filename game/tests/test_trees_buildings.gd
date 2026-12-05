@@ -261,6 +261,18 @@ func test_roof_material_step_twins_the_pipeline() -> String:
 	return ""
 
 
+## Buildings plan B3b: tagged structures carry band 246 (tools/structure_mesh.py); the shader draws their own
+## colour with no windows, on roofs and walls.
+func test_structure_band_twins_the_pipeline() -> String:
+	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/structure_mesh.py"))
+	if not py.contains("BAND_STRUCT = 246") or not main.contains("const float BAND_STRUCT = 246.0;"):
+		return "structure band differs between building.gdshader and tools/structure_mesh.py"
+	if main.count("abs(band - BAND_STRUCT) < 0.5") < 3:
+		return "building.gdshader does not handle structure roofs, walls and contact shadow"
+	return ""
+
+
 func test_building_windows_light_up_only_at_night() -> String:
 	var bl := Buildings.new()
 	bl._mat.shader = preload("res://world/building.gdshader")
