@@ -21,6 +21,40 @@ func _approach(extra: Dictionary) -> Dictionary:
 	return s
 
 
+## A challenge (run.defer) keeps flying after a broken rule: the first fault is kept for the end of the flight.
+func test_challenge_fault_waits_for_the_end_of_the_flight() -> String:
+	var run := TrainingLogic.new_run(ChallengeCatalog.find("spot_juhu"))
+	run.defer = true
+	var base := {"ias": 65.0, "gs": 60.0, "agl": 300.0, "vs": -400.0, "wow": 0.0, "along": -1500.0, "dist": 1500.0, "rem": 2600.0,
+		"cross": 0.0, "mark": -1650.0, "td_sink": 200.0}
+	var finished := false
+	for s in [[{}, 2.0], [{"along": -10.0, "dist": 10.0, "agl": 60.0}, 0.2], [{"wow": 1.0, "agl": 0.0, "along": -30.0, "dist": 30.0}, 0.2],
+			[{"wow": 1.0, "agl": 0.0, "along": -25.0, "dist": 25.0, "cross": 40.0}, 2.0], [{"wow": 1.0, "agl": 0.0, "gs": 5.0, "along": 300.0}, 0.2]]:
+		var snap := base.duplicate()
+		snap.merge(s[0], true)
+		for i in int(roundf(float(s[1]) * 10.0)):
+			var ev := TrainingLogic.step(run, snap, 0.1)
+			if not ev.aborted.is_empty():
+				return "a challenge must not end mid-flight on a broken rule: %s" % ev.aborted.reason
+			finished = finished or ev.finished
+	if not str(run.fault.get("reason", "")).contains("short"):
+		return "the first fault (landing short) should be kept, not a later one: %s" % run.fault
+	if not finished:
+		return "the flight goes on to its last step after a fault (step %d)" % run.step
+	if not TrainingSession.standing({"wow": 1.0, "gs": 1.0}) or TrainingSession.standing({"wow": 0.0, "gs": 1.0}):
+		return "standing: on the ground and stopped"
+	var lesson := TrainingLogic.new_run(ChallengeCatalog.find("spot_juhu"))  # no defer (a lesson): stops at once
+	_fly(lesson, base, 2.0)
+	var ab := _fly(lesson, _merge(base, {"wow": 1.0, "agl": 0.0, "along": -30.0, "dist": 30.0}), 0.5)
+	return "" if not ab.is_empty() else "without defer the rule should still end the run at once"
+
+
+func _merge(a: Dictionary, b: Dictionary) -> Dictionary:
+	var c := a.duplicate()
+	c.merge(b, true)
+	return c
+
+
 func test_lost_ils_signal_is_not_scored_as_centred() -> String:
 	var run := TrainingLogic.new_run(ChallengeCatalog.find(ILS))
 	run.step = 1
