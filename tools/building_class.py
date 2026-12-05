@@ -34,9 +34,12 @@ def look_region(grid, y):
     return 2 if y < KERALA_NORTH_Y else 1
 
 
-def worship_pid(religion, pid):
-    """A place of worship carries its religion (building_tags.RELIGIONS index) in pid // 8 (B4 palette)."""
-    return ((religion & 7) << 3) | (pid & 7)
+def pid_of(hash_pid, crowd=0, religion=None):
+    """The 6-bit per-building id (B4): crowding level 0..3 in bits 4-5 (lower walls darkened by how close the
+    neighbours are, building_context.crowding), then 4 hash bits, or for a place of worship its religion
+    (building_tags.RELIGIONS index) in bits 1-3 and one hash bit. Twin of building.gdshader."""
+    low = ((religion & 7) << 1) | (hash_pid & 1) if religion is not None else hash_pid & 15
+    return ((crowd & 3) << 4) | low
 
 
 @dataclass

@@ -103,6 +103,25 @@ def aspect(ring):
     return float(np.sqrt(max(ev[1], 1e-9) / max(ev[0], 1e-9)))
 
 
+CROWD_M = (1.5, 3.0, 6.0)  # gap to the nearest other footprint (m) for crowding levels 3, 2, 1
+
+
+def crowding(rings):
+    """Crowding level 0..3 per footprint (B4b, ambient occlusion): 3 when another footprint in the tile is within
+    1.5 m, 2 within 3 m, 1 within 6 m, else 0."""
+    if len(rings) < 2:
+        return np.zeros(len(rings), int)
+    polys = [Polygon(r) for r in rings]
+    tree = shapely.STRtree(polys)
+    out = np.zeros(len(polys), int)
+    (src, dst), dist = tree.query_nearest(polys, exclusive=True, return_distance=True, max_distance=CROWD_M[-1])
+    gap = np.full(len(polys), np.inf)
+    np.minimum.at(gap, src, dist)
+    for lvl, d in zip((3, 2, 1), CROWD_M):
+        out[(out == 0) & (gap <= d)] = lvl
+    return out
+
+
 def roof_sample(img, res, x0, y0, ring, cx, cy):
     """Roof colour (B4): the mean imagery pixel at the centroid and at up to four outline corners pulled 60 % of
     the way in, so neighbouring roofs that share the centroid pixel still differ. img: (n, n, 3) north-up over the

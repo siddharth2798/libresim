@@ -124,13 +124,15 @@ def rooftop(acc, ring_in, y_roof, area, rnd, x0, y0, rgb, style, hcm):
 
 
 def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=None, cls=0, z0=None, holes=(),
-                 clutter=True, roof_rgb=None):
+                 clutter=True, roof_rgb=None, wall_rgb=None):
     """Walls + roof of one CCW footprint; returns extra height above base + h (pitched roof rise or dome height).
     roof: building_roofs.Roof (pitched form on a valid quad, or a dome on the flat roof) or None (flat roof).
     term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
     cls: building class (building_class.py) | look region << 4 (building_class.look_bits), stored in the low
         6 bits of the wall-height field (BLD4).
     roof_rgb: the OSM roof:colour (sRGB 0..255) for a flat roof: roof type 3, drawn as is (B4).
+    wall_rgb: the OSM building:colour (sRGB 0..255): the walls get their own rings with roof type 3 (B4b). With
+        either tag the walls have their own rings, so a tagged roof never colours the walls and vice versa.
     z0: the street level the facade counts floors from when this section starts higher (a tower on its podium:
         base = podium top, z0 = ground); the wall-height field is then the full height from z0.
     holes: CW inner rings (courtyards): walls facing into them, the roof triangulated around them (no parapet).
@@ -159,15 +161,24 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
             for p in ring:
                 acc.vert(p[0] - x0, z, -(p[1] - y0), term[0], style, hcm, gb, 0 if z == base else 255)
         acc.walls(g, g + n, n)
-    else:
+        wstyle, wrgb = style, rgb
+    own_walls = term is None and (tagged_roof or wall_rgb is not None)
+    if term is None:
         style = (pid << 2) | (1 if pitched else ROOF_TAGGED if tagged_roof else 0)
+        # walls: the roof's style, or (a tagged colour on roof or walls) their own rings, type 3 = wall_rgb
+        wstyle = (pid << 2) | (ROOF_TAGGED if wall_rgb is not None else 0) if own_walls else style
+        wrgb = wall_rgb if wall_rgb is not None else rgb
         g = len(acc.pos)
         for p in ring:
-            acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, w0)
+            acc.vert(p[0] - x0, base, -(p[1] - y0), wrgb, wstyle, hcm, 0, w0)
+        if own_walls:
+            for p in ring:
+                acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), wrgb, wstyle, hcm, 0, 255)
+            acc.walls(g, g + n, n)
     t0 = len(acc.pos)
     for p in ring:
         acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), rgb, style, hcm, 0 if inner is not None or pitched else BAND_IN, 255)
-    if term is None:
+    if term is None and not own_walls:
         acc.walls(g, t0, n)
     if pitched:
         ctx = (x0, y0, rgb, style, hcm, roof.kind * br.KIND_STEP)
@@ -188,13 +199,18 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
             m = len(hr)
             hb = len(acc.pos)
             for p in hr:
-                acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, w0)
+                acc.vert(p[0] - x0, base, -(p[1] - y0), wrgb, wstyle, hcm, 0, w0)
             for p in hr:
-                acc.vert(p[0] - x0, base + h, -(p[1] - y0), rgb, style, hcm, BAND_IN, 255)
+                acc.vert(p[0] - x0, base + h, -(p[1] - y0), wrgb, wstyle, hcm, BAND_IN, 255)
             acc.walls(hb, hb + m, m)
+            rt = hb + m
+            if own_walls:  # the roof keeps its own (tagged colour) ring around the courtyard
+                rt = len(acc.pos)
+                for p in hr:
+                    acc.vert(p[0] - x0, base + h, -(p[1] - y0), rgb, style, hcm, BAND_IN, 255)
             verts.append(np.asarray(hr, float))
             ends.append(ends[-1] + m)
-            tops.extend(range(hb + m, hb + 2 * m))
+            tops.extend(range(rt, rt + m))
         tri = earcut.triangulate_float64(np.vstack(verts), np.array(ends, np.uint32))
         for t in range(0, len(tri), 3):
             acc.ccw(tops[int(tri[t])], tops[int(tri[t + 1])], tops[int(tri[t + 2])])

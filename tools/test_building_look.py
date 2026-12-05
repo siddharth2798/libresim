@@ -41,8 +41,9 @@ def test_look_bits():
 
 def test_tagged_roof_colour():
     tagged = build(bc.CLS["apartment"], roof_rgb=(200, 30, 40))
-    assert {s & 3 for *_, s in tagged.c0} == {bg.ROOF_TAGGED}
-    assert {tuple(v[:3]) for v in tagged.c0} == {(200, 30, 40)}
+    roof = [v for v in tagged.c0 if v[3] & 3 == bg.ROOF_TAGGED]
+    assert roof and {tuple(v[:3]) for v in roof} == {(200, 30, 40)}
+    assert {v[3] & 3 for v in tagged.c0} == {0, bg.ROOF_TAGGED}  # the walls (own rings) keep type 0
     plain = build(bc.CLS["apartment"])
     assert {s & 3 for *_, s in plain.c0} == {0}
 
@@ -55,11 +56,40 @@ def test_look_region():
     assert 12.6 < lat < 12.9  # Kerala's northern tip
 
 
-def test_worship_pid():
-    for rel in range(len(BT.RELIGIONS)):
-        for pid in (0, 5, 63):
-            p = bc.worship_pid(rel, pid)
-            assert 0 <= p < 64 and p >> 3 == rel
+def test_pid_layout():
+    for crowd in range(4):
+        for h in (0, 5, 63):
+            p = bc.pid_of(h, crowd)
+            assert 0 <= p < 64 and p >> 4 == crowd and p & 15 == h & 15
+            for rel in range(len(BT.RELIGIONS)):
+                w = bc.pid_of(h, crowd, rel)
+                assert 0 <= w < 64 and w >> 4 == crowd and (w & 15) >> 1 == rel
+
+
+def test_wall_colour_gets_own_rings():
+    acc = bg.Acc()
+    bg.add_building(acc, SQ, 0.0, 0.0, 5.0, 12.0, (90, 80, 70), 21, rnd, None, 300.0, None, 3,
+                    roof_rgb=(10, 20, 30), wall_rgb=(200, 150, 100))
+    pos, idx = np.asarray(acc.pos), np.asarray(acc.idx).reshape(-1, 3)
+    walls = [t for t in idx if np.ptp(pos[t, 1]) > 1.0 and pos[t, 1].min() < 5.01]  # facade, not the roof boxes
+    roofs = [t for t in idx if np.ptp(pos[t, 1]) < 1e-6 and pos[t, 1].min() > 16.0]
+    assert walls and roofs
+    assert all(tuple(acc.c0[v][:3]) == (200, 150, 100) and acc.c0[v][3] & 3 == bg.ROOF_TAGGED for t in walls for v in t)
+    assert all(tuple(acc.c0[v][:3]) == (10, 20, 30) and acc.c0[v][3] & 3 == bg.ROOF_TAGGED for t in roofs for v in t)
+    only_roof = bg.Acc()
+    bg.add_building(only_roof, SQ, 0.0, 0.0, 5.0, 12.0, (90, 80, 70), 21, rnd, None, 300.0, None, 3,
+                    roof_rgb=(10, 20, 30))
+    p2, i2 = np.asarray(only_roof.pos), np.asarray(only_roof.idx).reshape(-1, 3)
+    w2 = [t for t in i2 if np.ptp(p2[t, 1]) > 1.0 and p2[t, 1].min() < 5.01]
+    assert all(only_roof.c0[v][3] & 3 == 0 for t in w2 for v in t)  # a tagged roof never colours the walls
+
+
+def test_crowding_levels():
+    def sq(x):
+        return np.array([[x, 0], [x + 10, 0], [x + 10, 10], [x, 10]], float)
+    lv = bx.crowding([sq(0), sq(11), sq(23.5), sq(60)])  # gaps 1, 2.5 and 26.5 m
+    assert list(lv) == [3, 3, 2, 0]
+    assert list(bx.crowding([sq(0)])) == [0]
 
 
 def test_roof_sample_varies():
@@ -76,7 +106,7 @@ def test_roof_sample_varies():
 
 def test_twins():
     inc = (ROOT / "game/world/building_palette.gdshaderinc").read_text()
-    for name in ("unclassified", "house", "informal", "industrial", "warehouse", "worship", "farm", "shed"):
+    for name in ("unclassified", "house", "informal", "apartment", "industrial", "warehouse", "worship", "farm", "shed"):
         m = re.search(rf"const float CLS_{name.upper()} = (\d+)\.0;", inc)
         assert m and int(m.group(1)) == bc.CLS[name], name
     assert f"REGION_KONKAN = {bc.LOOK_REGIONS.index('konkan')}.0" in inc
