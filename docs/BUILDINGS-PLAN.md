@@ -218,6 +218,21 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - Left for B4b: contact / ambient occlusion between close buildings (needs a free vertex channel), `building:colour`
   on walls (0.03-0.06 % tagged), per-fragment dither of the roof edge.
 
+### B3 left-over and B4b results (2026-12-05, measured on Apple M4 only)
+
+- Per-wing heights (`building_wings.py`): concave flat-roofed apartment, commercial and institution blocks (L, U, T;
+  250 m2+, 9 m+) are cut at their reflex corners into 2-4 near-rectangular wings; the smaller wings lose one or two
+  floors, the largest keeps the height and carries the rooftop clutter. One `.col` volume per wing.
+- Stilted ground floors: about 30 % of the city's 11-45 m apartment blocks (not glass towers) draw an open dark
+  storey with columns every ~4.2 m and the first-floor slab edge (shader only, no shops on them; collision unchanged).
+- Ambient occlusion: each footprint gets a crowding level 0-3 from the gap to its nearest neighbour in the tile
+  (<= 1.5, 3, 6 m; `building_context.crowding`), stored in bits 4-5 of the pid (the hash keeps 4 bits, worship 1 bit
+  plus the religion); the shader darkens the lower walls by up to 45 % over 3-9 m, fading out by 2.5 km.
+- `building:colour`: walls get their own rings with roof type 3 in that colour; a tagged `roof:colour` also moves the
+  walls to their own rings, so a tagged roof never colours walls and the reverse.
+- Budget: 37.49 M -> 37.64 M vertices (+0.4 %, 408 MB), no draw calls added.
+- Not done: real pilotis geometry (open ground floor you can see through), occlusion across tile edges.
+
 ## 6. Per-preset behaviour
 
 | Preset | Base mesh | Near detail surface | Notes |

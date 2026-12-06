@@ -67,8 +67,10 @@ void fragment() {
 	float region = mod(floor(raw / 16.0), 4.0);
 	float H = raw > 0.5 ? (raw - mod(raw, 64.0)) * 0.01 + 0.32 : 0.0;  // 0 = old BLD1 tile
 	float band = v_c1.b * 255.0;
-	float pid = floor(s / 4.0);
+	float pid = floor(s / 4.0);  // B4: crowding in bits 4-5, then 4 hash bits (worship: religion in bits 1-3)
 	float id = hash1(pid * 1.618 + H * 0.0731);
+	float rel = floor(mod(pid, 16.0) / 2.0);
+	float crowd = floor(pid / 16.0) / 3.0;  // 0 open .. 1 a neighbour within 1.5 m (building_context.crowding)
 	bool sacred = cls == CLS_WORSHIP && abs(band - 3.0 * ROOF_KIND_STEP) < 1.0;  // a dome or spire of worship
 	vec3 flood = vec3(1.0, 0.8, 0.55) * WIN_EMIT * 0.45 * night;  // floodlit at night
 	vec3 roof = v_c0.rgb;
@@ -78,7 +80,7 @@ void fragment() {
 	if (abs(n_world.y) > 0.2) {
 		// ---- roofs ----
 		float cover = 0.0;
-		vec3 cap = wall_colour(cls, region, floor(pid / 8.0), id) * 1.2;
+		vec3 cap = wall_colour(cls, region, rel, id) * 1.2;
 		if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure top (structure_mesh.py): its own colour
 			col = term_lin(v_c0.rgb) * (0.9 + 0.14 * vnoise(v_world.xz * 0.7 + id * 30.0));
 		} else if (band > 240.0) {  // stairwell box top or water tank lid
@@ -106,8 +108,11 @@ void fragment() {
 		float Hh = H > 0.5 ? H : 1000.0;
 		float u = abs(n_world.x) > abs(n_world.z) ? v_world.z : v_world.x;
 		float age = rb(id, 9.0);
-		vec3 pal = wall_colour(cls, region, floor(pid / 8.0), id) * (0.9 + 0.2 * rb(id, 2.0));
+		// facade colour: the OSM building:colour on walls of roof type 3 (own rings, building_geom.py), else the palette
+		vec3 pal = rtype > 2.5 ? term_lin(v_c0.rgb) : wall_colour(cls, region, rel, id) * (0.9 + 0.2 * rb(id, 2.0));
 		bool tower = Hh > 32.0 && rb(id, 3.0) < 0.6;
+		// stilted ground floor (B3): some city apartment blocks stand on columns over an open, dark storey
+		bool stilts = cls == CLS_APARTMENT && region < 0.5 && !tower && Hh > 11.0 && Hh < 45.0 && rb(id, 15.0) < 0.3;
 		if (rtype > 0.5 && rtype < 1.5 && abs(band - 3.0 * ROOF_KIND_STEP) < 1.0) {  // the steep lower rings of a dome
 			col = pitched_roof(band, id, roof, v_world, n_world);
 			emit = sacred ? flood : emit;
@@ -134,7 +139,7 @@ void fragment() {
 			float wx1 = 0.5 + sw * 0.5;
 			float wy0 = 0.24;
 			float wy1 = mix(0.74, 0.88, rb(id, 6.0));
-			bool shop = Hh > 5.5 && rb(id, 7.0) < 0.6;
+			bool shop = !stilts && Hh > 5.5 && rb(id, 7.0) < 0.6;
 			bool balc = !tower && Hh > 8.0 && rb(id, 8.0) < 0.45;
 			float wcol = floor(cell.x);
 			bool bal_cell = balc && mod(wcol + floor(rb(id, 11.0) * 2.0), 2.0) < 0.5 && hash(vec2(wcol, floor(cell.y)) + id) > 0.2;
@@ -152,7 +157,13 @@ void fragment() {
 			col *= 1.0 - stain;
 			col *= 0.94 + 0.12 * vnoise(vec2(u * 0.6, hg * 0.35) + id * 20.0);
 			float lit_win = 0.0;
-			if (tower) {
+			bool open_storey = stilts && hg < fh;
+			if (open_storey) {
+				// pilotis: columns every ~4.2 m over a dark open storey, the first-floor slab edge above
+				float colm = box1(fract(u / 4.2), 0.0, 0.12, fwidth(u / 4.2));
+				col = mix(vec3(0.035, 0.036, 0.04) + fog_color * 0.02, pal * 0.8, mix(0.12, colm, detail));
+				col = mix(col, pal * 1.1, box1(hg, fh - 0.35, fh, fwidth(hg)));
+			} else if (tower) {
 				// glass curtain wall: dark spandrel band per floor, glazing with mullions, sky tint
 				float mull = box1(fract(u / 1.6), 0.04, 0.96, fwidth(u / 1.6));
 				float sp = box1(f.y, 0.30, 1.0, fw.y);
@@ -200,7 +211,7 @@ void fragment() {
 				lit_win = wmix;
 			}
 			// night: lit windows (world/building_night.gdshaderinc), shops lit at street level
-			if (!plain_top) {
+			if (!plain_top && !open_storey) {
 				if (tower) {
 					emit = window_glow(id, cell, f, lit_win, 0.7, detail, true, night, vec2(ws, fh), fw);
 				} else if (shop && hg < 3.3) {
@@ -214,6 +225,10 @@ void fragment() {
 		if (band <= 240.0 || abs(band - BAND_STRUCT) < 0.5) {  // contact shadow where a wall meets the ground (not a roof tank)
 			float seat = (1.0 - smoothstep(0.2, 2.2, hg)) * (1.0 - smoothstep(500.0, 1600.0, v_dist));
 			col *= 1.0 - 0.42 * seat;
+		}
+		if (band <= 240.0 && abs(rtype - 2.0) > 0.5) {  // B4b ambient occlusion (not terminals: their pid is glass): lower walls darker the closer the neighbours (baked level)
+			float ao = crowd * (1.0 - smoothstep(0.0, 3.0 + 6.0 * crowd, hg)) * (1.0 - smoothstep(800.0, 2500.0, v_dist));
+			col *= 1.0 - 0.45 * ao;
 		}
 	}
 	col = mix(col, vec3(dot(col, vec3(0.299, 0.587, 0.114))), 0.45 * night);  // scotopic: colour fades at night

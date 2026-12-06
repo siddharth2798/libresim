@@ -150,6 +150,11 @@ def terminal_override(x, y):
     return next(((h, col, look) for pa, h, col, look in TERMINAL_REF if pa.contains_point((x, y))), None)
 
 
+def tagged_rgb(argb):
+    """(r, g, b) of a tagged OSM colour (0xFFRRGGBB from building_tags.colour), else None."""
+    return (argb >> 16 & 255, argb >> 8 & 255, argb & 255) if argb >> 24 == 255 else None
+
+
 def imagery_to_srgb(rgb):
     """An imagery roof colour as the sRGB colour the ordinary roof shading shows (pow 0.8 x 1.35,
     taken as linear). Terminal roofs are stored in sRGB and linearised by the shader."""
@@ -178,6 +183,7 @@ def build_tile(path):
     pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
     items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
+    crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
     for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
@@ -188,9 +194,9 @@ def build_tile(path):
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
-        pid = bc.worship_pid(b.religion, style >> 2) if bc.CLASS_NAMES[cls] == "worship" else style >> 2
+        pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
         look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)
-        rcol = (b.rcol >> 16 & 255, b.rcol >> 8 & 255, b.rcol & 255) if b.rcol >> 24 == 255 else None
+        rcol, wcol = (tagged_rgb(b.rcol), tagged_rgb(b.bcol))  # OSM roof:colour, building:colour or None
         col = [(ring, base, base + h)]
         def rnd(j, cx=cx, cy=cy):
             return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
@@ -199,12 +205,12 @@ def build_tile(path):
                 lo, hi = bf.part_span(p, h)
                 roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
                 rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, pid, rnd, roof, p.area,
-                                       None, look, z0=base, clutter=False)
+                                       None, look, z0=base, clutter=False, wall_rgb=wcol)
                 col.append((p.ring, base + lo, base + hi + rise))
         elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
             _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
-                                  bc.CLASS_NAMES[cls], f.holes, rcol)
+                                  bc.CLASS_NAMES[cls], f.holes, rcol, None if term else wcol)
             if term is None:  # near-detail clutter on the top section (.det)
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)

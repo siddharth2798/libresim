@@ -53,8 +53,13 @@ func test_shader_reads_the_bld4_layout() -> String:
 		return "cannot read building.gdshader or building_palette.gdshaderinc"
 	for s in ["#include \"res://world/building_palette.gdshaderinc\"", "float cls = mod(raw, 16.0);",
 			"float region = mod(floor(raw / 16.0), 4.0);", "(raw - mod(raw, 64.0)) * 0.01 + 0.32",
-			"rtype > 2.5 ? term_lin(roof) : flat_roof_colour(cls,", "wall_colour(cls, region, floor(pid / 8.0), id)",
-			"emit = sacred ? flood : emit;", "WIN_EMIT * 0.45 * night"]:
+			"rtype > 2.5 ? term_lin(roof) : flat_roof_colour(cls,", "wall_colour(cls, region, rel, id)",
+			"emit = sacred ? flood : emit;", "WIN_EMIT * 0.45 * night",
+			# B4b / B3 left-over: pid layout (building_class.pid_of), tagged walls, crowding, stilts
+			"float rel = floor(mod(pid, 16.0) / 2.0);", "float crowd = floor(pid / 16.0) / 3.0;",
+			"vec3 pal = rtype > 2.5 ? term_lin(v_c0.rgb) :", "col *= 1.0 - 0.45 * ao;",
+			"bool stilts = cls == CLS_APARTMENT && region < 0.5", "bool shop = !stilts &&",
+			"if (!plain_top && !open_storey)"]:
 		if not main.contains(s):
 			return "building.gdshader lacks: %s" % s
 	if main.count("rtype > 1.5 && rtype < 2.5") != 2:
