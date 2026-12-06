@@ -57,7 +57,7 @@ static func landing(p: Node, dt: float) -> void:
 			st.flaps_t = p.t
 		if p.t - st.flaps_t > 1.0:
 			Props.set_v("controls/flaps", 2)
-	var tg := _targets(p)  # flaps and speeds the lesson itself asks for (no lesson ids here)
+	var tg := LandingAids.targets(p)  # flaps and speeds the lesson itself asks for (no lesson ids here)
 	if flaps == 2 and int(tg.flaps) > 2 and ias < 70.0 and pilot != "noflaps":
 		Props.set_v("controls/flaps", int(tg.flaps))
 	if flaps >= 2:
@@ -81,10 +81,19 @@ static func landing(p: Node, dt: float) -> void:
 	pl.pitch_tgt = clampf(-2.0 + 0.25 * err + st.ip, -9.0, 8.0)
 	# throttle holds the glide path from the height error and the sink-rate error
 	var dist := maxf(-float(s.along), 1.0)
-	var h_err: float = (s.pos.z - float(p.ts._rw.elev) - TrainingMarkers.TCH) - dist * tan(deg_to_rad(3.0))
+	# a 3° path down to the aim point (where the lesson wants the wheels, less the float), on past the threshold too
+	var h_path := maxf(float(tg.aim) - float(s.along), 0.0) * tan(deg_to_rad(3.0))
+	h_path = maxf(h_path, LandingAids.ground_ahead_height(p, float(s.along)))  # over a hill short of the runway
+	var h_err: float = (s.pos.z - float(p.ts._rw.elev)) - h_path
 	if dist < 300.0:  # short final, by eye: the height over the ground counts too (a runway elevation in the data can be
 		# off), and the higher of the two readings wins, so a wrong elevation never adds power over the threshold
-		h_err = maxf(h_err, Units.ft_to_m(float(s.agl)) - TrainingMarkers.TCH - dist * tan(deg_to_rad(3.0)))
+		h_err = maxf(h_err, Units.ft_to_m(float(s.agl)) - h_path)
+	var wheels_m := Units.ft_to_m(float(s.agl) - LandingAids.gear_ft(p))
+	if s.along > 0.0:  # over the runway the path is over its surface (a sloping runway falls away or rises under it)
+		h_err = wheels_m - h_path
+	if s.along < -30.0:  # a floor over the ground short of the runway (rising ground, trees): a 1.5° line 4 m up
+		var clear := wheels_m - (4.0 + dist * tan(deg_to_rad(1.5)))
+		h_err = minf(h_err, clear)
 	if pilot == "short":
 		h_err -= 60.0
 	h_err += float(p.args.get("hbias", 0.0)) + dist * tan(deg_to_rad(float(p.args.get("gpbias", 0.0))))
@@ -98,49 +107,13 @@ static func landing(p: Node, dt: float) -> void:
 	var thr := clampf(0.28 - (k_h * h_err + 0.06 * vs_err) + 0.02 * low, 0.0, 1.0)
 	if p.t < react:
 		thr = Props.get_f("controls/throttle")
-	elif (flaps < 2 and pilot != "noflaps") or ias > v_tgt + 8.0:
-		thr = minf(thr, 0.1)  # slowing down: power back
+	elif (flaps < 2 and pilot != "noflaps") or (ias > v_tgt + 8.0 and h_err > -2.0):
+		thr = minf(thr, 0.1)  # slowing down: power back (not for a gust while below the path: that sinks it into the trees)
 	Props.set_v("controls/throttle", thr)
-	if s.agl < 25.0 and pilot != "fast":  # flare: idle, raise the nose to hold a small sink
-		Props.set_v("controls/throttle", 0.0)
-		pl.pitch_tgt = clampf(4.0 + 0.012 * (-150.0 - float(s.vs)), 2.0, 8.0)
-
-
-## What the lesson asks for, read from its own data (cached in p.st): flaps = the largest "flaps >=" in any step (2 if
-## none); v_app = the middle of a graded approach speed (a grade on a track of ias), else of a step's "ias between", else
-## 65 kt; v_short (short final) = v_app capped at 62 kt; vfe = the aircraft's flap limit (limits.vfe_kias, 85 kt if none).
-static func _targets(p: Node) -> Dictionary:
-	if p.st.has("targets"):
-		return p.st.targets
-	var lesson: Dictionary = p.ts._lesson
-	var t := {"flaps": 2, "v_app": 65.0, "v_short": 62.0, "vfe": 85.0}
-	var ias_tracks := []
-	var between := []
-	for stp in lesson.get("steps", []):
-		for c in stp.get("done", []):
-			if str(c[0]) == "flaps" and str(c[1]) == ">=":
-				t.flaps = maxi(int(t.flaps), int(c[2]))
-			if str(c[0]) == "ias" and str(c[1]) == "between":
-				between = c[2]
-		for tr in stp.get("track", []):
-			if str(tr.metric) == "ias":
-				ias_tracks.append(str(tr.name))
-	var band := []
-	for g in lesson.get("grades", []):
-		if str(g.source) == "trk" and str(g.name) in ias_tracks:
-			band = g.good
-	if band.is_empty():
-		band = between
-	if band.size() == 2:
-		t.v_app = (float(band[0]) + float(band[1])) * 0.5
-	t.v_short = minf(float(t.v_app), 62.0)
-	var vfe = AircraftDef.current().section("limits").get("vfe_kias", 85.0)  # a number or a table [[flap deg, kt], ...]
-	if vfe is Array:
-		t.vfe = (vfe as Array).reduce(func(m, e): return minf(m, float(e[1])), 999.0)
+	if s.agl < 25.0 and s.along > -30.0 and pilot != "fast":  # the flare is over the runway, never over ground short of it
+		LandingAids.flare(p, s, dt)
 	else:
-		t.vfe = float(vfe)
-	p.st.targets = t
-	return t
+		LandingAids.end_flare(p)
 
 
 ## Takeoff: full power, rudder on the centreline, rotate at 55 kt, climb at 74 kt.
