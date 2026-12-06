@@ -1,6 +1,6 @@
 # UI redesign, version C: Scenic map
 
-Status: plan, not started. No game code has changed yet.
+Status: plan approved with decisions D1 to D5 (section 10, 2026-12-06); not started. No game code has changed yet.
 Mock-ups: `docs/ui-rework/v2/index.html` (local, gitignored), section "C · Scenic map", screens C1 to C4.
 Standing rules: CLAUDE.md (performance rules 1 to 42) and [UI-IMPLEMENTATION-PLAN.md](UI-IMPLEMENTATION-PLAN.md) (the current start screen, which this replaces).
 
@@ -22,9 +22,10 @@ Every function in [USAGE.md](USAGE.md) stays. `Session.setup` keys and `last_fli
 | Brand: 09/27 mark, Fira Sans wordmark, accent blue | Three big Handbook / Credits / Quit buttons (now quiet text links) |
 | `SetupChecks` as the one readiness function, "Fly anyway?" dialog | The rail, the "Ready to fly" box and the footer chips (one readiness pill and one summary sentence instead) |
 | Every `Session.setup` key, `last_flight.json`, the start flow's `fly_requested` | Seven steps with Next (four tabs, any order) |
-| Keyboard, gamepad and mouse parity, the 3 px focus ring, number keys | Two-line licence text on every screen (one short line plus Credits, see decision D3) |
+| Keyboard, gamepad and mouse parity, the 3 px focus ring, number keys | |
 | `MapView`, `MapTiles`, `MapFeatures` (route map and moving map) | The separate airport search page (search moves into the map panel) |
 | `pause_backdrop.gdshader` (already blurs the frozen frame) | The data strip as the default flight HUD (a small pill; the strip stays as an option) |
+| The two-line data attribution on every menu screen (D3), restyled as a quiet footer | |
 | Notifications, ATC, checklists, replay bar logic | The six-step lesson card as the default (subtitle coaching; the card stays as an option) |
 
 ## 3. Design system
@@ -33,7 +34,7 @@ Every function in [USAGE.md](USAGE.md) stays. `Session.setup` keys and `last_fli
 
 | Token | Value | Use |
 |---|---|---|
-| `ACCENT` | `#7CC8FF` | Focus ring, selected item bar, the one filled button. Slightly lighter than today's `#59BFFF` so it reads on photos; contrast checked against the darkest and brightest backdrops |
+| `ACCENT` | `#7CC8FF` | Focus ring, selected item bar, the one filled button. Lighter than today's `#59BFFF` so it reads on photos (D1); contrast checked against the darkest and brightest backdrops. Replaces `#59BFFF` everywhere, in flight too, so the game has one accent |
 | `ACCENT_INK` | `#05121B` | Text on the filled button |
 | `TEXT` | `#F3F6FA` | Main text |
 | `DIM` | `#C3CCD7` | Secondary text (at least 7:1 on `GLASS`) |
@@ -49,7 +50,7 @@ Text over photos always sits on a scrim: a left-to-right gradient on Home, a bot
 ### 3.2 Type
 
 - **Fira Sans** (already shipped) for all body text, labels and buttons.
-- **Fira Sans Condensed** SemiBold (new, same OFL family) for the large menu words, airport codes and big numbers. Same licence steps as U0: `game/ui/fonts/`, `OFL.txt`, `third_party/`, credits screen, `CREDITS.md`, `docs/LICENSING.md`, `make_release.sh`. About 480 KB; only one weight is added.
+- **Fira Sans Condensed** SemiBold (new, same OFL family; D2) for the large menu words, airport codes and big numbers. Same licence steps as U0: `game/ui/fonts/`, `OFL.txt`, `third_party/`, credits screen, `CREDITS.md`, `docs/LICENSING.md`, `make_release.sh`. About 480 KB; only one weight is added.
 - The symbols fallback (`LibresimSymbols.ttf`) is added to the condensed face too.
 
 Type scale (UI units at 100 % UI scale, 1080p reference):
@@ -69,7 +70,8 @@ Type scale (UI units at 100 % UI scale, 1080p reference):
 
 - Radius: 10 (rows), 14 (tabs, inner cards), 20 to 22 (panels), full (pills, round buttons).
 - Spacing scale: 4, 8, 12, 16, 24, 32, 56, 96. Screen margins: 96 on Home and Pause, 32 on the map setup.
-- Motion: fades and slides of 120 to 180 ms, ease-out. The selected menu word slides its accent bar in 120 ms. No motion at all when the OS or the game's "Reduce motion" option asks for it (new option, see 4.9). No looping animation anywhere in the menus apart from the optional home backdrop pan.
+- Motion: fades and slides of 120 to 180 ms, ease-out. The selected menu word slides its accent bar in 120 ms. No motion at all when the OS or the game's "Reduce motion" option asks for it (new option, see 4.9). No looping animation anywhere in the menus.
+- Attribution footer (D3): the full two-line data credit stays on every menu screen, as today. It is set in 12-unit `FAINT` text, centred, at most two lines, on the bottom scrim, 12 units from the bottom edge. Every layout reserves this band (about 40 units at 100 % UI scale) so nothing sits on top of it.
 
 ## 4. Screens
 
@@ -81,7 +83,8 @@ Layout, left to right: scrim, wordmark top-left, three large menu words, a row o
 - **Small links:** Saved flights, Controls, Options, in a row under the menu words.
 - **Top right:** Handbook, Credits, Quit as plain text. Quit asks for a second press, as Pause does.
 - **Continue card:** "Fly again" (filled, key R) with the last flight in one line, and "Next lesson" (key C) when a lesson has been flown. Hidden when there is no history, so a first-time player sees only the menu.
-- **Backdrop:** the existing `menu_bg.jpg` with the scrim. Option (decision D4): a slow pan across 3 to 4 region captures, cross-fading every 20 s. That is a TextureRect tween only, no 3D scene, so it is cheap on every form.
+- **Backdrop:** the existing `menu_bg.jpg`, still, with the scrim (D4). No pan and no new image assets.
+- **Footer:** the two-line data attribution under everything (D3, 3.3), with the key hints one line above it on the left.
 - **Keys:** Up / Down or 1 to 3 choose, Enter opens, R and C use the shortcuts, Tab reaches the small links and the card, Esc does nothing on Home.
 
 ### 4.2 Free-flight setup: the map (C2)
@@ -103,6 +106,8 @@ The whole screen is the region map. A side panel (right, 470 units) holds the fo
 | Aircraft | Aircraft choice (C172, A320) with picture, call sign, fuel and payload with the weight bar, "Full specification", Livery as a "Paint" button that opens the livery editor as a sheet over the map | Aircraft, Livery |
 | Conditions | Date and time with the day strip, weather presets, wind dial, visibility, cloud, pressure, live weather | Weather & time |
 | Extras | Failures (armed list and "Arm a failure"), Recording | Failures, Recording |
+
+**Attribution:** the two-line footer (3.3) runs under the Fly bar and the side panel across the full width; the map's own imagery credit is part of it, not a second line.
 
 **Fly bar:** one sentence built from the setup ("Cessna 172S from Mumbai, stand Bay 1, at 18:00 with broken cloud and wind 270 at 8."). Each underlined part jumps to its tab. Then the Fly button: accent when ready, amber "Fly anyway" when `SetupChecks.worst` is bad, which then asks to confirm as today. Ctrl+Enter flies from anywhere.
 
@@ -127,8 +132,9 @@ The loading film stays. Text on it: the flight sentence from the Fly bar and a t
 
 ### 4.6 In flight (C3)
 
-- **Data pill** (top centre, `GLASS_SOFT`): IAS, altitude and heading only ("61 kt · 2,370 ft · 274°"). Options > Display: "Flight data: pill, full strip, off" (the full strip is today's `hud.gd`). H still cycles. Position and size still come from `ScreenLayout`.
-- **Lesson coaching:** one subtitle line above the instrument panel, with step dots under it. The subtitle's height is taken from `ScreenLayout` and the aircraft's `panel.json`, so it never covers the panel in any camera. The full step list opens with F3 (today's card).
+- **Defaults (D5):** see 4.10. In short, the pill and subtitle coaching are the defaults for everyone; the full strip and the full card stay one key or one option away.
+- **Data pill** (top centre, `GLASS_SOFT`): IAS, altitude and heading, plus vertical speed while it is beyond ±300 fpm and AGL below 1,000 ft ("61 kt · 2,370 ft · 274° · −470 fpm"). Options > Display: "Flight data: pill, full strip, off" (the full strip is today's `hud.gd`). H cycles pill, strip, off. Position and size still come from `ScreenLayout`.
+- **Lesson coaching:** one subtitle line above the instrument panel, with step dots under it. The subtitle's height is taken from `ScreenLayout` and the aircraft's `panel.json`, so it never covers the panel in any camera. The full step list and the hint paragraph open with F3 (today's card) and stay open until closed. A new step's subtitle shows for at least 4 s and fades to 60 % once the step's condition is being held, so it never flickers.
 - **Cues:** up to three short side cues on the left ("Glide path on", "Speed 4 kt slow") from the lesson's tracked values; the colour and a word both carry the state.
 - **Challenge goal card:** the goal in one line at top left at the start, folding to a small pill after 6 s.
 - **Notifications:** today's `Notifications`, restyled as pills under the data pill. Caution and warning keep their colours and add a symbol.
@@ -148,7 +154,20 @@ The existing `pause_backdrop.gdshader` behind a large text menu: "Resume" as a 4
 - Display > Flight data: pill, full strip, off.
 - Training aids > Coaching: subtitles, card.
 - Display > Reduce motion: off, on (also follows the OS where Godot reports it).
-- Display > Home backdrop: still, slow pan (if D4 is yes).
+
+### 4.10 In-flight defaults (D5)
+
+Chosen for the best experience for most players; every choice can be changed in Options and is remembered.
+
+| Situation | Data | Coaching | Why |
+|---|---|---|---|
+| Free flight | Pill | none | The instrument panel already shows everything; the pill covers the outside views, where the panel is hidden |
+| Training lesson | Pill | Subtitle and side cues | One instruction at a time is readable during a landing; the cues say on / off / how far in plain words, which is what the gauges were for |
+| Challenge | Pill | Goal pill only | Challenges turn coaching off by design (CHALLENGES-PLAN.md) |
+| Outside camera, any mode | Pill | as above | Same pill, so nothing jumps when the camera changes |
+| Player chose strip or card before | as chosen | as chosen | A choice made in Options is never overridden by the new defaults |
+
+The first time a player flies after the change, a notification says once: "Flight data is now a small pill. Press H for the full strip, F3 for the full lesson card." It is not shown again (`UserOptions.seen_hud_tip`).
 
 ## 5. Input and accessibility
 
@@ -192,14 +211,13 @@ Retired after the switch (with their tests moved or removed): `flow_rail.gd`, `f
 - **No live blur behind panels.** Godot has no cheap backdrop blur for a Control; a BackBufferCopy per panel costs a full-screen copy each frame. Panels use the flat `GLASS` fill instead. The only blur is the existing pause backdrop, which renders once over a frozen frame.
 - **Pause blur on Low and Compatibility:** a plain dark tint, chosen by preset and renderer, never by vendor (rule 25). The shader keeps its `#if CURRENT_RENDERER` guard (rule 26).
 - **Map:** `MapTiles` already streams on worker threads with 3 uploads a frame and a 220-texture cap (rule 3). The setup map shares the moving map's cache instead of a second one (rule 7). The map redraws only when the view, the hover or the selection changes, not every frame.
-- **Home backdrop pan:** one TextureRect tween; the images are VRAM-compressed JPEGs already used elsewhere (rules 8, 21).
 - **In flight:** the pill and subtitle update at 30 Hz through `core/tick_rate.gd` (rule 11) and only rewrite a label when its text changed.
 - **Memory:** the condensed font adds about 480 KB. No other new assets.
 
 ### 6.3 Data and saves
 
 - `Session.setup` keys do not change. The tab a value lives on is a UI matter only.
-- `UserOptions` gains `flight_data_style`, `coaching_style`, `reduce_motion`, `home_backdrop`, each with a default, so old `user://` files load.
+- `UserOptions` gains `flight_data_style` (default "pill"), `coaching_style` (default "subtitle"), `reduce_motion` (default off) and `seen_hud_tip`, each with a default, so old `user://` files load. If today's H-key state or bar layout is saved (`ScreenLayout`, `user://ui.cfg`), it maps to "strip" or "off" so nobody's choice is lost; check this in C7.
 - `start_mode` (last home choice) keeps its values.
 
 ## 7. Phases
@@ -209,7 +227,7 @@ Each phase ends with the full suite (`tools/test_all.sh`), Low (Mobile), High (F
 | Phase | Work | Tests added or changed | Done when |
 |---|---|---|---|
 | C0 Theme and font | Fira Sans Condensed with licence steps; `scenic_theme.gd` tokens; `MenuTheme` forwards | `test_menu_theme` (tokens, contrast), `test_font_glyphs` (condensed face) | Old screens render unchanged with the new theme module |
-| C1 Home | `scenic_home.gd`, `menu_word.gd`, Continue card, quiet links, short credit line | `test_home_shortcuts`, `test_focus_order` (home), `test_ui_scale` (home fits 1280x720 at 200 %) | Home matches C1 at 100, 150 and 200 % |
+| C1 Home | `scenic_home.gd`, `menu_word.gd`, Continue card, quiet links, two-line attribution footer | `test_home_shortcuts`, `test_focus_order` (home), `test_ui_scale` (home fits 1280x720 at 200 %) | Home matches C1 at 100, 150 and 200 % |
 | C2 Map | `setup_map.gd`, `setup_map_airport.gd`; airport pick and close-zoom stand pick | `test_setup_map` (fit, pick, hit tests, shared tile cache), `test_airport_map` moved | Picking any of the region's airports and stands on the map works with mouse, keys and gamepad |
 | C3 Tabs and Fly bar | Four tabs, readiness pill, `fly_sentence.gd`, narrow-screen layout | `test_flow_chrome` replaced by `test_setup_tabs`, `test_fly_sentence`, `test_flow_reasons`, `test_real_flight_start`, `test_menu` | Every setup from today's flow can be made; `last_flight.json` from today loads |
 | C4 Training and Challenges | `lesson_map_page.gd` for both | `test_training_page`, `test_challenges_page` | Every lesson and challenge starts from the new page |
@@ -236,10 +254,10 @@ Run at least: Low (Mobile), High (Forward+), Compatibility; 100, 150 and 200 % U
 | Setup regressions break saved flights | Keys unchanged; keep the save guard test; load a `last_flight.json` from today in `test_real_flight_start` |
 | Files grow past 300 lines | One job per file as listed in 6.1; split early |
 
-## 10. Decisions still open
+## 10. Decisions (2026-12-06)
 
-- **D1** Accent: the lighter `#7CC8FF`, or keep `#59BFFF` everywhere.
-- **D2** Add Fira Sans Condensed (480 KB), or use Fira Sans SemiBold for the large words.
-- **D3** Licence text: one short line on menus plus the full text in Credits (F12). The data licences ask for credit "reasonable to the medium"; needs your OK.
-- **D4** Home backdrop: still image, or a slow pan across 3 to 4 region captures.
-- **D5** Default in-flight HUD for new players: pill and subtitles (C), or keep the strip and card on by default and offer C's as options.
+- **D1 Accent:** the lighter `#7CC8FF`, everywhere (3.1).
+- **D2 Font:** add Fira Sans Condensed SemiBold for the large words, codes and big numbers (3.2).
+- **D3 Attribution:** keep the full two-line data credit on every menu screen, restyled as a quiet footer with reserved space (3.3, 4.1, 4.2).
+- **D4 Home backdrop:** a still image, the existing `menu_bg.jpg` (4.1).
+- **D5 In-flight defaults:** left to the best UX: the pill and subtitle coaching by default, the full strip and card one key away, earlier choices kept (4.10).
