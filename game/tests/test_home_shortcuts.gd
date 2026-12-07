@@ -88,13 +88,14 @@ func _key(code: Key) -> void:
 func test_shortcuts_absent_without_data() -> String:
 	_begin()
 	var h := _home()
-	for c in h._cards:
-		if c.action_btn.visible:
-			return "no shortcut may show without history (%s)" % c.action_btn.text
+	if h._card.visible or not h.shortcuts().is_empty():
+		return "no history: the Continue card stays hidden"
 	if not HomeShortcuts.last_flight().is_empty() or HomeShortcuts.has_saved_flight():
 		return "no file, no saved flight"
 	if h._hint.text != Home.HINT:
 		return "the hint should not name keys that do nothing: %s" % h._hint.text
+	if h._words[1].desc() != Home.MODES[1][2] or h._words[2].desc() != Home.MODES[2][2]:
+		return "with no progress the words show their plain lines: '%s' / '%s'" % [h._words[1].desc(), h._words[2].desc()]
 	return ""
 
 
@@ -102,20 +103,20 @@ func test_fly_again_shown_with_what_it_is() -> String:
 	_begin()
 	_save_flight({"aircraft": "a320", "airport": "VOMM", "runway": "09", "cold": true, "fuel_gal": 8000.0})
 	var h := _home()
-	var c: Button = h._cards[0]
-	if not c.action_btn.visible or c.action_btn.text != "Fly again  (R)":
-		return "Fly again should show with its key: '%s' visible %s" % [c.action_btn.text, c.action_btn.visible]
+	var c: PanelContainer = h._card
+	if not c.visible or not c.fly_btn.visible or c.fly_btn.text != "Fly again  (R)":
+		return "Fly again should show with its key: '%s' visible %s" % [c.fly_btn.text, c.fly_btn.visible]
 	var info := HomeShortcuts.fly_again_info(HomeShortcuts.last_flight())
 	if info.title != "A320-family · VOMM runway 09 · cold & dark":
 		return "title is '%s'" % info.title
-	if c._box_lines[1].text != info.title or c._box_lines[0].text != "Last flight":
-		return "the card box should show the flight: '%s'" % c._box_lines[1].text
-	if not c._box.visible:
-		return "the box with the last flight should be visible"
+	if c._title.text != info.title or c._detail.text != info.detail:
+		return "the card should show the flight: '%s'" % c._title.text
+	if not c.is_primary(c.fly_btn):
+		return "Fly again is the one filled button"
 	if not h._hint.text.contains("R fly again"):
 		return "the bottom hint should name the key: " + h._hint.text
-	if h._cards[1].action_btn.visible:
-		return "no training progress, no Continue"
+	if c.next_btn.visible:
+		return "no training progress, no Next lesson"
 	return ""
 
 
@@ -133,15 +134,32 @@ func test_continue_shown_with_the_next_lesson() -> String:
 	_begin()
 	_write(STARS, JSON.stringify({"takeoff": 2}))
 	var h := _home()
-	var c: Button = h._cards[1]
-	if not c.action_btn.visible or c.action_btn.text != "Continue: Cruise  (C)":
-		return "Continue should name the lesson after the last one flown: '%s'" % c.action_btn.text
-	if c._box_lines[1].text != "Takeoff ★★☆" or c._box_lines[0].text != "1 of 3 lessons flown":
-		return "progress box: '%s' / '%s'" % [c._box_lines[0].text, c._box_lines[1].text]
-	if h._cards[0].action_btn.visible:
+	var c: PanelContainer = h._card
+	if not c.next_btn.visible or c.next_btn.text != "Next lesson: Cruise  (C)":
+		return "Next lesson should name the lesson after the last one flown: '%s'" % c.next_btn.text
+	if c._title.text != "Training · 1 of 3 lessons flown" or c._detail.text != "Last flown: Takeoff ★★☆":
+		return "progress on the card: '%s' / '%s'" % [c._title.text, c._detail.text]
+	if c.fly_btn.visible:
 		return "no saved flight, no Fly again"
-	if not h._hint.text.contains("C continue"):
+	if not c.is_primary(c.next_btn):
+		return "alone on the card, Next lesson is the filled button"
+	if h._words[1].desc() != "1 of 3 lessons flown  ·  next: Cruise":
+		return "the Training word's line: '%s'" % h._words[1].desc()
+	if not h._hint.text.contains("C next lesson"):
 		return "the bottom hint should name the key: " + h._hint.text
+	return ""
+
+
+func test_one_filled_button_when_both_shortcuts_show() -> String:
+	_begin()
+	_save_flight()
+	_write(STARS, JSON.stringify({"takeoff": 1}))
+	var h := _home()
+	var c: PanelContainer = h._card
+	if not c.fly_btn.visible or not c.next_btn.visible:
+		return "both shortcuts should show"
+	if not c.is_primary(c.fly_btn) or c.is_primary(c.next_btn):
+		return "Fly again is filled, Next lesson outlined (one primary action)"
 	return ""
 
 
@@ -166,11 +184,10 @@ func test_continue_follows_the_last_lesson_flown_and_ends_with_the_final_one() -
 	_begin()
 	_write(STARS, JSON.stringify(all))
 	var h := _home()
-	var c: Button = h._cards[1]
-	if c.action_btn.visible:
-		return "all lessons flown: no Continue button"
-	if c._box_lines[0].text != "%d of %d lessons flown" % [ids.size(), ids.size()]:
-		return "progress should still show: '%s'" % c._box_lines[0].text
+	if h._card.next_btn.visible or h._card.visible:
+		return "all lessons flown: no Next lesson button (and nothing else to continue)"
+	if h._words[1].desc() != "%d of %d lessons flown" % [ids.size(), ids.size()]:
+		return "progress should still show beside Training: '%s'" % h._words[1].desc()
 	return ""
 
 
@@ -178,8 +195,8 @@ func test_damaged_stars_file_means_no_continue() -> String:
 	_begin()
 	_write(STARS, "[1, 2, oops")
 	var h := _home()
-	if h._cards[1].action_btn.visible:
-		return "a damaged progress file must not offer Continue"
+	if h._card.next_btn.visible:
+		return "a damaged progress file must not offer Next lesson"
 	return ""
 
 
@@ -190,7 +207,7 @@ func test_malformed_last_flight_is_ignored_or_repaired() -> String:
 		if HomeShortcuts.has_saved_flight() or not HomeShortcuts.last_flight().is_empty():
 			return "'%s' must count as no saved flight" % text
 		var h := _home()
-		var shown: bool = h._cards[0].action_btn.visible
+		var shown: bool = h._card.fly_btn.visible
 		h.free()
 		if shown:
 			return "'%s' must not show Fly again" % text
@@ -202,8 +219,8 @@ func test_malformed_last_flight_is_ignored_or_repaired() -> String:
 	if s.has("mystery") or float(s.fuel_gal) != 12.0:
 		return "unknown keys are dropped and good numbers kept"
 	var h2 := _home()
-	if not h2._cards[0].action_btn.visible or not h2._cards[0]._box_lines[1].text.begins_with("Cessna 172S"):
-		return "an unknown aircraft shows the default one: '%s'" % h2._cards[0]._box_lines[1].text
+	if not h2._card.fly_btn.visible or not h2._card._title.text.begins_with("Cessna 172S"):
+		return "an unknown aircraft shows the default one: '%s'" % h2._card._title.text
 	return ""
 
 
@@ -241,7 +258,7 @@ func test_fly_again_asks_when_the_saved_setup_is_bad() -> String:
 	Session.setup.airport = "VAJJ"
 	var s := _screen()
 	var h: Control = s.screen("home")
-	h._cards[0].action_btn.pressed.emit()
+	h._card.fly_btn.pressed.emit()
 	if s._confirm == null or s.flights_started != 0:
 		return "an over-weight A320 save must ask first (dialog %s, started %d)" % [s._confirm, s.flights_started]
 	var want := SetupChecks.reasons(SetupChecks.checks(HomeShortcuts.last_flight()))
@@ -280,7 +297,7 @@ func test_continue_starts_the_next_lesson() -> String:
 	_write(STARS, JSON.stringify({"takeoff": 3}))
 	var s := _screen()
 	var h: Control = s.screen("home")
-	h._cards[1].action_btn.pressed.emit()
+	h._card.next_btn.pressed.emit()
 	if s.lessons_started != 1 or Session.training != "cruise" or Session.assist != "full":
 		return "Continue should start Cruise with full help (started %d, '%s', %s)" % [s.lessons_started, Session.training, Session.assist]
 	return ""
@@ -305,40 +322,42 @@ func test_keys_r_and_c_use_the_shortcuts_only_when_shown() -> String:
 		return "R then C should fly again and continue: %s" % [got]
 	_key(KEY_1)
 	_key(KEY_2)
-	if got.size() != 2 or get_viewport().gui_get_focus_owner() != h._cards[1]:
-		return "1 and 2 still pick the cards"
+	if got.size() != 2 or get_viewport().gui_get_focus_owner() != h._words[1]:
+		return "1 and 2 still pick the words"
 	return ""
 
 
-func test_focus_order_is_cards_then_shortcuts_then_links() -> String:
+func test_focus_order_is_words_then_shortcuts_then_links() -> String:
 	_begin()
 	var h := _home()
 	var order := func() -> Array:
 		var seen := []
-		var c: Control = h._cards[0]
+		var c: Control = h._words[0]
 		for i in 12:
 			seen.append(c)
 			c = c.get_node(c.focus_next)
-			if c == h._cards[0]:
+			if c == h._words[0]:
 				break
 		return seen
 	var plain: Array = order.call()
-	if plain != h._cards + h._more:
-		return "without data: cards then links, got %d controls" % plain.size()
+	if plain != h._words + h._links:
+		return "without data: words then links, got %d controls" % plain.size()
 	_save_flight()
 	_write(STARS, JSON.stringify({"takeoff": 1}))
 	h.refresh()
 	var full: Array = order.call()
-	var want: Array = h._cards + [h._cards[0].action_btn, h._cards[1].action_btn] + h._more
+	var want: Array = h._words + [h._card.fly_btn, h._card.next_btn] + h._links
 	if full != want:
-		return "with data: cards, shortcuts, links; got %d controls, wanted %d" % [full.size(), want.size()]
-	var down: Control = h._cards[0].get_node(h._cards[0].focus_neighbor_bottom)
-	if down != h._cards[0].action_btn or h._cards[0].action_btn.get_node(h._cards[0].action_btn.focus_neighbor_bottom) != h._more[0]:
-		return "Down goes card, shortcut, first link"
-	if h._more[1].get_node(h._more[1].focus_neighbor_top) != h._cards[1].action_btn:
-		return "Up from the middle link goes to the Training shortcut"
-	if h._more[2].get_node(h._more[2].focus_neighbor_top) != h._cards[2]:
-		return "Up from the last link goes to the Challenges card (it has no shortcut)"
+		return "with data: words, shortcuts, links; got %d controls, wanted %d" % [full.size(), want.size()]
+	var w: Control = h._words[0]
+	if w.get_node(w.focus_neighbor_bottom) != h._words[1] or h._words[2].get_node(h._words[2].focus_neighbor_bottom) != h._links[0]:
+		return "Down goes word by word, then to the first link"
+	if w.get_node(w.focus_neighbor_right) != h._card.fly_btn:
+		return "Right from a word goes to the Continue card"
+	if h._card.fly_btn.get_node(h._card.fly_btn.focus_neighbor_left) != h._words[0]:
+		return "Left from Fly again goes back to the words"
+	if h._links[1].get_node(h._links[1].focus_neighbor_top) != h._words[2]:
+		return "Up from a link goes to the last word"
 	return ""
 
 
@@ -347,48 +366,42 @@ func test_quiet_links_still_emit_and_saved_flights_says_what_is_there() -> Strin
 	var h := _home()
 	var got := []
 	h.open_page.connect(func(p): got.append(p))
-	for b in h._more:
+	for b in h._links:
 		b.pressed.emit()
 	if got != ["saves", "controls", "options"]:
 		return "links emit %s" % [got]
 	if HomeShortcuts.saves_line([]) != "No saves yet" or HomeShortcuts.saves_line([{"name": "Pune", "date": "2026-11-04 10:22"}]) != "Pune · 11-04":
 		return "saves line: %s | %s" % [HomeShortcuts.saves_line([]), HomeShortcuts.saves_line([{"name": "Pune", "date": "2026-11-04 10:22"}])]
+	if h._links[0].tooltip_text != HomeShortcuts.saves_line(Situation.list_saves()):
+		return "Saved flights should say what is there in its tooltip"
 	return ""
 
 
-func test_training_card_lists_every_lessons_stars() -> String:
+func test_lesson_marks_are_clamped_and_reading_writes_nothing() -> String:
 	_begin()
 	_write(STARS, JSON.stringify({"takeoff": 3, "cruise": 1}))
 	var before := FileAccess.get_file_as_string(STARS)
 	var h := _home()
-	var c: Button = h._cards[1]
-	if c.marks_text() != "Takeoff ★★★ · Cruise ★☆☆ · Landing ☆☆☆":
-		return "star row: '%s'" % c.marks_text()
-	if not c._marks.visible or c._marks.get_child_count() != 3:
-		return "the star row should show one cell per lesson"
 	var marks := HomeShortcuts.lesson_marks(HomeShortcuts.lessons("c172"), {"takeoff": 9, "cruise": -2})
 	if marks.map(func(m): return m.stars) != [3, 0, 0]:
 		return "stars are clamped to 0..3: %s" % [marks]
-	h.refresh()  # visiting again rebuilds the row, it does not add to it
-	if c._marks.get_child_count() != 3:
-		return "refresh should replace the row, not grow it (%d)" % c._marks.get_child_count()
+	h.refresh()
 	if FileAccess.get_file_as_string(STARS) != before:
-		return "showing the stars must not write the training file"
+		return "showing the progress must not write the training file"
 	return ""
 
 
-func test_star_row_is_hidden_until_a_lesson_is_flown_and_follows_new_stars() -> String:
+func test_training_line_follows_new_stars() -> String:
 	_begin()
 	var h := _home()
-	var c: Button = h._cards[1]
-	if c._marks.visible or c.marks_text() != "":
-		return "no lesson flown: no star row ('%s')" % c.marks_text()
+	if h._words[1].desc() != Home.MODES[1][2]:
+		return "no lesson flown: the plain line ('%s')" % h._words[1].desc()
 	_write(STARS, JSON.stringify({"landing": 2}))
 	h.refresh()
-	return "" if c._marks.visible and c.marks_text().ends_with("Landing ★★☆") else "after a flight the row should show: '%s'" % c.marks_text()
+	return "" if h._words[1].desc() == "1 of 3 lessons flown" else "after a flight the line should show progress: '%s'" % h._words[1].desc()
 
 
-func test_home_scale_follows_the_room_and_the_links_scale_with_it() -> String:
+func test_home_scale_follows_the_room_and_everything_scales_with_it() -> String:
 	var big := Home.scale_for(Vector2(1920, 1080))
 	var base := Home.scale_for(Vector2(1280, 720))
 	var s150 := Home.scale_for(Vector2(1280, 720) / 1.5)  # 1280x720 window at UI scale 150 %
@@ -397,15 +410,14 @@ func test_home_scale_follows_the_room_and_the_links_scale_with_it() -> String:
 		return "design size 1.0 and a big window %.2f capped at %.1f, got %.2f / %.2f" % [big, Home.MAX_K, base, big]
 	if not (s200 < s150 and s150 < 1.0 and s200 >= Home.MIN_K):
 		return "a bigger UI scale leaves fewer units, so the home screen must shrink: %.2f %.2f" % [s150, s200]
-	if Home.scale_for(Vector2(1000, 2000)) * Home.CARDS_W > 1000.0 - Home.MARGIN_X + 1.0:
-		return "a narrow window must cap the scale so all three cards fit"
+	if Home.scale_for(Vector2(1000, 2000)) * Home.DESIGN_W > 1000.0 - Home.MARGIN_X + 1.0:
+		return "a narrow window must cap the scale so the words and the card fit side by side"
 	_begin()
 	var h := _home()
-	var t: Button = h._more[0]
-	t.set_scale_k(1.0)
-	var icon1: Vector2 = t._icon.custom_minimum_size
-	var w1 := t.custom_minimum_size
-	t.set_scale_k(0.6)
-	if not t._icon.custom_minimum_size.is_equal_approx(icon1 * 0.6) or not t.custom_minimum_size.is_equal_approx(w1 * 0.6):
-		return "the quiet-link icon and tile must scale below 1.0: %s vs %s" % [t._icon.custom_minimum_size, icon1 * 0.6]
+	var w: Button = h._words[0]
+	w.set_scale_k(1.0)
+	var w1 := w.custom_minimum_size
+	w.set_scale_k(0.6)
+	if absf(w.custom_minimum_size.x - w1.x * 0.6) > 6.0 or w.custom_minimum_size.y > w1.y * 0.7:
+		return "a word must shrink with the scale: %s vs %s" % [w.custom_minimum_size, w1]
 	return ""

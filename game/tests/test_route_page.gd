@@ -1,11 +1,11 @@
 extends Node
-## The Route step of Free flight (ui/menu/route_page.gd): seven steps with Route after Airport, and the page's edits as
+## The route page of Free flight (ui/menu/route_page.gd): planned from the Where tab after the airport, and the page's edits as
 ## Session.setup.route: a named point by a map click, a free waypoint by an empty-map click, remove, insert on a leg,
 ## drag, auto-route Direct, typed routes, a refused auto-route without a destination, and the "start on a leg" choice
 ## shown only for "In the air" starts. Real nav data (VABB, VAPO, PUN, MUBKU), headless.
 
 const PageFrame := preload("res://ui/menu/page_frame.gd")
-const StartFlow := preload("res://ui/menu/start_flow.gd")
+const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
 
 var _keep := {}
 var _page: Control
@@ -41,10 +41,10 @@ func _ids() -> Array:
 	return _route().wps.map(func(w): return w.id)
 
 
-func test_route_flow_has_seven_steps_with_route_after_the_airport() -> String:
-	var st: Array = StartFlow.STEPS
-	if st.size() != 7 or st[2][1] != "res://ui/menu/airport_page.gd" or st[3][1] != "res://ui/menu/route_page.gd" or not str(st[3][0]).contains("optional"):
-		return "steps: %s" % [st.map(func(x): return x[0])]
+func test_route_is_planned_from_where_after_the_airport() -> String:
+	var st: Array = ScenicFlow.PAGES
+	if st.size() != 7 or st[2][1] != "res://ui/menu/airport_page.gd" or st[3][1] != "res://ui/menu/route_page.gd" or st[3][2] != "where":
+		return "pages: %s" % [st]
 	if FlowValues.KEYS.size() != 7 or FlowValues.KEYS[3] != "route" or not FlowValues.OPTIONAL.has("route") or FlowValues.TITLES.route != "Route":
 		return "flow keys: %s" % [FlowValues.KEYS]
 	return ""

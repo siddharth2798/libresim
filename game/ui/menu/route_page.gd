@@ -18,6 +18,11 @@ var nav_log: RouteLog
 var start: RouteStart
 var selected := -1  # wps index of the selected waypoint, -2 = destination, -1 = none
 var live := {}  # set before _ready by ui/route_live_page.gd: edit this setup (in flight), not Session.setup
+## Set before _ready by the scenic setup (UI plan C, C3d): a narrow column (wrapping controls, then the profile, the nav
+## log, the plans and the start leg) and the setup screen's own RouteMap, which takes the setup map's place while the route
+## is edited, instead of a map of this page's own.
+var narrow := false
+var external_map: RouteMap
 var taken: Array = []  # in flight: the waypoints already flown (a new free waypoint is named apart from them)
 # the controls, where tests look for them
 var auto_seg: Segmented
@@ -36,7 +41,7 @@ func _ready() -> void:
 	col.size_flags_vertical = SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
-	controls = RouteControls.new()
+	controls = RouteControls.new(narrow)
 	controls.dest_picked.connect(set_destination)
 	controls.rwy_picked.connect(func(v): _edit(func(r): r.arr_rwy = v))
 	controls.cruise_changed.connect(func(v): _edit(func(r): RouteEdit.set_cruise(r, v)))
@@ -49,7 +54,7 @@ func _ready() -> void:
 	auto_seg = controls.auto_seg
 	text_box = controls.text_box
 	note = controls.note
-	var body := HBoxContainer.new()
+	var body: BoxContainer = VBoxContainer.new() if narrow else HBoxContainer.new()
 	body.size_flags_vertical = SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 12)
 	col.add_child(body)
@@ -57,7 +62,7 @@ func _ready() -> void:
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
 	left.add_theme_constant_override("separation", 6)
 	body.add_child(left)
-	map = RouteMap.new()
+	map = external_map if external_map != null else RouteMap.new()
 	map.size_flags_horizontal = SIZE_EXPAND_FILL
 	map.size_flags_vertical = SIZE_EXPAND_FILL
 	map.custom_minimum_size.y = 146.0  # the profile strip sits under it (the page keeps its old minimum height)
@@ -68,16 +73,19 @@ func _ready() -> void:
 	map.wp_dragged.connect(drag_waypoint)
 	map.leg_dragged.connect(insert_on_leg)
 	map.wp_removed.connect(remove_waypoint)
-	left.add_child(map)
+	if external_map == null:
+		left.add_child(map)
 	profile = RouteProfile.new()
 	left.add_child(profile)
 	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(440, 0)
+	right.custom_minimum_size = Vector2(0 if narrow else 440, 0)
 	right.add_theme_constant_override("separation", 6)
 	body.add_child(right)
 	right.add_child(MenuTheme.heading("Nav log", 13))
 	nav_log = RouteLog.new()
 	nav_log.size_flags_vertical = SIZE_EXPAND_FILL
+	if narrow:
+		nav_log.custom_minimum_size.y = 220.0  # the tab scrolls: a height of its own
 	nav_log.row_selected.connect(select)
 	nav_log.alt_changed.connect(set_altitude)
 	nav_log.move_requested.connect(move_waypoint)

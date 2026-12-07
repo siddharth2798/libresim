@@ -143,6 +143,11 @@ func _spin(label: String, step: float, key: String, tip: String) -> SpinBox:
 	return sb
 
 
+## Height of the stand list (UI units); the scenic setup's Where tab makes it taller.
+func set_list_height(h: float) -> void:
+	_stand_list.custom_minimum_size.y = h
+
+
 ## Which part shows. `mode` runway | stand | air; `has_stands` false greys the stand choice.
 func show_mode(mode: String, has_stands: bool) -> void:
 	mode_btns.stand.disabled = not has_stands

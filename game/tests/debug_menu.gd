@@ -65,13 +65,15 @@ func _ready() -> void:
 		await _shot("home")
 	_s.go("flight")
 	if OS.get_environment("FREESIM_OPEN") != "":
-		_s.screen("flight").pages[0]._show_details(true)  # the aircraft page
-		_s.screen("flight").pages[4]._show_more(true)  # Weather & time
-	for i in _s.screen("flight").STEPS.size():
-		_s.screen("flight").show_step(i)
-		if i == 3 and OS.get_environment("FREESIM_STAND") != "":  # after the Airport step: it replaces a stand it does not know
+		_s.screen("flight").pages.aircraft._show_details(true)
+		_s.screen("flight").pages.weather._show_more(true)
+	for i in FlowValues.KEYS.size():  # the page of each setup step: its tab, the Paint sheet, the route editing
+		_s.screen("flight").show_page(FlowValues.KEYS[i])
+		if FlowValues.KEYS[i] == "route" and OS.get_environment("FREESIM_STAND") != "":  # after the airport: it replaces a stand it does not know
 			Session.setup.stand = OS.get_environment("FREESIM_STAND")
 		await _shot("flight_%d" % (i + 1))
+		if FlowValues.KEYS[i] in ["livery", "route"]:
+			_s.screen("flight").go_back()
 	for id in ([] if OS.get_environment("FREESIM_FLOW_ONLY") != "" else ["training", "saves", "controls", "options"]):
 		_s.go(id)
 		await _shot(id)

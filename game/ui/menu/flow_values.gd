@@ -1,9 +1,9 @@
 class_name FlowValues
 extends RefCounted
-## What the Free-flight rail and footer chips say about the setup: one live value line per step, its
-## status level and its tooltip. Pure functions over a Session.setup-shaped Dictionary and the
-## SetupChecks list (no nodes), so they are testable headless. Steps are keyed like SetupChecks:
-## "aircraft" | "livery" | "airport" | "route" | "weather" | "failures" | "recording" (the order of start_flow.gd STEPS).
+## What the Free-flight setup says about each part of the setup (the Paint and Route rows, the tab marks, the pill, the
+## home screen's last-flight line): one live value line per step, its status level and its tooltip. Pure functions over
+## a Session.setup-shaped Dictionary and the SetupChecks list (no nodes), so they are testable headless. Steps are keyed
+## like SetupChecks: "aircraft" | "livery" | "airport" | "route" | "weather" | "failures" | "recording" (scenic_flow.gd PAGES).
 ## Level: "ok" ready, "warn" / "bad" from SetupChecks.step_level, "none" = an optional step with nothing chosen.
 
 const KEYS := ["aircraft", "livery", "airport", "route", "weather", "failures", "recording"]

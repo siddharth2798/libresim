@@ -7,6 +7,10 @@ extends HBoxContainer
 
 signal changed
 
+## Set before add_child: one narrow column for the scenic setup's Aircraft tab (UI plan C, C3b): the fuel and payload
+## column goes under the aircraft, the registration under the Full specification button, shorter slider labels.
+var narrow := false
+
 const LOADING_NOTE := "Over-weight or out-of-CG loading is allowed but you will feel it: longer takeoff roll, slower climb, higher stall speed; an aft CG makes pitch light and unstable."
 const KEY_SPECS := 3  # specification rows always shown, as tiles (all of them are in the overlay)
 const NO_RUNWAY := {"ident": "-", "length_m": 100000.0, "heading_deg": 0.0}  # SetupChecks needs a runway to look at; only the aircraft step's items are used here
@@ -46,8 +50,8 @@ func _ready() -> void:
 	_specs = HBoxContainer.new()
 	_specs.add_theme_constant_override("separation", 10)
 	left.add_child(_specs)
-	var reg := HBoxContainer.new()  # the full specification, and the registration (call sign) beside it
-	reg.add_theme_constant_override("separation", 18)
+	var reg: BoxContainer = VBoxContainer.new() if narrow else HBoxContainer.new()  # Full specification, and the registration beside (or under) it
+	reg.add_theme_constant_override("separation", 10 if narrow else 18)
 	left.add_child(reg)
 	_details_btn = Button.new()
 	_details_btn.text = "▶  Full specification"
@@ -62,6 +66,11 @@ func _ready() -> void:
 	_details = AircraftDetails.new()
 	_details.closed.connect(func(): _details_btn.grab_focus())
 	add_child(_details)  # top level: covers the window, takes no room in this row
+	var right := VBoxContainer.new()
+	right.custom_minimum_size = Vector2(0 if narrow else 420, 0)
+	right.add_theme_constant_override("separation", 8)
+	if narrow:
+		left.add_child(right)
 	var gap := Control.new()  # pushes the credit to the bottom of the column
 	gap.size_flags_vertical = SIZE_EXPAND_FILL
 	left.add_child(gap)
@@ -71,10 +80,8 @@ func _ready() -> void:
 	_credit.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_credit.mouse_filter = Control.MOUSE_FILTER_PASS
 	left.add_child(_credit)
-	var right := VBoxContainer.new()
-	right.custom_minimum_size = Vector2(420, 0)
-	right.add_theme_constant_override("separation", 8)
-	add_child(right)
+	if not narrow:
+		add_child(right)
 	var head := HBoxContainer.new()
 	right.add_child(head)
 	var h := MenuTheme.heading("Fuel & payload")
@@ -103,6 +110,8 @@ func _ready() -> void:
 	_chart = Control.new()
 	_chart.set_script(load("res://ui/menu/wb_chart.gd"))
 	_chart.size_flags_vertical = SIZE_EXPAND_FILL
+	if narrow:
+		_chart.custom_minimum_size.y = 240.0  # the tab scrolls: the chart cannot take the rest of a column
 	right.add_child(_chart)
 	for id in AircraftDef.list_ids():
 		var j: Dictionary = AircraftDef.load_def(id).data
@@ -174,7 +183,7 @@ func _show_details(open: bool) -> void:
 
 
 func _slider(parent: Control, label: String, key: String, lo: float, hi: float, step: float, unit: String) -> void:
-	var row := SliderRow.new().setup(label, lo, hi, step, label if label.length() > 26 else "", 215.0, 72.0)
+	var row := SliderRow.new().setup(label, lo, hi, step, label if label.length() > 26 else "", 150.0 if narrow else 215.0, 72.0)
 	var sl := row.slider
 	sl.value = float(Session.setup.get(key, 0.0))
 	row.value_label.text = "%.0f %s" % [sl.value, unit]

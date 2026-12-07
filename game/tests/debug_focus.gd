@@ -27,18 +27,17 @@ func _ready() -> void:
 	add_child(_s)
 	await get_tree().create_timer(0.8).timeout
 	var home: Control = _s.screen("home")
-	await _grab("home card", home._cards[0])
-	await _grab("home link", home._more[1])
+	await _grab("home word", home._words[0])
+	await _grab("home link", home._links[1])
 	_s.go("flight")
 	var f: Control = _s.screen("flight")
-	f.show_step(0)
-	await _grab("rail entry", f.rail.entries[1])
-	await _grab("footer chip", f.chips.get_child(0))
-	await _grab("Back", f.back_btn)
-	await _grab("Next", f.primary_btn)
-	await _grab("Fly now", f.fly_btn)
-	f.show_step(6)
-	var rec: Control = f.pages[6]
+	f.show_tab("where")
+	await _grab("tab", f.panel.tab_btns.aircraft)
+	await _grab("pill", f.pill.head)
+	await _grab("Main menu", f.back_btn)
+	await _grab("Fly", f.fly_btn)
+	f.show_page("recording")
+	var rec: Control = f.pages.recording
 	for c in _all(rec):
 		if c is Segmented:
 			await _grab("Segmented", (c as Segmented).get_child(1))

@@ -1,8 +1,8 @@
 extends Control
 ## Start screen (main scene). It opens on the home screen, which asks one question: Free
 ## flight or Training? Each choice then shows only its own path:
-##   Free flight  start_flow.gd: Aircraft > Airport & start > Weather & time > Failures >
-##                Recording > FLY. The choices go into the Session autoload and are
+##   Free flight  scenic_flow.gd: the region map with four tabs (Where, Aircraft, Conditions,
+##                Extras) and the Fly bar. The choices go into the Session autoload and are
 ##                remembered for next time.
 ##   Training     the lesson list and START LESSON (training_page.gd).
 ## Saved flights, Controls and Options open from the home screen, each with a Back button.
@@ -11,10 +11,10 @@ extends Control
 
 const FLIGHT := "res://world/flight.tscn"
 const BG := "res://ui/menu/menu_bg.jpg"
-const LOGO := "res://branding/logo.png"
+const TopBar := preload("res://ui/menu/start_top_bar.gd")
+const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
 const Frame := preload("res://ui/menu/page_frame.gd")
 const Home := preload("res://ui/menu/home_screen.gd")
-const Flow := preload("res://ui/menu/start_flow.gd")
 ## Single-page screens: name -> [title, page script, prompt]. Each sits in a Frame with a Back button.
 const PAGES := {
 	"training": ["Training", "res://ui/menu/training_page.gd", "Learn to take off, cruise and land, one lesson at a time."],
@@ -35,6 +35,10 @@ var _top_buttons: Array[Control] = []  # Handbook, Credits, Quit
 var _confirm: FlyConfirm  # the open "Fly anyway?" question, or null
 var _page_margin: MarginContainer  # kept above the attribution line; may already be gone when that line resizes on the way out
 var captain_watch: CaptainWatch  # offers the Thrustmaster Captain Pack profile once per launch (captain_watch.gd)
+var _scrim: Control  # the home screen's left-to-right shade (HomeScrim)
+var top_bar: HBoxContainer  # start_top_bar.gd
+var quit_pressed := 0  # tests: quits confirmed (dry_run does not quit)
+var map_tiles: MapTiles  # a share of the start screen's imagery cache, taken on Home so Free flight opens on a drawn map
 
 
 func _ready() -> void:
@@ -55,9 +59,11 @@ func _ready() -> void:
 		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		add_child(bg)
 	var shade := ColorRect.new()
-	shade.color = Color(0.02, 0.03, 0.05, 0.45)
+	shade.color = HomeScrim.BASE
 	shade.set_anchors_preset(PRESET_FULL_RECT)
 	add_child(shade)
+	_scrim = HomeScrim.make()  # Home only: darker on the left under the big words (UI plan C, 3.1)
+	add_child(_scrim)
 	var guard := ScrollContainer.new()  # a window (or UI scale) too small for a page scrolls instead of pushing Fly and Quit off-screen
 	guard.set_anchors_preset(PRESET_FULL_RECT)
 	guard.follow_focus = true
@@ -88,6 +94,15 @@ func _ready() -> void:
 	captain_watch = CaptainWatch.new()
 	captain_watch.host = self
 	add_child(captain_watch)
+	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(Paths.data("terrain/meta.json")):
+		map_tiles = MapTiles.acquire()  # the setup map's imagery starts loading (worker threads) while Home is open
+
+
+## Hand the shared imagery cache back (the setup and route maps hold their own share while they exist).
+func _exit_tree() -> void:
+	if map_tiles != null:
+		map_tiles = null
+		MapTiles.release()
 
 
 ## The attribution line wraps on a narrow window. It also resizes while the screen is being
@@ -97,56 +112,19 @@ func _fit_credits(h: float) -> void:
 		_page_margin.add_theme_constant_override("margin_bottom", maxi(28, int(h) + 6))
 
 
-## Top bar: the small logo and name on every screen but the home screen (which shows them
-## large), and Handbook / Credits / Quit always.
+## Top bar (start_top_bar.gd): the brand, and Handbook / Credits / Quit as quiet links, on every screen. Quit asks twice.
 func _top_bar() -> Control:
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 12)
-	_brand = HBoxContainer.new()
-	_brand.add_theme_constant_override("separation", 12)
-	_brand.size_flags_horizontal = SIZE_EXPAND_FILL
-	hb.add_child(_brand)
-	if ResourceLoader.exists(LOGO):
-		var logo := TextureRect.new()
-		logo.texture = load(LOGO)
-		logo.custom_minimum_size = Vector2(48, 48)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		_brand.add_child(logo)
-	var title := Label.new()
-	title.text = "libresim"
-	title.add_theme_font_size_override("font_size", 32)
-	_brand.add_child(title)
-	var sub := Label.new()
-	sub.text = "Mumbai – Kochi · Western Ghats"
-	sub.add_theme_color_override("font_color", MenuTheme.DIM)
-	sub.add_theme_font_size_override("font_size", 16)
-	sub.size_flags_vertical = SIZE_SHRINK_END
-	sub.size_flags_horizontal = SIZE_EXPAND_FILL
-	sub.clip_text = true  # a narrow window shortens the line (ellipsis) before it pushes Handbook / Credits / Quit away
-	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	_brand.add_child(sub)
-	var gap := Control.new()  # keeps the buttons right when the brand is hidden
-	gap.size_flags_horizontal = SIZE_EXPAND_FILL
-	gap.size_flags_stretch_ratio = 0.01
-	hb.add_child(gap)
-	for item in [["Handbook", _open_handbook], ["Credits", func(): _press(KEY_F12)], ["Quit", func(): GameQuit.quit(get_tree())]]:
-		var b := Button.new()
-		b.text = item[0]
-		b.custom_minimum_size = Vector2(100, 40)
-		b.pressed.connect(item[1])
-		hb.add_child(b)
-		_top_buttons.append(b)
-	return hb
+	top_bar = TopBar.new()
+	_brand = top_bar.brand
+	_top_buttons = top_bar.buttons
+	top_bar.quit_confirmed.connect(_quit)
+	return top_bar
 
 
-## Opens the HTML handbook (docs/site/index.html) in the system browser.
-func _open_handbook() -> void:
-	var path := Paths.docs_dir().path_join("docs/site/index.html")
-	if FileAccess.file_exists(path):
-		OS.shell_open("file://" + path)
-	else:
-		push_warning("Handbook not found: " + path)
+func _quit() -> void:
+	quit_pressed += 1
+	if not dry_run:
+		GameQuit.quit(get_tree())
 
 
 ## Show one screen ("home", "flight" or a PAGES key), building it the first time.
@@ -157,7 +135,7 @@ func go(id: String) -> void:
 	cur = id
 	for k in _screens:
 		_screens[k].visible = k == id
-	_brand.visible = id != "home"
+	_scrim.visible = id == "home"  # the brand stays in the top bar on every screen; Home adds the shade under its words
 	if _screens[id].has_method("enter"):
 		_screens[id].enter()
 
@@ -183,7 +161,7 @@ func _build(id: String) -> Control:
 		h.continue_lesson.connect(_continue_lesson)
 		return h
 	if id == "flight":
-		var f: Control = Flow.new()
+		var f: Control = ScenicFlow.new()
 		f.back_pressed.connect(go.bind("home"))
 		f.fly_requested.connect(_fly)
 		return f
@@ -204,13 +182,6 @@ func _build(id: String) -> Control:
 func _choose(mode: String) -> void:
 	UserOptions.set_v("start_mode", mode)
 	go(mode)
-
-
-func _press(key: Key) -> void:
-	var e := InputEventKey.new()
-	e.keycode = key
-	e.pressed = true
-	Input.parse_input_event(e)
 
 
 ## Training page: the lesson was already written into Session.setup (start_requested).

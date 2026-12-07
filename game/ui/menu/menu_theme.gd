@@ -25,39 +25,23 @@ const SIZE_SEC := 13
 const SIZE_NOTE := 14
 const SIZE_BIG := 20
 
-const FONT_PATHS := {
-	"regular": "res://ui/fonts/FiraSans-Regular.ttf",
-	"medium": "res://ui/fonts/FiraSans-Medium.ttf",
-	"semibold": "res://ui/fonts/FiraSans-SemiBold.ttf",
-	"bold": "res://ui/fonts/FiraSans-Bold.ttf",
-}
+## Fonts are loaded once, in ScenicTheme (UI plan C, phase C0); these forward so both themes share the same objects.
+const FONT_PATHS := ScenicTheme.FONT_PATHS
 
 ## Fira Sans has no triangles, circles, stars, check marks or cog; this 12 KB subset of DejaVu Sans is the
-## explicit fallback of all four weights (tools/make_symbols_font.py, third_party/dejavu-symbols/), so those
+## explicit fallback of every face (tools/make_symbols_font.py, third_party/dejavu-symbols/), so those
 ## symbols look the same on every system and are never left to whichever font the OS offers.
-const SYMBOLS_PATH := "res://ui/fonts/LibresimSymbols.ttf"
-
-static var _fonts := {}
-static var _symbols: Font
+const SYMBOLS_PATH := ScenicTheme.SYMBOLS_PATH
 
 
-## The Fira Sans weight "regular" | "medium" | "semibold" | "bold" (loaded once; unknown names give regular).
+## The Fira Sans weight "regular" | "medium" | "semibold" | "bold" (or "condensed"; loaded once; unknown names give regular).
 static func font(weight := "regular") -> Font:
-	if not FONT_PATHS.has(weight):
-		weight = "regular"
-	if not _fonts.has(weight):
-		var f := load(FONT_PATHS[weight]) as FontFile
-		f.fallbacks = [symbols()]
-		f.allow_system_fallback = true  # anything else (accents beyond Latin, CJK in a call sign) still finds a system font
-		_fonts[weight] = f
-	return _fonts[weight]
+	return ScenicTheme.font(weight)
 
 
 ## The symbols fallback font (see SYMBOLS_PATH).
 static func symbols() -> Font:
-	if _symbols == null:
-		_symbols = load(SYMBOLS_PATH) as Font
-	return _symbols
+	return ScenicTheme.symbols()
 
 
 ## Sets a Control's font and (optionally) size to a weight, e.g. MenuTheme.use_font(label, "semibold", 28).
