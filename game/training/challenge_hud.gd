@@ -19,8 +19,8 @@ var window_units := Vector2.ZERO  # tests and screenshots: pretend the window is
 
 
 func setup(lesson: Dictionary, _assist: String) -> void:
+	coach = false  # no card and no subtitle while flying (apply_coaching hides both)
 	super.setup(lesson, "off")
-	_card.visible = false
 
 
 ## A challenge has no step card: the run's steps only show in the report.
@@ -29,8 +29,7 @@ func show_step(_idx: int) -> void:
 
 
 func reset() -> void:
-	super.reset()
-	_card.visible = false
+	super.reset()  # coach is false: the card and the subtitle stay hidden
 
 
 ## The goal, once, when the flight starts: a small toast in the notification stack that fades.
@@ -62,11 +61,7 @@ func show_intro() -> void:
 func show_score(s: Dictionary) -> void:
 	var r := _report(GOOD, "%s complete" % _lesson.title, ChallengeReport.all_done(_lesson), float(s.get("time", 0.0)))
 	var vb: VBoxContainer = r.outcome
-	var total := Label.new()
-	total.text = "%d" % int(s.total)
-	total.add_theme_font_size_override("font_size", 52)
-	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(total)
+	vb.add_child(ResultCard.headline("%d" % int(s.total), ResultCard.SCORE))
 	var stars := Label.new()
 	stars.text = "★".repeat(int(s.stars)) + "☆".repeat(3 - int(s.stars))
 	stars.add_theme_font_size_override("font_size", 30)

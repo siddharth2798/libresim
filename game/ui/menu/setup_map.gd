@@ -31,6 +31,7 @@ var sel := {}  # {runway: ident, stand: name} drawn as chosen at close zoom
 var start := {}  # {pos, heading, from}: the start arrow (SetupMapAirport.draw_start), {} = none
 var route_legs: Array = []  # RouteEdit.legs of the planned route, drawn as a magenta line ([] = none)
 var scale_bar_pos := Vector2.INF  # where the scale bar starts (px); INF = bottom left (an owner with a bar there moves it)
+var pins := {}  # icao -> count: lessons or challenges flown from that airport, drawn as numbered pins (lesson_map_page.gd)
 
 var _tiles: MapTiles
 var _by_icao := {}  # icao -> airport entry of `airports`
@@ -84,6 +85,27 @@ func frame_selected() -> void:
 		view.centre = p
 	view.set_across_nm(FIT_NM)
 	queue_redraw()
+
+
+## Centre the view on a world point at `across_nm` across (a lesson's start and the runway it flies to).
+func frame_at(centre: Vector2, across_nm: float) -> void:
+	view.size = size
+	view.centre = centre
+	view.set_across_nm(across_nm)
+	queue_redraw()
+
+
+## Load ahead the imagery a later frame_at(centre, across_nm) will draw (Training and Challenges: every item's start
+## while the list is read, so choosing one shows sharp imagery at once). Nothing without imagery (headless).
+func prefetch(centre: Vector2, across_nm: float) -> int:
+	var t := _imagery()
+	if t == null:
+		return 0
+	var v := MapView.new()
+	v.size = size
+	v.centre = centre
+	v.set_across_nm(across_nm)
+	return t.prefetch(v.world_bounds(), MapView.level_for(v.physical_m_per_px(UiScale.factor), t.cache.levels.size()))
 
 
 ## Zoom in on the selected airport far enough to see and pick its runways and stands.
@@ -237,3 +259,5 @@ func _draw() -> void:
 	view.size = size
 	SetupMapDraw.draw(self, view, _imagery(), db, _by_icao, selected, stands, sel, start,
 		scale_bar_pos if scale_bar_pos != Vector2.INF else Vector2(18.0, size.y - 22.0), route_legs)
+	if not pins.is_empty():
+		SetupMapDraw.draw_pins(self, view, db, pins, selected)

@@ -4,7 +4,7 @@ extends Node
 ## drag, auto-route Direct, typed routes, a refused auto-route without a destination, and the "start on a leg" choice
 ## shown only for "In the air" starts. Real nav data (VABB, VAPO, PUN, MUBKU), headless.
 
-const PageFrame := preload("res://ui/menu/page_frame.gd")
+const PageFrame := preload("res://ui/menu/sheet_frame.gd")  # make_page (page_frame.gd was retired in C8)
 const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
 
 var _keep := {}

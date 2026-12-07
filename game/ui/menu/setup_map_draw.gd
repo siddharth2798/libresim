@@ -7,6 +7,8 @@ extends RefCounted
 
 const SHOW_RUNWAYS_NM := 40.0
 const RING := Color(0.80, 0.86, 0.92)
+const PIN := Color("f5b73b")  # a lesson or challenge starts here (SetupMapAirport.BAY's amber)
+const PIN_R := 10.0
 
 
 static func draw(ci: Control, view: MapView, tiles: MapTiles, db: NavDatabase, by_icao: Dictionary, selected: String,
@@ -67,3 +69,32 @@ static func draw(ci: Control, view: MapView, tiles: MapTiles, db: NavDatabase, b
 		ci.draw_line(c - Vector2(0, 10), c + Vector2(0, 10), ScenicTheme.ACCENT, 1.5)
 	MapFeatures.draw_scale_bar(ci, view, scale_at, font)
 	ci.draw_rect(Rect2(Vector2.ZERO, size), ScenicTheme.ACCENT if ci.has_focus() else ScenicTheme.LINE, false, 2.0 if ci.has_focus() else 1.0)
+
+
+## Training and Challenges (lesson_map_page.gd): a pin over each airport something starts from, with how many start
+## there; the selected airport's pin in the accent colour. Hidden at close zoom, where the airport itself is drawn.
+static func draw_pins(ci: Control, view: MapView, db: NavDatabase, pins: Dictionary, selected: String) -> void:
+	if db == null or SetupMapAirport.close(view):
+		return
+	var font := ScenicTheme.font("semibold")
+	for icao in pins:
+		var at = db.position_of(str(icao))
+		if at == null:
+			continue
+		var p := view.to_px(at)
+		if not Rect2(Vector2.ZERO, ci.size).grow(30.0).has_point(p):
+			continue
+		var head := pin_head(p)
+		var col := ScenicTheme.ACCENT if str(icao) == selected else PIN
+		ci.draw_line(p, head, Color(0, 0, 0, 0.6), 4.0, true)
+		ci.draw_line(p, head, col, 2.0, true)
+		ci.draw_circle(head, PIN_R + 1.5, Color(0, 0, 0, 0.6))
+		ci.draw_circle(head, PIN_R, col)
+		var t := str(pins[icao])
+		var w := font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+		ci.draw_string(font, head + Vector2(-w * 0.5, 5.0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, ScenicTheme.ACCENT_INK)
+
+
+## Where a pin's head sits for an airport drawn at `p`: up and to the left, clear of the ring and its code.
+static func pin_head(p: Vector2) -> Vector2:
+	return p + Vector2(-16.0, -26.0)

@@ -25,6 +25,36 @@ func test_two_users_share_one_cache_and_the_last_drops_it() -> String:
 	return err if err != "" else ("" if MapTiles.users() == 0 else "users went below zero")
 
 
+## Screenshot review: choosing a lesson showed coarse imagery while its tiles loaded. The Training and Challenges screen
+## now asks for every item's tiles ahead (MapTiles.prefetch, through SetupMap.prefetch): a second ask for the same view
+## costs nothing, and once loaded the view's cells come at the level asked, not from a coarser ancestor.
+func test_prefetch_loads_a_view_ahead() -> String:
+	if not FileAccess.file_exists(Paths.data("terrain/meta.json")):
+		return ""  # no imagery without data/processed
+	var t := MapTiles.acquire()
+	var level := 2
+	var ts := t.cache.level_size(level)
+	var bounds := Rect2(Vector2(-ts, -ts), Vector2(2.0 * ts, 2.0 * ts))  # around the world origin, inside the data
+	var n := t.prefetch(bounds, level)
+	var again := t.prefetch(bounds, level)
+	var capped := t.prefetch(bounds.grow(4.0 * ts), level, 1)
+	t.wait_all()
+	t.free_tasks()
+	var err := ""
+	if n == 0 or again != 0:
+		err = "first ask %d tiles, second ask %d (none: they are pending)" % [n, again]
+	elif capped > 1:
+		err = "the limit holds: %d asked with a limit of 1" % capped
+	else:
+		var c := t.cell(level, 0, 0)
+		if c.is_empty() or (c[1] as Rect2).size.x != float((c[0] as Texture2D).get_width()):
+			err = "a prefetched cell draws its own whole tile, not part of a coarser one: %s" % [c]
+	t.wait_all()
+	t.free_tasks()
+	MapTiles.release()
+	return err
+
+
 func test_one_upload_batch_per_frame() -> String:
 	var t := MapTiles.new(TerrainTileCache.new())
 	for i in 7:

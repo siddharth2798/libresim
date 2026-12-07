@@ -121,7 +121,7 @@ func _phase1() -> void:
 	home._words[1].pressed.emit()  # click Training
 	await get_tree().create_timer(0.8).timeout
 	var tr: Control = _s.screen("training")
-	check("training_path", _s.cur == "training" and _only_visible("training") and tr.primary_btn.text.contains("START LESSON"), _s.cur)
+	check("training_path", _s.cur == "training" and _only_visible("training") and tr.primary_btn.text.contains("Start lesson"), _s.cur)
 	check("start_lesson_visible", _inside(tr.primary_btn) and _inside(tr.back_btn), "start %s" % tr.primary_btn.get_global_rect())
 	check("training_choice_remembered", UserOptions.get_v("start_mode") == "training", str(UserOptions.get_v("start_mode")))
 	await shot("training")

@@ -1,13 +1,20 @@
 extends Control
-## Flight-data bar (H toggles): one slim translucent strip at the top-centre with only
-## what a pilot glances at — IAS, GS, ALT, AGL near the ground, VS, HDG. Everything else
-## (engine, fuel, switches) is on the instrument panel. F1 shows a key-help card
-## (ui/control_help.gd: what the aircraft offers, keys as bound).
-## Warnings, failures and damage messages are cards from ui/notifications.gd.
-## Where the bar sits and how big it is: Options > Screen layout (ScreenLayout.hud(), re-read on ui/layout_rev).
+## Flight data at the top centre, in one of three styles (UserOptions flight_data_style, UI plan C 4.6; H cycles them and
+## the choice is kept): Pill (ui/data_pill.gd: IAS, altitude, heading, and vertical speed / height when they matter; the
+## default), Strip (the full bar: IAS, GS, ALT, AGL near the ground, VS, HDG) or Off. Everything else (engine, fuel,
+## switches) is on the instrument panel. F1 shows a key-help card (ui/control_help.gd: what the aircraft offers, keys as
+## bound). Warnings, failures and damage messages are cards from ui/notifications.gd. The values update at 30 Hz
+## (TickRate) and a label is rewritten only when its text changed. The first flight after the change says once that the
+## data is now a pill (UserOptions seen_hud_tip).
+## Where the bar or pill sits and how big it is: Options > Screen layout (ScreenLayout.hud(), re-read on ui/layout_rev).
 
 const ITEMS := ["IAS", "GS", "ALT", "AGL", "VS", "HDG"]
+const STYLES := ["Pill", "Strip", "Off"]
+const TIP := "Flight data is now a small pill. Press H for the full strip or to hide it, F4 for the full lesson card."
 
+var style := "Pill"
+var pill: DataPill
+var _tick := TickRate.new(30.0)
 var _bar: PanelContainer
 var _vals := {}
 var _cells := {}
@@ -51,8 +58,32 @@ func _ready() -> void:
 		hb.add_child(cell)
 		_vals[k] = v
 		_cells[k] = cell
+	pill = DataPill.new()
+	pill.add_to_group(MapStrip.CLEAR_GROUP)
+	add_child(pill)
 	_help = _help_card()
-	visible = bool(UserOptions.get_v("hud_at_start"))
+	set_style(str(UserOptions.get_v("flight_data_style")), false)
+	_tip.call_deferred()
+
+
+## Show the data as Pill, Strip or Off; `keep` saves it as the player's choice.
+func set_style(s: String, keep := true) -> void:
+	style = s if s in STYLES else "Pill"
+	_bar.visible = style == "Strip"
+	pill.visible = style == "Pill"
+	_tick.due_now()
+	if keep:
+		UserOptions.set_v("flight_data_style", style)
+
+
+## The one-time note, through the notifications stack, the first time a player flies after the change.
+func _tip() -> void:
+	if bool(UserOptions.get_v("seen_hud_tip")) or not is_inside_tree():
+		return
+	var n := get_tree().get_first_node_in_group("notifications") as Notifications
+	if n != null:
+		n.post("Flight data", TIP, Notifications.INFO, "hud_tip")
+		UserOptions.set_v("seen_hud_tip", true)
 
 
 func _help_card() -> PanelContainer:
@@ -81,7 +112,7 @@ func _help_card() -> PanelContainer:
 func _unhandled_key_input(e: InputEvent) -> void:
 	if e.pressed and not e.echo:
 		if e.keycode == KEY_H:
-			_bar.visible = not _bar.visible
+			set_style(STYLES[(STYLES.find(style) + 1) % STYLES.size()])
 		elif e.keycode == KEY_F1:
 			var want := not _help.visible
 			_help.get_parent().queue_free()  # rebuilt each time: the aircraft and the key bindings may have changed
@@ -89,8 +120,8 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			_help.visible = want
 
 
-func _process(_dt: float) -> void:
-	if not _bar.visible:
+func _process(dt: float) -> void:
+	if style == "Off" or _tick.step(dt) <= 0.0:
 		return
 	var rev := int(Props.get_v("ui/layout_rev", 0))
 	if rev != _rev:
@@ -98,20 +129,33 @@ func _process(_dt: float) -> void:
 		_place = ScreenLayout.hud()
 	var p := Props
 	var agl := Units.m_to_ft(p.get_f("fdm/agl_m"))
-	_vals.IAS.text = "%d kt" % Units.shown_kt(Units.mps_to_kt(p.get_f("fdm/cas_mps")))
-	_vals.GS.text = "%d kt" % roundi(Units.mps_to_kt(p.get_f("fdm/groundspeed_mps")))
-	_vals.ALT.text = "%d ft" % (roundi(Units.m_to_ft(p.get_f("fdm/alt_m")) / 10.0) * 10)
-	_vals.AGL.text = "%d ft" % roundi(agl)
-	_cells.AGL.visible = agl < 2500.0
+	var ias := float(Units.shown_kt(Units.mps_to_kt(p.get_f("fdm/cas_mps"))))
+	var alt := Units.m_to_ft(p.get_f("fdm/alt_m"))
 	var vs := Units.mps_to_fpm(p.get_f("fdm/vs_mps"))
-	_vals.VS.text = "%+d" % (roundi(vs / 10.0) * 10) if absf(vs) >= 20.0 else "0"
-	_vals.HDG.text = "%03d°" % (roundi(rad_to_deg(p.get_f("fdm/heading_rad")) + 360.0) % 360)
-	place_bar(get_viewport_rect().size)
+	var hdg := rad_to_deg(p.get_f("fdm/heading_rad"))
+	if style == "Pill":
+		pill.show_text(DataPill.text(ias, alt, hdg, vs, agl, p.get_b("fdm/wow")))
+		place(pill, get_viewport_rect().size)
+		return
+	var put := CoachSubtitle.put_text  # rewrites a label only when its text changed
+	put.call(_vals.IAS, "%d kt" % roundi(ias))
+	put.call(_vals.GS, "%d kt" % roundi(Units.mps_to_kt(p.get_f("fdm/groundspeed_mps"))))
+	put.call(_vals.ALT, "%d ft" % (roundi(alt / 10.0) * 10))
+	put.call(_vals.AGL, "%d ft" % roundi(agl))
+	_cells.AGL.visible = agl < 2500.0
+	put.call(_vals.VS, "%+d" % (roundi(vs / 10.0) * 10) if absf(vs) >= 20.0 else "0")
+	put.call(_vals.HDG, "%03d°" % (roundi(hdg + 360.0) % 360))
+	place(_bar, get_viewport_rect().size)
 
 
-## Put the bar where Options > Screen layout says (centre x, top y, scale).
+## Put the bar or the pill where Options > Screen layout says (centre x, top y, scale).
+func place(c: Control, vs: Vector2) -> void:
+	var nat := c.get_combined_minimum_size()
+	c.size = nat
+	c.scale = Vector2.ONE * float(_place.scale)
+	c.position = ScreenLayout.hud_rect(_place, nat, vs).position
+
+
+## The bar (tests and the layout preview call this name).
 func place_bar(vs: Vector2) -> void:
-	var nat := _bar.get_combined_minimum_size()
-	_bar.size = nat
-	_bar.scale = Vector2.ONE * float(_place.scale)
-	_bar.position = ScreenLayout.hud_rect(_place, nat, vs).position
+	place(_bar, vs)

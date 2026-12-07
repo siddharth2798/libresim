@@ -6,7 +6,7 @@ extends Node
 ##   FREESIM_SIZE=1280x720   window size in pixels (see the UI scale note below: the system scale is taken as 1)
 ##   FREESIM_UISCALE=125%    Auto | 100% | 125% | 150% | 200%
 ##   FREESIM_SHOTS=<dir>     where <tag><name>.png go;  FREESIM_TAG=<prefix>
-##   WALK_ONLY=home,flight,training,saves,options,controls,credits,overlay,pause   (default all)
+##   WALK_ONLY=home,flight,training,challenges,saves,options,controls,credits,overlay,pause,results   (default all)
 ## Prints "AUDIT <page>: <n> findings" and the findings; "WALK DONE" at the end.
 
 const Audit := preload("res://tests/ui_audit.gd")
@@ -70,9 +70,14 @@ func _ready() -> void:
 			await _page("flight_%d" % (i + 1), _s)
 			if FlowValues.KEYS[i] in ["livery", "route"]:
 				_s.screen("flight").go_back()
-	if only.is_empty() or only.has("training"):
-		_s.go("training")
-		await _page("training", _s)
+	for id in ["training", "challenges"]:  # the region map with the list (lesson_map_page.gd)
+		if only.is_empty() or only.has(id):
+			_s.go(id)
+			await _page(id, _s)
+			var lm: LessonMapPage = _s.screen(id)
+			if lm.page.items().size() > 1:  # the second item: an air start on Training (the whole approach framed)
+				lm.page._select(1)
+				await _page(id + "_2", _s)
 	if only.is_empty() or only.has("saves"):
 		_s.go("saves")
 		await _page("saves", _s)
@@ -86,13 +91,9 @@ func _ready() -> void:
 			print("MIN %s_%s tab page needs %s" % [id, t, page.tabs.page(t).get_combined_minimum_size()])
 			await _page("%s_%s" % [id, t], _s)
 	if only.is_empty() or only.has("credits"):
+		_s.go("credits")  # the Credits sheet (credits_page.gd); F12 is the overlay
+		await _page("credits", _s)
 		_s.go("home")
-		var e := InputEventKey.new()
-		e.keycode = KEY_F12
-		e.pressed = true
-		Input.parse_input_event(e)
-		await _page("credits", _s.get_node("Credits"))
-		Input.parse_input_event(e)
 	if only.is_empty() or only.has("overlay"):
 		var ov := ControlsOverlay.new()
 		add_child(ov)
@@ -105,8 +106,42 @@ func _ready() -> void:
 		ov.queue_free()
 	if only.is_empty() or only.has("pause"):
 		await _pause()
+	if only.is_empty() or only.has("results"):
+		await _results()
 	print("WALK DONE findings=%d" % _findings)
 	get_tree().quit()
+
+
+## The result cards (ui/result_card.gd) over a plain backdrop: a lesson result, a challenge score, the crash card.
+func _results() -> void:
+	_s.visible = false
+	var back := ColorRect.new()
+	back.color = Color(0.25, 0.4, 0.6)
+	back.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var hud := TrainingHud.new()
+	add_child(hud)
+	hud.setup(TrainingLogic.find("landing"), "full")
+	hud.show_result({"stars": 2, "items": [{"label": "Touchdown sink", "value": 240.0, "unit": "fpm", "points": 2},
+		{"label": "Centreline", "value": 3.0, "unit": "m", "points": 1}]}, true)
+	await _page("result_lesson", hud)
+	hud.queue_free()
+	var ch := ChallengeHud.new()
+	add_child(ch)
+	ch.setup(ChallengeCatalog.find("spot_juhu"), "off")
+	ch.show_score({"total": 742, "stars": 2, "best": 742, "new_best": true, "attempts": 1, "time": 187.0,
+		"items": [{"label": "Touchdown point", "value": 12.0, "unit": "m", "frac": 0.9}]})
+	await _page("result_challenge", ch)
+	ch.queue_free()
+	var crash := CrashScreen.new()
+	add_child(crash)
+	Props.set_v("damage/reason", "hit the ground at 900 fpm")
+	Props.set_v("damage/crashed", true)
+	await _page("result_crash", crash)
+	Props.set_v("damage/crashed", false)
+	crash.queue_free()
+	back.queue_free()
+	_s.visible = true
 
 
 func _find_tabs(n: Node) -> MenuTabs:
@@ -137,6 +172,10 @@ func _pause() -> void:
 	for id in ["home", "options", "controls", "settings"]:  # saves and failures need the real flight tree
 		p.show_page(id)
 		await _page("pause_" + id, p)
+	p.show_page("home")
+	p._act("restart")  # the shared confirm card (only asks)
+	await _page("pause_confirm", p)
+	p._close_confirm()
 	p.close()
 	f.queue_free()
 	back.queue_free()

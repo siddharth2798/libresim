@@ -159,8 +159,8 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 	var err := ""
 	if _visible_ids(s) != ["training"] or s._screens.has("flight"):
 		err = "Training should show alone, without the free-flight stepper"
-	elif not t.primary_btn.visible or t.primary_btn.text.find("START LESSON") < 0:
-		err = "the bar needs a START LESSON button"
+	elif not (t is LessonMapPage) or not t.primary_btn.visible or t.primary_btn.text.find("Start lesson") < 0:
+		err = "Training is the map page with a Start lesson button"
 	elif t.summary.text.find("Takeoff") < 0:
 		err = "the bar should name the chosen lesson: %s" % t.summary.text
 	if err == "":
@@ -171,7 +171,7 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 		page.start_requested.connect(func(): started[0] = true)
 		t.primary_btn.pressed.emit()
 		if not started[0] or Session.training != "takeoff":
-			err = "START LESSON should begin the takeoff lesson (training=%s)" % Session.training
+			err = "Start lesson should begin the takeoff lesson (training=%s)" % Session.training
 	_close(s)
 	return err
 
@@ -179,7 +179,7 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 func test_menu_other_pages_return_home() -> String:
 	var s := _open()
 	var err := ""
-	for id in ["saves", "controls", "options", "training", "challenges"]:
+	for id in ["saves", "controls", "options", "credits", "training", "challenges"]:
 		s.go(id)
 		if _visible_ids(s) != [id] or s.screen(id).pages.size() != 1:
 			err = "%s should show alone" % id

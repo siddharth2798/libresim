@@ -215,6 +215,8 @@ func test_training_crash_card_and_retry_reset() -> String:
 	# the cards: incomplete card replaces the lesson card, reset() brings the lesson card back
 	var hud := TrainingHud.new()
 	hud.setup(lesson, "full")
+	hud.coaching = "Card"  # this test is about the card (subtitles: tests/test_coaching.gd)
+	hud.apply_coaching()
 	hud.show_step(0)
 	hud.show_incomplete(info)
 	if hud._card.visible or hud._result == null:
