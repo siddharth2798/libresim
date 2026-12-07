@@ -30,60 +30,23 @@ static func message(renderer_label: String, flying: bool) -> String:
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	mouse_filter = MOUSE_FILTER_STOP
 	name = "RestartPrompt"
 	theme = MenuTheme.make()
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.04, 0.72)
-	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	dim.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(520, 0)
-	panel.add_theme_stylebox_override("panel", MenuTheme.box(Color(0.035, 0.05, 0.075, 0.97), 12, Color(MenuTheme.ACCENT, 0.85), 24.0))
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	panel.add_child(v)
-	var title := Label.new()
-	title.text = title_text()
-	title.add_theme_font_size_override("font_size", MenuTheme.SIZE_TITLE)
-	v.add_child(title)
-	var body := Label.new()
-	body.text = message(renderer_name, in_flight)
-	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body.custom_minimum_size = Vector2(470, 0)
-	v.add_child(body)
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
-	later_btn = _button("Later", false)
-	later_btn.pressed.connect(func(): later.emit())
-	row.add_child(later_btn)
-	restart_btn = _button("Restart now", true)
+	var v := ConfirmCard.frame(self)  # UI plan C dialogs option B: badge, centred title and sentence, stacked buttons
+	v.add_child(DialogIcon.new("screen", ScenicTheme.ACCENT))
+	ConfirmCard.heading(v, title_text())
+	ConfirmCard.body(v, message(renderer_name, in_flight))
+	restart_btn = ConfirmCard.stack_button(v, "Restart now", true, ScenicTheme.ACCENT)
 	restart_btn.pressed.connect(func(): restart.emit())
-	row.add_child(restart_btn)
-	FlyConfirm.trap_focus([later_btn, restart_btn])
+	later_btn = ConfirmCard.stack_button(v, "Later", false, ScenicTheme.ACCENT, "Esc")
+	later_btn.pressed.connect(func(): later.emit())
+	ConfirmCard.trap_focus([restart_btn, later_btn])
 	restart_btn.grab_focus.call_deferred()
+	Motion.appear(self, false)
 
 
 func title_text() -> String:
 	return "Restart to switch to %s?" % renderer_name
-
-
-func _button(text: String, primary: bool) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(150, 48)
-	b.add_theme_font_size_override("font_size", MenuTheme.SIZE_BIG)
-	MenuTheme.style_primary(b, primary, MenuTheme.ACCENT)
-	return b
 
 
 func _input(e: InputEvent) -> void:

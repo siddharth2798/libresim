@@ -88,6 +88,8 @@ func add_tab(id: String, title: String, page: Control) -> Button:
 	b.size_flags_horizontal = SIZE_EXPAND_FILL if rail else SIZE_SHRINK_BEGIN
 	b.custom_minimum_size = Vector2(0, 40)
 	style_tab(b, 10 if rail else 20)
+	if rail:
+		ControlStyle.rail_tab(b)  # UI plan C controls A: the chosen entry has a faint fill and an accent bar on its left
 	b.pressed.connect(func(): select(id))
 	b.gui_input.connect(_on_tab_input.bind(id))
 	_bar.add_child(b)

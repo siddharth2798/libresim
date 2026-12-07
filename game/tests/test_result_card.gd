@@ -54,6 +54,31 @@ func test_confirm_card_asks_with_go_back_first() -> String:
 	return "" if got == ["no", "yes"] else "Esc is Go back, the action confirms: %s" % [got]
 
 
+## Dialogs option B "Badge header" (chosen 2026-12-08): a badge with the dialog's icon on top, the title and sentence
+## centred, full-width buttons stacked with the action on top and Go back (Esc) under it; up and down walk the buttons.
+func test_confirm_card_is_the_badge_layout() -> String:
+	var c: ConfirmCard = _keep(ConfirmCard.ask("Restart the flight?", "You go back to where this flight started.", "Restart", ScenicTheme.WARN, [], "restart"))
+	var col := c.title_label.get_parent()
+	var badge := col.get_child(0) as DialogIcon
+	if badge == null or badge.kind != "restart" or badge.tone != ScenicTheme.WARN:
+		return "the badge first, with the dialog's icon and tone"
+	if c.title_label.horizontal_alignment != HORIZONTAL_ALIGNMENT_CENTER or c.reason_label.horizontal_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+		return "title and sentence centred"
+	if c.action_btn.get_index() > c.go_back_btn.get_index() or c.action_btn.get_parent() != col:
+		return "the buttons stacked in the card's column, the action on top"
+	var hint := c.go_back_btn.get_child(0) as Label if c.go_back_btn.get_child_count() > 0 else null
+	if hint == null or hint.text != "Esc":
+		return "Go back shows its Esc hint"
+	if c.action_btn.focus_neighbor_bottom != c.action_btn.get_path_to(c.go_back_btn):
+		return "down from the action reaches Go back"
+	var ring := c.action_btn.get_theme_stylebox("focus") as StyleBoxFlat
+	var quiet := c.go_back_btn.get_theme_stylebox("normal") as StyleBoxFlat
+	if ring.border_color != Color.WHITE or quiet.border_color.s > 0.01:
+		return "a white ring on the filled action; Go back has a plain hairline, not an accent border"
+	var odd: DialogIcon = _keep(DialogIcon.new("nope"))
+	return "" if "pad" in DialogIcon.KINDS and odd.kind == "warn" else "unknown icons fall back to the warning"
+
+
 func test_fly_confirm_is_the_shared_card() -> String:
 	var m: FlyConfirm = _keep(FlyConfirm.make(["Over maximum takeoff weight by 10 kg"] as Array[String]))
 	if not (m is ConfirmCard) or m.fly_btn != m.action_btn or m.reason_labels.size() != 1 or m.title_label.text != "Fly anyway?":
@@ -81,8 +106,31 @@ func test_lesson_result_fills_next_lesson_or_try_again() -> String:
 	var last := _filled(_buttons(hud._result))
 	if with_next != ["Next lesson ▶"] or last != ["Try again"]:
 		return "filled: with a next lesson %s, without %s" % [with_next, last]
-	var title: Label = hud._result.get_child(0).get_child(0)
+	var title: Label = (hud._result as ResultBand).title_label
 	return "" if title.get_theme_font("font") == ScenicTheme.condensed() else "the headline in condensed type"
+
+
+## Results option C ("Lower third", chosen 2026-12-08): the outcome sits in a band along the bottom with the flight visible
+## above it; three columns when the window is wide, stacked (the middle scrolling) when it is narrow.
+func test_result_band_sits_at_the_bottom_and_stacks_when_narrow() -> String:
+	var band := ResultBand.new(ScenicTheme.OK)
+	_keep(band)
+	band.size = Vector2(1280, 720)
+	band.eyebrow("Lesson complete")
+	band.headline("Takeoff")
+	band.middle.add_child(ResultBand.tile("Rotation", "56 kt", "good", ScenicTheme.OK))
+	band.set_actions([["Next lesson ▶", func(): pass], ["Try again", func(): pass], ["Menu", func(): pass, "link"]], 0)
+	band.layout_for(Vector2(1280, 720))
+	if band.body.vertical or band._pad.anchor_top != 1.0 or band._pad.grow_vertical != Control.GROW_DIRECTION_BEGIN or band._line.position.y != 717.0:
+		return "wide: three columns held to the bottom edge, growing upward; the colour line on the bottom edge (%s)" % [band._line.position]
+	if band.mouse_filter != Control.MOUSE_FILTER_IGNORE or band._shade.position.y > 720.0 * (1.0 - ResultBand.SHADE_MIN) + 0.5:
+		return "the flight above stays visible and clickable through; the shade covers at least the lower %d %%" % roundi(ResultBand.SHADE_MIN * 100.0)
+	if _filled(band.buttons) != ["Next lesson ▶"] or band.buttons[2].flat != true:
+		return "one filled button, Menu as a link"
+	band.layout_for(Vector2(640, 360))
+	if not band.body.vertical or band.scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_AUTO:
+		return "narrow: the columns stack and the middle scrolls"
+	return "" if band.is_processing() == false else "nothing runs per frame"
 
 
 func test_crash_card_fills_restart() -> String:

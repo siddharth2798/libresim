@@ -1,23 +1,26 @@
 class_name ConfirmCard
 extends Control
-## The one confirmation dialog of UI plan C (4.8): "Fly anyway?" (FlyConfirm), and the pause screen's Restart flight,
-## Main menu and Quit game. A dim backdrop over the whole screen and one centred glass card: the title (condensed), one
-## sentence of reason, optional bullet lines, then Go back (a quiet pill, focused first) and the action (filled, in the
-## card's tone). Esc = Go back, Enter presses the focused button; Tab and the arrows stay on the two buttons, and every
-## other key is swallowed so nothing behind reacts.
-##   var c := ConfirmCard.ask("Quit game?", "The flight is not saved.", "Quit game", ScenicTheme.BAD)
+## The question dialog of UI plan C, dialogs option B "Badge header" (chosen 2026-12-08): "Fly anyway?" (FlyConfirm), the
+## pause screen's Restart flight, Main menu and Quit game, and built from the same parts (frame, badge, stack_button) the
+## renderer restart, live weather and Captain Pack questions. A dim backdrop and one centred glass card: a badge with a line
+## icon in the dialog's tone (DialogIcon), the title in condensed type and one sentence, centred; problems (if any) in a
+## tinted box; then full-width stacked buttons: the action on top (filled in the tone), Go back under it with its Esc hint.
+## Go back has the focus first; Esc = Go back, Enter presses the focused button; Tab and the arrows stay on the buttons,
+## and every other key is swallowed so nothing behind reacts.
+##   var c := ConfirmCard.ask("Quit libresim?", "The flight ends.", "Quit game", ScenicTheme.BAD, [], "power")
 ##   add_child(c); c.confirmed / c.cancelled  (the owner frees it)
 
 signal confirmed
 signal cancelled
 
-const WIDTH := 520.0
+const WIDTH := 400.0
 
 var title_text := ""
 var reason := ""
 var lines: Array[String] = []
 var action_text := ""
 var tone := ScenicTheme.WARN
+var icon := "warn"
 var title_label: Label
 var reason_label: Label
 var line_labels: Array[Label] = []
@@ -25,82 +28,150 @@ var go_back_btn: Button
 var action_btn: Button
 
 
-static func ask(title_: String, reason_: String, action_: String, tone_ := ScenicTheme.WARN, lines_: Array[String] = []) -> ConfirmCard:
+static func ask(title_: String, reason_: String, action_: String, tone_ := ScenicTheme.WARN, lines_: Array[String] = [], icon_ := "warn") -> ConfirmCard:
 	var c := ConfirmCard.new()
-	c.setup(title_, reason_, action_, tone_, lines_)
+	c.setup(title_, reason_, action_, tone_, lines_, icon_)
 	return c
 
 
-func setup(title_: String, reason_: String, action_: String, tone_ := ScenicTheme.WARN, lines_: Array[String] = []) -> void:
+func setup(title_: String, reason_: String, action_: String, tone_ := ScenicTheme.WARN, lines_: Array[String] = [], icon_ := "warn") -> void:
 	title_text = title_
 	reason = reason_
 	action_text = action_
 	tone = tone_
 	lines = lines_
+	icon = icon_
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	mouse_filter = MOUSE_FILTER_STOP  # what is behind cannot be clicked
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.04, 0.72)
-	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	dim.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(WIDTH, 0)
-	panel.add_theme_stylebox_override("panel", card_style(tone))
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	panel.add_child(v)
-	title_label = Label.new()
-	title_label.text = title_text
-	title_label.add_theme_font_override("font", ScenicTheme.condensed())
-	title_label.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BIG - 4)
-	title_label.add_theme_color_override("font_color", tone)
-	v.add_child(title_label)
-	reason_label = _text(v, reason, ScenicTheme.TEXT)
+	var v := frame(self)
+	v.add_child(DialogIcon.new(icon, tone))
+	title_label = heading(v, title_text)
+	reason_label = body(v, reason)
 	reason_label.visible = reason != ""
-	for t in lines:
-		line_labels.append(_text(v, "•  " + t, ScenicTheme.TEXT))
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_END
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
-	go_back_btn = _button("Go back", false)
-	go_back_btn.pressed.connect(func(): cancelled.emit())
-	row.add_child(go_back_btn)
-	action_btn = _button(action_text, true)
+	if not lines.is_empty():
+		var box := PanelContainer.new()
+		var s := StyleBoxFlat.new()
+		s.bg_color = Color(tone, 0.08)
+		s.set_corner_radius_all(10)
+		s.content_margin_left = 12.0
+		s.content_margin_right = 12.0
+		s.content_margin_top = 8.0
+		s.content_margin_bottom = 8.0
+		box.add_theme_stylebox_override("panel", s)
+		v.add_child(box)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 4)
+		box.add_child(col)
+		for t in lines:
+			var l := body(col, "▲  " + t)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+			l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY - 1)
+			line_labels.append(l)
+	action_btn = stack_button(v, action_text, true, tone)
 	action_btn.pressed.connect(func(): confirmed.emit())
-	row.add_child(action_btn)
-	trap_focus([go_back_btn, action_btn])
+	go_back_btn = stack_button(v, "Go back", false, tone, "Esc")
+	go_back_btn.pressed.connect(func(): cancelled.emit())
+	trap_focus([action_btn, go_back_btn])
 	go_back_btn.grab_focus.call_deferred()
 	Motion.appear(self, false)
 
 
-## The card's look: glass with a line of the tone along the top (also the result cards', result_card.gd).
-static func card_style(col: Color) -> StyleBoxFlat:
-	var s := ScenicTheme.glass(false, ScenicTheme.RADIUS_CARD, 26.0)
+## The dialog's frame on `host` (a full-window Control): the dim backdrop, the centred card; returns the card's column.
+static func frame(host: Control, width := WIDTH) -> VBoxContainer:
+	host.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	host.mouse_filter = MOUSE_FILTER_STOP  # what is behind cannot be clicked
+	var dim := ColorRect.new()
+	dim.color = Color(0.01, 0.02, 0.04, 0.72)
+	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	dim.mouse_filter = MOUSE_FILTER_IGNORE
+	host.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	center.mouse_filter = MOUSE_FILTER_IGNORE
+	host.add_child(center)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(width, 0)
+	panel.add_theme_stylebox_override("panel", card_style())
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	panel.add_child(v)
+	return v
+
+
+## The card: glass with a hairline edge, round corners (the badge carries the tone).
+static func card_style(_col := Color.TRANSPARENT) -> StyleBoxFlat:
+	var s := ScenicTheme.glass(false, ScenicTheme.RADIUS_PANEL, 26.0)
 	s.bg_color = Color(ScenicTheme.GLASS_MAP, 0.97)
-	s.border_color = col
-	s.border_width_top = 4
+	s.content_margin_top = 28.0
+	s.content_margin_bottom = 22.0
 	return s
 
 
-## A wrapped line of text added to `parent`.
-func _text(parent: Control, t: String, col: Color) -> Label:
+## The title, centred, in condensed type.
+static func heading(parent: Control, text: String) -> Label:
 	var l := Label.new()
-	l.text = t
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.add_theme_color_override("font_color", col)
-	l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY + 1)
+	l.custom_minimum_size = Vector2(WIDTH - 60.0, 0)
+	l.add_theme_font_override("font", ScenicTheme.condensed())
+	l.add_theme_font_size_override("font_size", 28)
+	l.add_theme_color_override("font_color", ScenicTheme.TEXT)
 	parent.add_child(l)
 	return l
+
+
+## A centred wrapped sentence.
+static func body(parent: Control, text: String) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(WIDTH - 80.0, 0)
+	l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY)
+	l.add_theme_color_override("font_color", ScenicTheme.DIM)
+	parent.add_child(l)
+	return l
+
+
+## A full-width button of the stack: filled in `tone` (the action) or quiet with an accent outline; a key hint (Esc,
+## F5 ...) at its right end.
+static func stack_button(parent: Control, text: String, primary: bool, tone: Color, hint := "") -> Button:
+	var b := Button.new()
+	b.text = text
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(0, 46)
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	b.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY)
+	var fill := tone if primary else Color(1, 1, 1, 0.06)
+	for k in ["normal", "hover", "pressed", "hover_pressed"]:
+		var s := StyleBoxFlat.new()
+		s.bg_color = fill.lightened(0.08) if k.begins_with("hover") else fill
+		s.set_corner_radius_all(12)
+		s.border_color = Color(1, 1, 1, 0.22 if k.begins_with("hover") else 0.12)  # a hairline: only the focus ring is accent
+		s.set_border_width_all(0 if primary else 1)
+		s.content_margin_left = 16.0
+		s.content_margin_right = 16.0
+		b.add_theme_stylebox_override(k, s)
+	b.add_theme_stylebox_override("focus", MenuTheme.focus_box(12, Color.WHITE if primary else MenuTheme.ACCENT))  # white on a filled button
+	var ink := ScenicTheme.ACCENT_INK if primary else ScenicTheme.TEXT
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, ink)
+	if hint != "":
+		var k := Label.new()
+		k.text = hint
+		k.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+		k.offset_right = -16.0
+		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		k.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		k.mouse_filter = MOUSE_FILTER_IGNORE
+		k.add_theme_font_size_override("font_size", ScenicTheme.SIZE_LABEL)
+		k.add_theme_color_override("font_color", Color(ink, 0.6))
+		b.add_child(k)
+	parent.add_child(b)
+	return b
 
 
 ## Tab, Shift+Tab and the arrow keys cycle through these controls only: the screen behind is dimmed and unclickable, so
@@ -114,18 +185,8 @@ static func trap_focus(ring: Array[Button]) -> void:
 		b.focus_previous = b.get_path_to(prv)
 		b.focus_neighbor_right = b.get_path_to(nxt)
 		b.focus_neighbor_left = b.get_path_to(prv)
-		b.focus_neighbor_top = b.get_path_to(b)
-		b.focus_neighbor_bottom = b.get_path_to(b)
-
-
-func _button(text: String, primary: bool) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(150, 48)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY + 2)
-	ScenicTheme.style_pill(b, primary, tone)
-	return b
+		b.focus_neighbor_bottom = b.get_path_to(nxt)  # the buttons are stacked: up and down walk them too
+		b.focus_neighbor_top = b.get_path_to(prv)
 
 
 func _input(e: InputEvent) -> void:

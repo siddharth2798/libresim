@@ -1,6 +1,6 @@
 class_name SwitchRow
 extends HBoxContainer
-## Start-screen control: a title with an optional description and a switch (pill with a knob) at the left. The whole row is
+## Start-screen control: a title with an optional description and a switch (pill with a knob) at the right. The whole row is
 ## the control: a click, or Space / Enter on focus, flips it. On = accent track, knob right, with a tick; off = grey track,
 ## knob left. The row keeps no state outside itself: pages listen to `toggled` and write the value into Session.setup.
 ##   setup(title, description := "", on := false) -> SwitchRow
@@ -15,7 +15,7 @@ signal toggled(on: bool)
 const TRACK := Vector2(46, 26)
 const KNOB := 18.0
 const PAD := 4.0
-const MARGIN := 6.0  # space round the content inside the row (the title starts at MARGIN + 46 + 12)
+const MARGIN := 6.0  # space round the content inside the row
 
 var on := false
 var disabled := false:
@@ -40,16 +40,16 @@ func _init() -> void:
 	body.add_theme_constant_override("separation", 12)
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	inner.add_child(body)
-	_track.owner_row = self
-	_track.custom_minimum_size = TRACK
-	_track.size_flags_vertical = SIZE_SHRINK_BEGIN
-	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	body.add_child(_track)
 	var col := VBoxContainer.new()
 	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	col.add_theme_constant_override("separation", 1)
 	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(col)
+	_track.owner_row = self  # UI plan C controls A: the label on the left, the switch on the right of the row
+	_track.custom_minimum_size = TRACK
+	_track.size_flags_vertical = SIZE_SHRINK_CENTER
+	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(_track)
 	_title.add_theme_font_override("font", MenuTheme.font("medium"))
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_title.custom_minimum_size = Vector2(120, 0)

@@ -12,7 +12,9 @@ const SCORE := 56
 
 ## The card's panel style in the outcome's colour.
 static func style(accent: Color) -> StyleBoxFlat:
-	var s := ConfirmCard.card_style(accent)
+	var s := ConfirmCard.card_style()
+	s.border_color = accent
+	s.border_width_top = 4
 	s.content_margin_left = 30.0
 	s.content_margin_right = 30.0
 	s.content_margin_top = 22.0

@@ -25,8 +25,8 @@ var _hint: Label
 var _gauges_box: VBoxContainer
 var _gauges: Array = []
 var _cur := 0
-var _result: PanelContainer
-var _wrap: Control  # centring container around the result card
+var _result: Control  # the result band (ResultBand), or the challenge's docked crash report
+var _wrap: Control  # what _clear_result() frees: the band, or the dock
 var coach := true  # false in a challenge: no card, no subtitle while flying
 var coaching := "Subtitles"  # UserOptions coaching_style, read in setup()
 var _sub: CoachSubtitle
@@ -197,82 +197,74 @@ func update_gauges(snap: Dictionary, s0: Dictionary) -> void:
 		bg.queue_redraw()
 
 
-## The centred result card (replaces the lesson card); returns its VBox.
-func _result_panel(accent: Color) -> VBoxContainer:
+## The result band along the bottom (ResultBand, UI plan C results "Lower third"); replaces the lesson card.
+func _result_panel(accent: Color) -> ResultBand:
 	_clear_result()
 	_card.visible = false
 	_sub.visible = false
-	_result = PanelContainer.new()
-	_result.add_theme_stylebox_override("panel", ResultCard.style(accent))  # UI plan C: one look for every result card
-	_result.mouse_filter = MOUSE_FILTER_STOP
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	_result.add_child(vb)
-	_wrap = Notifications.centered(_result, PRESET_FULL_RECT, 0)
-	add_child(_wrap)
-	Motion.appear(_wrap, false)
-	return vb
+	var band := ResultBand.new(accent)
+	_result = band
+	_wrap = band
+	add_child(band)
+	band.layout_for(_window())
+	Motion.appear(band, false)
+	return band
 
 
-## Try again, (Next lesson), Keep flying, Menu; one is filled: Next lesson when there is one, else Try again.
-func _buttons(vb: VBoxContainer, has_next: bool) -> void:
-	var buttons := [["Try again", func(): retry.emit()], ["Keep flying", func(): _clear_result()], ["Menu", func(): to_menu.emit()]]
+## The window in UI units (tests may pretend another size: ChallengeHud.window_units).
+func _window() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+
+
+## Next lesson (when there is one) or Try again filled on top; Try again / Keep flying quiet; Menu as a link.
+func _buttons(band: ResultBand, has_next: bool) -> void:
+	var items := [["Try again", func(): retry.emit()], ["Keep flying", func(): _clear_result()], ["Menu", func(): to_menu.emit(), "link"]]
 	if has_next:
-		buttons.insert(1, ["Next lesson ▶", func(): next_lesson.emit()])
-	ResultCard.buttons(vb, buttons, 1 if has_next else 0)
+		items.insert(0, ["Next lesson ▶", func(): next_lesson.emit()])
+	band.set_actions(items, 0)
 
 
-func _title_label(vb: VBoxContainer, text: String) -> void:
-	vb.add_child(ResultCard.headline(text))
+## The steps as one row: ✓ done, ✗ where it ended, ○ not reached.
+func _steps_row(parent: Control, steps: Array) -> void:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 14)
+	parent.add_child(row)
+	for st in steps:
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 14)
+		l.text = ["✓  ", "✗  ", "○  "][["done", "current", "todo"].find(st.state)] + str(st.title) + ("   (not completed)" if st.state == "current" else "")
+		l.add_theme_color_override("font_color", {"done": GOOD, "current": BAD, "todo": DIM}[st.state])
+		row.add_child(l)
 
 
 func show_result(grade: Dictionary, has_next: bool) -> void:
-	var vb := _result_panel(GOOD)
-	_title_label(vb, "%s complete" % _lesson.title)
-	var stars := Label.new()
-	stars.text = "★".repeat(grade.stars) + "☆".repeat(3 - grade.stars)
-	stars.add_theme_font_size_override("font_size", 40)
+	var band := _result_panel(GOOD)
+	band.eyebrow("Lesson complete")
+	band.headline(str(_lesson.title))
+	var stars := ResultBand.line(band.left, "★".repeat(grade.stars) + "☆".repeat(3 - grade.stars) + "   %d of 3 stars" % grade.stars, 18, ScenicTheme.DIM)
 	stars.add_theme_color_override("font_color", Color(1.0, 0.8, 0.2))
-	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(stars)
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 18)
-	vb.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	band.middle.add_child(grid)
 	for it in grade.items:
-		var a := Label.new()
-		a.text = str(it.label)
-		grid.add_child(a)
-		var b := Label.new()
-		b.text = "—" if is_nan(it.value) else ("%.0f %s" % [it.value, it.unit])
-		b.add_theme_color_override("font_color", DIM)
-		grid.add_child(b)
-		var c := Label.new()
-		c.text = ["✗  Needs work", "~  OK", "✓  Good"][it.points]
-		c.add_theme_color_override("font_color", [BAD, WARN, GOOD][it.points])
-		grid.add_child(c)
-	_buttons(vb, has_next)
+		var value := "—" if is_nan(it.value) else "%.0f %s" % [it.value, str(it.unit).get_slice(" ", 0)]
+		grid.add_child(ResultBand.tile(str(it.label), value, ["needs work", "OK", "good"][it.points], [BAD, WARN, GOOD][it.points]))
+	_buttons(band, has_next)
 
 
 ## The lesson cannot be finished any more (touched down early, left the approach ...): why, what
 ## was done, what to work on. `info` is TrainingLogic.abort().
 func show_incomplete(info: Dictionary) -> void:
-	var vb := _result_panel(WARN)
-	_title_label(vb, str(info.title))
-	var why := _label(vb, 18, Color(1, 1, 1))
-	why.text = str(info.reason)
-	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	why.custom_minimum_size = Vector2(440, 0)
-	for st in info.steps:
-		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 14)
-		l.text = ["✓  ", "✗  ", "○  "][["done", "current", "todo"].find(st.state)] + str(st.title) + ("   (not completed)" if st.state == "current" else "")
-		l.add_theme_color_override("font_color", {"done": GOOD, "current": BAD, "todo": DIM}[st.state])
-		vb.add_child(l)
-	var tip := _label(vb, 14, DIM)
-	tip.text = ("To improve: " + str(info.tip) + "\n" if str(info.tip) != "" else "") + str(info.hint)
-	tip.custom_minimum_size = Vector2(440, 0)
-	_buttons(vb, false)
+	var band := _result_panel(WARN)
+	band.eyebrow("▲ Not completed")
+	band.headline(str(info.title), 48)
+	ResultBand.line(band.left, str(info.reason), 17)
+	_steps_row(band.middle, info.steps)
+	var tip := ("To improve: " + str(info.tip) + "\n" if str(info.tip) != "" else "") + str(info.hint)
+	ResultBand.line(band.middle, tip, 14, DIM)
+	_buttons(band, false)
 
 
 ## Compact ending on the lesson card itself (a crash: the crash card owns the buttons, F5 retries).

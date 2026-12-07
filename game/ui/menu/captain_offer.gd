@@ -27,60 +27,24 @@ static func body_text(os_name: String) -> String:
 
 
 func _ready() -> void:
-	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	mouse_filter = MOUSE_FILTER_STOP  # the screen behind cannot be clicked
 	name = "CaptainOffer"
-	var dim := ColorRect.new()
-	dim.color = Color(0.01, 0.02, 0.04, 0.72)
-	dim.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	dim.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(dim)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	center.mouse_filter = MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(560, 0)
-	panel.add_theme_stylebox_override("panel", MenuTheme.box(Color(0.035, 0.05, 0.075, 0.97), 12, Color(MenuTheme.ACCENT, 0.85), 24.0))
-	center.add_child(panel)
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
-	panel.add_child(v)
-	var title := Label.new()
-	title.text = "Thrustmaster Captain Pack found"
-	title.add_theme_font_size_override("font_size", MenuTheme.SIZE_TITLE)
-	title.add_theme_color_override("font_color", MenuTheme.ACCENT)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(title)
-	body_label = Label.new()
-	body_label.text = body_text(OS.get_name())
-	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	v.add_child(body_label)
-	use_btn = _button("Use the Captain Pack profile", true)
+	var v := ConfirmCard.frame(self, 440.0)  # UI plan C dialogs option B: badge, centred title and text, stacked buttons
+	v.add_child(DialogIcon.new("pad", ScenicTheme.ACCENT))
+	ConfirmCard.heading(v, "Captain Pack found")
+	body_label = ConfirmCard.body(v, body_text(OS.get_name()))
+	body_label.custom_minimum_size.x = 380.0
+	use_btn = ConfirmCard.stack_button(v, "Use the Captain Pack profile", true, ScenicTheme.ACCENT)
 	use_btn.pressed.connect(_answer.bind("use"))
-	v.add_child(use_btn)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	v.add_child(row)
-	later_btn = _button("Not now", false)
+	later_btn = ConfirmCard.stack_button(v, "Not now", false, ScenicTheme.ACCENT, "Esc")
 	later_btn.pressed.connect(_answer.bind("later"))
-	row.add_child(later_btn)
-	never_btn = _button("Don't ask again", false)
+	never_btn = ConfirmCard.stack_button(v, "Don't ask again", false, ScenicTheme.ACCENT)
 	never_btn.pressed.connect(_answer.bind("never"))
-	row.add_child(never_btn)
-	v.add_child(MenuTheme.note("Not now asks again next time. Don't ask again stops this offer."))
-	FlyConfirm.trap_focus([use_btn, later_btn, never_btn])
+	var note := ConfirmCard.body(v, "Not now asks again next time. Don't ask again stops this offer.")
+	note.add_theme_font_size_override("font_size", ScenicTheme.SIZE_HINT)
+	note.add_theme_color_override("font_color", ScenicTheme.FAINT)
+	ConfirmCard.trap_focus([use_btn, later_btn, never_btn])
 	use_btn.grab_focus.call_deferred()
-
-
-func _button(text: String, primary: bool) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(0, 48)
-	b.size_flags_horizontal = SIZE_EXPAND_FILL
-	b.add_theme_font_size_override("font_size", MenuTheme.SIZE_BIG)
-	MenuTheme.style_primary(b, primary)
-	return b
+	Motion.appear(self, false)
 
 
 func _answer(what: String) -> void:
