@@ -30,7 +30,7 @@ func test_fly_confirm_lists_exactly_the_reasons_and_emits() -> String:
 	m.confirmed.connect(func(): got.append("confirmed"))
 	m.cancelled.connect(func(): got.append("cancelled"))
 	var err := ""
-	var shown := m.reason_labels.map(func(l): return l.text.trim_prefix("•  "))
+	var shown := m.reason_labels.map(func(l): return l.text.trim_prefix("▲  "))
 	if shown != reasons:
 		err = "dialog lists %s" % [shown]
 	elif m.go_back_btn.text != "Go back" or not m.fly_btn.text.begins_with("Fly anyway"):

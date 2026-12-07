@@ -40,6 +40,9 @@ func _ready() -> void:
 		bt.button_group = g
 		bt.custom_minimum_size = Vector2(0, 40)
 		bt.size_flags_horizontal = SIZE_EXPAND_FILL
+		ControlStyle.segment(bt, 12.0)  # UI plan C controls A: pills, the chosen preset filled with the accent
+		bt.add_theme_stylebox_override("normal", ControlStyle.group_box())
+		bt.add_theme_stylebox_override("focus", MenuTheme.focus_box(999))
 		bt.button_pressed = p == Graphics.preset
 		bt.pressed.connect(func():
 			Graphics.set_preset(p)

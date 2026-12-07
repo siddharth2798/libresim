@@ -144,9 +144,7 @@ static func make() -> Theme:
 	t.set_stylebox("focus", "ItemList", StyleBoxEmpty.new())
 	t.set_constant("v_separation", "ItemList", 8)
 	t.set_color("font_color", "ItemList", TEXT)
-	t.set_stylebox("slider", "HSlider", box(Color(1, 1, 1, 0.15), 3, Color(0, 0, 0, 0), 2.0))
-	t.set_stylebox("grabber_area", "HSlider", box(Color(ACCENT, 0.8), 3, Color(0, 0, 0, 0), 2.0))
-	t.set_stylebox("grabber_area_highlight", "HSlider", box(ACCENT, 3, Color(0, 0, 0, 0), 2.0))
+	ControlStyle.apply_theme(t)  # UI plan C controls A: fields, drop-downs and sliders
 	return t
 
 

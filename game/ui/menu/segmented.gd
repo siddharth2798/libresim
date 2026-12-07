@@ -91,35 +91,18 @@ func _on_pressed(i: int) -> void:
 	selected.emit(v)
 
 
-## One segment's look: joined pills, only the ends rounded; the lit one has the accent fill and border.
-func _style(b: Button, i: int, n: int) -> void:
-	var states := {
-		"normal": [Color(1, 1, 1, 0.06), Color(1, 1, 1, 0.10)],
-		"hover": [MenuTheme.HOVER_FILL, Color(1, 1, 1, 0.16)],
-		"pressed": [Color(MenuTheme.ACCENT, 0.30), MenuTheme.ACCENT],
-		"hover_pressed": [Color(MenuTheme.ACCENT, 0.42), MenuTheme.ACCENT],
-		"disabled": [Color(1, 1, 1, 0.04), Color(1, 1, 1, 0.06)],
-	}
-	var r := corner_radii(i, n, 7)
-	for k in states:
-		var s := StyleBoxFlat.new()
-		s.bg_color = states[k][0]
-		s.border_color = states[k][1]
-		s.set_border_width_all(1)
-		s.corner_radius_top_left = r.x
-		s.corner_radius_top_right = r.y
-		s.corner_radius_bottom_right = r.z
-		s.corner_radius_bottom_left = r.w
-		s.content_margin_left = pad_x
-		s.content_margin_right = pad_x
-		s.content_margin_top = 6
-		s.content_margin_bottom = 6
-		b.add_theme_stylebox_override(k, s)
-	b.add_theme_stylebox_override("focus", MenuTheme.focus_box(8))
+## One segment's look (UI plan C controls A): a part of one pill group (the group's pill is drawn in _draw), the chosen
+## part filled with the accent and dark text. `i` and `n` are unused since the parts are all round.
+func _style(b: Button, _i: int, _n: int) -> void:
+	ControlStyle.segment(b, pad_x)
+	b.add_theme_stylebox_override("focus", MenuTheme.focus_box(999))
 	b.add_theme_font_override("font", MenuTheme.font("medium"))
-	b.add_theme_color_override("font_pressed_color", Color.WHITE)
-	b.add_theme_color_override("font_hover_pressed_color", Color.WHITE)
 	b.add_theme_color_override("font_disabled_color", Color(MenuTheme.TEXT, 0.45))
+
+
+func _draw() -> void:
+	if get_child_count() > 0:
+		draw_style_box(ControlStyle.group_box(), Rect2(Vector2.ZERO, size))
 
 
 ## [{value, label, tip}] from the mixed forms `set_options` takes.

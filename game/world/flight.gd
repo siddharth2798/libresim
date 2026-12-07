@@ -279,6 +279,7 @@ func _airfield_wait(dt: float) -> void:
 		veil = BusyOverlay.root_veil(get_tree())
 	if veil != null:
 		veil.set_status("Loading the airfield…  %d%%" % _load_percent())
+		veil.set_progress(ground_fraction(terrain.visible_nodes, terrain.pending_tiles), airports.progress())  # the briefing's stages
 
 
 ## Half the ground (shown nodes against those still waiting for a tile), half the runway meshes. Never goes back.
@@ -288,5 +289,9 @@ func _load_percent() -> int:
 
 
 static func load_percent(nodes: int, pending: int, airport_progress: float) -> int:
-	var ground := 0.0 if nodes <= 0 else float(nodes) / float(nodes + maxi(pending, 0))
+	var ground := ground_fraction(nodes, pending)
 	return int(round(minf(0.5 * ground + 0.5 * clampf(airport_progress, 0.0, 1.0), 0.99) * 100.0))
+
+
+static func ground_fraction(nodes: int, pending: int) -> float:
+	return 0.0 if nodes <= 0 else float(nodes) / float(nodes + maxi(pending, 0))

@@ -210,7 +210,8 @@ func _focus_into(n: Node) -> bool:
 func _act(id: String) -> void:
 	var q: Array = Pages.item(id).get("confirm", [])
 	if not q.is_empty() and _confirm == null:
-		_confirm = ConfirmCard.ask(q[0], q[1], q[2], ScenicTheme.WARN if id == "restart" else ScenicTheme.BAD)
+		_confirm = ConfirmCard.ask(q[0], q[1], q[2], ScenicTheme.WARN if id == "restart" else ScenicTheme.BAD, [],
+			{"restart": "restart", "quit": "power"}.get(id, "warn"))
 		_confirm.name = "PauseConfirm"
 		_confirm.cancelled.connect(func():
 			_close_confirm()

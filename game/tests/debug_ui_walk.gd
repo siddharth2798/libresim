@@ -6,7 +6,7 @@ extends Node
 ##   FREESIM_SIZE=1280x720   window size in pixels (see the UI scale note below: the system scale is taken as 1)
 ##   FREESIM_UISCALE=125%    Auto | 100% | 125% | 150% | 200%
 ##   FREESIM_SHOTS=<dir>     where <tag><name>.png go;  FREESIM_TAG=<prefix>
-##   WALK_ONLY=home,flight,training,challenges,saves,options,controls,credits,overlay,pause,results   (default all)
+##   WALK_ONLY=home,flight,training,challenges,saves,options,controls,credits,overlay,pause,results,loading   (default all)
 ## Prints "AUDIT <page>: <n> findings" and the findings; "WALK DONE" at the end.
 
 const Audit := preload("res://tests/ui_audit.gd")
@@ -108,6 +108,23 @@ func _ready() -> void:
 		await _pause()
 	if only.is_empty() or only.has("results"):
 		await _results()
+	if only.is_empty() or only.has("dialogs"):  # the question dialogs (UI plan C dialogs option B) over the start screen
+		_s.go("home")
+		var asks: Array = [["dialog_fly", FlyConfirm.make(["Over maximum takeoff weight by 34 kg", "Tailwind 9 kt on runway 28"] as Array[String])],
+			["dialog_quit", ConfirmCard.ask("Quit libresim?", "This flight ends and the game closes.", "Quit game", ScenicTheme.BAD, [], "power")],
+			["dialog_weather", LiveWeatherNotice.new()], ["dialog_captain", CaptainOffer.new()], ["dialog_renderer", RestartPrompt.make("forward_plus", true)]]
+		for a in asks:
+			_s.add_child(a[1])
+			await _page(a[0], _s)
+			a[1].queue_free()
+	if only.is_empty() or only.has("loading"):  # the loading veil with the briefing card (a flight from the setup)
+		var veil := BusyOverlay.new()
+		add_child(veil)
+		veil.show_busy("Loading scenery…", true, "c172", str(Session.setup.get("airport", "VAPO")), "runway")
+		veil._brief(true)
+		veil.set_progress(1.0, 0.4)
+		await _page("loading", veil)
+		veil.queue_free()
 	print("WALK DONE findings=%d" % _findings)
 	get_tree().quit()
 
