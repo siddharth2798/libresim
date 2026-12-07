@@ -8,6 +8,9 @@ extends HBoxContainer
 
 signal changed
 
+## Set before add_child: one narrow column for the scenic setup's Extras tab (UI plan C, C3d): Areas, the failure
+## switches and the armed list stack, each in its own scroll area of fixed height.
+var narrow := false
 var _areas: VBoxContainer
 var _title: Label
 var _lists := {}  # category -> VBoxContainer of FailureRow
@@ -22,6 +25,12 @@ var _cur := ""
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 14)
+	var host: Container = self
+	if narrow:
+		host = VBoxContainer.new()
+		host.size_flags_horizontal = SIZE_EXPAND_FILL
+		host.add_theme_constant_override("separation", 14)
+		add_child(host)
 	var left := VBoxContainer.new()
 	left.custom_minimum_size = Vector2(150, 0)
 	left.add_theme_constant_override("separation", 8)
@@ -32,10 +41,13 @@ func _ready() -> void:
 	_areas.size_flags_horizontal = SIZE_EXPAND_FILL
 	_areas.add_theme_constant_override("separation", 2)
 	ls.add_child(_areas)
-	add_child(left)
+	host.add_child(left)
 	var mid := VBoxContainer.new()
 	mid.size_flags_horizontal = SIZE_EXPAND_FILL
-	mid.custom_minimum_size = Vector2(300, 0)
+	mid.custom_minimum_size = Vector2(0 if narrow else 300, 0)
+	if narrow:  # the tab scrolls: each part gets a height of its own instead of the column's
+		ls.custom_minimum_size.y = 150.0
+		left.custom_minimum_size.x = 0.0
 	mid.add_theme_constant_override("separation", 8)
 	_title = MenuTheme.heading("Schedule a failure")
 	mid.add_child(_title)
@@ -44,10 +56,12 @@ func _ready() -> void:
 	_holder = VBoxContainer.new()
 	_holder.size_flags_horizontal = SIZE_EXPAND_FILL
 	ms.add_child(_holder)
-	add_child(mid)
+	host.add_child(mid)
+	if narrow:
+		ms.custom_minimum_size.y = 280.0
 	var rs := PageStyles.scroll()
-	rs.size_flags_horizontal = SIZE_FILL
-	rs.custom_minimum_size = Vector2(250, 260)
+	rs.size_flags_horizontal = SIZE_EXPAND_FILL if narrow else SIZE_FILL
+	rs.custom_minimum_size = Vector2(0 if narrow else 250, 260)
 	_armed = FailuresArmed.new()
 	_armed.size_flags_horizontal = SIZE_EXPAND_FILL
 	_armed.changed.connect(_on_changed)
@@ -58,7 +72,7 @@ func _ready() -> void:
 	pad.size_flags_horizontal = SIZE_EXPAND_FILL
 	pad.add_child(_armed)
 	rs.add_child(pad)
-	add_child(rs)
+	host.add_child(rs)
 	visibility_changed.connect(_when_shown)
 	refresh()
 

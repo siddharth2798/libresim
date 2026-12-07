@@ -2,7 +2,7 @@ extends Node
 ## Keyboard focus on the start screen, as the engine really walks it (find_next_valid_focus / find_prev_valid_focus, which
 ## honour the explicit focus_next / focus_previous the pages set). For every page: every focusable control that is shown can
 ## be reached with Tab, Tab visits each exactly once and comes back to the start (no trap, no early loop), Shift+Tab is the
-## exact reverse, and the order is the one a person expects (flow: rail, page, footer; Controls: tabs, aircraft switch,
+## exact reverse, and the order is the one a person expects (Free flight: tabs, the tab's pages, Fly; Controls: tabs, aircraft switch,
 ## search, rows; the "Fly anyway?" question keeps Tab inside itself). Scratch paths only; nothing is saved.
 
 const SAVE := "user://_focus_order_last_flight.json"
@@ -130,36 +130,35 @@ func test_home_ring_reaches_every_control_with_and_without_history() -> String:
 	return ""
 
 
-func test_every_free_flight_step_has_a_complete_ring_in_rail_page_footer_order() -> String:
+## Every Free-flight tab (UI plan C): a complete ring, with the tab strip before the tab's pages and Fly after them.
+func test_every_free_flight_tab_has_a_complete_ring_in_tabs_page_fly_order() -> String:
 	_open()
 	_screen.go("flight")
 	var f: Control = _screen.screen("flight")
-	for i in f.STEPS.size():
-		f.show_step(i)
-		var p := _ring_problem("flight step %d" % (i + 1))
+	for t in f.panel.TABS:
+		f.show_tab(t[0])
+		var p := _ring_problem("flight tab %s" % t[0])
 		if p != "":
 			return p
 		var ring := _chain(_focusables(_screen)[0])
-		var rail: Array = f.rail.entries
-		var page := _focusables(f.pages[i])
-		var foot := _focusables(f.footer)
-		var r := _index_of_group(ring, rail)
+		var tabs := _index_of_group(ring, f.panel.tab_btns.values())
+		var page := _focusables(f.panel.bodies[t[0]])
 		var pg := _index_of_group(ring, page)
-		var ft := _index_of_group(ring, foot)
-		if page.is_empty() or foot.is_empty():
-			return "step %d: page has %d, footer %d focusable controls" % [i + 1, page.size(), foot.size()]
-		if not (r.y < pg.x and pg.y < ft.x):
-			return "step %d: Tab order should be rail %s, page %s, footer %s" % [i + 1, r, pg, ft]
+		var fly := ring.find(f.fly_btn)
+		if page.is_empty() or fly < 0:
+			return "tab %s: page has %d focusable controls, Fly at %d" % [t[0], page.size(), fly]
+		if not (tabs.y < pg.x and pg.y < fly):
+			return "tab %s: Tab order should be tabs %s, page %s, Fly %d" % [t[0], tabs, pg, fly]
 	return ""
 
 
-func test_route_step_with_a_planned_route_has_a_complete_ring() -> String:
+func test_route_editing_with_a_planned_route_has_a_complete_ring() -> String:
 	_open()
 	var w := {"id": "WPT01", "kind": "user", "x": 0.0, "y": 0.0, "alt_ft": 4500.0}
 	Session.setup.merge({"airport": "VABB", "start": "air", "route": {"dest": "VAPO", "wps": [w, w.merged({"id": "WPT02", "x": 9e3})]}}, true)
 	_screen.go("flight")
-	_screen.screen("flight").show_step(FlowValues.KEYS.find("route"))  # with log rows and the start-on-a-leg list
-	return _ring_problem("route step with a route")
+	_screen.screen("flight").show_page("route")  # with log rows and the start-on-a-leg list
+	return _ring_problem("route editing with a route")
 
 
 func test_single_page_screens_have_a_complete_ring() -> String:
@@ -259,7 +258,7 @@ func test_home_top_bar_is_part_of_the_ring() -> String:
 	var home: Control = _screen.screen("home")
 	var ring := _chain(_focusables(_screen)[0])
 	var top := ring.filter(func(c): return c is Button and (c as Button).text in ["Handbook", "Credits", "Quit"])
-	var cards: Array = home._cards
+	var cards: Array = home._words
 	if top.size() != 3:
 		return "Handbook, Credits and Quit must be reachable by Tab from the home screen (found %d)" % top.size()
 	var i_top := ring.find(top[0])

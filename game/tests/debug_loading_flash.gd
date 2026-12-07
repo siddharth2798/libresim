@@ -52,7 +52,7 @@ func _start() -> void:
 	get_tree().current_scene = _s
 	var home: Control = _s.screen("home")
 	var training := OS.get_environment("FREESIM_MODE") == "training"
-	await _click(home._cards[1 if training else 0])
+	await _click(home._words[1 if training else 0])
 	var waited := 0.0
 	while _s.cur != ("training" if training else "flight") and waited < 8.0:
 		await get_tree().create_timer(0.25, true, false, true).timeout

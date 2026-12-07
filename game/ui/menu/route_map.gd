@@ -68,7 +68,8 @@ func _init() -> void:
 
 func _exit_tree() -> void:
 	if _tiles != null:
-		_tiles.free_tasks()
+		_tiles = null
+		MapTiles.release()  # shared with the setup map (MapTiles.acquire)
 
 
 ## New route to show; `refit` frames it (a new destination, an auto-route, a typed route).
@@ -196,8 +197,7 @@ func _notification(what: int) -> void:
 ## Imagery only with a display (headless runs draw nothing) and the terrain data.
 func _imagery() -> MapTiles:
 	if _tiles == null and DisplayServer.get_name() != "headless" and FileAccess.file_exists(Paths.data("terrain/meta.json")):
-		_tiles = MapTiles.new(TerrainTileCache.new())
-		_tiles.preload_coarse()
+		_tiles = MapTiles.acquire()
 		set_process(true)
 	return _tiles
 

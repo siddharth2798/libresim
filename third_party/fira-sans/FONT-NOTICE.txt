@@ -1,6 +1,7 @@
-Fira Sans: the user-interface font of libresim
-==============================================
+Fira Sans and Fira Sans Condensed: the user-interface fonts of libresim
+=======================================================================
 Files:    FiraSans-Regular.ttf, FiraSans-Medium.ttf, FiraSans-SemiBold.ttf, FiraSans-Bold.ttf  (version 4.203)
+          FiraSansCondensed-SemiBold.ttf  (large menu words, airport codes, big numbers; docs/UI-PLAN-C.md D2)
 Status:   shipped UNMODIFIED and NOT renamed (byte-identical to the Google Fonts download; sha256 in third_party/fira-sans/README.md).
 Licence:  SIL Open Font License, Version 1.1  (OFL.txt in this folder; the upstream copy is OFL-upstream-bBoxType.txt)
 
@@ -11,5 +12,5 @@ and Telefonica S.A., bBox Type GmbH and Carrois Corporate GbR, with Reserved Fon
 
 Reserved Font Name: "Fira". Do not rename, edit or sell these files by themselves.
 
-Source:   https://github.com/google/fonts/tree/main/ofl/firasans  (Google Fonts)
+Source:   https://github.com/google/fonts/tree/main/ofl/firasans and .../ofl/firasanscondensed  (Google Fonts; the two OFL.txt files are identical)
 Upstream: https://github.com/mozilla/Fira

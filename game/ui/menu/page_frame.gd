@@ -2,8 +2,8 @@ extends VBoxContainer
 ## One screen of the start menu: a prompt line, a glass panel holding the page(s) in a
 ## scroll area (small windows scroll instead of pushing buttons off-screen), and a fixed
 ## bottom bar: Back on the left, a summary line, and the primary action on the right.
-## Used on its own for Training, Controls, Options and Saved flights, and as the base of
-## start_flow.gd (Free flight). Pages are the ui/menu/*_page.gd scripts (make_page).
+## Used for Training, Challenges, Controls, Options and Saved flights (Free flight is scenic_flow.gd).
+## Pages are the ui/menu/*_page.gd scripts (make_page).
 
 signal back_pressed
 signal primary_pressed
@@ -12,8 +12,8 @@ var prompt: Label
 var summary: Label
 var back_btn: Button
 var primary_btn: Button
-var footer: HBoxContainer  # the bottom bar's row (start_flow.gd adds its chips and Fly button)
-var content: PanelContainer  # the glass panel around the scroll area (start_flow.gd moves it next to its rail)
+var footer: HBoxContainer  # the bottom bar's row
+var content: PanelContainer  # the glass panel around the scroll area
 var pages: Array[Control] = []
 var _stack: MarginContainer
 

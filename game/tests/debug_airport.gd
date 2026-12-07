@@ -18,7 +18,7 @@ func _ready() -> void:
 	await get_tree().create_timer(1.0).timeout
 	s.go("flight")
 	var flow: Control = s.screen("flight")
-	var page: Control = flow.pages[2]
+	var page: Control = flow.pages.airport
 	var wind := OS.get_environment("FREESIM_WIND") if OS.get_environment("FREESIM_WIND") != "" else "270/12"
 	Session.setup.wind_dir_deg = float(wind.get_slice("/", 0))
 	Session.setup.wind_kt = float(wind.get_slice("/", 1))
@@ -31,8 +31,8 @@ func _ready() -> void:
 			Session.setup.air_custom = false
 			for icao in _env("FREESIM_AIRPORTS", "VABB,VAPO,VOCI"):
 				for mode in _env("FREESIM_MODES", "runway,stand,air"):
-					flow.show_step(0)
-					flow.show_step(1)
+					flow.show_tab("aircraft")  # leave Where and come back: the page re-reads the aircraft
+					flow.show_tab("where")
 					page.pick_airport(icao)
 					page._put("start", mode)
 					if OS.get_environment("FREESIM_HOVER") != "" and not page.stand_rows().is_empty():

@@ -55,7 +55,7 @@ func test_attribution_label_is_inside_the_window() -> String:
 ## Fira Sans (SIL OFL 1.1) ships inside the game as the UI font: the files, the licence text and the
 ## credit must all be there.
 func test_fira_sans_font_files_and_licence_are_shipped() -> String:
-	for f in ["FiraSans-Regular.ttf", "FiraSans-Medium.ttf", "FiraSans-SemiBold.ttf", "FiraSans-Bold.ttf", "OFL.txt", "FONT-NOTICE.txt"]:
+	for f in ["FiraSans-Regular.ttf", "FiraSans-Medium.ttf", "FiraSans-SemiBold.ttf", "FiraSans-Bold.ttf", "FiraSansCondensed-SemiBold.ttf", "OFL.txt", "FONT-NOTICE.txt"]:
 		if not FileAccess.file_exists("res://ui/fonts/" + f):
 			return "game/ui/fonts/%s is missing" % f
 	var ofl := FileAccess.get_file_as_string("res://ui/fonts/OFL.txt")
@@ -64,12 +64,14 @@ func test_fira_sans_font_files_and_licence_are_shipped() -> String:
 	var notice := FileAccess.get_file_as_string("res://ui/fonts/FONT-NOTICE.txt")
 	if not notice.contains("Reserved Font Name") or not notice.contains("github.com/mozilla/Fira"):
 		return "FONT-NOTICE.txt lacks the reserved name or the upstream URL"
+	if not notice.contains("FiraSansCondensed-SemiBold.ttf"):
+		return "FONT-NOTICE.txt does not list the condensed font"
 	return ""
 
 
 func test_credits_screen_credits_fira_sans() -> String:
 	var credit: String = load("res://ui/credits_screen.gd").FONT_CREDIT
-	for needle in ["Fira Sans", "Mozilla Foundation", "Telefonica", "SIL Open Font License 1.1", "unmodified"]:
+	for needle in ["Fira Sans", "Fira Sans Condensed", "Mozilla Foundation", "Telefonica", "SIL Open Font License 1.1", "unmodified"]:
 		if not credit.contains(needle):
 			return "credits screen font line lacks '%s'" % needle
 	return ""

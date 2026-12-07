@@ -42,10 +42,10 @@ func test_menu_opens_on_the_home_screen_only() -> String:
 		err = "expected only the home screen, got %s / %s" % [s.cur, _visible_ids(s)]
 	elif s._screens.size() != 1:
 		err = "no other screen should be built yet: %s" % [s._screens.keys()]
-	elif s._brand.visible:
-		err = "the small top-bar logo should be hidden on the home screen"
-	elif s.screen("home")._cards.size() != 3:
-		err = "home needs exactly the Free flight, Training and Challenges cards"
+	elif not s._brand.visible or not s._scrim.visible:
+		err = "the home screen shows the brand in the top bar and the shade under its words"
+	elif s.screen("home")._words.size() != 3:
+		err = "home needs exactly the Free flight, Training and Challenges words"
 	_close(s)
 	return err
 
@@ -56,10 +56,10 @@ func test_menu_home_choices_and_secondary_actions_emit() -> String:
 	var got := []
 	h.choose.connect(func(m): got.append(m))
 	h.open_page.connect(func(p): got.append(p))
-	h._cards[0].pressed.emit()
-	h._cards[1].pressed.emit()
-	h._cards[2].pressed.emit()
-	for b in h._more:
+	h._words[0].pressed.emit()
+	h._words[1].pressed.emit()
+	h._words[2].pressed.emit()
+	for b in h._links:
 		b.pressed.emit()
 	h.free()
 	if got != ["flight", "training", "challenges", "saves", "controls", "options"]:
@@ -74,52 +74,51 @@ func test_menu_home_keys_and_remembered_choice() -> String:
 	UserOptions._v["start_mode"] = "training"  # in memory only: do not touch the player's options.cfg
 	h.enter()
 	var err := ""
-	if get_viewport().gui_get_focus_owner() != h._cards[1]:
-		err = "the remembered Training card should have the focus"
+	if get_viewport().gui_get_focus_owner() != h._words[1]:
+		err = "the remembered Training word should have the focus"
+	if err == "" and (not h._words[1].lit() or h._words[0].lit()):
+		err = "only the focused word is lit"
 	_key(KEY_1)
-	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[0]:
+	if err == "" and get_viewport().gui_get_focus_owner() != h._words[0]:
 		err = "key 1 should focus Free flight"
 	_key(KEY_2)
-	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[1]:
+	if err == "" and get_viewport().gui_get_focus_owner() != h._words[1]:
 		err = "key 2 should focus Training"
 	_key(KEY_3)
-	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[2]:
+	if err == "" and get_viewport().gui_get_focus_owner() != h._words[2]:
 		err = "key 3 should focus Challenges"
 	UserOptions._v["start_mode"] = "challenges"
 	h.enter()
-	if err == "" and get_viewport().gui_get_focus_owner() != h._cards[2]:
-		err = "the remembered Challenges card should have the focus"
+	if err == "" and get_viewport().gui_get_focus_owner() != h._words[2]:
+		err = "the remembered Challenges word should have the focus"
 	UserOptions._v["start_mode"] = keep
 	_close(s)
 	return err
 
 
-func test_menu_free_flight_is_a_linear_stepper() -> String:
+## Free flight is the map with four tabs (UI plan C, C3e): every setup page has a tab (or the livery sheet), a tab shows
+## only its own pages, and Back leaves for the home screen.
+func test_menu_free_flight_is_the_map_with_four_tabs() -> String:
 	var s := _open()
 	s.go("flight")
 	var f: Control = s.screen("flight")
 	var err := ""
 	if s.cur != "flight" or _visible_ids(s) != ["flight"] or not s._brand.visible:
-		err = "only the flight flow should show: %s" % [_visible_ids(s)]
-	elif f.pages.size() != f.STEPS.size() or f.STEPS.size() != 7:
-		err = "expected 7 pages for Aircraft, Livery, Airport, Route, Weather, Failures, Recording"
-	elif f.primary_btn.text.find("Livery") < 0:
-		err = "Next should name the next step: %s" % f.primary_btn.text
-	for i in f.STEPS.size():
-		f.show_step(i)
-		var shown: Array = f.pages.filter(func(p): return p.visible)
-		if err == "" and (shown.size() != 1 or shown[0] != f.pages[i]):
-			err = "step %d should show only its own page" % [i + 1]
-		if err == "" and (i == f.STEPS.size() - 1) == f.primary_btn.visible:  # Next is on every step but the last
-			err = "Next should be hidden on the last step only (step %d: visible %s)" % [i + 1, f.primary_btn.visible]
-	f.show_step(2)
+		err = "only the flight setup should show: %s" % [_visible_ids(s)]
+	elif s._scrim.visible:
+		err = "the home screen's left shade belongs to Home only"
+	elif f.pages.keys() != FlowValues.KEYS:
+		err = "a page for every setup step, in order: %s" % [f.pages.keys()]
+	elif f.panel.TABS.map(func(t): return t[1]) != ["Where", "Aircraft", "Conditions", "Extras"]:
+		err = "tabs: %s" % [f.panel.TABS]
+	for t in f.panel.TABS:
+		f.show_tab(t[0])
+		for id in f.panel.bodies:
+			if err == "" and f.panel._scrolls[id].visible != (id == t[0]):
+				err = "tab %s should show only its own pages" % t[0]
 	f.go_back()
-	if err == "" and f.cur != 1:
-		err = "Back should step back, at step %d" % f.cur
-	f.go_back()
-	f.go_back()  # on the first step: leave for the home screen
 	if err == "" and s.cur != "home":
-		err = "Back on the first step should return home, at %s" % s.cur
+		err = "Back on the setup should return home, at %s" % s.cur
 	_close(s)
 	return err
 
@@ -134,22 +133,21 @@ func test_menu_free_flight_keys_and_fly_signal() -> String:
 	f.fly_requested.connect(func(): flown[0] += 1)
 	var err := ""
 	_key(KEY_3)
-	if f.cur != 2:
-		err = "key 3 should jump to step 3, at %d" % [f.cur + 1]
+	if f.panel.cur != "conditions":
+		err = "key 3 should open Conditions, at %s" % f.panel.cur
 	_key(KEY_PAGEDOWN)
-	if err == "" and f.cur != 3:
-		err = "Page Down should step on"
+	if err == "" and f.panel.cur != "extras":
+		err = "Page Down should open the next tab"
 	_key(KEY_PAGEUP)
-	if err == "" and f.cur != 2:
-		err = "Page Up should step back"
+	if err == "" and f.panel.cur != "conditions":
+		err = "Page Up should open the tab before"
 	_key(KEY_ENTER, true)
-	f.show_step(f.STEPS.size() - 1)
-	f.on_primary()
+	f.fly_btn.pressed.emit()
 	if err == "" and flown[0] != 2:
-		err = "Ctrl+Enter and the FLY button should each ask to fly (%d)" % flown[0]
-	_key(KEY_ESCAPE)  # Esc is Back: last step -> previous step
-	if err == "" and f.cur != f.STEPS.size() - 2:
-		err = "Esc should step back"
+		err = "Ctrl+Enter and the Fly button should each ask to fly (%d)" % flown[0]
+	_key(KEY_ESCAPE)  # Esc is Back: the setup -> home
+	if err == "" and s.cur != "home":
+		err = "Esc should go back home, at %s" % s.cur
 	_close(s)
 	return err
 
@@ -201,7 +199,7 @@ func test_menu_other_pages_return_home() -> String:
 func test_menu_cold_and_dark_exists_only_where_it_is_a_choice() -> String:
 	var s := _open()
 	s.go("flight")
-	var p: Control = s.screen("flight").pages[2]  # the airport page (after Aircraft and Livery)
+	var p: Control = s.screen("flight").pages.airport
 	var setup: Dictionary = Session.setup
 	var keep := setup.duplicate(true)
 	p._cur = {"stands": [{"ref": "A1"}], "runways": []}  # headless: no airport data may be loaded
@@ -235,7 +233,7 @@ func test_menu_cold_and_dark_exists_only_where_it_is_a_choice() -> String:
 func test_menu_conditions_highlight_follows_the_values() -> String:
 	var s := _open()
 	s.go("flight")
-	var page: Control = s.screen("flight").pages[4]  # Weather & time (after Airport and Route)
+	var page: Control = s.screen("flight").pages.weather
 	var setup: Dictionary = Session.setup
 	var keep := setup.duplicate(true)
 	var err := ""
@@ -260,8 +258,8 @@ func test_menu_conditions_highlight_follows_the_values() -> String:
 		page._time_row.select("")
 		page._wind_row.select("")
 		setup.merge({"time_h": 9.0, "wind_kt": 6.0, "gust_kt": 0.0, "turbulence": 0.1}, true)
-		s.screen("flight").show_step(5)  # leave the page, then come back to it
-		s.screen("flight").show_step(4)
+		s.screen("flight").show_tab("extras")  # leave the page, then come back to it
+		s.screen("flight").show_tab("conditions")
 		if page._time_row.selected() != "Morning" or page._wind_row.selected() != "Light":
 			err = "re-entering should restore Morning / Light, got %s / %s" % [page._time_row.selected(), page._wind_row.selected()]
 	Session.setup = keep
@@ -269,7 +267,11 @@ func test_menu_conditions_highlight_follows_the_values() -> String:
 	return err
 
 
-func test_menu_fly_now_everywhere_and_optional_steps_are_named() -> String:
+## Fly is on screen whatever is open (every tab, the route editing); the optional things show as optional: nothing
+## marked on Extras until something there is on, Paint and Plan a route as plain choices.
+func test_menu_fly_everywhere_and_optional_things_stay_quiet() -> String:
+	var keep: Dictionary = Session.setup  # the default setup: another test in this process may have left failures or recording on
+	Session.setup = Session.DEFAULT.duplicate(true)
 	var s := _open()
 	s.go("flight")
 	var f: Control = s.screen("flight")
@@ -278,24 +280,30 @@ func test_menu_fly_now_everywhere_and_optional_steps_are_named() -> String:
 		f.fly_requested.disconnect(c.callable)
 	f.fly_requested.connect(func(): flown[0] += 1)
 	var err := ""
-	for i in f.STEPS.size():
-		f.show_step(i)
-		if err == "" and not f.fly_btn.visible:
-			err = "step %d: the footer's one Fly button should show on every step" % [i + 1]
-	if err == "" and [1, 3, 5, 6].any(func(i): return not str(f.STEPS[i][0]).contains("optional")):
-		err = "Livery, Route, Failures and Recording should be named optional: %s" % [f.STEPS.map(func(x): return x[0])]
-	f.show_step(0)
+	for k in FlowValues.KEYS:
+		f.show_page(k)
+		if err == "" and not f.fly_btn.is_visible_in_tree() and k != "livery":  # the livery sheet covers the setup
+			err = "%s: the one Fly button should show" % k
+		if k in ["livery", "route"]:
+			f.go_back()  # close the sheet / the route editing again
+	f.refresh_chrome()
+	if err == "" and f.panel.level("extras") != "none":
+		err = "nothing optional is on: Extras carries no mark (%s)" % f.panel.level("extras")
+	if err == "" and (f.route_row.button.text != "Plan a route" or f.sheet.paint_btn.text != "Paint"):
+		err = "the optional rows offer Plan a route and Paint: '%s' / '%s'" % [f.route_row.button.text, f.sheet.paint_btn.text]
+	f.show_tab("where")
 	f.fly_btn.pressed.emit()
 	if err == "" and flown[0] != 1:
-		err = "Fly now should ask to fly (%d)" % flown[0]
+		err = "Fly should ask to fly (%d)" % flown[0]
 	_close(s)
+	Session.setup = keep
 	return err
 
 
 func test_menu_more_weather_is_collapsed_and_remembered() -> String:
 	var s := _open()
 	s.go("flight")
-	var page: Control = s.screen("flight").pages[4]
+	var page: Control = s.screen("flight").pages.weather
 	var err := ""
 	if page._more.visible or page._more_btn.text.find("More") < 0:
 		err = "'More weather' should start collapsed"

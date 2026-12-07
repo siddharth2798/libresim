@@ -65,9 +65,11 @@ func _ready() -> void:
 		await _page("home", _s)
 	if only.is_empty() or only.has("flight"):
 		_s.go("flight")
-		for i in _s.screen("flight").STEPS.size():
-			_s.screen("flight").show_step(i)
+		for i in FlowValues.KEYS.size():
+			_s.screen("flight").show_page(FlowValues.KEYS[i])
 			await _page("flight_%d" % (i + 1), _s)
+			if FlowValues.KEYS[i] in ["livery", "route"]:
+				_s.screen("flight").go_back()
 	if only.is_empty() or only.has("training"):
 		_s.go("training")
 		await _page("training", _s)

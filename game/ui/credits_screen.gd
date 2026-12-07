@@ -11,8 +11,8 @@ static func attribution_line() -> String:
 	var live := bool(Session.setup.get("live_weather", false)) and str(Session.training) == ""
 	return ATTRIBUTION + (WEATHER_CREDIT if live else "")
 
-## Fira Sans is the UI font and ships inside the game: its licence (OFL 1.1) asks for this credit.
-const FONT_CREDIT := "Fira Sans, Copyright The Mozilla Foundation and Telefonica S.A., SIL Open Font License 1.1 (https://github.com/mozilla/Fira); shipped unmodified.\nSymbols (arrows, stars, check marks): libresim Symbols, a 12-glyph subset of DejaVu Sans renamed as its licence asks, Copyright Bitstream, Inc. 2003 and Tavmjong Bah 2006, DejaVu changes public domain (https://dejavu-fonts.github.io/)."
+## Fira Sans (and Fira Sans Condensed) are the UI fonts and ship inside the game: their licence (OFL 1.1) asks for this credit.
+const FONT_CREDIT := "Fira Sans and Fira Sans Condensed, Copyright The Mozilla Foundation and Telefonica S.A., SIL Open Font License 1.1 (https://github.com/mozilla/Fira); shipped unmodified.\nSymbols (arrows, stars, check marks): libresim Symbols, a 12-glyph subset of DejaVu Sans renamed as its licence asks, Copyright Bitstream, Inc. 2003 and Tavmjong Bah 2006, DejaVu changes public domain (https://dejavu-fonts.github.io/)."
 
 ## The attribution line's height changed (UI units, with a little air): a screen that must not run into it (the start
 ## screen) keeps its bottom margin above it.
