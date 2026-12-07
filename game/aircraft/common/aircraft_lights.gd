@@ -30,7 +30,12 @@ const COLORS := {"red": RED, "green": GREEN, "white": WHITE, "strobe": STROBE, "
 const SIDES := {"left": 0, "right": 1, "tail": 2}  # LightLogic.nav_sector index
 ## kind -> [default switch, default colour, halo size, omni range]
 const KINDS := {"nav": ["nav", WHITE, 1.0, 2.5], "beacon": ["beacon", RED, 1.2, 2.5], "strobe": ["strobe", STROBE, 1.2, 7.0]}
+## Material values and light energies are written only when they move more than this (PERFORMANCE-RULES 10,
+## pattern world/sky_params.gd); a step to exactly 0 is always written so off is off.
+const EPS := 0.002
 
+var writes := 0  # material / light writes made (tests: a steady state makes none)
+var _last := {}  # Material -> last value written (each driven material carries exactly one driven value)
 var _lights: Array = []  # {kind, parts, sw, lit, gear, side}
 var _follow: Array = []  # [follower Node3D, pivot Node3D, rest transform inverse]
 var _fill: OmniLight3D
@@ -119,11 +124,29 @@ func _view() -> Vector2:
 	return Vector2(rad_to_deg(atan2(d.x, -d.z)), d.length())
 
 
+## Does a value need writing: it moved more than EPS, or it just reached exactly 0.
+static func changed(old: float, v: float) -> bool:
+	return absf(v - old) > EPS or (v == 0.0 and old != 0.0)
+
+
+## Write a bulb's emission energy (param &"") or a shader parameter, only when it changed.
+func _put(m: Material, param: StringName, v: float) -> void:
+	if not changed(float(_last.get(m, -1.0)), v):
+		return
+	_last[m] = v
+	writes += 1
+	if param == &"":
+		(m as StandardMaterial3D).emission_energy_multiplier = v
+	else:
+		(m as ShaderMaterial).set_shader_parameter(param, v)
+
+
 func _drive(pt: Array, on: float, bulb_e: float, halo_lv: float, omni_e: float) -> void:
-	(pt[0].material_override as StandardMaterial3D).emission_energy_multiplier = bulb_e * on
-	(pt[1] as ShaderMaterial).set_shader_parameter("level", halo_lv * on)
+	_put(pt[0].material_override, &"", bulb_e * on)
+	_put(pt[1], &"level", halo_lv * on)
 	var o: OmniLight3D = pt[2]
-	if o != null:
+	if o != null and changed(o.light_energy, omni_e * on):
+		writes += 1
 		o.light_energy = omni_e * on
 		o.visible = o.light_energy > 0.01
 
@@ -167,7 +190,9 @@ func _process(dt: float) -> void:
 	if _fill.visible:
 		var to_cam := (cam.global_position - global_position).normalized()
 		_fill.global_position = global_position + to_cam * 7.0 + Vector3.UP * 5.0
-		_fill.light_energy = 0.25 * night
+		if changed(_fill.light_energy, 0.25 * night):
+			writes += 1
+			_fill.light_energy = 0.25 * night
 
 
 ## lp = LightParts.lamp(): the halo shows when the camera looks into the lamp.
@@ -179,10 +204,10 @@ func _drive_lamp(lp: Array, on: bool, night: float, agl: float, cam: Camera3D) -
 		var mount: Node3D = lp[6]
 		var d := (mount.global_transform.affine_inverse() * cam.global_position).normalized()
 		facing = pow(maxf(-d.z, 0.0), 3.0)
-	(lp[3].material_override as StandardMaterial3D).emission_energy_multiplier = 4.0 if on else 0.0
-	(lp[1] as ShaderMaterial).set_shader_parameter("level", night * 1.3 * facing if on else 0.0)
+	_put(lp[3].material_override, &"", 4.0 if on else 0.0)
+	_put(lp[1], &"level", night * 1.3 * facing if on else 0.0)
 	if lp[2] != null:
-		(lp[2] as ShaderMaterial).set_shader_parameter("intensity", 0.012 * night if on else 0.0)
+		_put(lp[2], &"intensity", 0.012 * night if on else 0.0)
 		lp[4].visible = on and night > 0.0
 	if lp[5] != null:
 		(lp[5] as LandingPool).place(global_transform, agl, LandingPool.pool_level(on, night, agl))

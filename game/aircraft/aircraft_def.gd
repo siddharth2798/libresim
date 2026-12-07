@@ -10,7 +10,7 @@ extends RefCounted
 ##   limits   vne_kias, vd_kias, vd_fail_k, vfe_kias [[max flap deg, kias], ...], vfe_by ("flap" | "slat_flap"),
 ##            flap_damage_k, g_pos, g_neg, vs0_kias, vs1_kias, vno_kias,
 ##            asi_min_kias, asi_max_kias; tach {max_rpm, green [lo, hi], red}; gauges {fuel_gal, oil_temp_f,
-##            oil_press_psi, egt_f, fuel_flow_gph, suction_inhg, ammeter_a: {min, max, green [lo, hi], red}}
+##            oil_press_psi, egt_f, fuel_flow_gph, suction_inhg, ammeter_a: {min, max, green [lo, hi], red (a value or a list)}}
 ##            (damage.gd, ASI arcs, lessons, ui/gauges/*.gd); max_crosswind_kt for the start-screen
 ##            readiness check (core/setup_checks.gd), absent = 15
 ##   damage   touchdown and gear thresholds, propeller hub positions (damage.gd)
@@ -40,7 +40,7 @@ extends RefCounted
 ##            (ui/menu/aircraft_page.gd, weight_balance.gd)
 ##   failures optional {"disabled": [failure ids]} (systems/failure_catalog.gd)
 ##   icing    optional {protection: none | pitot_only | wing_and_engine, drag_k, clmax_k, power_loss_k, egt_k,
-##            pitot_heat_prop, wing_anti_ice_prop, engine_anti_ice_prop, bleed_wing, bleed_engine,
+##            pitot_heat_prop, wing_anti_ice_prop, engine_anti_ice_prop, alt_air_auto_at, bleed_wing, bleed_engine,
 ##            rain_cl_k, rain_cd_k, rain_n1_k}; absent = the C172's numbers (systems/icing.gd)
 ##   exhausts optional {strength, list: [{pos [x, y, z], dir [x, y, z], radius, kind: jet | piston,
 ##            engine (1-based), length_m, spread}]}: heat shimmer, model frame (world/postfx/heat_shimmer.gd)

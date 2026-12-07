@@ -200,7 +200,7 @@ static func _one(path: String, value: Variant) -> String:
 		"controls/magnetos":
 			return ["OFF", "L", "R", "BOTH"][clampi(int(round(_num(value))), 0, 3)]
 		"controls/fuel/selector":
-			return ["OFF", "LEFT", "RIGHT", "BOTH"][clampi(int(round(_num(value))), 0, 3)]
+			return str(FuelSystem.LABELS.get(int(round(_num(value))), "BOTH"))
 		"controls/fuel/shutoff":
 			return "Closed" if _on(value) else "Open"
 		"controls/lights/panel":

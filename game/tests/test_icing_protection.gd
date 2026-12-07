@@ -76,9 +76,59 @@ func test_icing_pitot_static_blocked_by_ice() -> String:
 		return "")
 
 
+## C172S: the alternate air door opens by itself when the inlet ices (aircraft.json icing.alt_air_auto_at), with no
+## input from the pilot, and the power comes back; it shuts again out of the cloud. Before, nothing opened it and the
+## inlet iced on to full (25 % power lost).
+func test_icing_c172_alt_air_door_opens_by_itself() -> String:
+	return I._guard(func():
+		var c := I._icing("c172")
+		var at := float(c._p.alt_air_auto_at)
+		var peak := 0.0
+		for i in 800:  # 400 s in dense cumulus at -10 C
+			c._physics_process(0.5)
+			peak = maxf(peak, c.engines[0])
+		var opened := Props.get_b("controls/alt_air")
+		var after: float = c.engines[0]
+		var power := 1.0 - float(c._p.power_loss_k) * after  # fdm/environment_effects.gd power_scale
+		I._cond(T_ICE, 0.0, "cumulus", 0.0, 60.0)  # out of the cloud
+		I._run(c, 60.0)
+		var shut := not Props.get_b("controls/alt_air")
+		c.free()
+		if at <= 0.0:
+			return "the C172 should have an automatic alternate air door (icing.alt_air_auto_at)"
+		if not opened or peak > at + 0.05 or after > 0.05 or power < 0.99:
+			return "door open %s, inlet ice peak %.2f (opens at %.2f), after %.2f, power %.3f" % [opened, peak, at, after, power]
+		if not shut:
+			return "the door should shut again out of icing conditions with a clear inlet"
+		return "")
+
+
+## The pilot shuts the automatic door while still in icing cloud: the inlet ices again and the door opens again (the
+## real door opens whenever the suction beats its spring). Before, it stayed shut and the engine kept losing power.
+func test_icing_c172_alt_air_door_reopens_after_the_pilot_shuts_it() -> String:
+	return I._guard(func():
+		var c := I._icing("c172")
+		var at := float(c._p.alt_air_auto_at)
+		I._run(c, 400.0)  # in dense cumulus at -10 C: the door opens by itself
+		var first := Props.get_b("controls/alt_air")
+		Props.set_v("controls/alt_air", false)  # the pilot shuts it, still in cloud
+		var peak := 0.0
+		for i in 800:
+			c._physics_process(0.5)
+			peak = maxf(peak, c.engines[0])
+		var again := Props.get_b("controls/alt_air")
+		c.free()
+		if not first:
+			return "the door should open by itself first"
+		if not again or peak > at + 0.05:
+			return "after the pilot shut it in cloud: open again %s, inlet ice peak %.2f (opens at %.2f)" % [again, peak, at]
+		return "")
+
+
 func test_icing_alt_air_lever_and_a320_anti_ice() -> String:
 	return I._guard(func():
 		var c := I._icing("c172")
+		c._p.alt_air_auto_at = 0.0  # a lever only: the pilot opens it
 		I._run(c, 400.0)
 		var loose: float = c.engines[0]
 		Props.set_v("controls/alt_air", true)

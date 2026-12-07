@@ -136,9 +136,10 @@ const SETS := {
 	"fcu_alt_push": {"controls/fcu/vs_managed": true, "controls/fcu/vert_select": "MANAGED"},
 }
 
-## Press actions that cycle an int prop: action -> [prop, states, value when the prop was never set].
+## Press actions that cycle an int prop: action -> [prop, states, value when the prop was never set, values in cycle
+## order (optional; without it 0 .. states - 1)].
 const CYCLES := {
-	"magnetos_next": ["controls/magnetos", 4, 3], "fuel_selector": ["controls/fuel/selector", 4, 3],
+	"magnetos_next": ["controls/magnetos", 4, 3], "fuel_selector": ["controls/fuel/selector", 3, 3, [1, 3, 2]],  # L BOTH R
 	"autobrake_next": ["controls/autobrake", 4, 0], "engine_mode_next": ["controls/engine_mode", 3, 0],
 	"gear_toggle": ["controls/gear", 2, 1], "nd_mode_next": ["controls/nd/mode", 5, 0], "nd_filter_next": ["controls/efis/nd_filter", 6, 0],
 }

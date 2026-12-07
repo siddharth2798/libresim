@@ -98,6 +98,8 @@
    "spring_n_per_m": 26269.02522,
    "damping_n_s_per_m": 1751.268348,
    "max_steer_deg": 10.0,
+   "castor_deg": 30.0,
+   "castor_breakout": 0.3,
    "brake_group": "NONE"
   },
   {

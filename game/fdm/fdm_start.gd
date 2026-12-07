@@ -38,5 +38,7 @@ static func on_ground(f: FDM, n: float, e: float, heading: float) -> void:
 	f.pos_d = -f.ground_height.call(n, e) - low + 0.005
 	f.v_b = Vector3.ZERO
 	f.w_b = Vector3.ZERO
+	f._alphadot = 0.0
+	f._alpha_seeded = false  # the wind sets the first alpha: no alpha-rate spike from 0 to it
 	f.fcs.settle()
 	f.fcs.restart_law()

@@ -32,6 +32,9 @@ SPECS = {
         # trips the gear-overload check. The real legs are lightly damped: wheels are scaled to
         # ~0.4 of critical (gear_damping); gear_ground.gd also ramps damping in over 3 cm.
         "gear_damping": 0.2,
+        # extra keys merged into a contact by name: the nose wheel castors (swings to its track, up to
+        # castor_deg) once its side force at the pedal angle passes castor_breakout x its load (gear_ground.gd)
+        "gear_extra": {"NOSE": {"castor_deg": 30.0, "castor_breakout": 0.3}},
         "unusable_fuel_kg": 1.5 * 2.72,
         # rigging = fixed ground-adjustable trim tabs (normalised, + = right roll / right pedal) so
         # 100 KIAS level (mid 90-110 KIAS cruise) is hands-off neutral with the default solo pilot
@@ -107,6 +110,7 @@ def config(root, spec):
             # wheels scaled by spec["gear_damping"] (see SPECS)
             "damping_n_s_per_m": txt(ct, "damping_coeff") * LBF_FT_S * (spec["gear_damping"] if ct.get("type") == "BOGEY" else 1.0),
             "max_steer_deg": txt(ct, "max_steer", 0.0), "brake_group": txt(ct, "brake_group", "NONE", str),
+            **spec.get("gear_extra", {}).get(ct.get("name"), {}),
         })
     tanks = [{"pos_m": loc(t.find("location")), "capacity_kg": txt(t, "capacity") * LB,
               "contents_kg": txt(t, "contents") * LB} for t in root.find("propulsion").findall("tank")]

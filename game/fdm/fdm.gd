@@ -52,8 +52,12 @@ var agl := 0.0
 var load_factor := 1.0  # total (what the pilot feels, incl. ground contact)
 var flight_load_factor := 1.0  # aerodynamic + thrust only (structural flight limits)
 var accel_b := Vector3.ZERO  # specific force (what an accelerometer feels), body
-var _alpha_prev := 0.0
+var _alpha_prev := 0.0:
+	set(v):
+		_alpha_prev = v
+		_alpha_seeded = true  # set by a start, a trim, a restored situation or the last step
 var _alphadot := 0.0
+var _alpha_seeded := true  # false: the next step takes _alpha_prev from its own alpha (FdmStart.on_ground)
 var _aero_rp: Vector3
 
 
@@ -155,7 +159,10 @@ func step(dt: float) -> void:
 	vt = v_air.length()
 	alpha = atan2(v_air.z, v_air.x) if vt > 0.1 else 0.0
 	beta = asin(clampf(v_air.y / vt, -1.0, 1.0)) if vt > 0.1 else 0.0
-	_alphadot = lerpf(_alphadot, (alpha - _alpha_prev) / dt, 0.2)
+	if not _alpha_seeded:  # a ground start in wind: alpha starts wherever the wind puts it, not at 0
+		_alpha_prev = alpha
+	# wrapped: with the flow from behind alpha jumps between +180 and -180 deg, which is no pitch rate
+	_alphadot = lerpf(_alphadot, wrapf(alpha - _alpha_prev, -PI, PI) / dt, 0.2)
 	_alpha_prev = alpha
 	qbar = 0.5 * atmo.density * vt * vt
 	mach = vt / atmo.sound_speed
@@ -199,7 +206,7 @@ func step(dt: float) -> void:
 	var h_prop := 0.0
 	for u in units:
 		var th := u.thruster
-		var po := th.p_factor_offset(v_air.x, v_air.y, v_air.z)
+		var po := th.p_factor_offset(v_air.x, v_air.y, v_air.z)  # body (y, z) offset of the thrust point
 		var r_eng := mb.body_of(u.pos) + Vector3(0.0, po.x, po.y)
 		var f_u := u.thrust_dir * th.thrust
 		f_thr += f_u

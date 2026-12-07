@@ -27,7 +27,7 @@ func _ready() -> void:
 	db = NavDatabase.new()
 	var defaults := {"controls/nav1/freq_mhz": 116.6, "controls/nav1/standby_mhz": 113.9, "controls/nav1/obs_deg": 270.0,
 		"controls/nav2/freq_mhz": 108.1, "controls/nav2/standby_mhz": 109.3, "controls/nav2/obs_deg": 270.0,
-		"controls/adf/freq_khz": 381.0, "controls/adf/standby_khz": 381.0,
+		"controls/adf/freq_khz": 381.0, "controls/adf/standby_khz": 381.0, "controls/adf/card_rad": 0.0,  # ui/gauges/adf_gauge.gd
 		"controls/com1/freq_mhz": 118.1, "controls/com1/standby_mhz": 121.9,
 		"controls/com2/freq_mhz": 126.4, "controls/com2/standby_mhz": 123.5,
 		"controls/xpdr/code": 7000, "controls/xpdr/mode": 3}

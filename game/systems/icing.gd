@@ -6,8 +6,8 @@ extends Node
 ## Accretion (IcingRates): in cloud (environment/ac_cloud_density > 0.05) with static air temperature between +2 and -20 C,
 ## at a rate from cloud density x airspeed x liquid water (stratiform < cumulus < storm) x availability (weather/icing plus
 ## the storm cells' share); freezing rain below 0 C adds fast. Out of conditions ice sublimates slowly and melts above +5 C.
-## Protection (aircraft.json "icing"): "protection" is "none", "pitot_only" (pitot / static heat and engine "alt air"
-## lever; C172) or "wing_and_engine" (also wing and engine anti-ice, bleed air from running engines; A320). Probe heat
+## Protection (aircraft.json "icing"): "protection" is "none", "pitot_only" (pitot / static heat and engine "alt air",
+## a lever or, with "alt_air_auto_at", a door that opens by itself; C172S) or "wing_and_engine" (also wing and engine anti-ice, bleed air from running engines; A320). Probe heat
 ## needs the electrical bus. Bleed anti-ice costs thrust (icing/bleed_penalty).
 ## Holds while paused or replaying (SimHold).
 ## Reads: atmosphere/temperature_k, fdm/tas_mps, environment/{ac_cloud_density, cloud_kind, storm_intensity, ac_precip},
@@ -25,6 +25,7 @@ const DEFAULTS := {
 	"pitot_heat_prop": "controls/electrical/pitot_heat",
 	"wing_anti_ice_prop": "controls/anti_ice/wing",  # only with protection "wing_and_engine"
 	"engine_anti_ice_prop": "controls/alt_air",  # "%d" = engine number (bleed anti-ice); else the piston alt-air lever
+	"alt_air_auto_at": 0.0,  # piston: inlet ice at which the alternate air door opens by itself (C172S); 0 = a lever only
 	"bleed_wing": 0.015, "bleed_engine": 0.02,  # thrust lost to bleed air by wing / engine anti-ice
 	"rain_cl_k": 0.03, "rain_cd_k": 0.0012, "rain_n1_k": 0.01,  # heavy rain (EnvironmentEffects)
 }
@@ -48,6 +49,7 @@ var _n := 1
 var _detect_t := 0.0
 var _pitot_blocked := false
 var _static_blocked := false
+var _auto_open := false  # the automatic alternate air door opened (alt_air_auto_at)
 var _tick := TickRate.new(TICK_HZ)
 
 
@@ -78,6 +80,7 @@ func reset() -> void:
 	_detect_t = 0.0
 	_pitot_blocked = false
 	_static_blocked = false
+	_auto_open = false
 	_publish(0.0, [])
 
 
@@ -87,7 +90,7 @@ func save_key() -> String:
 
 func save_state() -> Dictionary:
 	return {"airframe": airframe, "pitot": pitot, "static": static_ice, "engines": engines.duplicate(),
-		"detect_t": _detect_t, "pitot_blocked": _pitot_blocked, "static_blocked": _static_blocked}
+		"detect_t": _detect_t, "pitot_blocked": _pitot_blocked, "static_blocked": _static_blocked, "alt_air_auto": _auto_open}
 
 
 func load_state(d: Dictionary) -> void:
@@ -101,6 +104,7 @@ func load_state(d: Dictionary) -> void:
 	_detect_t = float(d.get("detect_t", _detect_t))
 	_pitot_blocked = bool(d.get("pitot_blocked", _pitot_blocked))
 	_static_blocked = bool(d.get("static_blocked", _static_blocked))
+	_auto_open = bool(d.get("alt_air_auto", false))
 	_publish(0.0, [])
 
 
@@ -138,6 +142,7 @@ func update(dt: float) -> void:
 		static_ice = clampf(static_ice + (rate * PITOT_K * STATIC_K - melt * 3.0) * dt, 0.0, 1.0)
 	_pitot_blocked = _latch(_pitot_blocked, pitot, PITOT_BLOCK)
 	_static_blocked = _latch(_static_blocked, static_ice, STATIC_BLOCK)
+	_auto_alt_air(rate)
 	var bleed := []
 	for i in _n:
 		if _engine_protected(i, running):
@@ -195,6 +200,28 @@ func _engine_protected(i: int, running: bool) -> bool:
 	if not "%d" in prop:
 		return Props.get_b(prop)
 	return _p.protection == "wing_and_engine" and Props.get_b(prop % (i + 1)) and Props.get_b("engines/%d/running" % (i + 1))
+
+
+## Alternate air that opens by itself (C172S: a spring-held door that the induction suction opens when the air filter
+## ices up): it opens above "alt_air_auto_at" inlet ice and shuts again once the inlet is clear and the aircraft is out
+## of icing conditions. A door the pilot opened (a lever) is left alone; one the pilot shut while it is still iced opens
+## again on the next check, as the real door does whenever the suction beats its spring.
+func _auto_alt_air(rate: float) -> void:
+	var at := float(_p.get("alt_air_auto_at", 0.0))
+	var prop := str(_p.engine_anti_ice_prop)
+	if at <= 0.0 or prop == "" or "%d" in prop or _p.protection == "none":
+		return
+	var worst := 0.0
+	for e in engines:
+		worst = maxf(worst, e)
+	if _auto_open and not Props.get_b(prop):
+		_auto_open = false  # shut by the pilot: no longer ours, so it can open again below
+	if not _auto_open and worst > at and not Props.get_b(prop):
+		_auto_open = true
+		Props.set_v(prop, true)
+	elif _auto_open and worst <= 0.0 and rate <= 0.0:
+		_auto_open = false
+		Props.set_v(prop, false)
 
 
 ## Thrust fraction engine i gives up to bleed air: its own anti-ice plus the wing's.

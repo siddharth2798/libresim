@@ -41,7 +41,8 @@ func test_tick_fuel_selector_line_and_leak_match() -> String:
 		tanks.append(40.0)
 	var inputs := func(t: float):
 		Props.set_v("fuel/tank_kg", tanks)
-		Props.set_v("controls/fuel/selector", 0 if (t >= 5.0 and t < 14.0) else 3)  # OFF 5..14 s: the line empties 6 s later
+		Props.set_v("controls/fuel/selector", 3)
+		Props.set_v("controls/fuel/shutoff", t >= 5.0 and t < 14.0)  # shut off 5..14 s: the line empties 6 s later
 		Props.set_v("failures/fuel_leak_left", t >= 20.0 and t < 25.0)
 	var pair := TickTwin.twin(FuelSystem, 30.0, inputs, func(n): n._ready(),
 		["fuel/available", "fuel/feed", "fuel/leak_kgs", "@_line"], 0.1, 0.05)
@@ -51,8 +52,8 @@ func test_tick_fuel_selector_line_and_leak_match() -> String:
 		if off_at < 0.0 and not row["fuel/available"]:
 			off_at = row["t"]
 	if absf(off_at - 11.0) > 0.2:
-		return "line fuel should run out about 6 s after the selector went OFF (11 s), got %.2f s" % off_at
-	return TickTwin.check("C172 fuel selector OFF, line fuel, tank leak", pair, {"@_line": 1.0 / 60.0 + 1e-6})
+		return "line fuel should run out about 6 s after the shutoff closed (11 s), got %.2f s" % off_at
+	return TickTwin.check("C172 fuel shutoff, line fuel, tank leak", pair, {"@_line": 1.0 / 60.0 + 1e-6})
 
 
 func test_tick_fuel_burn_in_the_flight_model_matches() -> String:

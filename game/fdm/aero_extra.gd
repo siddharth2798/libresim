@@ -8,8 +8,10 @@ extends RefCounted
 ##   extrapolation to 90 deg from the stall point and the aspect ratio:
 ##     CDmax = 1.11 + 0.018 AR;  CL = CDmax/2 sin 2a + A2 cos^2 a / sin a;  CD = CDmax sin^2 a + B2 cos a
 ##   with A2, B2 chosen so CL, CD equal the table's at the match point (no step). The change is added to the clamped table
-##   total, so ground effect, flaps and the control terms stay. Beyond 90 deg (a tail slide) the flow is reversed: the
-##   mirror angle, lift x -0.7.
+##   total, so ground effect, flaps and the control terms stay. Beyond 90 deg (a tail slide, or parked tail into wind) the
+##   flow is reversed: at the mirror angle m = 180 deg - |a| the flat-plate lift CDmax/2 sin 2m of the other sign x 0.7
+##   (no A2 term: its cos^2 / sin grows without bound as m -> 0) and CD = CDmax sin^2 m + cd_reverse cos m, so lift and
+##   drag are continuous at +-90 and +-180 deg. The strip terms below fade out between 73 and 90 deg.
 ##   Asymmetric stall (two-panel strip, a small piece of blade-element thinking): a roll rate p raises the local alpha of the
 ##   down-going half-wing and lowers the other's, alpha -/+ p y / V at the half-span station y = span_station b / 2. Each
 ##   half takes its lift from cl_curve [[alpha, CL attached, CL stalled], ...] (the tables' wing-body lift and its stall
@@ -22,7 +24,8 @@ extends RefCounted
 ##   still lifts; past the stall it is stalled too, so d_clr takes that term away. At high alpha the fuselage's side area
 ##   adds yaw damping (d_cnr): what lets opposite rudder stop a spin.
 ##   d_cm [[alpha rad, delta], ...]: added to the pitching moment coefficient: the tables' Cm is linear in alpha, which
-##   past the stall gives nose-down moments no real aircraft has at 60-90 deg.
+##   past the stall gives nose-down moments no real aircraft has at 60-90 deg, and unbounded ones (+-5.6) at 180 deg. The
+##   rows span -180..180 deg so the sum is bounded, small at 180 deg and continuous through it.
 ##   Both are 0 until past the stall (d_cm from its first row, the strip from kink_alpha), so cruise, climb and the approach
 ##   are unchanged; the stall itself changes a little (the C172's d_cm starts at 15 deg).
 ## "slipstream": the propeller's spiral slipstream hits one side of the fin (a clockwise propeller seen from behind: the
@@ -81,13 +84,13 @@ func coeff_delta(alpha: float) -> Vector2:
 	var v: Dictionary = _hi if alpha > 0.0 else _lo
 	if v.is_empty() or (alpha > 0.0 and alpha <= v.a) or (alpha <= 0.0 and alpha >= v.a):
 		return Vector2.ZERO
-	var a := alpha
-	var lift_sign := 1.0
-	if absf(a) > PI * 0.5:  # reversed flow: the mirror angle, weaker lift of the other sign
-		a = signf(a) * (PI - absf(a))
-		lift_sign = -0.7
-	var cc := viterna_at(v, a)
-	return Vector2(cc.x * lift_sign - float(v.cl), cc.y - float(v.cd))
+	if absf(alpha) <= PI * 0.5:
+		var cc := viterna_at(v, alpha)
+		return Vector2(cc.x - float(v.cl), cc.y - float(v.cd))
+	var m := PI - absf(alpha)  # reversed flow: the mirror angle, flat-plate lift of the other sign (see the header)
+	var cl := -0.7 * signf(alpha) * 0.5 * float(v.cdmax) * sin(2.0 * m)
+	var cd := float(v.cdmax) * sin(m) * sin(m) + float(post_stall.get("cd_reverse", 0.08)) * cos(m)
+	return Vector2(cl - float(v.cl), cd - float(v.cd))
 
 
 ## Applies post-stall to Aero's imperial sums {LIFT, DRAG, ROLL, PITCH, ...} (lbf, lbf ft) in place.
@@ -99,11 +102,14 @@ func apply_post_stall(sums: Dictionary, alpha: float, ctx: Dictionary) -> void:
 	var d := coeff_delta(alpha)
 	if d != Vector2.ZERO:
 		sums.LIFT += q_s * d.x * float(ctx.get("aero/function/kCLge", 1.0))
-		sums.DRAG = maxf(sums.DRAG + q_s * d.y, sums.DRAG)  # never less drag than the clamped table
-	var strip := strip_moments(alpha, float(ctx["aero/bi2vel"]) * float(ctx["velocities/p-aero-rad_sec"]),
-		float(ctx.get("aero/stall-hyst-norm", 0.0)))
-	sums.ROLL += strip.x * q_s * ctx["metrics/bw-ft"]
-	sums.YAW += strip.y * q_s * ctx["metrics/bw-ft"]
+		# forward flow: never less drag than the clamped table; reversed: the table's clamp means nothing there
+		sums.DRAG = maxf(sums.DRAG + q_s * d.y, sums.DRAG) if absf(alpha) <= PI * 0.5 else sums.DRAG + q_s * d.y
+	var fade := clampf((PI * 0.5 - absf(alpha)) / 0.3, 0.0, 1.0)  # the two-panel strip is a forward-flow model
+	if fade > 0.0:
+		var strip := strip_moments(alpha, float(ctx["aero/bi2vel"]) * float(ctx["velocities/p-aero-rad_sec"]),
+			float(ctx.get("aero/stall-hyst-norm", 0.0)))
+		sums.ROLL += strip.x * fade * q_s * ctx["metrics/bw-ft"]
+		sums.YAW += strip.y * fade * q_s * ctx["metrics/bw-ft"]
 	var r_hat: float = float(ctx["aero/bi2vel"]) * float(ctx["velocities/r-aero-rad_sec"])
 	sums.ROLL += table(post_stall.get("d_clr", []), alpha) * r_hat * q_s * ctx["metrics/bw-ft"]
 	sums.YAW += table(post_stall.get("d_cnr", []), alpha) * r_hat * q_s * ctx["metrics/bw-ft"]

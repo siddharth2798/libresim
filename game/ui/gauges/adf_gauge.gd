@@ -1,13 +1,15 @@
 extends Gauge
 ## ADF indicator (KI-227 style) with a rotatable compass card: needle shows the NDB's
 ## relative bearing; HDG knob (click halves / wheel) turns the card so the needle can
-## read magnetic bearing directly.
+## read magnetic bearing directly. The card heading is a control (CARD_PROP), so every copy of the
+## gauge (3D panel, 2D overlay) shows the same card and a saved flight keeps it. Stored in radians (SI, CLAUDE.md);
+## the knob steps in degrees.
 
-var _card := 0.0
+const CARD_PROP := "controls/adf/card_rad"
 
 
 func _draw_face(c: Vector2, r: float) -> void:
-	var cd := deg_to_rad(_card)
+	var cd := Props.get_f(CARD_PROP)
 	for i in 72:
 		var a := TAU * i / 72.0 - cd
 		var big := i % 2 == 0
@@ -28,4 +30,9 @@ func _draw_needles(c: Vector2, r: float) -> void:
 
 
 func _knob(d: float) -> void:
-	_card = fposmod(_card + d * (10.0 if Input.is_key_pressed(KEY_SHIFT) else 5.0), 360.0)
+	turn_card(d * (10.0 if Input.is_key_pressed(KEY_SHIFT) else 5.0))
+
+
+## Turns the card by `deg` degrees (wraps at a full turn).
+static func turn_card(deg: float) -> void:
+	Props.set_v(CARD_PROP, fposmod(Props.get_f(CARD_PROP) + deg_to_rad(deg), TAU))

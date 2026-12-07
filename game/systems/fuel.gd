@@ -2,10 +2,10 @@ class_name FuelSystem
 extends Node
 ## Which tanks feed the engines and whether they get fuel at all. Line fuel keeps the engines
 ## running ~line_s seconds after the supply is lost (starvation is not instant).
-## The aircraft's aircraft.json "systems.fuel" sets "feed": "selector" (C172: selector OFF / LEFT /
-## RIGHT / BOTH picks the tanks by side) or "all" (every tank with fuel feeds, no selector),
-## "line_s", "unusable_kg_per_tank" and "leak_kg_per_h" (what a leaking tank loses).
-## Inputs: controls/fuel/selector (0 off, 1 left, 2 right, 3 both), controls/fuel/shutoff
+## The aircraft's aircraft.json "systems.fuel" sets "feed": "selector" (C172S: selector LEFT / BOTH /
+## RIGHT picks the tanks by side; the separate red shutoff knob cuts the fuel) or "all" (every tank with
+## fuel feeds, no selector), "line_s", "unusable_kg_per_tank" and "leak_kg_per_h" (what a leaking tank loses).
+## Inputs: controls/fuel/selector (1 left, 2 right, 3 both; the dial order is ORDER), controls/fuel/shutoff
 ##         (true = closed), fuel/tank_kg (per tank, from the FDM),
 ##         failures/fuel_leak_left / _right (true -> the tanks on that side drain extra).
 ## Outputs: fuel/feed (per tank, fractions summing to 1), fuel/leak_kgs (per tank), fuel/available.
@@ -13,6 +13,8 @@ extends Node
 const DEFAULTS := {"feed": "selector", "line_s": 6.0, "unusable_kg_per_tank": 4.08, "leak_kg_per_h": 13.6}
 
 const TICK_HZ := 60.0  # docs/USAGE.md "Tick rates"
+const ORDER := [1, 3, 2]  # selector values in dial order, left to right: LEFT, BOTH, RIGHT
+const LABELS := {1: "LEFT", 2: "RIGHT", 3: "BOTH"}
 
 var _p := DEFAULTS.duplicate()
 var _tick := TickRate.new(TICK_HZ)
@@ -68,6 +70,14 @@ func update(dt: float) -> void:
 	Props.set_v("fuel/feed", feed)
 	Props.set_v("fuel/leak_kgs", leak)
 	Props.set_v("fuel/available", total > 0.0 or _line > 0.0)
+
+
+## Saved props from before the selector lost its OFF position (value 0): the selector goes to BOTH and the
+## shutoff knob closes instead, so the engine is still cut off from its fuel. Edits `props` in place.
+static func migrate_props(props: Dictionary) -> void:
+	if props.has("controls/fuel/selector") and not ORDER.has(int(props["controls/fuel/selector"])):
+		props["controls/fuel/selector"] = 3
+		props["controls/fuel/shutoff"] = true
 
 
 ## Saved with a flight situation (core/situation_systems.gd).

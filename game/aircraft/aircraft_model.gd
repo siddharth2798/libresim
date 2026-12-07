@@ -14,7 +14,9 @@ extends Node3D
 ##               raised by the contact's compression so tyres rest on the ground; fixed gear moves its wheel parts
 ##               the same way (TyreContact)
 ##   wheels      optional {<gear contact>: [glb node names]}: parts that move with that fixed-gear wheel (default:
-##               meshes named wheel / tyre / fairing / brake / strut nearest the contact)
+##               meshes named wheel / tyre / fairing / brake / strut nearest the contact); a named pivot carries
+##               its children (the C172's steering and wheel pivots), its tyre is found among them
+##   wheel_radius_m  optional {wheel_nose_rad | wheel_main_l_rad | wheel_main_r_rad: m} for the wheel spin drives
 ##   propellers  [{"pivot": name, "engine": unit index (0 = engine 1), "sign": +-1, "visual_rate": f}]
 ##               spins pivot_<name> about +X by sign * rpm/60 * TAU * dt * visual_rate (a turbofan's rpm is N1 in
 ##               percent, so a fan needs visual_rate near 0.75, a propeller 0.13)
@@ -27,6 +29,12 @@ const DEFAULTS := {
 	},
 	"propellers": [{"pivot": "prop", "engine": 0, "sign": -1.0, "visual_rate": 0.13}],
 }
+## Material.render_priority of the canopy glass and its rain pass (PERFORMANCE-RULES 17). Transparent order: ground
+## ribbons (0), apron and landing-light pools, runway and vehicle lights (1), the aircraft's light halos and lamp beams
+## (LightParts.PRIORITY 2: a wingtip light or beam seen from the cockpit sits behind the pane), this glass, the rain
+## on it, then clouds (CloudLayer.PRIORITY: alpha capped by the scene depth, cleared near the camera) and sun glare.
+const PRIO_GLASS := 3
+const PRIO_RAIN := 4
 
 var fdm_node: FdmNode
 var def: AircraftDef
@@ -114,10 +122,12 @@ func repaint() -> void:
 
 ## FlightGear glass uses an effect shader; make it a clear, slightly reflective pane. rain: draw drops / streaks on
 ## it (windshield_rain.gdshader, outer skin only). Tyres get a faint constant glow so they stay visible at night.
+## Brake discs are skipped by name: the c172p source gives RightWheelBrake the tyre material (wheel_mat) and
+## LeftWheelBrake exterior-parts, so only one brake would glow.
 static func lift_tyres(root: Node) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
-		if m.mesh == null:
+		if m.mesh == null or String(m.name).to_lower().contains("brake"):
 			continue
 		for i in m.mesh.get_surface_count():
 			var mat := m.mesh.surface_get_material(i)
@@ -133,9 +143,11 @@ static func lift_tyres(root: Node) -> void:
 static func fix_glass(root: Node, rain := false) -> void:
 	var glass := ShaderMaterial.new()
 	glass.shader = preload("res://aircraft/common/glass.gdshader")
+	glass.render_priority = PRIO_GLASS
 	if rain:
 		var drops := ShaderMaterial.new()
 		drops.shader = preload("res://aircraft/common/windshield_rain.gdshader")
+		drops.render_priority = PRIO_RAIN  # a next pass sorts by its own priority: after the pane it lies on
 		glass.next_pass = drops
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var m := (mi as MeshInstance3D).mesh
@@ -189,7 +201,7 @@ func _process(dt: float) -> void:
 ## down (ailerons, flaps), up (elevators, axis reversed), right (rudder); model.surfaces carries them.
 func _animate_glb(f: FDM, dt: float) -> void:
 	if _wheel_drives:
-		ModelDrives.roll_wheels(_wheels, f, dt)
+		ModelDrives.roll_wheels(_wheels, f, dt, _model.get("wheel_radius_m", {}))
 	for k in _pivots:
 		var s: Dictionary = _model.surfaces[k]
 		var v := ModelDrives.angle(k, s, f, _wheels)  # drives and "map": aircraft/model_drives.gd
