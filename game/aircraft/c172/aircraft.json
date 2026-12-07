@@ -20,6 +20,17 @@
 	"pilot_kg": 81.6,
 	"max_baggage_kg": 54.0,
 	"tank_gal": 28.0,
+	"performance": {
+		"_doc": "Landing numbers for challenge eligibility (training/challenge_fit.gd) and aircraft-relative challenge bands. landing_distance_m: from 50 ft to a full stop at weight_kg, sea level, ISA, dry paved level runway, no wind, flaps 30, power off, maximum braking. safety_factor multiplies it, the result is divided by the density ratio at the threshold. vso_kias: stall, landing configuration; vref_kias: approach speed, flaps 30. min_runway_width_m: narrowest runway the aircraft is offered.",
+		"weight_kg": 1157.0,
+		"vso_kias": 40.0,
+		"vref_kias": 65.0,
+		"landing_distance_m": 407.0,
+		"landing_roll_m": 175.0,
+		"min_runway_width_m": 10.0,
+		"safety_factor": 1.5,
+		"source": "Cessna 172S POH section 5 (2,550 lb, sea level, 59 F: 1,335 ft over a 50 ft obstacle, 575 ft ground roll; Vso 40 KIAS; approach 65 KIAS flaps 30). The sim's test cards (tests/test_fdm_cards.gd) reproduce the takeoff roll (960 ft) and the stalls, not the landing distance. Safety factor 1.5: the usual general-aviation margin on POH figures. Minimum width 10 m: the sim's own choice (span 11 m), no regulation."
+	},
 	"radio_type": "Cessna 172",
 	"atc": {"profile": "ga", "wake": "L"},
 	"cameras": {"chase": [16.0, 4.0], "wing": [-5.6, 0.9, 1.6], "tail": [0.0, 2.4, 6.8], "orbit_m": 18.0},
@@ -148,7 +159,7 @@
 	},
 	"damage": {
 		"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.6, "collapse_drop_m": 0.35,
-		"side_damage_ms": 3.0, "side_collapse_ms": 5.0, "main_load_w": 3.0, "nose_load_w": 1.6,
+		"side_damage_deg": 6.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6,
 		"prop_hubs_m": [[-0.88, 0.0, 0.926]]
 	},
 	"systems": {

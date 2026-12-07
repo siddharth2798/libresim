@@ -221,7 +221,7 @@ func _finish() -> void:
 	result_kind = "complete"
 	if challenge:
 		score = ChallengeScore.score(run)
-		score.merge(ChallengeScore.save_best(str(_lesson.id), int(score.total), int(score.stars)))
+		score.merge(ChallengeScore.save_best(str(_lesson.id), int(score.total), int(score.stars), str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID))))
 		(_hud as ChallengeHud).show_score(score)
 		if _markers:
 			_markers.clear_beacon()

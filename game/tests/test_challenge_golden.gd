@@ -1,0 +1,121 @@
+extends RefCounted
+## The guardrail of the derived challenge data (training/challenge_resolve.gd): the five challenges, resolved for the C172, equal a
+## frozen copy of challenges.json as it was before the data became derived (tests/golden/challenges_c172_v1.json: setup, abort
+## rules, steps, grade bands and weights, texts). Saved bests compare only while the bands and weights stand, so a difference is
+## a failure unless it is listed in DELIBERATE with the reason.
+
+const GOLDEN := "res://tests/golden/challenges_c172_v1.json"
+
+## What was changed on purpose: challenge id -> [[path in the frozen copy, new value, why]].
+## Setup keys: a challenge that did not state temp_c / qnh_hpa inherited the PILOT's Free-flight values (Session.begin_lesson
+## only overrides the keys a setup sets), so the air, and the stop line derived from it, differed from pilot to pilot.
+const DELIBERATE := {
+	"xwind_pune": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"],
+		["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320) was added: the Cessna's own challenge is unchanged"]],
+	"ils_mumbai_night": [
+		["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320) was added: the Cessna's own challenge is unchanged"],
+		["setup.temp_c", 27.0, "was inherited from the pilot; a monsoon night in Mumbai is about 27 C at sea level"],
+		["setup.qnh_hpa", 1004.0, "was inherited from the pilot; monsoon pressure is low, 1004 hPa"]],
+	"spot_juhu": [
+		["setup.temp_c", 28.0, "was inherited from the pilot; a Mumbai morning is about 28 C"],
+		["setup.qnh_hpa", 1012.0, "was inherited from the pilot; the game default, stated"]],
+	"short_konkan": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"]],
+	"strip_aamby": [["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320, flown light) was added: the Cessna's own challenge is unchanged"], ["summary", "A 1,200 m strip at 2,280 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
+		"the card said 2,260 ft; the threshold is 694 m = 2,277 ft in the runway data, so it is {elev_ft:10} now"]],
+}
+
+
+func _frozen() -> Array:
+	var j = JSON.parse_string(FileAccess.get_file_as_string(GOLDEN))
+	return j.challenges if j is Dictionary else []
+
+
+## "" when equal; else the path of the first difference. Numbers match to 1e-6.
+func _diff(a: Variant, b: Variant, path: String) -> String:
+	if a is Dictionary and b is Dictionary:
+		for k in a:
+			if not b.has(k):
+				return "%s.%s exists now, not in the frozen copy" % [path, k]
+		for k in b:
+			if not a.has(k):
+				return "%s.%s is gone" % [path, k]
+		for k in a:
+			var d := _diff(a[k], b[k], "%s.%s" % [path, k])
+			if d != "":
+				return d
+		return ""
+	if a is Array and b is Array:
+		if a.size() != b.size():
+			return "%s: %d items now, %d frozen" % [path, a.size(), b.size()]
+		for i in a.size():
+			var d := _diff(a[i], b[i], "%s[%d]" % [path, i])
+			if d != "":
+				return d
+		return ""
+	if (a is float or a is int) and (b is float or b is int):
+		return "" if absf(float(a) - float(b)) < 0.000001 else "%s: %s now, %s frozen" % [path, a, b]
+	return "" if a == b else "%s: '%s' now, '%s' frozen" % [path, a, b]
+
+
+func _set_path(d: Dictionary, path: String, v: Variant) -> void:
+	var parts := path.split(".")
+	var cur: Dictionary = d
+	for i in parts.size() - 1:
+		cur = cur[parts[i]]
+	cur[parts[parts.size() - 1]] = v
+
+
+func test_resolved_challenges_match_the_frozen_copy() -> String:
+	var frozen := _frozen()
+	if frozen.size() != 5:
+		return "the frozen copy should hold the five challenges, found %d" % frozen.size()
+	var errs := ChallengeCatalog.errors()
+	if not errs.is_empty():
+		return "the challenges do not resolve: %s" % errs[0]
+	if ChallengeCatalog.load_all().size() != frozen.size():
+		return "%d challenges now, %d frozen" % [ChallengeCatalog.load_all().size(), frozen.size()]
+	for want in frozen:
+		var id: String = want.id
+		for ch in DELIBERATE.get(id, []):
+			_set_path(want, ch[0], ch[1])
+		var got := ChallengeCatalog.find(id)
+		if got.is_empty():
+			return "%s is missing" % id
+		var d := _diff(got, want, id)
+		if d != "":
+			return d
+	return ""
+
+
+func test_every_deliberate_change_is_real() -> String:
+	# a listed change that changes nothing is stale: it would hide a later regression
+	var frozen := _frozen()
+	for want in frozen:
+		for ch in DELIBERATE.get(want.id, []):
+			var before = want.duplicate(true)
+			_set_path(before, ch[0], ch[1])
+			if _diff(before, want, want.id) == "":
+				return "%s: the listed change to %s is the frozen value already: remove it" % [want.id, ch[0]]
+	for id in DELIBERATE:
+		if _frozen().filter(func(c): return c.id == id).is_empty():
+			return "DELIBERATE names %s, which is not a frozen challenge" % id
+	return ""
+
+
+func test_the_resolved_challenge_is_the_plain_lesson_schema() -> String:
+	for c in ChallengeCatalog.load_all():
+		for k in ["vars", "per_aircraft", "shared"]:
+			if c.has(k):
+				return "%s: %s must not reach the game" % [c.id, k]
+		if c.setup.has("wind") or c.setup.has("da_ft"):
+			return "%s: the setup still has the derived keys" % c.id
+		for r in c.abort:
+			if r.has("id") or r.has("rule") or r.has("set") or r.steps[0] is String:
+				return "%s: an abort rule is not plain: %s" % [c.id, r]
+		for st in c.steps:
+			if st.has("id") or st.has("role"):
+				return "%s: a step keeps its id / role" % c.id
+		for g in c.grades:
+			if g.has("use") or g.good[0] is String:
+				return "%s: a grade is not plain: %s" % [c.id, g]
+	return ""

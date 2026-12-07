@@ -51,7 +51,10 @@ static func find(id: String) -> Dictionary:
 static func current() -> Dictionary:
 	if Session.training == "":
 		return {}
-	return ChallengeCatalog.find(Session.training) if Session.mode == "challenge" else find(Session.training)
+	if Session.mode == "challenge":  # as resolved for the aircraft flying it (its own bands, texts, weather)
+		var c := ChallengeCatalog.find(Session.training, str(Session.setup.get("aircraft", "")))
+		return c if not c.is_empty() else ChallengeCatalog.find(Session.training)
+	return find(Session.training)
 
 
 static func new_run(lesson: Dictionary) -> Dictionary:

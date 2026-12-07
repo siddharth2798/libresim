@@ -44,6 +44,40 @@ func test_challenges_page_starts_a_challenge() -> String:
 	return err
 
 
+## Free flight in the A320: every challenge is listed (each says which aircraft may fly it), a Cessna-only one is flown in the
+## Cessna and the A320 setup comes back (the aircraft choice itself: tests/test_challenge_picker.gd).
+func test_challenges_with_the_a320_chosen_in_free_flight() -> String:
+	var keep: Dictionary = Session.setup.duplicate(true)
+	Session.setup.aircraft = "a320"
+	var s := _open()
+	s.go("challenges")
+	var page: Control = s.screen("challenges").pages[0]
+	var err := ""
+	if page._cards.size() != ChallengeCatalog.load_all().size():
+		err = "all the challenges are listed, got %d" % page._cards.size()
+	else:
+		for c in page.start_requested.get_connections():
+			page.start_requested.disconnect(c.callable)
+		page.start()  # the first challenge, the Pune crosswind, is written for the A320 too: the Free-flight A320 flies it
+		if Session.setup.aircraft != "a320" or Session.training != "xwind_pune":
+			err = "the Pune crosswind offers the A320, which is the Free-flight aircraft (%s)" % Session.setup.aircraft
+		Session.end_lesson()
+		var juhu := -1
+		for k in page._list.size():
+			if page._list[k].id == "spot_juhu":
+				juhu = k
+		page._select(juhu)
+		page.start()
+		if err == "" and (Session.setup.aircraft != "c172" or Session.training != "spot_juhu"):
+			err = "a Cessna-only challenge is flown in the Cessna (%s)" % Session.setup.aircraft
+		Session.end_lesson()
+		if err == "" and Session.setup.aircraft != "a320":
+			err = "the Free-flight A320 comes back, got %s" % Session.setup.aircraft
+	_close(s)
+	Session.setup = keep
+	return err
+
+
 func test_challenge_marks_sit_on_the_runway_and_write_depth() -> String:
 	var m := ChallengeMarks.new()
 	add_child(m)
@@ -236,6 +270,10 @@ func test_challenge_score_and_clock_carry_the_time() -> String:
 
 
 func test_challenge_start_shows_the_goal_once_as_a_toast() -> String:
+	var others: Array = []  # a stack another suite left in the group would take the toast (show_intro uses the first one)
+	for o in get_tree().get_nodes_in_group("notifications"):
+		others.append(o)
+		o.remove_from_group("notifications")
 	var n := Notifications.new()
 	add_child(n)
 	var hud := _hud(ChallengeCatalog.find("spot_juhu"))
@@ -252,4 +290,7 @@ func test_challenge_start_shows_the_goal_once_as_a_toast() -> String:
 		err = "the toast is not part of the HUD"
 	hud.free()
 	n.free()
+	for o in others:
+		if is_instance_valid(o):
+			o.add_to_group("notifications")
 	return err

@@ -482,7 +482,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
         <li><a href="#training" data-ac="c172" data-k="training lessons takeoff cruise landing stars"><span class="no">PRA 1</span><span>Training</span></a></li>
-        <li><a href="#challenges" data-ac="c172" data-k="challenges score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
+        <li><a href="#challenges" data-k="challenges a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids"><span class="no">SET 1</span><span>Options and sound</span></a></li>
         <li><a href="#graphics" data-k="graphics preset low medium high ultra max fps blurry auto resolution motion blur renderer restart edge smoothing smaa fxaa shadows trees"><span class="no">SET 2</span><span>Graphics</span></a></li>
@@ -560,7 +560,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span>To land, see <a href="#ils-a320">Flying an ILS in the airliner</a>. The complete gate-to-gate flight is in <a href="#a320-walk">Flying the A320, start to finish</a>.</span></li>
 </ol>
 
-<p>Next: <a href="#glance">Controls at a glance</a>, then the aircraft chapter. For guided practice, try <a href="#training">Training</a> and <a href="#challenges">Challenges</a> (Cessna).</p>
+<p>Next: <a href="#glance">Controls at a glance</a>, then the aircraft chapter. For guided practice, try <a href="#training">Training</a> (Cessna) and <a href="#challenges">Challenges</a> (Cessna, and the A320 on two of them).</p>
 </section>
 
 <section id="glance">
@@ -1717,7 +1717,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <tbody>
     <tr><td>Hard landing</td><td>Sink past about 590 ft/min</td><td>Sink past about 510 ft/min</td></tr>
     <tr><td>Gear collapse</td><td>About 900 ft/min, or about 510 on the nosewheel</td><td>About 890 ft/min, or about 490 on the nosewheel</td></tr>
-    <tr><td>Sideways drift</td><td>Damage past about 6 kt, collapse past about 10</td><td>Damage past about 8 kt, collapse past about 14</td></tr>
+    <tr><td>Sideways drift (angle between nose and track at touchdown)</td><td>Damage past about 6°, collapse past about 10°</td><td>Damage past about 6°, collapse past about 12°</td></tr>
     <tr><td>Never exceed / V<sub>MO</sub></td><td>Over 163 KIAS for 2 s: an inspection note. Airframe damage over 185 (V<sub>D</sub>), breakup over 222</td><td>Over 350 KIAS for 2 s: an inspection note. Damage over 381 (V<sub>D</sub>), breakup over 438</td></tr>
     <tr><td>Flaps</td><td>Over 110 kt at 10°, 85 kt beyond: a note. The flaps jam about 20 % above that (132 and 102 kt)</td><td>Over the detent's V<sub>FE</sub> (CONF 1 230, 1+F 215, 2 200, 3 185, FULL 177): a note. They jam about 20 % above (276, 258, 240, 222, 212 kt)</td></tr>
     <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it</td><td>About +2.5 / −1.0 g</td></tr>
@@ -1769,20 +1769,34 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 </section>
 
-<section id="challenges" class="only-c172">
-<h2><span class="no">PRA 2</span><span class="badge c172">C172</span>Challenges</h2>
+<section id="challenges">
+<h2><span class="no">PRA 2</span><span class="badge c172">C172</span><span class="badge a320">A320</span>Challenges</h2>
 <p>Hard situations with no help and a score out of 1,000 to beat. Start them from the Challenges card (<kbd>3</kbd> on the home screen) or with <code>--challenge=</code> and an id from the table. They do not change your free-flight setup and never use live weather.</p>
 <div class="tbl"><table>
   <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
   <tbody>
-    <tr><td>Crosswind at Pune <code>xwind_pune</code></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
-    <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glide slope at 8 nm. Get both needles within one dot before 1,000 ft above the runway; losing the signal, or a needle at full scale below 1,000 ft, is a go-around</td><td>Localizer and glide slope in dots (average and worst), approach speed, touchdown</td></tr>
+    <tr><td>Crosswind at Pune <code>xwind_pune</code><br><small>Cessna and A320</small></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon (Cessna; the A320's is below)</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
+    <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code><br><small>Cessna and A320</small></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glide slope at 8 nm (the Cessna; the A320 starts at 9 nm). Get both needles within one dot before 1,000 ft above the runway; losing the signal, or a needle at full scale below 1,000 ft, is a go-around</td><td>Localizer and glide slope in dots (average and worst), approach speed, touchdown</td></tr>
     <tr><td>Spot landing at Juhu <code>spot_juhu</code></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
     <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. You start at 75 kt with flaps up: set full flaps and 61 kt, then stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
     <tr><td>Mountain strip at Aamby Valley <code>strip_aamby</code></td><td>Runway 32 of VAAV, 1,200 m long at 2,260 ft on the Sahyadri plateau. Late afternoon, 14 kt gusting 22 from the north-west, 34 °C at the strip. Density altitude is about 5,100 ft: the engine gives less, true airspeed is about 8 % above indicated, and the last two kilometres sink down the plateau's lee slope with thermals and gusts. The red line is 650 m in</td><td>Stopping point, touchdown point (first 250 m), staying on the 3° path, approach and touchdown speed, centreline, sink rate</td></tr>
   </tbody>
 </table></div>
-<p><strong>Aamby Valley tip:</strong> set flaps 20° and 65 kt plus half the gust (about 69) before 600 m out, add power early when the sink starts, close the throttle over the threshold and brake hard once the nose wheel is down.</p>
+<p class="only-c172"><strong>Aamby Valley tip:</strong> set flaps 20° and 65 kt plus half the gust (about 69) before 600 m out, add power early when the sink starts, close the throttle over the threshold and brake hard once the nose wheel is down.</p>
+<p><strong>Which aircraft.</strong> The Cessna flies all five. The A320 is offered on the Pune crosswind, the Mumbai ILS and, as a light short-field exercise, the Aamby Valley strip. The page says why it is not offered on the others: at Juhu (1,128 m) and the Konkan strip (992 m) the airliner would need about 2,500 m and 2,600 m, allowing for the thin air, the margin airlines keep and a dry runway. At Aamby Valley the loaded airliner would need about 2,750 m, so the A320 version is flown light (about 46.5 tonnes) and its fit was measured in the sim instead of taken from the airline rule. The game works this out from the runway and the weather, so a challenge written for several aircraft offers each one that fits and greys the others with the reason. Pick the aircraft in the row under the challenge's title; the card then shows that aircraft's own weather, goal and scoring. A choice applies to that challenge only and never changes your free-flight setup. Each aircraft keeps its own best score for a challenge.</p>
+<div class="only-a320">
+<h3><span class="badge a320">A320</span>The A320 on Pune, Mumbai and Aamby Valley</h3>
+<p>All three are flown <strong>by hand</strong>. Engaging an autopilot ends the run ("not completed"). The autothrust and the flight director may stay on, as on a real approach.</p>
+<ul>
+  <li><strong>Pune.</strong> 22 kt straight across from the right, gusting 28 (the A320's crosswind limit is about 33 kt), a hot afternoon, about 59.7 tonnes. You start 5 nm out at 1,650 ft and 160 kt, CONF 2, gear down, on the 3° path: set CONF 3 and CONF FULL and the approach speed before 500 ft.</li>
+  <li><strong>Mumbai.</strong> Runway 27 at night in heavy rain, 17 kt of headwind and 9.5 kt of crosswind from the left, gusting 26, about 62.8 tonnes. You start 9 nm out at 2,500 ft and 160 kt, below the glide slope. Capture both needles, be stable by 1,000 ft, fly to 200 ft, then land when the lights appear.</li>
+  <li><strong>Aamby Valley.</strong> No airline could use this 1,196 m strip: this is a short-field exercise with a light airliner, about 46.5 tonnes. You start 4 nm out at 1,320 ft and 160 kt on the 3° path in gusty, thermal air, 5,100 ft density altitude. Be stable by 500 ft at about 120 kt, aim for the first 150 to 400 m, then <strong>select autobrake MAX before landing and full reverse</strong> as soon as the spoilers are out. The red line is 1,000 m in; stopping before 900 m scores full marks, and with no brakes the airliner runs off the end or stops only metres before it.</li>
+  <li><strong>Approach speed (Vapp).</strong> The card gives it: Vls plus a third of the headwind, at least 5 kt and at most 15 kt (135 kt at Pune, 139 at Mumbai, about 120 kt at Aamby at its light weight). The airliner's managed speed adds only 5 kt, so set the speed yourself on the FCU. Be stable by 500 ft at Pune and Aamby Valley and 1,000 ft at Mumbai: CONF FULL, within 15 kt above or 8 kt below Vapp, sinking no faster than 1,000 ft a minute.</li>
+  <li><strong>Crosswind technique.</strong> Crab into the wind on final and keep the track on the centreline. At about 30 ft start the flare, line the nose up with the runway using the rudder, and hold the sidestick into the wind to stop the drift. Thrust levers to idle at 20 ft. The gear takes a few degrees of crab at touchdown: more than about 6° between the nose and the track damages it, and more than about 12° folds it, so the nose-off-the-line score is full inside 1.5°.</li>
+  <li><strong>Roll-out.</strong> The ground spoilers come out by themselves with the thrust levers at idle. Select idle reverse and autobrake MED, keep straight with the rudder and the sidestick, and slow to walking pace. Stopping distance is not scored at Pune and Mumbai (the runways are very long); at Aamby Valley it is the main score.</li>
+  <li><strong>Scored on</strong> the same items as the Cessna's, with airliner limits: touchdown within the first 300 to 600 m, a sink rate under 300 ft a minute (over 512 is a hard landing), and your speed against Vapp.</li>
+</ul>
+</div>
 <ul>
   <li>While you fly there is no clock and no card: a short note with the goal shows at the start and fades after ten seconds. There are no hints, gauges or markers, but warnings that stand for real cues still sound, and the marks that are part of the task (the white bar, the red line) are on the ground.</li>
   <li>The report at the end shows the goal, the steps you completed and the time you flew. On a finished run it also gives the score, one to three stars (550 and 800 are the steps), each scored item as a percentage, and your best. Your best only goes up.</li>
@@ -1995,7 +2009,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><code>--fail=ID[,ID]</code> <code>--fail=ID@min</code></td><td>Failures at start, or after N minutes</td></tr>
     <tr><td><code>--random-failures</code></td><td>One random failure between 2 and 30 minutes</td></tr>
     <tr><td><code>--lesson=</code></td><td>takeoff, cruise or landing, then optional ,full ,light or ,off</td></tr>
-    <tr><td><code>--challenge=ID</code></td><td>xwind_pune, ils_mumbai_night, spot_juhu, short_konkan or strip_aamby</td></tr>
+    <tr><td><code>--challenge=ID</code></td><td>xwind_pune, ils_mumbai_night, spot_juhu, short_konkan or strip_aamby. With <code>--aircraft=</code> the aircraft must be one the challenge offers; if not, the reason is printed and nothing starts</td></tr>
     <tr><td><code>--menu</code></td><td>Open the start screen filled with these options</td></tr>
     <tr><td><code>--view=</code></td><td>cockpit, chase, orbit, free, tower, wing, tail, flyby</td></tr>
     <tr><td><code>--quality=</code></td><td>low, medium, high, ultra, max</td></tr>

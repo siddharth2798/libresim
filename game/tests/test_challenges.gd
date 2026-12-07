@@ -2,15 +2,7 @@ extends RefCounted
 ## Challenges (training/challenges.json, challenge_catalog.gd, challenge_score.gd, training_snapshot.gd, core/setup_radios.gd,
 ## training_cli.gd, home screen third mode).
 
-const OPS := [">=", "<=", ">", "<", "==", "abs<", "abs>", "between"]
-const METRICS := ["ias", "gs", "agl", "alt", "vs", "hdg", "bank", "pitch", "throttle", "rpm", "flaps", "wow", "brake", "pitch_in",
-	"along", "cross", "gp", "gp_dev", "dist", "rem", "crab", "drift", "mark", "hat", "td_sink", "loc", "gs_dots", "ils_ok"]
 const BESTS := "user://_test_challenges_bests.json"
-
-
-func _bad_cond(c: Array) -> bool:
-	var m := str(c[0]).trim_prefix("d_")
-	return c.size() != 3 or not str(c[1]) in OPS or not m in METRICS
 
 
 func test_challenges_are_well_formed() -> String:
@@ -23,39 +15,17 @@ func test_challenges_are_well_formed() -> String:
 		for k in ["id", "title", "summary", "goal", "setup", "steps", "grades", "aircraft"]:
 			if not c.has(k):
 				return "challenge %s lacks %s" % [c.get("id", "?"), k]
-		if c.aircraft != ["c172"]:
-			return "%s: the first challenges are written for the C172" % c.id
-		var names := []
-		for st in c.steps:
-			for cond in st.done:
-				if _bad_cond(cond):
-					return "bad condition %s in %s" % [cond, c.id]
-			for t in st.get("track", []):
-				if not str(t.reduce) in ["absmax", "max", "min", "avg", "absavg"] or not str(t.metric) in METRICS \
-						or (t.get("when", []) as Array).any(_bad_cond):
-					return "bad track %s in %s" % [t, c.id]
-				names.append("trk:" + str(t.name))
-			for r in st.get("record", []):
-				names.append("rec:" + str(r.name))
-		for g in c.grades:
-			if not ("%s:%s" % [g.source, g.name]) in names:
-				return "%s: grade %s reads nothing the steps track or record" % [c.id, g.name]
-			if float(g.get("weight", 1.0)) <= 0.0:
-				return "%s: grade %s has no weight" % [c.id, g.name]
-		for r in c.get("abort", []):
-			var rng: Array = r.steps
-			if int(rng[0]) < 0 or int(rng[1]) >= c.steps.size() or int(rng[1]) < int(rng[0]):
-				return "bad abort range %s in %s" % [rng, c.id]
-			for cond in r.when:
-				if _bad_cond(cond):
-					return "bad abort condition %s in %s" % [cond, c.id]
-		for m in c.get("marks", []):
-			if not str(m) in ["spot", "stop_line"]:
-				return "%s: unknown mark %s" % [c.id, m]
-		if "spot" in c.get("marks", []) and not c.has("mark_m"):
-			return "%s: a spot needs mark_m" % c.id
-		if "stop_line" in c.get("marks", []) and not c.has("stop_m"):
-			return "%s: a stop line needs stop_m" % c.id
+		if c.aircraft.is_empty() or c.aircraft.any(func(a): return not str(a) in AircraftDef.list_ids()):
+			return "%s: every candidate aircraft must be installed: %s" % [c.id, c.aircraft]
+		if not ChallengeFit.check(c, str(c.aircraft[0])).ok:
+			return "%s: the first candidate must fit its own challenge: %s" % [c.id, ChallengeFit.check(c, str(c.aircraft[0])).reasons]
+		# conditions, tracks, grades that read nothing, abort ranges, marks, bands: the load-time validator
+		# (training/challenge_validate.gd; each class of bad input is rejected in tests/test_challenge_resolve.gd)
+		var errs := ChallengeValidate.entry_errors(c)
+		if not errs.is_empty():
+			return str(errs[0])
+	if not ChallengeCatalog.errors().is_empty():
+		return "challenges.json does not validate: %s" % ChallengeCatalog.errors()[0]
 	return ""
 
 

@@ -4,6 +4,8 @@ extends RefCounted
 ## "damage": touchdown and gear thresholds, propeller hubs); DEFAULTS are the C172S's (POH / FAR 23).
 ## - Landing gear: touchdown sink rate (per wheel) > HARD -> hard landing (damage), > COLLAPSE -> that gear collapses (a
 ##   scraping structure point lowered by COLLAPSE_DROP). Nose gear is weaker. Gear loads > N x static also collapse it.
+##   First main-wheel contact with a slip angle (atan of sideways over forward wheel speed) above side_damage_deg -> gear
+##   damaged; above side_collapse_deg -> that gear folds.
 ## - Prop strike: lowest propeller tip below the ground while turning -> engine destroyed.
 ## - Structure contacts (tail, wingtips, nose skid, collapsed gear) with high vertical speed, or sliding at speed -> crash.
 ## - Water contact (land class 255) -> ditching (crash). Trees / terrain impact -> crash.
@@ -26,13 +28,14 @@ const KT := 0.514444
 const OVER_S := 2.0  # s over a speed limit before it counts (a gust or a slat / flap transition is not an exceedance)
 const REARM_S := 0.5  # a contact must be off the ground this long before it counts as a new touch
                       # (debounces touchdown / tail-strike events while a skid or wheel chatters)
+const SLIP_MIN_SPEED := 10.0  # m/s: forward speed floor of the slip angle (a nearly stopped wheel has no meaningful angle)
 const DEFAULTS := {
 	"hard_landing_ms": 3.0,  # m/s (~590 fpm) at the wheel
 	"collapse_ms": 4.6,  # m/s (~900 fpm)
 	"nose_collapse_ms": 2.6,  # m/s, nose or tail wheel
 	"collapse_drop_m": 0.35,  # m the airframe sinks onto a failed leg
-	"side_damage_ms": 3.0,  # m/s sideways drift of a main wheel at touchdown (~6 kt)
-	"side_collapse_ms": 5.0,  # m/s (~10 kt): gear folds / ground loop
+	"side_damage_deg": 6.0,  # slip angle of a main wheel at touchdown (sideways speed against forward speed): gear damaged
+	"side_collapse_deg": 10.0,  # degrees: gear folds / ground loop (the C172's old 3 / 5 m/s at 55 kt)
 	"main_load_w": 3.0,  # main gear force limit, multiples of aircraft weight (backstop)
 	"nose_load_w": 1.6,  # nose / tail wheel force limit (weaker)
 }
@@ -105,6 +108,13 @@ func reset() -> void:
 var _last_hard_t := -INF  # sim time of the last hard-landing / side-load event
 var _last_side_t := -INF
 
+## Slip angle (degrees, unsigned) of a tyre moving `v_lat` sideways and `v_long` forward (m/s): what its side load follows
+## (a tyre's cornering force is a function of the angle, not of the sideways speed: 4 m/s is 3.3 degrees at an airliner's
+## 70 m/s and 8 degrees at a Cessna's 28 m/s). The forward speed has a floor, SLIP_MIN_SPEED.
+static func slip_deg(v_lat: float, v_long: float) -> float:
+	return rad_to_deg(atan2(absf(v_lat), maxf(absf(v_long), SLIP_MIN_SPEED)))
+
+
 func _event(msg: String) -> void:
 	events.append(msg)
 
@@ -144,13 +154,14 @@ func update(f: FDM, dt: float, contact_info: Dictionary, surface: Callable) -> v
 			var limit_v: float = p.nose_collapse_ms if is_nose else p.collapse_ms
 			var limit_f: float = weight * (p.nose_load_w if is_nose else p.main_load_w)
 			var drift: float = absf(info.get("vlat", 0.0))
-			if first and not is_nose and drift > p.side_collapse_ms:
-				_fail_gear(c, "%s gear folded: touched down drifting sideways at %.0f kt (side load)" % [c.name.to_lower().replace("_", " "), drift / KT])
+			var slip := slip_deg(drift, info.get("vlong", 0.0))
+			if first and not is_nose and slip > p.side_collapse_deg:
+				_fail_gear(c, "%s gear folded: touched down %.0f degrees off its heading, drifting sideways at %.0f kt (side load)" % [c.name.to_lower().replace("_", " "), slip, drift / KT])
 				continue
-			if first and not is_nose and drift > p.side_damage_ms and f.time - _last_side_t > 1.0:
+			if first and not is_nose and slip > p.side_damage_deg and f.time - _last_side_t > 1.0:
 				_last_side_t = f.time
 				structure_damaged = true
-				_event("Side-load landing: drifting %.0f kt at touchdown — gear damaged (use a crab/wing-low correction)" % (drift / KT))
+				_event("Side-load landing: %.0f degrees of drift, %.0f kt sideways at touchdown — gear damaged (use a crab/wing-low correction)" % [slip, drift / KT])
 			if first:
 				_touchdown(f, c.name, c.role, vz)
 				if vz > limit_v:

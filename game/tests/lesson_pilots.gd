@@ -4,11 +4,16 @@ extends RefCounted
 ## property tree like the keyboard would (controls/*, +1 pitch = pull = nose up) on top of the
 ## attitude loops of tests/e2e/e2e_pilot.gd (`pl`: pitch_tgt, roll_tgt, hdg_tgt, active).
 ## `p` is the probe (ts = TrainingSession, pl = the attitude pilot, args, t, st = pilot state).
-## Pilot kinds (--pilot=): good, plus faults that should end a lesson gracefully.
+## Pilot kinds (--pilot=): good, plus faults that should end a lesson gracefully. An A320 flight goes to lesson_pilots_a320.gd.
+
+const A320Crew := preload("res://tests/lesson_pilots_a320.gd")
 
 
 static func tick(p: Node, dt: float) -> void:
 	if p.ts.run.is_empty():
+		return
+	if str(Session.setup.get("aircraft", "")) == "a320":  # an A320 challenge (probe-only draft): its own crew, tests/lesson_pilots_a320.gd
+		A320Crew.tick(p, dt)
 		return
 	match Session.training:
 		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach

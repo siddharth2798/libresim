@@ -126,6 +126,11 @@ static func _wind(ac: AircraftDef, setup: Dictionary, rwy: Dictionary, out: Arra
 		out.append(_item("weather", "bad", "crosswind", "Crosswind %d kt, above %d kt" % [maxi(roundi(cross), int(lim) + 1), int(lim)]))
 
 
+## runways.json "runways", parsed once and shared (training/challenge_fit.gd reads it too); [] when the data is not installed.
+static func runways() -> Array:
+	return _load_runways()
+
+
 static func _load_runways() -> Array:
 	if _runways.is_empty() and FileAccess.file_exists(Paths.data("runways.json")):
 		var d = Paths.load_json("runways.json")

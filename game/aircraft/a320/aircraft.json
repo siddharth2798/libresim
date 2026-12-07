@@ -47,6 +47,17 @@
  "empty_kg": 43277.0,
  "pilot_kg": 0.0,
  "max_baggage_kg": 5000.0,
+ "performance": {
+  "_doc": "Landing numbers for challenge eligibility (training/challenge_fit.gd) and aircraft-relative challenge bands. landing_distance_m: from the threshold (about 50 ft) to a full stop at weight_kg, sea level, ISA, dry paved level runway, no wind, CONF FULL, medium autobrake. safety_factor multiplies it, the result is divided by the density ratio at the threshold. vso_kias: 1 g stall speed (Vs1g), CONF FULL; vref_kias: Vls, CONF FULL (Vapp = Vls + 5). min_runway_width_m: narrowest runway the aircraft is offered.",
+  "weight_kg": 63700.0,
+  "vso_kias": 109.4,
+  "vref_kias": 134.1,
+  "landing_distance_m": 1410.0,
+  "landing_roll_m": 1071.0,
+  "min_runway_width_m": 30.0,
+  "safety_factor": 1.67,
+  "source": "The sim's own landing check, re-run 2026-12-07 (tests/probe_a320_landing.tscn --autobrake=med, docs/A320-STATUS.md Landing check: VABB 27, calm, 63.6 t at touchdown, CONF FULL, Vapp = Vls + 5 = 139 kt, medium autobrake, idle reverse, scripted pilot): ld50_m 1,408 (50 ft to a stop; touchdown 388 m past the threshold, 1,071 m rollout); Vs1g 109.4 and Vls 134.1 kt from the same check. Not checked against the FCOM landing-distance tables. Safety factor 1.67: the airline dispatch rule (dry runway: landing distance at most 60 percent of the runway). Minimum width 30 m: ICAO Annex 14 code letter C."
+ },
  "radio_type": "A320",
  "atc": {
   "profile": "airline",
@@ -1227,8 +1238,8 @@
   "collapse_ms": 4.5,
   "nose_collapse_ms": 2.5,
   "collapse_drop_m": 0.8,
-  "side_damage_ms": 4.0,
-  "side_collapse_ms": 7.0,
+  "side_damage_deg": 6.0,
+  "side_collapse_deg": 12.0,
   "main_load_w": 2.8,
   "nose_load_w": 1.6,
   "prop_hubs_m": []

@@ -2,7 +2,9 @@ extends HBoxContainer
 ## Start screen: Challenges (the home screen's third mode). Pick a challenge (cards with your best stars); the right side
 ## shows the chosen one: its goal, the conditions, what is scored, where you start (text and the start on a small airport
 ## diagram, LessonMap) and your best score. Challenges are flown with no coaching and scored out of 1000
-## (training/challenges.json, challenge_catalog.gd, challenge_score.gd; bests in user://challenges.json). The START
+## (training/challenges.json, challenge_catalog.gd, challenge_score.gd; bests in user://challenges.json, one per aircraft).
+## A challenge written for several aircraft shows a row to choose one (challenge_aircraft_row.gd); an aircraft whose runway
+## is too short, or that the challenge is not written for, is greyed with the reason (challenge_fit.gd). The START
 ## CHALLENGE button is the start screen's bottom bar (it calls start()); summary() is the text next to it.
 
 signal changed
@@ -22,11 +24,13 @@ var _scored: VBoxContainer
 var _where: Label
 var _diagram: AirportDiagram
 var _best: Label
+var _aircraft: ChallengeAircraftRow
+var _picks := {}  # challenge id -> the aircraft the player lit (kept while the page is open)
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 28)
-	_list = ChallengeCatalog.for_aircraft(str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
+	_list = ChallengeCatalog.load_all()  # every challenge; each one's aircraft row says which aircraft may fly it (ChallengeFit)
 	_build_left()
 	_build_right()
 	visibility_changed.connect(_when_shown)
@@ -53,7 +57,7 @@ func _build_left() -> void:
 	var group := ButtonGroup.new()
 	var bests := ChallengeScore.load_bests()
 	for i in _list.size():
-		var c := LessonCard.new().setup(i, _list[i], int((bests.get(_list[i].id, {}) as Dictionary).get("stars", 0)))
+		var c := LessonCard.new().setup(i, _list[i], int(ChallengeScore.entry(bests, str(_list[i].id), pick_of(_list[i])).get("stars", 0)))
 		c.button_group = group
 		c.pressed.connect(_select.bind(i))
 		left.add_child(c)
@@ -78,6 +82,9 @@ func _build_right() -> void:
 	head.add_child(_badge)
 	_conditions = MenuTheme.note("")
 	right.add_child(_conditions)
+	_aircraft = ChallengeAircraftRow.new()
+	_aircraft.picked.connect(_pick)
+	right.add_child(_aircraft)
 	_summary = _wrapped(right, "")
 	_summary.add_theme_font_size_override("font_size", 17)
 	var cols := HBoxContainer.new()
@@ -126,11 +133,37 @@ func _wrapped(parent: Control, text: String) -> Label:
 	return l
 
 
+## The aircraft this challenge would be flown in: the one the player lit, else the Free-flight aircraft when it is eligible, else the
+## first eligible one (ChallengeFit.choices).
+func pick_of(c: Dictionary) -> String:
+	var want := str(_picks.get(str(c.id), ""))
+	var ch := ChallengeFit.choices(c, str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
+	if want != "" and ch.options.any(func(o): return o.id == want and o.ok):
+		return want
+	return str(ch.default)
+
+
+## The player lit an aircraft of the chosen challenge.
+func _pick(id: String) -> void:
+	_picks[str(_list[_sel].id)] = id
+	_select(_sel)
+
+
+## The challenge as the chosen aircraft flies it: its own weather, texts and bands (per_aircraft), else the listed one.
+func shown(c: Dictionary) -> Dictionary:
+	var v := ChallengeCatalog.find(str(c.id), pick_of(c))
+	return v if not v.is_empty() else c
+
+
 func _select(i: int) -> void:
 	_sel = i
-	var c: Dictionary = _list[i]
+	var base: Dictionary = _list[i]
+	var c := shown(base)
 	_title.text = str(c.title)
-	_badge.text = LessonInfo.aircraft_name(c).to_upper()
+	var many := ChallengeFit.candidates(base).size() > 1
+	_aircraft.show_choices(ChallengeFit.choices(base, "").options, pick_of(base), many)
+	_badge.visible = not many  # one aircraft: a plain badge; several: the row names them
+	_badge.text = LessonInfo.aircraft_name(base).to_upper()
 	_conditions.text = LessonInfo.conditions(c.get("setup", {}))
 	_summary.text = str(c.get("summary", ""))
 	_goal.text = str(c.get("goal", ""))
@@ -148,10 +181,10 @@ func _select(i: int) -> void:
 func _refresh_bests() -> void:
 	var bests := ChallengeScore.load_bests()
 	for i in _cards.size():
-		_cards[i].set_stars(int((bests.get(_list[i].id, {}) as Dictionary).get("stars", 0)), int(_list[i].get("minutes", 5)))
+		_cards[i].set_stars(int(ChallengeScore.entry(bests, str(_list[i].id), pick_of(_list[i])).get("stars", 0)), int(_list[i].get("minutes", 5)))
 	if _list.is_empty():
 		return
-	var e: Dictionary = bests.get(_list[_sel].id, {})
+	var e := ChallengeScore.entry(bests, str(_list[_sel].id), pick_of(_list[_sel]))  # the chosen aircraft's own best
 	_best.text = "Your best: %d / 1000  (%d attempt%s)" % [int(e.best), int(e.attempts), "" if int(e.attempts) == 1 else "s"] if not e.is_empty() else "Not flown yet"
 
 
@@ -159,12 +192,17 @@ func _refresh_bests() -> void:
 func summary() -> String:
 	if _list.is_empty():
 		return "No challenges found."
-	return "%s  ·  %s" % [_list[_sel].title, LessonInfo.conditions(_list[_sel].get("setup", {}))]
+	var c := shown(_list[_sel])
+	var who := ""
+	if ChallengeFit.candidates(c).size() > 1:
+		who = "  ·  " + ChallengeFit.short_name(AircraftDef.load_def(pick_of(c)))
+	return "%s%s  ·  %s" % [c.title, who, LessonInfo.conditions(c.get("setup", {}))]
 
 
-## START CHALLENGE: write the challenge into Session.setup and ask the start screen to fly it.
+## START CHALLENGE: write the challenge into Session.setup (with the chosen aircraft, for this challenge only) and ask the start
+## screen to fly it.
 func start() -> void:
 	if _list.is_empty():
 		return
-	ChallengeCatalog.begin(_list[_sel])
+	ChallengeCatalog.begin(_list[_sel], pick_of(_list[_sel]))
 	start_requested.emit()

@@ -1,0 +1,190 @@
+extends Node
+## The aircraft choice on the Challenges page (ui/menu/challenges_page.gd, challenge_aircraft_row.gd): a fake challenge written for
+## two aircraft (the Cessna and the A320, on a synthetic runway, tests/test_challenge_fit.gd) and a fake Cessna-only one.
+## Built headless: structure and behaviour (the look is checked with tests/debug_challenge_picker.tscn).
+
+const Fit := preload("res://tests/test_challenge_fit.gd")
+const BESTS := "user://_test_challenge_picker_bests.json"
+
+var _keep_setup := {}
+var _keep_backup := {}
+var _keep_runways: Array = []
+var _fake := {}
+var _screen: Control
+
+
+## Put the fake challenge (candidates `aircraft`, a `length` m runway) in the catalog and open the start screen on the Challenges page.
+func _open(aircraft: Array, length: float, free_aircraft := "c172") -> Control:
+	ChallengeCatalog.load_all()  # resolved against the real runways, before they are swapped for the synthetic one
+	_keep_setup = Session.setup.duplicate(true)
+	_keep_backup = Session._lesson_backup.duplicate(true)
+	Session._lesson_backup = {}
+	Session.setup.aircraft = free_aircraft
+	_keep_runways = SetupChecks._runways
+	SetupChecks._runways = Fit.rw("ZZZZ", length, 45.0, 10.0)
+	_fake = Fit.fake("ZZZZ", aircraft)
+	ChallengeCatalog.load_all().append(_fake)
+	Session.skip_menu = false
+	_screen = load("res://ui/menu/start_screen.tscn").instantiate()
+	add_child(_screen)
+	_screen.go("challenges")
+	var page: Control = _screen.screen("challenges").pages[0]
+	for c in page.start_requested.get_connections():  # the real handler would load the flight scene
+		page.start_requested.disconnect(c.callable)
+	page._select(page._list.size() - 1)
+	return page
+
+
+func _close() -> void:
+	_screen.free()
+	ChallengeCatalog.load_all().erase(_fake)
+	SetupChecks._runways = _keep_runways
+	Session.end_lesson()
+	Session.setup = _keep_setup
+	Session._lesson_backup = _keep_backup
+
+
+func test_the_picker_greys_an_aircraft_that_does_not_fit_and_says_why() -> String:
+	var page := _open(["c172", "a320"], 1196.0)
+	var row: ChallengeAircraftRow = page._aircraft
+	var err := ""
+	if not row._seg.visible or page._badge.visible:
+		err = "two candidates: the row replaces the badge"
+	elif row.button_of("c172") == null or row.button_of("c172").disabled or not row.button_of("c172").button_pressed:
+		err = "the Cessna fits: selectable and lit (the Free-flight aircraft)"
+	elif row.button_of("a320") == null or not row.button_of("a320").disabled:
+		err = "the A320 needs more than 1,196 m: greyed"
+	elif not row._note.visible or not row._note.text.begins_with("Runway 1,196 m: the A320-family needs about "):
+		err = "the reason is on screen under the row: '%s'" % row._note.text
+	elif not row.button_of("a320").tooltip_text.contains("needs about"):
+		err = "and in the tooltip"
+	elif page.summary().find("Cessna 172S") < 0:
+		err = "the bar names the aircraft: %s" % page.summary()
+	if err == "":
+		var free: Dictionary = Session.setup.duplicate(true)
+		page.start()
+		if Session.setup.aircraft != "c172" or Session.training != "fake_multi":
+			err = "START flies the lit aircraft (%s, %s)" % [Session.setup.aircraft, Session.training]
+		Session.end_lesson()
+		if err == "" and Session.setup != free:
+			err = "the Free-flight setup is unchanged after the challenge"
+	_close()
+	return err
+
+
+func test_the_free_flight_aircraft_is_the_default_when_it_fits_and_the_pick_starts_that_aircraft() -> String:
+	var page := _open(["c172", "a320"], 4000.0, "a320")
+	var row: ChallengeAircraftRow = page._aircraft
+	var err := ""
+	if row.chosen() != "a320" or row.button_of("a320").disabled:
+		err = "Free-flight aircraft A320 fits 4,000 m: the default (lit '%s')" % row.chosen()
+	else:
+		var before := row.button_of("c172")
+		before.pressed.emit()
+		if row.button_of("c172") != before:
+			err = "the segments are not rebuilt inside the press that lit one (a locked object cannot be freed)"
+		elif page.pick_of(_fake) != "c172" or row.chosen() != "c172":
+			err = "lighting the Cessna picks it: %s / %s" % [page.pick_of(_fake), row.chosen()]
+		else:
+			page.start()
+			if Session.setup.aircraft != "c172" or Session._lesson_backup.get("aircraft") != "a320":
+				err = "the Cessna flies it, the Free-flight A320 is kept for the way back (%s, %s)" % [Session.setup.aircraft, Session._lesson_backup.get("aircraft")]
+			Session.end_lesson()
+			row.button_of("a320").pressed.emit()
+			page.start()
+			if err == "" and (Session.setup.aircraft != "a320" or Session.training != "fake_multi"):
+				err = "the A320 flies it when lit: %s" % Session.setup.aircraft
+			Session.end_lesson()
+			if err == "" and Session.setup.aircraft != "a320":
+				err = "Free-flight setup unchanged: %s" % Session.setup.aircraft
+	_close()
+	return err
+
+
+func test_a_single_candidate_challenge_shows_a_badge_and_why_the_others_are_not_offered() -> String:
+	var page := _open(["c172"], 4000.0)  # a runway the A320 fits, but the challenge is not written for it
+	var err := ""
+	if page._aircraft._seg.visible or not page._badge.visible or page._badge.text.find("CESSNA") < 0:
+		err = "one candidate: the plain badge, no row"
+	elif page._aircraft._note.text != "Other aircraft are not offered:\nA320-family: Not yet written for this aircraft":
+		err = "the A320 that would fit says it is not written for this challenge: '%s'" % page._aircraft._note.text
+	_close()
+	return err
+
+
+func test_a_single_candidate_challenge_on_a_short_runway_gives_the_length_as_the_reason() -> String:
+	var page := _open(["c172"], 900.0)
+	var note: String = page._aircraft._note.text
+	var err := "" if note.contains("\nRunway 900 m: the A320-family needs about ") else "a short runway is the reason, not 'not yet written': '%s'" % note
+	_close()
+	return err
+
+
+func test_the_a320_is_offered_on_exactly_pune_mumbai_and_the_light_aamby_strip() -> String:
+	var ids := []
+	for c in ChallengeCatalog.load_all():
+		if "a320" in ChallengeFit.eligible(c):
+			ids.append(str(c.id))
+	ids.sort()
+	if ids != ["ils_mumbai_night", "strip_aamby", "xwind_pune"]:
+		return "the A320 may fly exactly xwind_pune, ils_mumbai_night and strip_aamby, the fit check says %s" % [ids]
+	var via_catalog: Array = ChallengeCatalog.for_aircraft("a320").map(func(c): return str(c.id))
+	via_catalog.sort()
+	if via_catalog != ids:
+		return "ChallengeCatalog.for_aircraft agrees: %s" % [via_catalog]
+	for id in ["short_konkan", "spot_juhu"]:  # written for the Cessna alone
+		var c := ChallengeCatalog.find(id)
+		if ChallengeFit.candidates(c) != ["c172"] or ChallengeFit.check(c, "a320").ok:
+			return "%s stays Cessna-only: %s" % [id, ChallengeFit.check(c, "a320").reasons]
+	return ""
+
+
+func test_the_page_shows_and_starts_the_variant_of_the_lit_aircraft() -> String:
+	var page := _open(["c172"], 4000.0)
+	var i := -1
+	for k in page._list.size():
+		if page._list[k].id == "xwind_pune":
+			i = k
+	page._select(i)
+	var row: ChallengeAircraftRow = page._aircraft
+	var err := ""
+	if not row._seg.visible or row.button_of("a320") == null or row.button_of("a320").disabled:
+		err = "Pune offers the A320 in the row"
+	elif page._summary.text.contains("A320's limit") or not page._goal.text.contains("sideways drift"):
+		err = "with the Cessna lit the Cessna's texts show: '%s' / '%s'" % [page._summary.text, page._goal.text]
+	else:
+		row.button_of("a320").pressed.emit()
+		if not page._summary.text.contains("A320's limit") or not page._goal.text.contains("3°") or page.summary().find("A320") < 0:
+			err = "the A320 lit: its own summary, goal and bar line: '%s' / '%s' / '%s'" % [page._summary.text, page._goal.text, page.summary()]
+		else:
+			page.start()
+			if Session.setup.aircraft != "a320" or Session.setup.fuel_gal != 4500.0 or Session.setup.air_nm != 5.0 or int(Session.setup.wind_kt) != 22:
+				err = "START flies the A320 variant with its own payload, air start and wind: %s" % [Session.setup]
+			Session.end_lesson()
+	_close()
+	return err
+
+
+func test_the_page_shows_the_best_of_the_chosen_aircraft() -> String:
+	var keep_path := ChallengeScore.save_path
+	var keep_i := Session.interactive_override
+	ChallengeScore.save_path = BESTS
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(BESTS))
+	Session.interactive_override = 1
+	var page := _open(["c172", "a320"], 4000.0)
+	ChallengeScore.save_best("fake_multi", 640, 2, "a320")
+	page._refresh_bests()
+	var err := ""
+	if page._best.text != "Not flown yet":
+		err = "the Cessna has no best yet: '%s'" % page._best.text
+	else:
+		page._aircraft.button_of("a320").pressed.emit()
+		if page._best.text.find("640 / 1000") < 0:
+			err = "the A320's own best: '%s'" % page._best.text
+		elif page._cards[page._cards.size() - 1]._stars.text != PageStyles.stars_text(2):
+			err = "the card shows the lit aircraft's stars: '%s'" % page._cards[page._cards.size() - 1]._stars.text
+	_close()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(BESTS))
+	ChallengeScore.save_path = keep_path
+	Session.interactive_override = keep_i
+	return err

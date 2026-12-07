@@ -4,7 +4,8 @@ extends RefCounted
 ## Each grade item scores 0..1: 1 inside `good`; outside it, falling linearly to EDGE at the edge of `ok`; 0 beyond `ok` or
 ## when the value never happened (NaN). A continuous score separates two good runs, which 2 / 1 / 0 points cannot.
 ## Total = 1000 * sum(weight * item) / sum(weight), weight from the grade (default 1). Stars: 3 at STAR3, 2 at STAR2, else 1.
-## Bests: user://challenges.json {id: {best, stars, date, attempts}}, written only in an interactive game (Session.interactive()).
+## Bests: user://challenges.json {key: {best, stars, date, attempts}}, key = best_key(id, aircraft): the id for the Cessna, "id@a320"
+## for another aircraft. Written only in an interactive game (Session.interactive()).
 
 const SAVE := "user://challenges.json"
 static var save_path := SAVE  # tests redirect it
@@ -60,21 +61,44 @@ static func load_bests() -> Dictionary:
 	return {}
 
 
-static func best_of(id: String) -> int:
-	return int((load_bests().get(id, {}) as Dictionary).get("best", 0))
+## The key of a best: the challenge id for the default aircraft (the Cessna: the bests saved before there was a choice stay
+## valid), "id@aircraft" for any other, so two aircraft never share or compare a best.
+static func best_key(id: String, aircraft := "") -> String:
+	return id if aircraft in ["", AircraftDef.DEFAULT_ID] else "%s@%s" % [id, aircraft]
 
 
-## Record a finished attempt; the best only ever goes up. Returns {best, new_best, attempts} (new_best: this run beat it).
-static func save_best(id: String, total: int, stars: int) -> Dictionary:
+## The saved entry {best, stars, date, attempts} of a challenge flown in `aircraft` ({} when not flown); `bests`: load_bests().
+static func entry(bests: Dictionary, id: String, aircraft := "") -> Dictionary:
+	var e = bests.get(best_key(id, aircraft), {})
+	return e if e is Dictionary else {}
+
+
+## The highest saved entry of a challenge over every aircraft ({} when not flown): the home card's "best".
+static func entry_any(bests: Dictionary, id: String) -> Dictionary:
+	var top := entry(bests, id)
+	for k in bests:
+		if str(k).begins_with(id + "@") and bests[k] is Dictionary and (top.is_empty() or int(bests[k].get("best", 0)) > int(top.get("best", 0))):
+			top = bests[k]
+	return top
+
+
+static func best_of(id: String, aircraft := "") -> int:
+	return int(entry(load_bests(), id, aircraft).get("best", 0))
+
+
+## Record a finished attempt (in `aircraft`: "" = the default); the best only ever goes up. Returns {best, new_best, attempts}
+## (new_best: this run beat it).
+static func save_best(id: String, total: int, stars: int, aircraft := "") -> Dictionary:
 	var d := load_bests()
-	var e: Dictionary = d.get(id, {"best": 0, "stars": 0, "date": "", "attempts": 0})
+	var key := best_key(id, aircraft)
+	var e: Dictionary = d.get(key, {"best": 0, "stars": 0, "date": "", "attempts": 0})
 	var beat := total > int(e.best)
 	e.attempts = int(e.attempts) + 1
 	if beat:
 		e.best = total
 		e.stars = stars
 		e.date = Time.get_date_string_from_system()
-	d[id] = e
+	d[key] = e
 	if Session.interactive():  # a probe or command-line run must not touch the player's bests
 		var f := FileAccess.open(save_path, FileAccess.WRITE)
 		if f:

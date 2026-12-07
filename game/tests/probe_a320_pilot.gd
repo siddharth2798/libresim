@@ -13,7 +13,7 @@ const FLAP_CONF3 := 4
 const FLAP_FULL := 5
 var P := {"g_kp": 0.10, "g_slew": 1.0, "g_ki": 0.01, "f_kp": 0.22, "f_ki": 0.008, "f_ff": 0.05, "f_slew": 2.0, "v_lead": 8.0, "dec_kp": 0.15, "dec_kd": 0.2, "dec_ra": 90.0, "dev_k": 0.02, "flare_ra": 30.0, "retard_ra": 20.0,
 	"fl_tau": 25.0, "fl_min": 170.0, "v_kp": 0.022, "v_ki": 0.0035, "lever_rate": 0.25, "bank_k": 1.6, "roll_kp": 0.045,
-	"line_k": 0.04, "rud_kp": 0.06, "rud_kd": 0.05, "rud_cross": 0.01}
+	"line_k": 0.04, "rud_kp": 0.06, "rud_kd": 0.05, "rud_cross": 0.01, "cross_i_k": 0.0005}
 
 var autobrake := 2
 var reverse := 1
@@ -144,7 +144,7 @@ func _pitch(s: Dictionary, dt: float) -> void:
 
 
 func _lateral(s: Dictionary, dt: float) -> void:
-	_cross_i = clampf(_cross_i + s.cross * dt * 0.0005, -3.0, 3.0)
+	_cross_i = clampf(_cross_i + s.cross * dt * P.cross_i_k, -3.0, 3.0)
 	var want_trk: float = rwy_hdg - clampf(s.cross * P.line_k + _cross_i, -8.0, 8.0)
 	var trk_err := wrapf(want_trk - s.trk, -180.0, 180.0)
 	var bank_tgt := clampf(P.bank_k * trk_err, -15.0, 15.0)

@@ -7,6 +7,9 @@ extends Node
 ## --nm=<n> --ft=<ft above the field>  shorten the airborne start (e.g. --nm=1.3 --ft=400)
 ## --pics=<dir>  (needs a window, not --headless) save <dir>/card.png at 20 s (or --pic_at=<s>) and <dir>/end.png 1 s after the end.
 ## --env  print the air at the aircraft (terrain flow, thermal, turbulence, wind) every 5 s.
+## --challenge=ID --aircraft=a320  fly the A320 variant of a challenge (xwind_pune, ils_mumbai_night) with the A320 crew
+##   (tests/lesson_pilots_a320.gd; --pilot=good|fast|late_flaps|short|nobrake|flare_late, --vbias=kt, --p_<gain>=v).
+##   --force=a320 flies it in an aircraft the fit check refuses; --autobrake=0..3 --reverse=0|1|2 --aim=m set the roll-out and the aim point.
 ## Note: a finished lesson saves its stars to user://training.json (back it up first).
 
 var f: Node
@@ -30,6 +33,8 @@ func _ready() -> void:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		args[kv[0]] = kv[1] if kv.size() > 1 else ""
 	Engine.max_fps = 0
+	if args.has("force"):  # --challenge=ID --force=a320: fly it in an aircraft the fit check refuses (to measure what it would take)
+		ChallengeCatalog.begin(ChallengeCatalog.find(str(args.get("challenge", Session.training))), str(args.force))
 	if args.has("nm"):
 		Session.setup.air_nm = float(args.nm)
 	if args.has("ft"):
