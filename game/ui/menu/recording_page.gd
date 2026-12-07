@@ -7,6 +7,10 @@ extends HBoxContainer
 
 signal changed
 
+## Set before add_child: one narrow column for the scenic setup's Extras tab (UI plan C, C3d): the "What you get" card
+## goes under the options.
+var narrow := false
+
 const RESOLUTIONS := [[720, "720p"], [1080, "1080p"], [0, "Native window"]]
 const RATES := [[24, "24 fps"], [30, "30 fps"], [60, "60 fps"]]
 const GET_CARD := [
@@ -38,7 +42,7 @@ func _ready() -> void:
 	var s: Dictionary = Session.setup
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
-	left.custom_minimum_size = Vector2(380, 0)
+	left.custom_minimum_size = Vector2(0 if narrow else 380, 0)
 	left.add_theme_constant_override("separation", 12)
 	add_child(left)
 	record_switch = SwitchRow.new().setup("Record this flight (video + sound)",
@@ -69,7 +73,12 @@ func _ready() -> void:
 	_options.add_child(mp4_switch)
 	_size_note = MenuTheme.note("")
 	_options.add_child(_size_note)
-	add_child(_card())
+	var card := _card()
+	if narrow:
+		card.custom_minimum_size.x = 0.0
+		left.add_child(card)
+	else:
+		add_child(card)
 	_dialog = FileDialog.new()
 	_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	_dialog.access = FileDialog.ACCESS_FILESYSTEM

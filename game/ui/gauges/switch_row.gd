@@ -16,7 +16,7 @@ const ITEMS := [
 	["PANEL", "controls/lights/panel", "dim", []],
 	["PITOT HT", "controls/electrical/pitot_heat", "sw", []],
 	["MAGS", "controls/magnetos", "rot", ["OFF", "R", "L", "BOTH"]],
-	["FUEL", "controls/fuel/selector", "rot", ["OFF", "LEFT", "RIGHT", "BOTH"]],
+	["FUEL", "controls/fuel/selector", "rot", ["LEFT", "BOTH", "RIGHT"]],  # dial order FuelSystem.ORDER
 	["SHUTOFF", "controls/fuel/shutoff", "sw", []],
 	["ALT STAT", "systems/alternate_static", "sw", []],
 ]
@@ -35,9 +35,15 @@ func _cell(i: int) -> Rect2:
 	return Rect2(Vector2(i * w, 0), Vector2(w, size.y))
 
 
+## Dial position -> prop value for the rotaries whose values are not their dial order.
+static func _order(it: Array) -> Array:
+	return MAG_ORDER if it[0] == "MAGS" else (FuelSystem.ORDER if it[0] == "FUEL" else [])
+
+
 func _rot_index(it: Array) -> int:
 	var v: int = int(Props.get_v(it[1], 3))
-	return MAG_ORDER.find(v) if it[0] == "MAGS" else v
+	var order := _order(it)
+	return maxi(order.find(v), 0) if not order.is_empty() else v
 
 
 func _draw() -> void:
@@ -104,4 +110,5 @@ func _gui_input(e: InputEvent) -> void:
 		MOUSE_BUTTON_WHEEL_DOWN: d = -1
 	var n: int = (it[3] as Array).size()
 	var idx := clampi(_rot_index(it) + d, 0, n - 1)
-	Props.set_v(it[1], MAG_ORDER[idx] if it[0] == "MAGS" else idx)
+	var order := _order(it)
+	Props.set_v(it[1], order[idx] if not order.is_empty() else idx)

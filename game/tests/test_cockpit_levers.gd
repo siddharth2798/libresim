@@ -1,7 +1,7 @@
 extends Node
 ## The A320 cockpit controls that move (aircraft/common/cockpit_levers.gd, aircraft.json cockpit.levers, the
 ## pivot_<name> nodes of models/interior.glb): map interpolation, drive expressions, smoothing, the pivots exist
-## in the glb, the C172 has no levers.
+## in the glb. The C172's levers: test_c172_cockpit_levers.gd.
 
 func _levers() -> Dictionary:
 	return AircraftDef.load_def("a320").section("cockpit").get("levers", {})
@@ -178,18 +178,6 @@ func test_levers_only_move_in_the_cockpit_view() -> String:
 	c.free()
 	holder.free()
 	return "" if outside and inside else "outside %s inside %s" % [outside, inside]
-
-
-func test_levers_c172_has_none() -> String:
-	var d := AircraftDef.load_def("c172")
-	if d.section("cockpit").has("levers"):
-		return "c172 gained levers"
-	var c := CockpitLevers.new()
-	var empty := Node3D.new()
-	var n := c.build(empty, d.section("cockpit").get("levers", {}))
-	c.free()
-	empty.free()
-	return "" if n == 0 else "built %d" % n
 
 
 ## The 3D panel refreshes at 30 Hz whatever the frame rate: the timer keeps its remainder (at 40 fps it used to reset to 0

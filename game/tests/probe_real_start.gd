@@ -110,13 +110,13 @@ func _ready() -> void:
 			s.merge({"airport": "VAJJ", "runway": "", "weather": "Clear", "time_h": 12.0}, true)
 			FileAccess.open(SAVE, FileAccess.WRITE).store_string(JSON.stringify(s))
 			_screen.screen("home").enter()
-			var b: Button = _screen.screen("home")._cards[0].action_btn
+			var b: Button = _screen.screen("home")._card.fly_btn
 			print("PROBE Fly again visible=%s text=%s" % [b.visible, b.text])
 			b.pressed.emit()
 		"continue":
 			FileAccess.open(STARS, FileAccess.WRITE).store_string(JSON.stringify({"takeoff": 2}))
 			_screen.screen("home").enter()
-			var b: Button = _screen.screen("home")._cards[1].action_btn
+			var b: Button = _screen.screen("home")._card.next_btn
 			print("PROBE Continue visible=%s text=%s" % [b.visible, b.text])
 			b.pressed.emit()
 		"fly_anyway":

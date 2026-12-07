@@ -534,7 +534,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span><strong>Free flight.</strong> On the home screen press <kbd>1</kbd> or click <strong>Free flight</strong>.</span></li>
   <li><span><strong>Aircraft.</strong> <span class="only-c172">Leave it on the Cessna 172S.</span><span class="only-a320">Choose the A320-family.</span> Leave fuel and payload as they are.</span></li>
   <li><span><strong>Airport and start.</strong> <span class="only-c172">Search <code>VAJJ</code> (Juhu), click a runway end, and under Start at choose <strong>Runway</strong>.</span><span class="only-a320">Search <code>VABB</code> (Mumbai), click runway 27, and under Start at choose <strong>Runway</strong>.</span> A runway start has the engine running.</span></li>
-  <li><span><strong>Fly.</strong> Press <strong>Fly now</strong> (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> from any step). A short film plays while the world loads.</span></li>
+  <li><span><strong>Fly.</strong> Press <strong>Fly</strong> in the bar at the bottom (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> from any tab). A short film plays while the world loads, with a briefing card on the right: where you start, the aircraft, time, wind, sky, fuel and how far the loading has got.</span></li>
 </ol>
 
 <h3 id="qs-c172" class="only-c172"><span class="badge c172">C172</span>Take off, fly a circuit, land</h3>
@@ -594,7 +594,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><kbd>C</kbd> · <kbd>1</kbd>–<kbd>8</kbd></td><td>Next camera · cockpit, chase, orbit, free, tower, wing, tail, fly-by</td></tr>
     <tr><td>Right-drag · wheel</td><td>Look around · zoom</td></tr>
     <tr><td><kbd>Tab</kbd></td><td>2D panel layout in outside views</td></tr>
-    <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Moving map · flight-data bar · callouts</td></tr>
+    <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Moving map · flight data (small pill, full strip, off) · callouts</td></tr>
     <tr class="group"><td colspan="2">Ground and radio</td></tr>
     <tr><td><kbd>T</kbd> · <kbd>P</kbd></td><td>Taxi route and follow-me · pushback</td></tr>
     <tr><td><kbd>`</kbd></td><td>Radio (ATC)</td></tr>
@@ -716,28 +716,27 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#ss-rest">Failures and recording</a>
   <a href="#ss-saved">Saved flights</a>
 </nav>
-<p>After the splash, the home screen offers three cards: <strong>Free flight</strong>, <strong>Training</strong> and <strong>Challenges</strong>. Press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd>, or use the arrows and <kbd>Enter</kbd>. Handbook, Credits and Quit are in the top bar. Saved flights, Controls and Options are the links under the cards.</p>
+<p>After the splash, the home screen shows three large words over the scenery: <strong>Free flight</strong>, <strong>Training</strong> and <strong>Challenges</strong>. Press <kbd>1</kbd>, <kbd>2</kbd> or <kbd>3</kbd>, or use <kbd>↑</kbd> / <kbd>↓</kbd> and <kbd>Enter</kbd>. The selected word has a blue bar and a line beside it: your lesson progress or your best challenge score. Saved flights, Controls and Options are the links under the words. Handbook, Credits and Quit are quiet links in the top bar; Quit asks you to press it a second time.</p>
+<p>Saved flights, Controls, Options and Credits open as sheets over the dimmed home picture, with the page in one column. <strong>◀ Main menu</strong> at the top left, or <kbd>Esc</kbd>, goes back. <kbd>F12</kbd> still shows the credits over anything, in flight too.</p>
 
 <h3 id="ss-home">Home shortcuts</h3>
 <ul>
-  <li><strong>Fly again</strong> (<kbd>R</kbd>) starts your last free-flight setup, after the same checks as Fly now.</li>
-  <li><strong>Continue</strong> (<kbd>C</kbd>) starts the next training lesson with full guidance. The card shows each lesson's stars.</li>
+  <li>The <strong>Continue</strong> card at the bottom right appears once you have flown something.</li>
+  <li><strong>Fly again</strong> (<kbd>R</kbd>) starts your last free-flight setup, after the same checks as Fly.</li>
+  <li><strong>Next lesson</strong> (<kbd>C</kbd>) starts the next training lesson with full guidance. Each lesson's stars are on the Training screen.</li>
   <li><strong>Command-line flights</strong> skip this screen. Add <code>--menu</code> to open it already filled in (<a href="#cli">REF 2</a>).</li>
 </ul>
 
 <h3 id="ss-rail">Free flight</h3>
-<p>The rail on the left is the order of the flight. The aircraft comes first because the airport page depends on it.</p>
+<p>Free flight opens on the map of the region, centred on your departure. The panel on the right has four tabs, in any order; everything starts at a sensible value, so you can press Fly at once:</p>
 <ol class="steps">
-  <li><span><strong>Aircraft.</strong> Specifications, registration, fuel and payload.</span></li>
-  <li><span><strong>Livery.</strong> Optional.</span></li>
-  <li><span><strong>Airport and start.</strong></span></li>
-  <li><span><strong>Route.</strong> Optional. Described in <a href="#route">OPS 8</a>.</span></li>
-  <li><span><strong>Weather and time.</strong></span></li>
-  <li><span><strong>Failures.</strong> Optional.</span></li>
-  <li><span><strong>Recording.</strong> Optional.</span></li>
+  <li><span><strong>Where.</strong> The airport and how you start (runway, stand or in the air). Under it, the Route row: <strong>Plan a route</strong> (optional, described in <a href="#route">OPS 8</a>).</span></li>
+  <li><span><strong>Aircraft.</strong> Specifications, registration, fuel and payload. Under it, the Livery row: <strong>Paint</strong> (optional).</span></li>
+  <li><span><strong>Conditions.</strong> Weather, time of day and wind.</span></li>
+  <li><span><strong>Extras.</strong> Failures and recording, both optional.</span></li>
 </ol>
-<p>Each row shows its value and a mark: green is ready, amber needs a look, red is a problem, a hollow ring is optional. <strong>Fly now</strong> in the bottom bar starts from any step. <kbd>1</kbd>–<kbd>7</kbd> jump to a step, <kbd>Page Up</kbd> and <kbd>Page Down</kbd> step through, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> flies and <kbd>Esc</kbd> goes back.</p>
-<p class="caution"><span class="label">Fly anyway</span>Fly now turns amber and asks before it starts when the aircraft is over maximum takeoff weight, the centre of gravity is outside the envelope, the runway is shorter than the aircraft needs (runway starts), the tailwind is above 5 kt, or the crosswind is above the limit (C172 15 kt, A320 33 kt). Gusts do not count. Wind is checked for runway and air starts, not for a stand. Visibility under 1.6 km is only a warning. It never blocks you. Lessons and saved flights skip the question.</p>
+<p>Each tab carries a mark: ● ready, ▲ needs a look or is a problem. Top left, the pill says <strong>Ready to fly</strong> or how many things to check; click it for the list, and each line opens the tab that fixes it. The bar at the bottom left says your setup in one sentence, and its bold parts open their tab. <strong>Fly</strong> is beside it from any tab. <kbd>1</kbd>–<kbd>4</kbd> open the tabs, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> or <kbd>Ctrl</kbd>+<kbd>Tab</kbd> step through them, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> flies and <kbd>Esc</kbd> goes back. On a small window the panel takes the screen and <strong>Map</strong> shows the map.</p>
+<p class="caution"><span class="label">Fly anyway</span>Fly turns amber and asks before it starts when the aircraft is over maximum takeoff weight, the centre of gravity is outside the envelope, the runway is shorter than the aircraft needs (runway starts), the tailwind is above 5 kt, or the crosswind is above the limit (C172 15 kt, A320 33 kt). Gusts do not count. Wind is checked for runway and air starts, not for a stand. Visibility under 1.6 km is only a warning. It never blocks you. The question lists the reasons; Fly anyway is the top button, Go back (or Esc) is under it. Lessons and saved flights skip the question.</p>
 
 <h3 id="ss-aircraft">Aircraft and call sign</h3>
 <ul>
@@ -747,7 +746,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 
 <h3 id="ss-livery">Livery</h3>
-<p>Paint is per aircraft and is saved with the setup. Presets are kept on your computer.</p>
+<p><strong>Paint</strong>, on the Aircraft tab, opens the paint shop over the setup; <strong>Done</strong> or <kbd>Esc</kbd> closes it. Paint is per aircraft and is saved with the setup. Presets are kept on your computer.</p>
 <ul>
   <li><span class="badge c172">C172</span>Body, main accent, pin stripe and struts. Two picture slots: fuselage side and fin.</li>
   <li><span class="badge a320">A320</span>Fuselage, fin, cheat line and engines. Wings, slats, flaps, spoilers and tailplane stay white. Picture slots: fuselage side and fin.</li>
@@ -757,7 +756,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="ss-airport">Airport and start</h3>
 <ul>
   <li><strong>Search</strong> by ICAO code, name or city. Every word must match. Airports too short for the aircraft are dimmed.</li>
-  <li>The diagram is north-up. Click a runway end or a stand.</li>
+  <li>The map is north-up. Click an airport to start there (hover names it and its longest runway). Zoom in (wheel, <kbd>+</kbd>) and the airport's runways and stands appear: click a runway end or a stand. <kbd>Home</kbd> brings the map back to your airport; with the keyboard, <kbd>Enter</kbd> picks what is under the cross in the middle.</li>
   <li><strong>Runway.</strong> The engine is running (both engines on the airliner). One chip per end shows its length and the wind, and turns red when Fly would ask. Tick <em>cold and dark</em> to start with everything off.</li>
   <li><strong>Stand or gate.</strong> Always cold and dark, parking brake set. Stands keep their OpenStreetMap numbers; one without a number becomes Gate n or Bay n. Gates are listed first for the airliner, bays and tie-downs first for the Cessna.</li>
   <li><strong>In the air.</strong> Height and distance on final start at the aircraft's own approach (<a href="#overview-aircraft">table</a>) and stay linked to it until you edit one. <strong>Default</strong> restores them. The speed has no slider: it is the aircraft's own unless <code>--air-kt</code> or a lesson sets it.</li>
@@ -825,7 +824,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>Outside views can show a 2D panel. <kbd>Tab</kbd> cycles Full, Split, Compact, Minimal, Custom and Off, and the choice is remembered. Split shows a round <a href="#nav-map">mini-map</a>. Custom is your own layout (<a href="#settings">SET 1</a>).</p>
 
 <h3 id="controls-pause">Pause, messages and the crash card</h3>
-<p><kbd>Esc</kbd> pauses on a full screen. The flight, the weather, the clock and the sound of the engine, wind and radio stop until you resume. The left column offers Resume, Options, Weather and time (<kbd>F10</kbd>), Controls (<kbd>J</kbd>), Save / Load (<kbd>F11</kbd>), Failures (<kbd>F9</kbd>), Checklists (<kbd>F2</kbd>), Instant replay (<kbd>R</kbd>), Restart (<kbd>F5</kbd>), Quit to the menu and Quit. <kbd>Esc</kbd> backs out one level, then resumes. Restart and both Quit entries need a second click.</p>
+<p><kbd>Esc</kbd> pauses on a full screen. The flight, the weather, the clock and the sound of the engine, wind and radio stop until you resume. On the left is a menu: <strong>Resume</strong>, then this flight (Weather and time <kbd>F10</kbd>, Save or load <kbd>F11</kbd>, Failures <kbd>F9</kbd>, Edit route), the game (Options, Controls and keys <kbd>J</kbd>, Checklists <kbd>F2</kbd>, Instant replay <kbd>R</kbd>) and leaving (Restart flight <kbd>F5</kbd>, Main menu, Quit game). On the right are your flight time, the fuel left and where you are. A page opens over the paused scene with <strong>◀ Back</strong>. <kbd>Esc</kbd> backs out one level, then resumes. Restart flight, Main menu and Quit game ask first: <strong>Go back</strong> is picked unless you choose the action.</p>
 <p>Cards at the top centre report failures, damage and the landing debrief: blue for information, amber for caution, red for warning. Repeats merge and at most three show. A stall is a pulsing banner. After a crash the card names the cause and offers Restart, Watch replay or New flight.</p>
 </section>
 
@@ -886,12 +885,12 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span>Check oil pressure is off zero. <kbd>Shift</kbd>+<kbd>V</kbd>: avionics and radios on.</span></li>
   <li><span>Set the altimeter: click either half of the Kollsman knob, 0.01 in Hg a click (<kbd>Shift</kbd> for 0.10). 0.01 in Hg is about 0.34 hPa.</span></li>
 </ol>
-<p class="note"><span class="label">If it will not fire</span>Check: battery on, mixture rich, magnetos BOTH, fuel selector not OFF, fuel shutoff pushed in. <kbd>Shift</kbd>+<kbd>F</kbd> cycles the selector OFF, LEFT, RIGHT, BOTH. <kbd>Ctrl</kbd>+<kbd>F</kbd> toggles the shutoff.</p>
+<p class="note"><span class="label">If it will not fire</span>Check: battery on, mixture rich, magnetos BOTH, fuel shutoff pushed in. <kbd>Shift</kbd>+<kbd>F</kbd> cycles the selector LEFT, BOTH, RIGHT, as on the real C172S. It has no OFF: the red shutoff knob stops the fuel. A flight saved with the selector at OFF loads as BOTH with the shutoff pulled. <kbd>Ctrl</kbd>+<kbd>F</kbd> toggles the shutoff.</p>
 
 <h3 id="c172-fly">Taxi and takeoff</h3>
 <ol class="steps">
   <li><span>Set the heading indicator to the compass (middle-click its knob). Flaps 0° or 10°: <kbd>]</kbd> is one notch down. The notches are 0, 10, 20 and 30° and take a few seconds.</span></li>
-  <li><span><kbd>Shift</kbd>+<kbd>B</kbd> releases the parking brake. <kbd>T</kbd> draws the taxi route to the into-wind runway and sends the follow-me car; <kbd>T</kbd> again clears it. Steer with <kbd>Z</kbd> and <kbd>X</kbd>, brake with <kbd>B</kbd>.</span></li>
+  <li><span><kbd>Shift</kbd>+<kbd>B</kbd> releases the parking brake. <kbd>T</kbd> draws the taxi route to the into-wind runway and sends the follow-me car; <kbd>T</kbd> again clears it. Steer with <kbd>Z</kbd> and <kbd>X</kbd>, brake with <kbd>B</kbd>. For a tight turn, hold full pedal and the toe brake on that side (<kbd>,</kbd> or <kbd>.</kbd>) with a little power: the nosewheel swings free up to about 30° and the Cessna pivots, the wingtip turning on about 9 m.</span></li>
   <li><span>At the hold, run-up: about 1,800 RPM, a magneto check, vacuum and engine gauges.</span></li>
   <li><span>Lining up: <kbd>Ctrl</kbd>+<kbd>S</kbd> strobes, <kbd>Ctrl</kbd>+<kbd>L</kbd> landing light. <kbd>Page Up</kbd> to full throttle, about 2,300 RPM. Hold right rudder (<kbd>X</kbd>): the aircraft pulls left.</span></li>
   <li><span>At 55 kt ease <kbd>↓</kbd> and rotate. Climb at 74 kt with a little right aileron. Above 500 ft, flaps up if you used 10°.</span></li>
@@ -934,8 +933,9 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>ADF card</td><td>5° (<kbd>Shift</kbd> 10°)</td></tr>
   </tbody>
 </table></div>
-<p>The instruments are imperfect on purpose. Airspeed reads about 6 kt low near the stall. The vertical speed takes about 6 seconds to settle. The attitude gyro erects slowly and, after a vacuum failure, spins down and flags. The heading indicator drifts about 4° every 15 minutes, so re-sync it. The compass has the usual northerly turning error. The turn coordinator is electric.</p>
-<p>The switch row is BAT, ALT, avionics, lights, pitot heat, fuel shutoff and alternate static. The magneto dial reads OFF, R, L, BOTH; the <kbd>M</kbd> key cycles OFF, L, R, BOTH.</p>
+<p>The instruments are imperfect on purpose. Airspeed reads about 6 kt low near the stall. The vertical speed takes about 6 seconds to settle, and does not jump when you set the altimeter. The attitude gyro erects slowly and, after a vacuum failure, spins down and flags. The heading indicator drifts about 4° every 15 minutes, so re-sync it. The compass has the usual northerly turning error. The turn coordinator is electric.</p>
+<p>The switch row is BAT, ALT, avionics, lights, pitot heat, fuel shutoff and alternate static. The magneto dial reads OFF, R, L, BOTH; the <kbd>M</kbd> key cycles OFF, L, R, BOTH. Fuel is LEFT / BOTH / RIGHT; the shutoff knob is the off. NAV1 has the glideslope needle, NAV2 does not. The ADF card setting is shared by the 3D panel and the 2D strip and is saved with the flight. The oil pressure gauge has red lines at 20 and 115 psi.</p>
+<p>In the 3D cockpit (<kbd>1</kbd>) the controls move and you can work them by hand. The yokes, throttle, mixture and trim wheel follow your inputs. Click a switch to flip it: battery, alternator, avionics, the lights, pitot heat, parking brake, alternate static. Drag the throttle, mixture, trim wheel or panel-light knob. Click the fuel selector to step it LEFT, BOTH, RIGHT, and the flap lever to step 0, 10, 20, 30; <kbd>Shift</kbd>+click steps back. Click the key, right of MASTER, to turn it OFF, R, L, BOTH; at BOTH, hold the click to crank on START, and let go to release it. The fuel shutoff is just behind the selector. The rudder pedals, cabin heat and primer do not move yet.</p>
 
 <h3 id="c172-radios">The radio stack</h3>
 <p>Two KX-155 COM/NAV radios, a KR-87 ADF, a KT-76A transponder and a DME that follows NAV1. The avionics master has to be on. The wheel over a standby frequency tunes it: COM 25 kHz, NAV 50 kHz, ADF 1 kHz, and <kbd>Shift</kbd> for the coarse step. The swap arrow trades active and standby. The transponder wheel changes a digit (0 to 7) and its mode box cycles OFF, SBY, ON, ALT.</p>
@@ -964,7 +964,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="a320-walk">The flight in order</h3>
 <p>One flight, gate to gate. Each step links to the detail. The checklists (<kbd>F2</kbd>) follow the same order.</p>
 <ol class="steps">
-  <li><span><strong>Set up</strong> (<a href="#start-screen">GEN 5</a>). Choose the A320-family, set fuel in kilograms, cabin and cargo, and pick an airport with a jet gate and a runway of about 1,800 m or more. For the autopilot to fly a route, plan it on the <a href="#route">Route step</a>; it arrives already filed in the MCDU.</span></li>
+  <li><span><strong>Set up</strong> (<a href="#start-screen">GEN 5</a>). Choose the A320-family, set fuel in kilograms, cabin and cargo, and pick an airport with a jet gate and a runway of about 1,800 m or more. For the autopilot to fly a route, plan it with <strong>Plan a route</strong> on the Where tab (<a href="#route">OPS 8</a>); it arrives already filed in the MCDU.</span></li>
   <li><span><strong>Checklist.</strong> <kbd>F2</kbd>. The lists are Cockpit Preparation, Before Start, Engine Start, After Start, Taxi, Before Takeoff, After Takeoff, Approach, Landing, After Landing, Parking and Securing the Aircraft. Click an item or press <kbd>Enter</kbd> to tick it.</span></li>
   <li><span><strong>Power and engines:</strong> <a href="#a320-start">Cold start</a>. Set the altimeter with the BARO knob on the EFIS panel: click for QNH, <kbd>Shift</kbd>+click for STD.</span></li>
   <li><span><strong>Call ATC</strong> (<kbd>`</kbd>). You are Skyline 123 and the calls are IFR-style (<a href="#nav-atc">ATC</a>).</span></li>
@@ -1178,7 +1178,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>From takeoff to an ILS landing. The details of each control are above.</p>
 <h4>Before takeoff</h4>
 <ol class="steps">
-  <li><span><strong>Get a route.</strong> A route from the Route step is already in the MCDU. Otherwise file one on INIT (<a href="#a320-auto">MCDU route</a>). Filing sets the FCU altitude to the cruise level with managed climb and descent, and selects NAV.</span></li>
+  <li><span><strong>Get a route.</strong> A route from the route planner is already in the MCDU. Otherwise file one on INIT (<a href="#a320-auto">MCDU route</a>). Filing sets the FCU altitude to the cruise level with managed climb and descent, and selects NAV.</span></li>
   <li><span><strong>Check the FCU.</strong> ALT shows the cruise level with a dot. HDG shows dashes and a dot (NAV). SPD shows dashes (managed); if it shows a number, push the knob. FD is on.</span></li>
   <li><span><strong>Arm the autothrust</strong> (<kbd>Ctrl</kbd>+<kbd>3</kbd>) if you want it. On the ground it shows light blue in column five.</span></li>
 </ol>
@@ -1318,7 +1318,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="weather-ice">Icing</h3>
 <p>Ice forms in cloud between about +2 °C and −20 °C. On a 30 °C day here that band is roughly FL150 to FL250, so the airliner can ice and the Cessna almost never does. Monsoon storm clouds reach through it. The icing slider is how much supercooled water the cloud holds; Monsoon is highest.</p>
 <p>Airframe ice adds drag and raises the stall speed. Inlet ice costs power or thrust. Pitot and static ice behave like the blocked-port failures until the ice falls off. Alternate static bypasses an iced static port.</p>
-<p><span class="badge c172">C172</span>Pitot heat, with the battery bus on, is the protection. There is no wing de-ice.</p>
+<p><span class="badge c172">C172</span>Pitot heat, with the battery bus on, is the protection. There is no wing de-ice. When ice blocks the air intake, the alternate air door opens by itself, as on the real aircraft, and power comes back. It closes again once you are out of the ice.</p>
 <p><span class="badge a320">A320</span>Wing and engine anti-ice run from engine bleed and cost a little thrust. Probes heat on their own. The warning display shows ICE DETECTED until anti-ice is on.</p>
 
 <h3 id="weather-time">Sun, moon and night</h3>
@@ -1459,7 +1459,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h4 id="a320-ils-tune">The airliner tunes it for you</h4>
 <ul>
   <li><strong>When.</strong> The flight computer tunes NAV2 to the ILS you are flying to, only in the air with the avionics on, and never while the localizer is captured or the tuned ILS is being received.</li>
-  <li><strong>With a plan.</strong> It follows the arrival runway (ARR RWY on INIT, or the Route step's runway) once you are within 100 nm of the destination or in the descent. With a destination but no arrival runway it takes the runway you are most nearly flying straight in to.</li>
+  <li><strong>With a plan.</strong> It follows the arrival runway (ARR RWY on INIT, or the route planner's runway) once you are within 100 nm of the destination or in the descent. With a destination but no arrival runway it takes the runway you are most nearly flying straight in to.</li>
   <li><strong>With no plan.</strong> It tunes the ILS of the runway you are lined up to: a threshold within 25 nm ahead, within 30° of your track and below 6,000 ft above it. Arming LOC or APPR lifts the height limit.</li>
   <li><strong>A runway with no ILS</strong> leaves the radios alone and shows nothing.</li>
   <li><strong>The MCDU RAD NAV page</strong> (in the row of page keys) shows VOR1 (frequency L1, course R1) and the ILS with <span class="mono">AUTO</span> beside it when the computer tuned it. To tune it yourself, type 108.00 to 117.95 and press <strong>L2</strong>; the page says <span class="mono">MANUAL</span> and your frequency stays until you change the arrival runway or destination. Type <span class="mono">AUTO</span> and press L2 to give it back.</li>
@@ -1625,14 +1625,14 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <section id="route">
 <h2><span class="no">OPS 8</span>Route planning</h2>
 <nav class="subnav" aria-label="In this chapter">
-  <a href="#ss-route">The Route step</a>
+  <a href="#ss-route">Planning a route</a>
   <a href="#route-sid">SID and STAR</a>
   <a href="#route-inflight">In the flight</a>
   <a href="#route-edit">Changing it in flight</a>
 </nav>
 
-<h3 id="ss-route">The Route step</h3>
-<p>The Route step is optional. The route starts at the airport and start you chose and ends at a destination. Skip the step and there is no route; a direct-to on the moving map still works in flight.</p>
+<h3 id="ss-route">Planning a route</h3>
+<p>A route is optional. On the Where tab, under the airport, press <strong>Plan a route</strong> (<strong>Edit route</strong> once one is planned). The route map replaces the airport map, and <strong>◀ Back to start</strong> returns to it. The route starts at the airport and start you chose and ends at a destination. Without one there is no route; a direct-to on the moving map still works in flight.</p>
 <ul>
   <li><strong>To</strong> searches for the destination. The runway chips (Any, or one end) add a fix 8 nm out on that runway's final; on the airliner they set the arrival runway whose ILS the flight computer tunes. <strong>Cruise ft</strong> is the altitude new waypoints get: 4,500 ft, or FL240 on the airliner.</li>
   <li><strong>Auto-route.</strong> <em>Direct</em> flies straight there. <em>VOR to VOR</em> hops between radio beacons (a short trip stays direct). <em>Airways</em> takes the shortest path along published airways and respects one-way airways. Airways near Mumbai and Pune are few, so on a short trip Direct or VOR to VOR is usually right. An amber line says why a route cannot be built. <strong>Clear</strong> starts again.</li>
@@ -1644,7 +1644,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Plans.</strong> <em>Save plan…</em> keeps the route, altitudes and departure under a name. <em>Load plan…</em> lists your plans; loading one that starts at another airport moves your departure there. <em>Import .PLN…</em> opens a flight plan from Microsoft Flight Simulator or Little Navmap: beacons and fixes libresim knows become those points, other points inside the map become your own waypoints, and points outside the map are left out with a note. The departure must be an airport libresim has. <em>Export .PLN…</em> writes your route for those programs.</li>
   <li><strong>Start on a leg.</strong> With an In the air start, choose <strong>On final</strong> or <strong>On leg N</strong>. On a leg you start 2 nm past its first point, heading along it, at its altitude (at least 1,000 ft above the ground ahead), clean, at cruise speed (C172 110 kt, A320 280 kt above 10,000 ft). The airliner starts with levers in CL and autothrust on, so engaging the autopilot flies the route.</li>
 </ul>
-<p>The step turns red, and Fly asks "Fly anyway?", when a leg is planned below the ground or the fuel will not cover trip and reserve. It turns amber for a leg less than 1,000 ft above the ground, a thin fuel margin, or a destination runway too short for the aircraft.</p>
+<p>The Where tab is marked red, and the Fly bar reads <strong>Fly anyway</strong> and asks first, when a leg is planned below the ground or the fuel will not cover trip and reserve. It turns amber for a leg less than 1,000 ft above the ground, a thin fuel margin, or a destination runway too short for the aircraft.</p>
 
 <h3 id="route-sid">SID and STAR</h3>
 <p>Under the destination row you can pick a published departure (SID) for your start runway and a published arrival (STAR) for your arrival runway, from the Airports Authority of India's 2026 data. Mumbai and Navi Mumbai have both. Pune has SIDs only, because its arrivals are radar vectored; the sim keeps its own arrival points there. A SID needs a runway start. Their fixes join the route with their altitude and speed limits, which the airliner's managed climb and descent respect (<a href="#a320-auto">MCDU route</a>). <strong>None</strong> keeps the sim's own runway fixes. For example, from Pune runway 28 the SID <span class="mono">OPAKA2A</span> and Mumbai's STAR <span class="mono">OPAKA3K</span> to runway 27 chain into one published route.</p>
@@ -1655,8 +1655,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="route-edit">Changing the route in flight</h3>
 <p>Two ways. Both start from where you are, at the start of the leg you are flying:</p>
 <ul>
-  <li><strong>On the moving map.</strong> Open it with <kbd>N</kbd>, then press <strong>Edit route</strong> or <kbd>E</kbd> (rebindable as "Map: edit route"). The map gets a magenta frame and takes the same clicks as the Route step: click to add a point before the destination, drag a waypoint to move it, drag a leg to add a point on it (including the leg from your aircraft, so that point is flown first), right-click to remove, <kbd>Shift</kbd>+click an airport to make it the destination. Every change is flown at once. Closing the map ends edit mode.</li>
-  <li><strong>From the pause menu.</strong> Press <kbd>Esc</kbd> and choose <strong>Edit route</strong>. You get the Route step's map, nav log, profile and fuel line (with the fuel you have now), plus destination, runway, cruise altitude, auto-route and the text box. Nothing changes until <strong>Apply and resume</strong>; <strong>Cancel</strong> or <kbd>Esc</kbd> drops the edits. <em>Save plan…</em> and <em>Export .PLN…</em> keep the whole route, including waypoints you have flown. <em>Load plan…</em> and <em>Import .PLN…</em> replace only the route ahead: your position stays the start, and the plan's waypoints behind you are left out. A plan that starts at another airport brings its waypoints and destination, but your departure airport does not change in the air.</li>
+  <li><strong>On the moving map.</strong> Open it with <kbd>N</kbd>, then press <strong>Edit route</strong> or <kbd>E</kbd> (rebindable as "Map: edit route"). The map gets a magenta frame and takes the same clicks as the route planner: click to add a point before the destination, drag a waypoint to move it, drag a leg to add a point on it (including the leg from your aircraft, so that point is flown first), right-click to remove, <kbd>Shift</kbd>+click an airport to make it the destination. Every change is flown at once. Closing the map ends edit mode.</li>
+  <li><strong>From the pause menu.</strong> Press <kbd>Esc</kbd> and choose <strong>Edit route</strong>. You get the route planner's map, nav log, profile and fuel line (with the fuel you have now), plus destination, runway, cruise altitude, auto-route and the text box. Nothing changes until <strong>Apply and resume</strong>; <strong>Cancel</strong> or <kbd>Esc</kbd> drops the edits. <em>Save plan…</em> and <em>Export .PLN…</em> keep the whole route, including waypoints you have flown. <em>Load plan…</em> and <em>Import .PLN…</em> replace only the route ahead: your position stays the start, and the plan's waypoints behind you are left out. A plan that starts at another airport brings its waypoints and destination, but your departure airport does not change in the air.</li>
 </ul>
 <p>The GPS keeps flying to its waypoint while that waypoint is still next; if you removed or moved it, the next point ahead takes over. <span class="only-a320">The MCDU F-PLN shows the new route, INIT takes the new cruise level and keeps your departure runway, and NAV keeps flying it. Your FCU altitude is not touched.</span> Waypoints you have already passed stay in the plan, so a save or restart flies the edited route.</p>
 </section>
@@ -1720,7 +1720,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Sideways drift (angle between nose and track at touchdown)</td><td>Damage past about 6°, collapse past about 10°</td><td>Damage past about 6°, collapse past about 12°</td></tr>
     <tr><td>Never exceed / V<sub>MO</sub></td><td>Over 163 KIAS for 2 s: an inspection note. Airframe damage over 185 (V<sub>D</sub>), breakup over 222</td><td>Over 350 KIAS for 2 s: an inspection note. Damage over 381 (V<sub>D</sub>), breakup over 438</td></tr>
     <tr><td>Flaps</td><td>Over 110 kt at 10°, 85 kt beyond: a note. The flaps jam about 20 % above that (132 and 102 kt)</td><td>Over the detent's V<sub>FE</sub> (CONF 1 230, 1+F 215, 2 200, 3 185, FULL 177): a note. They jam about 20 % above (276, 258, 240, 222, 212 kt)</td></tr>
-    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it</td><td>About +2.5 / −1.0 g</td></tr>
+    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it. With any flap out the limit is +3.0 / 0 g</td><td>About +2.5 / −1.0 g</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><span class="badge c172">C172</span>A prop strike destroys the engine, and above about 25 kt the aircraft noses over. A wingtip strike above 10 kt is a crash. A tail strike damages the airframe. Ditching is a crash. A couple of seconds over V<sub>NE</sub> or the flap limit is only written up for inspection. The panel airspeed indicator has a red line at each flap limit: 110 kt for 10°, 85 kt for 20 to 30°. The sim's test cards put the takeoff roll near 865 ft against a handbook figure of 960 ft, and a full-flap braked landing roll near 610 ft against 575 ft.</p>
@@ -1751,6 +1751,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <section id="training" class="only-c172">
 <h2><span class="no">PRA 1</span><span class="badge c172">C172</span>Training</h2>
 <p>Three short Cessna lessons at Pune in calm, clear weather. They do not change your free-flight setup and do not use live weather. Start them from the Training card or with <code>--lesson=takeoff</code>, <code>cruise</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
+<p>The Training screen is the region map with the lessons listed on the right. Choose one (click it, or walk the list with <kbd>↑</kbd> / <kbd>↓</kbd>) and the map shows where you start: on the runway, close in on the airport, or in the air with the dashed line to the runway. Pick how much help you want under the list, then press <strong>Start lesson</strong> in the bar at the bottom, <kbd>Enter</kbd> on the lesson, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <strong>◀ Main menu</strong> or <kbd>Esc</kbd> goes back.</p>
 <div class="tbl"><table>
   <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
   <tbody>
@@ -1761,8 +1762,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </table></div>
 <p>The landing lesson starts 3 nm out at 1,000 ft and 80 kt, flaps up, on the path. Slow to about 1,700 RPM and 58 to 78 kt, take flaps 20 at about 65 kt, stay within 1.5° of the path and be stable by 0.8 nm, cross the threshold near 60 kt, flare, and brake to 10 kt or less.</p>
 <ul>
-  <li>The card on the left lists the steps. Gauges go green, amber or red against the target. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
-  <li><strong>Help level:</strong> Full guidance, Hints only, or Minimal (step list only). Callouts are on for the first two, whatever you set. Stars come from the graded numbers. You can try again, take the next lesson, keep flying or return to the menu.</li>
+  <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
+  <li><strong>Help level:</strong> Full guidance, Hints only, or Minimal (step list only). Callouts are on for the first two, whatever you set. Stars come from the graded numbers. The result appears in a band along the bottom of the screen, so the aircraft stays in view: each graded number as a tile, then try again, take the next lesson, keep flying or return to the menu.</li>
   <li>Steps are in order but not strict: if you already meet a later step, earlier ones tick for you.</li>
   <li>If a lesson can no longer be finished (you touched down too early, left the runway, flew into the ground, crashed) it ends with what happened and what to work on. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
   <li>ATC stays quiet in a lesson unless you call.</li>
@@ -1772,6 +1773,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <section id="challenges">
 <h2><span class="no">PRA 2</span><span class="badge c172">C172</span><span class="badge a320">A320</span>Challenges</h2>
 <p>Hard situations with no help and a score out of 1,000 to beat. Start them from the Challenges card (<kbd>3</kbd> on the home screen) or with <code>--challenge=</code> and an id from the table. They do not change your free-flight setup and never use live weather.</p>
+<p>The Challenges screen works like Training: an amber pin with a number marks each airport challenges start from (click one to choose its first challenge), the list and the chosen challenge's goal, conditions and your best score are on the right, and the map shows where you start. Press <strong>Start challenge</strong>.</p>
 <div class="tbl"><table>
   <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
   <tbody>
@@ -1822,11 +1824,11 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <tbody>
     <tr><td>Sound</td><td>Volume and mute for Master, Engine, Wind and environment, Cockpit, Radio and Menus</td></tr>
     <tr><td>Graphics</td><td>Preset (Low to Max), renderer, render resolution, edge smoothing and individual effects (<a href="#graphics">SET 2</a>)</td></tr>
-    <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution</td></tr>
-    <tr><td>Screen layout</td><td>Your own arrangement for outside views (below)</td></tr>
+    <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution. <strong>Reduce motion</strong> makes menus appear at once, without fades</td></tr>
+    <tr><td>Screen layout</td><td>Your own arrangement for outside views (below), and <strong>Flight data</strong>: a small pill (the default), the full strip, or off (<kbd>H</kbd> cycles them in flight)</td></tr>
     <tr><td>Flight controls</td><td>Yoke keys, smoothing, auto-coordination (<a href="#controls-feel">Control feel</a>)</td></tr>
     <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
-    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them"</td></tr>
+    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card</td></tr>
   </tbody>
 </table></div>
 <p><strong>Voice</strong> ("Speak them" and "ATC voice", both off by default) uses the speech synthesiser already on your computer. On Linux install <code>speech-dispatcher</code> and a voice such as <code>espeak-ng</code>, then restart. Windows and macOS use their built-in voices. With no voice found it stays silent and says so.</p>
@@ -1892,7 +1894,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Missing <code>terrain/meta.json</code></td><td>The world data has not been built: <code>./run.sh --setup-only</code></td></tr>
     <tr class="only-a320"><td>AP1 will not engage (the bars stay dark)</td><td>It engages only in the air, more than 100 ft up, with the avionics on and no Autopilot failure (an amber AUTO FLT AP FAULT line on the E/WD). See <a href="#a320-ap-knobs">What each control does</a></td></tr>
     <tr class="only-a320"><td>I turned the altitude knob and nothing happened</td><td>Turning only sets the number. Pull the knob for an open climb or descent, push it for a managed one (<a href="#a320-ap">Flying with the autopilot</a>)</td></tr>
-    <tr class="only-a320"><td>I pushed the heading knob and NAV did not engage</td><td>NAV needs a route. Plan one on the Route step, file one on the MCDU, or click an airport on the moving map for a direct-to</td></tr>
+    <tr class="only-a320"><td>I pushed the heading knob and NAV did not engage</td><td>NAV needs a route. Plan one with Plan a route on the Where tab, file one on the MCDU, or click an airport on the moving map for a direct-to</td></tr>
     <tr id="faq-ils-signal"><td>No localizer or glide slope signal on an ILS approach</td><td>Check in this order. The avionics are on and the radio has not failed (<kbd>F9</kbd>). The frequency is the one in the <a href="#ils-where">table</a> and the ident (under the Cessna's NAV2 dial, or at the bottom left of the airliner's PFD) is right. The runway end has an ILS: the other end often has none, such as Mumbai 32 or Pune 10. You are within 18 nm of the localizer and within 35° of the centreline, on the approach side. The glide slope needs 10 nm and 8°. Low and far out, hills can block the beam</td></tr>
     <tr id="faq-ils-flags"><td>Tuned, but a red NAV or GS flag shows, or the airliner shows only the ident and frequency</td><td>The ident and frequency show as soon as the radio is tuned; the beams show only when the signal is received. A red NAV flag is no localizer signal. A red GS flag is a localizer without a glide slope: you are further than 10 nm, more than 8° off the centreline, or the signal is blocked. The airliner's PFD needs LS on. A nearer station on the same frequency can also answer: check the ident</td></tr>
     <tr class="only-a320"><td>LOC or APPR will not arm, or the localizer never captures</td><td>The flight director or an autopilot has to be on, and an ILS has to be received: check the ident and frequency at the bottom left of the PFD (LS on). The airliner tunes the ILS of your arrival runway, or you can type one on RAD NAV. It captures when the track is within about 100° of the course</td></tr>
@@ -1965,7 +1967,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><kbd>Tab</kbd></td><td>2D panel layout, outside views</td></tr>
     <tr><td><kbd>V</kbd> · right-drag · scroll</td><td>Re-centre · look · zoom the cockpit</td></tr>
     <tr><td><kbd>L</kbd> <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Panel lights brighter / dimmer</td></tr>
-    <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Map · flight-data bar · callouts</td></tr>
+    <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Map · flight data (pill, strip, off) · callouts</td></tr>
+    <tr><td><kbd>F4</kbd></td><td>The full lesson card, in a lesson</td></tr>
     <tr><td><kbd>E</kbd></td><td>Edit route, while the map is open</td></tr>
     <tr class="group"><td colspan="2">On the ground and on the radio</td></tr>
     <tr><td><kbd>T</kbd> · <kbd>P</kbd> · <kbd>Backspace</kbd></td><td>Taxi route · pushback · dismiss that message</td></tr>
@@ -2034,6 +2037,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Ground vehicles</td><td>Drawn in libresim</td><td>GPL-2.0-or-later</td></tr>
     <tr><td>Sounds</td><td>Listed per file in the <code>SOURCES.md</code> files. The generated ones are libresim's own</td><td>CC0, CC-BY, GPL</td></tr>
     <tr><td>Engine</td><td>Godot 4.7.2</td><td>MIT</td></tr>
+    <tr><td>Interface fonts</td><td>Fira Sans and Fira Sans Condensed (Mozilla, Google Fonts), shipped unmodified; symbols from a small DejaVu Sans subset</td><td>SIL OFL 1.1; DejaVu / Bitstream Vera licence</td></tr>
     <tr><td>Imagery</td><td>Sentinel-2 cloudless by EOX, 2024</td><td>CC BY-NC-SA 4.0</td></tr>
     <tr><td>Elevation</td><td>Copernicus GLO-30 and GLO-90</td><td>Copernicus, free with attribution</td></tr>
     <tr><td>Land cover</td><td>ESA WorldCover 2021</td><td>CC BY 4.0</td></tr>

@@ -5,10 +5,11 @@ extends Node
 ## source of every start-screen / pause / credits / training script, takes each non-ASCII character in it and requires
 ## that Fira Sans or the symbols fallback has it, so a new "tofu" symbol fails here instead of on another system.
 
-const WEIGHTS := ["regular", "medium", "semibold", "bold"]
+const WEIGHTS := ["regular", "medium", "semibold", "bold", "condensed"]  # condensed: Fira Sans Condensed SemiBold (UI plan C)
 const DIRS := ["res://ui/menu", "res://training"]
 const FILES := ["res://ui/credits_screen.gd", "res://ui/controls_overlay.gd", "res://ui/pause_menu.gd", "res://ui/pause_layout.gd",
-	"res://ui/fly_confirm.gd", "res://ui/notifications.gd", "res://ui/crash_screen.gd"]
+	"res://ui/fly_confirm.gd", "res://ui/notifications.gd", "res://ui/crash_screen.gd", "res://ui/confirm_card.gd",
+	"res://ui/result_card.gd", "res://ui/data_pill.gd", "res://ui/hud.gd", "res://ui/pause_pages.gd", "res://ui/pause_summary.gd"]
 
 
 func _sources() -> Array[String]:

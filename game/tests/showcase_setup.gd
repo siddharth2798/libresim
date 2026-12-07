@@ -51,7 +51,7 @@ static func menu(s: Node, def: Dictionary) -> void:
 	await s.wait(1.5)
 	sc.go(def.menu)
 	if def.has("step"):
-		sc.screen("flight").show_step(int(def.step))
+		sc.screen("flight").show_page(FlowValues.KEYS[int(def.step)])  # "step": the index of a setup page (FlowValues.KEYS)
 	await s.wait(1.5)
 	if def.has("scroll"):  # scroll the page down by that many pixels (a long page such as the A320's aircraft step)
 		for c in sc.find_children("*", "ScrollContainer", true, false):

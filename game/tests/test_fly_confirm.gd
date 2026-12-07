@@ -30,7 +30,7 @@ func test_fly_confirm_lists_exactly_the_reasons_and_emits() -> String:
 	m.confirmed.connect(func(): got.append("confirmed"))
 	m.cancelled.connect(func(): got.append("cancelled"))
 	var err := ""
-	var shown := m.reason_labels.map(func(l): return l.text.trim_prefix("•  "))
+	var shown := m.reason_labels.map(func(l): return l.text.trim_prefix("▲  "))
 	if shown != reasons:
 		err = "dialog lists %s" % [shown]
 	elif m.go_back_btn.text != "Go back" or not m.fly_btn.text.begins_with("Fly anyway"):
@@ -133,13 +133,13 @@ func test_fly_dialog_takes_the_keys_and_esc_is_go_back() -> String:
 	Session.setup = _setup("c172", {"airport": "ZZZZ", "fuel_gal": 20.0, "copilot_kg": 120.0, "rear_kg": 200.0, "baggage_kg": 54.0})
 	var f: Control = s.screen("flight")
 	s._fly()
-	var before: int = f.cur
+	var before: String = f.panel.cur
 	var k := InputEventKey.new()
 	k.keycode = KEY_3
 	k.pressed = true
 	get_viewport().push_input(k)
-	if f.cur != before:
-		return "a step key must not reach the setup behind the dialog"
+	if f.panel.cur != before:
+		return "a tab key must not reach the setup behind the dialog"
 	var e := InputEventKey.new()
 	e.keycode = KEY_ESCAPE
 	e.pressed = true

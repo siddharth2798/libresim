@@ -47,8 +47,8 @@ func _ready() -> void:
 	await get_tree().create_timer(0.6).timeout
 	_s.go("flight")
 	var f: Control = _s.screen("flight")
-	f.show_step(3)
-	var page: Control = f.pages[3]
+	f.show_page("route")
+	var page: Control = f.pages.route
 	await _shot("empty")
 	page.set_destination("VAPO")
 	if OS.get_environment("ROUTE_TEXT") != "":

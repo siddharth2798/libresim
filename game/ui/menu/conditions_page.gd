@@ -16,6 +16,10 @@ const VALUE_W := 56.0
 
 static var _more_open := false  # "More weather" stays open or closed for the session
 
+## Set before add_child: one narrow column for the scenic setup's Conditions tab (UI plan C, C3c): Weather, Time of day
+## and Wind stack, and so do the Sky / Air / More columns behind "More weather".
+var narrow := false
+
 var _sl := {}
 var _val := {}
 var _weather_row: PresetRow
@@ -37,8 +41,8 @@ func _ready() -> void:
 	root.size_flags_horizontal = SIZE_EXPAND_FILL
 	root.add_theme_constant_override("separation", 8)
 	add_child(root)
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 20)
+	var top: BoxContainer = VBoxContainer.new() if narrow else HBoxContainer.new()
+	top.add_theme_constant_override("separation", 18 if narrow else 20)
 	root.add_child(top)
 	_build_weather(_column(top, "Weather", WeatherChoices.WEATHER_TIP))
 	_build_time(_column(top, "Time of day"))
@@ -46,9 +50,14 @@ func _ready() -> void:
 	_more_btn = Button.new()
 	_more_btn.size_flags_horizontal = SIZE_SHRINK_BEGIN
 	_more_btn.pressed.connect(func(): _show_more(not _more_open))
+	if narrow:
+		_more_btn.clip_text = true  # the long label is cut in the narrow panel; the tooltip has it whole
+		_more_btn.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_more_btn.size_flags_horizontal = SIZE_EXPAND_FILL
+		_more_btn.tooltip_text = "Clouds, visibility, rain, turbulence, thermals, storms, icing, gusts, pressure, temperature, time rate"
 	root.add_child(_more_btn)
-	_more = HBoxContainer.new()
-	_more.add_theme_constant_override("separation", 20)
+	_more = VBoxContainer.new() if narrow else HBoxContainer.new()
+	_more.add_theme_constant_override("separation", 14 if narrow else 20)
 	root.add_child(_more)
 	for col in [["Sky", ["cloud_cover", "cloud_base_ft", "visibility_m", "precip"]],
 			["Air", ["turbulence", "convection", "storms", "icing"]],

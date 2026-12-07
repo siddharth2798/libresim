@@ -20,8 +20,9 @@ extends RefCounted
 ##   Why 1.2: the flaps are designed for limit load at VF with a 2 g pull-up and a 25 ft/s gust (FAR 23.345, CS 25.345),
 ##   and must not yield below limit load (25.305): in steady 1 g flight they take ~1.2 VF before they deform; they fail
 ##   near the 1.5 ultimate factor (25.303), ~1.4 VF. VFE is the placard VF.
-## - Load factor (aero + thrust) beyond +3.8 / -1.52 g -> overstress; beyond 1.5x -> failure. Ground loads are judged by
-##   the gear rules.
+## - Load factor (aero + thrust) beyond g_pos / g_neg (C172 +3.8 / -1.52 g) -> overstress; beyond 1.5x -> failure. In the
+##   air with flaps out (> 1 deg) the overstress limits are g_pos_flaps / g_neg_flaps when the aircraft has them (C172S
+##   POH: +3.0 / 0 g). Ground loads are judged by the gear rules.
 ## Publishes via the arrays below; FdmNode copies them into Props "damage/*".
 
 const KT := 0.514444
@@ -245,11 +246,14 @@ func _check_air_limits(f: FDM, dt: float) -> void:
 	var n := f.flight_load_factor  # gear loads are judged by the gear rules
 	var n_pos: float = lim.g_pos
 	var n_neg: float = lim.g_neg
+	var flaps: bool = f.fcs.flap_deg > 1.0 and not f.gear.wow
+	var d_pos: float = float(lim.get("g_pos_flaps", n_pos)) if flaps else n_pos
+	var d_neg: float = float(lim.get("g_neg_flaps", n_neg)) if flaps else n_neg
 	if n > n_pos * 1.5 or n < n_neg * 1.5:
 		_crash("structural failure: %.1f g (ultimate load exceeded)" % n)
-	elif (n > n_pos or n < n_neg) and not structure_damaged:
+	elif (n > d_pos or n < d_neg) and not structure_damaged:
 		structure_damaged = true
-		_event("Overstress: %.1f g (limits %+.1f / %+.2f g) — airframe damaged" % [n, n_pos, n_neg])
+		_event("Overstress%s: %.1f g (limits %+.1f / %+.2f g) — airframe damaged" % [" with flaps out" if flaps else "", n, d_pos, d_neg])
 
 
 ## VNE: a note; VD: damage; VD x vd_fail_k: failure.

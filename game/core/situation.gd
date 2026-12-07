@@ -102,6 +102,7 @@ static func apply(root: Node, d: Dictionary) -> String:
 	var props := {}
 	for k in d.props:
 		props[k] = _dec(d.props[k])
+	FuelSystem.migrate_props(props)  # a save with the old fuel selector OFF
 	Props.restore(props)
 	for k in ["weather/convection", "weather/storms"]:  # saved before the cloud physics: none
 		if not props.has(k):

@@ -15,6 +15,33 @@ var _pending := {}  # Vector3i -> true
 var _done: Array = []  # [Vector3i, Image or null]
 var _mutex := Mutex.new()
 var _tasks: Array[int] = []
+var _frame := -1  # the process frame of the last upload: two maps sharing this cache upload once per frame
+
+## One imagery cache for the start screen's maps (the setup map and the route map, UI plan C, C3d): the second map
+## reuses the first one's textures instead of reading and holding the same tiles again (PERFORMANCE-RULES 7).
+static var _shared: MapTiles
+static var _users := 0
+
+
+## The shared cache, made (and its coarse tiles requested) on first use. Every acquire() needs a release().
+static func acquire() -> MapTiles:
+	if _shared == null:
+		_shared = MapTiles.new(TerrainTileCache.new())
+		_shared.preload_coarse()
+	_users += 1
+	return _shared
+
+
+## One user is done with the shared cache; the last one waits for its loads and drops it.
+static func release() -> void:
+	_users = maxi(_users - 1, 0)
+	if _users == 0 and _shared != null:
+		_shared.free_tasks()
+		_shared = null
+
+
+static func users() -> int:
+	return _users
 
 
 func _init(c: TerrainTileCache) -> void:
@@ -27,6 +54,26 @@ func preload_coarse() -> void:
 	for k in cache.levels[top].tiles:
 		var p: PackedStringArray = k.split("_")
 		_request(Vector3i(top, int(p[0]), int(p[1])))
+
+
+## Ask now for the tiles a view of `bounds` (world metres) at `level` will draw, so they are loaded (worker threads)
+## before it is shown. At most `limit` new requests; returns how many were made. Already loaded or pending tiles cost
+## nothing.
+func prefetch(bounds: Rect2, level: int, limit := 40) -> int:
+	if level < 0 or level >= cache.levels.size():
+		return 0
+	var ts := cache.level_size(level)
+	var n := 0
+	for ty in range(floori(bounds.position.y / ts), floori(bounds.end.y / ts) + 1):
+		for tx in range(floori(bounds.position.x / ts), floori(bounds.end.x / ts) + 1):
+			var src := cache.tmeta.tex_source(level, tx, ty, TerrainMeta.HAS_IMG)
+			if src == TerrainMeta.NONE or _tex.has(src) or _pending.has(src):
+				continue
+			_request(src)
+			n += 1
+			if n >= limit:
+				return n
+	return n
 
 
 func _request(key: Vector3i) -> void:
@@ -48,8 +95,13 @@ func _load(key: Vector3i) -> void:
 	_mutex.unlock()
 
 
-## Turn finished loads into textures (call once per frame). True while loads are outstanding.
-func process() -> bool:
+## Turn finished loads into textures (call once per frame; a second call in the same frame, from another map sharing
+## this cache, uploads nothing more). True while loads are outstanding. `force`: upload regardless (wait_all).
+func process(force := false) -> bool:
+	var f := Engine.get_process_frames()
+	if not force and f == _frame:
+		return busy()
+	_frame = f
 	for i in MAX_UPLOADS:
 		_mutex.lock()
 		var item = _done.pop_front() if not _done.is_empty() else null
@@ -69,7 +121,7 @@ func busy() -> bool:
 
 ## Block until every outstanding load is a texture (screenshots, tests).
 func wait_all() -> void:
-	while process() or busy():
+	while process(true) or busy():
 		OS.delay_msec(5)
 
 

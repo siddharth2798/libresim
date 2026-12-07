@@ -11,8 +11,8 @@ static func attribution_line() -> String:
 	var live := bool(Session.setup.get("live_weather", false)) and str(Session.training) == ""
 	return ATTRIBUTION + (WEATHER_CREDIT if live else "")
 
-## Fira Sans is the UI font and ships inside the game: its licence (OFL 1.1) asks for this credit.
-const FONT_CREDIT := "Fira Sans, Copyright The Mozilla Foundation and Telefonica S.A., SIL Open Font License 1.1 (https://github.com/mozilla/Fira); shipped unmodified.\nSymbols (arrows, stars, check marks): libresim Symbols, a 12-glyph subset of DejaVu Sans renamed as its licence asks, Copyright Bitstream, Inc. 2003 and Tavmjong Bah 2006, DejaVu changes public domain (https://dejavu-fonts.github.io/)."
+## Fira Sans (and Fira Sans Condensed) are the UI fonts and ship inside the game: their licence (OFL 1.1) asks for this credit.
+const FONT_CREDIT := "Fira Sans and Fira Sans Condensed, Copyright The Mozilla Foundation and Telefonica S.A., SIL Open Font License 1.1 (https://github.com/mozilla/Fira); shipped unmodified.\nSymbols (arrows, stars, check marks): libresim Symbols, a 12-glyph subset of DejaVu Sans renamed as its licence asks, Copyright Bitstream, Inc. 2003 and Tavmjong Bah 2006, DejaVu changes public domain (https://dejavu-fonts.github.io/)."
 
 ## The attribution line's height changed (UI units, with a little air): a screen that must not run into it (the start
 ## screen) keeps its bottom margin above it.
@@ -77,9 +77,10 @@ func _emit_attribution_height() -> void:
 		attribution_resized.emit(_attr.size.y + 4.0)
 
 
-func _load_text() -> String:
+## The credits and licence texts; `header` is the first line (the start screen's Credits sheet has its own title).
+static func load_text(header := "libresim — Credits & licences   (F12 / Esc to close)\n\n") -> String:
 	var path := Paths.docs_dir().path_join("CREDITS.md")
-	var t := "libresim — Credits & licences   (F12 / Esc to close)\n\n"
+	var t := header
 	var f := FileAccess.open(path, FileAccess.READ)
 	t += f.get_as_text() if f else "CREDITS.md not found next to the game.\n"
 	t += "\n\n==== UI font ====\n\n" + FONT_CREDIT + "\nThe licence texts are in licenses/fira-sans-OFL.txt and licenses/dejavu-symbols-LICENSE.txt (and game/ui/fonts/OFL.txt, third_party/).\n"
@@ -98,5 +99,5 @@ func _unhandled_key_input(e: InputEvent) -> void:
 	if e.keycode == KEY_F12 or (e.keycode == KEY_ESCAPE and _panel.visible):
 		_panel.visible = not _panel.visible
 		if _panel.visible and _text.text.is_empty():
-			_text.text = _load_text()
+			_text.text = load_text()
 		get_viewport().set_input_as_handled()

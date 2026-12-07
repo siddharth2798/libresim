@@ -7,6 +7,10 @@ extends HBoxContainer
 
 signal changed
 
+## Set before add_child: the page sits in the scenic setup's Where tab (UI plan C, 4.2). The region map (SetupMap) takes
+## the diagram's place, so the diagram stays hidden (its state still drives map_state()) and the start panel goes under
+## the airport's name in one narrow column.
+var map_mode := false
 var _airports: Array = []  # [{icao, name, city, elev_m, runways, stands, taxiways, type}]
 var _search: AirportSearch
 var _diagram: AirportDiagram
@@ -49,7 +53,15 @@ func _ready() -> void:
 	_diagram.runway_picked.connect(pick_runway)
 	_diagram.stand_picked.connect(func(st): pick_stand(str(st.get("name", st.get("ref", "")))))
 	left.add_child(_diagram)
-	left.add_child(_legend())
+	var legend := _legend()
+	left.add_child(legend)
+	_diagram.visible = not map_mode
+	legend.visible = not map_mode
+	if map_mode:
+		left.custom_minimum_size.x = 0
+		_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_name.clip_text = false
+		_facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel = AirportStartPanel.new()
 	_panel.size_flags_horizontal = SIZE_SHRINK_END
 	_panel.mode_picked.connect(func(m): _put("start", m))
@@ -63,7 +75,12 @@ func _ready() -> void:
 		Session.setup.air_custom = false
 		_sync_air()
 		_refresh())
-	add_child(_panel)
+	if map_mode:
+		_panel.size_flags_horizontal = SIZE_EXPAND_FILL
+		_panel.set_list_height(330.0)  # the tab scrolls: a taller stand list instead of empty panel below it
+		left.add_child(_panel)
+	else:
+		add_child(_panel)
 	_mode_btns = _panel.mode_btns
 	_alt = _panel.alt
 	_dist = _panel.dist
@@ -145,6 +162,12 @@ func _put(key: String, v: Variant) -> void:
 
 func current_airport() -> Dictionary:
 	return _cur
+
+
+## What the setup map shows for this page (map mode): {selected (ICAO), stands (on offer), sel {runway, stand}, start}.
+func map_state() -> Dictionary:
+	return {"selected": str(_cur.get("icao", "")), "stands": _stand_rows.map(func(r): return r.stand),
+		"sel": {"runway": _diagram.selected_runway, "stand": _diagram.selected_stand}, "start": _diagram.start}
 
 
 ## The stands on offer, in list order: [{name, stand, sub}].

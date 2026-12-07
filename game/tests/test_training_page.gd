@@ -1,6 +1,6 @@
 extends Node
 ## The Training page (ui/menu/training_page.gd, lesson_card.gd, lesson_info.gd): the lesson texts, the cards with the
-## stars you earned, the chosen lesson's detail, the help level and START LESSON. Progress is read from a scratch file
+## stars you earned, the chosen lesson's detail, the help level and Start lesson; the map framing of "Where you start" (lesson_map.gd). Progress is read from a scratch file
 ## (TrainingLogic.save_path is redirected), never from the player's user://training.json.
 
 const STARS := "user://_training_page_stars.json"
@@ -20,7 +20,7 @@ func _begin(stars := {}) -> void:
 
 
 func _page() -> Control:
-	var p := HBoxContainer.new()
+	var p := VBoxContainer.new()
 	p.set_script(load("res://ui/menu/training_page.gd"))
 	add_child(p)
 	_nodes.append(p)
@@ -133,36 +133,38 @@ func test_lesson_map_geometry_runway_and_air_starts() -> String:
 	return ""
 
 
-func test_training_page_draws_the_lessons_start_on_a_small_diagram() -> String:
-	if LessonMap.airport("VAPO").is_empty():
-		return ""  # the lessons fly at Pune: nothing to draw without data/processed
-	_begin()
-	var p := _page()
-	var d: AirportDiagram = p._diagram
-	if d == null or not d.read_only or d.mouse_filter != Control.MOUSE_FILTER_IGNORE or d.custom_minimum_size.y > 200.0 or d.custom_minimum_size.y < 100.0:
-		return "a compact read-only diagram: %s" % [d]
-	var l: Dictionary = p._lessons[0]
-	if not d.visible or d.selected_runway != str(l.setup.runway) or d.runways.is_empty() or d.start.is_empty() or d.start.from != Vector2.INF:
-		return "lesson 0 (%s %s): runway %s, start %s" % [l.setup.airport, l.setup.start, d.selected_runway, d.start]
-	if not LessonInfo.where(l).begins_with("On VAPO runway"):
-		return "the text stays: " + LessonInfo.where(l)
-	var k := 1  # Cruise: in the air, 6 nm out
-	p._cards[k].pressed.emit()
-	var l2: Dictionary = p._lessons[k]
-	if d.selected_runway != str(l2.setup.runway) or d.start.from == Vector2.INF or d.start.label != "%s nm out" % FailuresLogic.fmt(float(l2.setup.air_nm)):
-		return "lesson %d (%s): runway %s, start %s" % [k, l2.setup.start, d.selected_runway, d.start]
-	if p._where.text != LessonInfo.where(l2):
-		return "the 'where' text follows too"
+## The map framing (UI plan C, 4.3): a runway start close in on the airport with the runway lit; an air start wide enough
+## for the start, the dashed track and the threshold (the old small diagram cut air starts off at its edge).
+func test_lesson_map_frames_runway_and_air_starts() -> String:
+	var rw := LessonMap.view_of(LessonMap.spec({"setup": {"airport": "VAXX", "runway": "27", "start": "runway"}}, _fake()))
+	if rw.selected != "VAXX" or rw.sel.runway != "27" or rw.start.is_empty() or not Vector2(rw.centre).is_equal_approx(Vector2.ZERO):
+		return "runway start: the airport selected, runway 27 lit, centred on the middle of the runway: %s" % [rw]
+	if float(rw.across_nm) * 1852.0 < 1800.0:
+		return "runway start: the whole 1,800 m runway in the frame, got %.2f nm" % rw.across_nm
+	if float(rw.across_nm) > SetupMapAirport.CLOSE_NM:
+		return "runway start: framed inside the close zoom (%.1f nm) so the runways show, got %.1f" % [SetupMapAirport.CLOSE_NM, rw.across_nm]
+	var air := LessonMap.view_of(LessonMap.spec({"setup": {"airport": "VAXX", "runway": "09", "start": "air", "air_nm": 6.0}}, _fake()))
+	var thr := Vector2(-900.0, 0.0)
+	var pos: Vector2 = air.start.pos
+	if not Vector2(air.centre).is_equal_approx((thr + pos) * 0.5):
+		return "air start: centred between the start and the threshold: %s" % [air.centre]
+	if absf(float(air.across_nm) - (6.0 + 2.0 * LessonMap.AIR_MARGIN_NM)) > 0.01:
+		return "air start: 6 nm plus a margin each side, got %.2f" % air.across_nm
+	var half_m := float(air.across_nm) * 1852.0 * 0.5
+	for p in [pos, thr]:
+		if absf(p.x - Vector2(air.centre).x) > half_m - 1852.0:
+			return "air start: %s must sit inside the frame with a margin" % [p]
+	var none := LessonMap.view_of(LessonMap.spec({"setup": {"airport": "NOPE", "runway": "27"}}, _fake()))
+	if none.centre != null or not none.start.is_empty() or none.selected != "NOPE":
+		return "an unknown airport: no start, framed like Free flight (around the airport): %s" % [none]
 	return ""
 
 
-func test_training_page_hides_the_diagram_when_the_airport_is_unknown() -> String:
-	var d := AirportDiagram.new()
-	d.read_only = true
-	add_child(d)
-	_nodes.append(d)
-	LessonMap.apply(d, LessonMap.spec({"setup": {"airport": "NOPE", "runway": "27"}}, _fake()))
-	if d.visible:
-		return "no airport data: the diagram is hidden (the text remains)"
-	LessonMap.apply(d, LessonMap.spec({"setup": {"airport": "VAXX", "runway": "27", "start": "runway"}}, _fake()))
-	return "" if d.visible and d.selected_runway == "27" else "known airport: shown with runway 27 lit"
+func test_lesson_map_pins_count_items_per_airport() -> String:
+	var items := [{"setup": {"airport": "VAPO"}}, {"setup": {"airport": "VAJJ"}}, {"setup": {"airport": "VAPO"}}, {}]
+	var pins := LessonMap.pins(items)
+	if pins != {"VAPO": 2, "VAJJ": 1}:
+		return "pins: %s" % [pins]
+	if LessonMap.first_at(items, "VAJJ") != 1 or LessonMap.first_at(items, "VAPO") != 0 or LessonMap.first_at(items, "VABB") != -1:
+		return "first item at an airport"
+	return ""

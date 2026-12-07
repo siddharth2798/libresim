@@ -33,7 +33,7 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback", "fcu_vs_pull", "fcu_vs_push", "map_edit_route",
 	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push"]
-## Switch-row toggles: action -> Props path (fuel_selector cycles OFF/L/R/BOTH instead).
+## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
 	"landing_light": "controls/lights/landing", "taxi_light": "controls/lights/taxi",
@@ -45,7 +45,7 @@ const RESERVED := {
 	KEY_5: "view 5", KEY_6: "view 6", KEY_7: "view 7", KEY_8: "view 8", KEY_V: "re-centre view",
 	KEY_N: "moving map", KEY_H: "HUD", KEY_J: "controls panel",
 	KEY_TAB: "panel layout", KEY_QUOTELEFT: "radio menu", KEY_ESCAPE: "pause", KEY_F1: "key help",
-	KEY_F2: "checklists", KEY_F3: "perf overlay", KEY_F5: "reset", KEY_F8: "recording",
+	KEY_F2: "checklists", KEY_F3: "perf overlay", KEY_F4: "lesson card", KEY_F5: "reset", KEY_F8: "recording",
 	KEY_F9: "failures", KEY_F10: "settings", KEY_F11: "saved flights", KEY_F12: "credits",
 	KEY_R: "instant replay", KEY_L: "panel light (Shift: dimmer)", KEY_K: "training callouts", KEY_BACKSPACE: "dismiss taxi message",
 }

@@ -30,7 +30,12 @@ static func press(action: String) -> bool:
 		Props.set_v(p, not Props.get_b(p))
 	elif ControlActions.CYCLES.has(action):
 		var c: Array = ControlActions.CYCLES[action]
-		Props.set_v(c[0], (int(Props.get_v(c[0], c[2])) + 1) % int(c[1]))
+		var cur := int(Props.get_v(c[0], c[2]))
+		if c.size() > 3:  # its own value order: the next one in the list (an unknown value starts it)
+			var order: Array = c[3]
+			Props.set_v(c[0], order[(order.find(cur) + 1) % order.size()])
+		else:
+			Props.set_v(c[0], (cur + 1) % int(c[1]))
 	elif ControlActions.PULSES.has(action):
 		var q: String = ControlActions.PULSES[action]
 		Props.set_v(q, int(Props.get_v(q, 0)) + 1)

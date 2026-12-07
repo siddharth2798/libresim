@@ -7,7 +7,7 @@ extends VBoxContainer
 
 signal changed
 
-const HUD_SWITCH := "Flight data bar at start (H toggles in flight)"
+const HUD_CHOICE := "Flight data"  # Pill, Strip or Off (UserOptions flight_data_style; H cycles them in flight)
 
 var preview := ScreenLayoutPreview.new()
 var aircraft_id := ""
@@ -38,6 +38,10 @@ func _ready() -> void:
 	_seg.selected.connect(func(v): select_aircraft(str(v)))
 	row.add_child(_seg)
 	add_child(row)
+	add_child(OptionRows.choice(HUD_CHOICE, "flight_data_style", func(v):  # full width: in the switches column it widened the tab
+		preview.hud_on = str(v) != "Off"
+		preview.queue_redraw()
+		changed.emit(), "Pill: speed, altitude and heading in one short line. Strip: the full bar. H cycles them in flight."))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 18)
 	add_child(body)
@@ -61,7 +65,7 @@ func select_aircraft(id: String) -> void:
 	if _seg != null:
 		_seg.select(id)
 	var def := AircraftDef.load_def(id) if id != "" else null
-	preview.hud_on = bool(UserOptions.get_v("hud_at_start"))
+	preview.hud_on = str(UserOptions.get_v("flight_data_style")) != "Off"
 	preview.set_aircraft(def)
 	_build_switches()
 
@@ -69,11 +73,6 @@ func select_aircraft(id: String) -> void:
 func _build_switches() -> void:
 	for c in _switches.get_children():
 		c.queue_free()
-	var hud := OptionRows.switch(HUD_SWITCH, "hud_at_start", func(on: bool):
-		preview.hud_on = on
-		preview.queue_redraw()
-		changed.emit())
-	_switches.add_child(hud)
 	for c in ScreenLayout.catalog(preview.def):
 		var sw := SwitchRow.new().setup(c.label, "", bool(preview.pieces[c.id].on))
 		sw.name = "piece_" + c.id

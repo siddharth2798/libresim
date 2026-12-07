@@ -1,7 +1,8 @@
 extends Control
 ## Engine/fuel gauge cluster as compact horizontal bar gauges plus the wet magnetic compass
 ## strip. Ranges and colours come from the aircraft's aircraft.json "limits.gauges"
-## ({min, max, green: [lo, hi], red (optional)} per gauge key); a gauge it does not list is not shown.
+## ({min, max, green: [lo, hi], red (optional): one value or a list of red lines, e.g. oil pressure [20, 115]}
+## per gauge key); a gauge it does not list is not shown.
 
 const SPEC := [
 	# [label, prop, gauge key (limits.gauges), fmt]
@@ -16,7 +17,7 @@ const SPEC := [
 ]
 
 var font: Font
-var _gauges := []  # [label, prop, min, max, green_lo, green_hi, red_hi (-1: none), fmt]
+var _gauges := []  # [label, prop, min, max, green_lo, green_hi, red lines (Array of values), fmt]
 
 
 func _ready() -> void:
@@ -24,12 +25,20 @@ func _ready() -> void:
 	custom_minimum_size = Vector2(240, 300)
 
 
+## The red lines of one limits.gauges entry: "red" as a single value or a list; none without it.
+static func red_marks(l: Dictionary) -> Array:
+	var r: Variant = l.get("red", null)
+	if r is Array:
+		return (r as Array).map(func(v): return float(v))
+	return [float(r)] if r != null else []
+
+
 func _load_gauges() -> void:
 	var g: Dictionary = AircraftDef.current().section("limits").get("gauges", {})
 	for sp in SPEC:
 		if g.has(sp[2]):
 			var l: Dictionary = g[sp[2]]
-			_gauges.append([sp[0], sp[1], float(l.min), float(l.max), float(l.green[0]), float(l.green[1]), float(l.get("red", -1.0)), sp[3]])
+			_gauges.append([sp[0], sp[1], float(l.min), float(l.max), float(l.green[0]), float(l.green[1]), red_marks(l), sp[3]])
 
 
 func _draw() -> void:
@@ -64,8 +73,8 @@ func _draw() -> void:
 		var gx0: float = bar.position.x + (r[4] - r[2]) / span * bar.size.x
 		var gx1: float = bar.position.x + (r[5] - r[2]) / span * bar.size.x
 		draw_rect(Rect2(Vector2(gx0, y + 3), Vector2(gx1 - gx0, 3)), Color(0.1, 0.7, 0.2))
-		if r[6] > 0.0:
-			var rx: float = bar.position.x + (r[6] - r[2]) / span * bar.size.x
+		for red in r[6]:
+			var rx: float = bar.position.x + (float(red) - r[2]) / span * bar.size.x
 			draw_line(Vector2(rx, y - 7), Vector2(rx, y + 7), Color(0.9, 0.1, 0.1), 2.0)
 		var px: float = bar.position.x + clampf((v - r[2]) / span, 0.0, 1.0) * bar.size.x
 		draw_colored_polygon(PackedVector2Array([Vector2(px, y - 2), Vector2(px - 5, y - 9), Vector2(px + 5, y - 9)]), Color.WHITE)

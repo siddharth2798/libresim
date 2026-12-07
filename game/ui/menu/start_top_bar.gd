@@ -1,0 +1,88 @@
+extends HBoxContainer
+## The start screen's top bar, on every page (UI plan C, 4.1): the small logo, the name and the region on the left;
+## Handbook, Credits and Quit as quiet text links on the right. Quit asks for a second press: the first one turns the
+## link into "Press again to quit" for QUIT_WINDOW_S seconds, the second emits quit_confirmed (start_screen.gd quits).
+
+signal quit_confirmed
+signal credits_pressed
+
+const LOGO := "res://branding/logo.png"
+const QUIT_WINDOW_S := 3.0
+const QUIT_AGAIN := "Press again to quit"
+
+var brand: HBoxContainer
+var buttons: Array[Control] = []  # Handbook, Credits, Quit
+var quit_armed := false
+
+
+func _init() -> void:
+	add_theme_constant_override("separation", 12)
+	brand = HBoxContainer.new()
+	brand.add_theme_constant_override("separation", 12)
+	brand.size_flags_horizontal = SIZE_EXPAND_FILL
+	add_child(brand)
+	if ResourceLoader.exists(LOGO):
+		var logo := TextureRect.new()
+		logo.texture = load(LOGO)
+		logo.custom_minimum_size = Vector2(48, 48)
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		brand.add_child(logo)
+	var title := Label.new()
+	title.text = "libresim"
+	title.add_theme_font_override("font", ScenicTheme.font("semibold"))
+	title.add_theme_font_size_override("font_size", 30)
+	brand.add_child(title)
+	var sub := Label.new()
+	sub.text = "Mumbai – Kochi · Western Ghats"
+	sub.add_theme_color_override("font_color", ScenicTheme.DIM)
+	sub.add_theme_font_size_override("font_size", 16)
+	sub.size_flags_vertical = SIZE_SHRINK_END
+	sub.size_flags_horizontal = SIZE_EXPAND_FILL
+	sub.clip_text = true  # a narrow window shortens the line (ellipsis) before it pushes Handbook / Credits / Quit away
+	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	brand.add_child(sub)
+	var gap := Control.new()  # keeps the links right when the brand is hidden
+	gap.size_flags_horizontal = SIZE_EXPAND_FILL
+	gap.size_flags_stretch_ratio = 0.01
+	add_child(gap)
+	for item in [["Handbook", _open_handbook], ["Credits", _open_credits], ["Quit", _quit_pressed]]:
+		var b := HomeScrim.top_link(item[0])
+		b.pressed.connect(item[1])
+		add_child(b)
+		buttons.append(b)
+
+
+func _quit_pressed() -> void:
+	if quit_armed:
+		quit_confirmed.emit()
+		return
+	quit_armed = true
+	buttons[2].text = QUIT_AGAIN
+	var t := Timer.new()  # a child, so it goes with the bar (a tree timer would call back into a freed screen)
+	t.one_shot = true
+	t.wait_time = QUIT_WINDOW_S
+	t.timeout.connect(func():
+		t.queue_free()
+		disarm_quit())
+	add_child(t)
+	t.start()
+
+
+func disarm_quit() -> void:
+	quit_armed = false
+	buttons[2].text = "Quit"
+
+
+## Opens the HTML handbook (docs/site/index.html) in the system browser.
+func _open_handbook() -> void:
+	var path := Paths.docs_dir().path_join("docs/site/index.html")
+	if FileAccess.file_exists(path):
+		OS.shell_open("file://" + path)
+	else:
+		push_warning("Handbook not found: " + path)
+
+
+## The start screen opens its Credits sheet (credits_page.gd); F12 stays the overlay, as in flight.
+func _open_credits() -> void:
+	credits_pressed.emit()

@@ -21,6 +21,6 @@ func angular_momentum() -> float:
 	return 0.0
 
 
-## Lateral thrust-line offset (m) from P-factor: (y offset, z offset).
+## Thrust-line offset (m) from P-factor: (body y, body z down).
 func p_factor_offset(_u: float, _v: float, _w: float) -> Vector2:
 	return Vector2.ZERO

@@ -23,6 +23,7 @@ var _scrim: TextureRect
 var _center: CenterContainer
 var _scenic := false
 var _spin := 0.0
+var briefing: LoaderBriefing  # a flight loading: the briefing card right of the film (UI plan C loading option 2)
 
 
 func _ready() -> void:
@@ -135,14 +136,37 @@ func show_busy(text: String, scenic: bool = false, aircraft: String = "", airpor
 		if _scenic:
 			_credit.text = _Credits.attribution_line()
 	_place_text()
+	_brief(_scenic and aircraft != "")
 	visible = true
 	mouse_filter = MOUSE_FILTER_STOP
+
+
+## A flight loading over the film: the briefing card (what you are about to fly, the loading stages) takes the place of
+## the caption, spinner and status line in the middle.
+func _brief(on: bool) -> void:
+	if on and briefing == null and _center != null:
+		briefing = LoaderBriefing.new()
+		add_child(briefing)
+		resized.connect(func(): briefing.place(size))
+	if briefing != null:
+		briefing.visible = on
+		if on:
+			briefing.show_setup(Session.setup)
+			briefing.place(size)
+	if _center != null:
+		_center.visible = not on
 
 
 ## Change the line under the film without starting the clip again.
 func set_status(text: String) -> void:
 	if _label != null:
 		_label.text = text
+
+
+## The flight scene is in and the airfield is loading: the briefing's stages (ground and airport, 0..1 each).
+func set_progress(ground: float, airport: float) -> void:
+	if briefing != null and briefing.visible:
+		briefing.set_progress(true, ground, airport)
 
 
 func hide_busy() -> void:
@@ -239,58 +263,9 @@ static func dismiss(tree: SceneTree) -> void:
 		AudioSettings.hold_game(false)
 
 
-## Paints the veil for two frames, then changes scene. The wait lives on the window root:
-## the screen that asked is freed by the change, so it must not be the thing awaiting.
-## Deferred: a command-line flight calls this from the start screen's _ready, while the
-## window root is still setting up its children and refuses add_child.
+## Paints the veil for two frames, then changes scene (SceneGate). Deferred: a command-line flight calls this from the
+## start screen's _ready, while the window root is still setting up its children and refuses add_child.
 static func load_scene(tree: SceneTree, path: String, text: String) -> void:
 	if tree == null:
 		return
-	_open_scene.call_deferred(tree, path, text)
-
-
-static func _open_scene(tree: SceneTree, path: String, text: String) -> void:
-	if tree == null or tree.root == null:
-		return
-	var aircraft: String = ""
-	var airport: String = ""
-	var start: String = ""
-	if path.ends_with("/flight.tscn"):
-		aircraft = str(Session.setup.get("aircraft", ""))
-		airport = str(Session.setup.get("airport", ""))
-		start = str(Session.setup.get("start", ""))
-	cover(tree, text, aircraft, airport, start)
-	var gate := Node.new()
-	gate.name = "SceneGate"
-	gate.process_mode = Node.PROCESS_MODE_ALWAYS
-	gate.set_meta("path", path)
-	gate.set_meta("left", 2)
-	tree.root.add_child(gate)
-	if not gate.is_inside_tree():
-		return
-	tree.process_frame.connect(BusyOverlay._gate_frame.bind(gate), CONNECT_ONE_SHOT)
-
-
-static func _gate_frame(gate: Node) -> void:
-	if not is_instance_valid(gate):
-		return
-	var left := int(gate.get_meta("left")) - 1
-	gate.set_meta("left", left)
-	var tree := gate.get_tree()
-	if tree == null:
-		return
-	if left > 0:
-		tree.process_frame.connect(BusyOverlay._gate_frame.bind(gate), CONNECT_ONE_SHOT)
-		return
-	var path := str(gate.get_meta("path"))
-	if path == ScenePreload.FLIGHT:  # the flight scene and the aircraft load on threads while the film plays
-		ScenePreload.begin(str(Session.setup.get("aircraft", "")))
-		if ScenePreload.busy():
-			tree.process_frame.connect(BusyOverlay._gate_frame.bind(gate), CONNECT_ONE_SHOT)
-			return
-	gate.queue_free()
-	var ps := ScenePreload.take(path) as PackedScene if path == ScenePreload.FLIGHT else null
-	if ps != null:
-		tree.change_scene_to_packed(ps)
-	else:
-		tree.change_scene_to_file(path)
+	SceneGate.open.call_deferred(tree, path, text)

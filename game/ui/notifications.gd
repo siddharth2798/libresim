@@ -65,10 +65,11 @@ static func centered(c: Control, preset: int, offset: float) -> CenterContainer:
 	return cc
 
 
+## The card look (UI plan C 4.6: the glass of the menus, rounder corners; the level's colour as a bar on the left).
 static func card_style(accent: Color) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.05, 0.07, 0.1, 0.82)
-	s.set_corner_radius_all(8)
+	s.bg_color = ScenicTheme.GLASS
+	s.set_corner_radius_all(ScenicTheme.RADIUS_ROW + 2)
 	s.border_width_left = 4
 	s.border_color = accent
 	s.content_margin_left = 14
@@ -112,11 +113,20 @@ func post(title: String, detail := "", level := INFO, key := "") -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 2)
 	p.add_child(vb)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	vb.add_child(row)
+	if level != INFO:  # UI plan C: the colour is never the only sign; cautions and warnings carry a triangle
+		var icon := Label.new()
+		icon.text = "▲"
+		icon.add_theme_font_size_override("font_size", 15)
+		icon.add_theme_color_override("font_color", COLORS[level])
+		row.add_child(icon)
 	var tl := Label.new()
 	tl.text = title
 	tl.add_theme_font_size_override("font_size", 17)
 	tl.add_theme_color_override("font_color", COLORS[level].lerp(Color.WHITE, 0.35))
-	vb.add_child(tl)
+	row.add_child(tl)
 	var dl := Label.new()
 	dl.text = detail
 	dl.visible = detail != ""

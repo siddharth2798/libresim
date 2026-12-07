@@ -62,6 +62,7 @@ func _init(cfg: Dictionary) -> void:
 			"k": g.spring_n_per_m, "c": g.damping_n_s_per_m,
 			"mu_s": g.static_friction, "mu_d": g.dynamic_friction, "mu_roll": g.rolling_friction,
 			"steer": deg_to_rad(g.max_steer_deg), "steer_spec": g.get("steer", {}),
+			"castor": deg_to_rad(float(g.get("castor_deg", 0.0))), "castor_bo": float(g.get("castor_breakout", 0.3)),
 			"mu_brake": float(g.get("brake_mu", BRAKE_MU)), "retract": bool(g.get("retractable", false)),
 			"brake": {"LEFT": 1, "RIGHT": 2, "BOTH": 3}.get(str(g.get("brake_group", "NONE")).to_upper(), 0),
 		})
@@ -125,6 +126,23 @@ func _steer_angle(c: Dictionary) -> float:
 	return c.steer * steer_cmd
 
 
+## A castoring nose wheel (config castor_deg, castor_breakout; the C172's): the pedals steer it through springs to
+## `ang`; when the tyre's side force there would pass castor_breakout x its load (differential braking, a pivot turn), the
+## springs give and the wheel swings toward its direction of travel, keeping that breakout side force, up to castor_deg
+## (at the stop it takes full friction again). Rolling backwards it stays at the pedal angle. Stateless and continuous:
+## the side force rises with the slip to the breakout and stays there. v_body: contact velocity, body axes; n: load (N).
+func _castor_angle(c: Dictionary, ang: float, v_body: Vector3, n: float) -> float:
+	var v := Vector2(v_body.x, v_body.y)
+	if v.x <= 0.0 or n <= 0.0:
+		return ang
+	var travel := atan2(v.y, v.x)
+	var slip_bo: float = c.castor_bo / maxf(c.mu_s, 1e-3) * V_SAT_LAT  # side slip speed of the breakout force
+	if absf(v.length() * sin(travel - ang)) <= slip_bo:
+		return ang
+	var off := asin(clampf(slip_bo / v.length(), 0.0, 1.0)) * signf(travel - ang)
+	return clampf(travel - off, -c.castor, c.castor)
+
+
 ## Brake demand 0..1 of a wheel's brake group (1 = left pedal, 2 = right, 3 = either).
 func _brake_input(group: int) -> float:
 	match group:
@@ -172,6 +190,9 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 		var fwd := r_bn * Vector3(1, 0, 0)
 		if c.wheel and c.steer > 0.0:
 			var ang := _steer_angle(c)
+			if c.castor > 0.0:
+				ang = _castor_angle(c, ang, r_nb * v_c, n)
+			info[c.name]["steer"] = ang
 			fwd = r_bn * Vector3(cos(ang), sin(ang), 0.0)
 		var f_h := Vector2(fwd.x, fwd.y).normalized()
 		var s_h := Vector2(-f_h.y, f_h.x)

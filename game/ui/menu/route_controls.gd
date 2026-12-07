@@ -31,12 +31,15 @@ var text_box: LineEdit
 var note: Label
 var sid_opt: OptionButton
 var star_opt: OptionButton
+var narrow := false  # rows wrap (HFlowContainer) for a narrow panel
 var _rwy_for := "-"  # destination the runway chips were built for
 var _note_t := 0.0
 var _text := ""  # the route as text, as refresh() last showed it
 
 
-func _init() -> void:
+## `narrow_`: the scenic setup's Where tab (UI plan C, C3d): each row wraps instead of needing about 700 units.
+func _init(narrow_ := false) -> void:
+	narrow = narrow_
 	add_theme_constant_override("separation", 8)
 	var top := _row()
 	top.add_child(_cap("From"))
@@ -101,7 +104,13 @@ func _init() -> void:
 	add_child(note)
 
 
-func _row() -> HBoxContainer:
+func _row() -> Container:
+	if narrow:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 10)
+		flow.add_theme_constant_override("v_separation", 8)
+		add_child(flow)
+		return flow
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	add_child(row)

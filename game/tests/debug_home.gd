@@ -27,9 +27,9 @@ func _ready() -> void:
 	add_child(scr)
 	var home: Control = scr.screen("home")
 	match OS.get_environment("HOME_FOCUS"):
-		"fly": home._cards[0].action_btn.grab_focus()
-		"continue": home._cards[1].action_btn.grab_focus()
-		"more": home._more[0].grab_focus()
+		"fly": home._card.fly_btn.grab_focus()
+		"continue": home._card.next_btn.grab_focus()
+		"more": home._links[0].grab_focus()
 	await get_tree().create_timer(1.0).timeout
 	await RenderingServer.frame_post_draw
 	var out := OS.get_environment("FREESIM_SHOTS")

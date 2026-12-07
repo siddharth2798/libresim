@@ -1,7 +1,8 @@
 class_name CrashScreen
 extends Control
-## Crash card: dims the scene and shows one clean, centred card with what happened,
-## the impact numbers and what to do next (Restart · Watch replay · New flight).
+## Crash card on the result band along the bottom (ResultBand, UI plan C results "Lower third"): a light red tint over
+## the scene, "Crashed" with what happened and the damage on the left, the impact numbers as tiles in the middle, and
+## Restart (filled), Watch replay and New flight on the right.
 ## Non-fatal damage, landing debriefs and failures go to the Notifications stack
 ## (ui/notifications.gd), created here as a child so the scene needs no extra node.
 
@@ -12,12 +13,12 @@ var airports: AirportBuilder:
 			_notes.airports = v
 var _notes: Notifications
 var _dim: ColorRect
-var _card: PanelContainer
+var band: ResultBand
 var _title: Label
 var _reason: Label
-var _stats: Label
 var _details: Label
 var _shown := false
+var buttons: Array[Button] = []  # Restart (filled), Watch replay, New flight
 
 
 func _ready() -> void:
@@ -27,58 +28,27 @@ func _ready() -> void:
 	_notes.airports = airports
 	add_child(_notes)
 	_dim = ColorRect.new()
-	_dim.color = Color(0, 0, 0, 0.45)
+	_dim.color = Color(0.16, 0.03, 0.02, 0.22)
 	_dim.set_anchors_preset(PRESET_FULL_RECT)
 	_dim.mouse_filter = MOUSE_FILTER_STOP
 	add_child(_dim)
-	_card = PanelContainer.new()
-	var st := Notifications.card_style(Notifications.COLORS[Notifications.WARNING])
-	st.border_width_left = 0
-	st.border_width_top = 4
-	st.content_margin_left = 28
-	st.content_margin_right = 28
-	st.content_margin_top = 20
-	st.content_margin_bottom = 20
-	st.bg_color = Color(0.06, 0.07, 0.09, 0.94)
-	_card.add_theme_stylebox_override("panel", st)
-	_card.custom_minimum_size = Vector2(520, 0)
-	add_child(Notifications.centered(_card, PRESET_FULL_RECT, 0))
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 10)
-	_card.add_child(vb)
-	_title = _label(vb, 30, Notifications.COLORS[Notifications.WARNING])
-	_title.text = "CRASHED"
-	_reason = _label(vb, 19, Color.WHITE)
-	_stats = _label(vb, 15, Color(0.75, 0.8, 0.85))
-	_details = _label(vb, 14, Color(1.0, 0.8, 0.55))
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
-	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_child(hb)
-	for b in [["Restart  (F5)", _restart], ["Watch replay  (R)", _replay], ["New flight", _new_flight]]:
-		var btn := Button.new()
-		btn.text = b[0]
-		btn.custom_minimum_size = Vector2(150, 40)
-		btn.pressed.connect(b[1])
-		hb.add_child(btn)
+	band = ResultBand.new(ScenicTheme.BAD)
+	add_child(band)
+	band.eyebrow("▲ Flight ended")
+	_title = band.headline("Crashed", 72, ScenicTheme.BAD)
+	_reason = ResultBand.line(band.left, "", 17)
+	_details = ResultBand.line(band.left, "", 14, ScenicTheme.WARN)
+	buttons = band.set_actions([["Restart  F5", _restart], ["Watch replay  R", _replay], ["New flight", _new_flight, "link"]], 0)
 	_set_shown(false)
-
-
-func _label(parent: Control, fs: int, col: Color) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", fs)
-	l.add_theme_color_override("font_color", col)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(464, 0)
-	parent.add_child(l)
-	return l
 
 
 func _set_shown(on: bool) -> void:
 	_shown = on
 	_dim.visible = on
-	_card.visible = on
+	band.visible = on
+	if on:
+		band.layout_for(get_viewport_rect().size)
+		Motion.appear(band, false)
 
 
 func _process(_dt: float) -> void:
@@ -92,8 +62,6 @@ func _process(_dt: float) -> void:
 func _fill() -> void:
 	var reason := str(Props.get_v("damage/reason", "")).strip_edges()
 	_reason.text = reason.substr(0, 1).to_upper() + reason.substr(1) if reason != "" else "The aircraft was destroyed."
-	_stats.text = "%.0f KIAS  ·  %+.0f fpm  ·  %.1f g" % [Units.mps_to_kt(Props.get_f("fdm/cas_mps")),
-		Units.mps_to_fpm(Props.get_f("fdm/vs_mps")), Props.get_f("fdm/load_factor")]
 	var seen := {}
 	var lines := []
 	for e in Props.get_v("damage/events", []):
@@ -101,9 +69,19 @@ func _fill() -> void:
 		if s.begins_with("CRASH") or seen.has(s):
 			continue
 		seen[s] = true
-		lines.append("• " + s)
-	_details.text = "\n".join(lines.slice(maxi(lines.size() - 4, 0)))
+		lines.append(s)
+	_details.text = " · ".join(lines.slice(maxi(lines.size() - 4, 0)))
 	_details.visible = not lines.is_empty()
+	for c in band.middle.get_children():
+		c.queue_free()
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	band.middle.add_child(row)
+	var sink := -Units.mps_to_fpm(Props.get_f("fdm/vs_mps"))
+	row.add_child(ResultBand.tile("Sink rate", AirportData.thousands(roundi(sink)), "fpm at impact", ScenicTheme.BAD))
+	row.add_child(ResultBand.tile("Airspeed", "%d" % roundi(Units.mps_to_kt(Props.get_f("fdm/cas_mps"))), "KIAS", ScenicTheme.FAINT))
+	row.add_child(ResultBand.tile("Load", "%.1f g" % Props.get_f("fdm/load_factor"), "at impact", ScenicTheme.BAD))
+	band.layout_for(get_viewport_rect().size)
 
 
 func _press(key: Key) -> void:

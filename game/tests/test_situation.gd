@@ -32,7 +32,7 @@ func _via_json(d: Dictionary) -> Dictionary:
 func _diff(a: FDM, b: FDM) -> String:
 	var dp := Vector3(a.pos_n - b.pos_n, a.pos_e - b.pos_e, a.pos_d - b.pos_d).length()
 	var dv := (a.v_b - b.v_b).length()
-	var dq := a.q.angle_to(b.q)
+	var dq := minf((a.q - b.q).length(), (a.q + b.q).length())  # not angle_to: acos of a float32 dot is ~7e-4 for equal ones
 	var drpm := absf(a.prop.rpm - b.prop.rpm)
 	var dfuel := absf(a.mb.tanks[0].contents_kg - b.mb.tanks[0].contents_kg) + absf(a.mb.tanks[1].contents_kg - b.mb.tanks[1].contents_kg)
 	var dflap := absf(a.fcs.flap_deg - b.fcs.flap_deg)

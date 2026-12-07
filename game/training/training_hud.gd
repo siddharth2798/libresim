@@ -1,8 +1,9 @@
 class_name TrainingHud
 extends Control
-## Training overlay: the lesson card (steps, current instruction and hint), live target
-## gauges (value against target and tolerance), and the result card with stars at the end
-## (or, when the lesson cannot be finished any more, the "not completed" card).
+## Training overlay: the coaching (UserOptions coaching_style, UI plan C 4.6): Subtitles (the default; coach_subtitle.gd:
+## one line above the panel, step dots, side cues from the gauges) or the lesson card (steps, current instruction and hint,
+## live target gauges: value against target and tolerance); F4 shows or hides the card either way. At the end the result
+## card with stars (or, when the lesson cannot be finished any more, the "not completed" card).
 
 signal retry
 signal next_lesson
@@ -24,8 +25,13 @@ var _hint: Label
 var _gauges_box: VBoxContainer
 var _gauges: Array = []
 var _cur := 0
-var _result: PanelContainer
-var _wrap: Control  # centring container around the result card
+var _result: Control  # the result band (ResultBand), or the challenge's docked crash report
+var _wrap: Control  # what _clear_result() frees: the band, or the dock
+var coach := true  # false in a challenge: no card, no subtitle while flying
+var coaching := "Subtitles"  # UserOptions coaching_style, read in setup()
+var _sub: CoachSubtitle
+var _card_open := false  # F4
+var _tick := TickRate.new(30.0)
 
 
 ## One horizontal target gauge: the marker's position within [min, max], the tolerance band
@@ -89,6 +95,42 @@ func setup(lesson: Dictionary, assist: String) -> void:
 	_gauges_box = VBoxContainer.new()
 	_gauges_box.add_theme_constant_override("separation", 2)
 	vb.add_child(_gauges_box)
+	coaching = str(UserOptions.get_v("coaching_style"))
+	_sub = CoachSubtitle.new()
+	add_child(_sub)
+	apply_coaching()
+
+
+## Card or subtitle, as coaching and F4 say; neither while a result card shows or in a challenge.
+func apply_coaching() -> void:
+	var card := coach and (coaching == "Card" or _card_open) and _result == null
+	_card.visible = card
+	_sub.visible = coach and not card and _result == null
+
+
+func _unhandled_key_input(e: InputEvent) -> void:
+	if coach and e.pressed and not e.echo and e.keycode == KEY_F4 and _result == null:
+		_card_open = not _card_open
+		apply_coaching()
+
+
+## The side cues and the subtitle's place, at 30 Hz.
+func _process(dt: float) -> void:
+	if _sub == null or not _sub.visible or _tick.step(dt) <= 0.0:
+		return
+	_sub.set_cues(_gauges.map(func(bg): return [bg.g, bg.v]))
+	_sub.place(get_viewport_rect().size, panel_rects())
+
+
+## The 2D instrument panel's shown pieces (the "Panel" overlay beside this HUD), as screen rectangles.
+func panel_rects() -> Array:
+	var out := []
+	var overlay := get_parent().get_node_or_null("Panel") if get_parent() != null else null
+	if overlay != null and overlay.visible and overlay.get("_pieces") != null:
+		for p in overlay._pieces:
+			if p[0].visible:
+				out.append(p[0].get_global_rect())
+	return out
 
 
 func _label(parent: Control, size_px: int, col: Color) -> Label:
@@ -107,6 +149,8 @@ func show_step(idx: int) -> void:
 	_title.text = "%s  ·  STEP %d OF %d" % [str(_lesson.title).to_upper(), idx + 1, steps.size()]
 	_fill_list(idx, false)
 	_instr.text = str(steps[idx].text)
+	_sub.show_step(idx, steps)
+	_tick.due_now()
 	_hint.text = str(steps[idx].get("hint", "")) if _assist != "off" else ""
 	_hint.visible = _hint.text != ""
 	for c in _gauges_box.get_children():
@@ -136,7 +180,7 @@ func _fill_list(idx: int, ended: bool) -> void:
 ## A new attempt (F5 / Try again): the lesson card is back and any result card is gone.
 func reset() -> void:
 	_clear_result()
-	_card.visible = true
+	apply_coaching()
 	_title.add_theme_color_override("font_color", ACCENT)
 
 
@@ -153,100 +197,74 @@ func update_gauges(snap: Dictionary, s0: Dictionary) -> void:
 		bg.queue_redraw()
 
 
-## The centred result card (replaces the lesson card); returns its VBox.
-func _result_panel(accent: Color) -> VBoxContainer:
+## The result band along the bottom (ResultBand, UI plan C results "Lower third"); replaces the lesson card.
+func _result_panel(accent: Color) -> ResultBand:
 	_clear_result()
 	_card.visible = false
-	_result = PanelContainer.new()
-	var st := Notifications.card_style(accent)
-	st.border_width_left = 0
-	st.border_width_top = 4
-	st.bg_color = Color(0.06, 0.07, 0.09, 0.95)
-	st.content_margin_left = 28
-	st.content_margin_right = 28
-	st.content_margin_top = 20
-	st.content_margin_bottom = 20
-	_result.add_theme_stylebox_override("panel", st)
-	_result.mouse_filter = MOUSE_FILTER_STOP
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 8)
-	_result.add_child(vb)
-	_wrap = Notifications.centered(_result, PRESET_FULL_RECT, 0)
-	add_child(_wrap)
-	return vb
+	_sub.visible = false
+	var band := ResultBand.new(accent)
+	_result = band
+	_wrap = band
+	add_child(band)
+	band.layout_for(_window())
+	Motion.appear(band, false)
+	return band
 
 
-func _buttons(vb: VBoxContainer, has_next: bool) -> void:
-	var hb := HBoxContainer.new()
-	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	hb.add_theme_constant_override("separation", 10)
-	vb.add_child(hb)
-	var buttons := [["Try again", func(): retry.emit()], ["Keep flying", func(): _clear_result()], ["Menu", func(): to_menu.emit()]]
+## The window in UI units (tests may pretend another size: ChallengeHud.window_units).
+func _window() -> Vector2:
+	return get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
+
+
+## Next lesson (when there is one) or Try again filled on top; Try again / Keep flying quiet; Menu as a link.
+func _buttons(band: ResultBand, has_next: bool) -> void:
+	var items := [["Try again", func(): retry.emit()], ["Keep flying", func(): _clear_result()], ["Menu", func(): to_menu.emit(), "link"]]
 	if has_next:
-		buttons.insert(1, ["Next lesson ▶", func(): next_lesson.emit()])
-	for bd in buttons:
-		var btn := Button.new()
-		btn.text = bd[0]
-		btn.custom_minimum_size = Vector2(130, 40)
-		btn.pressed.connect(bd[1])
-		hb.add_child(btn)
+		items.insert(0, ["Next lesson ▶", func(): next_lesson.emit()])
+	band.set_actions(items, 0)
 
 
-func _title_label(vb: VBoxContainer, text: String) -> void:
-	var t := Label.new()
-	t.text = text
-	t.add_theme_font_size_override("font_size", 26)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(t)
+## The steps as one row: ✓ done, ✗ where it ended, ○ not reached.
+func _steps_row(parent: Control, steps: Array) -> void:
+	var row := HFlowContainer.new()
+	row.add_theme_constant_override("h_separation", 14)
+	parent.add_child(row)
+	for st in steps:
+		var l := Label.new()
+		l.add_theme_font_size_override("font_size", 14)
+		l.text = ["✓  ", "✗  ", "○  "][["done", "current", "todo"].find(st.state)] + str(st.title) + ("   (not completed)" if st.state == "current" else "")
+		l.add_theme_color_override("font_color", {"done": GOOD, "current": BAD, "todo": DIM}[st.state])
+		row.add_child(l)
 
 
 func show_result(grade: Dictionary, has_next: bool) -> void:
-	var vb := _result_panel(GOOD)
-	_title_label(vb, "%s complete" % _lesson.title)
-	var stars := Label.new()
-	stars.text = "★".repeat(grade.stars) + "☆".repeat(3 - grade.stars)
-	stars.add_theme_font_size_override("font_size", 40)
+	var band := _result_panel(GOOD)
+	band.eyebrow("Lesson complete")
+	band.headline(str(_lesson.title))
+	var stars := ResultBand.line(band.left, "★".repeat(grade.stars) + "☆".repeat(3 - grade.stars) + "   %d of 3 stars" % grade.stars, 18, ScenicTheme.DIM)
 	stars.add_theme_color_override("font_color", Color(1.0, 0.8, 0.2))
-	stars.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	vb.add_child(stars)
 	var grid := GridContainer.new()
 	grid.columns = 3
-	grid.add_theme_constant_override("h_separation", 18)
-	vb.add_child(grid)
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 10)
+	band.middle.add_child(grid)
 	for it in grade.items:
-		var a := Label.new()
-		a.text = str(it.label)
-		grid.add_child(a)
-		var b := Label.new()
-		b.text = "—" if is_nan(it.value) else ("%.0f %s" % [it.value, it.unit])
-		b.add_theme_color_override("font_color", DIM)
-		grid.add_child(b)
-		var c := Label.new()
-		c.text = ["✗  Needs work", "~  OK", "✓  Good"][it.points]
-		c.add_theme_color_override("font_color", [BAD, WARN, GOOD][it.points])
-		grid.add_child(c)
-	_buttons(vb, has_next)
+		var value := "—" if is_nan(it.value) else "%.0f %s" % [it.value, str(it.unit).get_slice(" ", 0)]
+		grid.add_child(ResultBand.tile(str(it.label), value, ["needs work", "OK", "good"][it.points], [BAD, WARN, GOOD][it.points]))
+	_buttons(band, has_next)
 
 
 ## The lesson cannot be finished any more (touched down early, left the approach ...): why, what
 ## was done, what to work on. `info` is TrainingLogic.abort().
 func show_incomplete(info: Dictionary) -> void:
-	var vb := _result_panel(WARN)
-	_title_label(vb, str(info.title))
-	var why := _label(vb, 18, Color(1, 1, 1))
-	why.text = str(info.reason)
-	why.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	why.custom_minimum_size = Vector2(440, 0)
-	for st in info.steps:
-		var l := Label.new()
-		l.add_theme_font_size_override("font_size", 14)
-		l.text = ["✓  ", "✗  ", "○  "][["done", "current", "todo"].find(st.state)] + str(st.title) + ("   (not completed)" if st.state == "current" else "")
-		l.add_theme_color_override("font_color", {"done": GOOD, "current": BAD, "todo": DIM}[st.state])
-		vb.add_child(l)
-	var tip := _label(vb, 14, DIM)
-	tip.text = ("To improve: " + str(info.tip) + "\n" if str(info.tip) != "" else "") + str(info.hint)
-	tip.custom_minimum_size = Vector2(440, 0)
-	_buttons(vb, false)
+	var band := _result_panel(WARN)
+	band.eyebrow("▲ Not completed")
+	band.headline(str(info.title), 48)
+	ResultBand.line(band.left, str(info.reason), 17)
+	_steps_row(band.middle, info.steps)
+	var tip := ("To improve: " + str(info.tip) + "\n" if str(info.tip) != "" else "") + str(info.hint)
+	ResultBand.line(band.middle, tip, 14, DIM)
+	_buttons(band, false)
 
 
 ## Compact ending on the lesson card itself (a crash: the crash card owns the buttons, F5 retries).
@@ -260,3 +278,5 @@ func show_ended(info: Dictionary) -> void:
 	for c in _gauges_box.get_children():
 		c.queue_free()
 	_gauges.clear()
+	_card.visible = true  # the ending is told on the card, in either coaching style
+	_sub.visible = false

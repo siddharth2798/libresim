@@ -4,9 +4,9 @@
 Usage (repo root): blender -b --factory-startup --python tools/blender/convert_c172p_interior.py
 Same frame as exterior.glb (FlightGear model frame, origin = JSBSim VRP). Includes the panel shell,
 seats, levers and switches (c172p-interior.ac), both yokes and pilot pedals. Instrument faces are
-NOT imported: the game draws live gauges at the real instrument positions. Pivots: pivot_yoke_L /
-pivot_yoke_R (roll axis = +X; the whole yoke also slides along X for pitch), pivot_throttle,
-pivot_mixture.
+NOT imported: the game draws live gauges at the real instrument positions. Pivots (yokes, throttle, mixture,
+switches, trim wheel, parking brake, fuel selector ...): tools/blender/c172_interior_pivots.py, which also
+re-pivots the committed glb on its own when the FlightGear sources are not at hand.
 """
 import importlib
 import re
@@ -16,14 +16,16 @@ import types
 from pathlib import Path
 
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 ROOT = Path(__file__).resolve().parents[2]
 FG = ROOT / "data/raw/fg/c172p/Models"
 OUT = ROOT / "game/aircraft/c172/models"
 sys.modules["imp"] = types.SimpleNamespace(reload=importlib.reload)
 sys.path.insert(0, str(ROOT / "data/raw/fg/addon/Blender-AC3D-4.0"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 import io_scene_ac3d  # noqa: E402
+import c172_interior_pivots  # noqa: E402
 
 PARTS = [  # (file, offset in FG metres)
     ("Interior/Panel/c172p-panel/c172p-interior.ac", (0, 0, 0)),
@@ -32,12 +34,6 @@ PARTS = [  # (file, offset in FG metres)
     ("Interior/Pedals/pedals.ac", (-0.56, 0.24, -0.61)),
 ]
 DROP_PREFIX = ("DomeLight", "glass_panel", "wing", "LowVoltageLed")
-PIVOTS = {  # name -> (objects, point, axis)
-    "yoke_L": (["LeftYoke", "LeftYokeMain"], (-0.34713, -0.22065, -0.09786), (1, 0, 0)),
-    "yoke_R": (["RightYoke", "RightYokeMain"], (-0.34602, 0.23951, -0.09581), (1, 0, 0)),
-    "throttle": (["Throttle"], None, (1, 0, 0)),
-    "mixture": (["Mixture"], None, (1, 0, 0)),
-}
 
 
 def import_part(rel, off):
@@ -70,32 +66,6 @@ def bake_world():
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 
 
-def centre(o):
-    pts = [o.matrix_world @ Vector(c) for c in o.bound_box]
-    return sum(pts, Vector()) / 8
-
-
-def add_pivot(name, objs, point, axis):
-    found = [bpy.data.objects.get(n) for n in objs]
-    found = [o for o in found if o]
-    if not found:
-        print("WARN no objects for", name)
-        return
-    p = Vector(point) if point else centre(found[0])
-    x = Vector(axis).normalized()
-    up = Vector((0, 0, 1)) if abs(x.z) < 0.9 else Vector((1, 0, 0))
-    y = up.cross(x).normalized()
-    m = Matrix((x, y, x.cross(y))).transposed().to_4x4()
-    m.translation = p
-    e = bpy.data.objects.new("pivot_" + name, None)
-    e.matrix_world = m
-    bpy.context.scene.collection.objects.link(e)
-    for o in found:
-        mw = o.matrix_world.copy()
-        o.parent = e
-        o.matrix_world = mw
-
-
 def relink_images():
     """FlightGear finds textures via <texture-path>; point missing images at Models/."""
     for img in bpy.data.images:
@@ -116,15 +86,13 @@ def main():
         import_part(rel, off)
     relink_images()
     bake_world()
-    for n, (objs, pt, ax) in PIVOTS.items():
-        add_pivot(n, objs, pt, ax)
+    c172_interior_pivots.apply_all()
     for mat in bpy.data.materials:
         b = mat.node_tree.nodes.get("Principled BSDF") if mat.use_nodes else None
         if b:
             b.inputs["Roughness"].default_value = 0.6
     OUT.mkdir(parents=True, exist_ok=True)
-    bpy.ops.export_scene.gltf(filepath=str(OUT / "interior.glb"), export_format="GLB", export_yup=True,
-                              export_apply=True, export_cameras=False, export_lights=False)
+    c172_interior_pivots.export(OUT / "interior.glb")
     print("EXPORTED", OUT / "interior.glb", "objects", len(bpy.data.objects))
 
 
