@@ -1234,7 +1234,7 @@
   "asi_max_kias": 400.0
  },
  "damage": {
-  "hard_landing_ms": 2.6,
+  "hard_landing_ms": 3.0,
   "collapse_ms": 4.5,
   "nose_collapse_ms": 2.5,
   "collapse_drop_m": 0.8,

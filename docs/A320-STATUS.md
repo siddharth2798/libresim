@@ -126,7 +126,7 @@ Calm, MED, idle reverse (after the CLmax change; before in brackets, from the fi
 | Reverse under MED | 3 to 4 % shorter | little with autobrake | ok |
 | Crosswind 8 / 15 kt | pass / pass | 15 kt is normal | ok |
 
-What is off: touchdown pitch is now 1 to 2 deg below the real 5 to 6. Approach alpha is unchanged below 8 deg and the JSBSim ground-effect factor (kCLge, 1.2 at the ground) lowers the alpha the flare needs, so the nose hardly rises in the flare; the pilot's flare (sink 150 to 240 fpm at touchdown) is not the cause. Thrust on final and the idle values are the engine model's. Hard-landing limit in the data is 512 fpm (real check: 600 fpm or 2.6 g).
+What is off: touchdown pitch is now 1 to 2 deg below the real 5 to 6. Approach alpha is unchanged below 8 deg and the JSBSim ground-effect factor (kCLge, 1.2 at the ground) lowers the alpha the flare needs, so the nose hardly rises in the flare; the pilot's flare (sink 150 to 240 fpm at touchdown) is not the cause. Thrust on final and the idle values are the engine model's. Hard-landing limit in the data is 590 fpm, 3.0 m/s (it was 512 fpm; real check: about 600 fpm design limit, or a vertical load factor of about 2.6 g).
 
 ## 5. Reference numbers (JSBSim A320-200 CFM, `tools/a320_reference.json`)
 

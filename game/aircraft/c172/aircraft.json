@@ -197,7 +197,7 @@
 	},
 	"damage": {
 		"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.6, "collapse_drop_m": 0.35,
-		"side_damage_deg": 6.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6,
+		"side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6,
 		"prop_hubs_m": [[-0.88, 0.0, 0.926]]
 	},
 	"systems": {

@@ -161,8 +161,9 @@ func test_grades_use_the_a320_bands_and_the_sims_side_load_limit() -> String:
 	var side_deg := float(AircraftDef.load_def("a320").section("damage").side_damage_deg)
 	if float(by.td_crab.ok[1]) > side_deg or float(by.td_crab.good[1]) > float(by.td_crab.ok[1]):
 		return "td_crab: the ok band must stay inside the %.1f degrees at which the gear is damaged: %s" % [side_deg, by.td_crab]
-	if float(by.td_sink.ok[1]) > 512.0:
-		return "td_sink: the ok band must stay under the sim's hard landing (512 ft/min, damage.hard_landing_ms 2.6 m/s): %s" % [by.td_sink]
+	var hard_fpm := float(AircraftDef.load_def("a320").section("damage").hard_landing_ms) * 196.85
+	if float(by.td_sink.ok[1]) > hard_fpm:
+		return "td_sink: the ok band must stay under the sim's hard landing (%.0f ft/min, damage.hard_landing_ms): %s" % [hard_fpm, by.td_sink]
 	if float(by.td_along.good[0]) < 250.0 or float(by.td_along.good[1]) > 650.0:
 		return "td_along: an airliner aims for the 300 to 600 m zone: %s" % [by.td_along]
 	for id in IDS:

@@ -35,7 +35,8 @@ const DEFAULTS := {
 	"collapse_ms": 4.6,  # m/s (~900 fpm)
 	"nose_collapse_ms": 2.6,  # m/s, nose or tail wheel
 	"collapse_drop_m": 0.35,  # m the airframe sinks onto a failed leg
-	"side_damage_deg": 6.0,  # slip angle of a main wheel at touchdown (sideways speed against forward speed): gear damaged
+	"side_damage_deg": 8.0,  # slip angle of a main wheel at touchdown (sideways speed against forward speed): gear damaged
+	                         # (a real gear is built for a side load near the tyre's friction limit, so this errs on the strict side)
 	"side_collapse_deg": 10.0,  # degrees: gear folds / ground loop (the C172's old 3 / 5 m/s at 55 kt)
 	"main_load_w": 3.0,  # main gear force limit, multiples of aircraft weight (backstop)
 	"nose_load_w": 1.6,  # nose / tail wheel force limit (weaker)

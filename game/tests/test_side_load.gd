@@ -49,14 +49,14 @@ func test_c172_ten_degrees_of_drift_damages_the_gear() -> String:
 	return "" if not _hurt(g) and not _folded(g) else "C172 with 3 degrees of drift must be fine: %s" % [g.damage.events]
 
 
-func test_c172_old_limits_in_degrees() -> String:
-	# the old limits, 3 and 5 m/s at 55 kt, are 6 and 10 degrees
-	var f := _touch("c172", 28.3, 5.0)
+func test_c172_limits_in_degrees() -> String:
+	# damage from 8 degrees (it was 6: the old 3 m/s at 55 kt), a fold from 10 (the old 5 m/s)
+	var f := _touch("c172", 28.3, 7.0)
 	if _hurt(f):
-		return "C172 at 5 degrees of drift is under the damage limit: %s" % [f.damage.events]
-	var g := _touch("c172", 28.3, 7.0)
+		return "C172 at 7 degrees of drift is under the damage limit: %s" % [f.damage.events]
+	var g := _touch("c172", 28.3, 9.0)
 	if not _hurt(g) or _folded(g):
-		return "C172 at 7 degrees of drift is damage, not a fold: %s" % [g.damage.events]
+		return "C172 at 9 degrees of drift is damage, not a fold: %s" % [g.damage.events]
 	var h := _touch("c172", 28.3, 11.0)
 	return "" if _folded(h) else "C172 at 11 degrees of drift should fold the gear: %s" % [h.damage.events]
 
