@@ -1,19 +1,21 @@
 """OSM building footprints -> per-tile 3D building meshes for Godot.
 
 Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py, BFP2 or the old layout; every outer
-        ring is built, building:part records are skipped until B3), osm/landuse/, terrain/wc/0/ (class
+        ring is built, building:part volumes replace a parent they cover), osm/structures/ (tagged
+        chimneys, tanks, silos, cooling and water towers, canopies: structure_mesh.py), osm/landuse/, terrain/wc/0/ (class
         context, building_context.py), level-0 DEM tiles
         (tiles without them are skipped; re-run after 02), roof colours from
         data/raw/imagery/s2.tif (10 m, Mumbai-Pune) or data/raw/imagery/corridor/s2_corridor.vrt
         (20 m, Konkan-Kerala).
-Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD3", u32 nverts, u32 nidx,
+Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32 nidx,
         nverts * f32 xyz (tile-local render axes: x = east - tile_x0, y = height AMSL,
           z = -(north - tile_y0)),
         nverts * u8 rgba (CUSTOM0: rgb = roof colour, a = pid << 2 | roof type),
         nverts * u8 rgba (CUSTOM1: wall height cm lo/hi, parapet band / rooftop kind,
           wall height fraction),
         nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
-        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height).
+        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
+        look region in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
         The game still reads BLD2 and the old BLD1 (no CUSTOM1).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
@@ -38,6 +40,7 @@ from osgeo import gdal
 
 import building_class as bc
 import building_clutter as cl
+import building_context as bx
 import building_footprints as bf
 import building_geom as bg
 import building_massing as bm
@@ -45,10 +48,13 @@ import building_roofs as br
 import building_stats
 import common as c
 import osm_regions as R
+import structure_mesh as sm
+import structure_tags as ST
 import terminal_ref
 
 gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
+SRC_ST = c.OUT / "osm" / "structures"
 DST = c.OUT / "buildings"
 GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
 
@@ -144,6 +150,11 @@ def terminal_override(x, y):
     return next(((h, col, look) for pa, h, col, look in TERMINAL_REF if pa.contains_point((x, y))), None)
 
 
+def tagged_rgb(argb):
+    """(r, g, b) of a tagged OSM colour (0xFFRRGGBB from building_tags.colour), else None."""
+    return (argb >> 16 & 255, argb >> 8 & 255, argb & 255) if argb >> 24 == 255 else None
+
+
 def imagery_to_srgb(rgb):
     """An imagery roof colour as the sRGB colour the ordinary roof shading shows (pow 0.8 x 1.35,
     taken as linear). Terminal roofs are stored in sRGB and linearised by the shader."""
@@ -164,26 +175,28 @@ def build_tile(path):
         return path.stem, -1, 0  # heights not generated yet
     hts = Heights(tx, ty)
     img, res = roof_colours(tx, ty)
-    npx = img.shape[0] - 1
     x0, y0 = hts.x0, hts.y0
+    region = bc.look_region((tx, ty) in GRID, y0 + c.TILE_SIZE * 0.5)  # B4 palettes: city, Konkan, Kerala
     acc = bg.Acc()
     cells = cl.Cells(x0, y0)
     colrec = []
     pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
-    items, parts = bf.footprints(path)
+    items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
+    crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
     for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
-        pi = int(np.clip((cx - x0) / res, 0, npx))
-        pj = int(np.clip((y0 + c.TILE_SIZE - cy) / res, 0, npx))
-        rgb = img[pj, pi].astype(int)
+        rgb = bx.roof_sample(img, res, x0, y0, ring, cx, cy)
         if (tx, ty) not in GRID and not rgb.any():  # corridor imagery gap
             rgb = np.array([150, 140, 130])
         term = None
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
+        pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
+        look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)
+        rcol, wcol = (tagged_rgb(b.rcol), tagged_rgb(b.bcol))  # OSM roof:colour, building:colour or None
         col = [(ring, base, base + h)]
         def rnd(j, cx=cx, cy=cy):
             return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
@@ -191,17 +204,20 @@ def build_tile(path):
             for p in by_parent[k]:
                 lo, hi = bf.part_span(p, h)
                 roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
-                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, style >> 2, rnd, roof, p.area,
-                                       None, cls, z0=base, clutter=False)
+                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, pid, rnd, roof, p.area,
+                                       None, look, z0=base, clutter=False, wall_rgb=wcol)
                 col.append((p.ring, base + lo, base + hi + rise))
         elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
-            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, roof, a, term, cls,
-                                  bc.CLASS_NAMES[cls], f.holes)
+            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
+                                  bc.CLASS_NAMES[cls], f.holes, rcol, None if term else wcol)
             if term is None:  # near-detail clutter on the top section (.det)
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)
         colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
+    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (structure_mesh.py)
+        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes()
+                      for r, z0, z1 in sm.build(acc, s, hts.at, x0, y0))
     cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
     if colrec:  # also for a tile of landmark footprints only (they collide though drawn by their models)
         write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
@@ -214,7 +230,7 @@ def build_tile(path):
         return path.stem, 0, 0
     p = np.asarray(acc.pos, "<f4")
     ix = np.asarray(acc.idx, "<u4")
-    data = (b"BLD3" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
+    data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
     return path.stem, len(p), len(ix)
@@ -222,7 +238,7 @@ def build_tile(path):
 
 def main():
     DST.mkdir(parents=True, exist_ok=True)
-    files = sorted(SRC.glob("*.bin"))
+    files = [SRC / n for n in sorted({f.name for f in SRC.glob("*.bin")} | {f.name for f in SRC_ST.glob("*.bin")})]
     for reg in c.REGISTRY.corridors:  # a missing grid imagery file stays a hard error, as before
         src =c.RAW / reg.img_source
         if not src.exists():

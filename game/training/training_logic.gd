@@ -56,7 +56,7 @@ static func current() -> Dictionary:
 
 static func new_run(lesson: Dictionary) -> Dictionary:
 	return {"lesson": lesson, "step": 0, "s0": {}, "started": false, "held": 0.0, "rec": {}, "trk": {},
-		"cool": {}, "t": 0.0, "step_t": 0.0, "done": false, "later": {}, "abort_t": {}, "aborted": {}}
+		"cool": {}, "t": 0.0, "step_t": 0.0, "done": false, "later": {}, "abort_t": {}, "aborted": {}, "defer": false, "fault": {}}
 
 
 ## Metric value: plain from the snapshot, or "d_<metric>" = change since the step began
@@ -99,7 +99,7 @@ static func all(conds: Array, snap: Dictionary, s0: Dictionary) -> bool:
 ## an earlier step is current (the earlier ones are ticked off). Lesson "abort" rules
 ## ({steps: [first, last], when, for s, reason, tip}) end a lesson the pilot can no longer finish.
 static func step(run: Dictionary, snap: Dictionary, dt: float) -> Dictionary:
-	var ev := {"say": [], "completed": -1, "skipped": [], "finished": false, "aborted": {}}
+	var ev := {"say": [], "completed": -1, "skipped": [], "finished": false, "aborted": {}, "fault": {}}
 	if run.done:
 		return ev
 	var steps: Array = run.lesson.steps
@@ -111,8 +111,9 @@ static func step(run: Dictionary, snap: Dictionary, dt: float) -> Dictionary:
 		run.held = 0.0
 	run.t += dt
 	run.step_t += dt
-	for tr in st.get("track", []):
-		_track(run, tr, value(snap, run.s0, tr.metric))
+	for tr in st.get("track", []):  # optional "when": only the frames where its conditions hold count
+		if all(tr.get("when", []), snap, run.s0):
+			_track(run, tr, value(snap, run.s0, tr.metric))
 	for w in st.get("warn", []):
 		if all(w.when, snap, run.s0) and run.t - float(run.cool.get(w.say, -999.0)) >= WARN_COOLDOWN:
 			run.cool[w.say] = run.t
@@ -164,8 +165,10 @@ static func _later_met(run: Dictionary, snap: Dictionary, dt: float) -> int:
 	return best
 
 
+## With run.defer (a challenge) the first rule that fires is only recorded (run.fault, ev.fault) and the flight goes on:
+## the result card waits for the end of the flight (training_session.gd).
 static func _check_abort(run: Dictionary, ev: Dictionary, snap: Dictionary, dt: float) -> void:
-	if run.t < ABORT_GRACE:
+	if run.t < ABORT_GRACE or not run.fault.is_empty():
 		return
 	var rules: Array = run.lesson.get("abort", [])
 	for i in rules.size():
@@ -176,7 +179,11 @@ static func _check_abort(run: Dictionary, ev: Dictionary, snap: Dictionary, dt: 
 			continue
 		run.abort_t[i] = float(run.abort_t.get(i, 0.0)) + dt
 		if run.abort_t[i] >= float(r.get("for", 0.0)):
-			ev.aborted = abort(run, str(r.reason), str(r.get("tip", "")))
+			if run.defer:
+				run.fault = _info(run, str(r.reason), str(r.get("tip", "")))
+				ev.fault = run.fault
+			else:
+				ev.aborted = abort(run, str(r.reason), str(r.get("tip", "")))
 			return
 
 
@@ -184,17 +191,28 @@ static func _check_abort(run: Dictionary, ev: Dictionary, snap: Dictionary, dt: 
 ## the current step's title and number. Returns the info the result card shows: title, reason,
 ## tip (what to improve), hint, step and the step list with done / current / todo.
 static func abort(run: Dictionary, reason: String, tip := "") -> Dictionary:
+	run.done = true
+	run.aborted = _info(run, reason, tip)
+	return run.aborted
+
+
+## End `run` now with an info built earlier (a challenge's deferred fault, at the end of the flight).
+static func end_with(run: Dictionary, info: Dictionary) -> Dictionary:
+	run.done = true
+	run.aborted = info
+	return info
+
+
+static func _info(run: Dictionary, reason: String, tip: String) -> Dictionary:
 	var steps: Array = run.lesson.steps
 	var cur := mini(run.step, steps.size() - 1)
 	var list := []
 	for i in steps.size():
 		list.append({"title": steps[i].title, "state": "done" if i < run.step else ("current" if i == cur else "todo")})
-	run.done = true
-	run.aborted = {
+	return {
 		"title": str(run.lesson.get("incomplete", "%s not completed" % run.lesson.title)),
 		"reason": reason.replace("{step}", str(steps[cur].title)).replace("{n}", str(cur + 1)),
 		"tip": tip, "hint": str(steps[cur].get("hint", "")), "step": cur, "steps": list}
-	return run.aborted
 
 
 static func _track(run: Dictionary, tr: Dictionary, v: float) -> void:

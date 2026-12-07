@@ -11,6 +11,8 @@ extends Node
 ## flying (no clock, no step card, no step-done toasts; a goal toast at the start): its own ground marks (challenge_marks.gd),
 ## and at the end one report card (challenge_hud.gd) with the goal, steps, time and a score out of 1000 with a saved best
 ## (challenge_score.gd).
+## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
+## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
 ## The snapshot (metrics) is training_snapshot.gd.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
@@ -29,6 +31,7 @@ var _last_along := -1.0e9
 var challenge := false
 var _intro_shown := false  # a challenge's goal toast, shown on the first tick of each attempt
 var score := {}  # a finished challenge's ChallengeScore.score() plus best / new_best
+var _stopped_t := 0.0  # s standing still on the ground (flight_over)
 var _snap := {}
 var _tick := TickRate.new(TICK_HZ)
 var result_kind := ""  # "" while flying the lesson, then "complete" or "incomplete"
@@ -91,6 +94,8 @@ func restart() -> void:
 	if _lesson.is_empty():
 		return
 	run = TrainingLogic.new_run(_lesson)
+	run.defer = challenge  # a challenge's broken rule shows at the end of the flight, not mid-air
+	_stopped_t = 0.0
 	result_kind = ""
 	score = {}
 	_intro_shown = false
@@ -127,9 +132,7 @@ func update(dt: float) -> void:
 		_abort(TrainingLogic.abort(run, "You crashed during step {n}, {step}.", str(_lesson.get("crash_tip", ""))), true)
 		return
 	if challenge and not fdm_node.fdm.damage.gear_failed.is_empty():  # a broken landing earns no score
-		var ev: Array = fdm_node.fdm.damage.events
-		var why: String = "The landing gear failed during step {n}, {step}" + ((": " + str(ev.back())) if not ev.is_empty() else ".")
-		_abort(TrainingLogic.abort(run, why, str(_lesson.get("crash_tip", ""))), false)
+		_abort(TrainingLogic.abort(run, gear_failure_reason(fdm_node.fdm.damage), str(_lesson.get("crash_tip", ""))), false)
 		return
 	_snap = _snapshot()
 	_update_rings()
@@ -151,7 +154,23 @@ func update(dt: float) -> void:
 			_enter_step(run.step)
 	elif not ev.aborted.is_empty():
 		_abort(ev.aborted, false)
+	elif not run.done and not run.fault.is_empty():  # a challenge with a fault ends once it stands still for 2 s (its
+		_stopped_t = _stopped_t + dt if standing(_snap) else 0.0  # steps may never finish: short of the runway, off it)
+		if _stopped_t >= 2.0:
+			_abort(TrainingLogic.end_with(run, run.fault), false)
 	_last_along = _snap.along
+
+
+## On the ground and (nearly) stopped.
+static func standing(snap: Dictionary) -> bool:
+	return float(snap.get("wow", 0.0)) > 0.5 and float(snap.get("gs", 99.0)) <= 2.0
+
+
+## Why a challenge ended on a gear failure: the failure's own message, not the latest damage event (a tail strike or a
+## nose-first landing can come after it).
+static func gear_failure_reason(dm: Damage) -> String:
+	var why := "The landing gear failed during step {n}, {step}"
+	return why + (": " + dm.gear_reason if dm.gear_reason != "" else ".")
 
 
 func _enter_step(i: int) -> void:
@@ -196,6 +215,9 @@ func _abort(info: Dictionary, crashed: bool) -> void:
 
 
 func _finish() -> void:
+	if challenge and not run.fault.is_empty():  # the steps were flown, but a rule was broken on the way: no score
+		_abort(TrainingLogic.end_with(run, run.fault), false)
+		return
 	result_kind = "complete"
 	if challenge:
 		score = ChallengeScore.score(run)

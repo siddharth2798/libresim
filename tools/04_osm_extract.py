@@ -6,6 +6,8 @@
       or building:part the OSM id, tagged height / levels / roof levels / min height, building type,
       roof shape, material, amenity, religion, colours, and every outer ring with its inner rings
   landuse/<tx>_<ty>.bin    OSM landuse and amenity-ground polygons touching the tile (building_tags.py)
+  structures/<tx>_<ty>.bin tagged chimneys, storage tanks, silos, cooling and water towers (nodes or
+      outlines) and roof-only canopies (STR1, structure_tags.py; buildings plan B3b)
 Prints tag coverage counts for Mumbai-Pune and the corridor (buildings plan B0).
 Covers the Mumbai-Pune BBOX and the Konkan-Kerala corridor, reading both Geofabrik extracts
 (western + southern zone, de-duplicated by OSM id). Corridor buildings follow the density policy in
@@ -24,6 +26,7 @@ import building_density
 import building_tags as BT
 import common as c
 import osm_regions as R
+import structure_tags as ST
 
 OUTD = c.OUT / "osm"
 ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary",
@@ -58,18 +61,28 @@ def main():
         return pts
 
     aero_lines, aero_areas, roads, water = [], [], [], []
-    buildings, landuse = defaultdict(list), defaultdict(list)
+    buildings, landuse, structures = defaultdict(list), defaultdict(list), defaultdict(list)
     cover = BT.Coverage()
-    n_bld = n_lu = 0
+    n_bld = n_lu = n_st = 0
+
+    def add_structure(oid, kind, tags, x, y, ring=()):
+        nonlocal n_st
+        key = (math.floor(x / c.TILE_SIZE), math.floor(y / c.TILE_SIZE))
+        if key in tiles_ok:
+            structures[key].append(ST.pack(ST.from_tags(oid, kind, tags, x, y, ring)))
+            n_st += 1
     t0 = time.time()
     def proc(path):
         return (osmium.FileProcessor(str(path)).with_locations().with_areas()
                 .with_filter(osmium.filter.KeyFilter("aeroway", "building", "building:part", "natural", "water",
                                                      "waterway", "highway", "landuse", "amenity", "place",
-                                                     "informal")))
+                                                     "informal", "man_made")))
     for obj in R.iter_osm(proc, R.region_filter()):
         tags = obj.tags
-        if obj.is_way():
+        if obj.is_node():
+            if (sk := ST.kind_of(tags, node=True)) is not None and obj.location.valid():
+                add_structure(-obj.id, sk, tags, *fwd(obj.location.lon, obj.location.lat))  # node ids negative
+        elif obj.is_way():
             nodes = obj.nodes
             aw, hw = tags.get("aeroway"), tags.get("highway")
             if aw in ("runway", "taxiway") and not obj.is_closed():
@@ -97,6 +110,12 @@ def main():
                     pts = line_xy(ring)
                     if pts and len(pts) >= 4:
                         water.append([[r2(x), r2(y)] for x, y in pts])
+            elif (sk := ST.kind_of(tags)) is not None:  # B3b: drawn by structure_mesh.py, not as a prism
+                pts = line_xy(rings[0]) if rings else None
+                if pts and 4 <= len(pts) <= MAX_RING:
+                    pts = pts[:-1]
+                    add_structure(obj.id, sk, tags, sum(p[0] for p in pts) / len(pts),
+                                  sum(p[1] for p in pts) / len(pts), pts)
             elif "building" in tags or "building:part" in tags:
                 part = "building" not in tags
                 bring = []  # [(outer, [inners])], open rings
@@ -142,9 +161,10 @@ def main():
     (OUTD / "water.json").write_text(json.dumps(water))
     write_tiles(OUTD / "buildings", buildings, BT.MAGIC)
     write_tiles(OUTD / "landuse", landuse, BT.LU_MAGIC)
+    write_tiles(OUTD / "structures", structures, ST.MAGIC)
     print(f"{time.time() - t0:.0f}s  aero lines {len(aero_lines)}, aero areas {len(aero_areas)}, "
           f"roads {len(roads)}, water {len(water)}, buildings and parts {n_bld} in {len(buildings)} tiles, "
-          f"landuse polygons {n_lu} in {len(landuse)} tiles")
+          f"landuse polygons {n_lu} in {len(landuse)} tiles, structures {n_st} in {len(structures)} tiles")
     policy.report()
     cover.report()
 

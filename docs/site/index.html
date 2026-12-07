@@ -617,7 +617,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Detailed area.</strong> About 145 × 115 km around Mumbai, Navi Mumbai, Thane Creek, the Western Ghats and Pune. Terrain is 30 m, imagery 10 m, with roads, rivers, trees and 3D buildings from OpenStreetMap.</li>
   <li><strong>Corridor.</strong> A coastal strip to Kochi (30 m terrain, 20 m imagery) with Goa, Mangaluru, Kannur, Kozhikode, Kochi and 13 more airfields.</li>
   <li><strong>Beyond.</strong> 90 m terrain out to about 245 km (Nashik, Satara, Kolhapur, the Konkan coast). Further out, to about 490 km, the ground is filled from the nearest real data, so the world has no edge.</li>
-  <li><strong>Buildings</strong> follow their map tags: houses, apartment blocks, towers, shops, sheds, factories and places of worship each get their own height and roof. Close up (1 to 2.5 km, by graphics preset; off on Low) roofs carry water tanks, air conditioners and masts.</li>
+  <li><strong>Buildings</strong> follow their map tags: houses, apartment blocks, towers, shops, sheds, factories and places of worship each get their own height and roof. Close up (1 to 2.5 km, by graphics preset; off on Low) roofs carry water tanks, air conditioners and masts. Where the map tags them, tank farms, silos, water towers, chimneys and fuel-station canopies are built in their real shape. Each neighbourhood has its own colours, and temples, mosques and churches take their customary colours (their domes and spires are floodlit at night).</li>
 </ul>
 
 <h3 id="overview-aircraft">The two aircraft</h3>
@@ -1776,9 +1776,9 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
   <tbody>
     <tr><td>Crosswind at Pune <code>xwind_pune</code></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
-    <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glide slope at 8 nm</td><td>Localizer and glide slope (average and worst), approach speed, touchdown</td></tr>
+    <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glide slope at 8 nm. Get both needles within one dot before 1,000 ft above the runway; losing the signal, or a needle at full scale below 1,000 ft, is a go-around</td><td>Localizer and glide slope in dots (average and worst), approach speed, touchdown</td></tr>
     <tr><td>Spot landing at Juhu <code>spot_juhu</code></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
-    <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. Full flaps, 61 kt, stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
+    <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. You start at 75 kt with flaps up: set full flaps and 61 kt, then stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
     <tr><td>Mountain strip at Aamby Valley <code>strip_aamby</code></td><td>Runway 32 of VAAV, 1,200 m long at 2,260 ft on the Sahyadri plateau. Late afternoon, 14 kt gusting 22 from the north-west, 34 °C at the strip. Density altitude is about 5,100 ft: the engine gives less, true airspeed is about 8 % above indicated, and the last two kilometres sink down the plateau's lee slope with thermals and gusts. The red line is 650 m in</td><td>Stopping point, touchdown point (first 250 m), staying on the 3° path, approach and touchdown speed, centreline, sink rate</td></tr>
   </tbody>
 </table></div>
@@ -1786,7 +1786,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ul>
   <li>While you fly there is no clock and no card: a short note with the goal shows at the start and fades after ten seconds. There are no hints, gauges or markers, but warnings that stand for real cues still sound, and the marks that are part of the task (the white bar, the red line) are on the ground.</li>
   <li>The report at the end shows the goal, the steps you completed and the time you flew. On a finished run it also gives the score, one to three stars (550 and 800 are the steps), each scored item as a percentage, and your best. Your best only goes up.</li>
-  <li>A run that cannot be finished, a crash or a broken landing gear ends "not completed" with no score; the report still lists the goal, which steps you did and the time. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
+  <li>Break a rule on the way (an unstable approach, landing short …) and the challenge ends "not completed" with no score, but you keep flying: the report shows once you have landed and stopped. A crash or a broken landing gear ends it at once. The report still lists the goal, which steps you did and the time. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
   <li>Gusts and turbulence differ on every attempt.</li>
 </ul>
 </section>

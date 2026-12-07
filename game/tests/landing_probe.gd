@@ -2,7 +2,7 @@ extends Node
 ## Probe: fly a training lesson (training/lessons.json) in the real flight scene with a scripted pilot (tests/lesson_pilots.gd)
 ## and log when each step completes. Not part of the unit suite. Faster than real time:
 ##   godot --headless --fixed-fps 120 --path game res://tests/landing_probe.tscn -- --lesson=landing --pilot=good
-## Options after "--": --lesson=takeoff|cruise|landing  --pilot=<kind, see lesson_pilots.gd>  --max=<sim seconds, default 400>
+## Options after "--": --lesson=takeoff|cruise|landing  --pilot=<kind, see lesson_pilots.gd>  --max=<sim seconds, default 400>  --log=<s between trace lines, default 5; 1 below 150 ft>
 ## --retry [--pilot2=good] (after the first attempt ends, wait until the aircraft has stopped, press Try again, fly once more)
 ## --nm=<n> --ft=<ft above the field>  shorten the airborne start (e.g. --nm=1.3 --ft=400)
 ## --pics=<dir>  (needs a window, not --headless) save <dir>/card.png at 20 s (or --pic_at=<s>) and <dir>/end.png 1 s after the end.
@@ -72,10 +72,11 @@ func _physics_process(dt: float) -> void:
 		st.shot1 = true
 		_snap("card")
 	if t >= _log_t:
-		_log_t += 5.0
 		var s: Dictionary = ts._snap
-		print("PROBE t=%5.0f step %d ias %5.1f agl %5.0f alt %5.0f gp_dev %5.2f cross %6.1f along %7.0f vs %5.0f thr %.2f rpm %4.0f flaps %d pitch %5.1f wow %d" % [t, step + 1, s.get("ias", 0), s.get("agl", 0), s.get("alt", 0),
-			s.get("gp_dev", 0), s.get("cross", 0), s.get("along", 0), s.get("vs", 0), s.get("throttle", 0), s.get("rpm", 0), s.get("flaps", 0), s.get("pitch", 0), s.get("wow", 0)])
+		_log_t += 1.0 if float(s.get("agl", 999.0)) < 150.0 else float(args.get("log", 5.0))  # every second near the ground
+		print("PROBE t=%5.0f step %d ias %5.1f agl %5.0f alt %5.0f gp_dev %5.2f cross %6.1f along %7.0f vs %5.0f thr %.2f rpm %4.0f flaps %d pitch %5.1f wow %d crab %5.1f drift %5.1f bank %5.1f" % [t, step + 1, s.get("ias", 0), s.get("agl", 0), s.get("alt", 0),
+			s.get("gp_dev", 0), s.get("cross", 0), s.get("along", 0), s.get("vs", 0), s.get("throttle", 0), s.get("rpm", 0), s.get("flaps", 0), s.get("pitch", 0), s.get("wow", 0),
+			s.get("crab", 0), s.get("drift", 0), s.get("bank", 0)])
 	if args.has("env") and t >= _env_t:  # --env: the air at the aircraft every 5 s (terrain flow, thermal, turbulence, wind)
 		_env_t += 5.0
 		var w: Vector3 = Props.get_v("environment/wind_ned", Vector3.ZERO)

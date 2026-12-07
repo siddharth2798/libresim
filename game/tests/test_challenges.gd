@@ -4,7 +4,7 @@ extends RefCounted
 
 const OPS := [">=", "<=", ">", "<", "==", "abs<", "abs>", "between"]
 const METRICS := ["ias", "gs", "agl", "alt", "vs", "hdg", "bank", "pitch", "throttle", "rpm", "flaps", "wow", "brake", "pitch_in",
-	"along", "cross", "gp", "gp_dev", "dist", "rem", "crab", "drift", "mark", "loc", "gs_dots", "ils_ok"]
+	"along", "cross", "gp", "gp_dev", "dist", "rem", "crab", "drift", "mark", "hat", "td_sink", "loc", "gs_dots", "ils_ok"]
 const BESTS := "user://_test_challenges_bests.json"
 
 
@@ -31,7 +31,8 @@ func test_challenges_are_well_formed() -> String:
 				if _bad_cond(cond):
 					return "bad condition %s in %s" % [cond, c.id]
 			for t in st.get("track", []):
-				if not str(t.reduce) in ["absmax", "max", "min", "avg", "absavg"] or not str(t.metric) in METRICS:
+				if not str(t.reduce) in ["absmax", "max", "min", "avg", "absavg"] or not str(t.metric) in METRICS \
+						or (t.get("when", []) as Array).any(_bad_cond):
 					return "bad track %s in %s" % [t, c.id]
 				names.append("trk:" + str(t.name))
 			for r in st.get("record", []):
@@ -219,8 +220,8 @@ func test_snapshot_reads_the_ils_needles() -> String:
 	Props.set_v("avionics/nav1/gs_valid", true)
 	Props.set_v("avionics/nav1/gs_raw", -0.5)
 	var r := TrainingSnapshot.radio_metrics()
-	if absf(r.loc - 1.5) > 0.001 or absf(r.gs_dots + 0.5) > 0.001 or r.ils_ok != 1.0:
-		err = "ILS needles: %s" % r
+	if absf(r.loc - 3.0) > 0.001 or absf(r.gs_dots + 1.0) > 0.001 or r.ils_ok != 1.0:  # full scale = 2 dots, as on the PFD
+		err = "ILS needles in dots (1.5 and -0.5 of full scale are 3 and -1 dots): %s" % r
 	Props.set_v("avionics/nav1/kind", "VOR")
 	r = TrainingSnapshot.radio_metrics()
 	if err == "" and (r.loc != 0.0 or r.gs_dots != 0.0 or r.ils_ok != 0.0):

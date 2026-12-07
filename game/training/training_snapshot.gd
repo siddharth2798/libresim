@@ -5,9 +5,14 @@ extends RefCounted
 ##   along (m past the threshold), cross (m right of the centreline), dist (m before the threshold), rem (m of runway left),
 ##   gp / gp_dev (angle above the threshold crossing point, its deviation from 3°),
 ##   crab (heading minus runway heading, wrapped ±180, + nose right), drift (sideways ground speed, m/s, + to the right),
-##   mark (along - mark_m of the lesson; 0 without one).
-## Radio: loc / gs_dots (NAV1 localizer / glideslope deviation in dots, unclamped; + = needle right / up, fly that way),
-##   ils_ok (1 while NAV1 receives a localizer and its glideslope).
+##   mark (along - mark_m of the lesson; 0 without one), hat (ft above the threshold elevation: minimums, stable-by gates).
+## td_sink: sink rate at the latest first wheel contact (fpm, + down), from the damage model at the FDM rate
+##   (damage/last_touchdown): the 30 Hz "vs" sampled after contact already reads the gear absorbing the descent.
+## Radio: loc / gs_dots (NAV1 localizer / glideslope deviation in dots, 2 dots = full scale as on the PFD, unclamped;
+##   + = needle right / up, fly that way; 0 without a signal), ils_ok (1 while NAV1 receives a localizer and its
+##   glideslope). Track them with "when": [["ils_ok", "==", 1]] so that a lost signal is not counted as centred.
+
+const DOTS_PER_SCALE := 2.0  # avionics/nav1/cdi_raw, gs_raw: 1 = full scale = 2 dots (ui/displays/pfd_ils.gd)
 
 var rw := {}  # {thr: Vector2, hdg: deg true, elev: m, length: m}; {} when the runway is unknown
 var mark_m := 0.0
@@ -37,9 +42,11 @@ func set_runway(thr: Vector2, hdg_deg: float, elev: float, length: float) -> voi
 
 ## Runway-relative part from a position (ENU m), heading (deg true), track (deg true) and ground speed (m/s).
 func runway_metrics(pos: Vector3, hdg_deg: float, track_deg: float, gs_mps: float) -> Dictionary:
-	var out := {"along": 0.0, "cross": 0.0, "gp": 0.0, "gp_dev": 0.0, "dist": 0.0, "rem": 0.0, "crab": 0.0, "drift": 0.0, "mark": 0.0}
+	var out := {"along": 0.0, "cross": 0.0, "gp": 0.0, "gp_dev": 0.0, "dist": 0.0, "rem": 0.0, "crab": 0.0, "drift": 0.0, "mark": 0.0,
+		"hat": Units.m_to_ft(pos.z)}
 	if rw.is_empty():
 		return out
+	out.hat = Units.m_to_ft(pos.z - float(rw.elev))
 	var rel: Vector2 = Vector2(pos.x, pos.y) - (rw.thr as Vector2)
 	out.along = rel.dot(_u)
 	out.cross = rel.dot(_r)
@@ -67,15 +74,21 @@ func take(pos: Vector3) -> Dictionary:
 		"bank": rad_to_deg(p.get_f("fdm/roll_rad")), "pitch": rad_to_deg(p.get_f("fdm/pitch_rad")),
 		"throttle": p.get_f("controls/throttle"), "rpm": p.get_f("engine/rpm"), "flaps": float(p.get_v("controls/flaps", 0)),
 		"wow": 1.0 if p.get_b("fdm/wow") else 0.0, "brake": maxf(p.get_f("controls/brake_left"), p.get_f("controls/brake_right")),
-		"pitch_in": p.get_f("controls/pitch"), "pos": pos})
+		"pitch_in": p.get_f("controls/pitch"), "pos": pos, "td_sink": touchdown_sink()})
 	s.merge(radio_metrics())
 	return s
 
 
-## NAV1 ILS deviations (avionics/nav_radios.gd publishes them at 30 Hz).
+## Sink rate (fpm, + down) at the latest first wheel contact, 0 before any (fdm/damage.gd last_touchdown).
+static func touchdown_sink() -> float:
+	var td = Props.get_v("damage/last_touchdown", {})
+	return float(td.get("sink_fpm", 0.0)) if td is Dictionary else 0.0
+
+
+## NAV1 ILS deviations in dots (avionics/nav_radios.gd publishes them at 30 Hz in full-scale units).
 static func radio_metrics() -> Dictionary:
 	var p := Props
 	var loc := p.get_b("avionics/nav1/valid") and str(p.get_v("avionics/nav1/kind", "")) == "ILS"
 	var gs := loc and p.get_b("avionics/nav1/gs_valid")
-	return {"loc": p.get_f("avionics/nav1/cdi_raw") if loc else 0.0, "gs_dots": p.get_f("avionics/nav1/gs_raw") if gs else 0.0,
-		"ils_ok": 1.0 if gs else 0.0}
+	return {"loc": p.get_f("avionics/nav1/cdi_raw") * DOTS_PER_SCALE if loc else 0.0,
+		"gs_dots": p.get_f("avionics/nav1/gs_raw") * DOTS_PER_SCALE if gs else 0.0, "ils_ok": 1.0 if gs else 0.0}

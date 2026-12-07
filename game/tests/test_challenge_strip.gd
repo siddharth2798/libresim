@@ -115,7 +115,7 @@ func _fly(seq: Array) -> Dictionary:
 func _good() -> Array:
 	return [[{}, 3.5],  # flaps 20, 66 kt: configured
 		[{"along": -10.0, "dist": 10.0, "agl": 60.0, "rem": 1200.0}, 0.2],  # short final
-		[{"wow": 1.0, "agl": 0.0, "vs": -200.0, "along": 220.0, "dist": 0.0, "rem": 970.0, "ias": 52.0, "gs": 40.0, "cross": 1.0}, 0.2],  # touchdown
+		[{"wow": 1.0, "agl": 0.0, "vs": -200.0, "td_sink": 200.0, "along": 220.0, "dist": 0.0, "rem": 970.0, "ias": 52.0, "gs": 40.0, "cross": 1.0}, 0.2],  # touchdown
 		[{"wow": 1.0, "agl": 0.0, "gs": 1.0, "along": 400.0, "dist": 0.0, "rem": 790.0, "ias": 0.0}, 0.2]]  # stopped
 
 

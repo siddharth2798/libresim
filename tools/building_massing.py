@@ -6,13 +6,15 @@ footprints follow the silhouette (podium and tower separately). A setback is onl
 (building_geom.inset_ring keeps the vertex order); otherwise the building stays one prism (never an error).
 Podium + tower: towers, and apartment / commercial blocks of 1,200 m2+ and 24 m+: a 2-4 floor podium over the
 footprint, the tower on a ring inset by 12 % of the footprint's size (3-8 m). Towers of 45 m+ get a top step of
-2-3 floors on a further 1.5-2.5 m inset. Heights never exceed the building's height.
+2-3 floors on a further 1.5-2.5 m inset. Heights never exceed the building's height. Concave L / U / T blocks
+without a setback are split into wings of different heights (building_wings.py).
 """
 import math
 
 import numpy as np
 
 import building_geom as bg
+import building_wings as bw
 
 FLOOR = 3.0
 PODIUM_CLASSES = ("apartment", "commercial")
@@ -44,16 +46,27 @@ def _area(p):
     return 0.5 * float(np.dot(p[:, 0], np.roll(p[:, 1], -1)) - np.dot(p[:, 1], np.roll(p[:, 0], -1)))
 
 
-def build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, cls_name, holes=()):
-    """One building with its massing; returns (rise above base + h, [(ring, z_bottom, z_top)] collision volumes)."""
-    plan = None if term is not None or holes or roof is not None else setback_plan(cls_name, ring, area, h, rnd)
+def build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, cls_name, holes=(), roof_rgb=None,
+          wall_rgb=None):
+    """One building with its massing; returns (rise above base + h, [(ring, z_bottom, z_top)] collision volumes).
+    The last volume is the one rooftop clutter belongs on (the tower top, or the full-height wing)."""
+    simple = term is not None or holes or roof is not None
+    plan = None if simple else setback_plan(cls_name, ring, area, h, rnd)
+    tagged = {"roof_rgb": roof_rgb, "wall_rgb": wall_rgb}
     if plan is None:
-        rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, holes=holes)
+        wings = None if simple else bw.wings_plan(cls_name, ring, area, h, rnd)
+        if wings:  # L / U / T block: one volume per wing, the smaller wings lower (B3)
+            for i, (r, hw) in enumerate(wings):
+                bg.add_building(acc, r, x0, y0, base, hw, rgb, pid, rnd, None, abs(_area(r)), None, cls,
+                                clutter=i == len(wings) - 1, **tagged)
+            return 0.0, [(r, base, base + hw) for r, hw in wings]
+        rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term, cls, holes=holes,
+                               **tagged)
         return rise, [(ring, base, base + h + rise)]
     col = []
     for i, (r, z_a, z_b) in enumerate(plan):
         last = i == len(plan) - 1
         bg.add_building(acc, r, x0, y0, base + z_a, z_b - z_a, rgb, pid, rnd, None, abs(_area(r)), None, cls,
-                        z0=base, clutter=last)
+                        z0=base, clutter=last, **tagged)
         col.append((r, base, base + z_b))
     return 0.0, col

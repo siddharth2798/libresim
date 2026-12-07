@@ -22,6 +22,24 @@ CLASS_MASK = 15  # low 4 bits of the BLD3 wall-height field
 RULES = TABLE["rules"]
 MAX_TAGGED_H = 320.0  # tallest Mumbai towers are ~300 m; larger tags are OSM errors
 assert len(CLASS_NAMES) <= CLASS_MASK + 1
+# Look regions (B4), bits 4-5 of the BLD4 wall-height field; twin of game/world/building_palette.gdshaderinc.
+LOOK_REGIONS = ["city", "konkan", "kerala"]
+KERALA_NORTH_Y = -659000.0  # world metres north of the origin (18.75 N): Kerala's northern tip at ~12.79 N
+
+
+def look_region(grid, y):
+    """0 city (a tile of the Mumbai-Pune grid), 1 Konkan coast, 2 Kerala (corridor tiles by northing y)."""
+    if grid:
+        return 0
+    return 2 if y < KERALA_NORTH_Y else 1
+
+
+def pid_of(hash_pid, crowd=0, religion=None):
+    """The 6-bit per-building id (B4): crowding level 0..3 in bits 4-5 (lower walls darkened by how close the
+    neighbours are, building_context.crowding), then 4 hash bits, or for a place of worship its religion
+    (building_tags.RELIGIONS index) in bits 1-3 and one hash bit. Twin of building.gdshader."""
+    low = ((religion & 7) << 1) | (hash_pid & 1) if religion is not None else hash_pid & 15
+    return ((crowd & 3) << 4) | low
 
 
 @dataclass
