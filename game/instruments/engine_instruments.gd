@@ -33,9 +33,9 @@ func update(dt: float) -> void:
 		_kg_gal = float(AircraftDef.current().section("payload").get("fuel_kg_per_gal", 2.72))
 	var elec := Props.get_b("systems/electrical/gauges_powered", true)
 	_lag("tach_rpm", Props.get_f("engine/rpm"), 6.0, dt)  # mechanical cable drive
-	_lag("oil_temp_f", (Units.k_to_c(Props.get_f("engine/oil_temp_k", 288.0)) * 1.8 + 32.0) if elec else 0.0, 1.0, dt)
-	_lag("oil_press_psi", Props.get_f("engine/oil_press_pa") / 6894.76 if elec else 0.0, 3.0, dt)
-	_lag("egt_f", (Units.k_to_c(Props.get_f("engine/egt_k", 288.0)) * 1.8 + 32.0) if elec else 0.0, 1.0, dt)
+	_lag("oil_temp_f", Units.k_to_f(Props.get_f("engine/oil_temp_k", 288.0)) if elec else 0.0, 1.0, dt)
+	_lag("oil_press_psi", Units.pa_to_psi(Props.get_f("engine/oil_press_pa")) if elec else 0.0, 3.0, dt)
+	_lag("egt_f", Units.k_to_f(Props.get_f("engine/egt_k", 288.0)) if elec else 0.0, 1.0, dt)
 	_lag("fuel_flow_gph", Props.get_f("engine/fuel_flow_kgs") * 3600.0 / _kg_gal if elec else 0.0, 2.0, dt)
 	var left: float = Props.get_v("fuel/left_kg", Props.get_f("fuel/total_kg") * 0.5)
 	var right: float = Props.get_v("fuel/right_kg", Props.get_f("fuel/total_kg") * 0.5)

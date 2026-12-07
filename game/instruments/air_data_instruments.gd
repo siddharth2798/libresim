@@ -43,12 +43,15 @@ func update(dt: float) -> void:
 
 	var kollsman := Props.get_f("instruments/altimeter/kollsman_inhg") * Units.INHG
 	var alt_ft := Units.m_to_ft(AtmosphereISA.indicated_altitude(stat, kollsman))
+	# the VSI senses static pressure only: its rate comes from the pressure altitude, so turning the Kollsman knob
+	# moves the altimeter but not the VSI
+	var palt_ft := Units.m_to_ft(AtmosphereISA.indicated_altitude(stat, AtmosphereISA.P0))
 	if is_nan(_prev_palt):
 		_alt = alt_ft
-		_prev_palt = alt_ft
+		_prev_palt = palt_ft
 	_alt = lerpf(_alt, alt_ft, clampf(dt / ALT_TAU, 0.0, 1.0))
-	var rate := (alt_ft - _prev_palt) / dt * 60.0  # fpm
-	_prev_palt = alt_ft
+	var rate := (palt_ft - _prev_palt) / dt * 60.0  # fpm
+	_prev_palt = palt_ft
 	_vsi = lerpf(_vsi, rate, clampf(dt / VSI_TAU, 0.0, 1.0))
 
 	Props.set_v("instruments/asi_kt", _asi)

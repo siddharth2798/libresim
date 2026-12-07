@@ -33,7 +33,7 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback", "fcu_vs_pull", "fcu_vs_push", "map_edit_route",
 	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push"]
-## Switch-row toggles: action -> Props path (fuel_selector cycles OFF/L/R/BOTH instead).
+## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
 	"landing_light": "controls/lights/landing", "taxi_light": "controls/lights/taxi",

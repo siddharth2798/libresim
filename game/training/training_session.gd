@@ -7,8 +7,10 @@ extends Node
 ## Assist level (Session.assist): full = markers + gauges + hints; light = card + hints + callouts; off = card and warnings only.
 ## A lesson ends graded (all steps done) or "not completed" (touched down or left the approach too early, crashed ...: abort
 ## rules in lessons.json): the pilot always gets a result card. Try again / F5 restarts it.
-## A challenge (Session.mode "challenge", challenge_catalog.gd) runs the same way with no coaching: a goal card with a clock
-## (challenge_hud.gd), its own ground marks (challenge_marks.gd) and a score out of 1000 with a saved best (challenge_score.gd).
+## A challenge (Session.mode "challenge", challenge_catalog.gd) runs the same way with no coaching and nothing on screen while
+## flying (no clock, no step card, no step-done toasts; a goal toast at the start): its own ground marks (challenge_marks.gd),
+## and at the end one report card (challenge_hud.gd) with the goal, steps, time and a score out of 1000 with a saved best
+## (challenge_score.gd).
 ## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
 ## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
 ## The snapshot (metrics) is training_snapshot.gd.
@@ -27,6 +29,7 @@ var _shot := TrainingSnapshot.new()
 var _rw := {}
 var _last_along := -1.0e9
 var challenge := false
+var _intro_shown := false  # a challenge's goal toast, shown on the first tick of each attempt
 var score := {}  # a finished challenge's ChallengeScore.score() plus best / new_best
 var _stopped_t := 0.0  # s standing still on the ground (flight_over)
 var _snap := {}
@@ -95,6 +98,7 @@ func restart() -> void:
 	_stopped_t = 0.0
 	result_kind = ""
 	score = {}
+	_intro_shown = false
 	_last_along = -1.0e9
 	_hud.reset()
 	_hud.show_step(0)
@@ -121,6 +125,9 @@ func _physics_process(dt: float) -> void:
 func update(dt: float) -> void:
 	if run.is_empty() or run.done or fdm_node.paused or fdm_node.replaying:
 		return
+	if challenge and not _intro_shown:
+		_intro_shown = true
+		(_hud as ChallengeHud).show_intro()
 	if fdm_node.fdm.damage.crashed:
 		_abort(TrainingLogic.abort(run, "You crashed during step {n}, {step}.", str(_lesson.get("crash_tip", ""))), true)
 		return
@@ -135,12 +142,11 @@ func update(dt: float) -> void:
 			_coach(str(c[0]), int(c[1]))
 	if not run.done:
 		_hud.update_gauges(_snap, run.s0)
-		if challenge:
-			(_hud as ChallengeHud).set_time(run.t)
 	if ev.completed >= 0:
-		for k in ev.skipped:
-			_notify("✓  " + str(_lesson.steps[k].title), "", Notifications.INFO)
-		_notify("✓  " + str(_lesson.steps[ev.completed].title), "", Notifications.INFO)
+		if not challenge:  # a challenge shows no progress while flying; the report lists the steps
+			for k in ev.skipped:
+				_notify("✓  " + str(_lesson.steps[k].title), "", Notifications.INFO)
+			_notify("✓  " + str(_lesson.steps[ev.completed].title), "", Notifications.INFO)
 		if ev.finished:
 			_finish()
 		else:
@@ -197,6 +203,8 @@ func _update_rings() -> void:
 ## lesson card after a crash, where the crash card has the buttons).
 func _abort(info: Dictionary, crashed: bool) -> void:
 	result_kind = "incomplete"
+	if challenge:
+		info["time"] = run.t  # the report says how long the run lasted
 	if _markers:
 		_markers.clear_beacon()
 	_coach(str(info.reason), 1)

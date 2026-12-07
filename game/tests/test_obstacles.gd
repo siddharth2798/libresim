@@ -206,6 +206,7 @@ func test_taxiway_corridor_forgives_footprints_but_not_terminals() -> String:
 	for variant in [[[near_wall], true], [[near_wall], false], [[hard], true]]:
 		var h := FdmHarness.new()
 		var f := h.f
+		f.aero.aero_extra = null  # no pilot on the rudder: the slipstream (fdm/aero_extra.gd) would steer it past the solids
 		f.obstacles = _world(variant[0])
 		if variant[1]:
 			f.in_corridor = ObstacleRegistry.in_corridor

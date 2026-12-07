@@ -11,7 +11,7 @@ static func tick(p: Node, dt: float) -> void:
 	if p.ts.run.is_empty():
 		return
 	match Session.training:
-		"landing", "xwind_pune", "spot_juhu", "short_konkan", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
+		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
 		"takeoff": takeoff(p, dt)
 		"cruise": cruise(p, dt)
 
@@ -102,9 +102,17 @@ static func landing(p: Node, dt: float) -> void:
 	if dist < 1500.0:  # in close over ground higher than the runway (trees and roofs on it), keep half of that above the path
 		var fade := clampf((dist - 150.0) / 600.0, 0.0, 1.0)  # back on the path by 150 m out: the aim point stays put
 		h_err -= clampf(Units.ft_to_m(float(s.get("hat", 0.0)) - float(s.agl)), 0.0, 20.0) * 0.5 * fade
-	var k_h := 0.008 if dist < 1000.0 else 0.004  # the path loop stiffens in close, where the gusts' nose-down hurts most
+	# thin air needs more power than the sea-level 0.28 holds: an integral on the height error (--ti=<gain>, default on for the mountain strip)
+	# (and, in the sink and gusts of the strip, a stronger answer to the height and sink-rate errors: --hk, --vk)
+	var strip := Session.training == "strip_aamby"
+	var ti_gain := float(p.args.get("ti", 0.0008 if strip else 0.0))
+	var k_h := float(p.args.get("hk", 0.006 if strip else (0.008 if dist < 1000.0 else 0.004)))  # the path loop stiffens in close, where the gusts' nose-down hurts most
+	var vk := float(p.args.get("vk", 0.15 if strip else 0.06))
+	st.ti = clampf(st.get("ti", 0.0) - ti_gain * h_err * dt * (3.0 if h_err > 0.0 else 1.0), -0.1, 0.45)
+	if s.along > -250.0:  # near the runway the flare takes over: no stored power
+		st.ti *= exp(-dt)
 	var low := maxf(-h_err - 3.0, 0.0)  # metres below the path: below it, terrain is close, so add power faster than above
-	var thr := clampf(0.28 - (k_h * h_err + 0.06 * vs_err) + 0.02 * low, 0.0, 1.0)
+	var thr := clampf(0.28 + st.ti - (k_h * h_err + vk * vs_err) + 0.02 * low, 0.0, 1.0)
 	if p.t < react:
 		thr = Props.get_f("controls/throttle")
 	elif (flaps < 2 and pilot != "noflaps") or (ias > v_tgt + 8.0 and h_err > -2.0):

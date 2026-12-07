@@ -9,7 +9,8 @@ extends RefCounted
 ##           side stays fold about their upper end so the leg shortens instead of the links floating off their mounts.
 ##           An optional "lift_m" replaces the measured tyre: raise = (c + lift_m) * gear_pos
 ##   parts   fixed gear (C172): the glb meshes named like a wheel part (WORDS) nearest that contact, or the names in
-##           model.wheels {<contact>: [node names]}
+##           model.wheels {<contact>: [node names]} (a pivot moves with everything under it: the C172 names its
+##           nose steering pivot and main wheel spin pivots, so the axle and torque links ride with the nose tyre)
 ## Attitude: a leg slides along the airframe's up, and the ground matching (which assumes an upright wheel on the ground)
 ## only blends in with the compression: a wheel in the air keeps its rest stroke at any bank (tests/test_tyre_contact.gd).
 ##   model   nothing found: the whole model moves by the largest raise of those contacts, so no tyre sinks
@@ -92,8 +93,9 @@ static func build(root: Node3D, model: Node3D, f: FDM, sec: Dictionary) -> TyreC
 			continue
 		var nodes: Array = parts.get(cn, [])
 		nodes = nodes.filter(func(a): return not nodes.any(func(b): return b != a and b.is_ancestor_of(a)))
-		var ty := _tyres(nodes)
-		var ax := _axles(ty if not ty.is_empty() else nodes.filter(func(n): return n is MeshInstance3D), model)
+		var meshes := _meshes(nodes)  # a named pivot (wheel spin, nose steering) carries its tyre
+		var ty := _tyres(meshes)
+		var ax := _axles(ty if not ty.is_empty() else meshes, model)
 		if ax.is_empty():
 			t._whole.append([cn, _gap_near(root, model, contacts[cn])])
 			continue
@@ -185,6 +187,16 @@ static func _named(n: Node, words: Array) -> Array:
 ## Body frame (x nose, y right, z down, from the CG) -> model frame (-Z nose, +X right, +Y up).
 static func _local(b: Vector3) -> Vector3:
 	return Vector3(b.y, -b.z, -b.x)
+
+
+## The meshes among nodes and under them.
+static func _meshes(nodes: Array) -> Array:
+	var out: Array = []
+	for nd in nodes:
+		if nd is MeshInstance3D:
+			out.append(nd)
+		out.append_array((nd as Node).find_children("*", "MeshInstance3D", true, false))
+	return out
 
 
 ## The tyre meshes among nodes (named like a wheel / tyre, not a brake, strut, fairing ...).

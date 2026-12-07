@@ -7,6 +7,9 @@ extends RefCounted
 const HALO_SHADER := preload("res://aircraft/common/light_halo.gdshader")
 const BEAM_SHADER := preload("res://aircraft/common/light_beam.gdshader")
 const LAMP := Color(1.0, 0.93, 0.8)
+## Material.render_priority of the additive halos and lamp beams (PERFORMANCE-RULES 17): after the ground ribbons and
+## pools (0, 1), before the canopy glass (AircraftModel.PRIO_GLASS) and the clouds. Order list: aircraft_model.gd.
+const PRIORITY := 2
 
 
 ## -> [bulb, halo material, omni (null when rng <= 0)]. bulb_r = bulb radius (m), size = halo scale.
@@ -50,6 +53,7 @@ static func point(parent: Node3D, p: Vector3, c: Color, size: float, rng: float,
 static func halo_mat() -> ShaderMaterial:
 	var hm := ShaderMaterial.new()
 	hm.shader = HALO_SHADER
+	hm.render_priority = PRIORITY
 	hm.set_shader_parameter("level", 0.0)
 	hm.set_shader_parameter("gain", 2.5)
 	hm.set_shader_parameter("base_m", 0.25)
@@ -98,6 +102,7 @@ static func lamp(parent: Node3D, p: Vector3, dir: Vector3, d: Dictionary) -> Arr
 		beam.mesh = cm
 		bm = ShaderMaterial.new()
 		bm.shader = BEAM_SHADER
+		bm.render_priority = PRIORITY
 		bm.set_shader_parameter("length_m", beam_len)
 		bm.set_shader_parameter("color", LAMP)
 		beam.material_override = bm

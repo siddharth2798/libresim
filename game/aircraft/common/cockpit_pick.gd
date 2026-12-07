@@ -11,7 +11,10 @@ extends RefCounted
 ## A lever's "kind" in aircraft.json overrides that guess: "toggle", "step", "drag", "select" (writes its "select" value, or
 ## "off" (default 0) when the drive already holds it: the EFIS option buttons) and "knob" (CockpitKnob: drag turns it
 ## in detents, a click pushes it, Shift+click pulls it). "momentary": true gives the pivot a short press on a click
-## (CockpitLevers) instead of following the latched value.
+## (CockpitLevers) instead of following the latched value. "values": a step lever walks that list in its order, Shift+click
+## back, "hold" springs back (CockpitPickStep: the C172 magneto key and fuel selector). "pick": false = shown moving, never
+## picked (the C172 yokes follow controls/pitch and roll, which the keyboard writes every frame). "drag_sign": -1 turns a
+## drag round (the C172 trim wheel: pulling its top toward you, pointer down, is nose up).
 
 const DRAG_PX := 140.0
 const CLICK_PX := 4.0  # pointer travel below which a knob grab is a click
@@ -58,14 +61,20 @@ static func write_drive(drive: String, value: Variant) -> void:
 		Props.set_v(str(terms[1][1]), n >= 2)
 
 
-static func commit(item: Dictionary, drag_dy: float = 0.0) -> void:
+static func commit(item: Dictionary, drag_dy: float = 0.0, back: bool = false) -> void:
 	var drive := str(item.get("drive", ""))
 	if drive == "":
+		return
+	if CockpitPickStep.handles(item):
+		CockpitPickStep.press(item, back)
 		return
 	match kind(item):
 		"knob":
 			CockpitKnob.turn(item, drag_dy)
 			return
+		"toggle":  # said so in aircraft.json: flips even a switch whose prop was never set (reads 0.0, not a bool)
+			var cur: Variant = read_current(drive)
+			write_drive(drive, not (bool(cur) if cur is bool else float(cur) >= 0.5))
 		"select":
 			var want = item.get("select", 1.0)
 			var off = item.get("off", 0.0)
@@ -100,6 +109,7 @@ static func item_drags(item: Dictionary) -> bool:
 static func release(item: Dictionary, shift: bool) -> void:
 	if not item.is_empty() and kind(item) == "knob" and _moved < CLICK_PX:
 		CockpitKnob.click(item, shift)  # a push / pull bumps the knob's motion counter: it moves even when the mode was already that
+	CockpitPickStep.release()  # a key held at START springs back to BOTH
 	_moved = 0.0
 
 
@@ -146,7 +156,7 @@ static func _closest(items: Array, from: Vector3, dir: Vector3, exact: bool) -> 
 			continue
 		var item: Dictionary = it
 		var node := item.get("node") as Node3D
-		if node == null or not node.is_inside_tree():
+		if node == null or not node.is_inside_tree() or not item.get("pick", true):
 			continue
 		var half := float(item.get("half", CockpitPickHit.EMPTY_HALF))
 		var t := CockpitPickHit.exact(node, from, dir, half) if exact else CockpitPickHit.near(node, from, dir)
@@ -177,7 +187,7 @@ static func _slide_item(item: Dictionary, drag_dy: float) -> void:
 		return
 	if str(item.get("drive", "")) == "" or kind(item) != "drag":
 		return
-	commit(item, drag_dy)
+	commit(item, drag_dy * float(item.get("drag_sign", 1.0)))
 
 
 static func _write_one(path: String, sign: float, value: Variant) -> void:

@@ -186,6 +186,56 @@
         {"label": "Touchdown speed", "source": "rec", "name": "td_ias", "good": [45, 52], "ok": [42, 57], "unit": "kt", "weight": 1},
         {"label": "Approach speed", "source": "trk", "name": "app_ias", "good": [59, 64], "ok": [56, 68], "unit": "kt avg", "weight": 1}
       ]
+    },
+    {
+      "id": "strip_aamby",
+      "aircraft": ["c172"],
+      "title": "Mountain strip at Aamby Valley",
+      "summary": "A 1,200 m strip at 2,260 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
+      "goal": "Touch down in the first 300 m of runway 32 and stop before the red line, 650 m in. The air is thin (density altitude about 5,100 ft) and the wind sinks down the plateau's lee slope across the final.",
+      "learn": ["Density altitude: more true airspeed, less power, a longer roll", "Gusty approach speed: 65 knots plus half the gust", "Sink down the lee slope, thermals and gusts on final", "Stopping point", "Touchdown point and speed"],
+      "minutes": 5,
+      "setup": {"airport": "VAAV", "runway": "32", "start": "air", "air_ft": 850.0, "air_nm": 2.5, "air_kt": 75.0, "cold": false, "time_h": 16.5, "day_of_year": 120.0, "weather": "Fair", "cloud_cover": 0.5, "cloud_base_ft": 4300.0, "visibility_m": 14000.0,
+                "wind_dir_deg": 300.0, "wind_kt": 14.0, "gust_kt": 22.0, "turbulence": 0.3, "convection": 0.6, "storms": 0.0, "temp_c": 38.5, "qnh_hpa": 1008.0,
+                "fuel_gal": 24.0, "copilot_kg": 80.0, "rear_kg": 0.0, "baggage_kg": 20.0},
+      "markers": [],
+      "marks": ["stop_line"],
+      "stop_m": 650.0,
+      "incomplete": "Mountain landing not completed",
+      "crash_tip": "Thin air: the same indicated speed is faster through the air and the engine has less in reserve, so be set up early. Flaps 20°, 65 knots plus half the gust, a steady 3° path, close the throttle over the threshold and brake hard once the nose wheel is down.",
+      "abort": [
+        {"steps": [0, 0], "when": [["dist", "<", 600]], "for": 1.0, "reason": "You were not set up by 600 m out.", "tip": "Set flaps 20° and about 69 knots (65 plus half the 8 knot gust) well before short final."},
+        {"steps": [0, 1], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched down before the runway.", "tip": "Aim at the start of the runway. In thin air you need more power to hold the path than you expect."},
+        {"steps": [0, 1], "when": [["agl", "<", 100], ["dist", ">", 900]], "for": 2.0, "reason": "You got too low, too far from the runway.", "tip": "Stay on the 3° path; sink in the lee of the ridge needs power early, not late."},
+        {"steps": [1, 1], "when": [["agl", "<", 300], ["vs", "<", -1200]], "for": 3.0, "reason": "Unstable approach: sinking faster than 1,200 ft a minute low over the plateau.", "tip": "Add power and hold the speed; thin air and sink in the lee leave little in reserve to arrest a high sink rate."},
+        {"steps": [2, 2], "when": [["rem", "<", 100], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold; the true airspeed is higher here, so the aircraft floats."},
+        {"steps": [3, 3], "when": [["along", "<", -5]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Aim at the start of the runway."},
+        {"steps": [3, 3], "when": [["wow", "==", 0], ["agl", ">", 40]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown; gusts can lift a light aircraft off again."},
+        {"steps": [3, 3], "when": [["cross", "abs>", 20]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder and aileron into the wind while braking."},
+        {"steps": [3, 3], "when": [["rem", "<", 0]], "for": 0.3, "reason": "You ran off the end of the runway.", "tip": "Brake hard (hold B) as soon as the nose wheel is down."}
+      ],
+      "steps": [
+        {"title": "Configure", "text": "Flaps 20° and about 69 knots: 65 plus half the 8 knot gust.",
+         "done": [["flaps", ">=", 2], ["ias", "between", [62, 74]]], "hold": 3},
+        {"title": "Short final", "text": "Hold the speed and the 3° path to the start of the runway. Expect sink and gusts down the lee slope.",
+         "done": [["along", ">=", -15], ["agl", "<", 100]],
+         "track": [{"name": "app_ias", "metric": "ias", "reduce": "avg"}, {"name": "path_dev", "metric": "gp_dev", "reduce": "absavg"}]},
+        {"title": "Touch down", "text": "Close the throttle and touch down on the main wheels, on the centreline.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}, {"name": "td_ias", "metric": "ias"}]},
+        {"title": "Stop", "text": "Brake hard (B) and stop before the red line.",
+         "done": [["gs", "<=", 2]],
+         "record": [{"name": "stop_along", "metric": "along"}]}
+      ],
+      "grades": [
+        {"label": "Stopping point", "source": "rec", "name": "stop_along", "good": [0, 400], "ok": [0, 650], "unit": "m past the threshold", "weight": 5},
+        {"label": "Touchdown point", "source": "rec", "name": "td_along", "good": [80, 250], "ok": [20, 420], "unit": "m past the threshold", "weight": 2},
+        {"label": "Path control on final", "source": "trk", "name": "path_dev", "good": [0, 0.4], "ok": [0, 1.2], "unit": "° off the 3° path", "weight": 1.5},
+        {"label": "Touchdown speed", "source": "rec", "name": "td_ias", "good": [47, 54], "ok": [43, 62], "unit": "kt", "weight": 1},
+        {"label": "Approach speed", "source": "trk", "name": "app_ias", "good": [66, 72], "ok": [61, 77], "unit": "kt avg", "weight": 1},
+        {"label": "Touchdown on centreline", "source": "rec", "name": "td_cross", "good": [-2.5, 2.5], "ok": [-7, 7], "unit": "m", "weight": 1},
+        {"label": "Touchdown sink rate", "source": "rec", "name": "td_sink", "good": [-20, 250], "ok": [-50, 500], "unit": "fpm", "weight": 1}
+      ]
     }
   ]
 }

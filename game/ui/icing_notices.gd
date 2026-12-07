@@ -30,6 +30,6 @@ func poll(anti_ice: bool) -> Array:
 	for i in maxi(int(Props.get_f("engine/count", 1.0)), 1):
 		worst = maxf(worst, Props.get_f("icing/engine_%d" % (i + 1)))
 	if worst > ENGINE_AT and not _engine:
-		out.append(["Engine icing", "Power is falling: " + ("engine anti-ice on" if anti_ice else "alternate air (controls/alt_air) or leave the cloud"), Notifications.CAUTION, "ice:engine"])
+		out.append(["Engine icing", "Power is falling: " + ("engine anti-ice on" if anti_ice else "the alternate air door opens by itself as the air filter ices; leave the cloud or find warmer air"), Notifications.CAUTION, "ice:engine"])
 	_engine = worst > ENGINE_OFF if _engine else worst > ENGINE_AT
 	return out

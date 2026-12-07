@@ -53,12 +53,23 @@
 	"model": {
 		"surfaces": {
 			"aileron_L": {"drive": "aileron", "sign": 1},
-			"aileron_R": {"drive": "aileron", "sign": -1},
+			"aileron_R": {"drive": "aileron", "sign": 1, "map": [[-0.34906585, 15.0], [0.0, 0.0], [0.26179939, -20.0]]},
 			"elevator_L": {"drive": "elevator", "sign": -1},
 			"elevator_R": {"drive": "elevator", "sign": -1},
+			"trim": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 13.0], [0.0, 0.0], [1.0, -28.0]]},
 			"rudder": {"drive": "rudder", "sign": -1},
-			"flaps": {"drive": "flap_deg", "sign": 1}
+			"flaps": {"drive": "flap_deg", "sign": 1},
+			"steer_nose": {"drive": "nose_steer_deg", "sign": -1},
+			"wheel_nose": {"drive": "wheel_nose_rad", "sign": 1},
+			"wheel_main_L": {"drive": "wheel_main_l_rad", "sign": 1},
+			"wheel_main_R": {"drive": "wheel_main_r_rad", "sign": 1}
 		},
+		"wheels": {
+			"NOSE": ["pivot_steer_nose"],
+			"LEFT_MAIN": ["pivot_wheel_main_L", "LeftWheelBrake", "LeftWheelStrut", "fairing2"],
+			"RIGHT_MAIN": ["pivot_wheel_main_R", "RightWheelBrake", "RightWheelStrut", "fairing3"]
+		},
+		"wheel_radius_m": {"wheel_nose_rad": 0.179, "wheel_main_l_rad": 0.179, "wheel_main_r_rad": 0.179},
 		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13}]
 	},
 	"cockpit": {
@@ -78,6 +89,33 @@
 			"radios": {"pos": [-0.354, 0.1165, 0.047], "size": 0.16},
 			"strip": {"pos": [-0.362, 0.33, 0.06], "size": 0.16},
 			"switches": {"pos": [-0.352, -0.19, -0.168], "size": 0.40}
+		},
+		"levers": {
+			"_doc": "Moving and clickable controls (aircraft/common/cockpit_levers.gd, cockpit_pick.gd, cockpit_pick_step.gd); pivots made by tools/blender/c172_interior_pivots.py, angles and centres from the c172p's own animations. Yokes: column slides +-0.10 m with controls/pitch, wheel turns +-90 deg with controls/roll (FlightGear yoke.xml), shown only. Throttle and mixture plungers are modelled pulled out: 7 cm in at full. magnetos, fuel_shutoff, flaps_lever: hotspots (no mesh in the glb).",
+			"yoke_L_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
+			"yoke_L": {"drive": "controls/roll", "map": [[-1.0, 90.0], [1.0, -90.0]], "lag": 0.05, "pick": false},
+			"yoke_R_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
+			"yoke_R": {"drive": "controls/roll", "map": [[-1.0, 90.0], [1.0, -90.0]], "lag": 0.05, "pick": false},
+			"throttle": {"drive": "controls/throttle", "kind": "drag", "map": [[0.0, 0.0], [1.0, -0.07]], "move": "translate", "lag": 0.05},
+			"mixture": {"drive": "controls/mixture", "kind": "drag", "map": [[0.0, 0.0], [1.0, -0.07]], "move": "translate", "lag": 0.05},
+			"alternator": {"drive": "controls/electrical/master_alt", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -37.0]], "rate": 400.0},
+			"battery": {"drive": "controls/electrical/master_bat", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -37.0]], "rate": 400.0},
+			"avionics": {"drive": "controls/electrical/avionics", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -45.0]], "rate": 400.0},
+			"taxi_light": {"drive": "controls/lights/taxi", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"landing_light": {"drive": "controls/lights/landing", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"pitot_heat": {"drive": "controls/electrical/pitot_heat", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"nav_lights": {"drive": "controls/lights/nav", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"beacon": {"drive": "controls/lights/beacon", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"strobes": {"drive": "controls/lights/strobe", "kind": "toggle", "map": [[0.0, 0.0], [1.0, -50.0]], "rate": 400.0},
+			"panel_lights": {"drive": "controls/lights/panel", "kind": "drag", "map": [[0.0, 135.0], [1.0, -135.0]], "rate": 360.0},
+			"alt_static": {"drive": "systems/alternate_static", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 0.015]], "move": "translate", "rate": 0.1},
+			"pitch_trim": {"drive": "controls/pitch_trim", "kind": "drag", "drag_sign": -1.0, "map": [[-1.0, -720.0], [1.0, 720.0]], "lag": 0.05},
+			"trim_pos": {"drive": "controls/pitch_trim", "map": [[-1.0, -12.0], [1.0, 12.0]], "lag": 0.05, "pick": false},
+			"parking_brake": {"drive": "controls/parking_brake", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 90.0]], "rate": 270.0},
+			"fuel_selector": {"drive": "controls/fuel/selector", "kind": "step", "values": [1, 3, 2], "map": [[1.0, 90.0], [2.0, -90.0], [3.0, 0.0]], "rate": 270.0},
+			"magnetos": {"at": [-0.368, -0.354, -0.206], "half": 0.014, "drive": "controls/magnetos", "kind": "step", "values": [0, 2, 1, 3], "wrap": false, "hold": "starter"},
+			"fuel_shutoff": {"at": [-0.150, 0.001, -0.630], "half": 0.012, "drive": "controls/fuel/shutoff", "kind": "toggle"},
+			"flaps_lever": {"at": [-0.368, 0.174, -0.220], "half": 0.03, "drive": "controls/flaps", "kind": "step", "values": [0, 1, 2, 3], "wrap": false}
 		}
 	},
 	"lights": {
@@ -85,7 +123,7 @@
 		"nav": [
 			{"pos": [1.1, -5.645, 1.55], "side": "left", "color": "red", "size": 1.0, "range": 2.6, "bulb": 0.035, "omni_off": [0.25, 0.1, 0]},
 			{"pos": [1.1, 5.645, 1.55], "side": "right", "color": "green", "size": 1.0, "range": 2.6, "bulb": 0.035, "omni_off": [-0.25, 0.1, 0]},
-			{"pos": [6.68, 0.0, 0.45], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.03, "omni_off": [0, 0.15, 0.1]}
+			{"pos": [6.68, 0.0, 0.45], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.03, "omni_off": [0, 0.15, 0.1], "parent": "rudder"}
 		],
 		"beacon": [
 			{"pos": [6.58, 0.0, 2.06], "color": "red", "size": 1.2, "range": 2.5, "bulb": 0.04, "omni_off": [0, 0.15, 0]}
@@ -131,15 +169,15 @@
 	},
 	"limits": {
 		"vne_kias": 163.0, "vd_kias": 185.0, "vd_fail_k": 1.2, "vfe_kias": [[10.5, 110.0], [1000.0, 85.0]], "vfe_by": "flap",
-		"flap_damage_k": 1.2, "g_pos": 3.8, "g_neg": -1.52,
-		"note": "C172S POH section 2: VNE 163, VNO 129, VFE 110 (10 deg) / 85 (10-30 deg), +3.8 / -1.52 g flaps up. VD 185 (VNE <= 0.9 VD, FAR 23.1505). Damage model (fdm/damage.gd): over VNE or VFE = inspection note only; airframe damaged over VD, failure over 1.2 VD (FAR 23.629 flutter margin); flaps damaged over 1.2 VFE (fdm/damage.gd header: design loads at VF).",
+		"flap_damage_k": 1.2, "g_pos": 3.8, "g_neg": -1.52, "g_pos_flaps": 3.0, "g_neg_flaps": 0.0,
+		"note": "C172S POH section 2: VNE 163, VNO 129, VFE 110 (10 deg) / 85 (10-30 deg), +3.8 / -1.52 g flaps up, +3.0 / 0 g flaps down. VD 185 (VNE <= 0.9 VD, FAR 23.1505). Damage model (fdm/damage.gd): over VNE or VFE = inspection note only; airframe damaged over VD, failure over 1.2 VD (FAR 23.629 flutter margin); flaps damaged over 1.2 VFE (fdm/damage.gd header: design loads at VF).",
 		"vs0_kias": 40.0, "vr_kias": 55.0, "vs1_kias": 48.0, "vno_kias": 129.0, "asi_min_kias": 40.0, "asi_max_kias": 200.0,
 		"max_crosswind_kt": 15.0,
 		"tach": {"max_rpm": 3500.0, "green": [2100.0, 2700.0], "red": 2700.0},
 		"gauges": {
 			"fuel_gal": {"min": 0.0, "max": 28.0, "green": [3.0, 28.0]},
 			"oil_temp_f": {"min": 50.0, "max": 260.0, "green": [100.0, 245.0], "red": 245.0},
-			"oil_press_psi": {"min": 0.0, "max": 115.0, "green": [50.0, 90.0], "red": 115.0},
+			"oil_press_psi": {"min": 0.0, "max": 115.0, "green": [50.0, 90.0], "red": [20.0, 115.0]},
 			"egt_f": {"min": 800.0, "max": 1700.0, "green": [800.0, 1700.0]},
 			"fuel_flow_gph": {"min": 0.0, "max": 20.0, "green": [0.0, 20.0]},
 			"suction_inhg": {"min": 0.0, "max": 7.0, "green": [4.5, 5.5]},
@@ -179,7 +217,8 @@
 	},
 	"icing": {
 		"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.25, "egt_k": 0.0,
-		"pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/alt_air"
+		"pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/alt_air",
+		"alt_air_auto_at": 0.2
 	},
 	"exhausts": {
 		"_doc": "Heat shimmer at the exhaust stub under the cowling, lower right (world/postfx/heat_shimmer.gd). Model frame: x aft, y right, z up from the VRP (structural vrp_m [1.08, 0, 0.98]).",
