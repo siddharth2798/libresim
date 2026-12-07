@@ -58,10 +58,12 @@ func angular_momentum() -> float:
 	return sense * inertia * rpm * TAU / 60.0
 
 
-## Lateral thrust-line offset (m) from P-factor, JSBSim style.
+## Thrust-line offset (m) from P-factor, JSBSim style, as (body y, body z). JSBSim (FGPropeller) moves the acting point
+## by factor w along structural Y (right, = body y) and by factor v along structural Z, which is up: body z (down) is
+## the negative. A right sideslip (v > 0) on a clockwise propeller loads the rising top blade: the thrust moves up.
 func p_factor_offset(u: float, v: float, w: float) -> Vector2:
 	var tv := sqrt(v * v + w * w)
 	if p_factor < 1e-4 or tv < 1e-4:
 		return Vector2.ZERO
 	var f := sense * p_factor * atan2(tv, u) / tv * 0.0254
-	return Vector2(f * w, f * v)  # (y offset, z offset)
+	return Vector2(f * w, -f * v)

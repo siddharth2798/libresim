@@ -886,12 +886,12 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span>Check oil pressure is off zero. <kbd>Shift</kbd>+<kbd>V</kbd>: avionics and radios on.</span></li>
   <li><span>Set the altimeter: click either half of the Kollsman knob, 0.01 in Hg a click (<kbd>Shift</kbd> for 0.10). 0.01 in Hg is about 0.34 hPa.</span></li>
 </ol>
-<p class="note"><span class="label">If it will not fire</span>Check: battery on, mixture rich, magnetos BOTH, fuel selector not OFF, fuel shutoff pushed in. <kbd>Shift</kbd>+<kbd>F</kbd> cycles the selector OFF, LEFT, RIGHT, BOTH. <kbd>Ctrl</kbd>+<kbd>F</kbd> toggles the shutoff.</p>
+<p class="note"><span class="label">If it will not fire</span>Check: battery on, mixture rich, magnetos BOTH, fuel shutoff pushed in. <kbd>Shift</kbd>+<kbd>F</kbd> cycles the selector LEFT, BOTH, RIGHT, as on the real C172S. It has no OFF: the red shutoff knob stops the fuel. A flight saved with the selector at OFF loads as BOTH with the shutoff pulled. <kbd>Ctrl</kbd>+<kbd>F</kbd> toggles the shutoff.</p>
 
 <h3 id="c172-fly">Taxi and takeoff</h3>
 <ol class="steps">
   <li><span>Set the heading indicator to the compass (middle-click its knob). Flaps 0° or 10°: <kbd>]</kbd> is one notch down. The notches are 0, 10, 20 and 30° and take a few seconds.</span></li>
-  <li><span><kbd>Shift</kbd>+<kbd>B</kbd> releases the parking brake. <kbd>T</kbd> draws the taxi route to the into-wind runway and sends the follow-me car; <kbd>T</kbd> again clears it. Steer with <kbd>Z</kbd> and <kbd>X</kbd>, brake with <kbd>B</kbd>.</span></li>
+  <li><span><kbd>Shift</kbd>+<kbd>B</kbd> releases the parking brake. <kbd>T</kbd> draws the taxi route to the into-wind runway and sends the follow-me car; <kbd>T</kbd> again clears it. Steer with <kbd>Z</kbd> and <kbd>X</kbd>, brake with <kbd>B</kbd>. For a tight turn, hold full pedal and the toe brake on that side (<kbd>,</kbd> or <kbd>.</kbd>) with a little power: the nosewheel swings free up to about 30° and the Cessna pivots, the wingtip turning on about 9 m.</span></li>
   <li><span>At the hold, run-up: about 1,800 RPM, a magneto check, vacuum and engine gauges.</span></li>
   <li><span>Lining up: <kbd>Ctrl</kbd>+<kbd>S</kbd> strobes, <kbd>Ctrl</kbd>+<kbd>L</kbd> landing light. <kbd>Page Up</kbd> to full throttle, about 2,300 RPM. Hold right rudder (<kbd>X</kbd>): the aircraft pulls left.</span></li>
   <li><span>At 55 kt ease <kbd>↓</kbd> and rotate. Climb at 74 kt with a little right aileron. Above 500 ft, flaps up if you used 10°.</span></li>
@@ -934,8 +934,9 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>ADF card</td><td>5° (<kbd>Shift</kbd> 10°)</td></tr>
   </tbody>
 </table></div>
-<p>The instruments are imperfect on purpose. Airspeed reads about 6 kt low near the stall. The vertical speed takes about 6 seconds to settle. The attitude gyro erects slowly and, after a vacuum failure, spins down and flags. The heading indicator drifts about 4° every 15 minutes, so re-sync it. The compass has the usual northerly turning error. The turn coordinator is electric.</p>
-<p>The switch row is BAT, ALT, avionics, lights, pitot heat, fuel shutoff and alternate static. The magneto dial reads OFF, R, L, BOTH; the <kbd>M</kbd> key cycles OFF, L, R, BOTH.</p>
+<p>The instruments are imperfect on purpose. Airspeed reads about 6 kt low near the stall. The vertical speed takes about 6 seconds to settle, and does not jump when you set the altimeter. The attitude gyro erects slowly and, after a vacuum failure, spins down and flags. The heading indicator drifts about 4° every 15 minutes, so re-sync it. The compass has the usual northerly turning error. The turn coordinator is electric.</p>
+<p>The switch row is BAT, ALT, avionics, lights, pitot heat, fuel shutoff and alternate static. The magneto dial reads OFF, R, L, BOTH; the <kbd>M</kbd> key cycles OFF, L, R, BOTH. Fuel is LEFT / BOTH / RIGHT; the shutoff knob is the off. NAV1 has the glideslope needle, NAV2 does not. The ADF card setting is shared by the 3D panel and the 2D strip and is saved with the flight. The oil pressure gauge has red lines at 20 and 115 psi.</p>
+<p>In the 3D cockpit (<kbd>1</kbd>) the controls move and you can work them by hand. The yokes, throttle, mixture and trim wheel follow your inputs. Click a switch to flip it: battery, alternator, avionics, the lights, pitot heat, parking brake, alternate static. Drag the throttle, mixture, trim wheel or panel-light knob. Click the fuel selector to step it LEFT, BOTH, RIGHT, and the flap lever to step 0, 10, 20, 30; <kbd>Shift</kbd>+click steps back. Click the key, right of MASTER, to turn it OFF, R, L, BOTH; at BOTH, hold the click to crank on START, and let go to release it. The fuel shutoff is just behind the selector. The rudder pedals, cabin heat and primer do not move yet.</p>
 
 <h3 id="c172-radios">The radio stack</h3>
 <p>Two KX-155 COM/NAV radios, a KR-87 ADF, a KT-76A transponder and a DME that follows NAV1. The avionics master has to be on. The wheel over a standby frequency tunes it: COM 25 kHz, NAV 50 kHz, ADF 1 kHz, and <kbd>Shift</kbd> for the coarse step. The swap arrow trades active and standby. The transponder wheel changes a digit (0 to 7) and its mode box cycles OFF, SBY, ON, ALT.</p>
@@ -1318,7 +1319,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="weather-ice">Icing</h3>
 <p>Ice forms in cloud between about +2 °C and −20 °C. On a 30 °C day here that band is roughly FL150 to FL250, so the airliner can ice and the Cessna almost never does. Monsoon storm clouds reach through it. The icing slider is how much supercooled water the cloud holds; Monsoon is highest.</p>
 <p>Airframe ice adds drag and raises the stall speed. Inlet ice costs power or thrust. Pitot and static ice behave like the blocked-port failures until the ice falls off. Alternate static bypasses an iced static port.</p>
-<p><span class="badge c172">C172</span>Pitot heat, with the battery bus on, is the protection. There is no wing de-ice.</p>
+<p><span class="badge c172">C172</span>Pitot heat, with the battery bus on, is the protection. There is no wing de-ice. When ice blocks the air intake, the alternate air door opens by itself, as on the real aircraft, and power comes back. It closes again once you are out of the ice.</p>
 <p><span class="badge a320">A320</span>Wing and engine anti-ice run from engine bleed and cost a little thrust. Probes heat on their own. The warning display shows ICE DETECTED until anti-ice is on.</p>
 
 <h3 id="weather-time">Sun, moon and night</h3>
@@ -1720,7 +1721,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Sideways drift</td><td>Damage past about 6 kt, collapse past about 10</td><td>Damage past about 8 kt, collapse past about 14</td></tr>
     <tr><td>Never exceed / V<sub>MO</sub></td><td>Over 163 KIAS for 2 s: an inspection note. Airframe damage over 185 (V<sub>D</sub>), breakup over 222</td><td>Over 350 KIAS for 2 s: an inspection note. Damage over 381 (V<sub>D</sub>), breakup over 438</td></tr>
     <tr><td>Flaps</td><td>Over 110 kt at 10°, 85 kt beyond: a note. The flaps jam about 20 % above that (132 and 102 kt)</td><td>Over the detent's V<sub>FE</sub> (CONF 1 230, 1+F 215, 2 200, 3 185, FULL 177): a note. They jam about 20 % above (276, 258, 240, 222, 212 kt)</td></tr>
-    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it</td><td>About +2.5 / −1.0 g</td></tr>
+    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it. With any flap out the limit is +3.0 / 0 g</td><td>About +2.5 / −1.0 g</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><span class="badge c172">C172</span>A prop strike destroys the engine, and above about 25 kt the aircraft noses over. A wingtip strike above 10 kt is a crash. A tail strike damages the airframe. Ditching is a crash. A couple of seconds over V<sub>NE</sub> or the flap limit is only written up for inspection. The panel airspeed indicator has a red line at each flap limit: 110 kt for 10°, 85 kt for 20 to 30°. The sim's test cards put the takeoff roll near 865 ft against a handbook figure of 960 ft, and a full-flap braked landing roll near 610 ft against 575 ft.</p>

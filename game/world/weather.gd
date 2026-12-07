@@ -149,7 +149,10 @@ func _physics_process(dt: float) -> void:
 	var taper := smoothstep(0.0, W_TAPER_M, wheels)  # no vertical wind through the ground; no step in the flare
 	w.z *= taper
 	Props.set_v("environment/wind_ned", w)
-	Props.set_v("environment/gust_pqr", turbulence.pqr * taper)
+	var span_p := SpanGust.roll_rate(cloud, pos, agl, float(cx.density), Props.get_f("fdm/heading_rad"),
+		Props.get_f("fdm/wingspan_m"))  # thermal / storm edge under one wing
+	Props.set_v("environment/gust_pqr", (turbulence.pqr + Vector3(span_p, 0.0, 0.0)) * taper)
+	Props.set_v("environment/span_gust_p", span_p)
 	Props.set_v("environment/turbulence_sigma", sigma)
 	Props.set_v("environment/ridge_lift_mps", flow.lift)
 	Props.set_v("environment/lee_wave_mps", flow.wave)

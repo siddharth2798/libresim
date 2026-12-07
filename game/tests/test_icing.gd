@@ -14,7 +14,8 @@ static func _guard(f: Callable) -> String:
 	for k in ["icing/airframe", "icing/pitot", "icing/pitot_blocked", "icing/static_blocked", "icing/engine_1", "icing/engine_2",
 			"environment/precip", "environment/ac_precip", "environment/storm_intensity", "environment/ac_cloud_density", "weather/icing", "controls/anti_ice/wing",
 			"controls/anti_ice/eng_1", "controls/anti_ice/eng_2", "controls/electrical/pitot_heat", "controls/alt_air", "engines/1/running",
-			"engines/2/running", "systems/alternate_static", "failures/pitot_blocked", "failures/static_blocked"]:
+			"engines/2/running", "systems/alternate_static", "failures/pitot_blocked", "failures/static_blocked",
+			"systems/electrical/powered"]:  # unset = powered (a suite before may leave a flat battery behind)
 		Props._p.erase(k)
 	_cond(T_ICE, 1.0, "cumulus", 0.7, 60.0)
 	var err: String = f.call()

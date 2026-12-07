@@ -23,7 +23,7 @@ tools/.venv/bin/python tools/18_compare_fdm.py   # plots + metrics.md in /tmp/fd
 | Surface actuators | Rate limits from c172p's FCS: elevator 0.30 s, aileron 0.15 s and rudder 0.15 s for full −1..1 travel | c172p-team `<kinematic>` filters with the same times. Stock JSBSim c172p has none |
 | Auto-coordination | Option (off by default): rudder += 0.5 × aileron | Option (off by default), factor 0.5 |
 | Pitch trim | Keys/buttons slew at 0.15/s; trim axis supported | Slews at TRIM_RATE 0.045/s × speed |
-| Aileron/rudder trim | Fixed rigging tabs: aileron 0.033, rudder 0.004 (no cockpit control) | c172p sets aileron-trim 0.022 and rudder-trim 0.02 (it uses a different aero model) |
+| Aileron/rudder trim | Fixed rigging tabs: aileron 0.0277, rudder 0.0701 with our slipstream term (0.033 / 0.004 without it, the values used against JSBSim below; no cockpit control) | c172p sets aileron-trim 0.022 and rudder-trim 0.02 (it uses a different aero model) |
 | Brakes | Keys are on/off (B both, `,` `.` per side), with a parking brake; joystick brake axes | `applyBrakes` ramps to full in 0.5 s |
 | Flaps | Detents 0/10/20/30, electric travel 2 s / 1 s / 1 s, needs the bus | Same `<kinematic>` traverse |
 
@@ -85,6 +85,14 @@ Hands-off versus speed (3000 ft, ISA+15, calm, solo; bank / heading change after
 - JSBSim's spiral mode is nearly neutral at these angles of attack (Clr rises steeply with α), so a small leftover moment becomes a steady bank. Our model reproduces that.
 - The chosen rigging is neutral at 100 KIAS and keeps 90–110 KIAS within about ±10°. A hands-off heading change of about −70° at 90 KIAS is expected (JSBSim with the same rigging at 95 KCAS: −4.7° / −32°).
 - Pinned by `tests/test_fdm_handsoff.gd` (pure FDM, 100 KIAS: bank ≤ 5°, heading ≤ 25°; 90 KIAS: bank −6° to −15°, heading −40° to −105°) and by the e2e jobs `handsoff_calm` / `handsoff_fair` (90 KIAS, heading limit 105°) and `handsoff_100kt` (heading limit 25°).
+
+### Since the slipstream term (2026-11-29)
+
+`aircraft/c172/aero_extra.json` adds the spiral slipstream on the fin, which JSBSim's c172p does not have, so the tabs were re-solved (`game/tests/debug_rigging.tscn`) to **0.0277 / 0.0701**: about 1.2° of rudder, what a real C172's bent tab gives. The comparison above (and `tools/18_compare_fdm.py`) is ours without the term against JSBSim with 0.033 / 0.004: run it with `--rig=0.033,0.004` and the `slipstream` section removed. With the term and the new tabs (pure FDM, 3000 ft, calm, solo, 60 s hands off, no wings-level pull): 100 KCAS +0.3° / +1° (was +1.0° / +6°), 90 KCAS −11.1° / −83° (JSBSim −10.7° / −76°). Climb at Vy with no rudder 645 fpm (663 without the term; POH card 730 at gross).
+
+## Beyond JSBSim's tables: post-stall and spins
+
+JSBSim's c172p tables end just past the stall (lift at 0.36 rad) and clamp, so neither it nor our FDM could spin: full aft stick held 17° alpha in a slow roll. `fdm/aero_extra.gd` adds, only past 15° alpha: Viterna-Corrigan lift and drag to 90°, a two-panel asymmetric stall (local alpha of each half-wing from the roll rate; lift short of the attached line, drag rising), roll-due-to-yaw-rate faded out, fuselage yaw damping, and a flatter post-stall pitching moment. Pro-spin controls at idle now give about −80°/s yaw at 25° alpha after 10 s, and the standard recovery stops it within about a second (`tests/test_aero_extra.gd`). Below 15° nothing changes: every row of the table above, and the stall speeds (53.9 / 47.9 KCAS against the POH's 53 / 48), are as before. These terms are estimates from the published trends (light-aircraft spin-tunnel data), not a fit to a C172 spin test.
 
 ## Smoothness
 

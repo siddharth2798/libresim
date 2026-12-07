@@ -82,14 +82,14 @@ func test_sys_fuel_starvation_stops_engine() -> String:
 			h._autopilot()
 			h.f.step(DT)
 	run.call(5.0)
-	Props.set_v("controls/fuel/selector", 0)  # OFF
+	Props.set_v("controls/fuel/shutoff", true)  # the red shutoff knob (the C172S selector has no OFF)
 	run.call(3.0)
 	var still := h.f.engine.running
 	run.call(6.0)
 	var stopped := not h.f.engine.running
-	Props.set_v("controls/fuel/selector", 3)
+	Props.set_v("controls/fuel/shutoff", false)
 	run.call(3.0)
-	print("    selector OFF: running after 3 s = %s, stopped after 9 s = %s, restarts on BOTH = %s" % [still, stopped, h.f.engine.running])
+	print("    fuel shut off: running after 3 s = %s, stopped after 9 s = %s, restarts when opened = %s" % [still, stopped, h.f.engine.running])
 	fn.free()
 	fuel.free()
 	if not still:
@@ -196,7 +196,7 @@ func test_sys_hold_while_paused_or_replaying() -> String:
 			for n in nodes:
 				n._physics_process(DT)
 	run.call(1.0)
-	Props.set_v("controls/fuel/selector", 0)  # OFF: the line fuel counts down
+	Props.set_v("controls/fuel/shutoff", true)  # shut off: the line fuel counts down
 	run.call(1.0)
 	var err := ""
 	for mode in [[true, false], [false, true]]:

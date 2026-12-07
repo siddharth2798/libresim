@@ -11,6 +11,7 @@ const FPM := FT / 60.0  # m/s per ft/min
 const LBF := 4.4482216
 const SLUG_FT3 := 515.378818  # kg/m^3 per slug/ft^3
 const PSF := 47.880259  # Pa per lb/ft^2
+const PSI := 6894.757  # Pa per lb/in^2
 
 
 static func m_to_ft(m: float) -> float: return m / FT
@@ -25,3 +26,5 @@ static func pa_to_inhg(p: float) -> float: return p / INHG
 static func pa_to_hpa(p: float) -> float: return p / HPA
 static func k_to_c(k: float) -> float: return k - 273.15
 static func c_to_k(c: float) -> float: return c + 273.15
+static func k_to_f(k: float) -> float: return k_to_c(k) * 1.8 + 32.0
+static func pa_to_psi(p: float) -> float: return p / PSI

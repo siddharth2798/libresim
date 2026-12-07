@@ -109,7 +109,8 @@ func _turn_coordinator(dt: float) -> void:
 	var target := rate / deg_to_rad(3.0) if powered else 0.0  # 1.0 = standard-rate mark
 	_tc = lerpf(_tc, clampf(target, -2.0, 2.0), clampf(dt * 3.0, 0.0, 1.0))
 	var a := fdm.accel_b
-	var ball_target := atan2(a.y, -a.z) if absf(a.z) > 0.5 else 0.0
+	# the ball is pushed away from the sideways specific force (a.y right): a skid to the right swings it left
+	var ball_target := atan2(-a.y, -a.z) if absf(a.z) > 0.5 else 0.0
 	_ball = lerpf(_ball, clampf(ball_target / 0.25, -1.0, 1.0), clampf(dt * 4.0, 0.0, 1.0))
 	Props.set_v("instruments/tc_rate", _tc)
 	Props.set_v("instruments/tc_ball", _ball)

@@ -1,8 +1,8 @@
 class_name CockpitLevers
 extends Node
 ## Moves the cockpit's levers, sidesticks, pedals and knobs with the property tree. Built by Cockpit from aircraft.json
-## "cockpit"."levers" and the interior glb's `pivot_<name>` nodes (the C172 has no section: nothing is built). Runs only in
-## the cockpit view.
+## "cockpit"."levers" and the interior glb's `pivot_<name>` nodes (A320; C172: yokes, throttle, mixture, switches, trim,
+## fuel selector; an aircraft without the section builds nothing). Runs only in the cockpit view.
 ##   levers  {pivot name: {"drive": expr, "map": [[value, deg|m], ...], "move": "translate", "sign": +-1, "lag": seconds,
 ##            "rate": deg/s | m/s}}
 ##   drive   a property path, or paths joined by " + " / " - " (thrust lever: "controls/throttle_1 - controls/reverse_1"); bool = 0/1

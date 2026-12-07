@@ -169,6 +169,7 @@ func _process(dt: float) -> void:
 	var pb := 1.0 if Props.get_b("controls/parking_brake") else 0.0
 	_put("brake_left", maxf(pb, 1.0 if both or _k("brake_left") else 0.0))
 	_put("brake_right", maxf(pb, 1.0 if both or _k("brake_right") else 0.0))
+	CockpitPickStep.release_if_up(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))  # a START click let go elsewhere
 	if ctl.offers("starter"):
 		_put("starter", _k("starter") and not Props.get_b("view/free_cam"))
 	if ctl.offers("apu_start"):
@@ -177,7 +178,9 @@ func _process(dt: float) -> void:
 		_put("pedal_disc", _k("pedal_disc"))
 
 
-## Write controls/<name> unless a joystick axis/button owns it (JoystickControls).
+## Write controls/<name> unless a joystick axis/button ("joy", JoystickControls) or a cockpit click ("cockpit": the
+## C172 key held at START, CockpitPickStep) owns it.
 func _put(name: String, v: Variant) -> void:
-	if Props.get_v("input/axis_owner/" + name, "") != "joy":
+	var owner: Variant = Props.get_v("input/axis_owner/" + name, "")
+	if owner == null or str(owner) == "":
 		Props.set_v("controls/" + name, v)

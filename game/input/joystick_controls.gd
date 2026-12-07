@@ -104,6 +104,8 @@ func button_down(action: String) -> bool:
 
 
 func _own(name: String, on: bool) -> void:
+	if str(Props.get_v("input/axis_owner/" + name, "")) == CockpitPickStep.OWNER:
+		return  # a cockpit click holds it (the C172 key at START): the pad neither takes nor frees it
 	if on:
 		_owned[name] = true
 		Props.set_v("input/axis_owner/" + name, "joy")
@@ -114,7 +116,7 @@ func _own(name: String, on: bool) -> void:
 
 func _write(name: String, v: Variant) -> void:
 	_own(name, v != null)
-	if v != null:
+	if v != null and str(Props.get_v("input/axis_owner/" + name, "")) != CockpitPickStep.OWNER:
 		Props.set_v("controls/" + name, v)
 
 

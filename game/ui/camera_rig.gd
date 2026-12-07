@@ -281,7 +281,7 @@ func _cockpit_left(e: InputEventMouseButton) -> bool:
 			_grab = "lever"
 			_grab_item = it
 			if not CockpitPick.item_drags(it):
-				CockpitPick.commit(it)
+				CockpitPick.commit(it, 0.0, e.shift_pressed)  # Shift+click steps a selector back (CockpitPickStep)
 			return true
 	_grab = "look"
 	return true

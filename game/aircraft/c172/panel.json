@@ -10,11 +10,11 @@
     "asi": {"script": "res://ui/gauges/asi_gauge.gd", "cell": [0, 0]},
     "ai": {"script": "res://ui/gauges/attitude_gauge.gd", "cell": [1, 0]},
     "alt": {"script": "res://ui/gauges/altimeter_gauge.gd", "cell": [2, 0]},
-    "vor1": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 0], "meta": {"nav": 1, "gs": false}},
+    "vor1": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 0], "meta": {"nav": 1, "gs": true}},
     "tc": {"script": "res://ui/gauges/turn_coordinator_gauge.gd", "cell": [0, 1]},
     "hi": {"script": "res://ui/gauges/heading_gauge.gd", "cell": [1, 1]},
     "vsi": {"script": "res://ui/gauges/vsi_gauge.gd", "cell": [2, 1]},
-    "vor2": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 1], "meta": {"nav": 2, "gs": true}},
+    "vor2": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 1], "meta": {"nav": 2, "gs": false}},
     "tach": {"script": "res://ui/gauges/tach_gauge.gd", "cell": [0, 2]},
     "adf": {"script": "res://ui/gauges/adf_gauge.gd", "cell": [3, 2]}
   },

@@ -20,6 +20,8 @@ var coeffs := {}  # last value of each named term (debug / instruments)
 var _clsq := 0.0  # aero/cl-squared: JSBSim derives it from the lift of the previous evaluation
 ## Ice / rain on the airframe (fdm/environment_effects.gd); null or inactive = the tables' own forces, bit for bit.
 var effects: EnvironmentEffects = null
+## Post-stall terms the tables leave out (fdm/aero_extra.gd); null = the tables alone.
+var aero_extra: AeroExtra = null
 
 ## Tests (and aircraft that opt in) set this: a property name the context does not hold is then an
 ## error (Expr.unknown + push_error) instead of silently 0.0, which the C172 keeps.
@@ -97,6 +99,8 @@ func evaluate(s: Dictionary) -> Array:
 			coeffs[f.name] = v
 			total += v
 		sums[axis] = total
+	if aero_extra != null:
+		aero_extra.apply_post_stall(sums, alpha, ctx)
 	var q_s: float = ctx["aero/qbar-psf"] * ctx["metrics/Sw-sqft"]
 	_clsq = pow(sums.LIFT / q_s, 2.0) if q_s > 1e-6 else 0.0
 	var fw := Vector3(sums.DRAG, sums.SIDE, sums.LIFT)
