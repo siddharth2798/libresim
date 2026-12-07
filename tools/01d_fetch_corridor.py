@@ -1,14 +1,16 @@
-"""Raw data for the Konkan-Kerala corridor (Mumbai -> Kochi). Resumable; re-run to finish.
+"""Raw data for the corridor regions (tools/regions/*.json kind corridor; today Konkan-Kerala, Mumbai -> Kochi).
+Resumable; re-run to finish. The osm step downloads the southern-zone extract (Karnataka, Kerala) only:
+a corridor outside it needs its own Geofabrik extract (osm_regions.PBFS) and an entry here.
 
   tools/.venv/bin/python tools/01d_fetch_corridor.py [all|dem|dem90|img|outer|osm]
 
 dem    Copernicus GLO-30 tiles for every 1x1 deg cell touching corridor_lonlat() -> data/raw/dem/
        (all-sea cells have no tile in the bucket: 404, listed in data/raw/dem/missing_sea.txt)
 dem90  Copernicus GLO-90 tiles covering OUTER_SOUTH -> data/raw/dem90/
-img    Sentinel-2 cloudless at CORRIDOR_IMG_RES (20 m) in world-y bands of 7 level-1 tiles
-       (107.52 km); each band = bbox of the level-1 tiles (15.36 km) touching the corridor in it,
-       snapped to that grid, +1 tile margin north/south
-       -> data/raw/imagery/corridor/s2c_<k>.tif + s2_corridor.vrt
+img    Sentinel-2 cloudless at the region's imagery.res_m (20 m) in world-y bands of 7 tiles of its
+       imagery.level (level 1: 107.52 km); each band = bbox of the tiles (15.36 km) touching the
+       corridor in it, snapped to that grid, +1 tile margin north/south
+       -> next to imagery.source: data/raw/imagery/corridor/s2c_<k>.tif + s2_corridor.vrt
 outer  Sentinel-2 cloudless at 80 m over OUTER_SOUTH -> data/raw/imagery/s2_outer_south.tif
 osm    Geofabrik southern-zone extract (md5 checked) -> data/raw/osm/
 """
@@ -128,11 +130,11 @@ def step_dem90():
     log(f"dem90: done {stats} of {len(cells)} cells; no tile (sea): {len(sea)}")
 
 
-def band_boxes():
-    """[(k, xmin, ymin, xmax, ymax)] world metres, snapped to the level-1 tile grid."""
+def band_boxes(region):
+    """[(k, xmin, ymin, xmax, ymax)] world metres, snapped to the region's first imagery level grid."""
     from shapely.geometry import box
-    poly = c.corridor_world()
-    size = c.TILE_SIZE * 2 ** c.CORRIDOR_IMG_LEVEL
+    poly = c.corridor_world(region=region)
+    size = c.TILE_SIZE * 2 ** region.img_level
     x0, y0, x1, y1 = poly.bounds
     tiles = [(tx, ty) for ty in range(math.floor(y0 / size), math.ceil(y1 / size))
              for tx in range(math.floor(x0 / size), math.ceil(x1 / size))
@@ -180,19 +182,25 @@ def warp(ext, res, resampling, out, tries=4):
 
 
 def step_img(workers=2):
-    d = RAW / "imagery" / "corridor"
+    for region in c.REGISTRY.corridors:  # one mosaic per corridor region (imagery.source = its .vrt)
+        step_img_region(region, workers)
+
+
+def step_img_region(region, workers):
+    vrt = RAW / region.img_source
+    d = vrt.parent
     os.makedirs(d, exist_ok=True)
-    bands = band_boxes()
-    res = c.CORRIDOR_IMG_RES
+    bands = band_boxes(region)
+    res = region.img_res_m
     for k, *e in bands:
         log(f"img band {k}: x {e[0]:.0f}..{e[2]:.0f} y {e[1]:.0f}..{e[3]:.0f} "
             f"({(e[2] - e[0]) / res:.0f} x {(e[3] - e[1]) / res:.0f} px)")
     with ThreadPoolExecutor(workers) as ex:
         list(ex.map(lambda b: warp(b[1:], res, "cubic", str(d / f"s2c_{b[0]}.tif")), bands))
     tifs = [str(d / f"s2c_{k}.tif") for k, *_ in bands]
-    subprocess.run(["gdalbuildvrt", "-overwrite", str(d / "s2_corridor.vrt"), *tifs], check=True,
+    subprocess.run(["gdalbuildvrt", "-overwrite", str(vrt), *tifs], check=True,
                    capture_output=True)
-    log(f"img: done, {len(tifs)} bands + s2_corridor.vrt")
+    log(f"img: done, {len(tifs)} bands + {vrt.name}")
 
 
 def step_outer():

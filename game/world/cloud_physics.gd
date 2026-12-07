@@ -45,6 +45,7 @@ static func conditions() -> Dictionary:
 		"kind": CloudField.kind(cover, precip, conv, storms, elev, Props.get_f("weather/turbulence")),
 		"drift": Props.get_v("environment/cloud_drift", Vector2.ZERO),
 		"wind_en": Vector2(aloft.y, aloft.x),  # east, north
+		"shear": CloudShape.shear_now(),  # the drawn cloud's lean downwind with height (CloudShape.shear)
 	}
 
 
@@ -64,8 +65,9 @@ static func evaluate(c: Dictionary, p: Vector3, agl: float, t_s: float) -> Dicti
 	var cover: float = c.cover
 	var drift: Vector2 = c.drift
 	var kind_name: String = c.kind
-	var dens := CloudField.density_deep(p, base, cover, drift, kind_name)  # towers above the drawn layer count
-	var near := CloudField.proximity(p, base, cover, drift, kind_name) if dens < CloudField.IN_CLOUD and cover > 0.0 else 0.0
+	var shear: Vector2 = c.get("shear", Vector2.ZERO)
+	var dens := CloudField.density_deep(p, base, cover, drift, kind_name, shear)  # towers above the drawn layer count
+	var near := CloudField.proximity(p, base, cover, drift, kind_name, shear) if dens < CloudField.IN_CLOUD and cover > 0.0 else 0.0
 	var under := CloudField.under_base(p.z, base, kind_name, float(c.convection) * float(c.heat))
 	var scale := CloudField.turbulence_scale(kind_name, dens, near, under)
 	var th := CloudConvection.thermal(p, agl, c, dens)

@@ -166,8 +166,7 @@ func _reset() -> void:
 		Props.set_v("controls/lights/" + k, ls[k])
 	Props.set_v("controls/fuel/selector", 3)
 	Props.set_v("controls/fuel/shutoff", false)
-	if _air_ft > 0.0:
-		_tune_arrival()
+	SetupRadios.apply(Session.setup, $Avionics/Nav.db, _apt, _air_ft > 0.0)  # COM1 to the arrival on an air start; a lesson's NAV1
 	# altimeter set to the current QNH, as after a pre-flight check
 	Props.set_v("instruments/altimeter/kollsman_inhg", snappedf(Props.get_f("weather/qnh_hpa", 1013.25) * 100.0 / Units.INHG, 0.01))
 	for u in fdm_node.fdm.units:
@@ -209,12 +208,6 @@ func _load_aircraft() -> void:
 
 
 ## An airborne start is already on the arrival: COM1 goes to that airport's approach, or its tower.
-func _tune_arrival() -> void:
-	var mhz := AtcFacilities.arrival_mhz($Avionics/Nav.db.coms.get(_apt, []))
-	if mhz > 0.0:
-		Props.set_v("controls/com1/freq_mhz", mhz)
-
-
 ## Everything off, parked: the real pre-flight starting state.
 func _cold_and_dark() -> void:
 	for u in fdm_node.fdm.units:

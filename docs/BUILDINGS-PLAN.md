@@ -1,6 +1,7 @@
 # Buildings plan: less "every building is the same box"
 
-Status: PLAN ONLY (nothing implemented). Written 2026-12-04 from reading the code and from web searches
+Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2 implemented 2026-12-05 (see "B2 results");
+B3-B5 planned. Written 2026-12-04 from reading the code and from web searches
 (forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
 benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
 
@@ -137,6 +138,100 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   famous towers, temples and stadiums (footprint match plus massing recipe), built procedurally, never modelled by hand.
 - A per-region "style card" file (palette, roof weights, height curves) so adding a region means editing data, in line with
   regions-as-data work.
+
+### B0 / B1 results (2026-12-04, measured on Apple M4 only)
+
+- **Footprints** (`04_osm_extract.py` + `building_tags.py`, BFP2): 2,383,588 buildings and parts in 1,718 tiles
+  (191 MB), 66.9 k land-use polygons (15 MB). The old footprint layout is still read.
+- **Tag coverage** (counts only): Mumbai-Pune 579,312 buildings + 883 parts: type other than `yes` 10.5 %, real height
+  (`height` or `building:levels`) 4.8 %, `roof:shape` 0.30 %, `roof:colour` 2.7 %, `building:colour` 0.03 %, material
+  0.45 %, amenity 0.45 %, religion 0.15 %, inner rings 0.70 %, several outer rings 0.03 %. Corridor 1,802,202 + 1,191
+  parts: type 12.3 %, real height 0.99 %, `roof:shape` 0.11 %, colours about 0.05 %, amenity 1.37 %, religion 0.45 %,
+  inner rings 0.04 %. `residential=slum` land use is almost absent (5 polygons). So B1-B3 lean on footprint and
+  land-use rules; `roof:shape` can only steer B2 for a few landmarks.
+- **Classes** (`10_buildings.py` report): grid house 51.4 %, informal 5.4 %, apartment 34.7 %, tower 0.6 %, commercial
+  1.2 %, industrial 3.3 %, warehouse 0.5 %, institution 1.3 %, worship 0.2 %, farm 0.2 %, shed 1.0 %, airport 0.1 %;
+  corridor house 82.6 %, apartment 11.8 %, institution 1.8 %, shed 1.3 %, commercial 0.9 %, worship 0.6 %, the rest
+  under 0.5 % each. Corridor tiles without WorldCover data read built-up 0.5 (neutral).
+- **Budget**: vertices 33.66 M (BLD2) -> 33.13 M (BLD3, -1.6 %; grid 10.75 M -> 10.72 M, corridor 22.91 M -> 22.41 M;
+  densest tile 595 k -> 593 k); mesh files 364 -> 357 MB, collision 79 -> 79 MB. Lower houses take fewer hip-roof
+  misses and parapets; every multipolygon outer ring is now built (a few more buildings).
+- **Captures**: `tests/showcase_building_scenes.gd` (`bld_mumbai_dense`, `bld_pune_outskirts`, `bld_kochi`,
+  `bld_konkan_village`, two views each) at Low (Mobile), High (Forward+) and Low (Compatibility), before and after.
+  Small houses drop to 1-2 floors, apartment blocks cluster at similar heights, a few towers rise in dense blocks.
+  Found while checking: on the Compatibility renderer buildings draw nearly black (before and after; not from B1;
+  fixed with B2).
+- **Bench** (`SCENES=bld_mumbai_dense PRESETS="low high" RENDERERS="mobile forward_plus" tools/bench.sh`, windows in the
+  foreground, Metal): baseline draws / objects 248 and 244 (Low Mobile, two views), 344 and 352 (High Mobile), 362 and
+  358 (Low Forward+), 483 and 513 (High Forward+). Frame times were noisy (another session benchmarked the GPU at the same
+  time; 60-193 fps). The "after" round is still to run: windowed launches were paused at the user's request. B1 adds no
+  object, material or draw call (same meshes per tile, -1.6 % vertices), so draws should not change.
+
+### B2 results (2026-12-05, measured on Apple M4 only)
+
+- `tools/building_roofs.py` (choice) and `tools/building_roof_mesh.py` (meshes); `world/building_roof.gdshaderinc` (materials).
+  Pitched forms are built only on convex, near-rectangular 4-corner footprints (edges 2-60 m, corners 60-120 deg); the
+  plan's inscribed-rectangle ridge for other footprints is not done (they keep the flat roof). Half-hip is a hip with
+  short hip ends; mansard and gambrel tags map to hip; dome on any footprint with room for it.
+- Material sits in the band byte of roof vertices (kind x 40); no format change (still BLD3), no game reader change.
+- Budget: vertices 33.13 M -> 37.18 M (+12 %; grid 10.72 M -> 11.04 M, corridor 22.41 M -> 26.14 M; densest tile
+  593 k -> 613 k), mesh files 357 -> 405 MB, collision 79 MB. Two-sided slopes add indices, not vertices.
+- Captures (muted) at Low (Mobile) and High (Forward+): tiled hip and gable roofs with eaves on Pune and Kochi houses,
+  flat roofs kept on blocks and towers; no holes. Bench on `bld_mumbai_dense`: draws unchanged (244-513), 4-6 ms
+  average frames (quiet machine; the B0 baseline run was noisy).
+- Compatibility renderer fixed (it drew buildings black, then red, before B0 too): normal faced to the viewer, customs
+  uploaded as RGBA floats on that renderer only (+24 bytes per vertex there). Verified in captures at Pune and Kochi.
+- The eave underside is lit like the top (the derived normal cannot tell the sides apart).
+
+### B3a results (2026-12-05, measured on Apple M4 only)
+
+- Done: podium + tower setbacks and a top step (`building_massing.py`), courtyards from inner rings, `building:part`
+  volumes replacing a parent they cover (`building_footprints.py`), per-volume `.col` records, near rooftop clutter in
+  `.det` files streamed per 960 m cell (`building_clutter.py`, `world/building_detail.gd`; ranges per section 6).
+- Budget: base mesh 37.18 M -> 37.28 M vertices (406 MB), collision 80 MB, clutter 13.35 M vertices in 123 MB
+  (grid 6.74 M / 63 MB, corridor 6.61 M / 61 MB; at most 404 k vertices in a tile). Meshes 529 MB in all, under the
+  ~600 MB budget; clutter is in memory only within its range.
+- Left for B3b and later: tagged structures (`man_made` chimneys, storage tanks, cooling and water towers, fuel
+  canopies; needs a 04 change), different heights per wing of L / U / T footprints, stilted ground floors (pilotis).
+
+### B3b results (2026-12-05, measured on Apple M4 only)
+
+- Done: tagged structures (`structure_tags.py` STR1 from 04, `structure_mesh.py` in the base mesh, shader band 246):
+  2,193 storage tanks, 1,000 roof-only canopies (fuel forecourts), 575 water towers, 111 chimneys, 67 silos; no
+  cooling tower is tagged in the region. Heights are tagged on under 2 %, so sizes come from the outline or a default
+  per kind. Each has a `.col` volume.
+- Budget: base mesh 37.28 M -> 37.49 M vertices (+0.6 %, 406 -> 407 MB), collision 80 MB, clutter unchanged
+  (123 MB); draw calls unchanged (structures share the building mesh and material).
+- Left: per-wing heights of L / U / T footprints, stilted ground floors (pilotis).
+
+### B4a results (2026-12-05, measured on Apple M4 only)
+
+- Done: palettes in `world/building_palette.gdshaderinc`, chosen by class and look region: informal housing in
+  repainted blue, green, pink, bare brick and cement under blue tarpaulin and sheet roofs; industry and warehouses in
+  grey and blue sheet; Konkan villages in laterite, whitewash and ochre; Kerala in cream, white and pastels; places of
+  worship by religion (Hindu saffron or white, Muslim white or green, Sikh white or gold, Christian white or cream),
+  their domes and spires floodlit at night. BLD4 = BLD3 + look region (0 city, 1 Konkan, 2 Kerala north of 12.79 N)
+  in bits 4-5 of the wall height (the shader reads the height in 64 cm steps, at most 32 cm off); the religion rides
+  in a place of worship's pid; a tagged `roof:colour` on a flat roof is roof type 3, drawn as is. Roof colour is the
+  mean imagery pixel at the centroid and four corners pulled in, so neighbouring roofs differ.
+- Budget: no vertices or draw calls added; shader cost a few branches per fragment.
+- Left for B4b: contact / ambient occlusion between close buildings (needs a free vertex channel), `building:colour`
+  on walls (0.03-0.06 % tagged), per-fragment dither of the roof edge.
+
+### B3 left-over and B4b results (2026-12-05, measured on Apple M4 only)
+
+- Per-wing heights (`building_wings.py`): concave flat-roofed apartment, commercial and institution blocks (L, U, T;
+  250 m2+, 9 m+) are cut at their reflex corners into 2-4 near-rectangular wings; the smaller wings lose one or two
+  floors, the largest keeps the height and carries the rooftop clutter. One `.col` volume per wing.
+- Stilted ground floors: about 30 % of the city's 11-45 m apartment blocks (not glass towers) draw an open dark
+  storey with columns every ~4.2 m and the first-floor slab edge (shader only, no shops on them; collision unchanged).
+- Ambient occlusion: each footprint gets a crowding level 0-3 from the gap to its nearest neighbour in the tile
+  (<= 1.5, 3, 6 m; `building_context.crowding`), stored in bits 4-5 of the pid (the hash keeps 4 bits, worship 1 bit
+  plus the religion); the shader darkens the lower walls by up to 45 % over 3-9 m, fading out by 2.5 km.
+- `building:colour`: walls get their own rings with roof type 3 in that colour; a tagged `roof:colour` also moves the
+  walls to their own rings, so a tagged roof never colours walls and the reverse.
+- Budget: 37.49 M -> 37.64 M vertices (+0.4 %, 408 MB), no draw calls added.
+- Not done: real pilotis geometry (open ground floor you can see through), occlusion across tile edges.
 
 ## 6. Per-preset behaviour
 

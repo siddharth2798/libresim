@@ -130,9 +130,11 @@ func test_atlas_layout_and_pixels() -> String:
 	return ""
 
 
-func _write_tile(path: String, bld2: bool) -> void:
+func _write_tile(path: String, bld2: bool, magic := "") -> void:
 	var b := PackedByteArray()
-	b.append_array("BLD2".to_ascii_buffer() if bld2 else "BLD1".to_ascii_buffer())
+	if magic == "":
+		magic = "BLD2" if bld2 else "BLD1"
+	b.append_array(magic.to_ascii_buffer())
 	var head := PackedByteArray()
 	head.resize(8)
 	head.encode_u32(0, 3)
@@ -169,6 +171,106 @@ func test_buildings_load_bld2_and_the_old_bld1_layout() -> String:
 	DirAccess.remove_absolute(dir)
 	bl.free()
 	return err
+
+
+## Buildings plan B1: BLD3 tiles (class in the low 4 bits of the wall height) load like BLD2, unknown magics are
+## refused, and the class list twins tools/ref/building_classes.json.
+func test_buildings_load_bld3_with_classes() -> String:
+	var dir := OS.get_user_data_dir().path_join("bld3_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	_write_tile(dir.path_join("7_7.bin"), true, "BLD3")
+	_write_tile(dir.path_join("8_7.bin"), true, "BLD9")
+	var bl := Buildings.new()
+	bl._dir = dir
+	bl._load(Vector2i(7, 7))
+	bl._load(Vector2i(8, 7))
+	var err := ""
+	if bl._done.size() != 1 or bl._done[0][0] != Vector2i(7, 7):
+		err = "expected only the BLD3 tile to load, got %d meshes" % bl._done.size()
+	elif not ((bl._done[0][1] as ArrayMesh).surface_get_format(0) & Mesh.ARRAY_FORMAT_CUSTOM1):
+		err = "BLD3 tile lacks CUSTOM1"
+	for f in ["7_7.bin", "8_7.bin"]:
+		DirAccess.remove_absolute(dir.path_join(f))
+	DirAccess.remove_absolute(dir)
+	bl.free()
+	if err != "":
+		return err
+	if Buildings.class_of(48 + 3, "BLD3") != 3 or Buildings.class_of(48 + 3, "BLD2") != 0:
+		return "class_of decodes the low 4 bits of BLD3 only"
+	var json_path := ProjectSettings.globalize_path("res://").path_join("../tools/ref/building_classes.json")
+	var table = JSON.parse_string(FileAccess.get_file_as_string(json_path))
+	if typeof(table) != TYPE_DICTIONARY:
+		return "cannot read %s" % json_path
+	if table["classes"] != Buildings.CLASSES:
+		return "Buildings.CLASSES differs from building_classes.json"
+	return "" if Buildings.CLASSES.size() <= 16 else "more classes than 4 bits"
+
+
+## Compatibility renderer: Godot 4.7.2 passes one channel per 4 bytes of a custom attribute there (RGBA8 buildings
+## drew red), so Buildings uploads the customs as RGBA floats with the same 0..1 values on that renderer only.
+func test_compat_customs_are_floats_with_the_same_values() -> String:
+	var f := Buildings.to_floats(PackedByteArray([200, 180, 160, 12, 0, 255, 1, 128]), 2)
+	var want := [200, 180, 160, 12, 0, 255, 1, 128]
+	if f.size() != 8:
+		return "expected 8 floats, got %d" % f.size()
+	for i in 8:
+		if absf(f[i] - want[i] / 255.0) > 1e-6:
+			return "channel %d: %.6f, want %.6f" % [i, f[i], want[i] / 255.0]
+	var dir := OS.get_user_data_dir().path_join("bldf_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	_write_tile(dir.path_join("7_7.bin"), true, "BLD3")
+	var bl := Buildings.new()
+	bl._dir = dir
+	bl.float_customs = true
+	bl._load(Vector2i(7, 7))
+	var err := ""
+	if bl._done.size() != 1:
+		err = "float tile did not load"
+	else:
+		var fmt: int = (bl._done[0][1] as ArrayMesh).surface_get_format(0)
+		var c0 := (fmt >> Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) & Mesh.ARRAY_FORMAT_CUSTOM_MASK
+		var c1 := (fmt >> Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT) & Mesh.ARRAY_FORMAT_CUSTOM_MASK
+		if c0 != Mesh.ARRAY_CUSTOM_RGBA_FLOAT or c1 != Mesh.ARRAY_CUSTOM_RGBA_FLOAT:
+			err = "customs are not RGBA floats (%d, %d)" % [c0, c1]
+	DirAccess.remove_absolute(dir.path_join("7_7.bin"))
+	DirAccess.remove_absolute(dir)
+	bl.free()
+	return err
+
+
+## Buildings plan B2: the shader decodes the pitched-roof material with the same step as tools/building_roofs.py,
+## handles all four kinds, and keeps no renderer-specific derivative (dFdxFine) that the Compatibility path lacks.
+func test_roof_material_step_twins_the_pipeline() -> String:
+	var inc := FileAccess.get_file_as_string("res://world/building_roof.gdshaderinc")
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building_roofs.py"))
+	if inc == "" or py == "":
+		return "cannot read building_roof.gdshaderinc or tools/building_roofs.py"
+	if not inc.contains("ROOF_KIND_STEP = 40.0") or not py.contains("KIND_STEP = 40"):
+		return "roof material step differs between shader and pipeline"
+	for k in ["KIND_TILE, KIND_METAL, KIND_CEMENT, KIND_DOME = 0, 1, 2, 3"]:
+		if not py.contains(k):
+			return "roof kinds changed in building_roofs.py: update building_roof.gdshaderinc"
+	for s in ["tile_palette", "sheet_palette", "dome_palette", "roof_ribs"]:
+		if not inc.contains(s):
+			return "pitched_roof lacks %s" % s
+	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
+	if not main.contains("pitched_roof(band, id, roof, v_world, n_world)") or (main + inc).contains("dFdxFine"):
+		return "building.gdshader does not use pitched_roof, or uses dFdxFine"
+	if not main.contains("NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;"):
+		return "the derivative normal is not faced to the viewer (walls go black on the Compatibility renderer)"
+	return ""
+
+
+## Buildings plan B3b: tagged structures carry band 246 (tools/structure_mesh.py); the shader draws their own
+## colour with no windows, on roofs and walls.
+func test_structure_band_twins_the_pipeline() -> String:
+	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/structure_mesh.py"))
+	if not py.contains("BAND_STRUCT = 246") or not main.contains("const float BAND_STRUCT = 246.0;"):
+		return "structure band differs between building.gdshader and tools/structure_mesh.py"
+	if main.count("abs(band - BAND_STRUCT) < 0.5") < 3:
+		return "building.gdshader does not handle structure roofs, walls and contact shadow"
+	return ""
 
 
 func test_building_windows_light_up_only_at_night() -> String:

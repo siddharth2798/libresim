@@ -2,10 +2,11 @@ extends Node
 ## Probe: fly a training lesson (training/lessons.json) in the real flight scene with a scripted pilot (tests/lesson_pilots.gd)
 ## and log when each step completes. Not part of the unit suite. Faster than real time:
 ##   godot --headless --fixed-fps 120 --path game res://tests/landing_probe.tscn -- --lesson=landing --pilot=good
-## Options after "--": --lesson=takeoff|cruise|landing  --pilot=<kind, see lesson_pilots.gd>  --max=<sim seconds, default 400>
+## Options after "--": --lesson=takeoff|cruise|landing  --pilot=<kind, see lesson_pilots.gd>  --max=<sim seconds, default 400>  --log=<s between trace lines, default 5; 1 below 150 ft>
 ## --retry [--pilot2=good] (after the first attempt ends, wait until the aircraft has stopped, press Try again, fly once more)
 ## --nm=<n> --ft=<ft above the field>  shorten the airborne start (e.g. --nm=1.3 --ft=400)
-## --pics=<dir>  (needs a window, not --headless) save <dir>/card.png at 20 s and <dir>/end.png 1 s after the end.
+## --pics=<dir>  (needs a window, not --headless) save <dir>/card.png at 20 s (or --pic_at=<s>) and <dir>/end.png 1 s after the end.
+## --env  print the air at the aircraft (terrain flow, thermal, turbulence, wind) every 5 s.
 ## Note: a finished lesson saves its stars to user://training.json (back it up first).
 
 var f: Node
@@ -14,6 +15,7 @@ var pl: Node  # tests/e2e/e2e_pilot.gd: attitude loops
 var args := {}
 var t := 0.0
 var _log_t := 0.0
+var _env_t := 0.0
 var _last_step := 0
 var _step_t0 := 0.0
 var st := {}  # pilot state (lesson_pilots.gd)
@@ -66,14 +68,22 @@ func _physics_process(dt: float) -> void:
 		print("PROBE t=%6.1f step %d done after %.1f s (flaps %d ias %.0f agl %.0f gp %.2f)" % [t, _last_step + 1, t - _step_t0, int(Props.get_v("controls/flaps", 0)), _kias(), _agl(), ts._snap.get("gp_dev", 0.0)])
 		_last_step = step
 		_step_t0 = t
-	if args.has("pics") and t > 20.0 and not st.has("shot1"):
+	if args.has("pics") and t > float(args.get("pic_at", 20.0)) and not st.has("shot1"):
 		st.shot1 = true
 		_snap("card")
 	if t >= _log_t:
-		_log_t += 5.0
 		var s: Dictionary = ts._snap
-		print("PROBE t=%5.0f step %d ias %5.1f agl %5.0f alt %5.0f gp_dev %5.2f cross %6.1f along %7.0f vs %5.0f thr %.2f rpm %4.0f flaps %d pitch %5.1f wow %d" % [t, step + 1, s.get("ias", 0), s.get("agl", 0), s.get("alt", 0),
-			s.get("gp_dev", 0), s.get("cross", 0), s.get("along", 0), s.get("vs", 0), s.get("throttle", 0), s.get("rpm", 0), s.get("flaps", 0), s.get("pitch", 0), s.get("wow", 0)])
+		_log_t += 1.0 if float(s.get("agl", 999.0)) < 150.0 else float(args.get("log", 5.0))  # every second near the ground
+		print("PROBE t=%5.0f step %d ias %5.1f agl %5.0f alt %5.0f gp_dev %5.2f cross %6.1f along %7.0f vs %5.0f thr %.2f rpm %4.0f flaps %d pitch %5.1f wow %d crab %5.1f drift %5.1f bank %5.1f" % [t, step + 1, s.get("ias", 0), s.get("agl", 0), s.get("alt", 0),
+			s.get("gp_dev", 0), s.get("cross", 0), s.get("along", 0), s.get("vs", 0), s.get("throttle", 0), s.get("rpm", 0), s.get("flaps", 0), s.get("pitch", 0), s.get("wow", 0),
+			s.get("crab", 0), s.get("drift", 0), s.get("bank", 0)])
+	if args.has("env") and t >= _env_t:  # --env: the air at the aircraft every 5 s (terrain flow, thermal, turbulence, wind)
+		_env_t += 5.0
+		var w: Vector3 = Props.get_v("environment/wind_ned", Vector3.ZERO)
+		print("PROBE env t=%5.0f ridge %5.2f lee_wave %5.2f rotor %.2f thermal %5.2f sigma %4.2f wind %4.1f kt from %3.0f w_down %5.2f m/s gs %3.0f kt tas %3.0f kt" % [t, Props.get_f("environment/ridge_lift_mps"),
+			Props.get_f("environment/lee_wave_mps"), Props.get_f("environment/rotor"), Props.get_f("environment/thermal_mps"), Props.get_f("environment/turbulence_sigma"),
+			Units.mps_to_kt(Vector2(w.x, w.y).length()), fposmod(rad_to_deg(atan2(-w.y, -w.x)), 360.0), w.z, Units.mps_to_kt(Props.get_f("fdm/groundspeed_mps")),
+			Units.mps_to_kt(Props.get_f("fdm/tas_mps"))])
 	var done: bool = run.done or ts.result_kind != ""
 	if done and not _ended:
 		_ended = true
@@ -98,7 +108,9 @@ func _report() -> void:
 	print("PROBE END t=%.1f step=%d done=%s kind=%s step times=%s" % [t, run.step + 1, run.done, kind, _times.map(func(x): return snappedf(x, 0.1))])
 	if not run.aborted.is_empty():
 		print("PROBE ABORT %s | %s | tip: %s" % [run.aborted.title, run.aborted.reason, run.aborted.tip])
-	if kind == "complete":
+	if kind == "complete" and ts.challenge:
+		print("PROBE SCORE %d stars=%d items=%s" % [ts.score.total, ts.score.stars, ts.score.items.map(func(i): return "%s=%.1f(%d%%)" % [i.label, i.value, roundi(i.frac * 100.0)])])
+	elif kind == "complete":
 		var g := TrainingLogic.grade(run)
 		print("PROBE GRADE stars=%d items=%s" % [g.stars, g.items.map(func(i): return "%s=%.1f(%d)" % [i.label, i.value, i.points])])
 	if args.has("pics"):

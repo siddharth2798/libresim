@@ -1,17 +1,24 @@
-"""Building mesh pieces for 10_buildings.py (BLD2 vertex layout).
+"""Building mesh pieces for 10_buildings.py (BLD4 vertex layout; BLD2 is the same without classes).
 
 Per vertex: position, CUSTOM0 = (roof rgb from imagery, style), CUSTOM1 = (height cm lo, hi, band, wall).
-  style  = (pid << 2) | roof type (0 flat, 1 hip roof, 2 terminal); pid 0..63 is a per-building hash
-           the shader turns into wall colour, window style and so on.
+  style  = (pid << 2) | roof type (0 flat, 1 pitched roof or dome, 2 terminal, 3 flat in the tagged
+           roof:colour, rgb in sRGB); pid 0..63 is a per-building hash the shader turns into wall colour,
+           window style and so on (places of worship: religion x 8 + hash, B4).
   height = wall height incl. parapet in cm (16 bit); the shader lays floors out from the ground.
-  band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank.
+           BLD3: the low 4 bits hold the building class (building_class.py, 0 = unclassified); BLD4 also
+           the look region in bits 4-5 (0 city, 1 Konkan, 2 Kerala), so the shader reads the height in
+           64 cm steps (+32 cm, off by at most 32 cm); class = byte 0 & 15 on every vertex.
+  band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank;
+           on pitched roof and dome vertices (roof type 1) the roof material: kind x 40 (building_roofs.py:
+           0 clay tile, 40 metal sheet, 80 cement sheet, 120 dome / spire finish).
   wall   = 0 on the ground ring, 255 on every other ring (the shader interpolates height above ground).
 Terminals (term = Term(...) from terminal_ref.py): roof type 2; walls get their own top ring, so on
 wall vertices CUSTOM0.rgb = cladding colour (sRGB), band = glazing share x 200 (1..200), pid = glass
 luminance x 63; the roof keeps the roof colour (sRGB). No hip roof, rooftop boxes or tanks.
 Flat roofs of footprints >= PARAPET_MIN_AREA get a sloped parapet strip (outer edge raised by
-PARAPET_H); small 4-corner footprints often get a hipped roof; big flat roofs get a stairwell box
-and/or a (hexagonal) water tank.
+PARAPET_H); pitched roofs (gable, hip, pyramid, skillion, barrel, saw-tooth) and domes come from
+building_roofs.py / building_roof_mesh.py (B2); big flat roofs get a stairwell box and/or a (hexagonal)
+water tank.
 """
 import math
 
@@ -19,8 +26,13 @@ import mapbox_earcut as earcut
 import numpy as np
 from shapely.geometry import Polygon
 
+import building_roof_mesh as rm
+import building_roofs as br
+
 KIND_BOX, KIND_TANK = 250, 253
-ROOF_TERMINAL = 2
+CLASS_MASK = 15
+LOOK_MASK = 63  # class (bits 0-3) and look region (bits 4-5) in the wall-height field (BLD4)
+ROOF_TERMINAL, ROOF_TAGGED = 2, 3
 BAND_IN = 200
 PARAPET_W, PARAPET_H = 0.55, 0.45
 PARAPET_MIN_AREA = 90.0
@@ -111,37 +123,35 @@ def rooftop(acc, ring_in, y_roof, area, rnd, x0, y0, rgb, style, hcm):
                 break
 
 
-def hip_roof(acc, q, y_eave, rise_k, t, rgb, style, hcm, x0, y0, base_idx):
-    """Hip roof over 4 eave vertices (acc indices base_idx..+3, CCW). Returns the rise in metres."""
-    P = np.asarray(q, float)
-    if np.hypot(*(P[1] - P[2])) > np.hypot(*(P[0] - P[1])):
-        P = np.roll(P, -1, axis=0)  # make edge 0-1 the long one
-        order = [(base_idx + (i + 1) % 4) for i in range(4)]
-    else:
-        order = [base_idx + i for i in range(4)]
-    m12, m30 = (P[1] + P[2]) / 2, (P[3] + P[0]) / 2
-    half = float(np.hypot(*(P[2] - P[1]))) / 2
-    rise = min(half * rise_k, 3.0)
-    r1 = m12 + (m30 - m12) * t
-    r0 = m30 + (m12 - m30) * t
-    ids = [acc.vert(p[0] - x0, y_eave + rise, -(p[1] - y0), rgb, style, hcm, 0, 255) for p in (r0, r1)]
-    q0, q1, q2, q3 = order
-    ra, rb = ids
-    acc.ccw(q0, q1, rb), acc.ccw(q0, rb, ra)
-    acc.ccw(q1, q2, rb)
-    acc.ccw(q2, q3, ra), acc.ccw(q2, ra, rb)
-    acc.ccw(q3, q0, ra)
-    return rise
-
-
-def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, pitch_prob, area, term=None):
-    """Walls + roof of one CCW footprint; returns extra height above base + h (hip roof rise).
-    term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building."""
+def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=None, cls=0, z0=None, holes=(),
+                 clutter=True, roof_rgb=None, wall_rgb=None):
+    """Walls + roof of one CCW footprint; returns extra height above base + h (pitched roof rise or dome height).
+    roof: building_roofs.Roof (pitched form on a valid quad, or a dome on the flat roof) or None (flat roof).
+    term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
+    cls: building class (building_class.py) | look region << 4 (building_class.look_bits), stored in the low
+        6 bits of the wall-height field (BLD4).
+    roof_rgb: the OSM roof:colour (sRGB 0..255) for a flat roof: roof type 3, drawn as is (B4).
+    wall_rgb: the OSM building:colour (sRGB 0..255): the walls get their own rings with roof type 3 (B4b). With
+        either tag the walls have their own rings, so a tagged roof never colours the walls and vice versa.
+    z0: the street level the facade counts floors from when this section starts higher (a tower on its podium:
+        base = podium top, z0 = ground); the wall-height field is then the full height from z0.
+    holes: CW inner rings (courtyards): walls facing into them, the roof triangulated around them (no parapet).
+    clutter: False leaves the stairwell box and tank off (a podium roof under a tower)."""
     n = len(ring)
-    pitched = term is None and n == 4 and area < 150.0 and h <= 7.5 and rnd(1) < pitch_prob
-    inner = None if pitched or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
+    z0 = base if z0 is None else z0
+    if holes:
+        roof = None
+    if roof is not None and (term is not None or (roof.form in br.QUAD_FORMS and not br.quad_ok(ring))):
+        roof = None  # never a broken mesh: invalid input keeps the flat roof
+    pitched = roof is not None and roof.form in br.QUAD_FORMS
+    inner = None if pitched or holes or area < PARAPET_MIN_AREA else inset_ring(ring, PARAPET_W)
     ph = PARAPET_H if inner is not None else 0.0
-    hcm = int(min(65535, round((h + ph) * 100)))
+    full = base + h + ph - z0
+    hcm = (min(65535, int(round(full * 100))) & ~LOOK_MASK & 0xFFFF) | (cls & LOOK_MASK)
+    tagged_roof = roof_rgb is not None and term is None and (roof is None or holes)
+    if tagged_roof:
+        rgb = roof_rgb
+    w0 = int(round(255 * min(max((base - z0) / max(full, 1e-6), 0.0), 1.0)))  # wall byte at this section's foot
     if term is not None:
         pid = int(round(min(max(term[2], 0.0), 1.0) * 63))
         style = (pid << 2) | ROOF_TERMINAL
@@ -151,18 +161,28 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, pitch_prob, area, te
             for p in ring:
                 acc.vert(p[0] - x0, z, -(p[1] - y0), term[0], style, hcm, gb, 0 if z == base else 255)
         acc.walls(g, g + n, n)
-    else:
-        style = (pid << 2) | (1 if pitched else 0)
+        wstyle, wrgb = style, rgb
+    own_walls = term is None and (tagged_roof or wall_rgb is not None)
+    if term is None:
+        style = (pid << 2) | (1 if pitched else ROOF_TAGGED if tagged_roof else 0)
+        # walls: the roof's style, or (a tagged colour on roof or walls) their own rings, type 3 = wall_rgb
+        wstyle = (pid << 2) | (ROOF_TAGGED if wall_rgb is not None else 0) if own_walls else style
+        wrgb = wall_rgb if wall_rgb is not None else rgb
         g = len(acc.pos)
         for p in ring:
-            acc.vert(p[0] - x0, base, -(p[1] - y0), rgb, style, hcm, 0, 0)
+            acc.vert(p[0] - x0, base, -(p[1] - y0), wrgb, wstyle, hcm, 0, w0)
+        if own_walls:
+            for p in ring:
+                acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), wrgb, wstyle, hcm, 0, 255)
+            acc.walls(g, g + n, n)
     t0 = len(acc.pos)
     for p in ring:
-        acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), rgb, style, hcm, 0 if inner is not None else BAND_IN, 255)
-    if term is None:
+        acc.vert(p[0] - x0, base + h + ph, -(p[1] - y0), rgb, style, hcm, 0 if inner is not None or pitched else BAND_IN, 255)
+    if term is None and not own_walls:
         acc.walls(g, t0, n)
     if pitched:
-        return hip_roof(acc, ring, base + h, 0.4 + 0.25 * rnd(11), 0.12 + 0.3 * rnd(12), rgb, style, hcm, x0, y0, t0)
+        ctx = (x0, y0, rgb, style, hcm, roof.kind * br.KIND_STEP)
+        return rm.build_quad(acc, roof, ring, list(range(t0, t0 + n)), base + h, ctx, rnd)
     roof_ring, roof0 = ring, t0
     if inner is not None:
         i0 = len(acc.pos)
@@ -173,9 +193,34 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, pitch_prob, area, te
             acc.ccw(t0 + k, t0 + k2, i0 + k2)
             acc.ccw(t0 + k, i0 + k2, i0 + k)
         roof_ring, roof0 = inner, i0
+    if holes:
+        verts, ends, tops = [roof_ring], [n], list(range(roof0, roof0 + n))
+        for hr in holes:  # courtyard walls (CW ring: faces point into the courtyard) and their top ring
+            m = len(hr)
+            hb = len(acc.pos)
+            for p in hr:
+                acc.vert(p[0] - x0, base, -(p[1] - y0), wrgb, wstyle, hcm, 0, w0)
+            for p in hr:
+                acc.vert(p[0] - x0, base + h, -(p[1] - y0), wrgb, wstyle, hcm, BAND_IN, 255)
+            acc.walls(hb, hb + m, m)
+            rt = hb + m
+            if own_walls:  # the roof keeps its own (tagged colour) ring around the courtyard
+                rt = len(acc.pos)
+                for p in hr:
+                    acc.vert(p[0] - x0, base + h, -(p[1] - y0), rgb, style, hcm, BAND_IN, 255)
+            verts.append(np.asarray(hr, float))
+            ends.append(ends[-1] + m)
+            tops.extend(range(rt, rt + m))
+        tri = earcut.triangulate_float64(np.vstack(verts), np.array(ends, np.uint32))
+        for t in range(0, len(tri), 3):
+            acc.ccw(tops[int(tri[t])], tops[int(tri[t + 1])], tops[int(tri[t + 2])])
+        return 0.0
     tri = earcut.triangulate_float64(roof_ring, np.array([n], np.uint32))
     for t in range(0, len(tri), 3):
         acc.ccw(roof0 + int(tri[t]), roof0 + int(tri[t + 1]), roof0 + int(tri[t + 2]))
-    if inner is not None and area >= BOX_MIN_AREA and term is None:
+    if roof is not None and roof.form == "dome":  # on the flat roof, instead of a stairwell box and tank
+        ctx = (x0, y0, rgb, (pid << 2) | 1, hcm, roof.kind * br.KIND_STEP)
+        return rm.dome(acc, roof_ring, base + h, ctx, rnd)
+    if inner is not None and area >= BOX_MIN_AREA and term is None and clutter:
         rooftop(acc, inner, base + h, area, rnd, x0, y0, rgb, style, hcm)
     return 0.0

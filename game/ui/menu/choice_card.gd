@@ -6,7 +6,7 @@ extends Button
 ## focus here so only one card is ever lit. Call setup() before adding it to the tree.
 
 const Glyphs := preload("res://ui/menu/menu_glyphs.gd")
-const BASE_SIZE := Vector2(410, 236)
+const BASE_SIZE := Vector2(360, 236)  # three across at 1280x720 (home_screen.gd CARDS_W)
 const PAD := 18
 
 var action_btn: Button  # the shortcut button (not "shortcut": Button has that property); hidden until set_action(); a real Button inside the card, so it has its own focus and click

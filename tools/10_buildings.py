@@ -1,24 +1,29 @@
 """OSM building footprints -> per-tile 3D building meshes for Godot.
 
-Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py), level-0 DEM tiles
+Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py, BFP2 or the old layout; every outer
+        ring is built, building:part volumes replace a parent they cover), osm/structures/ (tagged
+        chimneys, tanks, silos, cooling and water towers, canopies: structure_mesh.py), osm/landuse/, terrain/wc/0/ (class
+        context, building_context.py), level-0 DEM tiles
         (tiles without them are skipped; re-run after 02), roof colours from
         data/raw/imagery/s2.tif (10 m, Mumbai-Pune) or data/raw/imagery/corridor/s2_corridor.vrt
         (20 m, Konkan-Kerala).
-Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD2", u32 nverts, u32 nidx,
+Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32 nidx,
         nverts * f32 xyz (tile-local render axes: x = east - tile_x0, y = height AMSL,
           z = -(north - tile_y0)),
         nverts * u8 rgba (CUSTOM0: rgb = roof colour, a = pid << 2 | roof type),
         nverts * u8 rgba (CUSTOM1: wall height cm lo/hi, parapet band / rooftop kind,
           wall height fraction),
-        nidx * u32 indices (walls, parapet, flat or hipped roofs, rooftop boxes and tanks).
-        Layout: see building_geom.py. The game still reads the old BLD1 (no CUSTOM1).
+        nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
+        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
+        look region in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
+        The game still reads BLD2 and the old BLD1 (no CUSTOM1).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
 Footprints in terminals/landmarks.json (16_terminal_models.py) are skipped in the mesh but kept
 in .col: they are drawn as landmark terminal models.
-Heights: OSM height / building:levels when tagged, else synthetic from footprint area
-(Mumbai: 1-4 floors, large blocks up to ~40 m; inside an OSM aerodrome outline, osm/aerodromes.json:
-3.5-6.5 m, 6-10 m, 11-19 m for 1500 m2+). Researched terminals (tools/ref/terminals_reference.json
+Classes and heights: building_class.py (tags, footprint, land use, WorldCover built-up, footprint
+coverage, OSM aerodrome outlines in osm/aerodromes.json; tables in ref/building_classes.json); OSM
+height / building:levels when tagged. Prints a per-tile vertex budget summary. Researched terminals (tools/ref/terminals_reference.json
 via terminal_ref.py, matched to terminals/<ICAO>.json) take the reference height and roof colour
 and a terminal look (roof type 2, see building_geom.py).
 """
@@ -30,81 +35,28 @@ import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
-import mapbox_earcut as earcut
 import numpy as np
 from osgeo import gdal
 
+import building_class as bc
+import building_clutter as cl
+import building_context as bx
+import building_footprints as bf
 import building_geom as bg
+import building_massing as bm
+import building_roofs as br
+import building_stats
 import common as c
 import osm_regions as R
+import structure_mesh as sm
+import structure_tags as ST
 import terminal_ref
 
 gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
+SRC_ST = c.OUT / "osm" / "structures"
 DST = c.OUT / "buildings"
-MIN_AREA = 20.0
-SIMPLIFY = 0.6  # m, Douglas-Peucker
-DEFAULT_H = 9.0  # 04_osm_extract marks untagged buildings with this
-CORRIDOR_VRT = c.RAW / "imagery" / "corridor" / "s2_corridor.vrt"
-GRID = R.grid_tiles()
-
-
-def read_tile(path):
-    b = path.read_bytes()
-    i, out = 0, []
-    while i < len(b):
-        n, h = struct.unpack_from("<Hf", b, i)
-        i += 6
-        out.append((h, np.frombuffer(b, "<f4", 2 * n, i).reshape(n, 2).astype(np.float64)))
-        i += 8 * n
-    return out
-
-
-def dp(pts, eps):
-    if len(pts) < 4:
-        return pts
-    a, b = pts[0], pts[-1]
-    d = b - a
-    L = np.hypot(*d) or 1e-9
-    dist = np.abs(d[0] * (pts[:, 1] - a[1]) - d[1] * (pts[:, 0] - a[0])) / L
-    k = int(np.argmax(dist))
-    if dist[k] > eps:
-        return np.vstack([dp(pts[:k + 1], eps)[:-1], dp(pts[k:], eps)])
-    return np.vstack([a, b])
-
-
-def simplify(ring):
-    if len(ring) <= 4:
-        return ring
-    # split the closed ring at the farthest point so DP has two open chains
-    k = int(np.argmax(np.hypot(*(ring - ring[0]).T)))
-    p = np.vstack([dp(ring[:k + 1], SIMPLIFY)[:-1], dp(np.vstack([ring[k:], ring[:1]]), SIMPLIFY)[:-1]])
-    return p if len(p) >= 3 else ring
-
-
-def area(p):
-    x, y = p[:, 0], p[:, 1]
-    return 0.5 * (np.dot(x, np.roll(y, -1)) - np.dot(y, np.roll(x, -1)))
-
-
-MAX_TAGGED_H = 320.0  # tallest Mumbai towers are ~300 m; larger tags are OSM errors
-
-
-def synth_height(a, cx, cy, tagged, airfield=False):
-    if tagged != DEFAULT_H and 2.0 <= tagged <= MAX_TAGGED_H:
-        return tagged
-    r = (math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1.0  # deterministic per building
-    if airfield:  # inside an aerodrome: terminals, hangars, sheds, not 13-storey blocks beside the jet bridges
-        return (3.5 + r * 3.0) if a < 400 else (6.0 + r * 4.0) if a < 1500 else (11.0 + r * 8.0)
-    if a < 80:
-        floors = 1 + int(r * 2)
-    elif a < 400:
-        floors = 2 + int(r * 4)
-    elif a < 1500:
-        floors = 3 + int(r * 8)
-    else:
-        floors = 4 + int(r * 10)
-    return floors * 3.1 + 0.8
+GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
 
 
 class Heights:
@@ -128,8 +80,8 @@ class Heights:
 def roof_colours(tx, ty):
     """(rgb image, metres per pixel) for a level-0 tile; both sources are in the world TM."""
     x0, y0, s = tx * c.TILE_SIZE, ty * c.TILE_SIZE, c.TILE_SIZE
-    src, res = ((c.RAW / "imagery" / "s2.tif", 10.0) if (tx, ty) in GRID
-                else (CORRIDOR_VRT, c.CORRIDOR_IMG_RES))
+    reg = c.REGISTRY[R.tile_region(tx, ty)]
+    src, res = c.RAW / reg.img_source, reg.img_res_m
     n = int(s / res)
     ds = gdal.Translate("", str(src), format="MEM", projWin=[x0, y0 + s, x0 + s, y0], width=n, height=n)
     return np.dstack([ds.GetRasterBand(b).ReadAsArray() for b in (1, 2, 3)]), res
@@ -198,6 +150,11 @@ def terminal_override(x, y):
     return next(((h, col, look) for pa, h, col, look in TERMINAL_REF if pa.contains_point((x, y))), None)
 
 
+def tagged_rgb(argb):
+    """(r, g, b) of a tagged OSM colour (0xFFRRGGBB from building_tags.colour), else None."""
+    return (argb >> 16 & 255, argb >> 8 & 255, argb & 255) if argb >> 24 == 255 else None
+
+
 def imagery_to_srgb(rgb):
     """An imagery roof colour as the sRGB colour the ordinary roof shading shows (pow 0.8 x 1.35,
     taken as linear). Terminal roofs are stored in sRGB and linearised by the shader."""
@@ -218,57 +175,75 @@ def build_tile(path):
         return path.stem, -1, 0  # heights not generated yet
     hts = Heights(tx, ty)
     img, res = roof_colours(tx, ty)
-    npx = img.shape[0] - 1
     x0, y0 = hts.x0, hts.y0
+    region = bc.look_region((tx, ty) in GRID, y0 + c.TILE_SIZE * 0.5)  # B4 palettes: city, Konkan, Kerala
     acc = bg.Acc()
+    cells = cl.Cells(x0, y0)
     colrec = []
-    pitch_prob = 0.3 if (tx, ty) in GRID else 0.75  # tiled hip roofs: common in Konkan / Kerala, rarer in the cities
-    for tagged_h, ring in read_tile(path):
-        if len(ring) < 3:
-            continue
-        ring = simplify(ring)
-        a = area(ring)
-        if abs(a) < MIN_AREA:
-            continue
-        if a < 0:
-            ring = ring[::-1]  # CCW seen from above
-        n = len(ring)
-        cx, cy = ring.mean(0)
+    pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
+    items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
+    by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
+    crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
+    for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
+        b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
-        h = synth_height(abs(a), cx, cy, tagged_h, on_airfield(cx, cy))
-        pi = int(np.clip((cx - x0) / res, 0, npx))
-        pj = int(np.clip((y0 + c.TILE_SIZE - cy) / res, 0, npx))
-        rgb = img[pj, pi].astype(int)
+        rgb = bx.roof_sample(img, res, x0, y0, ring, cx, cy)
         if (tx, ty) not in GRID and not rgb.any():  # corridor imagery gap
             rgb = np.array([150, 140, 130])
         term = None
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
-        rise = 0.0
-        if not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
-            def rnd(k, cx=cx, cy=cy):
-                return (math.sin(cx * 12.9898 + cy * 78.233 + k * 37.719) * 43758.5453) % 1.0
-            rise = bg.add_building(acc, ring, x0, y0, base, h, rgb, style >> 2, rnd, pitch_prob, abs(a), term)
-        colrec.append(struct.pack("<Hff", n, base, base + h + rise) + ring.astype("<f4").tobytes())
+        pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
+        look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)
+        rcol, wcol = (tagged_rgb(b.rcol), tagged_rgb(b.bcol))  # OSM roof:colour, building:colour or None
+        col = [(ring, base, base + h)]
+        def rnd(j, cx=cx, cy=cy):
+            return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
+        if k in covered:  # drawn as its building:part volumes (B3); its own ring still collides
+            for p in by_parent[k]:
+                lo, hi = bf.part_span(p, h)
+                roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
+                rise = bg.add_building(acc, p.ring, x0, y0, base + lo, hi - lo, rgb, pid, rnd, roof, p.area,
+                                       None, look, z0=base, clutter=False, wall_rgb=wcol)
+                col.append((p.ring, base + lo, base + hi + rise))
+        elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
+            roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
+            _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
+                                  bc.CLASS_NAMES[cls], f.holes, rcol, None if term else wcol)
+            if term is None:  # near-detail clutter on the top section (.det)
+                cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
+                       holes=f.holes, facades=len(col) == 1)
+        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
+    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (structure_mesh.py)
+        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes()
+                      for r, z0, z1 in sm.build(acc, s, hts.at, x0, y0))
+    cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
+    if colrec:  # also for a tile of landmark footprints only (they collide though drawn by their models)
+        write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
+    det = DST / f"{path.stem}.det"
+    if cells.cells:
+        write_atomic(det, gzip.compress(cl.pack(cells)[0], 6))
+    elif det.exists():
+        det.unlink()
     if not acc.pos:
         return path.stem, 0, 0
     p = np.asarray(acc.pos, "<f4")
     ix = np.asarray(acc.idx, "<u4")
-    data = (b"BLD2" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
+    data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
-    cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
-    write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
     return path.stem, len(p), len(ix)
 
 
 def main():
     DST.mkdir(parents=True, exist_ok=True)
-    files = sorted(SRC.glob("*.bin"))
-    if not CORRIDOR_VRT.exists():
-        print(f"WARNING: {CORRIDOR_VRT} missing: corridor tiles skipped")
-        files = [f for f in files if tuple(map(int, f.stem.split("_"))) in GRID]
+    files = [SRC / n for n in sorted({f.name for f in SRC.glob("*.bin")} | {f.name for f in SRC_ST.glob("*.bin")})]
+    for reg in c.REGISTRY.corridors:  # a missing grid imagery file stays a hard error, as before
+        src =c.RAW / reg.img_source
+        if not src.exists():
+            print(f"WARNING: {src} missing: {reg.id} tiles skipped")
+            files = [f for f in files if R.tile_region(*map(int, f.stem.split("_"))) != reg.id]
     tv, skipped = 0, []
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 12) as ex:
         for name, nv, ni in ex.map(build_tile, files):
@@ -278,7 +253,10 @@ def main():
                 tv += nv
     size = sum(f.stat().st_size for f in DST.glob("*.bin"))
     size_c = sum(f.stat().st_size for f in DST.glob("*.col"))
-    print(f"tiles {len(files) - len(skipped)}, vertices {tv}, meshes {size / 1e6:.0f} MB, collision {size_c / 1e6:.0f} MB")
+    size_d = sum(f.stat().st_size for f in DST.glob("*.det"))
+    print(f"tiles {len(files) - len(skipped)}, vertices {tv}, meshes {size / 1e6:.0f} MB, collision {size_c / 1e6:.0f} MB, "
+          f"near detail {size_d / 1e6:.0f} MB")
+    building_stats.report_dir(DST)  # per-tile vertex budget and class shares
     if skipped:
         print(f"SKIPPED {len(skipped)} tiles: no level-0 heights yet in terrain/h/0 (corridor terrain from 02); "
               f"re-run 10_buildings.py once they exist. e.g. {' '.join(sorted(skipped)[:8])}")

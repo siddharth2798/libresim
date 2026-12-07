@@ -54,6 +54,7 @@ var crashed := false
 var crash_reason := ""
 var events: Array[String] = []  # human-readable log, newest last
 var gear_failed := {}  # contact name -> true
+var gear_reason := ""  # the message of the first gear failure since reset ("" if none, or restored from a save)
 var prop_destroyed := false  # any propeller struck the ground
 var struck := {}  # engine index -> true: that engine's propeller hit the ground (FdmNode keeps it failed)
 var flaps_jammed := false
@@ -85,6 +86,7 @@ func reset() -> void:
 	crash_reason = ""
 	events.clear()
 	gear_failed.clear()
+	gear_reason = ""
 	prop_destroyed = false
 	struck.clear()
 	flaps_jammed = false
@@ -216,6 +218,8 @@ func _touchdown(f: FDM, name: String, role: String, vz: float) -> void:
 
 func _fail_gear(c: Dictionary, msg: String) -> void:
 	gear_failed[c.name] = true
+	if gear_reason == "":
+		gear_reason = msg
 	c.wheel = false  # now scrapes like structure
 	c.mu_d = 0.6
 	c.pos.z += p.collapse_drop_m

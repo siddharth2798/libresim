@@ -60,6 +60,7 @@ func _show_full() -> void:
 		layer.set_screen_draw(true)
 		layer._mat.set_shader_parameter("use_scene_depth", 0.0)
 		layer._mat.set_shader_parameter("march_jitter", Vector2.ZERO)
+		layer._mat.set_shader_parameter("step_phase", 0.0)  # full resolution: no history to average a moving offset
 	if _blit != null:
 		_blit.visible = false
 	_pause(_march)
@@ -78,6 +79,7 @@ func _temporal(cam: Camera3D, scale: int, full: Vector2i, depth: Texture2DRD) ->
 	_blit.visible = true
 	layer._mat.set_shader_parameter("use_scene_depth", 1.0)
 	layer._mat.set_shader_parameter("march_jitter", CloudTemporal.march_jitter(_frame, scale, Vector2(full)))
+	layer._mat.set_shader_parameter("step_phase", CloudTemporal.step_phase(_frame, scale))
 	layer._mat.set_shader_parameter("depth_flip", CloudDepthCopy.FLIP)
 	layer._mat.set_shader_parameter("scene_depth", depth)
 	_frame += 1

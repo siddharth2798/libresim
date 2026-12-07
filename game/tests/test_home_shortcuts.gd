@@ -335,8 +335,10 @@ func test_focus_order_is_cards_then_shortcuts_then_links() -> String:
 	var down: Control = h._cards[0].get_node(h._cards[0].focus_neighbor_bottom)
 	if down != h._cards[0].action_btn or h._cards[0].action_btn.get_node(h._cards[0].action_btn.focus_neighbor_bottom) != h._more[0]:
 		return "Down goes card, shortcut, first link"
-	if h._more[2].get_node(h._more[2].focus_neighbor_top) != h._cards[1].action_btn:
-		return "Up from the last link goes to the Training shortcut"
+	if h._more[1].get_node(h._more[1].focus_neighbor_top) != h._cards[1].action_btn:
+		return "Up from the middle link goes to the Training shortcut"
+	if h._more[2].get_node(h._more[2].focus_neighbor_top) != h._cards[2]:
+		return "Up from the last link goes to the Challenges card (it has no shortcut)"
 	return ""
 
 
@@ -396,7 +398,7 @@ func test_home_scale_follows_the_room_and_the_links_scale_with_it() -> String:
 	if not (s200 < s150 and s150 < 1.0 and s200 >= Home.MIN_K):
 		return "a bigger UI scale leaves fewer units, so the home screen must shrink: %.2f %.2f" % [s150, s200]
 	if Home.scale_for(Vector2(1000, 2000)) * Home.CARDS_W > 1000.0 - Home.MARGIN_X + 1.0:
-		return "a narrow window must cap the scale so both cards fit"
+		return "a narrow window must cap the scale so all three cards fit"
 	_begin()
 	var h := _home()
 	var t: Button = h._more[0]

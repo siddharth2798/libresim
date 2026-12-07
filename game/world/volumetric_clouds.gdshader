@@ -4,20 +4,16 @@ render_mode unshaded, depth_test_disabled, depth_draw_never, cull_disabled, fog_
 // first of (scene depth, layer exit), so clouds sit correctly in front of or behind
 // terrain and the aircraft, from below, inside or above the layer.
 // Density = coverage map (domes, taller where coverage is stronger) eroded by detail
-// noise; both from tiling noise textures (cheap on integrated GPUs).
+// noise; both from tiling noise textures (cheap on integrated GPUs). density() and its uniforms (noise, base,
+// thickness, coverage, drift, shear, the C1 3D shape) are in cloud_density.gdshaderinc, shared with the parity probe.
 
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 uniform sampler2D scene_depth : filter_nearest, repeat_disable; // copied frame depth when the march is a smaller view (G7)
 uniform float use_scene_depth = 0.0; // 0: depth_tex. Low / Medium stay on this path (march_jitter stays 0)
 uniform vec2 march_jitter = vec2(0.0); // temporal sample offset, in full-view UV
+uniform float step_phase = 0.0; // per-frame shift of the step offset (CloudTemporal.step_phase), 0 at full resolution
 uniform float depth_flip = 0.0; // 1: scene_depth's v axis is opposite SCREEN_UV
-uniform sampler2D noise_lo : filter_linear_mipmap, repeat_enable;  // coverage (seamless)
-uniform sampler2D noise_hi : filter_linear_mipmap, repeat_enable;  // detail (seamless)
 uniform vec3 cam_world = vec3(0.0);   // camera ENU (east, north, up) m
-uniform float cloud_base = 1400.0;
-uniform float cloud_thick = 900.0;
-uniform float coverage = 0.4;
-uniform vec2 wind_offset = vec2(0.0);
 uniform vec3 sun_dir = vec3(0.3, 0.8, 0.2);  // render frame, towards the sun
 uniform vec3 sun_color : source_color = vec3(1.0, 0.97, 0.92);
 uniform vec3 ambient : source_color = vec3(0.5, 0.56, 0.66);
@@ -55,6 +51,7 @@ uniform float sun_gain = 1.0;  // overall scale of the sun term
 global uniform vec3 fog_color;
 global uniform float haze_density;
 #include "res://world/haze_sky.gdshaderinc"
+#include "res://world/cloud_density.gdshaderinc"
 
 void vertex() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -62,23 +59,6 @@ void vertex() {
 #else
 	POSITION = vec4(VERTEX.xy * 2.0, 1.0, 1.0);  // QuadMesh 1x1 -> full screen
 #endif
-}
-
-// Texel sizes in metres (256 px tiling over 9000 m, detail at 6x): the noise is sampled at the mip
-// that matches the march step, so detail finer than the step is averaged away instead of aliasing
-// into salt-and-pepper speckle along the cloud edges (a point sample per step on 5 m texels).
-const float LO_TEXEL = 35.0;
-const float HI_TEXEL = 5.9;
-
-float density(vec3 p, float step_m) {
-	float h = (p.z - cloud_base) / cloud_thick;
-	if (h < 0.0 || h > 1.0) return 0.0;
-	vec2 q = (p.xy + wind_offset) / 9000.0;
-	float cov = textureLod(noise_lo, q, max(log2(step_m / LO_TEXEL), 0.0)).r - (1.0 - coverage) * 0.82;
-	float dome = cov * 2.6 - h * h * 1.1 - (1.0 - smoothstep(0.0, 0.1, h)) * 0.4;
-	if (dome < -0.3) return 0.0;
-	float detail = textureLod(noise_hi, q * 6.0 + vec2(h * 0.35, -h * 0.27), max(log2(step_m / HI_TEXEL) - 2.5, 0.0)).r;
-	return clamp((dome - (1.0 - detail) * 0.32) * 2.2, 0.0, 1.0);
 }
 
 // Henyey-Greenstein phase times 4 pi (mean 1 over the sphere); c = cos(view ray, sun).
@@ -164,6 +144,8 @@ vec4 quad_mean(vec4 v, vec2 fc) {
 	return v;
 }
 
+#include "res://world/cloud_march.gdshaderinc"
+
 void fragment() {
 	vec2 uv = SCREEN_UV;
 	float depth = texture(depth_tex, SCREEN_UV).r;
@@ -201,39 +183,16 @@ void fragment() {
 	}
 	float tx = min(t1, scene_dist);  // where the ray really leaves the layer (or hits the scene)
 	t1 = min(tx, max_dist);
-	float dt = max(t1 - t0, 0.0) / float(steps);
-	float t = t0 + dt * ign(FRAGCOORD.xy);
-	float trans = 1.0;
 	vec3 light = vec3(0.0);
-	float tw = 0.0, ww = 0.0;  // weighted mean distance of what is seen (for the haze)
 	vec3 sun_enu = vec3(sun_dir.x, -sun_dir.z, sun_dir.y);
 	float cs = dot(rd, normalize(sun_enu));  // the phase is constant along the ray: once per pixel
 	int oct = clamp(ms_octaves, 1, 4);
 	float a2 = ms_a * ms_a;
 	vec4 pk = vec4(phase_k(cs, 1.0), phase_k(cs, ms_a), phase_k(cs, a2), phase_k(cs, a2 * ms_a));
 	float away = 0.5 - 0.5 * cs;
-	for (int i = 0; i < (t1 > t0 ? steps : 0); i++) {
-		vec3 p = ro + rd * t;
-		p.z += kc * t * t;
-		// far cloud blends into the layer's mean density, the veil that goes on beyond max_dist (no cut edge)
-		float d = mix(density(p, dt), mean_at((p.z - cloud_base) / cloud_thick), smoothstep(0.55 * max_dist, max_dist, t));
-		if (clear_r > 0.0) d *= smoothstep(0.5 * clear_r, clear_r, t);
-		if (d > 0.01) {
-			float h = (p.z - cloud_base) / cloud_thick;
-			float od = sun_od(p, sun_enu, dt);
-			float hl = 0.4 + 0.6 * h;
-			float lit = exp(-od) * hl;  // the old sun share: the ambient keeps it, so only the sun term changes
-			vec3 c = ambient * (1.0 - lit) + sun_color * (sun_energy(od, pk, oct, away) * hl);
-			c *= 1.0 - base_dark * (1.0 - h) * (1.0 - h);
-			float a = 1.0 - exp(-d * dt * 0.006);
-			light += trans * a * c;
-			tw += trans * a * t;
-			ww += trans * a;
-			trans *= 1.0 - a;
-			if (trans < 0.03) break;
-		}
-		t += dt;
-	}
+	vec3 acc = vec3(1.0, 0.0, 0.0);  // transmittance, and the weighted mean distance of what is seen (for the haze)
+	march(ro, rd, kc, t0, t1, fract(ign(FRAGCOORD.xy) + step_phase), sun_enu, pk, oct, away, light, acc);
+	float trans = acc.x, tw = acc.y, ww = acc.z;
 	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
 	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
 	// instead of stopping at the end of the march. Lit like the average of what the march saw.

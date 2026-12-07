@@ -173,3 +173,26 @@ func test_upscale_reads_the_reversed_depth_buffer() -> String:
 	if "vec4(uv * 2.0 - 1.0, raw_depth(uv), 1.0)" in src:
 		return "raw depth used as clip z again"
 	return ""
+
+
+func test_step_offset_moves_each_frame_only_with_history() -> String:
+	# A still per-pixel step offset (interleaved gradient noise) drew diagonal stripes ~10 px apart on cloud walls once
+	# the C1 detail was sharp; moving it per frame lets the history average it. Full resolution has no history: still.
+	var seen := []
+	for f in 8:
+		if CloudTemporal.step_phase(f, 1) != 0.0:
+			return "full resolution (no history) must keep the step offset still"
+		var p := CloudTemporal.step_phase(f, 2)
+		if p < 0.0 or p >= 1.0:
+			return "step phase %s outside 0..1" % p
+		for q in seen:
+			if absf(p - q) < 0.05:
+				return "step phases bunch up within 8 frames (%s near %s): the history would not average the pattern" % [p, q]
+		seen.append(p)
+	var vol := FileAccess.get_file_as_string("res://world/volumetric_clouds.gdshader")
+	if not "fract(ign(FRAGCOORD.xy) + step_phase)" in vol:
+		return "the march's step offset must move with step_phase"
+	var up := FileAccess.get_file_as_string("res://world/cloud_upscale.gd")
+	if not "CloudTemporal.step_phase(_frame, scale)" in up or not "\"step_phase\", 0.0" in up:
+		return "CloudUpscale must write step_phase on the history path and reset it to 0 at full resolution"
+	return ""

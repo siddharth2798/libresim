@@ -57,27 +57,29 @@ func test_cloud_geometry_and_density() -> String:
 
 
 func test_cloud_density_matches_cloud_layer_formula() -> String:
-	# the CPU copy against CloudLayer.density_at's formula with the same images: bilinear vs nearest,
-	# so agreement is statistical (same structure), not exact
+	# CloudLayer.density_at is CloudField's twin of the shape it draws (exact); the 2D shape Low / Medium draw and
+	# the 3D shape of High+ and the physics put cloud in mostly the same places (statistical: same coverage map)
 	var layer := CloudLayer.new()
-	layer._img_lo = CloudField._image(0.012, 4, 1)
-	layer._img_hi = CloudField._image(0.03, 3, 2)
 	layer.base = 1500.0
 	layer.cover = 0.6
 	layer.drift = Vector2(300.0, 100.0)
+	layer.shear = Vector2(120.0, -50.0)
 	var agree := 0
 	var n := 0
 	for x in range(-4000, 4000, 200):
 		for y in range(-4000, 4000, 200):
 			var p := Vector3(x, y, 1500.0 + 300.0)
 			var a := layer.density_at(p)
-			var b := CloudField.density(p, 1500.0, 0.6, Vector2(300.0, 100.0))
+			if absf(a - CloudField.density(p, 1500.0, 0.6, Vector2(300.0, 100.0), layer.shear, false)) > 1e-6:
+				layer.free()
+				return "CloudLayer.density_at (2D path) is not CloudField's 2D twin at %s" % p
+			var b := CloudField.density(p, 1500.0, 0.6, Vector2(300.0, 100.0), layer.shear)
 			n += 1
 			if (a > 0.05) == (b > 0.05):
 				agree += 1
 	layer.free()
-	print("    in-cloud agrees with CloudLayer at %d of %d points" % [agree, n])
-	return "" if agree >= n * 0.9 else "CPU density disagrees with the visual layer (%d of %d)" % [agree, n]
+	print("    the 2D (Low) and 3D (High+, physics) shapes agree on cloud at %d of %d points" % [agree, n])
+	return "" if agree >= n * 0.85 else "the 2D and 3D shapes disagree on where cloud is (%d of %d)" % [agree, n]
 
 
 func test_cloud_kind_for_presets() -> String:

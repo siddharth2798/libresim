@@ -1,6 +1,7 @@
 """Region helpers shared by the terrain scripts (02, 03, 11, 12, 07).
 
-Per-region terrain metadata:
+Regions are data (tools/regions/*.json, region_defs.py). Per-region terrain metadata, file named by
+the region's "terrain_meta" key (default meta_<id>.json):
   mumbai_pune    terrain/meta.json (base file: levels 0-2 + outer ring 3-6 from 12_outer.py)
   konkan_kerala  terrain/meta_konkan_kerala.json, levels 0-2 only
 Tile entries are "tx_ty": [min_h, max_h, flags]; flags bit 0 = img tile written, bit 1 = lc tile
@@ -16,7 +17,6 @@ import common as c
 T = c.OUT / "terrain"
 F_IMG, F_LC = 1, 2
 IMG_DIR = c.RAW / "imagery"
-CORRIDOR_VRT = IMG_DIR / "corridor" / "s2_corridor.vrt"
 OUTER_IMG = [IMG_DIR / "s2_outer.tif", IMG_DIR / "s2_outer_south.tif"]  # 80 m, world frame
 
 
@@ -31,7 +31,17 @@ def parse_args(doc, default_workers=8):
 
 
 def meta_path(region):
-    return T / ("meta.json" if region == "mumbai_pune" else f"meta_{region}.json")
+    return T / c.REGISTRY[region].terrain_meta
+
+
+def is_grid(region):
+    """True for the base grid region (own pyramid, terrain/meta.json); corridors build per level-2 block."""
+    return c.REGISTRY[region].kind == "grid"
+
+
+def region_img_path(region):
+    """Full-resolution imagery source of a region (data/raw/<imagery.source>)."""
+    return c.RAW / c.REGISTRY[region].img_source
 
 
 def load_meta(region):
@@ -95,6 +105,6 @@ def dem_sources(bounds=None, pad_deg=0.05):
     return out
 
 
-def corridor_img_sources():
-    """80 m underlay first, 20 m corridor mosaic on top (warp with srcNodata=0)."""
-    return [str(p) for p in (*OUTER_IMG, CORRIDOR_VRT) if p.exists()]
+def corridor_img_sources(region):
+    """80 m underlay first, the region's corridor mosaic on top (warp with srcNodata=0)."""
+    return [str(p) for p in (*OUTER_IMG, region_img_path(region)) if p.exists()]

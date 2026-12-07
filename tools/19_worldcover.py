@@ -206,11 +206,11 @@ def main():
         (WC / str(level)).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(args.workers) as ex:
         res = list(ex.map(make_tile, [(*t, force) for t in tiles], chunksize=4))
-    mp0 = {(0, *t) for t in c.region_tiles("mumbai_pune", 0)}
-    kk1 = {(1, *t) for t in c.region_tiles("konkan_kerala", 1)}
-    lvl3 = {t for t in tiles if t[0] == 3}
+    groups = {f"{r.id} L{r.img_level}": {(r.img_level, *t) for t in c.region_tiles(r.id, r.img_level)}
+              for r in c.REGISTRY.regions}  # each region at its first imagery level
+    groups["outer L3"] = {t for t in tiles if t[0] == 3}
     print(f"wc tiles: {len(res)} ({sum(1 for r in res if r[3] is not None)} written) [{time.time() - t0:.0f} s]")
-    report(res, {"mumbai_pune L0": mp0, "konkan_kerala L1": kk1, "outer L3": lvl3})
+    report(res, groups)
     size = sum(f.stat().st_size for f in WC.rglob("*.r8.gz"))
     print(f"wc output {size / 1e6:.1f} MB")
 

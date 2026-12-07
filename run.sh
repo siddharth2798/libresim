@@ -43,8 +43,8 @@ OUT[29]="data/processed/ils_aip.json"
 IN[29]="tools/29_ils_aip.py tools/ils_aip.py tools/aai_eaip.py";  DEP[29]="05"
 OUT[31]="data/processed/procedures.json"
 IN[31]="tools/31_procedures.py tools/procedures_aip.py tools/aai_eaip.py";  DEP[31]="05 28"
-OUT[04]="data/processed/osm/aeroways.json data/processed/osm/roads.json data/processed/osm/water.json data/processed/osm/buildings"
-IN[04]="tools/04_osm_extract.py data/raw/osm/western-zone-latest.osm.pbf"
+OUT[04]="data/processed/osm/aeroways.json data/processed/osm/roads.json data/processed/osm/water.json data/processed/osm/buildings data/processed/osm/landuse data/processed/osm/structures"
+IN[04]="tools/04_osm_extract.py tools/building_tags.py tools/structure_tags.py data/raw/osm/western-zone-latest.osm.pbf"
 OUT[02]="data/processed/terrain/h/0 data/processed/terrain/meta.json"
 IN[02]="tools/02_dem_tiles.py tools/flatten.py data/raw/dem/*.tif data/raw/dem90/*.tif";  DEP[02]="04 05"
 OUT[03]="data/processed/terrain/img/0"
@@ -56,7 +56,7 @@ IN[06a]="tools/06_jsbsim_to_json.py tools/jsb_expr.py tools/jsb_turbine.py tools
 OUT[09]="data/processed/runways.json"
 IN[09]="tools/09_runways.py tools/flatten.py";  DEP[09]="02 04 05 17"
 OUT[10]="data/processed/buildings"
-IN[10]="tools/10_buildings.py tools/terminal_ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17"
+IN[10]="tools/10_buildings.py tools/building_geom.py tools/building_roofs.py tools/building_roof_mesh.py tools/building_footprints.py tools/building_massing.py tools/building_wings.py tools/building_clutter.py tools/building_class.py tools/building_context.py tools/building_tags.py tools/building_stats.py tools/structure_tags.py tools/structure_mesh.py tools/ref/building_classes.json tools/terminal_ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17 19"
 OUT[11]="data/processed/terrain/lc/0"
 IN[11]="tools/11_landclass.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"
@@ -138,7 +138,8 @@ What you see:
 Options:
   --setup-only        do everything but don't launch the game
   --skip-data         skip raw downloads and the pipeline; launch even if data is incomplete
-  --region=R          mumbai_pune | all (default all = also fetch the Konkan-Kerala corridor)
+  --region=R          all (default: also fetches the corridor regions) or the id of one region, i.e. a file in
+                      tools/regions/ (mumbai_pune, konkan_kerala). The corridor is fetched when R is a corridor region.
   --a320              optional: also fetch the FlightGear A320-family data (GPL-2.0-only, ~2.5 MB, tools/22_a320_fetch.sh,
                       pinned commit) and regenerate game/aircraft/a320/{aero,config}.json (step 06a).
                       This does not download the aircraft pack. Build that archive with tools/package/make_pack.sh
@@ -170,7 +171,10 @@ while (($#)); do
   esac
   shift
 done
-case "$REGION" in mumbai_pune|all) ;; *) echo "bad --region=$REGION (mumbai_pune|all)"; exit 2 ;; esac
+[[ $REGION == all || ( $REGION =~ ^[a-z0-9_]+$ && -f tools/regions/$REGION.json ) ]] \
+  || { echo "bad --region=$REGION (all, or the id of a file in tools/regions/)"; exit 2; }
+# Is the corridor (raw data from tools/01d) wanted? Always for "all"; for one region only when its kind is corridor.
+wants_corridor() { [[ $REGION == all ]] || grep -q '"kind": *"corridor"' "tools/regions/$REGION.json"; }
 for f in "${!FORCE[@]}"; do [[ -n ${OUT[$f]:-} ]] || { echo "unknown --force-step=$f"; exit 2; }; done
 
 # ---------------------------------------------------------------- logging / errors
@@ -373,7 +377,7 @@ header 4 "Raw data (data/raw)"
 if ((SKIP_DATA)); then note "skipped (--skip-data)"
 else
   for id in "${RAW_IDS[@]}"; do if raw_active "$id"; then raw_item "$id"; fi; done
-  if [[ $REGION != all ]]; then note "skip  corridor (--region=$REGION)"
+  if ! wants_corridor; then note "skip  corridor (--region=$REGION)"
   elif [[ -z $CORRIDOR ]]; then note "skip  corridor (tools/01d_fetch_corridor.* not present yet)"; fi
 fi
 
