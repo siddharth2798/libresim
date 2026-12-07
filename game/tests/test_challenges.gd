@@ -16,7 +16,7 @@ func _bad_cond(c: Array) -> bool:
 func test_challenges_are_well_formed() -> String:
 	var list := ChallengeCatalog.load_all()
 	var ids := list.map(func(c): return c.id)
-	for want in ["xwind_pune", "ils_mumbai_night", "spot_juhu", "short_konkan"]:
+	for want in ["xwind_pune", "ils_mumbai_night", "spot_juhu", "short_konkan", "strip_aamby"]:
 		if not want in ids:
 			return "missing challenge " + want
 	for c in list:
@@ -272,7 +272,7 @@ func test_challenge_run_scores_and_short_landing_aborts() -> String:
 
 ## The in-flight scripts are not built by the other tests (they need the flight scene): a parse error there would pass the suite.
 func test_challenge_flight_scripts_compile() -> String:
-	for p in ["res://training/training_session.gd", "res://training/challenge_hud.gd", "res://training/challenge_marks.gd",
+	for p in ["res://training/training_session.gd", "res://training/challenge_hud.gd", "res://training/challenge_report.gd", "res://training/challenge_marks.gd",
 			"res://training/training_snapshot.gd", "res://core/setup_radios.gd", "res://ui/menu/challenges_page.gd"]:
 		var s: GDScript = load(p)
 		if s == null or not s.can_instantiate():

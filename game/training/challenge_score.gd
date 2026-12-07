@@ -36,7 +36,7 @@ static func stars_for(total: int) -> int:
 	return 3 if total >= STAR3 else (2 if total >= STAR2 else 1)
 
 
-## Score a finished run (TrainingLogic.new_run / step): {total, stars, items: [{label, value, unit, frac, weight}]}.
+## Score a finished run (TrainingLogic.new_run / step): {total, stars, time (s flown), items: [{label, value, unit, frac, weight}]}.
 static func score(run: Dictionary) -> Dictionary:
 	var items := []
 	var sum := 0.0
@@ -49,7 +49,7 @@ static func score(run: Dictionary) -> Dictionary:
 		sum += w * f
 		wsum += w
 	var total := roundi(1000.0 * sum / wsum) if wsum > 0.0 else 0
-	return {"total": total, "stars": stars_for(total), "items": items}
+	return {"total": total, "stars": stars_for(total), "time": float(run.get("t", 0.0)), "items": items}
 
 
 static func load_bests() -> Dictionary:

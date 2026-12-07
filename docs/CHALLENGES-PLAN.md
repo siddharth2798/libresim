@@ -7,6 +7,8 @@
 - The ILS intercept step needs both needles within 0.5 dot (not 1), so needle tracking starts once established.
 - **ILS minimums use altitude.** The minimums step and the 1,000 ft stable-approach rules use altitude above the threshold (`alt`, field 23 ft), not height above the ground. The ground and buildings under the Mumbai 27 approach sit about 30 m above the field, so "agl < 200" ended the step 1.4 km out.
 - Touchdown sink rate is recorded at the moment of touchdown (`td_vs`), not the minimum over the flare step.
+- **No card or clock in flight (2026-12-06).** The goal card and its clock were removed (they were difference 3 below and the HUD of 2.6). While flying, the screen shows nothing of the challenge but the ground marks; a 10 s goal toast shows at the start, and there are no step-done toasts. The goal, the steps (done / not completed / not reached) and the time flown moved into the one report card at the end, success, "not completed" and crash alike (`training/challenge_hud.gd`, `challenge_report.gd`).
+- **A fifth challenge, `strip_aamby` (2026-12-06, section 3.5):** the Aamby Valley hill strip, VAAV 32, in thin air with sink down the plateau's lee slope. Built, flown with every scripted pilot kind and tested (`tests/test_challenge_strip.gd`). Its setup was corrected from the first estimate: `temp_c` is the sea-level temperature, so 33 gave a density altitude of 4,500 ft (not 5,100): it is 38.5 now; the air start is on the 3° path (850 ft, not 750); turbulence 0.3 and convection 0.6 (0.45 / 0.8 put the scripted pilot into the trees or the sink abort on most runs); the red line is at 650 m (800 m was never reached by a braking pilot). `LessonPilots` has an integral on the path error for it (`--ti`, `--hk`, `--vk`).
 - Still open: section 4 (fixed weather seed), step 4 (tuning the bands by flying), step 5 (looking at the marks in every graphics form).
 
 Four scored challenges for the C172, built on the Training lesson engine. Each sets a hard situation, gives one goal, turns off the coaching and scores the result out of 1,000 against your personal best.
@@ -17,6 +19,7 @@ Four scored challenges for the C172, built on the Training lesson engine. Each s
 | `ils_mumbai_night` | Monsoon ILS into Mumbai at night | VABB 27 | instrument approach in rain and low cloud |
 | `spot_juhu` | Spot landing | VAJJ 26 | landing on a chosen point |
 | `short_konkan` | Short field at a Konkan strip | IN-0259 36 | short-field approach and stopping |
+| `strip_aamby` | Mountain strip at Aamby Valley | VAAV 32 | thin air (density altitude about 5,100 ft), a gusty approach with sink in the lee, landing short and stopping (added 2026-12-06, section 3.5) |
 
 Out of scope here: failures in challenges (not needed by these four; `Session.begin_lesson` clears `setup.failures`, [session.gd:133](../game/core/session.gd)), gates and courses, landing at another airport, ghosts and online leaderboards (tiers 2 and 3).
 
@@ -34,7 +37,7 @@ The snapshot already has these metrics: `ias gs agl alt vs hdg bank pitch thrott
 A challenge is a lesson with five differences:
 1. Its own file and page.
 2. Assist always off: no gauges, rings or hints. It keeps the coach warnings that stand in for real-world cues, such as the stall horn.
-3. A goal card in place of the step-by-step card.
+3. No step-by-step card (built first as a goal card; since 2026-12-06 nothing at all in flight, see the status note). The goal, steps and time are in the final report.
 4. A score out of 1,000 with a saved best, not only stars.
 5. A few ground marks that are part of the task (the spot, the stop line), shown even with assist off.
 
@@ -92,8 +95,8 @@ These are new functions in `training_markers.gd`, at 158 lines. If that file goe
 
 ### 2.6 HUD and result card
 - **`training/challenge_hud.gd`**, a small `CanvasLayer` that replaces `TrainingHud` when `Session.mode == "challenge"`:
-  - During the flight: one goal card with the title, `goal` and a clock.
-  - At the end: the score, stars, a row per grade item, the best (with "New best!") and Try again / Menu.
+  - During the flight: nothing (first built as a goal card with a clock; removed 2026-12-06). A goal toast at the start.
+  - At the end: the report card: the score, stars, a row per grade item, the best (with "New best!"), the goal, the steps, the time flown, and Try again / Menu.
 - The not-completed card reuses `TrainingHud.show_incomplete` / `show_ended` layouts through a shared helper, or it is copied if a shared helper would push either file past 300 lines.
 
 ### 2.7 Menu
@@ -204,6 +207,15 @@ All four are for the C172 (`"aircraft": ["c172"]`), use `"assist": "off"`, `fuel
 | approach speed, average (kt) | 59–64 | 56–68 | 1 |
 
 - **Check**: fly the approach once to see that the terrain and trees on the 36 approach leave a normal 3° path, using the route profile or a terrain height probe. If they don't, use 18 instead, or move to VARG 23 (Ratnagiri, 1,816 m) with the stop line at 450 m to make it short.
+
+### 3.5 `strip_aamby`: Mountain strip at Aamby Valley (added 2026-12-06)
+- **Runway** (read through the game, `tests/test_challenge_strip.gd`): VAAV 32, true heading 317.3°, 1,195.7 m × 45 m asphalt, threshold 694 m (2,277 ft) and the 14 end 686 m, so 32 slopes down 0.7 % (about 8 m). Terrain (probe along the extended centreline, High): the 3° path from 2.5 nm clears the ground by 10 m at the threshold and by more than 100 m from 1 km out (the ground falls to a lake, -88 m, 4-5 km out); the tallest trees on the centreline are about 11 m, more than 100 m below the path. Past the far end of 32 the ground falls 8 m along the runway, then 20-30 m within 250 m of the end, rises 5 m and then drops at the escarpment: -60 m at 2 km, -290 m at 3 km, -520 m at 4 km beyond the 14 end. 14 is clear too (the 3° path clears the drop by more than 20 m), but a 300° wind is a 13 kt tailwind on it, so 32.
+- **Setup:** 16:30 on 30 April (day 120, sun about 34°, low and warm; thermals still alive), Fair with 50 % cloud at 4,300 ft AMSL and 14 km haze, wind 300° 14G22 (a 13 kt headwind and a 4 kt crosswind on 32), turbulence 0.3, convection 0.6, `temp_c` 38.5 (the sea-level temperature: 34 °C at the strip) and QNH 1008: density altitude about 5,100 ft, 24 gal, copilot 80 kg and 20 kg baggage (about 2,190 lb, the limit is 2,550). Air start 2.5 nm out at 850 ft above the field (on the 3° path), 75 kt, flaps up. Flaps 2 is 20° (detents 0, 10, 20, 30°).
+- **Steps:** Configure (flaps 20°, 62-74 kt, 3 s: the card says 65 plus half the 8 kt gust, 69), Short final, Touch down, Stop. **Abort:** not set up by 600 m; touched down short; too low far out (below 100 ft over 900 m out); sinking faster than 1,200 ft/min below 300 ft for 3 s; floated to within 100 m of the end; the usual roll-out rules. Past the red line is not an abort: it scores 0 on the stopping item.
+- **Grades (weights):** stopping point good 0-400 m, ok to 650 (5); touchdown point good 80-250, ok 20-420 (2); path control good 0.4° average off the path, ok 1.2° (1.5); touchdown speed 47-54 kt (1); approach speed 66-72 kt avg (1); centreline ±2.5 m (1); sink rate -250 fpm (1).
+- **Checked against the sim (see docs/USAGE.md "Challenges"):** density altitude, the full-power climb (700 fpm at about 5,300 ft density altitude and 2,190 lb: right against the POH), TAS about 8 % above IAS, flap detents, wind profile (mean 20 kt at the aircraft on final), terrain flow (lee sink to -0.9 m/s over the last 2 km, no rotor for this wind direction).
+- **Scripted pilots** (`landing_probe.tscn -- --challenge=strip_aamby`, headless, final setup; the stopping weight was 4 when these ran, 5 now). Good pilot (65 kt, flaps 20°): 867, 869 and 954 (three runs; 928-1,000 with the first, looser bands). `--pilot=nobrake`: touchdown at 158 m, stopped at 1,122 m, 597 with weight 4 (about 550 with weight 5, on the one-star / two-star edge). `--vbias=14` (about 80 kt): "not set up by 600 m out". `--pilot=short` (high on the path): floated to within 100 m of the end, "floated". `--pilot=fast` (95 kt, flaps up): "too low, too far out" (it dives). `--pilot=late_flaps` still configured in time (flaps at 25 s, 959): it does not test the rule, the unit test and `--vbias=14` do. A pilot with the sea-level throttle gains (no `--ti`, `--hk`, `--vk`) ends in the sink or the trees on most runs: this is a hard approach for a slow hand. Probes started while the machine is loaded can end at t = 2.5 s with "not set up by 600 m out" (the aircraft is not placed yet and `dist` is 0): rerun them.
+- **Known gaps:** the gust generator is not seeded (run to run spread, section 4); the mixture model leans full rich by `sqrt(p0/p)` (about 2 % of power at this density altitude); the stop line is a 2 m deep bar, a thin line from short final.
 
 ## 4. Fairness
 - **Random weather.** Gusts, turbulence and thermals draw random numbers. Before the bands are tuned, find what seeds them (weather, gusts, `world/` turbulence, `systems/`):
