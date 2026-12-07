@@ -56,6 +56,26 @@ func preload_coarse() -> void:
 		_request(Vector3i(top, int(p[0]), int(p[1])))
 
 
+## Ask now for the tiles a view of `bounds` (world metres) at `level` will draw, so they are loaded (worker threads)
+## before it is shown. At most `limit` new requests; returns how many were made. Already loaded or pending tiles cost
+## nothing.
+func prefetch(bounds: Rect2, level: int, limit := 40) -> int:
+	if level < 0 or level >= cache.levels.size():
+		return 0
+	var ts := cache.level_size(level)
+	var n := 0
+	for ty in range(floori(bounds.position.y / ts), floori(bounds.end.y / ts) + 1):
+		for tx in range(floori(bounds.position.x / ts), floori(bounds.end.x / ts) + 1):
+			var src := cache.tmeta.tex_source(level, tx, ty, TerrainMeta.HAS_IMG)
+			if src == TerrainMeta.NONE or _tex.has(src) or _pending.has(src):
+				continue
+			_request(src)
+			n += 1
+			if n >= limit:
+				return n
+	return n
+
+
 func _request(key: Vector3i) -> void:
 	if _tex.has(key) or _pending.has(key):
 		return

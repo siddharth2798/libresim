@@ -1,5 +1,5 @@
 extends Node
-## The Challenges page of the start screen (ui/menu/challenges_page.gd): its own START CHALLENGE button, the chosen
+## The Challenges page of the start screen (ui/menu/challenges_page.gd on lesson_map_page.gd): its Start challenge button, the chosen
 ## challenge on the bar, and starting a challenge with no help. Also the challenge HUD (training/challenge_hud.gd): nothing on
 ## screen while flying, and the report card with the goal, the steps and the time. Built headless (structure and behaviour).
 
@@ -27,8 +27,8 @@ func test_challenges_page_starts_a_challenge() -> String:
 	var err := ""
 	if s._screens.keys().filter(func(k): return s._screens[k].visible) != ["challenges"]:
 		err = "Challenges should show alone"
-	elif not t.primary_btn.visible or t.primary_btn.text.find("START CHALLENGE") < 0:
-		err = "the bar needs a START CHALLENGE button, has '%s'" % t.primary_btn.text
+	elif not (t is LessonMapPage) or not t.primary_btn.visible or t.primary_btn.text.find("Start challenge") < 0:
+		err = "Challenges is the map page with a Start challenge button, has '%s'" % t.primary_btn.text
 	elif t.summary.text.find("Crosswind") < 0:
 		err = "the bar should name the chosen challenge: %s" % t.summary.text
 	if err == "":
@@ -39,7 +39,7 @@ func test_challenges_page_starts_a_challenge() -> String:
 		page.start_requested.connect(func(): started[0] = true)
 		t.primary_btn.pressed.emit()
 		if not started[0] or Session.training != "xwind_pune" or Session.mode != "challenge" or Session.assist != "off":
-			err = "START CHALLENGE should begin the crosswind challenge with no help (%s, %s, %s)" % [Session.training, Session.mode, Session.assist]
+			err = "Start challenge should begin the crosswind challenge with no help (%s, %s, %s)" % [Session.training, Session.mode, Session.assist]
 	_close(s)
 	return err
 

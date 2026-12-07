@@ -21,7 +21,6 @@ const PAGES := [
 	["failures", "res://ui/menu/failures_page.gd", "extras"],
 	["recording", "res://ui/menu/recording_page.gd", "extras"],
 ]
-const PageFrameScript := preload("res://ui/menu/page_frame.gd")
 const NARROW_TABS := ["where", "aircraft", "conditions", "extras"]  # every tab is laid out for the narrow panel
 const NARROW_PAGES := ["aircraft", "weather", "failures", "recording", "route"]  # pages with a `narrow` mode
 const PANEL_W := 500.0  # two aircraft chips side by side (2 x 210) with the panel's margins and scroll bar
@@ -59,7 +58,7 @@ func _init() -> void:
 	route_row = load("res://ui/menu/route_row.gd").new()
 	route_row.toggled.connect(set_route_editing)
 	for p in PAGES:
-		var page := PageFrameScript.make_page(p[1])
+		var page := SheetFrame.make_page(p[1])
 		if p[0] == "airport":
 			page.set("map_mode", true)
 		if p[0] in NARROW_PAGES:
@@ -107,8 +106,11 @@ func enter() -> void:
 
 func show_tab(id: String) -> void:
 	set_map_only(false)
+	var changed_tab: bool = panel.cur != id
 	panel.show_tab(id)
 	_layout()
+	if changed_tab:
+		Motion.appear(panel.bodies.get(id))
 
 
 ## Show the page of one setup step (FlowValues.KEYS: "aircraft", "livery", "airport", "route", "weather", "failures",

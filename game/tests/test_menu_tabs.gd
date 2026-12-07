@@ -8,7 +8,7 @@ const BINDINGS := "user://test_menu_tabs_bindings.json"
 
 var _opts := {}
 
-const SWITCHES := {"Flight data bar at start (H toggles in flight)": "hud_at_start", "Training callouts (K toggles in flight)": "callouts",
+const SWITCHES := {"Training callouts (K toggles in flight)": "callouts",
 	"Speak them (system voice)": "callouts_voice", "Auto-coordination (rudder follows aileron)": "auto_coordination",
 	"Radio assist (tunes COM1 for you, suggests the next call)": "radio_assist", "ATC voice (system text-to-speech)": "atc_voice",
 	"Auto-tune ILS (NAV2 follows the ILS you fly to; the A320 always does)": "ils_autotune", "Bloom (glow around bright lights)": "bloom"}
@@ -141,7 +141,7 @@ func test_options_tabs_and_one_call_sign_field() -> String:
 
 
 func test_options_switches_and_choices_write_their_keys() -> String:
-	for k in ["hud_at_start", "callouts", "callouts_voice", "auto_coordination", "radio_assist", "atc_voice", "alt_unit", "speed_unit", "pressure_unit", "keyboard_mode", "control_smoothing", "ui_scale", "bloom"]:
+	for k in ["flight_data_style", "coaching_style", "callouts", "callouts_voice", "auto_coordination", "radio_assist", "atc_voice", "alt_unit", "speed_unit", "pressure_unit", "keyboard_mode", "control_smoothing", "ui_scale", "bloom"]:
 		_opts[k] = UserOptions.get_v(k)
 	var p := _options()
 	var err := ""
@@ -163,7 +163,7 @@ func test_options_switches_and_choices_write_their_keys() -> String:
 		var segs: Array = p.find_children("*", "Segmented", true, false)
 		var seen := []
 		for s in segs:
-			for key in ["alt_unit", "speed_unit", "pressure_unit", "keyboard_mode", "control_smoothing", "ui_scale"]:
+			for key in ["alt_unit", "speed_unit", "pressure_unit", "keyboard_mode", "control_smoothing", "ui_scale", "flight_data_style", "coaching_style"]:
 				if s.get_value() == UserOptions.get_v(key) and s.button_of(UserOptions.CHOICES[key][-1]) != null and (s.button_of(UserOptions.CHOICES[key][0]) != null):
 					seen.append(key)
 					var other: Variant = UserOptions.CHOICES[key][-1] if UserOptions.get_v(key) != UserOptions.CHOICES[key][-1] else UserOptions.CHOICES[key][0]
@@ -171,7 +171,7 @@ func test_options_switches_and_choices_write_their_keys() -> String:
 					if UserOptions.get_v(key) != other and key != "ui_scale":
 						err = "choice %s did not write" % key
 					break
-		if err == "" and seen.size() < 6:
+		if err == "" and seen.size() < 8:
 			err = "only found choices for %s" % [seen]
 	p.free()
 	return err

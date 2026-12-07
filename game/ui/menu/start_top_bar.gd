@@ -4,6 +4,7 @@ extends HBoxContainer
 ## link into "Press again to quit" for QUIT_WINDOW_S seconds, the second emits quit_confirmed (start_screen.gd quits).
 
 signal quit_confirmed
+signal credits_pressed
 
 const LOGO := "res://branding/logo.png"
 const QUIT_WINDOW_S := 3.0
@@ -82,9 +83,6 @@ func _open_handbook() -> void:
 		push_warning("Handbook not found: " + path)
 
 
-## The credits are the F12 overlay (credits_screen.gd), the same as in flight.
+## The start screen opens its Credits sheet (credits_page.gd); F12 stays the overlay, as in flight.
 func _open_credits() -> void:
-	var e := InputEventKey.new()
-	e.keycode = KEY_F12
-	e.pressed = true
-	Input.parse_input_event(e)
+	credits_pressed.emit()

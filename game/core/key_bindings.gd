@@ -45,7 +45,7 @@ const RESERVED := {
 	KEY_5: "view 5", KEY_6: "view 6", KEY_7: "view 7", KEY_8: "view 8", KEY_V: "re-centre view",
 	KEY_N: "moving map", KEY_H: "HUD", KEY_J: "controls panel",
 	KEY_TAB: "panel layout", KEY_QUOTELEFT: "radio menu", KEY_ESCAPE: "pause", KEY_F1: "key help",
-	KEY_F2: "checklists", KEY_F3: "perf overlay", KEY_F5: "reset", KEY_F8: "recording",
+	KEY_F2: "checklists", KEY_F3: "perf overlay", KEY_F4: "lesson card", KEY_F5: "reset", KEY_F8: "recording",
 	KEY_F9: "failures", KEY_F10: "settings", KEY_F11: "saved flights", KEY_F12: "credits",
 	KEY_R: "instant replay", KEY_L: "panel light (Shift: dimmer)", KEY_K: "training callouts", KEY_BACKSPACE: "dismiss taxi message",
 }

@@ -130,6 +130,9 @@ const SCENES := {
 	"training_landing": {"lesson": "landing", "view": "cockpit", "ui": ["training", "Hud"],
 		"setup": {"air_ft": 500.0, "air_nm": 1.5},
 		"fly": {"landing": true, "secs": 24.0}},
+	"training_subtitle_panel": {"lesson": "landing", "view": "chase", "ui": ["training", "Hud", "Panel"], "panel": 1,  # C7: above the 2D panel
+		"setup": {"air_ft": 500.0, "air_nm": 1.5}, "fly": {"landing": true, "secs": 12.0},
+		"options": {"flight_data_style": "Pill", "coaching_style": "Subtitles", "seen_hud_tip": true}},
 	"map_open": {"weather": "Fair", "view": "chase", "ui": ["Panel"], "map": true,
 		"setup": {"airport": "VAPO", "runway": "10", "start": "air", "air_ft": 2500.0, "air_nm": 3.0, "time_h": 10.0},
 		"cam": [-18.0, 11.0, 4.0], "aim": [0.0, 11.0, 0.0], "fov": 60.0},

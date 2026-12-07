@@ -2,11 +2,11 @@ extends HBoxContainer
 ## Start screen page (and the pause screen's Options): options in tabs (ui/menu/menu_tabs.gd), a rail at the left.
 ##   Sound            audio volume + mute per bus (core/audio_settings.gd)
 ##   Graphics         preset, renderer, post effects (options_graphics.gd; the Graphics autoload, same as F10)
-##   Display & units  UI size (UiScale), units (core/user_options.gd)
+##   Display & units  UI size (UiScale), reduce motion (ui/motion.gd), units (core/user_options.gd)
 ##   Screen layout    the HUD switch, and what shows where in outside views (screen_layout_tab.gd)
 ##   Flight controls  yoke keys, input smoothing, auto-coordination
 ##   Radio / ATC      call sign, radio assist, ATC voice (atc/atc_options_box.gd)
-##   Training aids    callouts and their voice
+##   Training aids    callouts and their voice, lesson coaching (subtitles or the card)
 ## Everything is saved as soon as it changes. Every tab is built at once and only hidden.
 
 signal changed
@@ -57,6 +57,7 @@ func _display() -> Control:
 	v.add_child(OptionRows.choice("UI size", "ui_scale", func(_x):
 		UiScale.apply()
 		changed.emit()))
+	v.add_child(OptionRows.switch("Reduce motion (menus appear at once, no fades or slides)", "reduce_motion", func(_on): changed.emit()))
 	v.add_child(MenuTheme.heading("Units"))
 	for u in UNIT_ROWS:
 		v.add_child(OptionRows.choice(u[0], u[1], func(_x): changed.emit()))
@@ -96,6 +97,9 @@ func _aids() -> Control:
 		changed.emit()))
 	v.add_child(cv_note)
 	v.add_child(MenuTheme.note("Airspeed alive, Rotate, Positive rate; 500 / 100 / 50 / 30 / 20 / 10 ft on the approach; sink rate, low airspeed and bank angle warnings. Off by default: a real C172 has none."))
+	v.add_child(MenuTheme.heading("Lesson coaching"))
+	v.add_child(OptionRows.choice("Coaching", "coaching_style", func(_x): changed.emit()))
+	v.add_child(MenuTheme.note("Subtitles: one instruction at a time above the panel, the step dots and short side cues. Card: the full lesson card. F4 shows the card in a lesson either way."))
 	return v
 
 

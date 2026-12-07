@@ -17,7 +17,7 @@ func test_livery_preset_round_trip_and_reset() -> String:
 	var keep: Dictionary = Session.setup.duplicate(true)
 	Session.setup = Session.DEFAULT.duplicate(true)
 	Session.setup.aircraft = "c172"
-	var page: Control = load("res://ui/menu/page_frame.gd").make_page("res://ui/menu/livery_page.gd")
+	var page: Control = SheetFrame.make_page("res://ui/menu/livery_page.gd")
 	add_child(page)
 	page._sync()
 	page.set_region("body", Color.html("#c8101a"))
@@ -121,7 +121,7 @@ func test_livery_swatches_stay_square_and_scroll() -> String:
 	var keep: Dictionary = Session.setup.duplicate(true)
 	Session.setup = Session.DEFAULT.duplicate(true)
 	Session.setup.aircraft = "a320"
-	var page: Control = load("res://ui/menu/page_frame.gd").make_page("res://ui/menu/livery_page.gd")
+	var page: Control = SheetFrame.make_page("res://ui/menu/livery_page.gd")
 	add_child(page)
 	page._sync()
 	var chips: Array = []
@@ -155,7 +155,7 @@ func test_livery_mirror_is_not_a_filled_bar() -> String:
 	Session.setup = Session.DEFAULT.duplicate(true)
 	Session.setup.aircraft = "a320"
 	Session.setup.livery = {"a320": {"stickers": {"side": {"image": "none.png", "mirror": true}}}}
-	var page: Control = load("res://ui/menu/page_frame.gd").make_page("res://ui/menu/livery_page.gd")
+	var page: Control = SheetFrame.make_page("res://ui/menu/livery_page.gd")
 	add_child(page)
 	page._sync()
 	var boxes := page.find_children("*", "CheckBox", true, false)

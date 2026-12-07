@@ -4,8 +4,10 @@ extends Control
 ##   Free flight  scenic_flow.gd: the region map with four tabs (Where, Aircraft, Conditions,
 ##                Extras) and the Fly bar. The choices go into the Session autoload and are
 ##                remembered for next time.
-##   Training     the lesson list and START LESSON (training_page.gd).
-## Saved flights, Controls and Options open from the home screen, each with a Back button.
+##   Training,    the region map with the lessons (or challenges) pinned and listed beside it, and
+##   Challenges   Start lesson / Start challenge (lesson_map_page.gd with training_page.gd / challenges_page.gd).
+## Saved flights, Controls and Options open from the home screen and Credits from the top bar, each a sheet
+## (sheet_frame.gd) with "◀ Main menu".
 ## Screens are built the first time they are shown. Command-line flight options skip all of
 ## this (Session.skip_menu); Esc is Back everywhere except on the home screen.
 
@@ -13,16 +15,18 @@ const FLIGHT := "res://world/flight.tscn"
 const BG := "res://ui/menu/menu_bg.jpg"
 const TopBar := preload("res://ui/menu/start_top_bar.gd")
 const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
-const Frame := preload("res://ui/menu/page_frame.gd")
 const Home := preload("res://ui/menu/home_screen.gd")
-## Single-page screens: name -> [title, page script, prompt]. Each sits in a Frame with a Back button.
+## Single-page screens: name -> [title, page script, prompt]. Training and Challenges sit on the region map
+## (LessonMapPage); the others are sheets over the dimmed backdrop (SheetFrame), each with "◀ Main menu".
 const PAGES := {
 	"training": ["Training", "res://ui/menu/training_page.gd", "Learn to take off, cruise and land, one lesson at a time."],
 	"challenges": ["Challenges", "res://ui/menu/challenges_page.gd", "Hard situations, no help, a score to beat."],
 	"saves": ["Saved flights", "res://ui/menu/saves_page.gd", "Pick up where you left off."],
 	"controls": ["Controls", "res://ui/menu/controls_page.gd", "Keyboard, joystick and gamepad."],
 	"options": ["Options", "res://ui/menu/options_page.gd", "Sound, graphics and flight-control feel."],
+	"credits": ["Credits", "res://ui/menu/credits_page.gd", "The people, data and software libresim is built on, and their licences."],
 }
+const MAP_PAGES := ["training", "challenges"]  # on the region map (lesson_map_page.gd)
 
 var _screens := {}  # name -> screen, built on first use
 var cur := ""
@@ -118,6 +122,7 @@ func _top_bar() -> Control:
 	_brand = top_bar.brand
 	_top_buttons = top_bar.buttons
 	top_bar.quit_confirmed.connect(_quit)
+	top_bar.credits_pressed.connect(go.bind("credits"))
 	return top_bar
 
 
@@ -138,6 +143,7 @@ func go(id: String) -> void:
 	_scrim.visible = id == "home"  # the brand stays in the top bar on every screen; Home adds the shade under its words
 	if _screens[id].has_method("enter"):
 		_screens[id].enter()
+	Motion.appear(_screens[id])  # fades in (Options > Display > Reduce motion: at once)
 
 
 ## Another modal is up (the "Fly anyway?" question, the live-weather question, the Route step's plan dialog) or a flight is loading:
@@ -166,17 +172,16 @@ func _build(id: String) -> Control:
 		f.fly_requested.connect(_fly)
 		return f
 	var info: Array = PAGES[id]
-	var fr: Control = Frame.new()
-	var p := Frame.make_page(info[1])
-	fr.add_page(p)
-	fr.prompt.text = "%s  ·  %s" % [info[0], info[2]]
-	fr.back_pressed.connect(go.bind("home"))
-	if p.has_signal("start_requested"):  # Training, Challenges: the bar's big button starts the lesson / challenge
-		fr.set_primary(p.primary_text() if p.has_method("primary_text") else "START LESSON  ▶")
-		fr.primary_pressed.connect(p.start)
-		p.start_requested.connect(_start_lesson)
-		p.changed.connect(func(): fr.summary.text = p.summary())
-	return fr
+	if id in MAP_PAGES:  # Training, Challenges: the region map with the list beside it (UI plan C, 4.3)
+		var lm := LessonMapPage.new(info[1], info[0], info[2])
+		lm.back_pressed.connect(go.bind("home"))
+		lm.primary_pressed.connect(lm.page.start)
+		lm.page.start_requested.connect(_start_lesson)
+		return lm
+	var sh := SheetFrame.new(info[0], info[2])
+	sh.add_page(SheetFrame.make_page(info[1]))
+	sh.back_pressed.connect(go.bind("home"))
+	return sh
 
 
 func _choose(mode: String) -> void:

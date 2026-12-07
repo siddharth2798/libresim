@@ -1,32 +1,37 @@
 extends RefCounted
-## What the pause screen (ui/pause_menu.gd) lists: ITEMS is the left column, in order, and build()
-## makes the content page of a "page" item the first time it is shown. The pages are the existing
+## What the pause screen (ui/pause_menu.gd) lists: ITEMS is the menu, in order, and build()
+## makes the content page of a "page" item the first time it is opened. The pages are the existing
 ## ones: the start screen's Options and Controls pages, and the in-flight Weather & time (F10),
 ## Failures (F9) and Saved flights panels in their embedded mode (no frame, no hotkey), and Edit route (the Route step's
 ## editor on the route ahead, ui/route_live_page.gd).
-## kind: "page" shows content on the right; "action" does something (confirm: click twice).
+## kind: "page" opens as a sheet over the backdrop; "action" does something. confirm: [title, reason, action] of the
+## ConfirmCard asked first. {"group": name} starts a group of the menu (UI plan C, 4.7: this flight, game, leave).
 
 const ITEMS := [
-	{"id": "resume", "label": "Resume flight", "key": "Esc", "kind": "action"},
-	{"id": "options", "label": "Options", "kind": "page", "title": "Options",
-		"sub": "Sound, graphics, units, display size and flight-control feel. Saved as you change them."},
+	{"id": "resume", "label": "Resume", "key": "Esc", "kind": "action"},
+	{"group": "This flight"},
 	{"id": "settings", "label": "Weather & time", "key": "F10", "kind": "page", "title": "Weather & time",
 		"sub": "Graphics preset, time of day, wind, visibility, clouds and pressure. Changes apply when you resume."},
-	{"id": "controls", "label": "Controls & keys", "key": "J", "kind": "page", "title": "Controls & key bindings",
-		"sub": "Joystick, gamepad and keyboard bindings, and the other hotkeys."},
-	{"id": "saves", "label": "Save / Load flight", "key": "F11", "kind": "page", "title": "Save / Load flight",
+	{"id": "saves", "label": "Save or load", "key": "F11", "kind": "page", "title": "Save or load",
 		"sub": "Save the flight as it is now, or go back to an earlier one. F11 quick-saves, Shift+F11 quick-loads."},
 	{"id": "failures", "label": "Failures", "key": "F9", "kind": "page", "title": "Failures",
 		"sub": "Fail or repair any system, live."},
 	{"id": "route", "label": "Edit route", "kind": "page", "title": "Edit route",
 		"sub": "Change the route ahead: drag a waypoint, drag a leg to add one, click to add, right-click to remove. Apply to fly it."},
-	{"sep": true},
+	{"group": "Game"},
+	{"id": "options", "label": "Options", "kind": "page", "title": "Options",
+		"sub": "Sound, graphics, units, display size and flight-control feel. Saved as you change them."},
+	{"id": "controls", "label": "Controls & keys", "key": "J", "kind": "page", "title": "Controls & key bindings",
+		"sub": "Joystick, gamepad and keyboard bindings, and the other hotkeys."},
 	{"id": "checklists", "label": "Checklists", "key": "F2", "kind": "action"},
 	{"id": "replay", "label": "Instant replay", "key": "R", "kind": "action"},
-	{"id": "restart", "label": "Restart flight", "key": "F5", "kind": "action", "confirm": true},
-	{"sep": true},
-	{"id": "menu", "label": "Quit to main menu", "kind": "action", "confirm": true},
-	{"id": "quit", "label": "Quit game", "kind": "action", "confirm": true},
+	{"group": "Leave"},
+	{"id": "restart", "label": "Restart flight", "key": "F5", "kind": "action",
+		"confirm": ["Restart the flight?", "You go back to where this flight started. What happened since is lost.", "Restart"]},
+	{"id": "menu", "label": "Main menu", "kind": "action",
+		"confirm": ["Leave for the main menu?", "This flight ends. Save it first (Save or load) if you want to come back to it.", "Main menu"]},
+	{"id": "quit", "label": "Quit game", "kind": "action",
+		"confirm": ["Quit libresim?", "This flight ends and the game closes. A running recording is finished first.", "Quit game"]},
 ]
 const HOME_TITLE := "Flight paused"
 const HOME_SUB := "Nothing changes until you resume. Pick something on the left, or press Esc to carry on flying."
@@ -34,7 +39,7 @@ const HOME_SUB := "Nothing changes until you resume. Pick something on the left,
 
 static func item(id: String) -> Dictionary:
 	for it in ITEMS:
-		if it.get("id", "") == id:
+		if str(it.get("id", "")) == id:
 			return it
 	return {}
 

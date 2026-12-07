@@ -1,128 +1,121 @@
 extends RefCounted
-## The widgets of the pause screen (ui/pause_menu.gd): title bar, the left column of big items,
-## the content panel and the key-hint footer. Each builder returns {root, ...the labels and
-## buttons the pause screen updates}. No behaviour here; the pause screen wires the callbacks.
+## The widgets of the pause screen (ui/pause_menu.gd), UI plan C 4.7: the header ("Paused" and the context line), the
+## large text menu (Resume as a 44-unit word, then the other items in 20-unit text in three groups), the sheet a page
+## opens in, and the key-hint footer with the data attribution line. Each builder returns {root, ...the parts the pause
+## screen updates}. No behaviour here; the pause screen wires the callbacks.
 
 const Credits := preload("res://ui/credits_screen.gd")  # the data attribution line stays on screen
-const LOGO := "res://branding/logo.png"
-const NAV_W := 270.0
-const DANGER := Color(0.85, 0.25, 0.22)
-const GLASS := Color(0.05, 0.07, 0.10)  # panel colour (more see-through than the start screen's)
-const HINTS := [["Esc", "Resume"], ["↑ ↓", "Navigate"], ["← →", "Menu / page"], ["Enter", "Select"], ["Mouse", "Click anything"]]
+const RESUME_SIZE := 44  # ScenicTheme.SIZE_MENU_PAUSE
+const ITEM_SIZE := 20
+const MENU_W := 360.0
+const HINTS := [["Esc", "Resume"], ["↑ ↓", "Move"], ["Enter", "Select"]]
 
 
-## "PAUSED", the context line and the logo.
+## "Paused" in condensed type and the context line under it.
 static func header() -> Dictionary:
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 14)
 	var vb := VBoxContainer.new()
-	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	vb.add_theme_constant_override("separation", 0)
-	hb.add_child(vb)
 	var t := Label.new()
-	t.text = "PAUSED"
-	t.add_theme_font_size_override("font_size", 44)
-	t.add_theme_color_override("font_color", Color.WHITE)
-	t.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
-	t.add_theme_constant_override("outline_size", 6)
+	t.text = "Paused"
+	t.add_theme_font_override("font", ScenicTheme.condensed())
+	t.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BIG)
+	t.add_theme_color_override("font_color", ScenicTheme.TEXT)
 	vb.add_child(t)
 	var ctx := Label.new()
-	ctx.add_theme_font_size_override("font_size", 18)
-	ctx.add_theme_color_override("font_color", Color(MenuTheme.TEXT, 0.8))
+	ctx.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY)
+	ctx.add_theme_color_override("font_color", ScenicTheme.DIM)
 	ctx.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	ctx.clip_text = true
 	vb.add_child(ctx)
-	if ResourceLoader.exists(LOGO):
-		var logo := TextureRect.new()
-		logo.texture = load(LOGO)
-		logo.custom_minimum_size = Vector2(52, 52)
-		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		logo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		hb.add_child(logo)
-	return {"root": hb, "context": ctx}
+	return {"root": vb, "context": ctx}
 
 
-## The big items. on_press(id) / on_focus(id) are bound per button.
-static func nav_column(items: Array, on_press: Callable, on_focus: Callable) -> Dictionary:
-	var pc := PanelContainer.new()
-	pc.custom_minimum_size = Vector2(NAV_W, 0)
-	pc.add_theme_stylebox_override("panel", MenuTheme.box(Color(GLASS, 0.72), 12, Color(1, 1, 1, 0.10), 10.0))
-	var sc := ScrollContainer.new()
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pc.add_child(sc)
+## The menu. on_press(id) / on_focus(id) are bound per button. Groups get a small upper-case heading.
+static func menu(items: Array, on_press: Callable, on_focus: Callable) -> Dictionary:
 	var vb := VBoxContainer.new()
-	vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	vb.custom_minimum_size = Vector2(MENU_W, 0)
 	vb.add_theme_constant_override("separation", 2)
-	sc.add_child(vb)
 	var buttons := {}
 	for it in items:
-		if it.has("sep"):
-			var sep := HSeparator.new()
-			sep.modulate = Color(1, 1, 1, 0.35)
-			vb.add_child(sep)
+		if it.has("group"):
+			var gap := Control.new()
+			gap.custom_minimum_size = Vector2(0, 8)  # the whole menu fits 1280 x 720 at 100 % without scrolling
+			vb.add_child(gap)
+			vb.add_child(LessonMapPage.heading(str(it.group)))
 			continue
-		var b := _nav_button(it, on_press, on_focus)
+		var b := item_button(it, it.id == "resume")
+		b.pressed.connect(on_press.bind(it.id))
+		b.focus_entered.connect(on_focus.bind(it.id))
 		vb.add_child(b)
 		buttons[it.id] = b
-	return {"root": pc, "buttons": buttons}
+	return {"root": vb, "buttons": buttons}
 
 
-static func _nav_button(it: Dictionary, on_press: Callable, on_focus: Callable) -> Button:
+## One menu item: plain text (Resume large), its hotkey to the right in faint type, an accent bar and white text when
+## focused or hovered (no box: the screen behind stays visible).
+static func item_button(it: Dictionary, big: bool) -> Button:
 	var b := Button.new()
-	b.text = it.label
+	b.text = str(it.label)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	b.custom_minimum_size = Vector2(0, 38)
-	b.add_theme_font_size_override("font_size", 18)
+	b.flat = true
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	b.action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
-	b.pressed.connect(on_press.bind(it.id))
-	b.focus_entered.connect(on_focus.bind(it.id))
+	b.custom_minimum_size = Vector2(0, 60 if big else 30)
+	if big:
+		b.add_theme_font_override("font", ScenicTheme.condensed())
+	b.add_theme_font_size_override("font_size", RESUME_SIZE if big else ITEM_SIZE)
+	b.add_theme_color_override("font_color", ScenicTheme.TEXT if big else ScenicTheme.DIM)
+	for s in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(s, ScenicTheme.TEXT)
+	b.add_theme_stylebox_override("normal", _bar_box(false))
+	b.add_theme_stylebox_override("pressed", _bar_box(true))
+	b.add_theme_stylebox_override("hover", _bar_box(true))
+	b.add_theme_stylebox_override("hover_pressed", _bar_box(true))
+	b.add_theme_stylebox_override("focus", _bar_box(true))
 	if it.has("key"):
 		var k := Label.new()
-		k.text = it.key
+		k.text = str(it.key)
 		k.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		k.offset_right = -14
+		k.offset_right = -6
 		k.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		k.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		k.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		k.add_theme_font_size_override("font_size", 13)
-		k.add_theme_color_override("font_color", MenuTheme.DIM)
+		k.add_theme_font_size_override("font_size", ScenicTheme.SIZE_HINT)
+		k.add_theme_color_override("font_color", ScenicTheme.FAINT)
 		b.add_child(k)
-	style_nav(b, false, false)
 	return b
 
 
-## current: the page shown on the right (filled); danger: waiting for the second click.
-static func style_nav(b: Button, current: bool, danger: bool) -> void:
-	var fill := Color(DANGER, 0.6) if danger else (Color(MenuTheme.ACCENT, 0.3) if current else Color(1, 1, 1, 0.0))
-	b.add_theme_stylebox_override("normal", _nav_box(fill))
-	b.add_theme_stylebox_override("hover", _nav_box(Color(DANGER, 0.75) if danger else Color(1, 1, 1, 0.13)))
-	b.add_theme_stylebox_override("pressed", _nav_box(Color(MenuTheme.ACCENT, 0.5)))
-	b.add_theme_color_override("font_color", Color.WHITE if current or danger else MenuTheme.TEXT)
-
-
-static func _nav_box(fill: Color) -> StyleBoxFlat:
-	var s := MenuTheme.box(fill, 8, Color(0, 0, 0, 0), 16.0)
-	s.content_margin_top = 3
-	s.content_margin_bottom = 3
+## The item's background: nothing, or (lit) the accent bar on its left edge.
+static func _bar_box(lit: bool) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(1, 1, 1, 0.06 if lit else 0.0)
+	s.border_color = ScenicTheme.ACCENT
+	s.border_width_left = 4 if lit else 0
+	s.set_corner_radius_all(4)
+	s.content_margin_left = 16.0
+	s.content_margin_right = 8.0
 	return s
 
 
-## The right-hand panel: page title, sub-title and the host the pages stack in.
-static func content_panel() -> Dictionary:
+## The sheet a page opens in: "◀ Back", the page title and its line, and the host the page sits in.
+static func sheet() -> Dictionary:
 	var pc := PanelContainer.new()
-	var glass := MenuTheme.box(Color(GLASS, 0.66), 12, Color(1, 1, 1, 0.10), 12.0)
-	glass.content_margin_top = 12
-	glass.content_margin_bottom = 12
-	pc.add_theme_stylebox_override("panel", glass)
+	pc.add_theme_stylebox_override("panel", ScenicTheme.glass(false, ScenicTheme.RADIUS_PANEL, 20.0))
 	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	pc.add_child(vb)
+	var back := HomeScrim.top_link("◀  Back")
+	back.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	vb.add_child(back)
 	var title := Label.new()
-	title.add_theme_font_size_override("font_size", 30)
+	title.add_theme_font_override("font", ScenicTheme.condensed())
+	title.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BIG - 4)
 	vb.add_child(title)
-	var sub := MenuTheme.note("")
-	sub.add_theme_font_size_override("font_size", 15)
+	var sub := LessonMapPage.note("")
+	sub.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY - 1)
 	vb.add_child(sub)
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
@@ -130,13 +123,13 @@ static func content_panel() -> Dictionary:
 	var host := MarginContainer.new()
 	host.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vb.add_child(host)
-	return {"root": pc, "title": title, "sub": sub, "host": host}
+	return {"root": pc, "title": title, "sub": sub, "host": host, "back": back}
 
 
 ## Key hints and the data attribution line.
 static func footer() -> Dictionary:
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 2)
+	col.add_theme_constant_override("separation", 4)
 	var hb := HBoxContainer.new()
 	hb.add_theme_constant_override("separation", 22)
 	col.add_child(hb)
@@ -146,13 +139,19 @@ static func footer() -> Dictionary:
 		chip.add_theme_constant_override("separation", 8)
 		var key := Label.new()
 		key.text = h[0]
-		key.add_theme_font_size_override("font_size", 14)
-		key.add_theme_stylebox_override("normal", MenuTheme.box(Color(1, 1, 1, 0.14), 5, Color(1, 1, 1, 0.25), 9.0))
+		key.add_theme_font_size_override("font_size", ScenicTheme.SIZE_HINT)
+		key.add_theme_color_override("font_color", ScenicTheme.TEXT)
+		var kb := StyleBoxFlat.new()
+		kb.bg_color = Color(1, 1, 1, 0.12)
+		kb.set_corner_radius_all(5)
+		kb.content_margin_left = 7.0
+		kb.content_margin_right = 7.0
+		key.add_theme_stylebox_override("normal", kb)
 		chip.add_child(key)
 		var what := Label.new()
 		what.text = h[1]
-		what.add_theme_font_size_override("font_size", 15)
-		what.add_theme_color_override("font_color", Color(MenuTheme.TEXT, 0.85))
+		what.add_theme_font_size_override("font_size", ScenicTheme.SIZE_HINT + 1)
+		what.add_theme_color_override("font_color", ScenicTheme.DIM)
 		chip.add_child(what)
 		hb.add_child(chip)
 		if h[0] == "Esc":

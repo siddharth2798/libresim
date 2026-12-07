@@ -18,6 +18,7 @@ var _reason: Label
 var _stats: Label
 var _details: Label
 var _shown := false
+var buttons: Array[Button] = []  # Restart (filled), Watch replay, New flight
 
 
 func _ready() -> void:
@@ -32,35 +33,18 @@ func _ready() -> void:
 	_dim.mouse_filter = MOUSE_FILTER_STOP
 	add_child(_dim)
 	_card = PanelContainer.new()
-	var st := Notifications.card_style(Notifications.COLORS[Notifications.WARNING])
-	st.border_width_left = 0
-	st.border_width_top = 4
-	st.content_margin_left = 28
-	st.content_margin_right = 28
-	st.content_margin_top = 20
-	st.content_margin_bottom = 20
-	st.bg_color = Color(0.06, 0.07, 0.09, 0.94)
-	_card.add_theme_stylebox_override("panel", st)
+	_card.add_theme_stylebox_override("panel", ResultCard.style(ScenicTheme.BAD))  # UI plan C: the shared result card
 	_card.custom_minimum_size = Vector2(520, 0)
 	add_child(Notifications.centered(_card, PRESET_FULL_RECT, 0))
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 10)
 	_card.add_child(vb)
-	_title = _label(vb, 30, Notifications.COLORS[Notifications.WARNING])
-	_title.text = "CRASHED"
-	_reason = _label(vb, 19, Color.WHITE)
-	_stats = _label(vb, 15, Color(0.75, 0.8, 0.85))
-	_details = _label(vb, 14, Color(1.0, 0.8, 0.55))
-	var hb := HBoxContainer.new()
-	hb.add_theme_constant_override("separation", 10)
-	hb.alignment = BoxContainer.ALIGNMENT_CENTER
-	vb.add_child(hb)
-	for b in [["Restart  (F5)", _restart], ["Watch replay  (R)", _replay], ["New flight", _new_flight]]:
-		var btn := Button.new()
-		btn.text = b[0]
-		btn.custom_minimum_size = Vector2(150, 40)
-		btn.pressed.connect(b[1])
-		hb.add_child(btn)
+	_title = ResultCard.headline("Crashed", ResultCard.HEADLINE + 6, ScenicTheme.BAD)
+	vb.add_child(_title)
+	_reason = _label(vb, 19, ScenicTheme.TEXT)
+	_stats = _label(vb, 15, ScenicTheme.DIM)
+	_details = _label(vb, 14, ScenicTheme.WARN)
+	buttons = ResultCard.buttons(vb, [["Restart  (F5)", _restart], ["Watch replay  (R)", _replay], ["New flight", _new_flight]], 0)
 	_set_shown(false)
 
 

@@ -8,7 +8,11 @@ const DEFAULTS := {
 	"alt_unit": "ft",  # ft | m
 	"speed_unit": "kt",  # kt | km/h
 	"pressure_unit": "inHg",  # inHg | hPa
-	"hud_at_start": true,
+	"hud_at_start": true,  # before UI plan C: the bar at start; only read to carry "off" over to flight_data_style
+	"flight_data_style": "Pill",  # in flight: Pill (ui/data_pill.gd) | Strip (the full bar, ui/hud.gd) | Off; H cycles them
+	"coaching_style": "Subtitles",  # lessons: Subtitles (one line, step dots, side cues) | Card (the full lesson card); F4 shows the card
+	"reduce_motion": false,  # menus: no fades or slides (ui/motion.gd)
+	"seen_hud_tip": false,  # the one-time note that the flight data is now a pill
 	"ui_scale": "Auto",  # Auto | 100% | 125% | 150% | 200% (core/ui_scale.gd)
 	"keyboard_mode": "spring",  # spring: yoke keys re-centre on release | sticky: stay put (FlightGear)
 	"control_smoothing": "light",  # low-pass on pilot inputs before the FDM (fdm_node.gd)
@@ -48,6 +52,8 @@ const CHOICES := {
 	"control_smoothing": ["off", "light", "strong"],
 	"ui_scale": ["Auto", "100%", "125%", "150%", "200%"],
 	"edge_smoothing": ["Auto", "SMAA", "FXAA", "Off"],
+	"flight_data_style": ["Pill", "Strip", "Off"],
+	"coaching_style": ["Subtitles", "Card"],
 }
 
 static var _v := {}
@@ -67,6 +73,9 @@ static func read(cf: ConfigFile) -> Dictionary:
 	if cf:
 		for k in DEFAULTS:
 			out[k] = cf.get_value("options", k, DEFAULTS[k])
+		# UI plan C: a player who had turned the bar off at start keeps no flight data (a choice is never overridden)
+		if not cf.has_section_key("options", "flight_data_style") and cf.get_value("options", "hud_at_start", true) == false:
+			out.flight_data_style = "Off"
 	return out
 
 

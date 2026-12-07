@@ -1,11 +1,11 @@
-extends HBoxContainer
-## Start screen: Training. Pick a lesson (cards with your best stars), choose how much help you want, and start. Each
-## lesson is a short guided exercise with a step-by-step card, live target gauges, 3D markers and coach messages,
-## graded with 1-3 stars at the end (best stars are remembered in user://training.json, TrainingLogic.save_path).
-## Lessons live in training/lessons.json; the right side shows the chosen lesson: goal, what you will learn, the
-## steps, where you start (text, and the start drawn on a small airport diagram: lesson_map.gd) and the help level's
-## note (texts: lesson_info.gd). The START LESSON button is the start
-## screen's bottom bar (it calls start()), so it never scrolls out of sight; summary() is the text next to it.
+extends VBoxContainer
+## Training (UI plan C, 4.3): the side panel of the Training screen (lesson_map_page.gd), one narrow column. Pick a
+## lesson (cards with your best stars), choose how much help you want; under them the chosen lesson: goal, what you will
+## learn, the steps, where you start (text; the map behind shows it, LessonMap) and the help level's note
+## (texts: lesson_info.gd). Each lesson is a short guided exercise with a step-by-step card, live target gauges, 3D
+## markers and coach messages, graded with 1-3 stars (best stars in user://training.json, TrainingLogic.save_path).
+## Lessons live in training/lessons.json. Start lesson is the screen's start bar (it calls start()); summary() is the
+## text beside it, items() and selected() feed the map.
 
 signal changed
 signal start_requested
@@ -15,6 +15,7 @@ const ASSISTS := [
 	["light", "Hints only", "Step card, hints and callouts. No gauges or markers."],
 	["off", "Minimal", "Just the step list, graded at the end. Like a check ride."],
 ]
+const PRIMARY := "Start lesson  ▶"
 
 var _lessons: Array = []
 var _sel := 0
@@ -27,23 +28,21 @@ var _summary: Label
 var _learn: VBoxContainer
 var _steps: VBoxContainer
 var _where: Label
-var _diagram: AirportDiagram  # the lesson's start on the airport diagram (read only, LessonMap)
 var _markers: Label
 var _assist_note: Label
 var _assist := "full"
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 28)
+	add_theme_constant_override("separation", 10)
 	# the lessons written for the chosen aircraft; if it has none (a new aircraft), all of them, and
 	# starting one switches to the aircraft it is written for
 	var mine := TrainingLogic.lessons_for(str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
 	_lessons = mine if not mine.is_empty() else TrainingLogic.load_lessons()
-	_build_left()
-	_build_right()
+	_build_list()
+	_build_detail()
 	visibility_changed.connect(_when_shown)
 	if not _lessons.is_empty():
-		_cards[0].button_pressed = true
 		_select(0)
 
 
@@ -52,12 +51,24 @@ func _when_shown() -> void:
 		_refresh_stars()
 
 
-func _build_left() -> void:
-	var left := VBoxContainer.new()
-	left.custom_minimum_size = Vector2(290, 0)
-	left.add_theme_constant_override("separation", 8)
-	add_child(left)
-	left.add_child(MenuTheme.heading("Lessons"))
+func primary_text() -> String:
+	return PRIMARY
+
+
+func items() -> Array:
+	return _lessons
+
+
+func selected() -> int:
+	return _sel
+
+
+func cards() -> Array[LessonCard]:
+	return _cards
+
+
+func _build_list() -> void:
+	add_child(LessonMapPage.heading("Lessons"))
 	var group := ButtonGroup.new()
 	var stars := TrainingLogic.load_stars()
 	for i in _lessons.size():
@@ -65,109 +76,72 @@ func _build_left() -> void:
 		var c := LessonCard.new().setup(i, l, int(stars.get(l.id, 0)))
 		c.button_group = group
 		c.pressed.connect(_select.bind(i))
-		left.add_child(c)
+		add_child(c)
 		_cards.append(c)
-	left.add_child(_spaced(MenuTheme.heading("How much help?")))
+	add_child(LessonMapPage.note("Fly them in order, or pick the one you want to practise."))
+	add_child(LessonMapPage.heading("How much help?"))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	add_child(row)
 	var ag := ButtonGroup.new()
 	for a in ASSISTS:
 		var b := Button.new()
 		b.text = a[1]
+		b.toggle_mode = true
 		b.button_group = ag
-		PageStyles.list_item(b, 12.0, 7.0)
+		b.size_flags_horizontal = SIZE_EXPAND_FILL
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		PageStyles.list_item(b, 10.0, 7.0)
 		b.button_pressed = a[0] == _assist
 		b.pressed.connect(func():
 			_assist = a[0]
 			_assist_note.text = a[2]
 			changed.emit())
-		left.add_child(b)
+		row.add_child(b)
 		_help.append(b)
-	left.add_child(MenuTheme.note("Fly them in order, or pick the one you want to practise."))
+	_assist_note = LessonMapPage.note(ASSISTS[0][2])
+	add_child(_assist_note)
 
 
-func _build_right() -> void:
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = SIZE_EXPAND_FILL
-	right.custom_minimum_size = Vector2(420, 0)
-	right.add_theme_constant_override("separation", 12)
-	add_child(right)
+func _build_detail() -> void:
+	add_child(LessonMapPage.rule())
 	var head := HBoxContainer.new()
-	right.add_child(head)
+	add_child(head)
 	_title = Label.new()
 	_title.size_flags_horizontal = SIZE_EXPAND_FILL
-	MenuTheme.use_font(_title, "semibold", MenuTheme.SIZE_TITLE)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	ScenicTheme.use_font(_title, "semibold", ScenicTheme.SIZE_PANEL_TITLE)
 	head.add_child(_title)
-	_badge = MenuTheme.heading("", 13)
+	_badge = LessonMapPage.heading("")
 	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
 	head.add_child(_badge)
 	_chips = HFlowContainer.new()
-	_chips.add_theme_constant_override("h_separation", 8)
+	_chips.add_theme_constant_override("h_separation", 6)
 	_chips.add_theme_constant_override("v_separation", 6)
-	right.add_child(_chips)
-	_summary = Label.new()
-	_summary.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_summary.add_theme_font_size_override("font_size", 17)
-	right.add_child(_summary)
-	var cols := HBoxContainer.new()
-	cols.add_theme_constant_override("separation", 28)
-	right.add_child(cols)
-	var a := VBoxContainer.new()
-	a.size_flags_horizontal = SIZE_EXPAND_FILL
-	a.add_theme_constant_override("separation", 6)
-	cols.add_child(a)
-	a.add_child(MenuTheme.heading("You will learn"))
-	_learn = _list_box(a)
-	a.add_child(_spaced(MenuTheme.heading("Steps")))
-	_steps = _list_box(a)
-	var b := VBoxContainer.new()
-	b.size_flags_horizontal = SIZE_EXPAND_FILL
-	b.custom_minimum_size = Vector2(230, 0)
-	b.add_theme_constant_override("separation", 8)
-	cols.add_child(b)
-	b.add_child(MenuTheme.heading("Where you start"))
-	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", PageStyles.inset())
-	b.add_child(card)
-	var cv := VBoxContainer.new()
-	cv.add_theme_constant_override("separation", 6)
-	card.add_child(cv)
-	_diagram = AirportDiagram.new()
-	_diagram.read_only = true
-	_diagram.custom_minimum_size = Vector2(0, 120)  # compact: as wide as the card, a fixed height
-	_diagram.size_flags_horizontal = SIZE_EXPAND_FILL
-	cv.add_child(_diagram)
-	_where = _wrapped(cv, "")
-	_markers = MenuTheme.note("")
-	cv.add_child(_markers)
-	_assist_note = MenuTheme.note(ASSISTS[0][2])
-	b.add_child(_assist_note)
-	b.add_child(MenuTheme.note("Lessons start at Pune in calm, clear weather. Your free-flight setup is not changed."))
+	add_child(_chips)
+	_summary = LessonMapPage.wrapped(self, "")
+	add_child(LessonMapPage.heading("Where you start"))
+	_where = LessonMapPage.wrapped(self, "")
+	_markers = LessonMapPage.note("")
+	add_child(_markers)
+	add_child(LessonMapPage.heading("You will learn"))
+	_learn = _list_box()
+	add_child(LessonMapPage.heading("Steps"))
+	_steps = _list_box()
+	add_child(LessonMapPage.note("Lessons start in calm, clear weather. Your free-flight setup is not changed."))
 
 
-func _list_box(parent: Control) -> VBoxContainer:
+func _list_box() -> VBoxContainer:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 3)
-	parent.add_child(v)
+	add_child(v)
 	return v
-
-
-func _wrapped(parent: Control, text: String) -> Label:
-	var l := Label.new()
-	l.text = text
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(180, 0)
-	parent.add_child(l)
-	return l
-
-
-func _spaced(c: Control) -> Control:
-	var m := MarginContainer.new()
-	m.add_theme_constant_override("margin_top", 8)
-	m.add_child(c)
-	return m
 
 
 func _select(i: int) -> void:
 	_sel = i
+	if i < _cards.size() and not _cards[i].button_pressed:
+		_cards[i].button_pressed = true  # through the setter, so the group lets go of the old card (it emits toggled, not pressed)
 	var l: Dictionary = _lessons[i]
 	_title.text = l.title
 	_badge.text = LessonInfo.aircraft_name(l).to_upper()
@@ -175,29 +149,23 @@ func _select(i: int) -> void:
 		_chips.remove_child(c)
 		c.queue_free()
 	for t in LessonInfo.chips(l):
-		var p := PanelContainer.new()
-		p.add_theme_stylebox_override("panel", MenuTheme.box(Color(1, 1, 1, 0.08), 999, Color(1, 1, 1, 0.12), 12.0))
-		var lb := Label.new()
-		lb.text = t
-		p.add_child(lb)
-		_chips.add_child(p)
+		_chips.add_child(LessonMapPage.chip(t))
 	_summary.text = str(l.summary)
 	_fill(_learn, LessonInfo.learn(l), false)
 	_fill(_steps, LessonInfo.step_titles(l), true)
 	_where.text = LessonInfo.where(l)
-	LessonMap.apply(_diagram, LessonMap.spec(l))
 	_markers.text = LessonInfo.markers(l)
 	_markers.visible = _markers.text != ""
 	changed.emit()
 
 
 ## Bullets (or "1. title" lines) of a lesson's list.
-func _fill(box: VBoxContainer, items: Array, numbered: bool) -> void:
+func _fill(box: VBoxContainer, list: Array, numbered: bool) -> void:
 	for c in box.get_children():
 		box.remove_child(c)
 		c.queue_free()
-	for k in items.size():
-		_wrapped(box, ("%d.  %s" % [k + 1, items[k]]) if numbered else "•  " + str(items[k]))
+	for k in list.size():
+		LessonMapPage.wrapped(box, ("%d.  %s" % [k + 1, list[k]]) if numbered else "•  " + str(list[k]))
 
 
 func _refresh_stars() -> void:
@@ -206,14 +174,14 @@ func _refresh_stars() -> void:
 		_cards[i].set_stars(int(stars.get(_lessons[i].id, 0)), int(_lessons[i].get("minutes", 5)))
 
 
-## One line for the start screen's bar: the chosen lesson and help level.
+## One line for the start bar: the chosen lesson and help level.
 func summary() -> String:
 	if _lessons.is_empty():
 		return "No lessons found."
 	return "%s  ·  %s" % [_lessons[_sel].title, ASSISTS.filter(func(a): return a[0] == _assist)[0][1]]
 
 
-## START LESSON: write the lesson into Session.setup and ask the start screen to fly it.
+## Start lesson: write the lesson into Session.setup and ask the start screen to fly it.
 func start() -> void:
 	if _lessons.is_empty():
 		return

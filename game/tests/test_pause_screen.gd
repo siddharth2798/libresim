@@ -1,11 +1,13 @@
 extends Node
-## Full-screen pause (ui/pause_menu.gd): open / close state, Esc levels, key swallowing, the
-## "click again" confirm, the page list and that the embedded panels build in embedded mode.
+## Full-screen pause (ui/pause_menu.gd, UI plan C 4.7): open / close state, Esc levels, key swallowing, the menu groups,
+## pages as sheets, the shared confirm card for Restart / Main menu / Quit, the page list and that the embedded panels
+## build in embedded mode.
 ## Built headless without frames, so layout is checked by screenshots (tests/showcase_scenes.gd
 ## "pause_*"), not here.
 
 const Pause := preload("res://ui/pause_menu.gd")
 const Pages := preload("res://ui/pause_pages.gd")
+const Summary := preload("res://ui/pause_summary.gd")
 
 
 class StubFdm extends Node:
@@ -16,6 +18,10 @@ class StubFdm extends Node:
 class StubFlight extends Node:
 	var fdm_node := StubFdm.new()
 	var _apt := "VAJJ"
+	var resets := 0
+
+	func _reset() -> void:
+		resets += 1
 
 
 func _make() -> Control:
@@ -106,14 +112,75 @@ func test_esc_cancels_a_pending_confirm_first() -> String:
 	var p := _make()
 	var err := ""
 	p.open()
-	p._act("quit")  # first click only arms it; the game must still be running (this test is running)
-	if p._armed != "quit" or p._nav["quit"].text == "Quit game":
-		err = "Quit game should ask for a second click"
+	p._act("quit")  # only asks; the game must still be running (this test is running)
+	var q: ConfirmCard = p._confirm
+	if q == null or q.get_parent() != p or q.action_text != "Quit game" or not p.modal_open():
+		err = "Quit game should ask first, with the shared confirm card over the pause screen"
 	p._input(_key(KEY_ESCAPE))
-	if err == "" and (p._armed != "" or p._nav["quit"].text != "Quit game" or not p.visible):
-		err = "Esc should only cancel the confirmation"
+	if err == "" and (p._confirm != null or not p.visible or p.cur != "home"):
+		err = "Esc should only answer the question with Go back"
 	_free(p)
 	return err
+
+
+## UI plan C 4.7: Resume first, then the three groups in order; a page item opens a sheet (the menu and numbers go), Back
+## returns to the menu with the item focused; moving the focus down the menu opens nothing.
+func test_menu_groups_and_pages_open_as_sheets() -> String:
+	var groups := Pages.ITEMS.filter(func(it): return it.has("group")).map(func(it): return it.group)
+	if Pages.ITEMS[0].get("id", "") != "resume" or groups != ["This flight", "Game", "Leave"]:
+		return "Resume, then This flight, Game, Leave: %s" % [groups]
+	var p := _make()
+	var err := ""
+	p.open()
+	p._on_nav_focus("options")
+	if p.cur != "home" or p._sheet.visible:
+		err = "focusing an item must not open its page (no preview)"
+	p._on_nav("options")
+	if err == "" and (p.cur != "options" or not p._sheet.visible or p._menu.visible or p._stats.visible or p._title.text != "Options"):
+		err = "Options opens as a sheet: the menu and the numbers hide"
+	p.back()
+	if err == "" and (p.cur != "home" or not p._menu.visible or p._sheet.visible or get_viewport().gui_get_focus_owner() != p._nav["options"]):
+		err = "Back returns to the menu with Options focused"
+	_free(p)
+	return err
+
+
+func test_restart_asks_and_restarts_only_on_yes() -> String:
+	var p := _make()
+	var f: Node = p.get("flight")
+	var err := ""
+	p.open()
+	p._act("restart")
+	if p._confirm == null or f.resets != 0:
+		err = "Restart asks first"
+	else:
+		p._confirm.go_back_btn.pressed.emit()
+		if p._confirm != null or f.resets != 0 or not p.visible:
+			err = "Go back keeps the flight paused and does not restart"
+	if err == "":
+		p._act("restart")
+		p._confirm.action_btn.pressed.emit()
+		if f.resets != 1 or p.visible or p._confirm != null:
+			err = "Restart on the card restarts the flight and closes the pause screen (resets %d)" % f.resets
+	_free(p)
+	return err
+
+
+## Screenshot review: at 1280 x 720 (100 %) the menu scrolled and hid Quit game. The whole menu must fit what is left
+## between the header and the footer (720 less margins 48, header about 70, footer about 55, gaps 36: about 510 units).
+func test_menu_fits_720_without_scrolling() -> String:
+	var Layout := load("res://ui/pause_layout.gd")
+	var m: Dictionary = Layout.menu(Pages.ITEMS, func(_id): pass, func(_id): pass)
+	add_child(m.root)
+	var need: float = m.root.get_combined_minimum_size().y
+	m.root.free()
+	return "" if need <= 500.0 else "the pause menu needs %.0f units; 1280 x 720 leaves about 510" % need
+
+
+func test_fuel_left_reads_the_aircrafts_unit() -> String:
+	var gal := Summary.fuel_text(2.72 * 31.0, {"fuel_kg_per_gal": 2.72})
+	var kg := Summary.fuel_text(6420.0, {"fuel_unit": "kg", "fuel_kg_per_gal": 1.0})
+	return "" if gal == "31 gal" and kg == "6,420 kg" else "fuel: '%s' / '%s'" % [gal, kg]
 
 
 func test_other_keys_are_swallowed_but_navigation_keys_pass() -> String:
@@ -149,8 +216,11 @@ func test_held_keys_do_not_fly_the_aircraft_while_paused() -> String:
 func test_every_item_is_well_formed() -> String:
 	var ids := {}
 	for it in Pages.ITEMS:
-		if it.has("sep"):
+		if it.has("group"):
 			continue
+		var q: Array = it.get("confirm", [])
+		if not q.is_empty() and (q.size() != 3 or str(q[1]).length() < 10):
+			return "%s: a question needs a title, one sentence of reason and the action" % it.id
 		if ids.has(it.id):
 			return "duplicate item " + it.id
 		ids[it.id] = true
@@ -175,7 +245,8 @@ func test_pages_are_built_once_and_only_the_current_one_shows() -> String:
 		err = "expected 3 built pages, got %s" % [p._pages.keys()]
 	else:
 		for k in p._pages:
-			if p._pages[k].visible != (k == "options"):
+			var shown: bool = p._stats.visible if k == "home" else p._pages[k].visible  # home sits in the numbers column
+			if shown != (k == "options"):
 				err = "page %s visibility is wrong" % k
 	p.close()
 	_free(p)
