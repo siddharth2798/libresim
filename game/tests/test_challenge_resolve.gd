@@ -82,9 +82,10 @@ func test_card_numbers_are_the_sims_numbers() -> String:
 	if app.good != [vapp - 3.0, vapp + 3.0]:
 		return "approach band %s" % [app.good]
 	# a texts' {n} / {step} stay for the run time
-	var ils_rule: String = ChallengeCatalog.find("ils_mumbai_night").abort[2].reason
-	if not ils_rule.contains("{n}") or not ils_rule.contains("{step}"):
-		return "{n} and {step} must survive the templates"
+	# (the Mumbai ILS is the A320's: its before-the-runway rule is the one that names the step)
+	var ils_rules: Array = ChallengeCatalog.find("ils_mumbai_night").abort.filter(func(r): return str(r.reason).begins_with("You touched the ground during the approach"))
+	if ils_rules.size() != 1 or not ils_rules[0].reason.contains("{n}") or not ils_rules[0].reason.contains("{step}"):
+		return "{n} and {step} must survive the templates: %s" % [ils_rules]
 	return ""
 
 
@@ -113,18 +114,26 @@ func test_wind_direction_comes_from_the_runway_heading() -> String:
 		if w.wind_dir_deg != c[4] or w.wind_kt != c[5]:
 			return "runway %.2f head %s cross %s %s: got %s, wanted %s / %s" % [c[0], c[1], c[2], c[3], w, c[4], c[5]]
 	# every challenge written with a wind block: its components, recomputed from the derived direction, are the ones written
+	# (for each aircraft that flies it: the A320's own block when its per_aircraft patch states one, else the base block; the Mumbai
+	# ILS is A320-only, so find(id) is the A320's challenge and the base block is checked for the Cessna's resolve of it as well)
 	for raw in _json().challenges:
-		var block = raw.setup.get("wind", null)
-		if block == null:
-			continue
-		var ch := ChallengeCatalog.find(raw.id)
-		var hdg := float(_rw(ch.setup).hdg)
-		var rel := deg_to_rad(float(ch.setup.wind_dir_deg) - hdg)
-		var head: float = float(ch.setup.wind_kt) * cos(rel)
-		var cross: float = float(ch.setup.wind_kt) * sin(rel)
-		var want_cross: float = float(block.cross_kt) * (-1.0 if block.side == "left" else 1.0)
-		if absf(head - float(block.head_kt)) > 0.6 or absf(cross - want_cross) > 0.6:
-			return "%s: wind %s/%s on %.1f gives head %.1f cross %.1f, written %s" % [raw.id, ch.setup.wind_dir_deg, ch.setup.wind_kt, hdg, head, cross, block]
+		for ac in ["c172", "a320"]:
+			var block = raw.setup.get("wind", null)
+			var patch = raw.get("per_aircraft", {}).get(ac, {}).get("setup", {})
+			if patch is Dictionary and patch.has("wind"):
+				block = patch.wind
+			if block == null:
+				continue
+			var ch := ChallengeCatalog.find(raw.id, ac)
+			if ch.is_empty():
+				continue  # it does not resolve for that aircraft (a stop line past the runway)
+			var hdg := float(_rw(ch.setup).hdg)
+			var rel := deg_to_rad(float(ch.setup.wind_dir_deg) - hdg)
+			var head: float = float(ch.setup.wind_kt) * cos(rel)
+			var cross: float = float(ch.setup.wind_kt) * sin(rel)
+			var want_cross: float = float(block.cross_kt) * (-1.0 if block.side == "left" else 1.0)
+			if absf(head - float(block.head_kt)) > 0.6 or absf(cross - want_cross) > 0.6:
+				return "%s (%s): wind %s/%s on %.1f gives head %.1f cross %.1f, written %s" % [raw.id, ac, ch.setup.wind_dir_deg, ch.setup.wind_kt, hdg, head, cross, block]
 	var f := ChallengeSetup.facts(ChallengeCatalog.find("xwind_pune").setup, _rw(ChallengeCatalog.find("xwind_pune").setup))
 	return "" if f.wind_side == "right" and f.lee_side == "left" and absf(float(f.xwind_kt) - 15.0) < 0.1 else "xwind_pune facts: %s" % [f]
 

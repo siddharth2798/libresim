@@ -78,13 +78,30 @@ static func entry(bests: Dictionary, id: String, aircraft := "") -> Dictionary:
 	return e if e is Dictionary else {}
 
 
-## The highest saved entry of a challenge over every aircraft ({} when not flown): the home card's "best".
-static func entry_any(bests: Dictionary, id: String) -> Dictionary:
-	var top := entry(bests, id)
-	for k in bests:
-		if str(k).begins_with(id + "@") and bests[k] is Dictionary and (top.is_empty() or int(bests[k].get("best", 0)) > int(top.get("best", 0))):
-			top = bests[k]
+## The highest saved entry of a challenge over every aircraft ({} when not flown): the home card's "best". `offered`: the aircraft
+## the challenge is flown in now (its "aircraft" list); a best saved in another one (the Cessna's of the Mumbai ILS, dropped) is
+## ignored, not deleted. Empty = every aircraft.
+static func entry_any(bests: Dictionary, id: String, offered: Array = []) -> Dictionary:
+	var top := {}
+	var seen := {}
+	for a in (offered if not offered.is_empty() else [AircraftDef.DEFAULT_ID] + _flown_in(bests, id)):
+		var k := best_key(id, str(a))
+		if seen.has(k):
+			continue
+		seen[k] = true
+		var e := entry(bests, id, str(a))
+		if not e.is_empty() and (top.is_empty() or int(e.get("best", 0)) > int(top.get("best", 0))):
+			top = e
 	return top
+
+
+## The aircraft ids with a saved "id@aircraft" entry of the challenge.
+static func _flown_in(bests: Dictionary, id: String) -> Array:
+	var out := []
+	for k in bests:
+		if str(k).begins_with(id + "@"):
+			out.append(str(k).substr(id.length() + 1))
+	return out
 
 
 static func best_of(id: String, aircraft := "") -> int:

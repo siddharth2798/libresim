@@ -232,7 +232,7 @@ func _fill() -> void:
 	title_label.text = str(ch.get("title", ""))
 	var offered := _offered()
 	for id in challenge_btns:
-		var n := Leaderboard.count_scores(boards, id)
+		var n := Leaderboard.count_scores(boards, id, ChallengeFit.candidates(ChallengeCatalog.find(id)))  # only the aircraft it is flown in
 		var b: Button = challenge_btns[id]
 		b.button_pressed = id == challenge_id
 		(b.get_meta("sub") as Label).text = "No scores yet" if n == 0 else "%d score%s" % [n, "" if n == 1 else "s"]

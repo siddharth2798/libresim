@@ -43,7 +43,10 @@ func test_fit_table_for_the_five_challenges() -> String:
 			var c := ChallengeFit.check(ch, ac)
 			print("    %-18s %-12s %6s %6s %5s %6s %6s %6s %-5s  %s" % [id, ac, _m(c.has.length_m), _m(c.has.width_m), _m(c.needs.da_ft),
 				_m(c.needs.landing_m), _m(c.needs.required_m), _m(c.needs.width_m), c.fits, "; ".join(c.reasons)])
-			if ac == "c172" and not c.ok:
+			if ac == "c172" and id == "ils_mumbai_night":  # the Mumbai ILS is the A320's alone: the Cessna fits the runway but is not a candidate
+				if c.ok or not c.fits or c.written or c.reasons != ["Not yet written for this aircraft"]:
+					return "ils_mumbai_night is A320-only: the Cessna fits the runway but is not written for it: %s" % [c]
+			elif ac == "c172" and not c.ok:
 				return "%s: the Cessna must fit its own challenge: %s" % [id, c.reasons]
 			if ac == "a320" and id in ["spot_juhu", "short_konkan"] and c.fits:
 				return "%s: the A320 cannot land on a %d m runway (needs %d m)" % [id, c.has.length_m, c.needs.required_m]

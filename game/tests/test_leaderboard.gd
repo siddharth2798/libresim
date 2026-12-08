@@ -93,6 +93,32 @@ func test_the_aircraft_have_their_own_boards() -> String:
 	return "" if Leaderboard.count_scores(b, "xwind_pune") == 3 else "a challenge counts the scores of every aircraft (%d)" % Leaderboard.count_scores(b, "xwind_pune")
 
 
+## The Mumbai ILS is the A320's alone: a score saved in the Cessna before that stays in the file but is not counted, not ranked and
+## not the home card's best.
+func test_scores_in_an_aircraft_the_challenge_dropped_are_ignored_not_deleted() -> String:
+	var ils := "ils_mumbai_night"
+	var st := F.store("dropped", [["Asha", "blue", {ils: F.entry(900, "2026-12-01", 3), ils + "@a320": F.entry(700, "2026-12-02", 1)}],
+		["Rohan", "amber", {ils: F.entry(800, "2026-12-03", 2)}]])
+	var b := Leaderboard.load_all(st)
+	var offered: Array = ChallengeFit.candidates(ChallengeCatalog.find(ils))
+	if offered != ["a320"]:
+		return "the Mumbai ILS is offered in the A320 only: %s" % [offered]
+	if Leaderboard.count_scores(b, ils) != 3 or Leaderboard.count_scores(b, ils, offered) != 1:
+		return "3 saved scores, 1 in the offered aircraft: %d / %d" % [Leaderboard.count_scores(b, ils), Leaderboard.count_scores(b, ils, offered)]
+	if Leaderboard.count_scores(b, ils, ["a320", "a320"]) != 1 or Leaderboard.count_scores(b, "xwind_pune", offered) != 0:
+		return "a listed aircraft counts once; another challenge's keys do not count"
+	var asha: Dictionary = b[0].bests
+	if int(ChallengeScore.entry_any(asha, ils).best) != 900 or int(ChallengeScore.entry_any(asha, ils, offered).best) != 700:
+		return "the home card's best is over the offered aircraft only: %s / %s" % [ChallengeScore.entry_any(asha, ils).get("best"), ChallengeScore.entry_any(asha, ils, offered).get("best")]
+	if not ChallengeScore.entry_any(b[1].bests, ils, offered).is_empty():
+		return "Rohan flew only the dropped Cessna version: not flown"
+	var info := HomeShortcuts.challenge_info(ChallengeCatalog.load_all(), b[1].bests)
+	if not info.is_empty():
+		return "the Challenges card does not count a dropped aircraft's best: %s" % [info]
+	var kept := Leaderboard.read_file(st.path_of(F.id_of(st, "Rohan"), ChallengeScore.SAVE_FILE))
+	return "" if kept.has(ils) and Leaderboard.best_rows(b, ils, "a320").size() == 1 else "nothing is deleted, the A320 board has Asha alone"
+
+
 func test_a_finished_run_that_was_not_written_is_still_on_the_board() -> String:
 	var st := F.store("over", [["Asha", "blue", {J: F.entry(700, "2026-12-01", 1)}]])
 	var asha := F.id_of(st, "Asha")

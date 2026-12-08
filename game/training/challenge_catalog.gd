@@ -102,6 +102,14 @@ const OWN_AIRCRAFT_KEYS := ["fuel_gal", "copilot_kg", "rear_kg", "baggage_kg", "
 const PAYLOAD_KEYS := ["fuel_gal", "copilot_kg", "rear_kg", "baggage_kg", "cabin_kg", "cargo_kg"]
 
 
+## Has challenge `id` a per_aircraft patch for `aircraft`? Its numbers are then the patch's own (the A320's payload, weight and
+## measured landing distance), also when the aircraft is the first candidate (ils_mumbai_night is written for the A320 only,
+## its base entry is the old Cessna text that the patch replaces).
+static func has_variant(id: String, aircraft: String) -> bool:
+	load_all()
+	return (_raw_of(id).get("per_aircraft", {}) as Dictionary).has(aircraft)
+
+
 ## The setup keys the per_aircraft patch of `aircraft` states for challenge `id` (what that aircraft has of its own).
 static func variant_setup_keys(id: String, aircraft: String) -> Array:
 	var patch = _raw_of(id).get("per_aircraft", {}).get(aircraft, {})

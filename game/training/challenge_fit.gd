@@ -69,11 +69,12 @@ static func required_m(perf: Dictionary, sigma: float) -> float:
 
 
 ## The landing weight (kg) a challenge flies `def` at when its own per_aircraft block states the payload (empty mass + fuel + cabin +
-## cargo + the rest, from the aircraft's own data), else 0. The challenge's own (first candidate) payload is never read: it is in that
-## aircraft's units and is the weight its book distance already stands for.
+## cargo + the rest, from the aircraft's own data), else 0. The base entry's payload is never read (no patch for the aircraft): it is in
+## the first Cessna-style aircraft's units and is the weight its book distance already stands for. A patch counts also for the first
+## candidate (ils_mumbai_night is written for the A320 only).
 static func stated_weight_kg(ch: Dictionary, aircraft_id: String, def: AircraftDef) -> float:
 	var id := str(ch.get("id", ""))
-	if id == "" or aircraft_id == str(candidates(ch)[0]) or not "fuel_gal" in ChallengeCatalog.variant_setup_keys(id, aircraft_id):
+	if id == "" or not "fuel_gal" in ChallengeCatalog.variant_setup_keys(id, aircraft_id):
 		return 0.0
 	var v := ChallengeCatalog.find(id, aircraft_id)
 	if v.is_empty():
@@ -98,9 +99,9 @@ static func weight_scale(perf: Dictionary, kg: float) -> float:
 ## data, visible on the card and checked by a test; the dispatch factor of the book distance is the rule everywhere else.
 static func measured(ch: Dictionary, aircraft_id: String) -> Dictionary:
 	var id := str(ch.get("id", ""))
-	if id == "" or aircraft_id == str(candidates(ch)[0]):
+	if id == "" or not ChallengeCatalog.has_variant(id, aircraft_id):  # no patch: the base entry's own aircraft, nothing measured
 		return {}
-	var f = ChallengeCatalog.find(id, aircraft_id).get("fit", {})
+	var f =ChallengeCatalog.find(id, aircraft_id).get("fit", {})
 	return f if f is Dictionary and float(f.get("landing_m", 0.0)) > 0.0 else {}
 
 

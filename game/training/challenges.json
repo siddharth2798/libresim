@@ -122,7 +122,7 @@
     },
     {
       "id": "ils_mumbai_night",
-      "aircraft": ["c172", "a320"],
+      "aircraft": ["a320"],
       "title": "Monsoon ILS into Mumbai",
       "summary": "Night, heavy rain and a {cloud_base_ft} ft cloud base. Fly the ILS to runway {runway} by instruments and land when the approach lights appear.",
       "goal": "Fly the ILS by instruments through the cloud, see the lights at {dh_ft} ft and land.",

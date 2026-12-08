@@ -106,6 +106,31 @@ func test_challenge_command_line() -> String:
 	return err
 
 
+## The Mumbai ILS is flown in the A320 only: no --aircraft picks the A320 (also when Free flight is the Cessna), --aircraft=c172 is
+## refused ("Not yet written for this aircraft", the reason any aircraft that fits the runway but is not a candidate gets).
+func test_the_mumbai_ils_command_line_picks_the_a320_and_refuses_the_cessna() -> String:
+	var keep_setup: Dictionary = Session.setup.duplicate(true)
+	var keep_backup: Dictionary = Session._lesson_backup.duplicate(true)
+	Session._lesson_backup = {}
+	Session.setup.aircraft = "c172"
+	var err := ""
+	var ch := ChallengeCatalog.find("ils_mumbai_night")
+	var why := ChallengeFit.refusal(ch, "c172")
+	if ChallengeFit.candidates(ch) != ["a320"] or why != "Not yet written for this aircraft":
+		err = "the Cessna fits the runway but is refused for the Mumbai ILS: not written for it: '%s'" % why
+	elif TrainingCli.apply({"challenge": "ils_mumbai_night", "aircraft": "c172"}) or Session.training != "" or Session.setup.aircraft != "c172":
+		err = "--aircraft=c172 starts nothing and leaves the setup alone (%s, %s)" % [Session.training, Session.setup.aircraft]
+	elif not TrainingCli.apply({"challenge": "ils_mumbai_night"}) or Session.training != "ils_mumbai_night" or Session.setup.aircraft != "a320":
+		err = "no --aircraft: the challenge starts in the A320 (%s, %s)" % [Session.training, Session.setup.aircraft]
+	Session.end_lesson()
+	if err == "" and (not TrainingCli.apply({"challenge": "ils_mumbai_night", "aircraft": "a320"}) or Session.setup.aircraft != "a320"):
+		err = "--aircraft=a320 starts it"
+	Session.end_lesson()
+	Session.setup = keep_setup
+	Session._lesson_backup = keep_backup
+	return err
+
+
 func test_score_item_bands() -> String:
 	var cases := [
 		[0.0, [-3, 3], [-8, 8], 1.0], [3.0, [-3, 3], [-8, 8], 1.0], [8.0, [-3, 3], [-8, 8], 0.4], [-8.0, [-3, 3], [-8, 8], 0.4],

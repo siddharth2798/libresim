@@ -127,6 +127,77 @@ func test_a_challenge_nobody_has_flown_shows_the_empty_note() -> String:
 	return "" if not p.empty_label.visible and p.rows.size() == 4 else "the note goes when there are scores"
 
 
+## Scores of the Mumbai ILS: Asha and Rohan flew it in the Cessna before it became the A320's alone; Asha and Meera in the A320.
+func _ils_store(tag: String) -> PilotStore:
+	return F.store(tag, [
+		["Asha", "blue", {"ils_mumbai_night": F.entry(950, "2026-12-01", 3), "ils_mumbai_night@a320": F.entry(700, "2026-12-08", 2)}],
+		["Rohan", "amber", {"ils_mumbai_night": F.entry(880, "2026-12-02", 1)}],
+		["Meera", "green", {"ils_mumbai_night@a320": F.entry(650, "2026-12-03", 1)}]])
+
+
+func test_the_mumbai_ils_opens_on_the_a320_and_ignores_the_old_cessna_scores() -> String:
+	var st := _ils_store("ils")
+	var p := _page(st, "ils_mumbai_night", "c172")  # a Cessna asked for: the challenge does not offer it
+	if p.aircraft != "a320":
+		return "opens on the A320, not the Cessna: '%s'" % p.aircraft
+	var cess: Button = p.aircraft_btns["c172"]
+	if not cess.disabled or not cess.text.ends_with("(not offered)") or p.aircraft_btns["a320"].disabled or p.aircraft_btns["a320"].text.contains("not offered"):
+		return "the Cessna toggle is '(not offered)' and off, the A320 is on: '%s' / '%s'" % [cess.text, p.aircraft_btns["a320"].text]
+	if _names(p) != ["Asha", "Meera"] or p.empty_label.visible:
+		return "the A320 board only (the Cessna 950 and 880 are not shown): %s" % [_names(p)]
+	var sub := (p.challenge_btns["ils_mumbai_night"].get_meta("sub") as Label).text
+	if sub != "2 scores":
+		return "the count is the A320's two scores, not the file's four: '%s'" % sub
+	p.select_aircraft("c172")
+	if p.aircraft != "a320":
+		return "the Cessna cannot be chosen"
+	p.select("spot_juhu")
+	p.select("ils_mumbai_night")
+	if p.aircraft != "a320" or _names(p) != ["Asha", "Meera"]:
+		return "back on the Mumbai ILS it is the A320 again: %s %s" % [p.aircraft, _names(p)]
+	var kept := Leaderboard.read_file(st.path_of(F.id_of(st, "Rohan"), ChallengeScore.SAVE_FILE))
+	return "" if kept.has("ils_mumbai_night") else "the old Cessna score is not deleted"
+
+
+func test_the_mumbai_ils_tile_and_start_belong_to_the_a320() -> String:
+	var lm := _open_challenges(_ils_store("ils_tile"))
+	var page = lm.pages[0]
+	var i := -1
+	for k in page._list.size():
+		if page._list[k].id == "ils_mumbai_night":
+			i = k
+	page._select(i)
+	var card: LessonCard = page._cards[i]
+	if card.chip_text != "1st of 2":  # Asha 700 and Meera 650 in the A320; the Cessna 950 / 880 are not ranked
+		return "the rank chip is the A320 board's: '%s'" % card.chip_text
+	var labels := card.find_children("*", "Label", true, false).map(func(l): return (l as Label).text)
+	if not "·  best 700" in labels or not "★★☆" in labels:
+		return "the tile shows the A320 best 700 and two stars, not the Cessna's 950: %s" % [labels]
+	if not page._best.text.contains("700 / 1000") or page.pick_of(page._list[i]) != "a320":
+		return "the best line is the A320's: '%s' / %s" % [page._best.text, page.pick_of(page._list[i])]
+	if page._aircraft._seg.visible or not page._badge.visible or not page._badge.text.contains("A320"):
+		return "one aircraft: the badge names the A320 and there is no row"
+	if page._aircraft._note.text.contains("A320") or not page._aircraft._note.text.contains("Not yet written for this aircraft"):
+		return "the note says the Cessna is not offered: '%s'" % page._aircraft._note.text
+	var asked := []
+	page.leaderboard_requested.connect(func(id: String, ac: String): asked.append([id, ac]))
+	page.open_leaderboard()
+	if asked != [["ils_mumbai_night", "a320"]]:
+		return "the Leaderboard button opens on the A320: %s" % [asked]
+	for c in page.start_requested.get_connections():  # the real handler would load the flight scene
+		page.start_requested.disconnect(c.callable)
+	var keep: Dictionary = Session.setup.duplicate(true)
+	var keep_backup: Dictionary = Session._lesson_backup.duplicate(true)
+	Session._lesson_backup = {}
+	Session.setup.aircraft = "c172"  # the Free-flight aircraft is the Cessna: the challenge still flies the A320
+	page.start()
+	var err := "" if Session.setup.aircraft == "a320" and Session.training == "ils_mumbai_night" else "START flies the A320: %s %s" % [Session.setup.aircraft, Session.training]
+	Session.end_lesson()
+	Session.setup = keep
+	Session._lesson_backup = keep_backup
+	return err
+
+
 func test_the_footer_names_the_star_thresholds() -> String:
 	var p := _page(_store(), "spot_juhu")
 	return "" if p.foot_label.text.contains("3 from %d points, 2 from %d" % [ChallengeScore.STAR3, ChallengeScore.STAR2]) else "footer: %s" % p.foot_label.text

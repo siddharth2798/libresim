@@ -14,9 +14,10 @@ func _fly(run: Dictionary, snap: Dictionary, secs: float) -> Dictionary:
 	return {}
 
 
+## A stable A320 on the ILS (the Mumbai ILS is the A320's: CONF FULL, Vapp 138 kt, about 700 ft a minute down, hand-flown).
 func _approach(extra: Dictionary) -> Dictionary:
 	var s := {"hat": 800.0, "agl": 800.0, "alt": 820.0, "dist": 4000.0, "along": -4000.0, "loc": 0.0, "gs_dots": 0.0,
-		"ils_ok": 1.0, "ias": 80.0, "wow": 0.0, "rem": 7000.0, "cross": 0.0}
+		"ils_ok": 1.0, "ias": 138.0, "vs": -700.0, "flaps": 5.0, "ap": 0.0, "wow": 0.0, "rem": 7000.0, "cross": 0.0}
 	s.merge(extra, true)
 	return s
 

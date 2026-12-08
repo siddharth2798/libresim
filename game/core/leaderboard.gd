@@ -157,13 +157,22 @@ static func points(n: int) -> String:
 	return "%d point%s" % [n, "" if n == 1 else "s"]
 
 
-## How many scores (a pilot's best in an aircraft) the challenge has, over every aircraft.
-static func count_scores(boards: Array, id: String) -> int:
+## How many scores (a pilot's best in an aircraft) the challenge has, over the aircraft `offered` (its "aircraft" list: a score
+## saved in an aircraft it is no longer flown in is not counted), or over every aircraft when `offered` is empty.
+static func count_scores(boards: Array, id: String, offered: Array = []) -> int:
 	var n := 0
 	for b in boards:
-		for k in b.bests:
-			if str(k) == id or str(k).begins_with(id + "@"):
-				n += 1
+		if offered.is_empty():
+			for k in b.bests:
+				if str(k) == id or str(k).begins_with(id + "@"):
+					n += 1
+		else:
+			var keys := {}  # a key once, whatever the list says
+			for a in offered:
+				keys[ChallengeScore.best_key(id, str(a))] = true
+			for k in keys:
+				if b.bests.has(k):
+					n += 1
 	return n
 
 

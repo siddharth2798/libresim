@@ -13,7 +13,7 @@ const DELIBERATE := {
 	"xwind_pune": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"],
 		["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320) was added: the Cessna's own challenge is unchanged"]],
 	"ils_mumbai_night": [
-		["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320) was added: the Cessna's own challenge is unchanged"],
+		["aircraft", ["a320"], "the Cessna version was dropped: the Mumbai ILS is flown in the A320 only (the base entry stays the Cessna text, per_aircraft.a320 is what is flown)"],
 		["setup.temp_c", 27.0, "was inherited from the pilot; a monsoon night in Mumbai is about 27 C at sea level"],
 		["setup.qnh_hpa", 1004.0, "was inherited from the pilot; monsoon pressure is low, 1004 hPa"]],
 	"spot_juhu": [
@@ -26,6 +26,10 @@ const DELIBERATE := {
 		["aircraft", ["c172", "a320"],"the A320 variant (per_aircraft.a320, flown light) was added: the Cessna's own challenge is unchanged"], ["summary", "A 1,200 m strip at 2,280 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
 		"the card said 2,260 ft; the threshold is 694 m = 2,277 ft in the runway data, so it is {elev_ft:10} now"]],
 }
+
+
+## Challenges flown in the A320 only: their base entry (still the Cessna's text and numbers, resolved with no variant) is compared.
+const A320_ONLY := ["ils_mumbai_night"]
 
 
 func _frozen() -> Array:
@@ -82,6 +86,11 @@ func test_resolved_challenges_match_the_frozen_copy() -> String:
 		for ch in DELIBERATE.get(id, []):
 			_set_path(want, ch[0], ch[1])
 		var got := ChallengeCatalog.find(id)
+		if id in A320_ONLY:  # find() is the A320's challenge now: the base entry, resolved for the Cessna, is what the frozen copy guards
+			var res := ChallengeCatalog.resolve_raw(ChallengeCatalog._raw_of(id), "c172")
+			if not res.errors.is_empty():
+				return "%s: the base entry does not resolve: %s" % [id, res.errors[0]]
+			got = res.entry
 		if got.is_empty():
 			return "%s is missing" % id
 		var d := _diff(got, want, id)

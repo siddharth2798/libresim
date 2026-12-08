@@ -113,7 +113,7 @@ static func challenge_info(list: Array, bests: Dictionary) -> Dictionary:
 	var top := {}
 	var n := 0
 	for c in list:
-		var e: Dictionary = ChallengeScore.entry_any(bests, str(c.id))  # best over every aircraft it was flown in
+		var e: Dictionary = ChallengeScore.entry_any(bests, str(c.id), c.get("aircraft", []))  # best over the aircraft it is flown in
 		if e.is_empty():
 			continue
 		n += 1
