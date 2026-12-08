@@ -192,6 +192,7 @@ func _reset() -> void:
 	$Systems/Failures.restart()
 	$Systems/Icing.reset()
 	$Training.restart()
+	$FlightLog.restart()  # a new section of the flight log
 
 
 ## Fuel and payload from the flight setup (aircraft page).

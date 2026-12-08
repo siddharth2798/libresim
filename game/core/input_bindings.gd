@@ -1,7 +1,7 @@
 class_name InputBindings
 extends RefCounted
 ## Joystick / gamepad binding table: action -> binding dictionary, plus the axis
-## shaping maths (invert, deadzone, expo) and load/save (user://input_bindings.json).
+## shaping maths (invert, deadzone, expo) and load/save (input_bindings.json in the current pilot's folder, core/pilots.gd).
 ## Button binding: {button, device, guid, name, invert}: invert swaps pressed and released (a switch wired the other way round).
 ## Axis binding:   {axis, device, guid, name, invert, deadzone, expo, range, lo, hi}
 ##   range "full" -1..1 -> -1..1 (stick), "half" -1..1 -> 0..1 (throttle lever),
@@ -20,7 +20,7 @@ extends RefCounted
 ## A binding finds its pad by guid, else by name (case-insensitive substring of the pad's
 ## name, set by profiles for pads that are not plugged in yet), else by device index.
 
-const PATH := "user://input_bindings.json"
+const FILE := "input_bindings.json"
 const VERSION := 1
 
 ## Axis actions -> the Props they drive.
@@ -298,7 +298,9 @@ static func describe(b: Dictionary) -> String:
 	return "—"
 
 
-static func save_to(table: Dictionary, path := PATH) -> bool:
+## `path` "" = the current pilot's file (every caller outside tests).
+static func save_to(table: Dictionary, path := "") -> bool:
+	path = Pilots.resolve(path, FILE)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_warning("InputBindings: cannot write %s" % path)
@@ -308,14 +310,15 @@ static func save_to(table: Dictionary, path := PATH) -> bool:
 
 
 ## save_to, then bump `input/bindings_rev` so a running JoystickControls reloads the table.
-static func save_bump(table: Dictionary, path := PATH) -> bool:
+static func save_bump(table: Dictionary, path := "") -> bool:
 	var ok := save_to(table, path)
 	Props.set_v("input/bindings_rev", int(Props.get_v("input/bindings_rev", 0)) + 1)
 	return ok
 
 
 ## Load a table; missing actions / keys are filled from the defaults, so old files keep working.
-static func load_from(path := PATH, profile := "gamepad") -> Dictionary:
+static func load_from(path := "", profile := "gamepad") -> Dictionary:
+	path = Pilots.resolve(path, FILE)
 	var t := defaults(profile)
 	if not FileAccess.file_exists(path):
 		return t

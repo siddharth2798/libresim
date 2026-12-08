@@ -37,7 +37,7 @@ func teardown() -> void:
 	_nodes.clear()
 	if _kept:
 		CaptainDetect.pads_provider = Callable()
-		CaptainDetect.bindings_path = InputBindings.PATH
+		CaptainDetect.bindings_path = ""
 		CaptainMap.learned_path = "user://captain_map_learned.json"
 		CaptainMap.reload_learned()
 		_clean()

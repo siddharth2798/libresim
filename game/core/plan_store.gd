@@ -1,14 +1,19 @@
 class_name PlanStore
 extends RefCounted
-## Saved route plans of the Free-flight Route step: one JSON file per plan in `dir` (user://plans/; tests point it
-## elsewhere). A plan file: {version, name, departure (setup.airport), aircraft, created (ISO local time), route
+## Saved route plans of the Free-flight Route step: one JSON file per plan in `dir` ("" = the current pilot's plans/ folder,
+## core/pilots.gd; tests point it elsewhere). A plan file: {version, name, departure (setup.airport), aircraft, created (ISO local time), route
 ## (Session.setup.route, RouteSetup.repair'd)}. Names are what the player typed; the file name is a safe form of it, so
 ## saving the same name again replaces that plan.
 
 const VERSION := 1
 const MAX_NAME := 40
 
-static var dir := "user://plans/"
+static var dir := ""
+
+
+## The folder the plans are read from and written to.
+static func folder() -> String:
+	return dir if dir != "" else Pilots.path("plans")
 
 
 ## "VABB to VAPO" -> "vabb_to_vapo"; "" when nothing usable is left.
@@ -23,7 +28,7 @@ static func file_key(name: String) -> String:
 
 
 static func path_of(name: String) -> String:
-	return dir.path_join(file_key(name) + ".json")
+	return folder().path_join(file_key(name) + ".json")
 
 
 ## A name for the setup's plan: "VABB to VAPO" (or "VABB route" without a destination).
@@ -48,7 +53,7 @@ static func save(name: String, setup: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "Give the plan a name (letters or digits)", "path": ""}
 	if not RouteSetup.active(r):
 		return {"ok": false, "error": "There is no route to save", "path": ""}
-	DirAccess.make_dir_recursive_absolute(dir)
+	DirAccess.make_dir_recursive_absolute(folder())
 	var data := {"version": VERSION, "name": name.strip_edges().left(MAX_NAME), "departure": str(setup.get("airport", "")),
 		"aircraft": str(setup.get("aircraft", "")), "created": Time.get_datetime_string_from_system(false, true), "route": r}
 	var p := path_of(name)
@@ -63,7 +68,7 @@ static func save(name: String, setup: Dictionary) -> Dictionary:
 ## Every saved plan, newest first: [{name, key, departure, dest, aircraft, created, wps (count)}].
 static func list() -> Array:
 	var out := []
-	for fn in DirAccess.get_files_at(dir):
+	for fn in DirAccess.get_files_at(folder()):
 		if not fn.ends_with(".json"):
 			continue
 		var p := read(fn.trim_suffix(".json"))
@@ -77,7 +82,7 @@ static func list() -> Array:
 
 ## The plan stored under file key `key` (a file_key), repaired; {} when missing or unreadable.
 static func read(key: String) -> Dictionary:
-	var p := dir.path_join(key + ".json")
+	var p := folder().path_join(key + ".json")
 	if not FileAccess.file_exists(p):
 		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
@@ -88,7 +93,7 @@ static func read(key: String) -> Dictionary:
 
 
 static func remove(key: String) -> bool:
-	var p := dir.path_join(key + ".json")
+	var p := folder().path_join(key + ".json")
 	return FileAccess.file_exists(p) and DirAccess.remove_absolute(p) == OK
 
 

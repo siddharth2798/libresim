@@ -716,6 +716,67 @@ Code: `core/post_fx.gd` (`PostFx.apply(root, preset)`, after the graphics preset
 - `--no-vfog` (user arg) turns the effect off for before / after renders.
 - Godot 4.7 quirks: global shader uniforms read wrong values in `shader_type fog` shaders (pass cloud-shadow inputs as material parameters); a `Color` given to a `vec3` uniform arrives linearised again (pass a `Vector3`).
 
+### Flight log
+
+Every flight writes a compact log so that a flight (free flight, lesson or challenge, any aircraft) can be debugged afterwards without
+replaying it: `core/flight_logger.gd` (a `FlightLog` node of the flight scene; it only reads Props and the FDM node, nothing in the
+120 Hz loop), `flight_log_sampler.gd` (rate, change filter, csv row), `flight_log_events.gd` and `flight_log_training.gd` (events),
+`flight_log_stats.gd` and `flight_log_digest.gd` (the digest), `flight_log_header.gd`, `flight_log.gd` (files, worker-thread writes,
+gzip, retention). On by default; Options, Flight controls, "Write a flight log" turns it off, `--no-flightlog` turns it off for a run.
+A headless run, a test or probe scene, `--shot`, `--clean` and `FREESIM_NO_SAVE` write nothing unless `--flightlog=<folder>` names
+a folder (tests and probes use it).
+
+**Where:** `flightlogs/` in the game's data folder (`user://flightlogs`; macOS `~/Library/Application Support/Godot/app_userdata/libresim/flightlogs`,
+Linux `~/.local/share/godot/app_userdata/libresim/flightlogs`, Windows `%APPDATA%\Godot\app_userdata\libresim\flightlogs`). Per flight, named
+`<date>_<time>_<aircraft>_<challenge or lesson id, or free>` (e.g. `2026-12-08_1432_a320_xwind_pune`):
+
+| File | What |
+|---|---|
+| `<stem>.summary.md` / `.summary.json` | the digest (under 3 KB, about 55 lines): who, what, where, outcome, touchdown, extremes, event counts and FLAGS. Written at the end of the flight; plain |
+| `<stem>.log.gz` | standard gzip of the three files below, as sections `#file header.json`, `#file csv`, `#file events.jsonl` |
+| `<stem>.header.json` | setup, weather in use, graphics, version, the resolved lesson / challenge (goal, stop line, grade bands, abort rules), the aircraft's limits, column legend |
+| `<stem>.csv` | samples: one name line, one `# units:` line, then numbers. A blank cell is the value of the row above; `-` is no value |
+| `<stem>.events.jsonl` | one JSON object per line: `{"t":..,"type":..,...}` |
+| `latest.summary.md`, `latest.stem` | a copy of the newest digest and the newest flight's name |
+
+While a flight runs (or if the game was killed) the csv, events and header are plain files; the gzip is made when the flight ends
+(on a low-priority worker thread; at quit the game waits for it). `t` is flight time in seconds (it stops while paused or in a replay);
+F5 / Try again start a new section of the same log (a `restart` event; the digest describes the last attempt and lists the earlier ones).
+
+**Sampling:** the rate is capped by the state (10 Hz for 5 s after a touchdown and in the flare, 5 Hz below 500 ft AGL and while rolling on the
+ground, 2 Hz below 3,000 ft, 1 Hz above, 1 Hz parked), a row is written only when a column moved past its threshold (IAS 1 kt, VS 25 fpm, pitch
+and bank 0.5 deg, heading 1 deg, AGL 5 ft above 500 ft and 1 ft below, ...) and at least every 5 s (heartbeat), so a gap means "nothing changed".
+Columns: `t ias gs alt agl vs pitch bank hdg trk crab drift along cross gp g thr1 thr2 eng1 eng2 brk pin rin yin wind_kt wind_dir turb`
+(kt, ft, fpm, deg as a pilot reads them; `along` / `cross` m from the threshold of the start runway, `gp` deg off the 3 deg path, `eng` rpm or N1 %,
+`thr` / `brk` / `pin` / `rin` / `yin` percent). Flaps, gear, speedbrake, autobrake, reversers, autopilot and FCU modes, mixture and magnetos are
+`config` events, not columns.
+
+**Events** (`type`): `start` (the configuration at the start), `config` (name, from, to), `warning` (every notification card: level, title, detail),
+`damage` (the damage model's messages), `crash`, `failure` (id, on), `wheel` (each wheel's first touch: sink_fpm, vlat_ms, vlong_ms, slip_deg, ias_kt,
+pitch_deg, bank_deg, along_m, cross_m), `touchdown` (the damage model's record of the landing, `landing:1`, with air_s, g, crab_deg), `bounce`, `stopped`,
+`step` (lesson / challenge step done, with the numbers recorded so far), `abort` (the rule that fired: reason, step), `result` (score, stars, items with
+value and pct, time_s), `restart`, `pause` (on / off, why), `slowdown` (frame rate under 15 fps), `truncated`, `end` (left, quit, window closed).
+
+**Digest FLAGS** (each with `t=`): `sink_over_hard_landing`, `slip_over_damage_line`, `ias_high_below_500` (above the top of the approach-speed band, else
+approach speed + 15), `unstable_below_gate` (3 s of sink over 1,200 fpm, bank over 20 deg, glide path off 1.5 deg or speed high below 500 ft),
+`item_outside_good_band`, `stop_past_red_line`, `stop_off_runway_end`, `abort_rule`, `damage`, `crash`, `bounce`, `slowdown`, `long_pause`.
+
+**How to read a flight** (never open the raw csv whole): `python3 tools/flightlog.py summary latest` (the digest), look at its FLAGS, then
+`python3 tools/flightlog.py window latest --t0 <t-5> --t1 <t+5> --cols ias,agl,vs,pitch,along` for the rows and events around a flagged `t`;
+`touchdowns STEM`, `compare STEM1 STEM2` (key numbers side by side: a human flight against the scripted probe, A320 against C172), `list`, `cols STEM`.
+`--dir FOLDER` (or env `FLIGHTLOG_DIR`) points it at another folder; standard library only; `python3 tools/test_flightlog.py` tests it.
+The digest's `.md` is one fact per line with stable key names, so it also works as graphify input.
+
+**Cost and limits:** per physics tick nothing (the node ticks at 30 Hz, `TICK_HZ`, and the sampler exits at once when no sample can be due); rows are
+floats appended to a bounded in-memory buffer (256 KB; if the worker falls behind the oldest rows are dropped and counted, events never), formatted and
+written by a worker task every 10 s or 64 KB, one file handle per flight. A flight stops writing rows at 2 MB (only heartbeats and events go on, a
+`truncated` event says so). Retention: the newest 10 flights and 5 MB in all, oldest deleted first (`FlightLog.rotate`); no log is started with under
+100 MB free. Measured on Apple M4 only (headless, real flight scene): about 29 us per 30 Hz tick on average (about 117 us on a tick that takes a
+sample; about 0.9 ms of main-thread time per second), a flush hands over in about 16 us on the main thread; size: hands-off cruise about 5 KB a minute
+(30 min = 151 KB of rows, 59 KB as .log.gz), an approach to landing about 12 to 15 KB a minute, so a 3-minute challenge flight is about 35 to 40 KB
+(about 14 KB gzipped). Tests: `tests/test_flight_log.gd` (rates, change filter, csv, writer, caps, retention, gzip round trip with Python, policy, digest flags, header),
+`tests/test_flight_log_e2e.gd` (scripted C172 and A320 challenge flights through `landing_probe.tscn`, the off switch, Try again).
+
 ## 4a. Developer reference (tools, tests, aircraft data)
 
 ### Finding code: code map and graphify
@@ -818,6 +879,7 @@ The flight model runs at a fixed 120 Hz (`physics/common/physics_ticks_per_secon
 | | `systems/pitot_static.gd`, `systems/vacuum.gd`, `systems/airliner_cabin.gd`, `systems/airliner_lights.gd` | feed gauges and lamps only |
 | | `systems/failure_manager.gd` | a trip comes at most one 33 ms tick late; `elapsed` keeps the true time |
 | | `training/training_session.gd` | lesson checks, coach, HUD |
+| | `core/flight_logger.gd` | the flight log (events polled at 30 Hz, samples at their own rate; reads only; see "Flight log") |
 | already 2 Hz | `instruments/nd_feed.gd`, `systems/airliner_warnings.gd` | their own half-second timer (unchanged) |
 | **4 Hz** | `avionics/ils_autotune.gd` | looks for the runway ahead and tunes the ILS; was a frame-rate timer in `_process` |
 
@@ -951,6 +1013,20 @@ Numbers that belong to one aircraft are in its `aircraft.json` (via `AircraftDef
   - Scripted A320 landing from that start (measured, PASS/FAIL, `--autobrake= --reverse= --wind= --idle`): `godot --headless --audio-driver Dummy --fixed-fps 120 --path game res://tests/probe_a320_landing.tscn` (A320-STATUS "Landing check").
 - `fcs {"law": "airbus_fbw"}` (control law, below); `callouts {alive_kt, rotate_kt, v1_kt, low_kt, heights}` (training callouts of `ui/callouts.gd`; `v1_kt` adds "V one", `heights` the radio-altitude calls).
 - `failures`: optional `{"disabled": [ids]}` removes failures from the catalogue (`systems/failure_catalog.gd`); engines 2..N get `engine_<n>` / `engine_partial_<n>` automatically.
+
+### Pilots
+
+Each launch opens on "Who's flying?" (`ui/menu/pilots_page.gd`): a tile per pilot (at most 5), a dashed Add pilot tile, the pill "Fly as <name>", Left / Right to choose, Enter to fly, M (or the Manage pilots link) for manage mode (rename, recolour, delete; the last pilot cannot be deleted; a delete asks first). There is no guest and no login; a pilot is a name (up to 16 characters, not empty, not taken in any case) and one of 8 colours (`ui/menu/pilot_sheet.gd`). On the first launch with no pilot the New pilot sheet opens straight away (no Cancel). Home shows a chip with the pilot's name; it opens the tiles again. Esc on the tiles goes back only once a pilot was picked this launch. Everything is local; nothing is sent anywhere.
+
+- **Where the data lives** (Godot user folder): `user://pilots.json` (the list, the last-used pilot, the `legacy_migrated` flag) and `user://pilots/<id>/` (id = `p` + 8 hex digits), one folder per pilot.
+- **Per pilot:** key bindings (`key_bindings.json`), joystick and gamepad bindings (`input_bindings.json`), challenge bests (`challenges.json`), lesson stars (`training.json`), the last flight (`last_flight.json`), saved flights (`saves/`) and route plans (`plans/`).
+- **Global (the same for every pilot):** graphics, audio and every other Options value (`UserOptions`), liveries, the live weather cache, the renderer restart state, `ui.cfg` and the Captain Pack learned map (`captain_map_learned.json`, it describes the hardware).
+- **Old installs:** the first pilot created after the update gets a copy of the files above found directly in the user folder (once; `legacy_migrated`). The originals stay where they were and are no longer used while a pilot exists.
+- **Switching at runtime:** `Pilots.switch_to(id)` reloads the session (`Session.reload_for_pilot`), bumps `input/bindings_rev` and emits `Pilots.switched`; the start screen then drops every page except the tiles so they are rebuilt from the new pilot's files.
+- **Reset:** delete a pilot in manage mode (its folder goes with it: scores, controls, saves). To start from nothing, quit and delete `pilots.json` and the `pilots/` folder.
+- **Code:** `core/pilot_store.gd` is the pure file store (`PilotStore.new(root)`, no autoload, no scene tree); `core/pilots.gd` is the autoload (`Pilots`, signals `changed` and `switched`). Modules do not know the pilot: they ask `Pilots.path("file")`, or `Pilots.resolve(own_path, "file")` where a test or probe may point at its own file (the module's path variable defaults to `""`, meaning the current pilot's file; with no pilot it is the plain `user://` file, so a fresh test run behaves as before). `SaveGuard` rules hold: the autoload writes `pilots.json` only in an interactive run.
+- **Tests:** `tests/test_pilot_store.gd` (store, limits, names, migration, delete, damaged file), `tests/test_pilots_page.gd` (tiles, focus, flying, chip, switching) and `tests/test_pilot_sheet.gd` (Add / Edit sheet, names, first pilot, migration, manage mode, delete confirm), focus-order cases in `tests/test_focus_order.gd`. A test uses `Pilots.use_store(PilotStore.new(scratch_dir))` and `Pilots.ask_override` (-1 default, 0 never ask, 1 ask) and calls `Pilots.reset_store()` when done. `tests/debug_pilots.tscn` takes screenshots (`FREESIM_SIZE`, `FREESIM_UISCALE`, `PILOTS=0..5`, `FREESIM_SHOTS`, `FREESIM_TAG`) on a scratch list.
+- **`tools/e2e.sh`** backs up only the root-level `last_flight.json`, `graphics.cfg` and `options.cfg`; `tests/e2e/e2e_menu.gd` uses a scratch pilot store under `user://_e2e_pilots/`, so it leaves the player's pilots alone.
 
 ### Start screen: developer notes
 
@@ -1368,6 +1444,7 @@ It reads `game/**/*.gd`, `*.gdshader`, `*.tscn` and adds scripts, funcs, signals
 | Aircraft spawns in the wrong place / no runway | Run `tools/09_runways.py` (writes `data/processed/runways.json`) |
 | No joystick found on macOS | See "macOS: joysticks and the Thrustmaster pads" |
 | No sound | Godot uses PulseAudio/PipeWire; check the system output device |
+| A bug to report | Send the newest `*.summary.md` and `*.log.gz` from the `flightlogs` folder of the game's data folder ("Flight log" in section 4); read one with `python3 tools/flightlog.py summary latest` |
 | Low FPS | Check the F3 overlay. Lower `lod_k` on the Terrain node in `world/flight.tscn` (default 1.6), or turn off `shadow_enabled` on the Sun |
 
 Developer probes (all in `game/tests/`; most need `data/processed`):

@@ -40,6 +40,12 @@ func _ready() -> void:
 	if out == "":
 		out = "/tmp/e2e"
 	DirAccess.make_dir_recursive_absolute(out.path_join("shots"))
+	var pilots := PilotStore.new("user://_e2e_pilots/")  # a scratch pilot: the player's own pilots and their files stay untouched
+	if pilots.count() == 0:
+		pilots.create("E2E", "blue")
+	Pilots.use_store(pilots)
+	Pilots.ask_override = 0  # no "Who's flying?" here: tests/test_pilots_page.gd covers it
+	Session.reload_for_pilot()
 	_s = load("res://ui/menu/start_screen.tscn").instantiate()
 	add_child(_s)
 	await get_tree().create_timer(1.0).timeout

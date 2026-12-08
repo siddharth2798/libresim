@@ -43,7 +43,7 @@ func teardown() -> void:
 	Session.save_path = _keep.save
 	Session.setup = _keep.setup
 	CaptainDetect.pads_provider = Callable()
-	CaptainDetect.bindings_path = InputBindings.PATH
+	CaptainDetect.bindings_path = ""
 	_keep = {}
 	_clean()
 	Session.end_lesson()

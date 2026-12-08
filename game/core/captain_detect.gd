@@ -14,7 +14,7 @@ const DECLINED := "declined"
 const FINGERPRINT := ["roll", "throttle", "flaps_lever", "speedbrake"]
 
 static var pads_provider := Callable()
-static var bindings_path := InputBindings.PATH
+static var bindings_path := ""  # "" = the current pilot's bindings (tests point it at a scratch file)
 
 
 ## Names (lower-case substrings) of the profile's devices: "sidestick", "q-eng".

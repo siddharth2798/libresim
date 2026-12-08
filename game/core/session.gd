@@ -1,10 +1,10 @@
 extends Node
 ## Autoload "Session": the flight setup chosen on the start screen (or the command line), handed to the flight scene.
-## Saved to user://last_flight.json so the start screen reopens with the last choices.
+## Saved to the pilot's last_flight.json (core/pilots.gd; user://pilots/<id>/) so the start screen reopens with the last choices.
 ## Command-line flight options (after "--") skip the start screen; see world/flight.gd.
 ## --livery=body=#c8101a,accent=#f2f2f2 (or c172:body=#c8101a,...) paints the aircraft's regions, see Livery.parse_cli.
 
-const SAVE := "user://last_flight.json"
+const SAVE_FILE := "last_flight.json"  # in the current pilot's folder (Pilots.path)
 const DEFAULT := {
 	"airport": "VAJJ", "runway": "", "start": "runway",  # runway | stand | air
 	"stand": "", "air_ft": 1500.0, "air_nm": 5.0, "air_kt": 90.0, "cold": false,
@@ -42,7 +42,7 @@ const WEATHER_KEYS := ["wind_dir_deg", "wind_kt", "gust_kt", "turbulence", "visi
 	"cloud_cover", "cloud_base_ft", "qnh_hpa", "temp_c", "time_h", "time_rate", "day_of_year", "precip", "icing", "convection", "storms"]
 
 var setup := {}
-var save_path := SAVE  # tests redirect it
+var save_path := ""  # tests redirect it; "" = the current pilot's last_flight.json (last_flight_path())
 var interactive_override := -1
 ## Training: lesson id ("" = free flight) and assist level (full | light | off). A lesson rewrites `setup`; the
 ## free-flight setup is kept and restored when the menu opens again (end_lesson).
@@ -66,10 +66,24 @@ func _ready() -> void:
 	Callsign.migrate_legacy()  # after the command line (interactive() needs it): moves a call sign typed in the old Options field into the setup
 
 
-func _load() -> void:
-	if not FileAccess.file_exists(save_path):
+## Where the setup is kept: `save_path` when a test redirected it, else the current pilot's file.
+func last_flight_path() -> String:
+	return Pilots.resolve(save_path, SAVE_FILE)
+
+
+## Another pilot is current (core/pilots.gd): their last setup replaces the one in memory. A command-line flight keeps its own.
+func reload_for_pilot() -> void:
+	if skip_menu:
 		return
-	var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	setup = DEFAULT.duplicate(true)
+	_load()
+
+
+func _load() -> void:
+	var path := last_flight_path()
+	if not FileAccess.file_exists(path):
+		return
+	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not d is Dictionary:
 		return
 	for k in d:
@@ -169,7 +183,7 @@ func interactive() -> bool:
 func save() -> void:
 	if not interactive():
 		return
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
+	var f := FileAccess.open(last_flight_path(), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(setup, "\t"))
 
@@ -183,7 +197,7 @@ func _parse_args(args: PackedStringArray) -> void:
 	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		cmd[kv[0]] = kv[1] if kv.size() > 1 else ""
-	if cmd.keys().all(func(k): return k in ["quality", "menu"]):
+	if cmd.keys().all(func(k): return k in ["quality", "menu", "flightlog", "no-flightlog"]):  # the flight log switches start no flight (core/flight_logger.gd)
 		return  # no flight options: start screen with the last setup
 	# a command-line flight starts from the defaults, not from the last saved setup
 	setup = DEFAULT.duplicate(true)
@@ -281,15 +295,4 @@ func apply_to_props() -> void:
 
 ## One-line summary for the start screen.
 func summary() -> String:
-	var where: String = {"runway": "runway %s" % (setup.runway if setup.runway != "" else "(longest)"),
-		"stand": StandNames.label(str(setup.stand)) if setup.stand != "" else "stand (gate)",
-		"air": "%d ft, %s nm final" % [int(setup.air_ft), nm_text(float(setup.air_nm))]}[setup.start]
-	var t := float(setup.time_h)
-	var nf := 0
-	for id in setup.failures:
-		if int(setup.failures[id][0]) > 0:
-			nf += 1
-	return "%s · %s%s · %s · %02d:%02d IST · wind %03d/%d%s · %d failure(s)%s" % [setup.airport, where,
-		" · cold & dark" if (setup.cold and setup.start == "runway") or setup.start == "stand" else "", setup.weather, int(t), int(fmod(t, 1.0) * 60.0),
-		int(setup.wind_dir_deg), int(setup.wind_kt), ("G%d" % int(setup.gust_kt)) if setup.gust_kt > setup.wind_kt else "",
-		nf, " + random" if setup.random.enabled else ""] + ("  · ● REC" if setup.get("record", false) else "")
+	return SessionSummary.of(setup)

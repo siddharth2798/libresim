@@ -78,6 +78,9 @@ func _flight_controls() -> Control:
 	v.add_child(OptionRows.choice("Input smoothing", "control_smoothing", func(_x): changed.emit()))
 	v.add_child(OptionRows.switch("Auto-coordination (rudder follows aileron)", "auto_coordination", func(_on): changed.emit()))
 	v.add_child(MenuTheme.note("Key and joystick bindings, deadzone and curve are on the Controls page (J in flight)."))
+	v.add_child(MenuTheme.heading("Flight log"))
+	v.add_child(OptionRows.switch("Write a flight log (for bug reports)", "flight_log", func(_on): changed.emit()))
+	v.add_child(MenuTheme.note("A small file per flight in the flightlogs folder of the game's data folder: the last 10 flights, about 100 KB each at most. Send the .summary.md and .log.gz with a bug report."))
 	return v
 
 

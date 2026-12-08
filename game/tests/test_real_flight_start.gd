@@ -6,7 +6,14 @@ extends Node
 ## checks that the player's own save files were not touched. Skipped (passes, says so) without the generated data.
 
 const FLOWS := ["fly_now", "fly_again", "continue", "fly_anyway"]
-const OWN := ["user://last_flight.json", "user://training.json", "user://options.cfg", "user://key_bindings.json", "user://input_bindings.json", "user://graphics.cfg"]
+## The player's files: machine-wide ones, the pilot list, and the per-pilot ones (the current pilot's folder, and the plain user
+## folder where they lived before pilots).
+static func own_files() -> Array:
+	var own := ["user://options.cfg", "user://graphics.cfg", "user://pilots.json"]
+	for f in ["last_flight.json", "training.json", "challenges.json", "key_bindings.json", "input_bindings.json"]:
+		own.append("user://" + f)
+		own.append(Pilots.path(f))
+	return own
 
 
 func _run(flow: String) -> Dictionary:
@@ -24,7 +31,7 @@ func _run(flow: String) -> Dictionary:
 
 func _stamps() -> Dictionary:
 	var d := {}
-	for p in OWN:
+	for p in own_files():
 		d[p] = FileAccess.get_modified_time(p) if FileAccess.file_exists(p) else -1
 	return d
 
@@ -40,7 +47,7 @@ func _check(flow: String, also := "") -> String:
 		err = _once(flow, also)
 	if err != "":
 		return err
-	return "" if _stamps() == before else "%s changed one of the player's files %s" % [flow, OWN]
+	return "" if _stamps() == before else "%s changed one of the player's files %s" % [flow, own_files()]
 
 
 func _once(flow: String, also: String) -> String:

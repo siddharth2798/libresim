@@ -1,7 +1,7 @@
 class_name HomeShortcuts
 extends RefCounted
 ## What the home screen offers besides the three big cards: "Fly again" (the last Free-flight setup, saved by
-## Session.save() in user://last_flight.json) and "Continue" (the lesson after the last one flown). Pure
+## Session.save() in the pilot's last_flight.json) and "Continue" (the lesson after the last one flown). Pure
 ## functions, no nodes; each one answers {} when there is nothing to offer, so the home screen shows a
 ## shortcut only when its data exists. Nothing here writes a file.
 
@@ -12,10 +12,11 @@ const EMPTY_STAR := "☆"
 ## Is there a usable saved flight? The file must parse to a Dictionary that holds at least one setup key of
 ## the right type; anything else (missing, empty, text, a list) counts as no save.
 static func has_saved_flight() -> bool:
-	if not FileAccess.file_exists(Session.save_path):
+	var path: String = Session.last_flight_path()
+	if not FileAccess.file_exists(path):
 		return false
 	var json := JSON.new()  # parse() reports a damaged file as a code, parse_string() would also log an error
-	if json.parse(FileAccess.get_file_as_string(Session.save_path)) != OK or not json.data is Dictionary:
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Dictionary:
 		return false
 	var d: Dictionary = json.data
 	for k in d:

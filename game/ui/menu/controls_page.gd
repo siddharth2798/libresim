@@ -13,7 +13,7 @@ const ROW := preload("res://ui/menu/controls_row.gd")
 const CAPTURE_S := 10.0
 const MAX_BUTTONS := 40
 
-var bindings_path := InputBindings.PATH
+var bindings_path := ""  # "" = the current pilot's bindings
 var controls: AircraftControls  # set before adding to the tree; default = the current aircraft
 var table := {}
 var start_tab := "keyboard"  # "keyboard" | "joystick" | "other"; set before adding to the tree

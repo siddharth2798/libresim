@@ -486,7 +486,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids"><span class="no">SET 1</span><span>Options and sound</span></a></li>
         <li><a href="#graphics" data-k="graphics preset low medium high ultra max fps blurry auto resolution motion blur renderer restart edge smoothing smaa fxaa shadows trees"><span class="no">SET 2</span><span>Graphics</span></a></li>
-        <li><a href="#faq" data-k="faq troubleshooting problems no sound fps live weather engine will not start autopilot atc"><span class="no">SET 3</span><span>Troubleshooting</span></a></li>
+        <li><a href="#faq" data-k="faq troubleshooting problems no sound fps live weather engine will not start autopilot atc flight log bug report logs"><span class="no">SET 3</span><span>Troubleshooting</span></a></li>
         <li class="part">REF · Look-up</li>
         <li><a href="#keys" data-k="keyboard shortcuts hotkeys full key list"><span class="no">REF 1</span><span>Keys</span></a></li>
         <li><a href="#cli" data-k="command line --airport --aircraft --livery --live-weather options"><span class="no">REF 2</span><span>Command line</span></a></li>
@@ -1743,6 +1743,13 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Recording</strong> (<kbd>F8</kbd>, or the tick on the Set up page) writes an MKV with picture and sound, playable in VLC and mpv even if the game is killed. About 5 MB/s at 720p30. ffmpeg, if installed, makes an MP4 when you stop.</li>
   <li><kbd>F5</kbd> restarts at the original start, including the start of a lesson, and puts the cockpit controls back to what that start uses. An airborne restart also tunes COM1 to approach, or to the tower if there is no approach.</li>
 </ul>
+<h3 id="pilots">Pilots</h3>
+<ul>
+  <li>The game opens on <strong>Who's flying?</strong>. Choose a pilot with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd>, or click a tile. <strong>Add pilot</strong> makes a new one: a name of up to 16 characters and a colour. There can be up to 5 pilots. The first time you start, the New pilot sheet opens by itself.</li>
+  <li>Each pilot has their own <strong>keyboard and joystick controls, challenge scores, lesson stars, saved flights, route plans and last flight</strong>. Graphics, sound, the other Options and liveries are the same for everyone.</li>
+  <li><kbd>M</kbd> (or <strong>Manage pilots</strong>) lets you rename, recolour or delete a pilot. Deleting removes that pilot's scores, controls and saves, and asks first. The last pilot cannot be deleted. The pilot's name shows at the top right of Home; click it to change pilot.</li>
+  <li>If you played before pilots existed, your existing controls, scores and saves are copied to the first pilot you create. Everything stays on this computer.</li>
+</ul>
 <p>Saves and settings live in the Godot user folder. On Linux that is <code>~/.local/share/godot/app_userdata/libresim/</code>. A command-line flight does not write your <code>last_flight.json</code> or your options.</p>
 </section>
 
@@ -1886,6 +1893,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>The picture is soft</td><td>Auto draws a smaller 3D image when the graphics chip cannot keep up. Drop a preset or pick a fixed Render resolution. Motion blur softens the view when it turns; switch it off if you like. Edge smoothing set to FXAA also softens textures: set it back to Auto</td></tr>
     <tr><td>Renderer toggle does nothing</td><td>It applies after a restart. Choose Restart now when asked, or it waits for the next start. A read-only install needs <code>--rendering-method forward_plus</code></td></tr>
     <tr><td>No sound</td><td>Check the system output and Options, Sound. Linux uses PulseAudio or PipeWire</td></tr>
+    <tr><td>Something went wrong in a flight (bug report)</td><td>Each flight leaves a small log in the <code>flightlogs</code> folder of the game's data folder (the last 10 flights; Options, Flight controls, Write a flight log turns it off). Send the newest <code>.summary.md</code> and <code>.log.gz</code> with your report</td></tr>
     <tr><td>Voice stays silent</td><td>Linux: install <code>speech-dispatcher</code> and <code>espeak-ng</code>, then restart</td></tr>
     <tr><td>No joystick on macOS</td><td>The sidestick switch must be on PC. Start through <code>run.sh</code>, the <code>.command</code> file or the app so the SDL variables are set (<a href="#install-packages">GEN 4</a>)</td></tr>
     <tr><td>ATC does not answer</td><td>COM1 must be the frequency of the unit you called and the avionics must be powered. With radio assist on, the call tunes it; with assist off, pick Tune COM1 in the list. Fields with no published frequency answer on any frequency. A lesson stays silent until you call</td></tr>

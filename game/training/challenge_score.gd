@@ -4,11 +4,11 @@ extends RefCounted
 ## Each grade item scores 0..1: 1 inside `good`; outside it, falling linearly to EDGE at the edge of `ok`; 0 beyond `ok` or
 ## when the value never happened (NaN). A continuous score separates two good runs, which 2 / 1 / 0 points cannot.
 ## Total = 1000 * sum(weight * item) / sum(weight), weight from the grade (default 1). Stars: 3 at STAR3, 2 at STAR2, else 1.
-## Bests: user://challenges.json {key: {best, stars, date, attempts}}, key = best_key(id, aircraft): the id for the Cessna, "id@a320"
+## Bests: the pilot's challenges.json {key: {best, stars, date, attempts}}, key = best_key(id, aircraft): the id for the Cessna, "id@a320"
 ## for another aircraft. Written only in an interactive game (Session.interactive()).
 
-const SAVE := "user://challenges.json"
-static var save_path := SAVE  # tests redirect it
+const SAVE_FILE := "challenges.json"  # in the current pilot's folder (Pilots.path)
+static var save_path := ""  # tests redirect it; "" = the current pilot's file (bests_path())
 const EDGE := 0.4
 const STAR3 := 800
 const STAR2 := 550
@@ -53,9 +53,13 @@ static func score(run: Dictionary) -> Dictionary:
 	return {"total": total, "stars": stars_for(total), "time": float(run.get("t", 0.0)), "items": items}
 
 
+static func bests_path() -> String:
+	return Pilots.resolve(save_path, SAVE_FILE)
+
+
 static func load_bests() -> Dictionary:
-	if FileAccess.file_exists(save_path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if FileAccess.file_exists(bests_path()):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(bests_path()))
 		if d is Dictionary:
 			return d
 	return {}
@@ -100,7 +104,7 @@ static func save_best(id: String, total: int, stars: int, aircraft := "") -> Dic
 		e.date = Time.get_date_string_from_system()
 	d[key] = e
 	if Session.interactive():  # a probe or command-line run must not touch the player's bests
-		var f := FileAccess.open(save_path, FileAccess.WRITE)
+		var f := FileAccess.open(bests_path(), FileAccess.WRITE)
 		if f:
 			f.store_string(JSON.stringify(d))
 	return {"best": int(e.best), "new_best": beat, "attempts": int(e.attempts)}

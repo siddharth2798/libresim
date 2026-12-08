@@ -13,6 +13,8 @@ const GROUP := "session_recorder"  # nodes with a finish() coroutine that must e
 
 ## Stop every recorder in the tree, wait for them, then quit (or call `quitter` instead: tests).
 static func quit(tree: SceneTree, code := 0, quitter := Callable()) -> void:
+	for l in tree.get_nodes_in_group("flight_log"):  # the flight log ends with its digest (core/flight_logger.gd)
+		l.finish("quit", true)
 	for r in tree.get_nodes_in_group(GROUP):
 		if is_instance_valid(r) and r.has_method("finish"):
 			await r.finish()

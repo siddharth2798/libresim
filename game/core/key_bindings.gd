@@ -1,13 +1,13 @@
 class_name KeyBindings
 extends RefCounted
 ## Rebindable flight-control keys: action -> up to SLOTS key specs
-## {key: physical keycode, shift, ctrl, alt}. Saved to user://key_bindings.json.
+## {key: physical keycode, shift, ctrl, alt}. Saved per pilot (key_bindings.json in the current pilot's folder, core/pilots.gd).
 ## Held actions (pitch, throttle, brakes…) are polled every frame; press actions
 ## (flaps, magnetos…) fire on key-down. Defaults are the original hard-coded keys.
 ## Modifier rule: ctrl / alt must match exactly; shift must match only when the same
 ## key is also bound with Shift somewhere (B = brakes vs Shift+B = parking brake).
 
-const PATH := "user://key_bindings.json"
+const FILE := "key_bindings.json"
 const SLOTS := 3
 ## File version 2: the autopilot / autothrust disconnect actions got default keys. A version 1 file saved them empty (no key
 ## was the default then, not a choice), so an empty slot list of these in an older file takes the new default.
@@ -248,7 +248,9 @@ static func conflicts(t: Dictionary, only := []) -> Array:
 	return out
 
 
-static func save_to(t: Dictionary, path := PATH) -> bool:
+## `path` "" = the current pilot's file (every caller outside tests).
+static func save_to(t: Dictionary, path := "") -> bool:
+	path = Pilots.resolve(path, FILE)
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
 		push_warning("KeyBindings: cannot write %s" % path)
@@ -258,7 +260,8 @@ static func save_to(t: Dictionary, path := PATH) -> bool:
 
 
 ## Missing actions fall back to defaults; unknown actions are dropped.
-static func load_from(path := PATH) -> Dictionary:
+static func load_from(path := "") -> Dictionary:
+	path = Pilots.resolve(path, FILE)
 	var t := defaults()
 	if not FileAccess.file_exists(path):
 		return t

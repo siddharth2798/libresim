@@ -55,3 +55,17 @@ static func resume_file(user: PackedStringArray) -> String:
 		if a.begins_with(RESUME_ARG):
 			return a.substr(RESUME_ARG.length())
 	return ""
+
+
+## Started again with a flight to carry on: put its setup into the Session and queue its load (Situation.pending_load).
+## False when this start is not one, or the save is gone.
+static func resume_into_session(user: PackedStringArray) -> bool:
+	var file := resume_file(user)
+	var d := SituationStore.read(file) if file != "" else {}
+	if d.is_empty():
+		return false
+	var setup: Dictionary = Session.DEFAULT.duplicate(true)
+	setup.merge(d.get("setup", {}), true)
+	Session.setup = setup
+	Situation.pending_load = file
+	return true

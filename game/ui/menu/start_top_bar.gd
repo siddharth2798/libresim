@@ -5,6 +5,7 @@ extends HBoxContainer
 
 signal quit_confirmed
 signal credits_pressed
+signal pilots_pressed  # the pilot chip: back to "Who's flying?"
 
 const LOGO := "res://branding/logo.png"
 const QUIT_WINDOW_S := 3.0
@@ -12,6 +13,8 @@ const QUIT_AGAIN := "Press again to quit"
 
 var brand: HBoxContainer
 var buttons: Array[Control] = []  # Handbook, Credits, Quit
+var pilot_chip: PilotChip  # before Handbook; shown on the home screen only (start_screen.gd)
+var ring: Array[Control] = []  # pilot chip, Handbook, Credits, Quit: what the home screen's Tab ring continues into
 var quit_armed := false
 
 
@@ -46,11 +49,16 @@ func _init() -> void:
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.size_flags_stretch_ratio = 0.01
 	add_child(gap)
+	pilot_chip = PilotChip.new()
+	pilot_chip.pressed.connect(func(): pilots_pressed.emit())
+	add_child(pilot_chip)
 	for item in [["Handbook", _open_handbook], ["Credits", _open_credits], ["Quit", _quit_pressed]]:
 		var b := HomeScrim.top_link(item[0])
 		b.pressed.connect(item[1])
 		add_child(b)
 		buttons.append(b)
+	ring = [pilot_chip]
+	ring.append_array(buttons)
 
 
 func _quit_pressed() -> void:

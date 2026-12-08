@@ -8,7 +8,7 @@ extends RefCounted
 const HINT := "Wheel or +/- zoom   ·   drag to pan   ·   click airport = direct-to   ·   Shift+click = add to route"
 const EDIT_HINT := "Click: add a point   ·   drag a waypoint: move   ·   drag a leg: insert   ·   right-click: remove   ·   Shift+click airport: destination"
 
-var path := KeyBindings.PATH  # tests point it elsewhere
+var path := ""  # tests point it elsewhere; "" = the current pilot's bindings
 var _table := {}
 var _shifted := {}
 var _rev := -1

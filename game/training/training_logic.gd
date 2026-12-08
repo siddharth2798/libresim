@@ -5,8 +5,8 @@ extends RefCounted
 ## raises coach warnings, tracks the numbers used for grading, and scores the result.
 
 const PATH := "res://training/lessons.json"
-const SAVE := "user://training.json"
-static var save_path := SAVE  # where progress is read from (tests and the home-screen probe redirect it)
+const SAVE_FILE := "training.json"  # in the current pilot's folder (Pilots.path)
+static var save_path := ""  # where progress is kept (tests and the home-screen probe redirect it); "" = the current pilot's file
 const WARN_COOLDOWN := 5.0
 const ABORT_GRACE := 1.5  # s after a (re)start before the lesson can end early: Props still hold the last frame
 
@@ -260,9 +260,13 @@ static func grade(run: Dictionary) -> Dictionary:
 	return {"items": items, "stars": 3 if frac >= 0.8 else (2 if frac >= 0.5 else 1)}
 
 
+static func stars_path() -> String:
+	return Pilots.resolve(save_path, SAVE_FILE)
+
+
 static func load_stars() -> Dictionary:
-	if FileAccess.file_exists(save_path):
-		var d = JSON.parse_string(FileAccess.get_file_as_string(save_path))
+	if FileAccess.file_exists(stars_path()):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(stars_path()))
 		if d is Dictionary:
 			return d
 	return {}
@@ -273,6 +277,6 @@ static func save_stars(id: String, stars: int) -> void:
 	d[id] = maxi(int(d.get(id, 0)), stars)
 	if not Session.interactive():  # a probe / command-line lesson must not touch the player's progress
 		return
-	var f := FileAccess.open(SAVE, FileAccess.WRITE)
+	var f := FileAccess.open(stars_path(), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(d))

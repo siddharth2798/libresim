@@ -1,17 +1,21 @@
 class_name SituationStore
 extends RefCounted
-## Files of saved flight situations (core/situation.gd): user://saves/<file>.json with
-## the situation (full-precision floats) and <file>.png, a 320x180 thumbnail.
+## Files of saved flight situations (core/situation.gd): <pilot folder>/saves/<file>.json with
+## the situation (full-precision floats) and <file>.png, a 320x180 thumbnail. Saves belong to the current pilot (core/pilots.gd).
 ## <file> is the save name with characters unsafe in file names replaced.
 
-const DIR := "user://saves/"
-static var dir := DIR  # where saves are read and written (tests and the start-screen probes redirect it)
+static var dir := ""  # tests and the start-screen probes redirect it; "" = the current pilot's saves/ folder
 const THUMB := Vector2i(320, 180)
 
 
+## The folder saves are read from and written to, with a trailing slash.
+static func folder() -> String:
+	return dir if dir != "" else Pilots.path("saves") + "/"
+
+
 static func write(d: Dictionary, name: String, thumb: Image = null) -> String:
-	DirAccess.make_dir_recursive_absolute(dir)
-	var base := dir + file_name(name)
+	DirAccess.make_dir_recursive_absolute(folder())
+	var base := folder() + file_name(name)
 	var fa := FileAccess.open(base + ".json", FileAccess.WRITE)
 	if fa == null:
 		return "Cannot write %s.json" % base
@@ -27,7 +31,7 @@ static func write(d: Dictionary, name: String, thumb: Image = null) -> String:
 
 
 static func read(file: String) -> Dictionary:
-	var path := dir + file + ".json"
+	var path := folder() + file + ".json"
 	if not FileAccess.file_exists(path):
 		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -37,7 +41,7 @@ static func read(file: String) -> Dictionary:
 ## Metadata of every save, newest first, plus "file" and "thumb" (png path or "").
 static func list() -> Array:
 	var out := []
-	var da := DirAccess.open(dir)
+	var da := DirAccess.open(folder())
 	if da == null:
 		return out
 	for fname in da.get_files():
@@ -49,7 +53,8 @@ static func list() -> Array:
 			continue
 		var m: Dictionary = d.meta.duplicate()
 		m.file = file
-		m.thumb = dir + file + ".png" if FileAccess.file_exists(dir + file + ".png") else ""
+		var png := folder() + file + ".png"
+		m.thumb = png if FileAccess.file_exists(png) else ""
 		out.append(m)
 	out.sort_custom(func(a, b): return float(a.get("unix", 0)) > float(b.get("unix", 0)))
 	return out
@@ -57,8 +62,8 @@ static func list() -> Array:
 
 static func delete(file: String) -> void:
 	for ext in [".json", ".png"]:
-		if FileAccess.file_exists(dir + file + ext):
-			DirAccess.remove_absolute(dir + file + ext)
+		if FileAccess.file_exists(folder() + file + ext):
+			DirAccess.remove_absolute(folder() + file + ext)
 
 
 static func file_name(name: String) -> String:

@@ -15,6 +15,7 @@ boot_splash/use_filter=true
 FloatingOrigin="*res://core/floating_origin.gd"
 Props="*res://core/props.gd"
 Graphics="*res://core/graphics_settings.gd"
+Pilots="*res://core/pilots.gd"
 Session="*res://core/session.gd"
 UiScale="*res://core/ui_scale.gd"
 

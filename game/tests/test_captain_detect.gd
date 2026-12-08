@@ -32,7 +32,7 @@ func teardown() -> void:
 	UserOptions._v["captain_pack"] = _keep.state
 	Session.interactive_override = _keep.override
 	CaptainDetect.pads_provider = Callable()
-	CaptainDetect.bindings_path = InputBindings.PATH
+	CaptainDetect.bindings_path = ""
 	_keep = {}
 	_clean()
 

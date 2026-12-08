@@ -16,7 +16,7 @@ const TWO_COLUMNS_W := 940.0  # two columns of rows from this page width
 const WARN := Color(1.0, 0.7, 0.3)
 const MODS := [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 
-var path := KeyBindings.PATH
+var path := ""  # "" = the current pilot's bindings
 var controls: AircraftControls  # set before adding to the tree; default = the current aircraft
 var table := {}
 var _slots := {}  # action -> Array[Button]

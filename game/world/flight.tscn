@@ -50,6 +50,7 @@
 [ext_resource type="Script" path="res://training/training_session.gd" id="48"]
 [ext_resource type="Script" path="res://systems/aircraft_systems.gd" id="49"]
 [ext_resource type="Script" path="res://systems/icing.gd" id="icing_sys"]
+[ext_resource type="Script" path="res://core/flight_logger.gd" id="flight_log"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("28")
@@ -121,6 +122,9 @@ env_path = NodePath("../WorldEnvironment")
 
 [node name="Training" type="Node" parent="."]
 script = ExtResource("48")
+
+[node name="FlightLog" type="Node" parent="."]
+script = ExtResource("flight_log")
 
 [node name="TouchdownFx" type="Node3D" parent="."]
 script = ExtResource("47")

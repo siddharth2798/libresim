@@ -7,6 +7,8 @@ extends Control
 ## (landing debrief), failures/event, icing/* (ui/icing_notices.gd). Persistent banners: STALL, ENGINE STOPPED hint.
 ## Other UI can call post() directly, or hand over a finished card with adopt() (the radio's message card).
 
+signal posted(title: String, detail: String, level: int, key: String)  # every post() (the flight log listens, core/flight_logger.gd)
+
 enum { INFO, CAUTION, WARNING }
 const COLORS := [Color(0.35, 0.7, 1.0), Color(1.0, 0.72, 0.2), Color(1.0, 0.3, 0.25)]
 const MAX_CARDS := 3
@@ -99,6 +101,7 @@ func _banner(text: String, col: Color) -> PanelContainer:
 ## Show a message. Same key (default: title) within its lifetime merges into one card.
 func post(title: String, detail := "", level := INFO, key := "") -> void:
 	key = key if key != "" else title
+	posted.emit(title, detail, level, key)
 	for c in _cards:
 		if c.key == key and c.has("title_l"):
 			c.count += 1

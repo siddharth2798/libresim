@@ -7,6 +7,7 @@ extends Node
 
 const SAVE := "user://_focus_order_last_flight.json"
 const STARS := "user://_focus_order_training.json"
+const PILOTS := "user://_focus_order_pilots/"
 
 var _keep := {}
 var _screen: Control
@@ -28,6 +29,8 @@ func teardown() -> void:
 	TrainingLogic.save_path = _keep.stars
 	SituationStore.dir = _keep.dir
 	_keep = {}
+	Pilots.reset_store()  # a test that made a scratch pilot list
+	PilotLegacy._remove(PILOTS.trim_suffix("/"))
 
 
 func _open(history := false) -> Control:
@@ -250,6 +253,62 @@ func test_fly_anyway_question_keeps_focus_inside_itself() -> String:
 				err = "arrow key %s leaves the question" % side
 	q.free()
 	return err
+
+
+# ---- Who's flying? --------------------------------------------------------------------------------
+
+## The start screen opens on the pilot tiles (a scratch pilot list that asks who is flying).
+func _open_pilots(names: Array) -> Control:
+	PilotLegacy._remove(PILOTS.trim_suffix("/"))
+	var st := PilotStore.new(PILOTS)
+	for n in names:
+		st.create(n, "blue")
+	Pilots.use_store(st)
+	Pilots.ask_override = 1
+	return _open()
+
+
+func test_the_pilot_tiles_have_a_complete_ring_in_row_pill_manage_order() -> String:
+	_open_pilots(["Asha", "Rohan", "Meera"])
+	var page: PilotsPage = _screen.screen("pilots")
+	for managing in [false, true]:
+		page.set_managing(managing)
+		var p := _ring_problem("pilots (managing %s)" % managing)
+		if p != "":
+			return p
+		var ring := _chain(_focusables(_screen)[0])
+		var row := _index_of_group(ring, _focusables(page.tiles[0].get_parent()))
+		var pill := ring.find(page.fly_btn)
+		var manage := ring.find(page.manage_btn)
+		# the Manage link is hidden while managing (the pill reads Done), so it leaves the ring then
+		if not (row.y < pill and (pill < manage if not managing else manage == -1)):
+			return "Tab order should be tiles %s, the pill %d, Manage %d (managing %s)" % [row, pill, manage, managing]
+	return ""
+
+
+func test_the_new_pilot_sheet_keeps_tab_inside_itself_in_reading_order() -> String:
+	_open_pilots(["Asha"])
+	var s := PilotSheet.new_pilot()
+	_screen.add_child(s)
+	var inside: Array[Control] = [s.name_edit]
+	inside.append_array(s.swatches)
+	inside.append_array([s.cancel_btn, s.create_btn])
+	var c: Control = s.name_edit
+	var seen: Array[Control] = [c]
+	for i in inside.size() + 2:
+		c = c.find_next_valid_focus()
+		if not inside.has(c):
+			return "Tab leaves the sheet after %d presses: %s" % [i + 1, _name(c)]
+		if c == s.name_edit:
+			break
+		seen.append(c)
+	if seen != inside:
+		return "Tab should visit the name, the 8 swatches, Cancel, Create in that order (%d of %d)" % [seen.size(), inside.size()]
+	for b in inside:
+		for side in ["focus_neighbor_left", "focus_neighbor_right", "focus_neighbor_top", "focus_neighbor_bottom"]:
+			if not inside.has((b as Control).get_node_or_null((b as Control).get(side))):
+				return "arrow key %s leaves the sheet" % side
+	return ""
 
 
 func test_home_top_bar_is_part_of_the_ring() -> String:
