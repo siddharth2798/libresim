@@ -11,6 +11,8 @@ var sheet: PilotSheet  # the open New / Edit pilot sheet, or null
 var confirm: ConfirmCard  # the open "Delete?" question, or null
 var logbook_pilot := ""  # whose logbook the Logbook sheet shows ("" = the current pilot)
 var logbook_back := "home"  # where its Back goes
+var leaderboard_back := "challenges"  # where the Leaderboard sheet's Back goes
+var _board_start := ["", ""]  # challenge id and aircraft the next Leaderboard sheet opens on
 
 
 ## A flow for `host` (a child of it).
@@ -37,10 +39,13 @@ func busy() -> bool:
 	return sheet != null or confirm != null
 
 
-## The screen `id` of this flow: "pilots" (the tiles) or "logbook" (a pilot's logbook sheet, see open_logbook).
+## The screen `id` of this flow: "pilots" (the tiles), "logbook" (a pilot's logbook sheet, see open_logbook) or "leaderboard" (every
+## pilot's challenge scores, see open_leaderboard).
 func make_page(id := "pilots") -> Control:
 	if id == "logbook":
 		return _logbook_sheet()
+	if id == "leaderboard":
+		return _leaderboard_sheet()
 	var p := PilotsPage.new()
 	p.picked.connect(pick)
 	p.add_requested.connect(func(): open_sheet(PilotSheet.new_pilot()))
@@ -71,6 +76,31 @@ func _logbook_sheet() -> SheetFrame:
 	page.set("pilot_id", logbook_pilot)
 	sh.add_page(page)
 	sh.back_pressed.connect(func(): host.go(logbook_back))
+	return sh
+
+
+## The Leaderboard sheet (leaderboard_page.gd), built afresh on `challenge_id` ("" = the first) in `aircraft` ("" = the Free-flight
+## aircraft); Back (and Esc) return to the screen it was opened from.
+func open_leaderboard(challenge_id := "", aircraft := "") -> void:
+	if busy() or host.modal_open():
+		return
+	leaderboard_back = host.cur if host.cur != "leaderboard" else leaderboard_back
+	_board_start = [challenge_id, aircraft]
+	var old = host.screen("leaderboard")
+	if old != null:
+		host._screens.erase("leaderboard")
+		old.free()
+	host.go("leaderboard")
+
+
+func _leaderboard_sheet() -> SheetFrame:
+	var sh := SheetFrame.new("Leaderboard", "Scores of the pilots on this computer. Every attempt flies the same wind and gusts.")
+	var page := LeaderboardPage.new()
+	page.challenge_id = _board_start[0]
+	page.aircraft = _board_start[1]
+	sh.add_page(page)
+	sh.back_btn.text = "◀  Back"
+	sh.back_pressed.connect(func(): host.go(leaderboard_back))
 	return sh
 
 

@@ -7,8 +7,7 @@ extends Control
 ##   Training,    the region map with the lessons (or challenges) pinned and listed beside it, and
 ##   Challenges   Start lesson / Start challenge (lesson_map_page.gd with training_page.gd / challenges_page.gd).
 ## Saved flights, Controls and Options open from the home screen and Credits from the top bar, each a sheet
-## (sheet_frame.gd) with "◀ Main menu".
-## Screens are built the first time they are shown. Command-line flight options skip all of
+## (sheet_frame.gd) with "◀ Main menu". Screens are built on first use. Command-line flight options skip all of
 ## this (Session.skip_menu); Esc is Back everywhere except on the home screen.
 
 const FLIGHT := "res://world/flight.tscn"
@@ -16,8 +15,7 @@ const BG := "res://ui/menu/menu_bg.jpg"
 const TopBar := preload("res://ui/menu/start_top_bar.gd")
 const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
 const Home := preload("res://ui/menu/home_screen.gd")
-## Single-page screens: name -> [title, page script, prompt]. Training and Challenges sit on the region map
-## (LessonMapPage); the others are sheets over the dimmed backdrop (SheetFrame), each with "◀ Main menu".
+## Single-page screens: name -> [title, page script, prompt]: Training and Challenges on the region map (LessonMapPage), the others sheets (SheetFrame).
 const PAGES := {
 	"training": ["Training", "res://ui/menu/training_page.gd", "Learn to take off, cruise and land, one lesson at a time."],
 	"challenges": ["Challenges", "res://ui/menu/challenges_page.gd", "Hard situations, no help, a score to beat."],
@@ -170,7 +168,7 @@ func screen(id: String) -> Control:
 
 
 func _build(id: String) -> Control:
-	if id == "pilots" or id == "logbook":
+	if id in ["pilots", "logbook", "leaderboard"]:
 		return pilot_flow.make_page(id)
 	if id == "home":
 		var h: Control = Home.new()
@@ -191,6 +189,8 @@ func _build(id: String) -> Control:
 		lm.back_pressed.connect(go.bind("home"))
 		lm.primary_pressed.connect(lm.page.start)
 		lm.page.start_requested.connect(_start_lesson)
+		if lm.page.has_signal("leaderboard_requested"):  # the Challenges page's Leaderboard button
+			lm.page.leaderboard_requested.connect(pilot_flow.open_leaderboard)
 		return lm
 	var sh := SheetFrame.new(info[0], info[2])
 	sh.add_page(SheetFrame.make_page(info[1]))

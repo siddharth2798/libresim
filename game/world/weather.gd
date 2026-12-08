@@ -39,6 +39,7 @@ var _gust_timer := 0.0
 var _mean := Vector3.ZERO
 var _mean_set := false
 var _rng := RandomNumberGenerator.new()
+var seeded_key := ""  # non-empty while the gusts and turbulence repeat (seed_noise): a challenge's "same wind every attempt"
 
 
 func _ready() -> void:
@@ -47,6 +48,30 @@ func _ready() -> void:
 	for k in DEFAULTS:
 		if not Props.has("weather/" + k):
 			Props.set_v("weather/" + k, DEFAULTS[k])
+
+
+## Same gusts and turbulence every attempt of a challenge (so scores compare): the noise stream starts from the seed of `key`
+## (challenge id + aircraft) and the gust and turbulence state start from rest, as at the first tick. A free flight and a lesson never
+## call this, so they stay random (randomize_noise() takes a seeded stream back to a random one).
+func seed_noise(key: String) -> void:
+	_rng.seed = key.hash()
+	seeded_key = key
+	_reset_noise()
+
+
+## A fresh random stream (a flight that is not a challenge).
+func randomize_noise() -> void:
+	_rng.randomize()
+	seeded_key = ""
+	_reset_noise()
+
+
+func _reset_noise() -> void:
+	_gust = 0.0
+	_gust_target = 0.0
+	_gust_timer = 0.0
+	_mean_set = false
+	turbulence.reset()
 
 
 static func _from_dir_to_ned(from_deg: float, speed: float) -> Vector3:

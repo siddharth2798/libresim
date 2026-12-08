@@ -173,6 +173,7 @@ func test_the_page_shows_the_best_of_the_chosen_aircraft() -> String:
 	Session.interactive_override = 1
 	var page := _open(["c172", "a320"], 4000.0)
 	ChallengeScore.save_best("fake_multi", 640, 2, "a320")
+	page._boards = Leaderboard.load_all(Pilots.store)  # the page reads every pilot's scores when it is shown (leaderboard.gd)
 	page._refresh_bests()
 	var err := ""
 	if page._best.text != "Not flown yet":

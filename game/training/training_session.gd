@@ -96,6 +96,8 @@ func restart() -> void:
 		return
 	run = TrainingLogic.new_run(_lesson)
 	run.defer = challenge  # a challenge's broken rule shows at the end of the flight, not mid-air
+	if challenge:
+		_seed_weather()
 	_stopped_t = 0.0
 	result_kind = ""
 	stars = 0
@@ -110,6 +112,20 @@ func restart() -> void:
 			r[3] = "up"
 			(r[0] as MeshInstance3D).material_override = _markers._mats.cyan
 		_markers._highlight_next(-1.0e9)
+
+
+## A challenge's gusts and turbulence repeat in every attempt (Weather.seed_noise: the seed is the challenge and the aircraft), so
+## scores compare. Lessons and free flight never get here and stay random.
+func _seed_weather() -> void:
+	var w := get_parent().get_node_or_null("Weather") as Weather if get_parent() != null else null
+	if w != null:
+		w.seed_noise("%s|%s" % [_lesson.get("id", ""), Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)])
+
+
+## True when this flight's gusts repeat every attempt (the result card says so only then).
+func same_weather() -> bool:
+	var w := get_parent().get_node_or_null("Weather") as Weather if get_parent() != null else null
+	return w != null and w.seeded_key != ""
 
 
 ## The flight as metrics now (training_snapshot.gd); the probes' scripted pilots read it too (tests/lesson_pilots.gd).
@@ -224,6 +240,7 @@ func _finish() -> void:
 	if challenge:
 		score = ChallengeScore.score(run)
 		score.merge(ChallengeScore.save_best(str(_lesson.id), int(score.total), int(score.stars), str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID))))
+		score["same_weather"] = same_weather()
 		(_hud as ChallengeHud).show_score(score)
 		if _markers:
 			_markers.clear_beacon()

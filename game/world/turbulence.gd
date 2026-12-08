@@ -38,6 +38,16 @@ var _wb_prev := Vector2(INF, 0.0)  # last body (v_g, w_g)
 var rng := RandomNumberGenerator.new()  # Weather shares its own; tests seed it
 
 
+## Back to rest, as when new (the filters, the rotary gusts and the last body gust); the noise stream (`rng`) is not touched.
+func reset() -> void:
+	u = 0.0
+	v = 0.0
+	w = 0.0
+	pqr = Vector3.ZERO
+	_dir = Vector2(1.0, 0.0)
+	_wb_prev = Vector2(INF, 0.0)
+
+
 ## {lu, lv, lw (m), ratio = sigma_u / sigma_w} at agl metres above the ground.
 static func scales(agl_m: float) -> Dictionary:
 	var h := maxf(agl_m / FT, H_MIN_FT)

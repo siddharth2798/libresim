@@ -2,11 +2,11 @@ class_name ChallengeHud
 extends TrainingHud
 ## Challenge overlay. While flying it shows nothing of its own: no clock, no step card (the base class's lesson card stays
 ## hidden). The only things on screen are a small goal toast when the flight starts (show_intro, gone after INTRO_LIFE s) and,
-## at the end, the report on the result band along the bottom (ResultBand, UI plan C results "Lower third"): the score out
-## of 1000 with the stars, the best and the time flown on the left; the goal, each scored part as a bar and the steps (done /
-## not done) in the middle (show_score), or why the run ended (show_incomplete); Try again, Keep flying, Menu on the right.
-## After a crash (show_ended) the crash card owns the bottom, so the report is a narrow card docked at the top left. On a
-## narrow window (UI scale 200 % of a small one) the band's columns stack and its middle scrolls.
+## at the end, the result card (ChallengeCard, docs/USAGE.md "Leaderboard and result card"): the score out of 1000 with the stars,
+## each scored part, the last attempts and the leaderboard (show_score), or why the run ended with no score (show_incomplete);
+## Try again, Full leaderboard (opens LeaderboardOverlay over the card) and Menu.
+## After a crash (show_ended) the crash card owns the bottom, so the report is a narrow card docked at the top left: No score,
+## and that the flight goes in the logbook but not on the leaderboard.
 
 const INTRO_LIFE := 10.0
 const INTRO_KEY := "challenge_goal"
@@ -55,41 +55,42 @@ func show_intro() -> void:
 	n.adopt(p, INTRO_LIFE, INTRO_KEY)
 
 
-## `s`: ChallengeScore.score() merged with save_best(): {total, stars, items, best, new_best, attempts, time}.
+## `s`: ChallengeScore.score() merged with save_best() and TrainingSession's same_weather: {total, stars, items, time, best, new_best,
+## prev_best, attempts, bests, same_weather}. The card reads every pilot's scores once, here (core/leaderboard.gd).
 func show_score(s: Dictionary) -> void:
-	var band := _result_panel(ACCENT)
-	band.eyebrow("Challenge · %s" % _lesson.title)
-	band.headline("%d" % int(s.total), 96)
-	var stars := ResultBand.line(band.left, "★".repeat(int(s.stars)) + "☆".repeat(3 - int(s.stars)) + "   out of 1000", 18)
-	stars.add_theme_color_override("font_color", Color(1.0, 0.8, 0.2))
-	var best := ResultBand.line(band.left, "New best!" if bool(s.get("new_best", false)) else "Best: %d" % int(s.get("best", 0)), 15)
-	best.add_theme_color_override("font_color", GOOD if bool(s.get("new_best", false)) else DIM)
-	ResultBand.line(band.left, "%s flown" % ChallengeReport.clock(float(s.get("time", 0.0))), 15, DIM)
-	_goal(band.middle)
-	for it in s.items:
-		var f := float(it.frac)
-		var value := "—" if is_nan(it.value) else "%s %s" % [_num(float(it.value)), it.unit]
-		band.middle.add_child(ResultBand.bar_row("%s · %s" % [it.label, value], "%d %%" % roundi(f * 100.0), f,
-			GOOD if f >= 0.95 else (WARN if f > 0.0 else BAD)))
-	_steps(band.middle, ChallengeReport.all_done(_lesson))
-	_buttons(band, false)
+	var aircraft := str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID))
+	var card := _card_view()
+	card.show_complete(ChallengeCardData.build(_lesson, s, aircraft, Pilots.store, Pilots.current_id()))
+	card.leaderboard.connect(_open_leaderboard.bind(aircraft))
 
 
 ## The run cannot be finished any more (touched down short, left the approach, a landing gear failed ...). `info` is
 ## TrainingLogic.abort() plus `time`.
 func show_incomplete(info: Dictionary) -> void:
-	var band := _result_panel(WARN)
-	band.eyebrow("▲ Challenge · %s" % _lesson.title)
-	band.headline(str(info.title), 48)
-	ResultBand.line(band.left, str(info.reason), 17)
-	ResultBand.line(band.left, "%s flown" % ChallengeReport.clock(float(info.get("time", 0.0))), 15, DIM)
-	_goal(band.middle)
-	_steps(band.middle, info.steps)
-	var tip := str(info.get("tip", ""))
-	var text := ("To improve: " + tip + "\n" if tip != "" else "") + str(info.get("hint", ""))
-	if text.strip_edges() != "":
-		ResultBand.line(band.middle, text, 14, DIM)
-	_buttons(band, false)
+	_card_view().show_incomplete(str(_lesson.title), info)
+
+
+## A fresh result card over the flight (it replaces any earlier result); Try again and Menu go through this HUD's signals.
+func _card_view() -> ChallengeCard:
+	_clear_result()
+	_card.visible = false
+	_sub.visible = false
+	var c := ChallengeCard.new()
+	c.window_units = window_units
+	_result = c
+	_wrap = c
+	add_child(c)
+	c.retry.connect(func(): retry.emit())
+	c.to_menu.connect(func(): to_menu.emit())
+	Motion.appear(c, false)
+	return c
+
+
+## Full leaderboard: the page over the card, this challenge and aircraft chosen; Back returns to the card.
+func _open_leaderboard(aircraft: String) -> void:
+	if get_node_or_null("LeaderboardOverlay") == null:
+		var ov := LeaderboardOverlay.open(self, str(_lesson.get("id", "")), aircraft)
+		ov.closed.connect(func(): if _result is ChallengeCard: (_result as ChallengeCard).focus_leaderboard())
 
 
 ## A crash: the crash card owns the bottom and the buttons, so this report is a narrow card docked at the top left and
@@ -108,7 +109,9 @@ func show_ended(info: Dictionary) -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 6)
 	p.add_child(vb)
-	var title := ResultCard.headline(str(info.title), 22)
+	var eyebrow := ResultBand.line(vb, "CRASHED", 12, BAD)
+	eyebrow.custom_minimum_size.x = DOCK_W
+	var title := ResultCard.headline(str(_lesson.get("title", info.title)), 22)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	title.custom_minimum_size = Vector2(DOCK_W, 0)
@@ -120,27 +123,36 @@ func show_ended(info: Dictionary) -> void:
 	col.add_theme_constant_override("separation", 6)
 	col.custom_minimum_size = Vector2(DOCK_W, 0)
 	scroll.add_child(col)
+	ResultBand.line(col, "No score", 30, DIM)
 	ResultBand.line(col, str(info.reason), 16)
 	var tip := str(info.get("tip", ""))
-	ResultBand.line(col, ("To improve: " + tip + "\n" if tip != "" else "") + "Press F5 to try the challenge again.", 14, DIM)
+	ResultBand.line(col, ("To improve: " + tip + "\n" if tip != "" else "") + "A crashed flight does not count for the leaderboard, but it goes in your logbook. Press F5 to try the challenge again.", 14, DIM)
 	_goal(col)
-	_steps(col, info.steps, true)
+	_steps(col, info.steps)
 	ResultBand.line(col, "%s flown" % ChallengeReport.clock(float(info.get("time", 0.0))), 15, DIM)
 	scroll.custom_minimum_size.y = scroll_height(col.get_combined_minimum_size().y, _window().y)
+	_refit.call_deferred(scroll, col)
+
+
+## Wrapped text has its height only once the card has a width: measure again after the first layout so the card is not taller than its text.
+func _refit(scroll: ScrollContainer, col: Control) -> void:
+	if is_instance_valid(scroll) and is_instance_valid(col):
+		scroll.custom_minimum_size.y = scroll_height(col.get_combined_minimum_size().y, _window().y)
+		(scroll.get_parent().get_parent() as Control).reset_size()
 
 
 func _goal(parent: Control) -> void:
 	ResultBand.line(parent, str(_lesson.get("goal", _lesson.get("summary", ""))), 14, DIM)
 
 
-## The steps (ChallengeReport.step_line: ✓ done, ✗ not completed, ○ not reached): in a row, or one under another (`stacked`).
-func _steps(parent: Control, steps: Array, stacked := false) -> void:
-	var row: Container = VBoxContainer.new() if stacked else HFlowContainer.new()
-	row.add_theme_constant_override("h_separation" if not stacked else "separation", 14 if not stacked else 2)
+## The steps one under another (ChallengeReport.step_line: ✓ done, ✗ not completed, ○ not reached).
+func _steps(parent: Control, steps: Array) -> void:
+	var row := VBoxContainer.new()
+	row.add_theme_constant_override("separation", 2)
 	parent.add_child(row)
 	for st in steps:
 		var l := Label.new()
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if stacked else TextServer.AUTOWRAP_OFF
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.add_theme_font_size_override("font_size", 14)
 		l.text = ChallengeReport.step_line(st)
 		l.add_theme_color_override("font_color", {"done": GOOD, "current": BAD}.get(str(st.state), DIM))
@@ -162,7 +174,3 @@ func _window() -> Vector2:
 	if window_units != Vector2.ZERO:
 		return window_units
 	return get_viewport_rect().size if is_inside_tree() else Vector2(1280, 720)
-
-
-static func _num(v: float) -> String:
-	return "%.1f" % v if absf(v) < 10.0 else "%.0f" % v

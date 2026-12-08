@@ -6,6 +6,8 @@ extends Button
 
 var _stars := Label.new()
 var _rest := Label.new()
+var _chip: HBoxContainer  # a challenge's rank chip (set_standing)
+var chip_text := ""  # what the chip says (tests)
 
 
 func setup(index: int, lesson: Dictionary, stars: int) -> LessonCard:
@@ -47,3 +49,36 @@ func set_stars(stars: int, minutes: int) -> void:
 	_stars.text = PageStyles.stars_text(stars)
 	_stars.add_theme_color_override("font_color", MenuTheme.WARN if stars > 0 else MenuTheme.DIM)
 	_rest.text = "·  about %d min" % minutes
+
+
+## A challenge's card: the stars, the pilot's best ("best 912", or the minutes when not flown) and, at the right, a chip with the
+## rank among the pilots ("2nd of 3", green when first) or how many scores there are ("No scores yet"). `tile` is
+## Leaderboard.tile() ({} = the pilot has not flown it), `count` the scores of everybody in this aircraft.
+func set_standing(tile: Dictionary, count: int, minutes: int) -> void:
+	set_stars(int(tile.get("stars", 0)), minutes)
+	if not tile.is_empty():
+		_rest.text = "·  best %d" % int(tile.best)
+	if _chip == null:
+		_chip = HBoxContainer.new()
+		_chip.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_chip.offset_right = -12.0
+		_chip.alignment = BoxContainer.ALIGNMENT_END
+		_chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_chip)
+	for c in _chip.get_children():
+		_chip.remove_child(c)
+		c.free()
+	var first := not tile.is_empty() and int(tile.rank) == 1
+	var text := Leaderboard.rank_text(int(tile.rank), int(tile.of)) if not tile.is_empty() else ("No scores yet" if count == 0 else "%d score%s" % [count, "" if count == 1 else "s"])
+	var p := LessonMapPage.chip(text)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var l := p.get_child(0) as Label
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if first:
+		var sb := p.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+		sb.bg_color = Color(MenuTheme.OK, 0.2)
+		p.add_theme_stylebox_override("panel", sb)
+		l.add_theme_color_override("font_color", MenuTheme.OK)
+	_chip.add_child(p)
+	chip_text = text

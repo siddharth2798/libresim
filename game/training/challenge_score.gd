@@ -4,8 +4,9 @@ extends RefCounted
 ## Each grade item scores 0..1: 1 inside `good`; outside it, falling linearly to EDGE at the edge of `ok`; 0 beyond `ok` or
 ## when the value never happened (NaN). A continuous score separates two good runs, which 2 / 1 / 0 points cannot.
 ## Total = 1000 * sum(weight * item) / sum(weight), weight from the grade (default 1). Stars: 3 at STAR3, 2 at STAR2, else 1.
-## Bests: the pilot's challenges.json {key: {best, stars, date, attempts}}, key = best_key(id, aircraft): the id for the Cessna, "id@a320"
-## for another aircraft. Written only in an interactive game (Session.interactive()).
+## Bests: the pilot's challenges.json {key: {best, stars, date, attempts, history}}, key = best_key(id, aircraft): the id for the Cessna,
+## "id@a320" for another aircraft; history = the last scored attempts (challenge_history.gd). Written only in an interactive game
+## (Session.interactive()). Every pilot's file is read by the leaderboard (core/leaderboard.gd).
 
 const SAVE_FILE := "challenges.json"  # in the current pilot's folder (Pilots.path)
 static var save_path := ""  # tests redirect it; "" = the current pilot's file (bests_path())
@@ -90,21 +91,26 @@ static func best_of(id: String, aircraft := "") -> int:
 	return int(entry(load_bests(), id, aircraft).get("best", 0))
 
 
-## Record a finished attempt (in `aircraft`: "" = the default); the best only ever goes up. Returns {best, new_best, attempts}
-## (new_best: this run beat it).
+## Record a finished attempt (in `aircraft`: "" = the default); the best only ever goes up, and the attempt joins the entry's
+## history (challenge_history.gd; the leaderboard and the result card read it). Returns {best, new_best, attempts, prev_best (the
+## best before this run, 0 on a first score), bests (every entry of the pilot's file with this run in it, written or not)}.
 static func save_best(id: String, total: int, stars: int, aircraft := "") -> Dictionary:
 	var d := load_bests()
 	var key := best_key(id, aircraft)
-	var e: Dictionary = d.get(key, {"best": 0, "stars": 0, "date": "", "attempts": 0})
-	var beat := total > int(e.best)
+	var e: Dictionary = {"best": 0, "stars": 0, "date": "", "attempts": 0}
+	if d.get(key) is Dictionary:
+		e.merge(d[key], true)
+	var prev := int(e.best)
+	var beat := total > prev
 	e.attempts = int(e.attempts) + 1
 	if beat:
 		e.best = total
 		e.stars = stars
 		e.date = Time.get_date_string_from_system()
+	e["history"] = ChallengeHistory.add(e.get("history"), total, int(e.attempts), Time.get_datetime_string_from_system(false, true))
 	d[key] = e
 	if Session.interactive():  # a probe or command-line run must not touch the player's bests
 		var f := FileAccess.open(bests_path(), FileAccess.WRITE)
 		if f:
 			f.store_string(JSON.stringify(d))
-	return {"best": int(e.best), "new_best": beat, "attempts": int(e.attempts)}
+	return {"best": int(e.best), "new_best": beat, "attempts": int(e.attempts), "prev_best": prev, "bests": d}

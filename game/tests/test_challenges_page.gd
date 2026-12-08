@@ -158,7 +158,7 @@ func test_challenge_flight_shows_no_clock_and_no_step_card() -> String:
 	return err
 
 
-func test_challenge_report_lists_goal_steps_and_time_on_success() -> String:
+func test_challenge_result_card_names_the_challenge_time_and_best_on_success() -> String:
 	var ch := ChallengeCatalog.find("spot_juhu")
 	var hud := _hud(ch)
 	var run := TrainingLogic.new_run(ch)
@@ -168,17 +168,16 @@ func test_challenge_report_lists_goal_steps_and_time_on_success() -> String:
 	hud.show_score(sc)
 	var texts := _shown_texts(hud)
 	var err := ""
-	if not str(ch.goal) in texts:
-		err = "the report should carry the goal: %s" % [texts]
-	for st in ch.steps:
-		if err == "" and not ("✓  " + str(st.title)) in texts:
-			err = "step '%s' should be listed as done: %s" % [st.title, texts]
-	if err == "" and not "3:07 flown" in texts:
-		err = "the report should say the time flown (3:07): %s" % [texts]
-	if err == "" and not "New best!" in texts:
-		err = "the existing score parts stay: %s" % [texts]
-	if err == "" and _buttons_under(hud._result) != 3:
-		err = "Try again, Keep flying and Menu"
+	if not hud._result is ChallengeCard:
+		err = "a finished challenge ends on the result card (ChallengeCard)"
+	elif not "CHALLENGE COMPLETE" in texts or not str(ch.title) in texts:
+		err = "the card says CHALLENGE COMPLETE and the challenge: %s" % [texts]
+	elif not texts.any(func(t): return str(t).contains("3:07 flown")):
+		err = "the card says the time flown (3:07): %s" % [texts]
+	elif not texts.any(func(t): return str(t).begins_with("New personal best")):
+		err = "a new best says so: %s" % [texts]
+	elif _buttons_under(hud._result) != 3:
+		err = "Try again, Full leaderboard and Menu"
 	hud.free()
 	return err
 
@@ -193,13 +192,13 @@ func test_challenge_report_marks_what_was_not_done_when_a_run_ends() -> String:
 	hud.show_incomplete(info)
 	var texts := _shown_texts(hud)
 	var err := ""
-	var want := [str(ch.goal), "✓  " + str(ch.steps[0].title), "✗  " + str(ch.steps[1].title) + "   (not completed)",
+	var want := ["NOT COMPLETED", "No score", "✓  " + str(ch.steps[0].title), "✗  " + str(ch.steps[1].title) + "   (not completed)",
 		"○  " + str(ch.steps[2].title) + "   (not reached)", "1:35 flown", "Touched down short of the threshold during step 2."]
 	for w in want:
 		if err == "" and not w in texts:
 			err = "'%s' missing from the not-completed report: %s" % [w, texts]
-	if err == "" and _buttons_under(hud._result) != 3:
-		err = "the not-completed report keeps Try again / Keep flying / Menu"
+	if err == "" and _buttons_under(hud._result) != 2:
+		err = "the not-completed card has Try again and Menu"
 	hud.reset()  # F5: the report goes, the lesson card stays hidden
 	if err == "" and (hud._result != null or hud._card.visible):
 		err = "reset() must drop the report and keep the step card hidden"
@@ -216,7 +215,7 @@ func test_challenge_crash_report_carries_the_same_and_leaves_the_buttons_to_the_
 	hud.show_ended(info)
 	var texts := _shown_texts(hud)
 	var err := ""
-	for w in [str(ch.goal), "✗  " + str(ch.steps[0].title) + "   (not completed)", "0:12 flown", "You crashed during step 1, Final."]:
+	for w in [str(ch.goal), "CRASHED", "No score", "✗  " + str(ch.steps[0].title) + "   (not completed)", "0:12 flown", "You crashed during step 1, Final."]:
 		if err == "" and not w in texts:
 			err = "'%s' missing from the crash report: %s" % [w, texts]
 	if err == "" and _buttons_under(hud._result) != 0:
@@ -251,8 +250,8 @@ func test_challenge_report_fits_every_ui_scale() -> String:
 		hud.window_units = ws
 		add_child(hud)
 		hud.setup(ch, "off")
-		hud.show_score({"total": 700, "stars": 2, "items": [], "time": 60.0})
-		var body: BoxContainer = hud._result.find_children("*", "BoxContainer", true, false).filter(func(b): return b.get_class() == "BoxContainer")[0]
+		hud.show_score({"total": 700, "stars": 2, "items": [], "time": 60.0, "new_best": true})
+		var body: BoxContainer = (hud._result as ChallengeCard).body
 		if body.vertical == ChallengeHud.is_wide(ws.x):
 			err = "%s: two columns exactly when wide" % ws
 		hud.free()

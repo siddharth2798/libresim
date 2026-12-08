@@ -10,9 +10,13 @@ extends VBoxContainer
 
 signal changed
 signal start_requested
+signal leaderboard_requested(challenge_id: String, aircraft: String)  # the Leaderboard button (start_screen.gd opens the sheet)
 
 const PRIMARY := "Start challenge  ▶"
 
+var leaderboard_btn: Button
+var store: PilotStore  # tests: a scratch pilot list; null = the game's (Pilots.store)
+var _boards: Array = []  # every pilot's scores, read when the page is shown (core/leaderboard.gd)
 var _list: Array = []
 var _sel := 0
 var _cards: Array[LessonCard] = []
@@ -40,6 +44,7 @@ func _ready() -> void:
 
 func _when_shown() -> void:
 	if is_visible_in_tree():
+		_boards = Leaderboard.load_all(store if store != null else Pilots.store)  # the scores may have changed since the page was built
 		_refresh_bests()
 
 
@@ -60,11 +65,23 @@ func cards() -> Array[LessonCard]:
 
 
 func _build_list() -> void:
-	add_child(LessonMapPage.heading("Challenges"))
+	var head := HBoxContainer.new()
+	add_child(head)
+	var h := LessonMapPage.heading("Challenges")
+	h.size_flags_horizontal = SIZE_EXPAND_FILL
+	h.size_flags_vertical = SIZE_SHRINK_CENTER
+	head.add_child(h)
+	leaderboard_btn = Button.new()
+	leaderboard_btn.text = "Leaderboard"
+	leaderboard_btn.custom_minimum_size = Vector2(0, 40)
+	leaderboard_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	ScenicTheme.style_pill(leaderboard_btn, false, ScenicTheme.ACCENT)
+	leaderboard_btn.pressed.connect(open_leaderboard)
+	head.add_child(leaderboard_btn)
 	var group := ButtonGroup.new()
-	var bests := ChallengeScore.load_bests()
+	_boards = Leaderboard.load_all(store if store != null else Pilots.store)
 	for i in _list.size():
-		var c := LessonCard.new().setup(i, _list[i], int(ChallengeScore.entry(bests, str(_list[i].id), pick_of(_list[i])).get("stars", 0)))
+		var c := LessonCard.new().setup(i, _list[i], 0)
 		c.button_group = group
 		c.pressed.connect(_select.bind(i))
 		add_child(c)
@@ -150,14 +167,32 @@ func _select(i: int) -> void:
 	changed.emit()
 
 
+## The cards' best, stars and rank chip, and the chosen challenge's best line, from the boards read when the page was shown.
 func _refresh_bests() -> void:
-	var bests := ChallengeScore.load_bests()
+	var me := (store if store != null else Pilots.store).current_id()
 	for i in _cards.size():
-		_cards[i].set_stars(int(ChallengeScore.entry(bests, str(_list[i].id), pick_of(_list[i])).get("stars", 0)), int(_list[i].get("minutes", 5)))
+		var id := str(_list[i].id)
+		var ac := pick_of(_list[i])
+		var rows := Leaderboard.best_rows(_boards, id, ac, me)
+		_cards[i].set_standing(Leaderboard.tile(_boards, id, ac, me), rows.size(), int(_list[i].get("minutes", 5)))
 	if _list.is_empty():
 		return
-	var e := ChallengeScore.entry(bests, str(_list[_sel].id), pick_of(_list[_sel]))  # the chosen aircraft's own best
+	var e := _entry_of(_boards, me, str(_list[_sel].id), pick_of(_list[_sel]))  # the chosen aircraft's own best
 	_best.text = "Your best: %d / 1000  (%d attempt%s)" % [int(e.best), int(e.attempts), "" if int(e.attempts) == 1 else "s"] if not e.is_empty() else "Not flown yet"
+
+
+## The viewer's saved entry of a challenge in an aircraft ({} when not flown).
+static func _entry_of(boards: Array, pilot: String, id: String, aircraft: String) -> Dictionary:
+	for b in boards:
+		if b.id == pilot:
+			return ChallengeScore.entry(b.bests, id, aircraft)
+	return {}
+
+
+## The Leaderboard button: the sheet, on the chosen challenge and aircraft.
+func open_leaderboard() -> void:
+	if not _list.is_empty():
+		leaderboard_requested.emit(str(_list[_sel].id), pick_of(_list[_sel]))
 
 
 ## One line for the start bar: the chosen challenge and its conditions.
