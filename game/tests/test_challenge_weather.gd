@@ -79,6 +79,42 @@ func test_another_challenge_or_aircraft_has_other_gusts() -> String:
 	return "" if a != b and a != c and b != c else "each challenge and aircraft has its own sequence"
 
 
+func test_a_data_seed_picks_other_gusts_and_repeats_them() -> String:
+	var w := _weather()
+	w.seed_noise(ChallengeGust.key({"id": "spot_juhu", "gust_seed": {"c172": 3}}, "c172", PackedStringArray(), true))
+	var a := _wind(w)
+	w.seed_noise(ChallengeGust.key({"id": "spot_juhu", "gust_seed": {"c172": 3}}, "c172", PackedStringArray(), true))
+	var again := _wind(w)
+	w.seed_noise(ChallengeGust.key({"id": "spot_juhu"}, "c172", PackedStringArray(), true))
+	var default := _wind(w)
+	w.seed_noise(ChallengeGust.key({"id": "spot_juhu", "gust_seed": {"c172": 4}}, "c172", PackedStringArray(), true))
+	var other := _wind(w)
+	if a != again:
+		return "the same data seed must give the same gusts"
+	return "" if a != default and a != other and default != other else "each seed has its own gusts, and the default is one more"
+
+
+func test_the_session_seeds_from_the_challenges_data_seed() -> String:
+	_snap = Props._p.duplicate(true)
+	_keep_ac = str(Session.setup.get("aircraft", "c172"))
+	Session.setup.aircraft = "c172"
+	var flight := Node.new()
+	var w := Weather.new()
+	w.name = "Weather"
+	flight.add_child(w)
+	var ts := TrainingSession.new()
+	flight.add_child(ts)
+	add_child(flight)
+	_nodes.append(flight)
+	ts._lesson = {"id": "spot_juhu", "gust_seed": {"c172": 5}}
+	ts._seed_weather()
+	if w.seeded_key != "spot_juhu|c172|5":
+		return "the session seeds with the data seed: '%s'" % w.seeded_key
+	ts._lesson = {"id": "spot_juhu"}
+	ts._seed_weather()
+	return "" if w.seeded_key == "spot_juhu|c172" else "no data seed: the id-derived key as before: '%s'" % w.seeded_key
+
+
 func test_a_free_flight_stays_random() -> String:
 	var w := _weather()
 	if w.seeded_key != "":
@@ -123,8 +159,9 @@ func test_the_training_session_seeds_a_challenge_and_leaves_a_lesson_random() ->
 	ui.add_child(ts._hud)
 	ts._hud.setup(ch, "off")
 	ts.restart()
-	if w.seeded_key != "spot_juhu|c172" or not ts.same_weather():
-		return "a challenge seeds its weather with the challenge and the aircraft: '%s'" % w.seeded_key
+	var want := "spot_juhu|c172|%d" % ChallengeGust.from_data(ch, "c172")  # Juhu states its gust_seed for the C172
+	if w.seeded_key != want or not ts.same_weather():
+		return "a challenge seeds its weather with the challenge, the aircraft and its gust seed '%s': '%s'" % [want, w.seeded_key]
 	Session.setup.aircraft = "a320"
 	ts.restart()
-	return "" if w.seeded_key == "spot_juhu|a320" else "another aircraft, another seed: '%s'" % w.seeded_key
+	return "" if w.seeded_key == "spot_juhu|a320" else "another aircraft, another (here default) seed: '%s'" % w.seeded_key

@@ -11,7 +11,7 @@ const METRICS := ["ias", "gs", "agl", "alt", "vs", "hdg", "bank", "pitch", "thro
 const REDUCES := ["absmax", "max", "min", "avg", "absavg"]
 const MARKS := ["spot", "stop_line"]
 const TOP_KEYS := ["id", "aircraft", "title", "summary", "goal", "learn", "minutes", "setup", "markers", "marks", "mark_m", "stop_m",
-	"incomplete", "crash_tip", "abort", "steps", "grades", "vars", "per_aircraft", "fit"]
+	"incomplete", "crash_tip", "abort", "steps", "grades", "vars", "per_aircraft", "fit", "gust_seed"]
 const REQUIRED := ["id", "aircraft", "title", "summary", "goal", "setup", "steps", "grades"]
 const STEP_KEYS := ["id", "role", "title", "text", "hint", "done", "hold", "any_order", "warn", "track", "record", "gauges"]
 const RULE_KEYS := ["steps", "when", "for", "reason", "tip"]
@@ -37,6 +37,16 @@ static func check_raw(ch: Dictionary, errs: Array) -> void:
 		var f = ch.fit
 		if not f is Dictionary or float(f.get("landing_m", 0.0)) <= 0.0 or float(f.get("safety_factor", 1.0)) < 1.0:
 			errs.append("%s fit: {landing_m: metres above 0, safety_factor: 1 or more (optional)}, got %s" % [id, str(f)])
+	if ch.has("gust_seed"):  # the gust stream of an aircraft (ChallengeGust)
+		var gs = ch.gust_seed
+		if not gs is Dictionary:
+			errs.append("%s gust_seed: {aircraft id: whole number from 0}, got %s" % [id, str(gs)])
+		else:
+			for a in gs:
+				if not str(a) in (ch.get("aircraft", []) as Array):
+					errs.append("%s gust_seed: '%s' is not one of the challenge's aircraft %s" % [id, a, str(ch.get("aircraft", []))])
+				if not ChallengeGust.valid(gs[a]):
+					errs.append("%s gust_seed.%s: %s is not a whole number from 0" % [id, a, str(gs[a])])
 	var setup: Dictionary = ch.get("setup", {})
 	for k in setup:
 		if not Session.DEFAULT.has(k) and not k in SETUP_EXTRA:

@@ -18,9 +18,12 @@ const DELIBERATE := {
 		["setup.qnh_hpa", 1004.0, "was inherited from the pilot; monsoon pressure is low, 1004 hPa"]],
 	"spot_juhu": [
 		["setup.temp_c", 28.0, "was inherited from the pilot; a Mumbai morning is about 28 C"],
-		["setup.qnh_hpa", 1012.0, "was inherited from the pilot; the game default, stated"]],
-	"short_konkan": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"]],
-	"strip_aamby": [["aircraft", ["c172", "a320"], "the A320 variant (per_aircraft.a320, flown light) was added: the Cessna's own challenge is unchanged"], ["summary", "A 1,200 m strip at 2,280 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
+		["setup.qnh_hpa", 1012.0, "was inherited from the pilot; the game default, stated"],
+			["gust_seed", {"c172": 3}, "the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"]],
+	"short_konkan": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"],
+		["gust_seed", {"c172": 6}, "the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"]],
+	"strip_aamby": [["gust_seed", {"c172": 9}, "the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"],
+		["aircraft", ["c172", "a320"],"the A320 variant (per_aircraft.a320, flown light) was added: the Cessna's own challenge is unchanged"], ["summary", "A 1,200 m strip at 2,280 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
 		"the card said 2,260 ft; the threshold is 694 m = 2,277 ft in the runway data, so it is {elev_ft:10} now"]],
 }
 

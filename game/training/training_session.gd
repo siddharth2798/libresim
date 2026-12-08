@@ -114,12 +114,12 @@ func restart() -> void:
 		_markers._highlight_next(-1.0e9)
 
 
-## A challenge's gusts and turbulence repeat in every attempt (Weather.seed_noise: the seed is the challenge and the aircraft), so
-## scores compare. Lessons and free flight never get here and stay random.
+## A challenge's gusts and turbulence repeat in every attempt (Weather.seed_noise: the seed is the challenge and the aircraft, or
+## the challenge's own gust_seed, ChallengeGust), so scores compare. Lessons and free flight never get here and stay random.
 func _seed_weather() -> void:
 	var w := get_parent().get_node_or_null("Weather") as Weather if get_parent() != null else null
 	if w != null:
-		w.seed_noise("%s|%s" % [_lesson.get("id", ""), Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)])
+		w.seed_noise(ChallengeGust.key(_lesson, str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)), OS.get_cmdline_user_args(), Session.interactive()))
 
 
 ## True when this flight's gusts repeat every attempt (the result card says so only then).

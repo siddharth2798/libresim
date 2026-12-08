@@ -197,7 +197,7 @@ func _parse_args(args: PackedStringArray) -> void:
 	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		cmd[kv[0]] = kv[1] if kv.size() > 1 else ""
-	if cmd.keys().all(func(k): return k in ["quality", "menu", "flightlog", "no-flightlog"]):  # the flight log switches start no flight (core/flight_logger.gd)
+	if cmd.keys().all(func(k): return k in ["quality", "menu", "flightlog", "no-flightlog", "gust-seed"]):  # the flight log switches start no flight (core/flight_logger.gd)
 		return  # no flight options: start screen with the last setup
 	# a command-line flight starts from the defaults, not from the last saved setup
 	setup = DEFAULT.duplicate(true)
