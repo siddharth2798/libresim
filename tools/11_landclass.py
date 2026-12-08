@@ -20,6 +20,7 @@ import numpy as np
 from osgeo import gdal
 from PIL import Image, ImageDraw
 
+import building_tags as BT
 import common as c
 import regions as R
 
@@ -81,14 +82,10 @@ def classify(job):
             d.line(tp(l["pts"]), fill=1, width=8 if l["kind"] == "runway" else 3)
     bf = c.OUT / "osm" / "buildings" / f"{tx}_{ty}.bin"
     if bf.exists():
-        raw = bf.read_bytes()
-        i = 0
-        while i < len(raw):
-            k = int.from_bytes(raw[i:i + 2], "little")
-            i += 6
-            p = np.frombuffer(raw, "<f4", 2 * k, i).reshape(k, 2)
-            i += 8 * k
-            d.polygon(tp(p), fill=1, outline=1)
+        # BFP2 (several outer rings per building) or the old layout; read_tile handles both
+        for bld in BT.read_tile(bf):
+            for outer, _inners in bld.rings:
+                d.polygon(tp(outer), fill=1, outline=1)
     m = np.asarray(canvas)
     out = np.round(dens * 200).astype(np.uint8)
     out[m == 1] = 0

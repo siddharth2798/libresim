@@ -3,10 +3,10 @@
 extrudes) plus the landmark terminal footprints (terminals/landmarks.json, 16_terminal_models.py)."""
 import json
 import math
-import struct
 
 from shapely.geometry import Polygon
 
+import building_tags as BT
 import common as c
 
 SRC = c.OUT / "osm" / "buildings"
@@ -19,15 +19,12 @@ def _tile(tx, ty):
         out = []
         p = SRC / f"{tx}_{ty}.bin"
         if p.exists():
-            b = p.read_bytes()
-            i = 0
-            while i < len(b):
-                n, _h = struct.unpack_from("<Hf", b, i)
-                i += 6
-                pts = struct.unpack_from("<%df" % (2 * n), b, i)
-                i += 8 * n
-                if n >= 3:
-                    out.append([(pts[2 * k], pts[2 * k + 1]) for k in range(n)])
+            for bld in BT.read_tile(p):  # BFP2 or the old layout
+                if bld.flags & BT.FLAG_PART:
+                    continue  # a part lies inside its building's own outline
+                for pts, _inners in bld.rings:
+                    if len(pts) >= 3:
+                        out.append([(float(x), float(y)) for x, y in pts])
         _tiles[(tx, ty)] = out
     return _tiles[(tx, ty)]
 

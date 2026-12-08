@@ -18,7 +18,6 @@ Runway strips are never touched (17 keeps them). Levels 1-2 follow via Mosaic.co
 Measure with tools/apron_roughness.py.
 """
 import json
-import struct
 
 import numpy as np
 import shapely
@@ -26,6 +25,7 @@ from scipy.ndimage import binary_dilation, gaussian_filter, grey_opening, maximu
 from scipy.sparse import coo_matrix, identity
 from scipy.sparse.linalg import spsolve
 
+import building_tags as BT
 import common as c
 
 STAND_R = 50.0
@@ -55,16 +55,15 @@ def read_buildings(lo, hi):
             p = c.OUT / "osm" / "buildings" / f"{tx}_{ty}.bin"
             if not p.exists():
                 continue
-            b, o = p.read_bytes(), 0
-            while o < len(b):
-                n, _h = struct.unpack_from("<Hf", b, o)
-                pts = np.frombuffer(b, "<f4", 2 * n, o + 6).reshape(n, 2).astype(float)
-                o += 6 + 8 * n
-                m = pts.mean(0)
-                if n >= 3 and lo[0] <= m[0] <= hi[0] and lo[1] <= m[1] <= hi[1]:
-                    poly = shapely.Polygon(pts).buffer(0)
-                    if not poly.is_empty and poly.area >= 40.0:
-                        out.append((poly.area, poly))
+            for bld in BT.read_tile(p):  # BFP2 or the old layout
+                if bld.flags & BT.FLAG_PART:
+                    continue  # a part lies inside its building's own outline
+                for pts, _inners in bld.rings:
+                    m = pts.mean(0)
+                    if len(pts) >= 3 and lo[0] <= m[0] <= hi[0] and lo[1] <= m[1] <= hi[1]:
+                        poly = shapely.Polygon(pts).buffer(0)
+                        if not poly.is_empty and poly.area >= 40.0:
+                            out.append((poly.area, poly))
     return out
 
 
