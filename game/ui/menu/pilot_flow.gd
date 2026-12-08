@@ -9,6 +9,8 @@ extends Node
 var host: Control  # start_screen.gd
 var sheet: PilotSheet  # the open New / Edit pilot sheet, or null
 var confirm: ConfirmCard  # the open "Delete?" question, or null
+var logbook_pilot := ""  # whose logbook the Logbook sheet shows ("" = the current pilot)
+var logbook_back := "home"  # where its Back goes
 
 
 ## A flow for `host` (a child of it).
@@ -16,6 +18,7 @@ static func attach(host_: Control) -> PilotFlow:
 	var f := PilotFlow.new()
 	f.host = host_
 	host_.add_child(f)
+	host_.top_bar.logbook_pressed.connect(f.open_logbook.bind(""))  # the Logbook link of the home screen
 	return f
 
 
@@ -34,7 +37,10 @@ func busy() -> bool:
 	return sheet != null or confirm != null
 
 
-func make_page() -> PilotsPage:
+## The screen `id` of this flow: "pilots" (the tiles) or "logbook" (a pilot's logbook sheet, see open_logbook).
+func make_page(id := "pilots") -> Control:
+	if id == "logbook":
+		return _logbook_sheet()
 	var p := PilotsPage.new()
 	p.picked.connect(pick)
 	p.add_requested.connect(func(): open_sheet(PilotSheet.new_pilot()))
@@ -43,6 +49,29 @@ func make_page() -> PilotsPage:
 		if Pilots.picked:  # chosen this launch: Esc goes back to where you were
 			host.go("home"))
 	return p
+
+
+## The Logbook sheet of pilot `id` ("" = the current pilot), built afresh; Back (and Esc) return to the screen it was opened from.
+func open_logbook(id: String) -> void:
+	if busy() or host.modal_open():
+		return
+	var back: String = host.cur if host.cur != "logbook" else logbook_back
+	logbook_back = back
+	logbook_pilot = id
+	var old = host.screen("logbook")
+	if old != null:
+		host._screens.erase("logbook")
+		old.free()
+	host.go("logbook")
+
+
+func _logbook_sheet() -> SheetFrame:
+	var sh := SheetFrame.new("Logbook", "Every flight of this pilot, newest first. Kept on this computer; nothing is sent anywhere.")
+	var page := SheetFrame.make_page("res://ui/menu/logbook_page.gd")
+	page.set("pilot_id", logbook_pilot)
+	sh.add_page(page)
+	sh.back_pressed.connect(func(): host.go(logbook_back))
+	return sh
 
 
 ## Fly as this pilot: their files are read (the screens built for the previous pilot are dropped), home opens.
@@ -59,6 +88,9 @@ func open_sheet(s: PilotSheet) -> void:
 	s.done.connect(_on_done.bind(s))
 	s.cancelled.connect(close_sheet)
 	s.delete_requested.connect(ask_delete)
+	s.logbook_requested.connect(func(id: String):
+		close_sheet()
+		open_logbook(id))
 	host.add_child(s)
 
 

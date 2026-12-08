@@ -119,6 +119,7 @@ func _ready() -> void:
 
 
 func _reset() -> void:
+	$Logbook.restart()  # the attempt that was flying is logged first (before the lesson forgets its result)
 	$Replay.clear()
 	$TouchdownFx.clear()
 	fdm_node._defaults()

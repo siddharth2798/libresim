@@ -189,6 +189,8 @@ func finish(why: String, wait := false) -> void:
 		_done = true
 		return
 	_done = true
+	if is_instance_valid(training.ts):
+		training.poll()  # the result may have come after the last 10 Hz poll (a flight that ends in the same moment)
 	emit("end", {"reason": why})
 	var d := digest(why)
 	var md := FlightLogDigest.markdown(d)

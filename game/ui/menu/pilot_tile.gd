@@ -1,7 +1,7 @@
 class_name PilotTile
 extends Button
 ## One tile of the "Who's flying?" row (ui/menu/pilots_page.gd): the pilot's coloured square with their initial, the name and a
-## line under it ("Last flown 8 Dec", "New pilot"); or the dashed "Add pilot" tile. A button: Enter or a click picks it. The focus
+## line under it ("38.2 h · 94 landings", "Last flown 8 Dec", "New pilot"); or the dashed "Add pilot" tile. A button: Enter or a click picks it. The focus
 ## ring is drawn round the square only (PilotFace), the name lights up when the tile has the focus.
 ##   var t := PilotTile.for_pilot(p)  /  PilotTile.add_tile()   then  t.set_scale_k(k)
 
@@ -20,10 +20,17 @@ static func for_pilot(p: Dictionary, manage := false) -> PilotTile:
 	t._build()
 	var nm := str(p.name)
 	t.name_label.text = nm
-	t.sub_label.text = PilotStore.flown_text(p)
+	t.sub_label.text = subtitle(p)
 	t.face.set_look(nm.left(1).to_upper(), PilotStore.color_of(str(p.color)), false, "pencil" if manage else "")
-	t.tooltip_text = nm
+	t.tooltip_text = nm if t.sub_label.text.strip_edges() == "" else "%s\n%s" % [nm, t.sub_label.text]  # the whole line, when a big UI scale trims it
 	return t
+
+
+## The line under the name: the logbook's totals ("38.2 h · 94 landings", read from the small totals cache, never from the logbook
+## itself); a pilot with no logbook line yet says when they last flew, or "New pilot".
+static func subtitle(p: Dictionary) -> String:
+	var s := LogbookTotals.tile_text(Logbook.for_pilot(str(p.id)).totals())
+	return s if s != "" else PilotStore.flown_text(p)
 
 
 static func add_tile() -> PilotTile:

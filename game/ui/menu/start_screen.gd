@@ -145,7 +145,7 @@ func go(id: String) -> void:
 	for k in _screens:
 		_screens[k].visible = k == id
 	_scrim.visible = id == "home"  # the brand stays in the top bar on every screen; Home adds the shade under its words
-	top_bar.pilot_chip.visible = id == "home"
+	top_bar.set_home(id == "home")  # the pilot chip and the Logbook link
 	if _screens[id].has_method("enter"):
 		_screens[id].enter()
 	Motion.appear(_screens[id])  # fades in (Options > Display > Reduce motion: at once)
@@ -170,8 +170,8 @@ func screen(id: String) -> Control:
 
 
 func _build(id: String) -> Control:
-	if id == "pilots":
-		return pilot_flow.make_page()
+	if id == "pilots" or id == "logbook":
+		return pilot_flow.make_page(id)
 	if id == "home":
 		var h: Control = Home.new()
 		h.choose.connect(_choose)

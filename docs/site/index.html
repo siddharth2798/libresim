@@ -479,7 +479,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#route" data-k="route planner waypoints sid star airways nav log fuel plan pln import export edit route"><span class="no">OPS 8</span><span>Route planning</span></a></li>
         <li><a href="#airports" data-k="airports stands taxi pushback jetway jet bridge doors terminals lights floodlights"><span class="no">OPS 9</span><span>Airports and the ground</span></a></li>
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
-        <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
+        <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart pilots logbook flight hours landings"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
         <li><a href="#training" data-ac="c172" data-k="training lessons takeoff cruise landing stars"><span class="no">PRA 1</span><span>Training</span></a></li>
         <li><a href="#challenges" data-k="challenges a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
@@ -1746,9 +1746,16 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="pilots">Pilots</h3>
 <ul>
   <li>The game opens on <strong>Who's flying?</strong>. Choose a pilot with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd>, or click a tile. <strong>Add pilot</strong> makes a new one: a name of up to 16 characters and a colour. There can be up to 5 pilots. The first time you start, the New pilot sheet opens by itself.</li>
-  <li>Each pilot has their own <strong>keyboard and joystick controls, challenge scores, lesson stars, saved flights, route plans and last flight</strong>. Graphics, sound, the other Options and liveries are the same for everyone.</li>
-  <li><kbd>M</kbd> (or <strong>Manage pilots</strong>) lets you rename, recolour or delete a pilot. Deleting removes that pilot's scores, controls and saves, and asks first. The last pilot cannot be deleted. The pilot's name shows at the top right of Home; click it to change pilot.</li>
+  <li>Each pilot has their own <strong>keyboard and joystick controls, logbook, challenge scores, lesson stars, saved flights, route plans and last flight</strong>. Graphics, sound, the other Options and liveries are the same for everyone. Under each name the tile shows that pilot's flying time and landings.</li>
+  <li><kbd>M</kbd> (or <strong>Manage pilots</strong>) lets you rename, recolour or delete a pilot. Deleting removes that pilot's logbook, scores, controls and saves, and asks first. The last pilot cannot be deleted. The pilot's name shows at the top right of Home; click it to change pilot.</li>
   <li>If you played before pilots existed, your existing controls, scores and saves are copied to the first pilot you create. Everything stays on this computer.</li>
+</ul>
+<h3 id="logbook">Logbook</h3>
+<p>Every flight you end is written to your pilot's logbook, kept on this computer and never sent anywhere. Open it with <strong>Logbook</strong> at the top of Home, or with the Logbook button on a pilot's Edit sheet. At the top are your flight time, flights, landings, crashes and abandoned flights, with hours and landings for each aircraft and your softest landing. Below, a table lists the flights newest first, eight to a page (<strong>Older</strong> and <strong>Newer</strong>, or <kbd>Page Down</kbd> and <kbd>Page Up</kbd>): date, aircraft, from and to, time in the air, landings and how it ended, with the lesson or challenge and its score in the Notes column.</p>
+<ul>
+  <li><strong>Landed:</strong> you touched down after a real flight and stopped on the ground, or you finished the lesson or challenge. <strong>Crashed:</strong> the aircraft was destroyed. <strong>Abandoned:</strong> you left the flight in the air, left without landing, or left a lesson or challenge unfinished. The word is always written; the colour (green, red, amber) only adds to it.</li>
+  <li>A landing is a touchdown after at least 5 seconds in the air and a climb to 50 ft or more. A bounce is not a second landing. A short session that goes nowhere (under a minute, no taxiing, no takeoff) is not written down.</li>
+  <li>Try again and <kbd>F5</kbd> write the flight they end, then start a new one. The logbook is written whether or not the flight log is on.</li>
 </ul>
 <p>Saves and settings live in the Godot user folder. On Linux that is <code>~/.local/share/godot/app_userdata/libresim/</code>. A command-line flight does not write your <code>last_flight.json</code> or your options.</p>
 </section>

@@ -12,6 +12,7 @@ extends Control
 signal done(id: String)
 signal cancelled
 signal delete_requested(id: String)
+signal logbook_requested(id: String)  # edit mode: the Logbook button (the owner closes the sheet and opens the logbook)
 
 const WIDTH := 560.0
 const HINT := "Up to 16 characters. A nickname is fine."
@@ -28,6 +29,7 @@ var swatches: Array[PilotSwatch] = []
 var create_btn: Button
 var cancel_btn: Button
 var delete_btn: Button
+var logbook_btn: Button  # edit mode: this pilot's logbook
 var _panel: PanelContainer
 
 
@@ -181,6 +183,10 @@ func _buttons(editing: bool) -> HBoxContainer:
 	delete_btn.visible = editing and Pilots.count() > 1  # the last pilot stays
 	delete_btn.pressed.connect(func(): delete_requested.emit(pilot_id))
 	row.add_child(delete_btn)
+	logbook_btn = _pill("Logbook", false)
+	logbook_btn.visible = editing
+	logbook_btn.pressed.connect(func(): logbook_requested.emit(pilot_id))
+	row.add_child(logbook_btn)
 	var gap := Control.new()
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(gap)
@@ -212,7 +218,7 @@ func _ring() -> void:
 	var ring: Array[Control] = [name_edit]
 	for s in swatches:
 		ring.append(s)
-	for b in [delete_btn, cancel_btn, create_btn]:
+	for b in [delete_btn, logbook_btn, cancel_btn, create_btn]:
 		if b.visible:
 			ring.append(b)
 	for i in ring.size():

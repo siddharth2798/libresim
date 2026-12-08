@@ -35,6 +35,7 @@ var _stopped_t := 0.0  # s standing still on the ground (flight_over)
 var _snap := {}
 var _tick := TickRate.new(TICK_HZ)
 var result_kind := ""  # "" while flying the lesson, then "complete" or "incomplete"
+var stars := 0  # a finished lesson's stars (the pilot's logbook line, core/logbook_recorder.gd); a challenge's are in `score`
 
 
 func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
@@ -97,6 +98,7 @@ func restart() -> void:
 	run.defer = challenge  # a challenge's broken rule shows at the end of the flight, not mid-air
 	_stopped_t = 0.0
 	result_kind = ""
+	stars = 0
 	score = {}
 	_intro_shown = false
 	_last_along = -1.0e9
@@ -227,6 +229,7 @@ func _finish() -> void:
 			_markers.clear_beacon()
 		return
 	var grade := TrainingLogic.grade(run)
+	stars = int(grade.stars)
 	TrainingLogic.save_stars(_lesson.id, grade.stars)
 	var lessons := TrainingLogic.lessons_for(str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
 	var idx := lessons.find_custom(func(l): return l.id == _lesson.id)

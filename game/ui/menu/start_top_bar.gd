@@ -6,6 +6,7 @@ extends HBoxContainer
 signal quit_confirmed
 signal credits_pressed
 signal pilots_pressed  # the pilot chip: back to "Who's flying?"
+signal logbook_pressed  # the Logbook link beside it: the pilot's logbook sheet
 
 const LOGO := "res://branding/logo.png"
 const QUIT_WINDOW_S := 3.0
@@ -14,7 +15,8 @@ const QUIT_AGAIN := "Press again to quit"
 var brand: HBoxContainer
 var buttons: Array[Control] = []  # Handbook, Credits, Quit
 var pilot_chip: PilotChip  # before Handbook; shown on the home screen only (start_screen.gd)
-var ring: Array[Control] = []  # pilot chip, Handbook, Credits, Quit: what the home screen's Tab ring continues into
+var logbook_btn: Button  # right after the pilot chip, shown with it (set_home)
+var ring: Array[Control] = []  # pilot chip, Logbook, Handbook, Credits, Quit: what the home screen's Tab ring continues into
 var quit_armed := false
 
 
@@ -52,13 +54,22 @@ func _init() -> void:
 	pilot_chip = PilotChip.new()
 	pilot_chip.pressed.connect(func(): pilots_pressed.emit())
 	add_child(pilot_chip)
+	logbook_btn = HomeScrim.top_link("Logbook")
+	logbook_btn.pressed.connect(func(): logbook_pressed.emit())
+	add_child(logbook_btn)
 	for item in [["Handbook", _open_handbook], ["Credits", _open_credits], ["Quit", _quit_pressed]]:
 		var b := HomeScrim.top_link(item[0])
 		b.pressed.connect(item[1])
 		add_child(b)
 		buttons.append(b)
-	ring = [pilot_chip]
+	ring = [pilot_chip, logbook_btn]
 	ring.append_array(buttons)
+
+
+## The pilot chip and the Logbook link belong to the home screen only.
+func set_home(on: bool) -> void:
+	pilot_chip.visible = on
+	logbook_btn.visible = on
 
 
 func _quit_pressed() -> void:

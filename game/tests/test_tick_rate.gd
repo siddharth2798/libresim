@@ -22,6 +22,7 @@ const RATES := {
 	"res://systems/failure_manager.gd": 30.0, "res://systems/fuel.gd": 60.0, "res://systems/icing.gd": 60.0,
 	"res://systems/pitot_static.gd": 30.0, "res://systems/replay.gd": 60.0, "res://systems/vacuum.gd": 30.0,
 	"res://training/training_session.gd": 30.0, "res://core/flight_logger.gd": 30.0,
+	"res://core/logbook_recorder.gd": 4.0,
 }
 
 

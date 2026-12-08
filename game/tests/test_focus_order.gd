@@ -166,7 +166,7 @@ func test_route_editing_with_a_planned_route_has_a_complete_ring() -> String:
 
 func test_single_page_screens_have_a_complete_ring() -> String:
 	_open()
-	for id in ["training", "challenges", "saves", "options", "controls", "credits"]:
+	for id in ["training", "challenges", "saves", "options", "controls", "credits", "logbook"]:
 		_screen.go(id)
 		var p := _ring_problem(id)
 		if p != "":
