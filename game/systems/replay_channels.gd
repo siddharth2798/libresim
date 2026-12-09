@@ -210,6 +210,7 @@ func apply_resume(c: PackedFloat32Array, f: FDM) -> void:
 			var v: Variant = engine_value(c, i, name)
 			if v != null and name in e:
 				e.set(name, v)
+		ReplayLayout.resume_engine(e, func(n: String) -> Variant: return engine_value(c, i, n))  # a turboprop's Ng, ITT, blade
 	if _elem.is_empty():  # two tanks: the left / right sums of the C172 channels
 		f.mb.set_side_kg("left", g.call("fuel/left_kg", f.mb.side_kg("left")))
 		f.mb.set_side_kg("right", g.call("fuel/right_kg", f.mb.side_kg("right")))

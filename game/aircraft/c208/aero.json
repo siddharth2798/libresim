@@ -2,12 +2,12 @@
  "_doc": {
   "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); metrics (wing area, span, chord) come from config.json.",
   "origin": "Derived by tools/33_c208_fdm_data.py from the C172 set (aircraft/c172/aero.json): nondimensional coefficients carried over to the Caravan geometry, then these changes. Not converted from any Caravan model.",
-  "CDo": "0.028 airframe, struts, faired fixed gear (C172 0.027).",
+  "CDo": "0.024 airframe, struts, faired fixed gear (C172 0.027).",
   "CDpod": "0.007 cargo pod (standard on the EX).",
   "CDwbh": "C172 table x 0.758 (= AR 7.37 / 9.71: induced drag).",
   "CLwbh": "CL0 0.3 (incidence), slope x 1.066 (aspect ratio), top x 0.985 (clean stall ~78 KIAS at 3,995 kg).",
-  "flaps": "Fowler flaps UP / 10 / 20 / 30: CLDf [0.0, 0.36, 0.68, 0.98], CDDf [0.0, 0.008, 0.022, 0.048], Cmdf [0.0, -0.075, -0.125, -0.165] (full-flap stall ~61 KCAS).",
-  "tail": "Cmq, Cmadot, Cmde x 1.15 (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
+  "flaps": "Fowler flaps UP / 10 / 20 / 30: CLDf [0.0, 0.36, 0.68, 0.98], CDDf [0.0, 0.01, 0.03, 0.14], Cmdf [0.0, -0.075, -0.125, -0.165] (full-flap stall ~61 KCAS).",
+  "tail": "Cmq, Cmadot, Cmde x 1.5 (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
   "targets": "docs/C208-PLAN.md; checked by tests/test_c208_performance.gd."
  },
  "units": "JSBSim native (psf, ft, rad); forces lbf, moments lbf*ft",
@@ -126,7 +126,7 @@
       {
        "p": "metrics/Sw-sqft"
       },
-      0.028
+      0.024
      ]
     }
    },
@@ -159,9 +159,6 @@
        "p": "metrics/Sw-sqft"
       },
       {
-       "p": "aero/function/kCDge"
-      },
-      {
        "table": {
         "row": "fcs/flap-pos-deg",
         "col": null,
@@ -169,9 +166,9 @@
         "rows": [0.0, 10.0, 20.0, 30.0],
         "data": [
          [0.0],
-         [0.008],
-         [0.022],
-         [0.048]
+         [0.01],
+         [0.03],
+         [0.14]
         ]
        }
       }
@@ -748,7 +745,7 @@
       {
        "p": "velocities/q-aero-rad_sec"
       },
-      -14.26
+      -18.6
      ]
     }
    },
@@ -773,7 +770,7 @@
       {
        "p": "aero/alphadot-rad_sec"
       },
-      -8.3605
+      -10.905
      ]
     }
    },
@@ -795,7 +792,7 @@
       {
        "p": "fcs/elevator-pos-rad"
       },
-      -1.2903
+      -1.683
      ]
     }
    },
@@ -855,9 +852,9 @@
         "cols": null,
         "rows": [-0.349, 0.0, 0.349],
         "data": [
-         [-0.0205],
+         [-0.0269],
          [0.0],
-         [0.0205]
+         [0.0269]
         ]
        }
       }
@@ -910,7 +907,7 @@
       {
        "p": "velocities/r-aero-rad_sec"
       },
-      -0.0937
+      -0.1227
      ]
     }
    },
@@ -954,7 +951,7 @@
       {
        "p": "fcs/rudder-pos-rad"
       },
-      -0.043
+      -0.0563
      ]
     }
    }

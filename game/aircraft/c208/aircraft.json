@@ -8,35 +8,36 @@
 	"performance": {
 		"_doc": "Landing numbers for challenge eligibility (training/challenge_fit.gd) and aircraft-relative challenge bands. landing_distance_m: from 50 ft to a full stop at weight_kg, sea level, ISA, dry paved level runway, no wind, flaps FULL, power idle, maximum braking, no reverse. safety_factor multiplies it, the result is divided by the density ratio at the threshold. vso_kias: stall, landing configuration; vref_kias: approach speed, flaps FULL. min_runway_width_m: narrowest runway the aircraft is offered.",
 		"weight_kg": 3856.0,
-		"vso_kias": 61.0,
+		"vso_kias": 59.0,
 		"vref_kias": 78.0,
 		"landing_distance_m": 530.0,
-		"landing_roll_m": 280.0,
+		"landing_roll_m": 279.0,
 		"min_runway_width_m": 15.0,
 		"safety_factor": 1.5,
-		"source": "APPROXIMATE: typical published Cessna 208B figures at the 8,500 lb maximum landing weight, sea level, ISA, flaps FULL (about 915 ft ground roll, about 1,740 ft over a 50 ft obstacle; Vso 61 KCAS from Textron; approach 75-85 KIAS), not checked against the AFM and not yet flown in the sim (tests/test_c208_performance.gd covers take-off, climb, cruise and stalls). Safety factor 1.5: the usual general-aviation margin. Minimum width 15 m: the sim's own choice (span 15.9 m, utility operations on narrow strips), no regulation."
+		"source": "208B POH (208BPHBUS, cargo pod) Fig 5-26 sheet 2, short-field landing at the 8,500 lb maximum landing weight, sea level, 15 C (between the 10 and 20 C columns), flaps FULL, 78 KIAS at 50 ft, idle, maximum braking: 915 ft ground roll, 1,740 ft over 50 ft. Same airframe, flaps and brakes as the EX (the EX product card's 1,004 / 1,836 ft are close). Flown in the sim by tests/test_c208_cards_field.gd (HIGH IDLE, as the POH lands): 925 ft roll, 1,888 ft total (measured on Apple M4 only). vso: POH Fig 5-6 full-flap stall 60 KCAS at 8,750 lb, scaled to 8,500 lb (the ASI reads about 48 KIAS there: position error). Safety factor 1.5: the usual general-aviation margin. Minimum width 15 m: the sim's own choice (span 15.9 m, utility operations on narrow strips), no regulation. Sources: docs/C208-DATA.md."
 	},
 	"radio_type": "Caravan",
 	"atc": {"profile": "ga", "wake": "L"},
-	"specs": [["Engine", "Pratt & Whitney Canada PT6A-140, 867 shp (flat rated)"], ["Propeller", "4-blade, constant speed, feathering, reversible; 1,600-1,900 rpm"], ["Max takeoff weight", "3,995 kg (8,807 lb)"], ["Max cruise", "about 185 KTAS at 10,000 ft"], ["Stall (clean / full flaps)", "about 78 / 61 KIAS"], ["Vr / Vx / Vy", "70 / 85 / 104 KIAS"], ["Vmo", "175 KIAS"], ["Fuel", "2 wing tanks, 335.6 US gal Jet-A (332 usable)"], ["Range", "about 900 nm"], ["Wingspan / length", "15.88 m / 12.67 m"]],
+	"autopilot": {"type": "gfc700", "_doc": "Garmin GFC 700-style AFCS (systems/gfc700*.gd, added by systems/aircraft_systems.gd): AP, FD, YD; ROL HDG NAV (GPS / VOR / LOC) APR BC, PIT ALT ALTS VS FLC GS GA LVL. Keys and the AFCS strip: docs/C208-AUTOPILOT.md."},
+	"specs": [["Engine", "Pratt & Whitney Canada PT6A-140, 867 shp, flat rated to 39 C (take-off)"], ["Propeller", "McCauley 4-blade, 2.59 m (102 in), constant speed, feathering, reversible; 1,600-1,900 rpm"], ["Max takeoff / landing weight", "3,995 / 3,856 kg (8,807 / 8,500 lb)"], ["Empty weight", "about 2,409 kg (5,310 lb)"], ["Max cruise", "185 KTAS at 10,000 ft"], ["Stall (clean / full flaps, MTOW)", "78 / 60 KCAS"], ["Vr / Vx / Vy", "70 / 72 / 104 KIAS"], ["Vmo / Va", "175 / 148 KIAS"], ["Take-off (sea level, MTOW)", "1,399 ft roll, 2,160 ft over 50 ft"], ["Climb (sea level, MTOW)", "1,275 fpm"], ["Fuel", "2 wing tanks, 339.1 US gal Jet-A (335.3 usable)"], ["Range", "912 nm"], ["Ceiling", "25,000 ft"], ["Wingspan / length / wing area", "15.88 m / 12.67 m / 25.96 m2"]],
 	"mtow_kg": 3995.0,
-	"empty_kg": 2450.0,
+	"empty_kg": 2409.0,
 	"pilot_kg": 85.0,
 	"tank_gal": 167.8,
 	"limits": {
 		"vne_kias": 175.0, "vmo_kias": 175.0, "vno_kias": 175.0, "vd_kias": 215.0, "vd_fail_k": 1.2,
 		"vfe_kias": [[10.5, 175.0], [20.5, 150.0], [1000.0, 125.0]], "vfe_by": "flap", "flap_damage_k": 1.2,
-		"g_pos": 3.8, "g_neg": -1.52, "g_pos_flaps": 2.0, "g_neg_flaps": 0.0,
-		"vs0_kias": 61.0, "vs1_kias": 78.0, "vr_kias": 70.0, "vx_kias": 85.0, "vy_kias": 104.0, "vg_kias": 95.0,
+		"g_pos": 3.8, "g_neg": -1.52, "g_pos_flaps": 2.4, "g_neg_flaps": 0.0,
+		"vs0_kias": 60.0, "vs1_kias": 78.0, "vr_kias": 70.0, "vx_kias": 72.0, "vy_kias": 104.0, "vg_kias": 95.0, "va_kias": 148.0,
 		"asi_min_kias": 40.0, "asi_max_kias": 220.0, "max_crosswind_kt": 20.0,
-		"note": "Approx. (public Textron figures, typical POH values; not checked against the AFM): VMO 175, VFE 10 deg 175 / 20 deg 150 / 30 deg 125 KIAS, +3.8 / -1.52 g flaps up, +2.0 / 0 g flaps down; VD 215 (VMO <= 0.8 VD). Damage model as the C172 (fdm/damage.gd). Engine limits: torque 2,397 ft-lb, ITT 850 C (1,090 C for 2 s at start), Ng 101.6 %, propeller 1,900 rpm.",
+		"note": "Sources in docs/C208-DATA.md. Airframe: EASA TCDS IM.A.226 (EX section): VMO 175, VA 148 KIAS at 8,807 lb; 208B POH (208BPHBUS) Fig 2-1 VFE UP-10 deg 175 / 10-20 deg 150 / 20 deg-FULL 125 KIAS (the EX TCDS lists TO/APR 150, LAND 125), p. 2-14 +3.8 / -1.52 g flaps up, +2.4 g flaps down; Fig 5-6 stall 78 / 60 KCAS at 8,750 lb (vs0 / vs1 here in KCAS); Vx 72, Vy 104, best glide 95 KIAS; demonstrated crosswind 20 kt (POH, 675 shp 208B). VD 215 (VMO <= 0.8 VD, our estimate). Damage model as the C172 (fdm/damage.gd). Engine (TCDS IM.A.226 C.5.3, PT6A-140): torque 2,397 ft-lb (2,500 in reverse, 2,600 transient), ITT take-off 820 / max climb 825 / max cruise 805 / idle 700 / start 1,090 C (2 s) / transient 905 C, Ng 103.7 % (105.4 transient), idle Ng 55 % minimum, propeller 1,900 rpm (1,825 reverse, 2,090 transient). Oil (EASA TCDS IM.E.094): 85-120 psi above 72 % Ng, 40 psi minimum, 99 C (104 C for 10 min).",
 		"tach": {"max_rpm": 2200.0, "green": [1600.0, 1900.0], "red": 1900.0},
 		"gauges": {
 			"torque_ftlb": {"min": 0.0, "max": 2600.0, "green": [0.0, 2397.0], "red": 2397.0},
-			"itt_c": {"min": 100.0, "max": 1200.0, "green": [400.0, 850.0], "red": 850.0},
+			"itt_c": {"min": 100.0, "max": 1200.0, "green": [400.0, 805.0], "yellow": [805.0, 850.0], "red": 850.0},
 			"prop_rpm": {"min": 0.0, "max": 2200.0, "green": [1600.0, 1900.0], "red": 1900.0},
-			"ng_pct": {"min": 0.0, "max": 110.0, "green": [52.0, 101.6], "red": 101.6},
-			"oil_press_psi": {"min": 0.0, "max": 120.0, "green": [85.0, 105.0], "yellow": [40.0, 85.0], "red": [40.0, 105.0]},
+			"ng_pct": {"min": 0.0, "max": 110.0, "green": [55.0, 103.7], "red": 103.7},
+			"oil_press_psi": {"min": 0.0, "max": 140.0, "green": [85.0, 120.0], "yellow": [40.0, 85.0], "red": [40.0, 120.0]},
 			"oil_temp_c": {"min": -40.0, "max": 120.0, "green": [10.0, 99.0], "yellow": [-40.0, 10.0], "red": 99.0},
 			"fuel_flow_pph": {"min": 0.0, "max": 600.0, "green": [0.0, 600.0]},
 			"fuel_lb": {"min": 0.0, "max": 1124.0, "green": [170.0, 1124.0], "yellow": [0.0, 170.0]},
@@ -48,29 +49,30 @@
 	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_ms": 3.0, "side_collapse_ms": 5.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.04, 0.0, 1.8]]},
 	"systems": {
 		"_doc": "Electrical (systems/electrical.gd): 28 V starter-generator, 200 A, online above ~46 % Ng (alt_source ng: alt_rpm_* are % Ng), nothing while cranking; 75 A standby alternator (controls/electrical/standby_alt); 24 V 42 Ah battery. Fuel (systems/fuel.gd): both wing tanks feed through their valves and the firewall shutoff; the reservoir keeps the engine running about 2 minutes. Vacuum: bleed-air ejector, full suction from 50 % Ng (the standby attitude indicator). Approx.",
-		"pitot_static": {"pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 100.0, 140.0, 180.0], "pos_err_dkt": [-4.0, -2.0, -1.0, 0.0, 0.0, 1.0, 1.0]},
+		"pitot_static": {"_doc": "Position error KIAS - KCAS against KCAS, the 208B POH Fig 5-1 airspeed calibration (normal static source, 8,750 lb, all flap settings read together): 85 KCAS = 80 KIAS flaps up, 74 KCAS = 70 KIAS flaps 20, 100 KCAS and above read true.", "pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 180.0], "pos_err_dkt": [-8.0, -7.0, -5.0, -2.0, -1.0, 0.0, 0.0]},
 		"electrical": {"alt_source": "ng", "starter_generator": true, "standby_alt_a": 75.0, "battery_ah": 42.0, "alt_max_a": 200.0, "alt_rpm_min": 46.0, "alt_rpm_ramp": 4.0, "bus_volts": 28.5, "bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.02, "charge_gain": 60.0, "charge_min_a": 1.0, "starter_a": 300.0, "flap_motor_a": 20.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0, "loads": {"base": 8.0, "avionics": 25.0, "pitot_heat": 12.0, "nav": 3.0, "beacon": 2.0, "strobe": 4.0, "taxi": 6.0, "landing": 10.0, "panel": 2.0}},
-		"fuel": {"feed": "tank_valves", "line_s": 120.0, "unusable_kg_per_tank": 5.5, "leak_kg_per_h": 20.0},
+		"fuel": {"feed": "tank_valves", "line_s": 120.0, "unusable_kg_per_tank": 5.8, "leak_kg_per_h": 20.0},
 		"vacuum": {"source": "ng"}
 	},
 	"icing": {"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.2, "egt_k": 40.0, "pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/inertial_separator", "alt_air_auto_at": 0.0, "_doc": "The inertial separator (BYPASS) is the engine's ice protection: it clears inlet ice like the C172's alternate air; in BYPASS it costs about 3 % power and 10 C ITT (fdm/engine_turboprop.gd). No airframe protection (no TKS)."},
 	"payload": {
-		"fuel_kg_per_gal": 3.04, "cruise_gph": 58.0, "reserve_gal": 25.0,
+		"_doc": "Jet-A 6.7 lb/gal (3.04 kg/gal). cruise_gph 62: about 415 pph, between the sim's max cruise (430 pph at 10,000 ft) and normal cruise. Station limits (208B POH p. 2-41, 6-22): cargo pod 1,090 lb (494 kg) in 4 compartments; cabin zones 1-3 (Cabin Forward / Middle / Aft) far above the weight limit; Aft Cargo = zones 4-6 (behind the cargo barrier, limited here to 300 kg so the aft CG limit stays reachable but not trivially passed). Stations and their x: config.json _doc.mass.",
+		"fuel_kg_per_gal": 3.04, "cruise_gph": 62.0, "reserve_gal": 25.0,
 		"defaults": {"fuel_gal": 100.0},
 		"fuel_slider": {"min": 15.0, "max": 167.0, "step": 5.0, "unit": "gal"},
 		"stations": [
 			{"key": "copilot_kg", "label": "Co-pilot", "max": 120.0, "step": 5.0, "masses": ["Co-Pilot"]},
 			{"key": "cabin_kg", "label": "Cabin passengers / cargo", "max": 1200.0, "step": 10.0, "masses": ["Cabin Forward", "Cabin Middle", "Cabin Aft"]},
-			{"key": "aft_cargo_kg", "label": "Aft cabin cargo", "max": 150.0, "step": 5.0, "masses": ["Aft Cargo"]},
-			{"key": "pod_kg", "label": "Cargo pod", "max": 500.0, "step": 10.0, "masses": ["Cargo Pod"]}
+			{"key": "aft_cargo_kg", "label": "Aft cabin cargo", "max": 300.0, "step": 5.0, "masses": ["Aft Cargo"]},
+			{"key": "pod_kg", "label": "Cargo pod", "max": 490.0, "step": 10.0, "masses": ["Cargo Pod"]}
 		]
 	},
 	"cg_envelope": {
-		"source": "APPROXIMATE: the general shape of a utility-turboprop CG envelope (about 10 % to 40 % MAC, the forward limit moving aft with weight), not the C208B POH chart. MAC 1.70 m; the leading edge is put so the config's aerodynamic reference point sits at 25 % MAC (an assumption).",
+		"source": "EASA TCDS IM.A.226 Issue 15, Grand Caravan EX section, take-off and flight: forward limit FS 199.15 in at 8,807 lb, 193.37 at 8,000, 185.00 at 6,500 (straight lines between), aft limit 204.35 at all weights; below 6,500 lb the forward limit is held at 185.00 (the TCDS gives no lower point for the EX; the 675 shp 208B's limit there is 185.00 to 5,500 lb, then 179.60). In % MAC with LEMAC FS 177.57 and MAC 66.40 in (208B POH p. 2-13, Fig 6-1): 32.50 / 23.80 / 11.19 % forward, 40.33 % aft. The model frame puts 25 % MAC at the aero reference point x 4.45 (LEMAC x 4.028, config.json _doc.frame).",
 		"units": "points are [CG % MAC, weight kg]", "weight_unit": "kg", "cg_label": "CG % MAC", "cg_unit": "% MAC",
-		"mac": {"lemac_x_m": 4.025, "mac_m": 1.70}, "config": "config.json", "fuel_kg_per_gal": 3.04, "landing_fuel_gal_per_tank": 25.0,
+		"mac": {"lemac_x_m": 4.028, "mac_m": 1.687}, "config": "config.json", "fuel_kg_per_gal": 3.04, "landing_fuel_gal_per_tank": 25.0,
 		"max_kg": 3995.0, "chart": {"x": [5.0, 45.0], "y": [2200.0, 4200.0], "x_step": 5.0, "y_step": 250.0},
-		"normal": [[10.0, 2300.0], [10.0, 3000.0], [20.0, 3995.0], [40.0, 3995.0], [40.0, 2300.0]]
+		"normal": [[11.19, 2300.0], [11.19, 2948.0], [23.8, 3629.0], [32.5, 3995.0], [40.33, 3995.0], [40.33, 2300.0]]
 	},
 	"start": {
 		"pitch_trim": 0.0,
@@ -78,11 +80,18 @@
 		"cold_props": {"controls/condition": 0, "controls/ignition": false, "controls/starter": false, "controls/starter_motor": false, "controls/prop_lever": 1.0, "controls/reverse_1": 0.0, "controls/electrical/standby_alt": false}
 	},
 	"controls": {
-		"actions": ["throttle", "reverse", "prop_lever", "condition", "trim", "flaps", "brakes", "parking_brake", "starter", "turboprop_start", "turboprop_fuel", "inertial_separator", "standby_alt", "alternate_static"],
+		"actions": ["throttle", "reverse", "prop_lever", "condition", "trim", "flaps", "brakes", "parking_brake", "starter", "turboprop_start", "turboprop_fuel", "inertial_separator", "standby_alt", "alternate_static", "afcs"],
 		"levers": {"throttle": {"reverse": true, "reverse_frac": 0.25, "detents": [{"name": "REV", "pos": -1.0}, {"name": "BETA", "pos": -0.5}, {"name": "IDLE", "pos": 0.0, "zone": 0.03}, {"name": "MAX", "pos": 1.0}]}},
 		"defaults": {"controls/prop_lever": 1.0, "controls/condition": 1, "controls/ignition": false, "controls/starter_motor": false, "controls/inertial_separator": false, "controls/fuel/firewall_shutoff": false, "controls/fuel/left_tank": true, "controls/fuel/right_tank": true, "controls/electrical/standby_alt": true}
 	},
-	"failures": {"disabled": ["mag_left", "mag_right", "vacuum_pump"]},
+	"failures": {"_doc": "Turboprop set (systems/failure_catalog.gd OPTIONAL): no magnetos, no heading indicator or turn coordinator (the G1000 AHRS draws attitude and heading); the vacuum is the bleed-air ejector of the standby attitude indicator; the alternator is the starter-generator.",
+		"disabled": ["mag_left", "mag_right", "hi", "tc"],
+		"add": ["flameout", "chip_detector", "oil_pressure", "itt_hot", "prop_governor_fine", "prop_governor_coarse", "fuel_valve_left", "fuel_valve_right", "starter", "standby_alt", "ahrs", "ap"],
+		"labels": {"engine": "Engine failure (total, will not relight)", "engine_partial": "Partial power loss", "alternator": "Starter-generator (off line)", "vacuum_pump": "Vacuum ejector (standby attitude)", "ai": "Standby attitude indicator gyro"}},
+	"replay": {"_doc": "Turboprop channels on top of the C172 base set (systems/replay_layout.gd): the EIS (Ng, ITT, torque), the propeller blade and the turboprop levers and switches.",
+		"lerp": ["engines/1/ng_pct", "engines/1/itt_k", "engines/1/torque_nm", "engines/1/power_w", "engines/1/beta", "engines/1/blade_deg", "engines/1/oil_press_pa", "engines/1/fuel_flow_kgs", "engine/ng_pct", "engine/itt_k", "engine/torque_nm", "controls/prop_lever", "controls/reverse_1"],
+		"bool": ["engines/1/running", "engines/1/feathered", "engines/1/igniters", "controls/ignition", "controls/starter_motor", "controls/inertial_separator", "controls/fuel/left_tank", "controls/fuel/right_tank", "controls/fuel/firewall_shutoff", "controls/electrical/standby_alt", "systems/electrical/generator_online"],
+		"int": ["controls/condition"]},
 	"audio": {
 		"_doc": "PT6A-140 sounds synthesised by tools/32_c208_sounds.py (sounds/SOURCES.md); ambience reused from the C172 and world packs by res:// path. Loops are made at a reference state (Ng 100 %, prop 1,900 rpm) and pitch-scaled by Ng or prop rpm, so start spool-up and shutdown spool-down are the loops themselves. Drives are the C208 contract props (docs/C208-PLAN.md).",
 		"layers": [
@@ -227,7 +236,7 @@
 			{"pos": [1.58, 0.67, 1.94], "dir": [0.92, 0.28, 0.28], "radius": 0.08, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.6}
 		]
 	},
-	"ground": {"tow_ahead_m": 5.0, "ahead_m": 5.8, "behind_m": 9.2, "across_m": 9.2, "height_m": 4.8, "min_runway_m": 290.0, "nose_gear_m": 2.95},
+	"ground": {"tow_ahead_m": 5.0, "ahead_m": 5.8, "behind_m": 9.2, "across_m": 9.2, "height_m": 4.8, "min_runway_m": 290.0, "nose_gear_m": 2.95, "stand_class": "ga"},
 	"pushback": {"straight_m": 30.0, "radius_m": 22.0, "speed_mps": 1.4},
 	"ramp": {
 		"_doc": "[forward, right] m about the CG (structural x 4.3) on the stand: external power on the left forward fuselage, overwing filler cap on the left wing, crew loads cargo at the aft left double door, passengers board by the airstair door aft right; towed with a bar (no tug ahead of the nose).",

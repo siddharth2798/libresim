@@ -51,8 +51,10 @@ func test_c208_start_sequence() -> String:
 		return "fuel at 13 %% Ng with the igniters on must light at once (lit after %.2f s)" % lit[0]
 	if peak[0] - 273.15 > 1000.0 or peak[0] - 273.15 < 600.0 or e.hot_start:
 		return "a normal start peaks between 600 and 1,000 C ITT (%.0f C, hot start %s)" % [peak[0] - 273.15, e.hot_start]
-	if not e.running or absf(ng - 52.0) > 2.0:
-		return "should settle at LOW IDLE ~52 %% Ng (%.1f %%, running %s)" % [ng, e.running]
+	if not e.running or ng < 55.0 or ng > 58.0:
+		return "should settle at LOW IDLE, 55 %% Ng minimum (TCDS IM.A.226), ~56 %% (%.1f %%, running %s)" % [ng, e.running]
+	if e.itt_k - 273.15 > 700.0:
+		return "idle ITT limit 700 C (TCDS): %.0f C" % (e.itt_k - 273.15)
 	if r.prop().feathered() or r.f.prop.rpm < 500.0:
 		return "the propeller should come out of feather and turn at ground idle (%.0f rpm, blade %.1f)" % [r.f.prop.rpm, r.prop().blade_deg]
 	e.condition = 2.0
@@ -154,21 +156,46 @@ func test_c208_reverse_thrust() -> String:
 	return ""
 
 
+## Full lever on the brakes, sea level, ISA and ISA +24 K (39 C, the PT6A-140's take-off flat-rating temperature,
+## EASA TCDS IM.E.094): 867 shp = 2,397 ft-lb at 1,900 rpm both days, inside the take-off limits of TCDS IM.A.226
+## (ITT 820 C at ISA; the engine's own 850 C on the hot day; Ng 103.7 %).
 func test_c208_flat_rated_take_off_power() -> String:
+	for dev in [0.0, 24.0]:
+		var r := C208Rig.new()
+		r.isa_dev(dev)
+		r.ground()
+		r.h.mode = "none"
+		r.f.gear.brake_left = 1.0
+		r.f.gear.brake_right = 1.0
+		r.f.engine.throttle = 1.0
+		r.h.run(15.0)
+		var e := r.engine()
+		print("    ISA%+.0f take-off power: %.0f shp, %.0f ft-lb at %.0f rpm, Ng %.1f %%, ITT %.0f C, fuel %.0f lb/h" % [
+			dev, r.shp(), r.torque_ftlb(), r.f.prop.rpm, e.ng * 100.0, r.itt_c(), r.fuel_pph()])
+		if absf(r.torque_ftlb() - 2397.0) > 40.0 or absf(r.f.prop.rpm - 1900.0) > 15.0:
+			return "full lever at sea level is the flat rating, 2,397 ft-lb at 1,900 rpm (%.0f ft-lb, %.0f rpm)" % [r.torque_ftlb(), r.f.prop.rpm]
+		var itt_lim := 820.0 if dev == 0.0 else 850.0
+		if r.itt_c() > itt_lim or e.ng > 1.037 + 1e-6 or r.itt_c() < itt_lim - 120.0:
+			return "ITT %.0f C (limit %.0f), Ng %.1f %% (103.7)" % [r.itt_c(), itt_lim, e.ng * 100.0]
+	return ""
+
+
+## Above the flat-rating altitude the gas generator runs out first: at 10,000 ft ISA full lever reaches Ng 103.7 % and
+## ITT goes past the 805 C maximum-cruise limit (the PT6A-140's hydromechanical fuel control has no ITT limiter: the
+## pilot sets torque by ITT there; TCDS IM.A.226 C.5.3). The 805 C point itself is about 700 shp (test_c208_performance).
+func test_c208_itt_limits_power_at_altitude() -> String:
 	var r := C208Rig.new()
-	r.ground()
-	r.h.mode = "none"
-	r.f.gear.brake_left = 1.0
-	r.f.gear.brake_right = 1.0
+	r.airborne(10000.0 * 0.3048, 160.0)
+	r.h.mode = "alt"
+	r.h.target_alt = 10000.0 * 0.3048
 	r.f.engine.throttle = 1.0
-	r.h.run(15.0)
+	r.h.run(30.0)
 	var e := r.engine()
-	print("    take-off power: %.0f shp, %.0f ft-lb at %.0f rpm, Ng %.1f %%, ITT %.0f C, fuel %.0f lb/h" % [
-		r.shp(), r.torque_ftlb(), r.f.prop.rpm, e.ng * 100.0, e.itt_k - 273.15, e.fuel_flow_kgs * 3600.0 / 0.45359237])
-	if absf(r.shp() - 867.0) > 20.0 or absf(r.f.prop.rpm - 1900.0) > 15.0:
-		return "full lever at sea level is the flat rating, 867 shp at 1,900 rpm (%.0f shp, %.0f rpm)" % [r.shp(), r.f.prop.rpm]
-	if e.itt_k - 273.15 > 850.0 or e.ng > 1.016:
-		return "within limits: ITT %.0f C (850), Ng %.1f %% (101.6)" % [e.itt_k - 273.15, e.ng * 100.0]
+	print("    10,000 ft full lever: %.0f shp, %.0f ft-lb, Ng %.1f %%, ITT %.0f C" % [r.shp(), r.torque_ftlb(), e.ng * 100.0, r.itt_c()])
+	if r.torque_ftlb() > 2397.0 or r.shp() < 700.0 or e.ng < 1.03:
+		return "full lever at 10,000 ft: Ng-limited near 103.7 %%, under the flat rating (%.0f shp, Ng %.1f %%)" % [r.shp(), e.ng * 100.0]
+	if r.itt_c() < 805.0 or r.itt_c() > 1090.0:
+		return "full lever at 10,000 ft should pass the 805 C max-cruise ITT (%.0f C)" % r.itt_c()
 	return ""
 
 

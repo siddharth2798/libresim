@@ -1,0 +1,10 @@
+{
+ "_doc": "Terms the c208 tables leave out (fdm/aero_extra.gd). Only the spiral slipstream for now (no post_stall section: the c208 flies on its tables past the stall, clamped like before). slipstream: the PT6A-140 turns the propeller clockwise seen from behind (sense +1), its swirl hits the left side of the fin and yaws the nose left at high power and low speed, so the take-off roll and a full-power climb need right rudder, as in the real aircraft. Fin + rudder 3.71 m2 (39.9 sq ft), arm 6.34 m (20.8 ft): the FGAddon Cessna-208B JSBSim geometry (GPL, credited in docs/C208-DATA.md). Lift slope 3.0 /rad (low-aspect fin, as the C172's), a third of the fin inside the slipstream (the Caravan's fin sits higher above the thrust line than the C172's, the disc is larger: 0.33 vs 0.25, estimate), 40 % of the shaft torque left as swirl at the tail (the C172's value, estimate). Checked by tests/test_c208_cards_field.gd (take-off needs right rudder).",
+ "slipstream": {
+  "fin_area_m2": 3.71,
+  "fin_lift_slope": 3.0,
+  "fin_arm_m": 6.34,
+  "immersion": 0.33,
+  "swirl_efficiency": 0.4
+ }
+}

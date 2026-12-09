@@ -147,7 +147,7 @@ func begin_lesson(id: String, lesson_setup: Dictionary, assist_level: String, ki
 	setup.air_custom = ["air_ft", "air_nm", "air_kt"].any(func(k): return lesson_setup.has(k))
 	setup.live_weather = false  # a lesson repeats: it never reads live weather
 	setup.live_pack = {}
-	setup.failures = {}
+	setup.failures = (lesson_setup.get("failures", {}) as Dictionary).duplicate(true)  # only the lesson's own (the engine-failure lesson)
 	setup.random = {"enabled": false, "count": 1, "from_min": 2.0, "to_min": 30.0, "categories": []}
 	setup.record = false
 	setup.route = {}  # a lesson flies its own exercise, not the planned route

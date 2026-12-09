@@ -2,7 +2,7 @@
 
 Aircraft id `c208`, folder `game/aircraft/c208/`. Read through `AircraftDef` like every aircraft (docs/USAGE.md "Adding an aircraft"). Everything here is original work: the 3D model and cockpit are built by scripts in `tools/blender/c208_*.py` (no third-party model), sounds are synthesised by a script in `tools/`, numbers come from public manufacturer data (below) and are marked approximate where the POH was not available.
 
-## Reference numbers (public sources; POH values marked "approx." are typical figures, not checked against the AFM)
+## Reference numbers (first plan; superseded by `docs/C208-DATA.md`, which has the TCDS / POH values and sources: e.g. Ng limit 103.7 %, propeller 2.59 m, empty 5,310 lb)
 
 | Item | Value | Source |
 |---|---|---|

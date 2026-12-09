@@ -31,6 +31,7 @@ func build() -> Array:
 		return parts
 	if def == null:
 		def = AircraftDef.current()
+	_autopilot()
 	if profile_of(def) != "airliner":
 		return parts
 	var parent := get_parent()
@@ -62,3 +63,14 @@ func build() -> Array:
 		add_child(ps)
 		parts.append(ps)
 	return parts
+
+
+## aircraft.json "autopilot": {"type": "gfc700"} adds the GFC 700 (systems/gfc700.gd). The A320's autoflight is wired elsewhere
+## (world/airliner_nodes.gd).
+func _autopilot() -> void:
+	if str(def.section("autopilot").get("type", "")) != "gfc700" or get_node_or_null("Gfc700") != null:
+		return
+	var ap := Gfc700.new()
+	ap.name = "Gfc700"
+	add_child(ap)
+	parts.append(ap)

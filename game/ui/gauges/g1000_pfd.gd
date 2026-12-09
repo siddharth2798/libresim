@@ -37,26 +37,42 @@ func _paint() -> void:
 	var roll := Props.get_f("fdm/roll_rad")
 	var hdg := G1000Data.mag_deg(Props.get_f("fdm/heading_rad"))
 	var ias := Props.get_f("instruments/asi_kt")
-	_sphere(pitch, roll)
-	_ladder(pitch, roll)
-	_roll_scale(roll)
-	_flight_director(pitch, roll)
-	_symbol()
+	var ahrs := not Props.get_b("failures/ahrs")  # failed AHRS: red X over attitude and heading, fly the standby gauges
+	if ahrs:
+		_sphere(pitch, roll)
+		_ladder(pitch, roll)
+		_roll_scale(roll)
+		_flight_director(pitch, roll)
+		_symbol()
+	else:
+		_red_x(Rect2(_c.x - 150, _c.y - 125, 300, 240), "AHRS FAIL")
 	G1000Bars.top(self)
 	G1000Bars.afcs(self)
 	_update_trend(ias)
 	G1000Tapes.speed(self, ias, _trend, true)
 	G1000Tapes.altitude(self, Props.get_f("instruments/altimeter_ft"), Props.get_f("instruments/vsi_fpm"), true)
 	G1000Tapes.vertical_speed(self, Props.get_f("instruments/vsi_fpm"), true)
+	G1000Afcs.refs(self, ias)  # GFC 700 references: IAS in FLC, VS in VS
 	var src := int(Props.get_v("controls/g1000/cdi_src", 0))
 	if src > 0 and Props.get_b("avionics/nav%d/gs_valid" % src):
 		G1000Tapes.glide_slope(self, Props.get_f("avionics/nav%d/gs" % src))
 	_air_boxes()
 	var gs := Units.mps_to_kt(Props.get_f("fdm/groundspeed_mps"))
-	G1000Hsi.draw(self, hdg, G1000Data.mag_deg(Props.get_f("fdm/track_rad")) if gs > 5.0 else hdg, gs)
+	if ahrs:
+		G1000Hsi.draw(self, hdg, G1000Data.mag_deg(Props.get_f("fdm/track_rad")) if gs > 5.0 else hdg, gs)
+	else:
+		_red_x(Rect2(G1000Hsi.C.x - 100, G1000Hsi.C.y - 100, 200, 200), "HDG")
 	G1000Bars.wind_box(self, Vector2(16, 392), hdg)
 	_annunciations()
 	G1000Bars.bottom(self)
+
+
+## A failed source: dark box, red X, the name in red.
+func _red_x(r: Rect2, what: String) -> void:
+	fill(r, BG)
+	line(r.position, r.end, RED, 3.0)
+	line(Vector2(r.end.x, r.position.y), Vector2(r.position.x, r.end.y), RED, 3.0)
+	txt(r.get_center() + Vector2(0, -8), what, 20, RED, 0)
 
 
 func _update_trend(ias: float) -> void:

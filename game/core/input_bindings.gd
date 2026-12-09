@@ -51,8 +51,13 @@ const BUTTONS := ["flaps_up", "flaps_down", "brakes", "parking_brake", "trim_up"
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback",
 	"condition_up", "condition_down", "starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
-	"inertial_separator", "standby_alt"]  # turboprop
+	"inertial_separator", "standby_alt",  # turboprop
+	"afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_alt", "afcs_vs", "afcs_flc", "afcs_nose_up",
+	"afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_cws"]  # GFC 700 (labels: core/key_labels.gd)
 const LABELS := {
+	"afcs_ap": "AFCS: AP", "afcs_fd": "AFCS: FD", "afcs_yd": "AFCS: YD", "afcs_hdg": "AFCS: HDG", "afcs_nav": "AFCS: NAV",
+	"afcs_apr": "AFCS: APR", "afcs_alt": "AFCS: ALT", "afcs_vs": "AFCS: VS", "afcs_flc": "AFCS: FLC", "afcs_nose_up": "AFCS: NOSE UP",
+	"afcs_nose_dn": "AFCS: NOSE DN", "afcs_disc": "AP DISC (yoke button)", "afcs_ga": "GA (go around)", "afcs_cws": "CWS (hold)",
 	"prop_lever": "Propeller lever (feather .. max rpm)", "condition_up": "Condition lever up", "condition_down": "Condition lever down",
 	"starter_motor": "Starter MOTOR (hold)", "ignition": "Ignition ON / NORM", "firewall_shutoff": "Fuel firewall shutoff",
 	"fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",

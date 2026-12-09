@@ -1,19 +1,25 @@
 class_name C208Rig
 extends RefCounted
-## Test rig for the Cessna 208B (aircraft c208): an FDM at a chosen gross weight, flown by FdmHarness's simple autopilot.
-## tests/test_c208_engine.gd, tests/test_c208_performance.gd.
+## Test rig for the Cessna 208B (aircraft c208): an FDM at a chosen gross weight and CG, flown by FdmHarness's simple
+## autopilot. Used by tests/test_c208_engine.gd, test_c208_performance.gd and the POH cards test_c208_cards_*.gd.
+## Reference data and sources: docs/C208-DATA.md.
 
 const KT := 0.514444
 const FT := 0.3048
+const LB := 0.45359237
 const DT := 1.0 / 240.0
 const MTOW_KG := 3995.0
+const FTLB := 1.3558179  # N m per ft-lb
+const LEMAC_X := 4.028  # structural x of the MAC leading edge (FS 177.57, docs/C208-DATA.md)
+const MAC_M := 1.6866  # 66.40 in
 
 var h: FdmHarness
 var f: FDM
 
 
-## gross_kg: half fuel, the pilot, the rest spread over the cabin stations.
-func _init(gross_kg := MTOW_KG) -> void:
+## gross_kg: half fuel, the pilot, the rest split between the forward and aft cabin zones so the CG sits at cg_mac
+## (fraction of the MAC; the EX limits are 0.325..0.403 at 8,807 lb, the POH stall speeds are at the aft limit).
+func _init(gross_kg := MTOW_KG, cg_frac := 0.37) -> void:
 	h = FdmHarness.new()
 	f = FDM.new(AircraftDef.load_def("c208"))
 	h.f = f
@@ -22,12 +28,31 @@ func _init(gross_kg := MTOW_KG) -> void:
 	for p in f.mb.point_masses:
 		p.kg = 85.0 if p.name == "Pilot" else 0.0
 	f.mb.update()
-	var cabin := ["Cabin Forward", "Cabin Middle", "Cabin Aft", "Cargo Pod"]
-	var each := maxf(gross_kg - f.mb.mass, 0.0) / cabin.size()
+	var payload := maxf(gross_kg - f.mb.mass, 0.0)
+	var x_rest := f.mb.cg.x
+	var m_rest := f.mb.mass
+	var xf := _station("Cabin Forward")
+	var xa := _station("Cabin Aft")
+	var want := LEMAC_X + cg_frac * MAC_M
+	var aft := clampf(((want * (m_rest + payload)) - x_rest * m_rest - xf * payload) / (xa - xf), 0.0, payload)
 	for p in f.mb.point_masses:
-		if p.name in cabin:
-			p.kg = each
+		if p.name == "Cabin Forward":
+			p.kg = payload - aft
+		elif p.name == "Cabin Aft":
+			p.kg = aft
 	f.mb.update()
+
+
+func _station(name: String) -> float:
+	for p in f.mb.point_masses:
+		if p.name == name:
+			return p.pos.x
+	return 0.0
+
+
+## CG as a fraction of the MAC.
+func cg_mac() -> float:
+	return (f.mb.cg.x - LEMAC_X) / MAC_M
 
 
 func engine() -> EngineTurboprop:
@@ -38,6 +63,11 @@ func prop() -> PropellerGoverned:
 	return f.prop as PropellerGoverned
 
 
+## ISA deviation (K) of the rig's atmosphere.
+func isa_dev(dt_k: float) -> void:
+	f.atmo.delta_t = dt_k
+
+
 ## Airborne, engine running, trimmed level at kias (flap detent `flaps`).
 func airborne(alt_m: float, kias: float, flaps := 0) -> void:
 	f.fcs.flap_cmd = flaps
@@ -46,6 +76,11 @@ func airborne(alt_m: float, kias: float, flaps := 0) -> void:
 	for u in f.units:
 		u.warm_start(true)
 	f.trim_level_cas(kias * KT)
+
+
+## Flat ground at elevation elev_m (call before ground()).
+func field(elev_m: float) -> void:
+	f.ground_height = func(_n: float, _e: float) -> float: return elev_m
 
 
 ## On the ground at rest, engine at idle (a warm start).
@@ -61,4 +96,29 @@ func shp() -> float:
 
 
 func torque_ftlb() -> float:
-	return engine().torque / 1.3558179
+	return engine().torque / FTLB
+
+
+func itt_c() -> float:
+	return engine().itt_k - 273.15
+
+
+func fuel_pph() -> float:
+	return engine().fuel_flow_kgs * 3600.0 / LB
+
+
+## Power lever servo: moves the lever toward the torque `ftlb` without passing ITT `itt_max_c` or the lever stops.
+## Called every step (the pilot setting torque on the gauge, as the POH tables do).
+func hold_torque(ftlb: float, itt_max_c := 2000.0) -> void:
+	var e := engine()
+	var err := (ftlb - torque_ftlb()) / 2400.0
+	err = minf(err, (itt_max_c - itt_c()) / 1500.0)  # gently: ITT cools 4x slower than it heats (no limit cycle)
+	e.throttle = clampf(e.throttle + err * 0.4 * DT, 0.0, 1.0)
+
+
+## Heading hold on the rudder for the ground roll; returns the rudder used (+ right).
+func steer() -> float:
+	var z := f.euler().z
+	var err := z if z < PI else z - TAU
+	f.fcs.yaw = clampf(-3.0 * err - 1.0 * f.w_b.z, -1.0, 1.0)
+	return f.fcs.yaw
