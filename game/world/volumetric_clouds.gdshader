@@ -145,6 +145,7 @@ vec4 quad_mean(vec4 v, vec2 fc) {
 }
 
 #include "res://world/cloud_march.gdshaderinc"
+#include "res://world/cloud_tower.gdshaderinc"
 
 void fragment() {
 	vec2 uv = SCREEN_UV;
@@ -191,7 +192,15 @@ void fragment() {
 	vec4 pk = vec4(phase_k(cs, 1.0), phase_k(cs, ms_a), phase_k(cs, a2), phase_k(cs, a2 * ms_a));
 	float away = 0.5 - 0.5 * cs;
 	vec3 acc = vec3(1.0, 0.0, 0.0);  // transmittance, and the weighted mean distance of what is seen (for the haze)
-	march(ro, rd, kc, t0, t1, fract(ign(FRAGCOORD.xy) + step_phase), sun_enu, pk, oct, away, light, acc);
+	float jit = fract(ign(FRAGCOORD.xy) + step_phase);
+	// cumulonimbus towers above the deck (C3): marched before the deck when the ray meets them first (from above or
+	// beside), after it otherwise (looking up through the deck)
+	vec2 tspan = tower_span(ro, rd, min(scene_dist, TOWER_MAX_M));
+	bool towers_first = tspan.x < t0;
+	if (towers_first) tower_march(ro, rd, tspan, jit, sun_enu, pk, oct, away, light, acc);
+	march(ro, rd, kc, t0, t1, jit, sun_enu, pk, oct, away, light, acc);
+	if (!towers_first) tower_march(ro, rd, tspan, jit, sun_enu, pk, oct, away, light, acc);
+	float t_first = min(t0, tspan.x);  // where cloud can first be met (deck or tower), for the haze in front of it
 	float trans = acc.x, tw = acc.y, ww = acc.z;
 	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
 	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
@@ -218,7 +227,7 @@ void fragment() {
 	float haze = 1.0 - exp(-th * max(air_haze, 1.0 / 22000.0));
 	// the cloud only thins with the haze in front of where the layer starts (none from inside it: a cloud wall
 	// at the horizon stays opaque, so the ground / sky edge behind it never shows through)
-	float alpha = (1.0 - trans) * (1.0 - 0.35 * (1.0 - exp(-t0 * max(air_haze, 1.0 / 22000.0))));
+	float alpha = (1.0 - trans) * (1.0 - 0.35 * (1.0 - exp(-t_first * max(air_haze, 1.0 / 22000.0))));
 	vec3 col = mix(light / max(1.0 - trans, 1e-3), haze_color(rd_r), haze);
 	// inside cloud the interior is not one flat grey: lighter overhead and towards the sun, darker below
 	float lm = dot(col, vec3(0.299, 0.587, 0.114));
