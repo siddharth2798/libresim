@@ -712,7 +712,7 @@ Code: `core/post_fx.gd` (`PostFx.apply(root, preset)`, after the graphics preset
 | `heat_shimmer` (on) | High | Forward+ | over sunny ground when low, and behind running exhausts (`exhausts` in aircraft.json) |
 | `lens_rain` (on) | Medium | both | drops on the lens in outside views only |
 | `lens_effects` (off) | Low | both | vignette, chromatic aberration, film grain |
-| `depth_of_field` (off) | Low | both | focus on the aircraft; replay and free camera only |
+| `depth_of_field` (off) | Low | both | gentle focus on the aircraft (far blur from twice the camera distance, amount 0.03, so a landing replay keeps the runway readable); replay and free camera only |
 | `volumetric_fog` (on) | High | Forward+ | near-field froxel fog (below) |
 
 **Volumetric fog** (`world/volumetric_fog.gd`, `vfog_rules.gd` (pure maps, `tests/test_volumetric_fog.gd`), `vfog_composite.gd/.gdshader`, `vfog_air.gdshader`, `vfog_rain.gdshader`): Godot's Environment volumetric fog with FogVolumes, driven from the weather props every frame. It gives light shafts under broken cloud, rain curtains under storm cells, streaks in heavy rain, puffs in cloud and glow round real lights at night. Preset key `vfog` = froxel quality: 0 Low / Medium (off, Mobile), 1 High (64² × 64 froxels, 5 km), 2 Ultra (96² × 96, 10 km), 3 Max (128² × 128, 14 km), with temporal reprojection. Morning mist is built but off (`VfogRules.MIST_ENABLED`; it still shows a hard edge a few km out, see `docs/GRAPHICS-PLAN.md` G5).
