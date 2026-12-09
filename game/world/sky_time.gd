@@ -83,8 +83,8 @@ func _process(dt: float) -> void:
 	day = maxf(day, 0.12 * clampf((el_deg + 12.0) / 6.0, 0.0, 1.0))  # nautical twilight glow
 	var dusk := clampf(1.0 - absf(el_deg - 1.0) / 10.0, 0.0, 1.0)
 	# cloud deck: dims and diffuses the sun below the layer top
-	var cover := Props.get_f("weather/cloud_cover")
-	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
+	var cover := CloudCycle.cover_now()  # the day's cycle (C4): effective cover and base, not the raw settings
+	var base_m := CloudCycle.base_now_m()
 	var cam := get_viewport().get_camera_3d()
 	var cam_alt := FloatingOrigin.to_world(cam.global_position).z if cam else 0.0
 	var top_m := base_m + WeatherFx.CLOUD_THICK
@@ -214,13 +214,14 @@ func _update_clouds(dt: float, occl: float, rain: float, hor: Color, light: floa
 	layer.air_haze = _env.fog_density  # clear-air extinction, before CloudInside turns it into the in-cloud fog
 	layer.shear = CloudShape.shear_now()  # tops lean downwind (CLOUD-PLAN C1), the same lean as the physics
 	layer.kind = str(Props.get_v("environment/cloud_kind", ""))  # cumulus draws its 2.5 km cells on the 3D path (C2)
-	layer.update_layer(w, Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0)), Props.get_f("weather/cloud_cover"),
-		_drift, light_dir, sun_col, amb, occl * 0.5 + rain * 0.25)
+	layer.life = CloudCycle.life_now()  # cells grow and decay (C4)
+	var base_m := CloudCycle.base_now_m()
+	var cover := CloudCycle.cover_now()
+	layer.update_layer(w, base_m, cover, _drift, light_dir, sun_col, amb, occl * 0.5 + rain * 0.25)
 	CloudTower.feed(layer, w, dt)  # cumulonimbus towers over the storm cells (CLOUD-PLAN C3), High and up
 	var d := layer.density_at(w)
-	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
 	if w.z > base_m + layer.slab:  # above the drawn slab: inside a tower the physics has and this preset does not draw
-		d = maxf(d, CloudField.density_deep(w, base_m, Props.get_f("weather/cloud_cover"), _drift, layer.kind, layer.shear))
+		d = maxf(d, CloudField.density_deep(w, base_m, cover, _drift, layer.kind, layer.shear, layer.life))
 	Props.set_v("environment/in_cloud", d > 0.05)
 	# in-cloud look (fog ramping with the density, readable aircraft in outside views, light, wisps): world/cloud_inside.gd
 	_inside.update(dt, cam, _env, params, _sun, layer, d, _env.fog_density, light, hor, _drift, light_dir)

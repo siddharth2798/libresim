@@ -87,15 +87,15 @@ static func slab_m(kind_name: String, detailed: bool) -> float:
 ## The physics density: density() in the kind's slab (cumulus to CU_DEPTH, the same cells as drawn on High+), and for
 ## cumulonimbus above that slab the columns still in cloud at its top, thinning out over the last 40 % to CB_TOP_M
 ## (the tower is physics only until C3). Continuous at the slab top.
-static func density_deep(p: Vector3, base_m: float, cover: float, drift: Vector2, kind_name := "", shear := Vector2.ZERO) -> float:
+static func density_deep(p: Vector3, base_m: float, cover: float, drift: Vector2, kind_name := "", shear := Vector2.ZERO, life := Vector2.ZERO) -> float:
 	var slab := slab_m(kind_name, true)
 	var slab_top := base_m + slab
 	if p.z < slab_top:
-		return density(p, base_m, cover, drift, shear, true, slab)
+		return density(p, base_m, cover, drift, shear, true, slab, life)
 	var top := top_m(base_m, kind_name)
 	if p.z >= top or top <= slab_top + 1.0:
 		return 0.0
-	var col := density(Vector3(p.x, p.y, slab_top - 0.01), base_m, cover, drift, shear, true, slab)
+	var col := density(Vector3(p.x, p.y, slab_top - 0.01), base_m, cover, drift, shear, true, slab, life)
 	return col * (1.0 - smoothstep(0.6, 1.0, (p.z - slab_top) / (top - slab_top)))
 
 
@@ -105,7 +105,8 @@ static func density_deep(p: Vector3, base_m: float, cover: float, drift: Vector2
 ## shape that Low, Medium and the Compatibility fallback draw. The physics always uses the detailed shape, so flying
 ## does not depend on the graphics preset; CloudLayer.density_at follows what is drawn. slab: the shader's cloud_thick
 ## (slab_m); the detailed shape is measured in metres, so a deeper slab only adds height for the tall cells.
-static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, shear := Vector2.ZERO, detailed := true, slab := THICK) -> float:
+## life: (storm clock s, amplitude) of the cells' growth and decay (CloudCycle, C4; amplitude 0 = no cycle).
+static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, shear := Vector2.ZERO, detailed := true, slab := THICK, life := Vector2.ZERO) -> float:
 	var hm := p.z - base_m
 	var h := hm / slab
 	if h < 0.0 or h > 1.0 or cover <= 0.0:
@@ -121,7 +122,7 @@ static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, she
 	var w := Vector2(s.x, s.y) * (CloudShape.CURL_M * (0.5 + 0.5 * minf(hm / CloudShape.SLAB_REF_M, 1.0)))
 	var core := lo(q + w / TILE_M)
 	var cov3 := core - (1.0 - cover) * 0.82
-	var hn := hm / CloudShape.top_m(s.z, cover, slab, core)
+	var hn := hm / (CloudShape.top_m(s.z, cover, slab, core) * (1.0 - life.y * (1.0 - CloudCycle.life(s.w, life.x))))
 	var dome3 := cov3 * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, CloudShape.BASE_RAMP_M, hm)) * 0.4
 	if dome3 < -0.3:
 		return 0.0
@@ -132,14 +133,14 @@ static func density(p: Vector3, base_m: float, cover: float, drift: Vector2, she
 
 ## 0..1: how close the nearest cloud is (1 = in it, ~0.7 at 150 m, ~0.4 at 300 m, 0 beyond), looked for
 ## sideways and straight up / down. Only worth calling when p is not in cloud itself.
-static func proximity(p: Vector3, base_m: float, cover: float, drift: Vector2, kind_name := "", shear := Vector2.ZERO) -> float:
+static func proximity(p: Vector3, base_m: float, cover: float, drift: Vector2, kind_name := "", shear := Vector2.ZERO, life := Vector2.ZERO) -> float:
 	if cover <= 0.0:
 		return 0.0
 	var best := 0.0
 	for r in [NEAR_M * 0.5, NEAR_M]:
 		var k: float = 1.0 - 0.6 * r / NEAR_M
 		for dir in _DIRS:
-			best = maxf(best, minf(density_deep(p + dir * r, base_m, cover, drift, kind_name, shear) * 3.0, 1.0) * k)
+			best = maxf(best, minf(density_deep(p + dir * r, base_m, cover, drift, kind_name, shear, life) * 3.0, 1.0) * k)
 	return best
 
 

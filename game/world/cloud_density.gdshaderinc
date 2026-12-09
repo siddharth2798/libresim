@@ -35,6 +35,9 @@ const float SLAB_REF_M = 900.0;  // CloudShape.SLAB_REF_M: the shear lean and cu
 const float TOP_MIN_M = 405.0;  // CloudShape.TOP_MIN_M: lowest per-cell top
 const float TOP_POW_M = 1600.0;  // CloudShape.TOP_POW_M
 const float BASE_RAMP_M = 90.0;  // CloudShape.BASE_RAMP_M
+const float LIFE_S = 2400.0;  // CloudCycle.LIFE_S
+uniform float life_t = 0.0;  // s: the storm clock (environment/storm_clock_s), CloudCycle.life_now().x
+uniform float life_amp = 0.0;  // share a decaying cell's top sinks (CloudCycle.life_amp; 0 = no cycle)
 const float CORE_W = 0.6;  // CloudShape.CORE_W
 const float CORE_LO = 0.6;  // CloudShape.CORE_LO
 const float CORE_HI = 0.9;  // CloudShape.CORE_HI
@@ -69,7 +72,9 @@ float density_h(vec3 p, float step_m, out float cell_h) {
 	vec2 w = (s.rg * 2.0 - 1.0) * (CURL_M * (0.5 + 0.5 * min(hm / SLAB_REF_M, 1.0)));  // m: more swirl higher up
 	float core = textureLod(noise_lo, q + w / TILE_M, lod).r;
 	float cov = core - (1.0 - coverage) * 0.82;
-	float hn = hm / cell_top(s.b, coverage, cloud_thick, core);
+	// C4: each cell's top rises and sinks with its life (phase s.a, CloudCycle.life) on the storm clock
+	float life = 0.5 + 0.5 * sin(6.28318530718 * (life_t / LIFE_S + s.a));
+	float hn = hm / (cell_top(s.b, coverage, cloud_thick, core) * (1.0 - life_amp * (1.0 - life)));
 	cell_h = clamp(hn, 0.0, 1.0);
 	float dome = cov * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
 	if (dome < -0.3) return 0.0;

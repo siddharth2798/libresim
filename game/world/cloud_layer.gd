@@ -15,6 +15,7 @@ var max_dist := 25000.0  # m: end of the march (graphics presets "cloud_dist"); 
 var detail_3d := false  # C1 shape (3D erosion, curl warp, per-cell tops): graphics preset "cloud_detail_3d", detail_3d_for
 var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphics preset "cloud_adaptive"
 var shear := Vector2.ZERO  # m: lean downwind per 900 m of height (CloudShape.shear_now, set by SkyTime)
+var life := Vector2.ZERO  # (storm clock s, amplitude): cells grow and decay (CloudCycle.life_now, set by SkyTime; C4)
 var kind := ""  # the cloud kind (environment/cloud_kind, set by SkyTime): cumulus draws a 2.5 km slab on the 3D path
 var slab := CloudField.THICK  # m: the drawn slab, CloudField.slab_m(kind, 3D drawn); the shader's cloud_thick
 var tower_steps := 0  # C3 cumulonimbus towers: march steps across them (graphics preset "cloud_towers"; 0 = none)
@@ -48,7 +49,7 @@ const _GLOBAL_STEP := {&"cloud_uv_off": 1.0e-5, &"cloud_shadow": 0.002, &"cloud_
 
 func _init() -> void:
 	# air_haze is ~2e-5 1/m: any change counts; positions in metres follow at a centimetre
-	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01, &"shear": 0.5}
+	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01, &"shear": 0.5, &"life_t": 1.0, &"life_amp": 0.002}
 
 
 func _ready() -> void:
@@ -112,6 +113,8 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_p.stage(&"light_steps", clampi(light_steps, 1, 4))
 	_p.stage(&"base_dark", base_dark)
 	_p.stage(&"shear", shear)
+	_p.stage(&"life_t", life.x)  # a cell's life is 40 min long: a 1 s step is invisible
+	_p.stage(&"life_amp", life.y)
 	_p.stage(&"shape_3d", 1.0 if _shape_3d_on() else 0.0)
 	_p.stage(&"adaptive", 1.0 if adaptive else 0.0)
 	_p.flush()
@@ -235,4 +238,4 @@ func _set_global(name: StringName, v: Variant) -> void:
 ## CPU copy of the drawn density at world ENU p (for in-cloud fog / effects): CloudField's twin on the shape this
 ## layer draws (2D or the C1 3D shape), with its shear.
 func density_at(p: Vector3) -> float:
-	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab)
+	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab, life)

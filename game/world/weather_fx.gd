@@ -54,9 +54,9 @@ static func local_rate(precip: float, p: Vector3, base_m: float, cover: float, d
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var cam_w := FloatingOrigin.to_world(cam.global_position) if cam else Vector3(0, 0, 500)
-	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
+	var base_m := CloudCycle.base_now_m()  # the day's effective cloud (C4)
 	var precip := Props.get_f("weather/precip")
-	var rain := local_rate(precip, cam_w, base_m, Props.get_f("weather/cloud_cover"), Props.get_v("environment/cloud_drift", Vector2.ZERO))
+	var rain := local_rate(precip, cam_w, base_m, CloudCycle.cover_now(), Props.get_v("environment/cloud_drift", Vector2.ZERO))
 	rain = minf(rain * (1.0 + 0.6 * Props.get_f("environment/storm_intensity")), 1.0)  # heavier under a storm cell
 	Props.set_v("environment/precip", rain)
 	# wet ground lags the rain: starts wet if the weather was set rainy
@@ -69,7 +69,7 @@ func _process(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("precip", rain)
 	RenderingServer.global_shader_parameter_set("wetness", _wet)
 	RenderingServer.global_shader_parameter_set("rain_airspeed", ias)
-	_lightning(dt, precip, Props.get_f("weather/cloud_cover"))
+	_lightning(dt, precip, CloudCycle.cover_now())
 	_sea_step(dt)
 	season.step(Props.get_f("weather/day_of_year", TerrainSeason.IMAGERY_DAY))
 	if cam == null:
