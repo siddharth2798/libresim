@@ -14,6 +14,15 @@
 // Its GDScript twin is CloudMarch (world/cloud_march.gd; tests/test_cloud_march.gd compares the numbers).
 
 uniform float adaptive = 0.0;  // 1: adaptive stepping (graphics preset "cloud_adaptive")
+uniform vec4 bolt = vec4(0.0);  // lightning inside the cloud (C6): ENU position, flash 0..1 (CloudBolt, WeatherFx)
+const float BOLT_R = 2500.0;  // CloudBolt.R_M: the glow's falloff inside the cloud
+const float BOLT_GAIN = 6.0;  // brightness of cloud right at the strike, at full flash
+
+// Light the strike puts on cloud at p (the deck's and the towers' samples add it).
+vec3 bolt_light(vec3 p) {
+	if (bolt.w <= 0.0) return vec3(0.0);
+	return vec3(0.8, 0.85, 1.0) * (BOLT_GAIN * bolt.w * exp(-length(p - bolt.xyz) / BOLT_R));
+}
 
 const float FINE_K = 0.015;  // CloudMarch.FINE_K: fine step, share of the distance
 const float FINE_MIN = 12.0;  // CloudMarch.FINE_MIN: m, the shortest fine step
@@ -58,6 +67,7 @@ float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, fl
 		float lit = exp(-od) * hl;  // the old sun share: the ambient keeps it, so only the sun term changes
 		vec3 c = ambient * (1.0 - lit) + sun_color * (sun_energy(od, pk, oct, away) * hl);
 		c *= 1.0 - base_dark * (1.0 - h) * (1.0 - h);
+		c += bolt_light(p);  // lightning lights its own cloud from inside (C6)
 		float a = 1.0 - exp(-d * dt * 0.006);
 		light += acc.x * a * c;
 		acc.y += acc.x * a * t;
