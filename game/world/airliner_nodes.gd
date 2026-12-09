@@ -32,11 +32,16 @@ static func add(instruments: Node, systems: Node, nav_db: NavDatabase) -> void:
 
 ## Pilot controls of a start (flight.gd _reset): levers idle, engine masters on when the engines run (a
 ## runway or air start) and off for a cold start, which also spools the engines down. The batteries stay
-## on (an air start keeps the trimmed thrust, `air`; no battery switch among the controls yet), so the starter and the displays work from the gate.
+## on (no battery switch among the controls yet), so the starter and the displays work from the gate.
+## An air start (`air`, on final or on a route leg) has the levers in CL, A/THR on and managed speed (RouteAirStart.cruise_state):
+## A/THR is active and the FMA says SPEED. Before, the final-approach start kept the trimmed levers (0.38, between IDLE and CL)
+## with A/THR off: MAN THR, and a pushed SPD knob held no speed, so the aircraft slowed on the glide slope as flaps came out.
 static func start_state(fdm: FDM, cold: bool, air := false) -> void:
+	if air:
+		RouteAirStart.cruise_state()
 	for i in fdm.units.size():
 		var n := i + 1
-		if air:  # the trimmed levers of place_airborne stay (controls/throttle only: the per-engine ones follow)
+		if air:  # the CL levers set above (controls/throttle only: the per-engine ones follow)
 			Props.set_v("controls/throttle_%d" % n, Props.get_f("controls/throttle"))
 		else:
 			Props.set_v("controls/throttle_%d" % n, 0.0)

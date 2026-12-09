@@ -58,6 +58,46 @@ func test_lvr_clb_after_a_gradual_lever_advance() -> String:
 	return "" if logic.fma.thrust == "LVR CLB" else "LVR CLB after a gradual advance to TOGA, FMA [%s]" % logic.fma.thrust
 
 
+## The start screen's In the air start on final (world/airliner_nodes.gd start_state): levers in CL, A/THR on, managed speed, so the
+## FMA says SPEED. Before, the levers kept the trim (0.38) with A/THR off: MAN THR, and a pushed SPD knob held no speed (the reported
+## ILS into VABB 27 that slowed on the glide slope and hit the buildings short of the runway).
+func test_airliner_air_start_on_final_has_autothrust_speed() -> String:
+	var keys := ["controls/throttle", "controls/throttle_1", "controls/throttle_2", "controls/reverse_1", "controls/reverse_2",
+		"controls/engine_master_1", "controls/engine_master_2", "controls/engine_mode", "controls/autobrake", "controls/speedbrake",
+		"controls/apu_master", "controls/apu_start", "controls/fcu/athr", "controls/fcu/spd_managed"]
+	var saved := {}
+	for k in keys:
+		saved[k] = Props.get_v(k, null) if Props.has(k) else "<none>"
+	var fdm := FDM.new(AircraftDef.load_def("a320"))
+	Props.set_v("controls/throttle", 0.383)  # the trimmed lever of place_airborne
+	Props.set_v("controls/fcu/athr", false)
+	Props.set_v("controls/fcu/spd_managed", false)
+	AirlinerNodes.start_state(fdm, false, true)
+	var lever := Props.get_f("controls/throttle_1")
+	var err := ""
+	if not is_equal_approx(lever, AfThrust.CL) or not is_equal_approx(Props.get_f("controls/throttle_2"), AfThrust.CL):
+		err = "air start levers must be in CL, got %.3f" % lever
+	elif not Props.get_b("controls/fcu/athr") or not Props.get_b("controls/fcu/spd_managed"):
+		err = "air start: A/THR on and managed speed"
+	else:
+		var logic := AfLogic.new({})
+		var i := _air(lever, 1100.0)
+		i.f.athr = true
+		i.f.spd_mgd = true
+		_step(logic, i, 3)
+		if logic.fma.thrust != "SPEED" or not logic.thr.active:
+			err = "air start FMA thrust must be SPEED with A/THR active, got [%s]" % logic.fma.thrust
+	AirlinerNodes.start_state(fdm, false, false)  # a runway start: levers idle (the air setting is only for air starts)
+	if err == "" and Props.get_f("controls/throttle_1") != 0.0:
+		err = "a runway start keeps the levers at idle"
+	for k in saved:
+		if str(saved[k]) == "<none>":
+			Props._p.erase(k)
+		else:
+			Props.set_v(k, saved[k])
+	return err
+
+
 ## After an autoland the AP lets go below 20 kt; the levers may still be in CL. A/THR goes on holding idle on the ground (before, the
 ## engines went to climb thrust on the runway the moment the roll out ended). Levers to idle then disconnect it.
 func test_autoland_roll_out_end_keeps_idle_until_the_levers_come_back() -> String:
