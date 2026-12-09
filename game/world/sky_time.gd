@@ -217,6 +217,7 @@ func _update_clouds(dt: float, occl: float, rain: float, hor: Color, light: floa
 	layer.shear = CloudShape.shear_now()  # tops lean downwind (CLOUD-PLAN C1), the same lean as the physics
 	layer.kind = str(Props.get_v("environment/cloud_kind", ""))  # cumulus draws its 2.5 km cells on the 3D path (C2)
 	layer.life = CloudCycle.life_now()  # cells grow and decay (C4)
+	layer.bolt = Props.get_v("environment/lightning_bolt", Vector4.ZERO)  # lightning lights its cloud (C6)
 	var base_m := CloudCycle.base_now_m()
 	var cover := CloudCycle.cover_now()
 	layer.update_layer(w, base_m, cover, _drift, light_dir, sun_col, amb, occl * 0.5 + rain * 0.25)

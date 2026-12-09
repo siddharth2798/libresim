@@ -1,6 +1,6 @@
 class_name Thunder
 extends Node
-## Thunder after each lightning strike (environment/lightning, WeatherFx): the strike is put at a random distance, the
+## Thunder after each lightning strike (environment/lightning, WeatherFx): the strike's distance (CloudBolt, C6; random when unknown), the
 ## sound arrives distance / speed of sound later, quieter and duller the further away (Thunder.plan, pure,
 ## tests/test_world_sound.gd). Up to MAX_PENDING peals wait at once. world/sounds/thunder.wav; bus Environment; the
 ## cockpit hears it through the airframe. Child of WeatherFx.
@@ -37,6 +37,13 @@ func _ready() -> void:
 		_players.append(p)
 
 
+## Distance (km) of the peal: the strike's own (WeatherFx / CloudBolt, C6) when known, else a random one as before.
+func strike_km(dist_m: float) -> float:
+	if dist_m > 0.0:
+		return clampf(dist_m / 1000.0, NEAR_KM, 25.0)
+	return _rng.randf_range(NEAR_KM, FAR_KM)
+
+
 ## A strike now: queue its peal (public for tests).
 func strike(dist_km: float) -> void:
 	if pending.size() < MAX_PENDING:
@@ -47,7 +54,7 @@ func strike(dist_km: float) -> void:
 func _process(dt: float) -> void:
 	var flash := Props.get_f("environment/lightning")
 	if flash > 0.4 and _prev <= 0.4 and _quiet > 1.0:
-		strike(_rng.randf_range(NEAR_KM, FAR_KM))
+		strike(strike_km(Props.get_f("environment/lightning_dist_m", -1.0)))
 	_quiet = 0.0 if flash > 0.05 else _quiet + dt
 	_prev = flash
 	step(dt)

@@ -92,7 +92,7 @@ void tower_march(vec3 ro, vec3 rd, vec2 span, float jit, vec3 sun_enu, vec4 pk, 
 			float od = (tower_density(p + sun_enu * 250.0, max(dt, 250.0)) + tower_density(p + sun_enu * 800.0, max(dt, 800.0))) * 0.5 * light_absorb * 2.0;
 			float zn = clamp((p.z - tower_z0) / (tower_top - tower_z0), 0.0, 1.0);
 			float hl = 0.55 + 0.45 * zn;
-			vec3 c = ambient * (1.0 - exp(-od) * hl) + sun_color * (sun_energy(od, pk, oct, away) * hl);
+			vec3 c = ambient * (1.0 - exp(-od) * hl) + sun_color * (sun_energy(od, pk, oct, away) * hl) + bolt_light(p);
 			float a = 1.0 - exp(-d * dt * 0.006);
 			light += acc.x * a * c;
 			acc.y += acc.x * a * t;
