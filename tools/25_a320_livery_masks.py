@@ -1,26 +1,40 @@
 """Derive the A320 livery masks from the shipped white fuselage and engine atlases.
 
 The atlases (tools/24_a320_textures.py, GPL-2.0-only, third_party/a320-family/SOURCE.md) are not
-changed. Wings, slats, flaps, ailerons, spoilers and the tailplane stay out of every mask: their
-UV islands are rasterised from exterior.glb and subtracted. The fin and rudder are the blue
-pixels, the cheat line the slate pixels, the fuselage the remaining light paint on the tube.
-Registration boxes stay at 0 so the number is stamped after the paint.
-Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/25_a320_livery_masks.py
+changed. Triangles of the fuselage material (found by name, "a320_fuselage") are sorted by where
+they sit on the aircraft (model frame of exterior.glb: X along the fuselage, nose at -X; Y up;
+Z lateral):
+  tube  the fuselage and belly fairing, |Z| <= TUBE_HALF, under the fin, and the belly gear doors
+  fin   the "Rudder" mesh plus body triangles above the crown aft of FIN_X
+  other wings, slats, flaps, ailerons, spoilers, tailplane, gear doors: never paint
+The fin region is the whole fin island, the cheat line the slate pixels on the tube, the fuselage
+the remaining light paint on the tube (smooth ramps, so panel lines, windows, doors and markings
+keep their colour). Each island is padded GUTTER px into empty atlas space so mipmaps do not
+bleed unpainted texels along the UV seams. Registration boxes stay at 0 (the number is stamped
+after the paint). Writes the masks and the "luma"/"default" of each region into aircraft.json.
+Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/25_a320_livery_masks.py [--preview <dir>]
 """
 import json
+import re
 import struct
+import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 AC = ROOT / "game/aircraft/a320"
 GLB = AC / "models/exterior.glb"
 OUT = AC / "livery"
-# Both sides of the registration, including the one aircraft.json has not wired up yet (rotate 180).
+# Both sides of the registration (aircraft.json "registration" erase boxes).
 REG = [(2640, 440, 220, 80), (2640, 1250, 220, 80)]
-SPAN = 2.6  # metres: the tube is inside this, the wing is outside (model X is lateral)
+TUBE_HALF = 2.3  # m: fuselage radius is about 2.0, the belly fairing a little wider; the wing is outside
+FIN_X = 11.0  # m: the fin starts aft of this
+CROWN_Y = 2.05  # m: above the fuselage crown
+BELLY_DOORS = ("MLGGearDoor", "NLG")  # main and nose gear doors (the wing gear doors stay wing)
+GUTTER = 6  # px of padding into empty atlas space
+SS = 2  # supersampling of the island raster (anti-aliased island edges)
 
 
 def glb_json_bin(path):
@@ -40,7 +54,7 @@ def accessor(js, blob, i):
     bv = js["bufferViews"][a["bufferView"]]
     start = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
     ncomp = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[a["type"]]
-    dt = {5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a["componentType"]]
+    dt = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}[a["componentType"]]
     item = ncomp * np.dtype(dt).itemsize
     stride = bv.get("byteStride", item)
     count = a["count"]
@@ -52,156 +66,153 @@ def accessor(js, blob, i):
     return arr
 
 
-def raster(h, w, uv, tris):
-    mask = np.zeros((h, w), np.uint8)
-    if len(tris) == 0:
-        return mask
-    pts = uv[tris]  # T,3,2
-    xs = np.clip(pts[:, :, 0] * (w - 1), 0, w - 1)
-    ys = np.clip(pts[:, :, 1] * (h - 1), 0, h - 1)
-    for i in range(len(tris)):
-        x0, x1, x2 = xs[i]
-        y0, y1, y2 = ys[i]
-        minx, maxx = int(min(x0, x1, x2)), int(max(x0, x1, x2)) + 1
-        miny, maxy = int(min(y0, y1, y2)), int(max(y0, y1, y2)) + 1
-        if maxx <= minx or maxy <= miny or maxx - minx > 2000:
-            continue
-        yy, xx = np.mgrid[miny:maxy, minx:maxx]
-        d = (y1 - y2) * (x0 - x2) + (x2 - x1) * (y0 - y2)
-        if abs(d) < 1e-6:
-            continue
-        a = ((y1 - y2) * (xx - x2) + (x2 - x1) * (yy - y2)) / d
-        b = ((y2 - y0) * (xx - x2) + (x0 - x2) * (yy - y2)) / d
-        inside = (a >= 0) & (b >= 0) & (a + b <= 1)
-        mask[miny:maxy, minx:maxx][inside] = 255
-    return mask
-
-
-def islands(js, blob):
-    """Fuselage-tube UVs and fin/rudder UVs, in glTF v (0 at the top of the image)."""
-    fuse, fin = [], []
-    wingish = ("Flap", "Slat", "Aileron", "Spoiler", "Hstab", "Elevator")
+def classify(js, blob):
+    """{"tube"|"fin"|"other": [(uv, tris)]} of the fuselage material."""
+    mat = next(i for i, m in enumerate(js["materials"]) if m.get("name") == "a320_fuselage")
+    out = {"tube": [], "fin": [], "other": []}
     for mesh in js["meshes"]:
         name = mesh.get("name") or ""
         for prim in mesh["primitives"]:
-            if prim.get("material") != 0 or "TEXCOORD_0" not in prim["attributes"]:
+            if prim.get("material") != mat or "TEXCOORD_0" not in prim["attributes"]:
                 continue
             pos = accessor(js, blob, prim["attributes"]["POSITION"])
             uv = accessor(js, blob, prim["attributes"]["TEXCOORD_0"]).astype(np.float32)
             tri = accessor(js, blob, prim["indices"]).reshape(-1, 3).astype(np.int64)
             if name == "Rudder":
-                fin.append((uv, tri))
+                out["fin"].append((uv, tri))
                 continue
-            if name.startswith(wingish) or name != "body":
+            if name.startswith(BELLY_DOORS):
+                out["tube"].append((uv, tri))  # gear doors in the belly carry the fuselage paint
+                continue
+            if name != "body":
+                out["other"].append((uv, tri))
                 continue
             c = pos[tri].mean(1)
-            tube = np.abs(c[:, 0]) <= SPAN
-            fuse.append((uv, tri[tube]))
-            # the fin is the blue part of the tube; the UV island is the whole tube, colour splits it
-    return fuse, fin
+            fin = (c[:, 0] > FIN_X) & (c[:, 1] > CROWN_Y) & (np.abs(c[:, 2]) < 0.8)
+            tube = (np.abs(c[:, 2]) <= TUBE_HALF) & ~fin
+            out["fin"].append((uv, tri[fin]))
+            out["tube"].append((uv, tri[tube]))
+            out["other"].append((uv, tri[~fin & ~tube]))
+    return out
 
 
-def paint(uv_parts, h, w, flip):
-    acc = np.zeros((h, w), np.uint8)
-    for uv, tri in uv_parts:
-        u = uv.copy()
-        if flip:
-            u[:, 1] = 1.0 - u[:, 1]
-        acc = np.maximum(acc, raster(h, w, u, tri))
-    return acc
+def raster(parts, h, w):
+    """Coverage 0..1 of the UV triangles at atlas size (rendered SS times larger, then reduced)."""
+    img = Image.new("L", (w * SS, h * SS), 0)
+    d = ImageDraw.Draw(img)
+    for uv, tri in parts:
+        p = uv[tri] * np.array([w * SS, h * SS], np.float32)  # glTF v: 0 at the top of the image
+        for t in p:
+            d.polygon([tuple(t[0]), tuple(t[1]), tuple(t[2])], fill=255)
+    return np.asarray(img.resize((w, h), Image.BOX), np.float32) / 255.0
 
 
-def clear_reg(mask):
-    for x, y, w, h in REG:
-        mask[y:y + h, x:x + w] = 0
+def pad(field, blocked):
+    """Grow `field` GUTTER px into pixels no other island uses (max filter), keeping its own values."""
+    img = Image.fromarray((field * 255).astype(np.uint8))
+    grown = np.asarray(img.filter(ImageFilter.MaxFilter(2 * GUTTER + 1)), np.float32) / 255.0
+    return np.maximum(field, grown * (blocked < 0.02))
+
+
+def smooth(x, a, b):
+    t = np.clip((x - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
 
 
 def luma_of(rgb, mask):
     sel = mask >= 242
-    if not sel.any():
-        return 0.0, [1, 1, 1]
     px = rgb[sel].astype(np.float64) / 255.0
     lum = 0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]
     med = np.median(rgb[sel], axis=0) / 255.0
-    return float(lum.mean()), [round(float(v), 3) for v in med]
+    return round(float(lum.mean()), 3), [round(float(v), 3) for v in med]
 
 
-def save(mask, name):
-    im = Image.fromarray(mask, "L")
+def to8(m):
+    m8 = np.round(np.clip(m, 0, 1) * 255).astype(np.uint8)
+    for x, y, w, h in REG:
+        m8[y:y + h, x:x + w] = 0
+    return m8
+
+
+def fuselage_masks(rgb, isl):
+    r, g, b = (rgb[..., i].astype(np.float32) for i in range(3))
+    luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+    chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+    blocked_tube = np.maximum(isl["fin"], isl["other"])
+    blocked_fin = np.maximum(isl["tube"], isl["other"])
+    tube = pad(isl["tube"], blocked_tube)
+    fin_isl = pad(isl["fin"], blocked_fin)
+    # Fin blue (24, 46, 96): the whole fin island where it is blue; its panel lines are darker blue, still fin.
+    blue = smooth(b - r, 25.0, 45.0)
+    fin = fin_isl * blue
+    # Slate cheat line (66, 82, 104): bluish grey, between the fin blue and the white paint.
+    slate = (1.0 - smooth(np.abs(r - 66) + np.abs(g - 82) + np.abs(b - 104), 30.0, 55.0))
+    cheat = tube * slate * (1.0 - fin)
+    # White paint: light and colourless (panel lines, windows, door outlines, red markings stay).
+    light = smooth(luma, 0.62, 0.78) * (1.0 - smooth(chroma, 18.0, 40.0))
+    body = tube * light * (1.0 - cheat) * (1.0 - fin)
+    return {"body": body, "fin": fin, "cheat": cheat}
+
+
+def engine_mask(rgb):
+    r, g, b = (rgb[..., i].astype(np.float32) for i in range(3))
+    luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+    chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
+    return smooth(luma, 0.70, 0.80) * (1.0 - smooth(chroma, 18.0, 40.0))
+
+
+def save(m8, name):
     path = OUT / name
-    im.save(path, optimize=True)
-    print(f"{name}: {path.stat().st_size // 1024} KB, cover {100 * (mask >= 250).mean():.2f}%")
+    Image.fromarray(m8, "L").save(path, optimize=True)
+    print(f"{name}: {path.stat().st_size // 1024} KB, cover {100 * (m8 >= 250).mean():.2f}%")
+
+
+def write_json(values):
+    """Replace luma and default of each region in aircraft.json by text (nothing else is reformatted)."""
+    p = AC / "aircraft.json"
+    s = p.read_text()
+    for key, (lum, default) in values.items():
+        pat = re.compile(r'(\{"key": "%s",[^\n]*?"default": )\[[^\]]*\]([^\n]*?"luma": )[0-9.]+' % key)
+        s, n = pat.subn(lambda m: m.group(1) + json.dumps(default) + m.group(2) + str(lum), s, count=1)
+        if n != 1:
+            raise SystemExit(f"region {key} not found in aircraft.json")
+    json.loads(s)
+    p.write_text(s)
+    print("updated luma/default in", p.relative_to(ROOT))
 
 
 def main():
-    fuse_im = np.array(Image.open(AC / "models/exterior_fuselage.png").convert("RGB"))
-    eng_im = np.array(Image.open(AC / "models/exterior_engine.png").convert("RGB"))
-    h, w = fuse_im.shape[:2]
+    preview = Path(sys.argv[sys.argv.index("--preview") + 1]) if "--preview" in sys.argv else None
+    fuse = np.array(Image.open(AC / "models/exterior_fuselage.png").convert("RGB"))
+    eng = np.array(Image.open(AC / "models/exterior_engine.png").convert("RGB"))
+    h, w = fuse.shape[:2]
     js, blob = glb_json_bin(GLB)
-    fuse_parts, fin_parts = islands(js, blob)
-    # The convention whose rudder samples land on the blue fin wins.
-    blue = (fuse_im[:, :, 2] > fuse_im[:, :, 0] + 25) & (fuse_im[:, :, 2] > 50) & (fuse_im[:, :, 0] < 90)
-    best, flip = -1, False
-    for trial in (False, True):
-        fin_uv = paint(fin_parts, h, w, trial)
-        score = int((fin_uv > 0)[blue].sum()) if fin_uv.any() else 0
-        # also count blue pixels covered
-        score = int(((fin_uv > 0) & blue).sum())
-        print("flip" if trial else "no flip", "blue covered", score)
-        if score > best:
-            best, flip = score, trial
-    print("using", "flip" if flip else "no flip")
-    tube = paint(fuse_parts, h, w, flip)
-    fin_uv = paint(fin_parts, h, w, flip)
-    r = fuse_im[:, :, 0].astype(np.int16)
-    g = fuse_im[:, :, 1].astype(np.int16)
-    b = fuse_im[:, :, 2].astype(np.int16)
-    # Fin blue (24, 46, 96) is darker and less green than the slate cheat line (66, 82, 104).
-    fin_col = (r < 50) & (b > 70) & (b > r + 40) & (b > g)
-    cheat_col = (np.abs(r - 66) < 22) & (np.abs(g - 82) < 22) & (np.abs(b - 104) < 22) & ~fin_col
-    light = (r > 170) & (g > 170) & (b > 170) & (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) < 40)
-    on_tube = tube > 0
-    fin = ((fin_col & on_tube) | ((fin_uv > 0) & fin_col)).astype(np.uint8) * 255
-    cheat = (cheat_col & on_tube & (fin == 0)).astype(np.uint8) * 255
-    body = (light & on_tube & (fin == 0) & (cheat == 0)).astype(np.uint8) * 255
-    for m in (fin, cheat, body):
-        clear_reg(m)
+    isl = {k: raster(v, h, w) for k, v in classify(js, blob).items()}
     OUT.mkdir(exist_ok=True)
-    regions = []
-    for key, label, mask in (
-        ("body", "Fuselage paint", body),
-        ("fin", "Fin", fin),
-        ("cheat", "Cheat line", cheat),
-    ):
-        save(mask, f"fuselage_{key}.png")
-        lum, default = luma_of(fuse_im, mask)
-        regions.append({"key": key, "label": label, "default": default, "luma": round(lum, 3),
-                        "mask": f"livery/fuselage_{key}.png"})
-    er, eg, eb = (eng_im[:, :, i].astype(np.int16) for i in range(3))
-    eng = ((er > 190) & (eg > 190) & (eb > 190)).astype(np.uint8) * 255
-    save(eng, "engine_engines.png")
-    lum, default = luma_of(eng_im, eng)
-    print(json.dumps({"fuselage": regions, "engines": {"default": default, "luma": round(lum, 3)}}, indent=1))
-    # A sticker box: a solid patch of fuselage paint, clear of both registration rectangles.
-    solid = body >= 250
-    for x, y, bw, bh in REG:
-        solid[y:y + bh, x:x + bw] = False
-    found = []
-    for bw, bh in ((180, 120), (160, 100)):
-        # stride so this stays a short scan of a 4096 image
-        step = 40
-        ys, xs = np.where(solid[::step, ::step])
-        for yy, xx in zip(ys, xs):
-            y0, x0 = int(yy * step), int(xx * step)
-            if y0 + bh >= h or x0 + bw >= w:
-                continue
-            if solid[y0:y0 + bh, x0:x0 + bw].mean() > 0.98:
-                found.append((x0, y0, bw, bh))
-                if len(found) >= 6:
-                    break
-        if len(found) >= 6:
-            break
-    print("sticker boxes", found[:6])
+    values = {}
+    masks = fuselage_masks(fuse, isl)
+    for key, m in masks.items():
+        m8 = to8(m)
+        save(m8, f"fuselage_{key}.png")
+        values[key] = luma_of(fuse, m8)
+        masks[key] = m8
+    e8 = np.round(np.clip(engine_mask(eng), 0, 1) * 255).astype(np.uint8)  # no registration on this atlas
+    save(e8, "engine_engines.png")
+    values["engines"] = luma_of(eng, e8)
+    print(json.dumps(values))
+    write_json(values)
+    if preview:
+        preview.mkdir(parents=True, exist_ok=True)
+        col = {"body": (255, 0, 0), "fin": (0, 255, 0), "cheat": (255, 0, 255)}
+        ov = fuse.astype(np.float32) * 0.35
+        for key, m8 in masks.items():
+            m = m8[..., None] / 255.0
+            ov = ov * (1 - m) + np.array(col[key], np.float32) * m * 0.9
+        Image.fromarray(np.clip(ov, 0, 255).astype(np.uint8)).resize((2048, 2048)).save(preview / "mask_fuselage.png")
+        ov = eng.astype(np.float32) * 0.35
+        m = e8[..., None] / 255.0
+        ov = ov * (1 - m) + np.array((255, 0, 0), np.float32) * m * 0.9
+        Image.fromarray(np.clip(ov, 0, 255).astype(np.uint8)).save(preview / "mask_engine.png")
 
 
 if __name__ == "__main__":
