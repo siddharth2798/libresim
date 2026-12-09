@@ -254,6 +254,12 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   entry's `max_area_m2` keeps the recipe off it), BMC Headquarters (its point is in no OSM building outline) and
   DY Patil Stadium (OSM maps it as a point). Left out for lack of any published dimension: Shaniwar Wada, Dagdusheth temple,
   Aga Khan Palace, St. Francis Church.
+- Kochi (follow-up, 2026-12-09): Santa Cruz Basilica, St. Francis Church, Mattancherry Palace, Paradesi Synagogue
+  with its 1760 clock tower (13.7 m), St. Mary's Basilica (front towers 20.7 m) and the domed St. George's at
+  Edappally (43 m); 22 of 25 built in all. Only four Kochi heights are published; the rest are estimates from photos
+  against the OSM outlines, and which end of each church is the front is a guess. Left out: Vallarpadam (no
+  dimensions), Ernakulam Shiva Temple (Kerala gopurams are low gabled gates, not the stepped recipe), Lulu Mall (OSM
+  already tags its 20 m).
 - Least certain: the Taj dome's 73.2 m (press figure, no survey), Haji Ali's 25.9 m (minaret or whole?), CSMT and
   Siddhivinayak heights (estimated), stadium stand heights and depths (estimated); which end of Mount Mary and the
   Afghan Church carries the towers is a guess.
