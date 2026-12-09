@@ -23,6 +23,8 @@ uniform float moon_vis = 0.0;     // night x clear sky x above the horizon
 uniform float stars = 0.0;        // star visibility
 uniform float cirrus = 0.0;       // 0..1 high wispy layer (thinner / absent under a thick deck)
 uniform vec2 cirrus_wind = vec2(0.0);
+uniform float alto = 0.0;         // 0..1 mid-level altocumulus seen from here (CloudAlto.now, C5)
+uniform vec2 alto_wind = vec2(0.0);
 uniform float cirrus_light = 1.0; // sunlight on the cirrus layer (DawnLight.cirrus_light): 1 by day, 0.04 after its sunset
 uniform float horizon_dip = 0.0;  // sine of the horizon's dip at the camera's altitude (HazeLut.horizon_dip_sin, G4)
 
@@ -123,6 +125,15 @@ float cirrus_density(vec3 d) {
 	return smoothstep(0.5 - cirrus * 0.14, 0.82, a) * smoothstep(0.03, 0.28, d.y);
 }
 
+// altocumulus (C5): small rounded puffs in rows on a plane below the cirrus, fading towards the horizon
+float alto_density(vec3 d) {
+	vec2 uv = d.xz / (d.y + 0.08) * 3.2 + alto_wind;
+	vec2 q = vec2(uv.x * 1.6, uv.y * 0.9);
+	float a = 0.6 * n2(q * 2.3) + 0.3 * n2(q * 5.1 + vec2(1.7, 4.2)) + 0.1 * n2(q * 11.0);
+	float rows = 0.5 + 0.5 * sin(uv.x * 4.1 + n2(q) * 3.0);  // the mackerel banding
+	return smoothstep(0.62 - alto * 0.18, 0.85, a * (0.75 + 0.25 * rows)) * smoothstep(0.02, 0.22, d.y);
+}
+
 void sky() {
 	vec3 d = EYEDIR;
 	vec3 sun = LIGHT0_DIRECTION;  // towards the sun, render frame (x east, y up, z south)
@@ -151,6 +162,12 @@ void sky() {
 			vec3 lit = mix(vec3(0.88, 0.91, 0.97), vec3(1.0, 0.7, 0.5), dusk * 0.8) * cirrus_light + vec3(0.6, 0.68, 0.85) * 0.05 * moon_illum * moon_vis;
 			lit *= 1.0 + 1.6 * pow(mu, 6.0) * day;  // silver lining towards the sun
 			col = mix(col, lit, dens * cirrus * 0.6 * sun_vis);
+		}
+		if (alto > 0.0 && d.y > 0.0) {  // below the cirrus, so drawn over it
+			float dens = alto_density(d);
+			vec3 lit = mix(vec3(0.78, 0.8, 0.85), vec3(1.0, 0.72, 0.55), dusk * 0.7) * cirrus_light + vec3(0.5, 0.56, 0.7) * 0.05 * moon_illum * moon_vis;
+			lit *= 1.0 + 1.2 * pow(mu, 6.0) * day;
+			col = mix(col, lit, dens * alto * 0.8);
 		}
 		if (stars > 0.0) col += star_field(d) * stars * above;
 		if (moon_vis > 0.0) {
