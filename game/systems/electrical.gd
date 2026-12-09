@@ -8,10 +8,16 @@ extends Node
 ## (charge current taper), starter_a, flap_motor_a, low_volts, powered_volts, starter_min_volts, loads (amps at 28 V per consumer).
 ## Switches (Props controls/electrical/*): master_bat, master_alt, avionics, pitot_heat; lights from controls/lights/*.
 ## Failures: failures/alternator, failures/battery (dead/flat).
+## Turboprop (C208B): "alt_source" "ng" drives the generator from engines/1/ng_pct (alt_rpm_min / alt_rpm_ramp in % Ng)
+## instead of engine/rpm; "starter_generator" true = the generator is the starter, no output while cranking (controls/starter
+## or controls/starter_motor); "standby_alt_a" > 0 adds a standby alternator on controls/electrical/standby_alt.
 ## Publishes systems/electrical/{bus_volts, battery_amps, soc, low_volts, powered, avionics_powered, gauges_powered, tc_powered,
-##   flaps_powered, starter_ok}
+##   flaps_powered, starter_ok} (and generator_online with a starter-generator)
 
 const DEFAULTS := {
+	"alt_source": "rpm",
+	"starter_generator": false,
+	"standby_alt_a": 0.0,
 	"battery_ah": 35.0,
 	"alt_max_a": 60.0,
 	"alt_rpm_min": 700.0,
@@ -77,7 +83,8 @@ func _physics_process(dt: float) -> void:
 func update(dt: float) -> void:
 	var bat_on := Props.get_b("controls/electrical/master_bat") and not Props.get_b("failures/battery")
 	var alt_on := Props.get_b("controls/electrical/master_alt") and bat_on and not Props.get_b("failures/alternator")
-	var rpm := Props.get_f("engine/rpm")
+	var rpm := Props.get_f("engines/1/ng_pct") if _p.alt_source == "ng" else Props.get_f("engine/rpm")
+	var cranking := Props.get_b("controls/starter") or Props.get_b("controls/starter_motor")
 	var load := 0.0
 	if bat_on:
 		load += _p.loads.base
@@ -88,11 +95,16 @@ func update(dt: float) -> void:
 		for l in ["nav", "beacon", "strobe", "taxi", "landing", "panel"]:
 			if Props.get_b("controls/lights/" + l):
 				load += _p.loads[l]
-		if Props.get_b("controls/starter"):
+		if cranking:
 			load += _p.starter_a
 		if Props.get_b("systems/electrical/flap_motor_running"):
 			load += _p.flap_motor_a
-	var alt_avail: float = _p.alt_max_a * clampf((rpm - _p.alt_rpm_min) / _p.alt_rpm_ramp, 0.0, 1.0) if alt_on else 0.0
+	var ramp := clampf((rpm - _p.alt_rpm_min) / _p.alt_rpm_ramp, 0.0, 1.0)
+	var alt_avail: float = _p.alt_max_a * ramp if alt_on and not (_p.starter_generator and cranking) else 0.0
+	if _p.starter_generator:
+		Props.set_v("systems/electrical/generator_online", alt_avail > 0.0)
+	if _p.standby_alt_a > 0.0 and bat_on and Props.get_b("controls/electrical/standby_alt"):
+		alt_avail += _p.standby_alt_a * ramp
 	var bat_v: float = lerpf(_p.bat_v_empty, _p.bat_v_full, soc)
 	var volts := 0.0
 	var bat_amps := 0.0

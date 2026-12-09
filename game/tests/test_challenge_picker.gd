@@ -106,7 +106,7 @@ func test_a_single_candidate_challenge_shows_a_badge_and_why_the_others_are_not_
 	var err := ""
 	if page._aircraft._seg.visible or not page._badge.visible or page._badge.text.find("CESSNA") < 0:
 		err = "one candidate: the plain badge, no row"
-	elif page._aircraft._note.text != "Other aircraft are not offered:\nA320-family: Not yet written for this aircraft":
+	elif not page._aircraft._note.text.begins_with("Other aircraft are not offered:\nA320-family: Not yet written for this aircraft"):  # other installed aircraft follow
 		err = "the A320 that would fit says it is not written for this challenge: '%s'" % page._aircraft._note.text
 	_close()
 	return err

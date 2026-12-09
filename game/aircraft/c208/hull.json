@@ -1,0 +1,31 @@
+{
+  "_doc": "Solid outline of the C208B for obstacle collisions (trees, buildings, terminals, vehicles). Polylines in structural metres (x aft, y right, z up) = the exterior.glb model frame + model.origin_m (x - 0.58), taken from tools/blender/c208_shape.py. Consecutive points are segments; closed repeats the first point; mirror=true also emits the y-flipped copy named 'left <part>' (the listed one is 'right <part>').",
+  "polylines": [
+    {"part": "propeller", "closed": true, "pts": [[0.04, 0.0, 3.07], [0.04, 0.9, 2.70], [0.04, 1.27, 1.80], [0.04, 0.9, 0.90], [0.04, 0.0, 0.53], [0.04, -0.9, 0.90], [0.04, -1.27, 1.80], [0.04, -0.9, 2.70]]},
+    {"part": "propeller", "pts": [[0.04, 0.0, 3.07], [0.04, 0.0, 0.53]]},
+    {"part": "propeller", "pts": [[0.04, 1.27, 1.80], [0.04, -1.27, 1.80]]},
+    {"part": "nose", "pts": [[-0.34, 0.0, 1.80], [0.08, 0.27, 1.80]]},
+    {"part": "nose", "pts": [[-0.34, 0.0, 1.80], [0.08, -0.27, 1.80]]},
+    {"part": "nose", "pts": [[-0.34, 0.0, 1.80], [0.08, 0.0, 2.06]]},
+    {"part": "nose", "pts": [[-0.34, 0.0, 1.80], [0.08, 0.0, 1.38]]},
+    {"part": "cowling top", "pts": [[0.08, 0.0, 2.06], [1.02, 0.0, 2.12], [2.37, 0.0, 2.21], [2.82, 0.0, 2.47], [3.27, 0.0, 2.64], [6.82, 0.0, 2.68], [8.42, 0.0, 2.60], [10.42, 0.0, 2.45], [12.16, 0.0, 2.33]]},
+    {"part": "belly", "pts": [[0.08, 0.0, 1.38], [1.02, 0.0, 1.04], [2.22, 0.0, 0.95], [2.72, 0.0, 0.55], [6.82, 0.0, 0.50], [7.97, 0.0, 0.80], [9.42, 0.0, 1.52], [11.42, 0.0, 2.05], [12.16, 0.0, 2.24]]},
+    {"part": "fuselage", "mirror": true, "pts": [[0.08, 0.27, 1.80], [1.02, 0.54, 1.70], [2.82, 0.86, 1.78], [6.82, 0.875, 1.80], [8.42, 0.70, 1.92], [10.42, 0.38, 2.13], [12.16, 0.06, 2.29]]},
+    {"part": "fuselage", "mirror": true, "pts": [[2.42, 0.80, 1.02], [6.82, 0.80, 1.02]]},
+    {"part": "fuselage", "mirror": true, "pts": [[3.27, 0.78, 2.50], [7.02, 0.78, 2.55]]},
+    {"part": "cargo pod", "mirror": true, "pts": [[2.42, 0.40, 0.66], [3.22, 0.62, 0.52], [6.82, 0.62, 0.52], [7.97, 0.30, 0.80]]},
+    {"part": "wing", "mirror": true, "closed": true, "pts": [[3.93, 0.88, 2.67], [4.35, 7.70, 3.02], [5.48, 7.70, 3.02], [5.83, 0.88, 2.67]]},
+    {"part": "wing", "mirror": true, "pts": [[4.0, 4.3, 2.85], [5.65, 4.3, 2.85]]},
+    {"part": "wingtip", "mirror": true, "closed": true, "pts": [[4.35, 7.70, 3.03], [4.36, 7.95, 3.04], [5.40, 7.95, 3.04], [5.48, 7.70, 3.03]]},
+    {"part": "wing strut", "mirror": true, "pts": [[4.47, 0.80, 1.08], [4.54, 4.30, 2.73]]},
+    {"part": "main wheel", "mirror": true, "pts": [[5.0, 1.78, 0.0], [5.0, 1.78, 0.66]]},
+    {"part": "main wheel", "mirror": true, "pts": [[4.67, 1.78, 0.33], [5.33, 1.78, 0.33]]},
+    {"part": "main gear leg", "mirror": true, "pts": [[4.95, 0.66, 1.10], [5.0, 1.66, 0.35]]},
+    {"part": "nose wheel", "pts": [[1.35, 0.0, 0.0], [1.35, 0.0, 0.52]]},
+    {"part": "nose wheel", "pts": [[1.09, 0.0, 0.26], [1.61, 0.0, 0.26]]},
+    {"part": "nose gear leg", "pts": [[1.43, 0.0, 1.12], [1.35, 0.0, 0.62]]},
+    {"part": "stabilizer", "mirror": true, "closed": true, "pts": [[10.54, 0.15, 2.42], [10.94, 3.20, 2.42], [11.86, 3.20, 2.42], [11.96, 0.15, 2.42]]},
+    {"part": "tail fin", "closed": true, "pts": [[8.77, 0.0, 2.56], [11.47, 0.0, 4.66], [12.39, 0.0, 4.71], [12.33, 0.0, 2.10], [11.60, 0.0, 2.25]]},
+    {"part": "ventral fin", "mirror": true, "pts": [[10.47, 0.18, 1.98], [11.17, 0.35, 1.73], [11.84, 0.20, 2.04]]}
+  ]
+}
