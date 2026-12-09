@@ -115,26 +115,27 @@ static func cloud_density(in_cloud_k: float, sigma: float) -> float:
 
 
 ## Rain curtains: storm cells (CloudStorm) whose centre is within reach of the camera (cam_en: world east / north).
-## Returns up to MAX_CURTAINS {center (world EN), radius, strength}, nearest first.
-static func storm_cells(cam_en: Vector2, t_s: float, wind_en: Vector2, storms: float, seed := 7) -> Array:
+## Returns up to `count` {center (world EN), radius, strength}, nearest first, within `reach` (the cumulonimbus towers,
+## CloudTower.cells, use the same cells with a longer reach).
+static func storm_cells(cam_en: Vector2, t_s: float, wind_en: Vector2, storms: float, seed := 7, reach := STORM_REACH, count := MAX_CURTAINS) -> Array:
 	var out := []
 	if storms <= 0.0:
 		return out
 	var q := cam_en - wind_en * (CloudStorm.DRIFT_K * t_s)  # into the cells' frame
 	var ci := floori(q.x / CloudStorm.CELL_M)
 	var cj := floori(q.y / CloudStorm.CELL_M)
-	var reach := int(ceil(STORM_REACH / CloudStorm.CELL_M))
-	for di in range(-reach, reach + 1):
-		for dj in range(-reach, reach + 1):
+	var n := int(ceil(reach / CloudStorm.CELL_M))
+	for di in range(-n, n + 1):
+		for dj in range(-n, n + 1):
 			var cl := CloudStorm.cell(ci + di, cj + dj, storms, seed)
 			if not cl.on:
 				continue
 			var c := CloudStorm.center_at(cl, t_s, wind_en)
 			var d := c.distance_to(cam_en)
-			if d < STORM_REACH + float(cl.radius):
+			if d < reach + float(cl.radius):
 				out.append({"center": c, "radius": float(cl.radius), "strength": float(cl.strength), "dist": d})
 	out.sort_custom(func(a, b): return a.dist < b.dist)
-	return out.slice(0, MAX_CURTAINS)
+	return out.slice(0, count)
 
 
 ## Density (1/m) inside a curtain of strength s (0..1) in rain rate `precip` (setting).
