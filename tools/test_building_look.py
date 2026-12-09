@@ -49,11 +49,12 @@ def test_tagged_roof_colour():
 
 
 def test_look_region():
-    assert bc.look_region(True, -800000.0) == 0  # the grid is always the city look
-    assert bc.look_region(False, 0.0) == 1 and bc.look_region(False, bc.KERALA_NORTH_Y + 1.0) == 1
-    assert bc.look_region(False, bc.KERALA_NORTH_Y - 1.0) == 2
-    lat = 18.75 + bc.KERALA_NORTH_Y / 110574.0
-    assert 12.6 < lat < 12.9  # Kerala's northern tip
+    import building_styles as BS  # B5: the look region is the style card's palette
+    kerala_y = (12.79 - 18.75) * BS.M_PER_DEG_LAT  # Kerala's northern tip
+    assert BS.style_for("mumbai_pune", -800000.0).palette == 0  # the grid is always the city look
+    assert BS.style_for("konkan_kerala", 0.0).palette == 1
+    assert BS.style_for("konkan_kerala", kerala_y + 1.0).palette == 1
+    assert BS.style_for("konkan_kerala", kerala_y - 1.0).palette == 2
 
 
 def test_pid_layout():

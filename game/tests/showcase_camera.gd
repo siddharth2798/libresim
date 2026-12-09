@@ -33,6 +33,9 @@ static func aim(f: Node, cam: CameraRig, def: Dictionary) -> float:
 		var a: Array = def.get("aim", [0.0, 0.0, 0.0])
 		var from := Vector3(p.x, p.y, p.z) + Vector3(fwd.x * c[0] + right.x * c[1], fwd.y * c[0] + right.y * c[1], c[2])
 		var to := Vector3(p.x, p.y, p.z) + Vector3(fwd.x * a[0] + right.x * a[1], fwd.y * a[0] + right.y * a[1], a[2])
+		if def.get("enu", false):  # cam / aim are world [east, north, up] metres (a place away from any runway)
+			from = Vector3(c[0], c[1], c[2])
+			to = Vector3(a[0], a[1], a[2])
 		if def.get("agl", false):  # cam / aim heights are metres above the ground under each point
 			var cache: TerrainTileCache = f.get_node("Terrain").cache
 			from.z = cache.height_at(from.x, from.y) + c[2]

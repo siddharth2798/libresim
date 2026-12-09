@@ -1,7 +1,7 @@
 // Building palettes (docs/BUILDINGS-PLAN.md B4), included by building.gdshader after rb() and hash().
 // Linear albedo. Chosen by building class (low 4 bits of the BLD4 wall height), look region (bits 4-5) and,
 // for places of worship, the religion (bits 1-3 of the pid, building_class.pid_of).
-// Twins: class order = tools/ref/building_classes.json "classes"; regions = tools/building_class.py LOOK_REGIONS;
+// Twins: class order = tools/ref/building_classes.json "classes"; regions = tools/ref/building_styles.json "palettes";
 // religions = tools/building_tags.py RELIGIONS.
 const float CLS_UNCLASSIFIED = 0.0;
 const float CLS_HOUSE = 1.0;

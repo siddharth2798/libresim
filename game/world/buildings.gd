@@ -10,7 +10,7 @@ var radius := 9000.0  # graphics presets
 const HIDE_AGL := 2500.0
 const MAX_LOADS := 2  # tiles finished per frame
 const FORMATS := ["BLD1", "BLD2", "BLD3", "BLD4"]
-## Look regions of BLD4 tiles (bits 4-5 of the wall height; tools/building_class.py LOOK_REGIONS).
+## Look regions of BLD4 tiles (bits 4-5 of the wall height; tools/ref/building_styles.json "palettes").
 const LOOK_REGIONS := ["city", "konkan", "kerala"]
 ## Building classes of BLD3 / BLD4 tiles (tools/ref/building_classes.json "classes", same order).
 const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",

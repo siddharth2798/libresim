@@ -1,7 +1,7 @@
 # Buildings plan: less "every building is the same box"
 
 Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2 implemented 2026-12-05 (see "B2 results");
-B3-B5 planned. Written 2026-12-04 from reading the code and from web searches
+B3, B4 and B5 implemented 2026-12-05 to 2026-12-09 (see their results sections). Written 2026-12-04 from reading the code and from web searches
 (forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
 benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
 
@@ -232,6 +232,34 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   walls to their own rings, so a tagged roof never colours walls and the reverse.
 - Budget: 37.49 M -> 37.64 M vertices (+0.4 %, 408 MB), no draw calls added.
 - Not done: real pilotis geometry (open ground floor you can see through), occlusion across tile edges.
+
+### B5 results (2026-12-09, measured on Apple M4 only)
+
+- **Region style cards** (`tools/ref/building_styles.json`, `tools/building_styles.py`): per region the shader palette,
+  pitched-house share and forms, house tile share, informal slab share, tower share and height factors per class (all
+  were hard-coded in `building_roofs.py`, `building_classes.json` rules and the region files' `roof_pitch_prob`, which
+  is gone). A tile takes the first card whose `where` matches its data region and the latitude of its centre (Kerala:
+  the corridor south of 12.79 N). The cards reproduce B4 exactly: class shares unchanged, vertex count within 2,500.
+  A new region is a new card that reuses a palette; a new palette is still shader work.
+- **Researched landmarks** (`tools/ref/landmarks_reference.json`, `tools/building_landmarks.py`,
+  `tools/landmark_mesh.py`): 19 entries from web research (Wikipedia, CTBUH, official and heritage sites, press;
+  sources and confidence per entry, published values apart from the estimates in each entry's `model` block, with
+  their basis). The footprint holding a landmark's point is built from its recipe: walls in the researched colours to
+  the main roof, then domes (drum, dome, finial), minarets, square spires with pyramid tops, shikharas, gopurams, or a
+  stadium bowl (outer wall, raked stands, pitch wall, partial or full roof ring). Pieces are plain painted
+  (`BAND_STRUCT`), clamped to the footprint and to the published height; one `.col` volume per piece.
+- Built 16 of 19: Taj Mahal Palace, Haji Ali, Siddhivinayak, Rajabai Tower, Global Vipassana Pagoda, Wankhede,
+  Antilia, World One, Palais Royale, Mount Mary, Gateway of India, Afghan Church, MCA Stadium (Pune), Bom Jesus,
+  Se Cathedral, JN Stadium (Kochi). Not built: CSMT (OSM draws it as one 39,600 m2 outline with its train sheds; the
+  entry's `max_area_m2` keeps the recipe off it), BMC Headquarters (its point is in no OSM building outline) and
+  DY Patil Stadium (OSM maps it as a point). Left out for lack of any published dimension: Shaniwar Wada, Dagdusheth temple,
+  Aga Khan Palace, St. Francis Church.
+- Least certain: the Taj dome's 73.2 m (press figure, no survey), Haji Ali's 25.9 m (minaret or whole?), CSMT and
+  Siddhivinayak heights (estimated), stadium stand heights and depths (estimated); which end of Mount Mary and the
+  Afghan Church carries the towers is a guess.
+- Budget: 37.642 M -> 37.645 M vertices (408 MB), no draw calls added.
+- Not looked at: no captures were taken (landmark camera spots `bld_lm_*` in `tests/showcase_building_scenes.gd`,
+  with world-ENU cameras, are ready for them).
 
 ## 6. Per-preset behaviour
 

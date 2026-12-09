@@ -43,9 +43,11 @@ import building_clutter as cl
 import building_context as bx
 import building_footprints as bf
 import building_geom as bg
+import building_landmarks as BL
 import building_massing as bm
 import building_roofs as br
 import building_stats
+import building_styles as BS
 import common as c
 import osm_regions as R
 import structure_mesh as sm
@@ -172,19 +174,22 @@ def write_atomic(path, data):
 def build_tile(path):
     tx, ty = map(int, path.stem.split("_"))
     if not (c.OUT / "terrain" / "h" / "0" / f"{tx}_{ty}.r16").exists():
-        return path.stem, -1, 0  # heights not generated yet
+        return path.stem, -1, 0, []  # heights not generated yet
     hts = Heights(tx, ty)
     img, res = roof_colours(tx, ty)
     x0, y0 = hts.x0, hts.y0
-    region = bc.look_region((tx, ty) in GRID, y0 + c.TILE_SIZE * 0.5)  # B4 palettes: city, Konkan, Kerala
+    card = BS.style_for(R.tile_region(tx, ty), y0 + c.TILE_SIZE * 0.5)  # B5 region style card
+    region = card.palette  # B4 palettes: city, Konkan, Kerala
     acc = bg.Acc()
     cells = cl.Cells(x0, y0)
     colrec = []
-    pitch_prob = c.REGISTRY[R.tile_region(tx, ty)].roof_pitch_prob  # share of pitched house roofs: Konkan / Kerala 0.75, cities 0.3 (building_roofs.choose)
+    pitch_prob = card.pitch_prob  # share of pitched house roofs (building_roofs.choose)
     items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
     crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
-    for k, (f, (cls, h)) in enumerate(zip(items, bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield))):
+    classes = bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield, card)
+    marks = BL.match(BL.in_tile(x0, y0), [f.ring for f in items])  # B5 researched landmarks on their footprints
+    for k, (f, (cls, h)) in enumerate(zip(items, classes)):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
         rgb = bx.roof_sample(img, res, x0, y0, ring, cx, cy)
@@ -200,7 +205,9 @@ def build_tile(path):
         col = [(ring, base, base + h)]
         def rnd(j, cx=cx, cy=cy):
             return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
-        if k in covered:  # drawn as its building:part volumes (B3); its own ring still collides
+        if k in marks:  # a researched landmark: its recipe instead of the generic building (B5)
+            col = BL.build_all(acc, marks[k], ring, x0, y0, base, pid, look, rnd)
+        elif k in covered:  # drawn as its building:part volumes (B3); its own ring still collides
             for p in by_parent[k]:
                 lo, hi = bf.part_span(p, h)
                 roof = br.choose(bc.CLASS_NAMES[cls], p.b, p.ring, p.area, 0.0, rnd)  # tagged roof shapes only
@@ -208,7 +215,7 @@ def build_tile(path):
                                        None, look, z0=base, clutter=False, wall_rgb=wcol)
                 col.append((p.ring, base + lo, base + hi + rise))
         elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
-            roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd)  # B2 roof form, None = flat
+            roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd, card)  # B2 roof form, None = flat
             _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
                                   bc.CLASS_NAMES[cls], f.holes, rcol, None if term else wcol)
             if term is None:  # near-detail clutter on the top section (.det)
@@ -226,14 +233,15 @@ def build_tile(path):
         write_atomic(det, gzip.compress(cl.pack(cells)[0], 6))
     elif det.exists():
         det.unlink()
+    names = [m.name for m in marks.values()]
     if not acc.pos:
-        return path.stem, 0, 0
+        return path.stem, 0, 0, names
     p = np.asarray(acc.pos, "<f4")
     ix = np.asarray(acc.idx, "<u4")
     data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
-    return path.stem, len(p), len(ix)
+    return path.stem, len(p), len(ix), names
 
 
 def main():
@@ -244,13 +252,18 @@ def main():
         if not src.exists():
             print(f"WARNING: {src} missing: {reg.id} tiles skipped")
             files = [f for f in files if R.tile_region(*map(int, f.stem.split("_"))) != reg.id]
-    tv, skipped = 0, []
+    tv, skipped, built = 0, [], []
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 12) as ex:
-        for name, nv, ni in ex.map(build_tile, files):
+        for name, nv, ni, marks in ex.map(build_tile, files):
+            built += marks
             if nv < 0:
                 skipped.append(name)
             else:
                 tv += nv
+    missed = [m.name for m in BL.load() if m.name not in built]
+    print(f"landmarks built {len(built)} of {len(BL.load())}" + (f"; not built (no footprint of at most "
+                                                                 f"max_area_m2 holds the point): {', '.join(missed)}"
+                                                                 if missed else ""))
     size = sum(f.stat().st_size for f in DST.glob("*.bin"))
     size_c = sum(f.stat().st_size for f in DST.glob("*.col"))
     size_d = sum(f.stat().st_size for f in DST.glob("*.det"))

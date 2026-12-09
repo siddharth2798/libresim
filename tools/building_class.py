@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
+import building_styles as BS
 import building_tags as BT
 
 TABLE = json.loads((Path(__file__).parent / "ref" / "building_classes.json").read_text())
@@ -22,16 +23,9 @@ CLASS_MASK = 15  # low 4 bits of the BLD3 wall-height field
 RULES = TABLE["rules"]
 MAX_TAGGED_H = 320.0  # tallest Mumbai towers are ~300 m; larger tags are OSM errors
 assert len(CLASS_NAMES) <= CLASS_MASK + 1
-# Look regions (B4), bits 4-5 of the BLD4 wall-height field; twin of game/world/building_palette.gdshaderinc.
-LOOK_REGIONS = ["city", "konkan", "kerala"]
-KERALA_NORTH_Y = -659000.0  # world metres north of the origin (18.75 N): Kerala's northern tip at ~12.79 N
-
-
-def look_region(grid, y):
-    """0 city (a tile of the Mumbai-Pune grid), 1 Konkan coast, 2 Kerala (corridor tiles by northing y)."""
-    if grid:
-        return 0
-    return 2 if y < KERALA_NORTH_Y else 1
+# Look regions (B4) = shader palette sets, bits 4-5 of the BLD4 wall-height field (building_styles cards pick
+# one per tile); twin of game/world/building_palette.gdshaderinc.
+LOOK_REGIONS = BS.table()["palettes"]
 
 
 def pid_of(hash_pid, crowd=0, religion=None):
@@ -55,6 +49,10 @@ class Features:
     cx: float = 0.0
     cy: float = 0.0
     key: int = 0             # stable per-building hash seed (building_key)
+    style: BS.Style | None = None  # region style card (tower share, height factors); None = city or konkan by grid
+
+    def card(self):
+        return self.style or BS.by_id("city" if self.grid else "konkan")
 
 
 def _mix(x):
@@ -130,7 +128,7 @@ def _residential(b, f):
         return "house"
     if not f.grid and f.builtup < r["corridor_apartment_builtup"]:
         return "house" if f.area < 2 * r["house_max_area"] else "commercial"
-    share = r["tower_share_grid"] if f.grid else r["tower_share_corridor"]
+    share = f.card().tower_share
     if (r["tower_min_area"] <= f.area <= r["tower_max_area"] and f.aspect <= r["tower_max_aspect"]
             and f.builtup >= r["tower_min_builtup"] and BT.LANDUSE[f.landuse] in ("", "residential", "commercial")
             and noise(f.cx, f.cy) >= r["tower_noise_min"] and unit(f.key, 20) < share * 2.0):
@@ -175,10 +173,15 @@ def classify(b, f):
 
 
 def height(cls, b, f):
-    """Building height in metres (walls, without parapet or roof rise)."""
+    """Building height in metres (walls, without parapet or roof rise): the tag, else the class table times the
+    region style card's height factor for the class."""
     t = b.tagged_height()
     if t is not None and 2.0 <= t <= MAX_TAGGED_H:
         return t
+    return _class_height(cls, f) * f.card().scale(CLASS_NAMES[cls])
+
+
+def _class_height(cls, f):
     spec = TABLE["heights"][CLASS_NAMES[cls]]
     nw = spec["noise_weight"]
     if unit(f.key, 2) < spec["outlier"]:

@@ -9,5 +9,5 @@
   "imagery": {"source": "imagery/s2.tif", "res_m": 10.0, "level": 0},
   "terrain_meta": "meta.json",
   "airports": {"icao_prefixes": ["VA"]},
-  "buildings": {"roof_pitch_prob": 0.3}
+  "buildings": {}
 }

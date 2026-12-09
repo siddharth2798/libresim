@@ -118,8 +118,8 @@ def assign_parts(items, parts):
     return by, covered, alone
 
 
-def classify(tx, ty, items, grid, on_airfield):
-    """[(class, height m)] per footprint, from tags, footprint and the tile's land-use context."""
+def classify(tx, ty, items, grid, on_airfield, style=None):
+    """[(class, height m)] per footprint, from tags, footprint, the tile's land-use context and the region style card."""
     if not items:
         return []
     ctx = bx.TileContext(tx, ty, [f.c for f in items], [f.area for f in items])
@@ -128,7 +128,8 @@ def classify(tx, ty, items, grid, on_airfield):
         cx, cy = f.c
         feat = bc.Features(area=f.area, aspect=bx.aspect(f.ring), corners=len(f.ring), landuse=int(ctx.landuse[k]),
                            builtup=float(ctx.builtup[k]), cover=float(ctx.cover[k]), airfield=on_airfield(cx, cy),
-                           grid=grid, cx=float(cx), cy=float(cy), key=bc.building_key(f.b.id, f.ri, cx, cy))
+                           grid=grid, cx=float(cx), cy=float(cy), key=bc.building_key(f.b.id, f.ri, cx, cy),
+                           style=style)
         cls = bc.classify(f.b, feat)
         out.append((cls, bc.height(cls, f.b, feat)))
     return out
