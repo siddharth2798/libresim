@@ -1,5 +1,5 @@
 // The cloud raymarch along one view ray (volumetric_clouds.gdshader, included just before fragment(): it uses that
-// shader's density(), mean_at(), sun_od() and sun_energy()). docs/CLOUD-PLAN.md C2, adaptive stepping.
+// shader's density(), far_density(), sun_od() and sun_energy()). docs/CLOUD-PLAN.md C2, adaptive stepping.
 // Fixed (adaptive 0, the march before C2): `steps` equal steps from t0 to t1, each a full density sample.
 // Adaptive (adaptive 1): cheap coverage-only probes at the fixed step through clear air; where one may hold cloud,
 // three more probes find the edge (bisection) and the march switches to fine steps, about FINE_K of the distance
@@ -43,11 +43,11 @@ vec3 ray_at(vec3 ro, vec3 rd, float kc, float t) {
 
 // One full sample at distance t standing for a segment dt; adds to light and acc = (transmittance, tw, ww).
 float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, float away, inout vec3 light, inout vec3 acc) {
-	// far cloud blends into the layer's mean density, the veil that goes on beyond max_dist (no cut edge)
+	// far cloud blends into the far field that goes on beyond max_dist (C5, far_density: no cut edge)
 	float cell_h;
 	float far_w = smoothstep(FAR_SHARE * max_dist, max_dist, t);
 	float h_slab = (p.z - cloud_base) / cloud_thick;
-	float d = mix(density_h(p, dt, cell_h), mean_at(h_slab), far_w);
+	float d = mix(density_h(p, dt, cell_h), far_density(p, dt), far_w);  // C5: into the far field, not a mean
 	if (clear_r > 0.0) d *= smoothstep(0.5 * clear_r, clear_r, t);
 	if (d > 0.01) {
 		// height shading by the cell's own height (C2): dark base, bright top in every cell; the far veil, a mean over

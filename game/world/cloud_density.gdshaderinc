@@ -89,3 +89,20 @@ float density(vec3 p, float step_m) {
 	float cell_h;
 	return density_h(p, step_m, cell_h);
 }
+
+// C5 far field: the layer as seen from far away, from the coverage noise alone (no detail, no curl, no per-cell top),
+// at a mip at least FAR_LOD and as coarse as the step: domes of the 900 m shape (most cells; drawn towers and tall
+// cells near the camera are the march's), the 2D path's mean erosion. The march fades into it between
+// FAR_SHARE and 1 x max_dist, and the shader integrates it beyond max_dist, so the horizon keeps the clouds' pattern
+// instead of a flat veil. Cheap: one texture fetch.
+const float FAR_LOD = 3.0;  // ~280 m texels at the least
+float far_density(vec3 p, float step_m) {
+	float hm = p.z - cloud_base;
+	float h = hm / cloud_thick;
+	if (h < 0.0 || h > 1.0) return 0.0;
+	vec2 q = (p.xy - shear * (hm / SLAB_REF_M) + wind_offset) / TILE_M;
+	float cov = textureLod(noise_lo, q, max(log2(step_m / LO_TEXEL), FAR_LOD)).r - (1.0 - coverage) * 0.82;
+	float hs = hm / SLAB_REF_M;
+	float dome = cov * 2.6 - hs * hs * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
+	return clamp((dome - 0.5 * EROSION) * 2.2, 0.0, 1.0);
+}

@@ -32,8 +32,6 @@ var base := 1400.0
 var cover := 0.0
 var drift := Vector2.ZERO
 var air_haze := 1.8e-5  # clear-air haze extinction (1/m) for the clouds' aerial perspective (SkyTime)
-var mean_d := Vector3.ZERO  # mean density at 20 / 50 / 80 % of the layer height (the far veil, _update_mean)
-var _mean_key := -1
 var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, drawn slab m)
 var _screen: QuadMesh
 var _up: CloudUpscale
@@ -118,7 +116,6 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_p.stage(&"shape_3d", 1.0 if _shape_3d_on() else 0.0)
 	_p.stage(&"adaptive", 1.0 if adaptive else 0.0)
 	_p.flush()
-	_update_mean()
 	_publish_shadow(sun_dir, sun_col, base_dark)
 	if _up != null and get_parent() is Camera3D:
 		_up.call_deferred("sync")
@@ -182,23 +179,6 @@ func set_screen_draw(on: bool) -> void:
 		mesh = null
 
 
-## Mean density of the layer at three heights (CPU twin of the shader's density over one 9 km noise tile), for
-## the far veil beyond max_dist (volumetric_clouds.gdshader): recomputed when the coverage changes by 1 %.
-func _update_mean() -> void:
-	var key := (roundi(cover * 100.0) * 2 + (1 if _shape_3d_on() else 0)) * 10000 + roundi(slab)
-	if key == _mean_key:
-		return
-	_mean_key = key
-	var m := Vector3.ZERO
-	const N := 12
-	for k in 3:
-		var sum := 0.0
-		for j in N:
-			for i in N:
-				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + slab * (0.2 + 0.3 * k)))
-		m[k] = sum / (N * N)
-	mean_d = m
-	_mat.set_shader_parameter("mean_density", mean_d)
 
 
 ## In-cloud presentation (CloudInside): k the in-cloud factor, pocket_m a radius around the camera kept free of

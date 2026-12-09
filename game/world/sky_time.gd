@@ -126,6 +126,8 @@ func _process(dt: float) -> void:
 	params.stage("cirrus", cirrus * (1.0 - smoothstep(0.2, 0.7, occl)) * (1.0 - rain) * (1.0 - 0.4 * Props.get_f("weather/cloud_cover")))
 	params.stage("cirrus_wind", _drift * 0.00004)
 	params.stage("cirrus_light", DawnLight.cirrus_light(el_deg))
+	params.stage("alto", CloudAlto.now(cam_alt) * (1.0 - smoothstep(0.2, 0.7, occl)) * (1.0 - rain))  # mid-level layer (C5)
+	params.stage("alto_wind", _drift * 0.00009)
 	RenderingServer.global_shader_parameter_set("sky_top_color", top)
 	params.stage("horizon_color", hor)
 	params.stage("ground_color", hor * 0.4)
