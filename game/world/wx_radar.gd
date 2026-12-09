@@ -54,7 +54,7 @@ static func sweep(origin: Vector2, heading_deg: float, radius_m: float) -> Array
 	var storms := Props.get_f("weather/storms")
 	if (precip < 0.08 and storms < 0.02) or radius_m < _R_MIN + 500.0 or not powered():
 		return []
-	var cover := Props.get_f("weather/cloud_cover")
+	var cover := CloudCycle.cover_now()  # the day's effective cover (C4), as drawn
 	var drift: Vector2 = Props.get_v("environment/cloud_drift", Vector2.ZERO)
 	var shift := _wind_en() * (CloudStorm.DRIFT_K * Props.get_f("environment/storm_clock_s"))
 	var bin := (radius_m - _R_MIN) / float(BINS)

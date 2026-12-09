@@ -164,9 +164,9 @@ func _physics_process(dt: float) -> void:
 	var sigma: float = Turbulence.sigma_w(Props.get_f("weather/turbulence"), agl) * cx.turb_scale + flow.mech * 0.3
 	sigma = maxf(sigma, maxf(cx.turb_floor, ROTOR_SIGMA * flow.rotor))  # cumulus, storm cores and rotors are never smooth
 	_turb = turbulence.step(dt, agl, _air_speed(), sigma, wind, Props.get_f("fdm/heading_rad"), Props.get_f("fdm/wingspan_m"))
-	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
+	var base_m := CloudCycle.base_now_m()  # the day's effective cloud (C4), as drawn
 	var drift: Vector2 = Props.get_v("environment/cloud_drift", Vector2.ZERO)
-	var rain := WeatherFx.local_rate(Props.get_f("weather/precip"), pos, base_m, Props.get_f("weather/cloud_cover"), drift)
+	var rain := WeatherFx.local_rate(Props.get_f("weather/precip"), pos, base_m, CloudCycle.cover_now(), drift)
 	rain = minf(rain * (1.0 + 0.6 * float(cx.storm_intensity)), 1.0)
 	var shaft := CloudConvection.rain_shaft(pos, agl, base_m, rain, cx.kind, drift)
 	var w: Vector3 = wind + _turb + Vector3(0.0, 0.0, shaft - flow.lift - flow.wave) + cx.wind  # + thermal / storm winds
