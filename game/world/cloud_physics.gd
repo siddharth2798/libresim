@@ -67,6 +67,10 @@ static func evaluate(c: Dictionary, p: Vector3, agl: float, t_s: float) -> Dicti
 	var kind_name: String = c.kind
 	var shear: Vector2 = c.get("shear", Vector2.ZERO)
 	var dens := CloudField.density_deep(p, base, cover, drift, kind_name, shear)  # towers above the drawn layer count
+	if kind_name == CloudField.CUMULONIMBUS and float(c.storms) > 0.0 and p.z > base + CloudField.CU_DEPTH:
+		# the drawn cumulonimbus towers (C3, CloudTower) are flown through too, on every preset
+		var cells := CloudTower.cells_near(Vector2(p.x, p.y), t_s, c.wind_en, float(c.storms))
+		dens = maxf(dens, CloudTower.density_all(p, cells, base + CloudField.CU_DEPTH, CloudField.CB_TOP_M, CloudTower.lean(c.wind_en)))
 	var near := CloudField.proximity(p, base, cover, drift, kind_name, shear) if dens < CloudField.IN_CLOUD and cover > 0.0 else 0.0
 	var under := CloudField.under_base(p.z, base, kind_name, float(c.convection) * float(c.heat))
 	var scale := CloudField.turbulence_scale(kind_name, dens, near, under)

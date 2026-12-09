@@ -17,6 +17,10 @@ var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphic
 var shear := Vector2.ZERO  # m: lean downwind per 900 m of height (CloudShape.shear_now, set by SkyTime)
 var kind := ""  # the cloud kind (environment/cloud_kind, set by SkyTime): cumulus draws a 2.5 km slab on the 3D path
 var slab := CloudField.THICK  # m: the drawn slab, CloudField.slab_m(kind, 3D drawn); the shader's cloud_thick
+var tower_steps := 0  # C3 cumulonimbus towers: march steps across them (graphics preset "cloud_towers"; 0 = none)
+var tower_wait := 0.0  # s until CloudTower.feed picks the cells again
+var tower_writes := 0  # times the tower cell array was written (tests: only when a cell moved MOVE_M or the set changed)
+var _tower_sent: Array = []
 var _shape_bound := false  # the 3D noise textures are on the material (once CloudShape has built them)
 var _mat := ShaderMaterial.new()
 var _lo: NoiseTexture2D
@@ -115,6 +119,39 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_publish_shadow(sun_dir, sun_col, base_dark)
 	if _up != null and get_parent() is Camera3D:
 		_up.call_deferred("sync")
+
+
+## Tower march steps for a preset on this renderer: "cloud_towers" (0 on Low / Medium), none on the fallback.
+static func tower_steps_for(preset: Dictionary, method: String) -> int:
+	return int(preset.get("cloud_towers", 0)) if method != "gl_compatibility" else 0
+
+
+## The storm cells to draw as towers (CloudTower.cells), the deck top z0, the tower top and the lean. The cell array is
+## written only when the set changed or a cell moved CloudTower.MOVE_M (PERFORMANCE-RULES 10); no towers without the
+## 3D shape (they are eroded with its noise).
+func set_towers(list: Array, z0: float, top: float, lean_en: Vector2) -> void:
+	if tower_steps <= 0 or not _shape_3d_on():
+		list = []
+	var dirty := list.size() != _tower_sent.size()
+	for i in mini(list.size(), _tower_sent.size()):
+		var a: Dictionary = list[i]
+		var b: Dictionary = _tower_sent[i]
+		if (a.center as Vector2).distance_to(b.center) > CloudTower.MOVE_M or absf(float(a.radius) - float(b.radius)) > 1.0:
+			dirty = true
+	if dirty:
+		var arr := PackedVector4Array()
+		arr.resize(CloudTower.MAX)
+		for i in mini(list.size(), CloudTower.MAX):
+			arr[i] = Vector4(list[i].center.x, list[i].center.y, float(list[i].radius), float(list[i].strength))
+		_mat.set_shader_parameter("tower_cells", arr)
+		_mat.set_shader_parameter("tower_n", mini(list.size(), CloudTower.MAX))
+		_tower_sent = list.duplicate(true)
+		tower_writes += 1
+	_p.stage(&"tower_z0", z0)
+	_p.stage(&"tower_top", top)
+	_p.stage(&"tower_lean", lean_en)
+	_p.stage(&"tower_steps", tower_steps)
+	_p.flush()
 
 
 ## Whether the preset's cloud_detail_3d applies on this renderer: the Compatibility fallback keeps the cheap 2D path

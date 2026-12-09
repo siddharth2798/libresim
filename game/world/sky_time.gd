@@ -216,6 +216,7 @@ func _update_clouds(dt: float, occl: float, rain: float, hor: Color, light: floa
 	layer.kind = str(Props.get_v("environment/cloud_kind", ""))  # cumulus draws its 2.5 km cells on the 3D path (C2)
 	layer.update_layer(w, Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0)), Props.get_f("weather/cloud_cover"),
 		_drift, light_dir, sun_col, amb, occl * 0.5 + rain * 0.25)
+	CloudTower.feed(layer, w, dt)  # cumulonimbus towers over the storm cells (CLOUD-PLAN C3), High and up
 	var d := layer.density_at(w)
 	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
 	if w.z > base_m + layer.slab:  # above the drawn slab: inside a tower the physics has and this preset does not draw
