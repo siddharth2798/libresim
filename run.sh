@@ -56,7 +56,7 @@ IN[06a]="tools/06_jsbsim_to_json.py tools/jsb_expr.py tools/jsb_turbine.py tools
 OUT[09]="data/processed/runways.json"
 IN[09]="tools/09_runways.py tools/flatten.py";  DEP[09]="02 04 05 17"
 OUT[10]="data/processed/buildings"
-IN[10]="tools/10_buildings.py tools/building_geom.py tools/building_roofs.py tools/building_roof_mesh.py tools/building_footprints.py tools/building_massing.py tools/building_wings.py tools/building_clutter.py tools/building_class.py tools/building_context.py tools/building_tags.py tools/building_stats.py tools/structure_tags.py tools/structure_mesh.py tools/ref/building_classes.json tools/terminal_ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17 19"
+IN[10]="tools/10_buildings.py tools/building_geom.py tools/building_roofs.py tools/building_roof_mesh.py tools/building_footprints.py tools/building_massing.py tools/building_wings.py tools/building_clutter.py tools/building_class.py tools/building_styles.py tools/ref/building_styles.json tools/building_landmarks.py tools/landmark_mesh.py tools/ref/landmarks_reference.json tools/building_context.py tools/building_tags.py tools/building_stats.py tools/structure_tags.py tools/structure_mesh.py tools/ref/building_classes.json tools/terminal_ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17 19"
 OUT[11]="data/processed/terrain/lc/0"
 IN[11]="tools/11_landclass.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"

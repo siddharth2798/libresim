@@ -17,6 +17,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+import building_styles as BS
 import building_tags as BT
 
 KIND_TILE, KIND_METAL, KIND_CEMENT, KIND_DOME = 0, 1, 2, 3
@@ -55,8 +56,10 @@ def _weighted(r, table):
     return table[-1][0]
 
 
-def choose(cls_name, b, ring, area, pitch_prob, rnd):
-    """Roof for one building, or None for the flat roof (parapet, tanks) it had before B2."""
+def choose(cls_name, b, ring, area, pitch_prob, rnd, style=None):
+    """Roof for one building, or None for the flat roof (parapet, tanks) it had before B2. pitch_prob and the
+    house and informal roof weights come from the region's style card (building_styles; city when None)."""
+    st = style or BS.by_id("city")
     quad = quad_ok(ring)
     tag = BT.ROOFS[b.roof] if b is not None else ""
     r = rnd(30)
@@ -80,12 +83,11 @@ def choose(cls_name, b, ring, area, pitch_prob, rnd):
     if cls_name in ("house", "unclassified") and area < 300.0:
         if r >= pitch_prob:
             return None
-        sq = _aspect(ring) < 1.25
-        form = _weighted(rnd(31), [("hipped", 0.45), ("gabled", 0.35), ("half-hipped", 0.1),
-                                   ("pyramidal" if sq else "hipped", 0.1)])
-        return Roof(form, KIND_TILE if rnd(32) < 0.8 else KIND_CEMENT)
+        sq = _aspect(ring) < 1.25  # a pyramid only on a near-square footprint, else a hip
+        form = _weighted(rnd(31), [("hipped" if f == "pyramidal" and not sq else f, w) for f, w in st.house_forms])
+        return Roof(form, KIND_TILE if rnd(32) < st.house_tile_share else KIND_CEMENT)
     if cls_name == "informal":
-        if r < 0.35:
+        if r < st.informal_slab_share:
             return None  # RCC slab with a tank
         return Roof(_weighted(rnd(31), [("skillion", 0.6), ("gabled", 0.4)]),
                     KIND_METAL if rnd(32) < 0.65 else KIND_CEMENT)

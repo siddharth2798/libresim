@@ -1,5 +1,5 @@
 {
-  "_doc": "Building classes and class-driven heights (docs/BUILDINGS-PLAN.md B1; read by tools/building_class.py). Class index = position in 'classes' (stored in the low 4 bits of the BLD3 wall-height field; 0 = unclassified, BLD1/BLD2 tiles). Tags win (btype, amenity, religion), then the airfield, land use and footprint rules in 'rules'. Heights: a tagged height or building:levels wins; else floors (or metres) from 'heights', placed by u = noise_weight x neighbourhood noise + (1 - noise_weight) x per-building hash, with an 'outlier' share drawing u from the hash alone. area_cap: [footprint m2 below which, max floors].",
+  "_doc": "Building classes and class-driven heights (docs/BUILDINGS-PLAN.md B1; read by tools/building_class.py). Class index = position in 'classes' (stored in the low 4 bits of the BLD3 wall-height field; 0 = unclassified, BLD1/BLD2 tiles). Tags win (btype, amenity, religion), then the airfield, land use and footprint rules in 'rules'. Heights: a tagged height or building:levels wins; else floors (or metres) from 'heights', placed by u = noise_weight x neighbourhood noise + (1 - noise_weight) x per-building hash, with an 'outlier' share drawing u from the hash alone, times the region style card's height_scale (tools/ref/building_styles.json, which also holds the tower share). area_cap: [footprint m2 below which, max floors].",
   "version": 1,
   "classes": ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",
               "institution", "worship", "farm", "shed", "airport"],
@@ -43,7 +43,7 @@
     "rural_builtup": 0.3, "rural_large_area": 1500.0, "big_block_area": 5000.0,
     "corridor_apartment_builtup": 0.45,
     "tower_min_area": 450.0, "tower_max_area": 3500.0, "tower_max_aspect": 2.4, "tower_min_builtup": 0.75,
-    "tower_share_grid": 0.10, "tower_share_corridor": 0.0, "tower_noise_min": 0.55,
+    "tower_noise_min": 0.55,
     "noise_cell_m": 380.0, "noise_detail_cell_m": 130.0, "noise_detail_weight": 0.3
   },
   "heights": {

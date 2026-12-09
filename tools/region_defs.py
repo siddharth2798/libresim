@@ -14,8 +14,10 @@ Keys of a region file (docs/USAGE.md "Adding a region"):
   imagery   {source, res_m, level}       source relative to data/raw; level = first level with imagery
   terrain_meta                           file under data/processed/terrain (default meta_<id>.json)
   airports  {icao_prefixes: [..]}        airport idents the ILS builder serves
-  buildings {roof_pitch_prob, density}   density (optional): zone_airport_m, zone_city_m, zone_town_m,
-                                         small_m2, thin_every, airport_types; absent = never thinned
+  buildings {density}                    density (optional): zone_airport_m, zone_city_m, zone_town_m,
+                                         small_m2, thin_every, airport_types; absent = never thinned.
+                                         The region's building look (roofs, palette, towers) is its style
+                                         card in tools/ref/building_styles.json (building_styles.py).
 No import of common here (common imports this)."""
 import json
 from dataclasses import dataclass, field
@@ -41,7 +43,6 @@ class Region:
     img_level: int
     terrain_meta: str
     icao_prefixes: tuple
-    roof_pitch_prob: float
     density: dict | None
     bbox: tuple | None = None
     tiles_x: tuple | None = None
@@ -164,7 +165,7 @@ def _region(d, where):
                   img_source=im["source"], img_res_m=float(im["res_m"]), img_level=int(im["level"]),
                   terrain_meta=d.get("terrain_meta") or f"meta_{d['id']}.json",
                   icao_prefixes=tuple(d["airports"]["icao_prefixes"]),
-                  roof_pitch_prob=float(d["buildings"]["roof_pitch_prob"]), density=dens, **kw)
+                  density=dens, **kw)
 
 
 def load(source=REGION_DIR):
