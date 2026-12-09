@@ -179,7 +179,7 @@ func _read_controls(dt: float) -> void:
 		var n := "" if i == 0 else "_%d" % (i + 1)  # engine 1: failures/engine; engine 2: failures/engine_2
 		e.failed = Props.get_b("failures/engine" + n) or fdm.damage.struck.has(i)
 		e.partial = Props.get_b("failures/engine_partial" + n)
-	FdmAirlinerProps.read(fdm)
+	FdmAirlinerProps.read(fdm); FdmTurbopropProps.read(fdm)  # airliner parts, turboprop levers (no-ops for other aircraft)
 	if env_fx == null:
 		env_fx = EnvironmentEffects.new(Icing.params(fdm.def))
 	env_fx.update(fdm)  # icing/* and environment/ac_precip -> drag, lift, power scales
@@ -274,7 +274,7 @@ func _publish() -> void:
 	Props.set_v("fuel/right_kg", f.mb.side_kg("right"))
 	Props.set_v("fuel/tank_kg", f.mb.tanks.map(func(t): return t.contents_kg))
 	Props.set_v("systems/electrical/flap_motor_running", f.fcs.flap_motor_running)
-	FdmAirlinerProps.publish(f)
+	FdmAirlinerProps.publish(f); FdmTurbopropProps.publish(f)
 
 
 ## Pose interpolated between physics ticks, in render space.

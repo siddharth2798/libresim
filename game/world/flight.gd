@@ -213,6 +213,7 @@ func _load_aircraft() -> void:
 ## Everything off, parked: the real pre-flight starting state.
 func _cold_and_dark() -> void:
 	for u in fdm_node.fdm.units:
+		u.engine.cold_stop()  # what the engine keeps besides these (a turboprop's Ng, its feathered propeller)
 		u.thruster.rpm = 0.0
 		u.engine.running = false
 		u.engine.oil_temp_k = 300.0
@@ -227,6 +228,9 @@ func _cold_and_dark() -> void:
 	Props.set_v("controls/mixture", 0.0)
 	Props.set_v("controls/throttle", 0.0)
 	Props.set_v("controls/parking_brake", true)
+	var cold: Dictionary = AircraftDef.current().section("start").get("cold_props", {})  # aircraft levers (C208B condition CUTOFF)
+	for k in cold:
+		Props.set_v(k, cold[k])
 	$Controls.parking_brake = true
 	Props.set_v("instruments/altimeter/kollsman_inhg", 29.92)
 	$Instruments/Gyros._ai_spin = 0.0

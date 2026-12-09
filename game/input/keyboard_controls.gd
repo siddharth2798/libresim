@@ -174,6 +174,8 @@ func _process(dt: float) -> void:
 		_put("starter", _k("starter") and not Props.get_b("view/free_cam"))
 	if ctl.offers("apu_start"):
 		_put("apu_start", _k("apu_start"))
+	if ctl.offers("starter_motor"):  # turboprop starter switch MOTOR (held)
+		_put("starter_motor", _k("starter_motor"))
 	if ctl.offers("pedal_disc"):
 		_put("pedal_disc", _k("pedal_disc"))
 

@@ -12,7 +12,7 @@ const KNOB_REPEAT := 0.08  # s between repeats
 static func handles(action: String) -> bool:
 	return action in ["flaps_up", "flaps_down", "nd_range_up", "nd_range_down"] or ControlActions.TOGGLES.has(action) \
 		or ControlActions.CYCLES.has(action) or ControlActions.STEPS.has(action) or ControlActions.PULSES.has(action) \
-		or ControlActions.SETS.has(action)
+		or ControlActions.SETS.has(action) or ControlActions.INT_STEPS.has(action)
 
 
 ## Apply a press action; false when it is not one of ours.
@@ -48,6 +48,9 @@ static func press(action: String) -> bool:
 	elif ControlActions.STEPS.has(action):
 		var s: Array = ControlActions.STEPS[action]
 		Props.set_v(s[0], clampf(Props.get_f(s[0]) + float(s[1]), 0.0, 1.0))
+	elif ControlActions.INT_STEPS.has(action):
+		var n: Array = ControlActions.INT_STEPS[action]
+		Props.set_v(n[0], clampi(int(Props.get_v(n[0], n[4])) + int(n[1]), int(n[2]), int(n[3])))
 	else:
 		return false
 	return true

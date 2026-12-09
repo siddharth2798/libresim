@@ -1,0 +1,108 @@
+{
+ "source": "Abbreviated normal procedures for a Cessna 208B Grand Caravan EX (PT6A-140), written for simulator use from public type information and matched to the switches this sim models. Numbers are approximate. Not for real-world flight.",
+ "lists": [
+  {"name": "Before Starting Engine", "items": [
+   {"text": "Preflight inspection — COMPLETE (fuel drains, inertial separator, prop)"},
+   {"text": "Crew and cabin doors — CLOSED and LATCHED", "prop": "controls/door_open", "eq": false},
+   {"text": "Seats, belts — ADJUSTED, LOCKED"},
+   {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
+   {"text": "Electrical equipment — OFF", "all": [{"prop": "controls/lights/landing", "eq": false}, {"prop": "controls/lights/taxi", "eq": false}, {"prop": "controls/lights/strobe", "eq": false}, {"prop": "controls/electrical/pitot_heat", "eq": false}]},
+   {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
+   {"text": "Fuel tank selectors — LEFT ON and RIGHT ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
+   {"text": "Fuel shutoff — ON (pushed in)", "prop": "controls/fuel/firewall_shutoff", "eq": false},
+   {"text": "Power lever — IDLE", "all": [{"prop": "controls/throttle", "range": [0.0, 0.03]}, {"prop": "controls/reverse_1", "range": [0.0, 0.03]}]},
+   {"text": "Propeller lever — MAX (full forward)", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Inertial separator — NORMAL", "prop": "controls/inertial_separator", "eq": false}
+  ]},
+  {"name": "Starting Engine (battery start)", "items": [
+   {"text": "Battery — ON", "prop": "controls/electrical/master_bat", "eq": true},
+   {"text": "Generator — ON (comes online after start)", "prop": "controls/electrical/master_alt", "eq": true},
+   {"text": "Beacon — ON", "prop": "controls/lights/beacon", "eq": true},
+   {"text": "Propeller area — CLEAR"},
+   {"text": "Ignition — NORM", "prop": "controls/ignition", "eq": false},
+   {"text": "Starter — START (hold); Ng rising, oil pressure rising", "prop": "controls/starter", "eq": true},
+   {"text": "Fuel condition lever — LOW IDLE at 12 % Ng or above", "prop": "controls/condition", "eq": 1},
+   {"text": "ITT — MONITOR (1,090 °C max for 2 s during start)"},
+   {"text": "Starter — OFF at 46 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Ng — STABLE about 52 % (low idle)", "prop": "engines/1/ng_pct", "range": [48, 58]},
+   {"text": "Oil pressure — CHECK in the green", "prop": "engines/1/oil_press_pa", "range": [400000, 724000]},
+   {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
+   {"text": "Navigation lights — ON (as required)"},
+   {"text": "Altimeter — SET (QNH)"}
+  ]},
+  {"name": "Taxi", "items": [
+   {"text": "Fuel condition lever — HIGH IDLE if needed for electrical load", "prop": "controls/condition", "range": [1, 2]},
+   {"text": "Parking brake — RELEASE", "prop": "controls/parking_brake", "eq": false},
+   {"text": "Power lever — use BETA (behind idle) to control taxi speed, not the brakes"},
+   {"text": "Brakes — CHECK"},
+   {"text": "Flight instruments — CHECK (turning)"}
+  ]},
+  {"name": "Before Takeoff", "items": [
+   {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
+   {"text": "Flight controls — FREE and CORRECT"},
+   {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
+   {"text": "Elevator and rudder trim — SET for takeoff"},
+   {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2},
+   {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
+   {"text": "Inertial separator — AS REQUIRED (BYPASS in visible moisture below 5 °C)"},
+   {"text": "Pitot / static heat — ON if icing is possible"},
+   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Strobes, landing and taxi lights — ON", "all": [{"prop": "controls/lights/strobe", "eq": true}, {"prop": "controls/lights/landing", "eq": true}]},
+   {"text": "Parking brake — RELEASE", "prop": "controls/parking_brake", "eq": false}
+  ]},
+  {"name": "Normal Takeoff", "items": [
+   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Power lever — SET for takeoff torque (watch torque and ITT limits)", "prop": "controls/throttle", "range": [0.8, 1.0]},
+   {"text": "Propeller — 1,900 RPM", "prop": "engines/1/rpm", "range": [1850, 1950]},
+   {"text": "Rotate — 70 KIAS"},
+   {"text": "Climb speed — 85–95 KIAS (flaps 20°)"},
+   {"text": "Wing flaps — RETRACT to 10° above 95 KIAS, UP above 110 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+  ]},
+  {"name": "Enroute Climb", "items": [
+   {"text": "Airspeed — 110–120 KIAS", "prop": "instruments/asi_kt", "range": [100, 125]},
+   {"text": "Propeller — 1,800–1,900 RPM", "prop": "engines/1/rpm", "range": [1750, 1950]},
+   {"text": "Power lever — SET climb torque (ITT 765 °C max climb)"},
+   {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2}
+  ]},
+  {"name": "Cruise", "items": [
+   {"text": "Power lever — SET cruise torque (within torque, ITT and Ng limits)"},
+   {"text": "Propeller — 1,600–1,900 RPM", "prop": "engines/1/rpm", "range": [1550, 1950]},
+   {"text": "Trim — ADJUST"},
+   {"text": "Fuel balance — MONITOR"}
+  ]},
+  {"name": "Before Landing", "items": [
+   {"text": "Seats, belts — SECURE"},
+   {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
+   {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2},
+   {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
+   {"text": "Landing light — ON", "prop": "controls/lights/landing", "eq": true}
+  ]},
+  {"name": "Normal Landing", "items": [
+   {"text": "Wing flaps — FULL (30°) below 125 KIAS", "prop": "fdm/flap_deg", "range": [29.5, 30.5]},
+   {"text": "Airspeed — 75–85 KIAS on final"},
+   {"text": "Touchdown — MAIN WHEELS FIRST, power lever IDLE"},
+   {"text": "Power lever — BETA / REVERSE as required"},
+   {"text": "Braking — AS REQUIRED"}
+  ]},
+  {"name": "After Landing", "items": [
+   {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]},
+   {"text": "Fuel condition lever — LOW IDLE", "prop": "controls/condition", "eq": 1},
+   {"text": "Strobes and landing light — OFF", "all": [{"prop": "controls/lights/strobe", "eq": false}, {"prop": "controls/lights/landing", "eq": false}]},
+   {"text": "Pitot / static heat — OFF", "prop": "controls/electrical/pitot_heat", "eq": false}
+  ]},
+  {"name": "Shutdown and Securing", "items": [
+   {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
+   {"text": "ITT — STABILISED for 1 minute"},
+   {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Engine — STOPPED", "prop": "engines/1/running", "eq": false},
+   {"text": "Lights — OFF", "all": [{"prop": "controls/lights/taxi", "eq": false}, {"prop": "controls/lights/nav", "eq": false}, {"prop": "controls/lights/beacon", "eq": false}]},
+   {"text": "Generator and battery — OFF", "all": [{"prop": "controls/electrical/master_alt", "eq": false}, {"prop": "controls/electrical/master_bat", "eq": false}]},
+   {"text": "Control lock — INSTALL"},
+   {"text": "Tie-downs and chocks — SECURE"}
+  ]}
+ ]
+}

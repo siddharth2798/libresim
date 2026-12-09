@@ -144,7 +144,7 @@ func test_a_fitting_aircraft_that_is_not_a_candidate_is_not_yet_written() -> Str
 	if short.ok or not str(short.reasons[0]).begins_with("Runway 900 m"):
 		return "a short runway is the reason, not 'not yet written': %s" % [short.reasons]
 	var opts: Array = ChallengeFit.choices(ch, "a320", long_rw).options
-	if opts.map(func(o): return o.id) != ["c172", "a320"] or opts[1].ok or opts[1].reason != "Not yet written for this aircraft":
+	if opts.map(func(o): return o.id).slice(0, 2) != ["c172", "a320"] or opts[1].ok or opts[1].reason != "Not yet written for this aircraft":
 		return "the picker lists the A320 greyed with that reason: %s" % [opts]
 	if ChallengeFit.choices(ch, "a320", long_rw).default != "c172":
 		return "the only eligible aircraft is the default even if the Free-flight one is another"

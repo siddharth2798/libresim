@@ -12,7 +12,7 @@ func _rig(id: String) -> Array:
 
 
 func test_ailerons_follow_roll() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var e := _check(id)
 		if e != "":
 			return "%s: %s" % [id, e]
@@ -45,7 +45,7 @@ func _check(id: String) -> String:
 
 ## The glb pivot of each aileron exists and turning it by the drive angle really moves the surface's mesh.
 func test_aileron_meshes_move() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var r := _rig(id)
 		var inst: Node3D = r[2]
 		for n in ["aileron_L", "aileron_R"]:

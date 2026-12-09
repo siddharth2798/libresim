@@ -28,7 +28,7 @@ func test_ground_shadow_pure_parts() -> String:
 
 
 func test_ground_shadow_planforms() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var def := AircraftDef.load_def(id)
 		var m := def.json("planform")
 		for k in ["x0", "x1", "y0", "y1", "z_mid", "z_low"]:

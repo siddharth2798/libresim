@@ -75,7 +75,7 @@ func test_a320_flap_steps_use_the_flap_setting() -> String:
 
 func test_every_checked_switch_is_operable_on_that_aircraft() -> String:
 	var audit: GDScript = load("res://tests/test_cockpit_controls_audit.gd")
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var page: Dictionary = audit._page_props(AircraftControls.for_def(AircraftDef.load_def(id)))
 		for l in _lists(id):
 			if l.items.is_empty():

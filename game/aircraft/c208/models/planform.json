@@ -1,0 +1,10 @@
+{
+ "x0": -1.84,
+ "x1": 13.91,
+ "y0": -9.455,
+ "y1": 9.495,
+ "z_mid": 2.328,
+ "z_low": 0.0,
+ "res_m": 0.05,
+ "note": "tools/30_planform.py: top-down silhouette of models/exterior.glb for aircraft/common/ground_shadow.gd"
+}

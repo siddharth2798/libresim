@@ -119,7 +119,7 @@ func test_audio_a320_aircraft_uses_layers() -> String:
 # --- both aircraft's sections and their credits ----------------------------------------
 
 func test_audio_sections_files_exist_and_are_credited() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var err := _check_section(id)
 		if not err.is_empty():
 			return "%s: %s" % [id, err]
@@ -132,7 +132,10 @@ func _check_section(id: String) -> String:
 		return "audio section missing or too short (%d layers)" % layers.size()
 	var own := "res://aircraft/%s/sounds/" % id
 	var mds := {}
-	for d in ["res://aircraft/a320/sounds/", "res://aircraft/c172/sounds/", "res://world/sounds/"]:
+	var dirs := ["res://aircraft/a320/sounds/", "res://aircraft/c172/sounds/", "res://world/sounds/"]
+	if not own in dirs:
+		dirs.append(own)
+	for d in dirs:
 		mds[d] = FileAccess.get_file_as_string(d + "SOURCES.md")
 		if mds[d].is_empty():
 			return d + "SOURCES.md missing"

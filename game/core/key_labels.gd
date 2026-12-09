@@ -70,4 +70,9 @@ const LABELS := {
 	"fcu_hdg_pull": "FCU heading knob pull (selected HDG)", "fcu_hdg_push": "FCU heading knob push (managed NAV)",
 	"fcu_alt_pull": "FCU altitude knob pull (open climb / descent)", "fcu_alt_push": "FCU altitude knob push (managed)",
 	"map_edit_route": "Map: edit route (while the N map is open)",
+	"prop_lever_up": "Propeller lever up (more rpm)", "prop_lever_down": "Propeller lever down (to feather)",
+	"condition_up": "Condition lever up (cut-off, low idle, high idle)", "condition_down": "Condition lever down (toward cut-off)",
+	"starter_motor": "Starter MOTOR (hold; no ignition)", "ignition": "Ignition switch ON / NORM",
+	"firewall_shutoff": "Fuel firewall shutoff", "fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",
+	"inertial_separator": "Inertial separator BYPASS / NORMAL", "standby_alt": "Standby alternator",
 }

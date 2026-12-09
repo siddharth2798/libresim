@@ -32,6 +32,7 @@ const AXES := {
 	# airliner axes (offered per aircraft, input/control_actions.gd)
 	"throttle_2": "controls/throttle_2", "speedbrake": "controls/speedbrake",
 	"rudder_trim_axis": "controls/rudder_trim", "tiller": "controls/tiller",
+	"prop_lever": "controls/prop_lever",  # turboprop
 }
 const BUTTONS := ["flaps_up", "flaps_down", "brakes", "parking_brake", "trim_up", "trim_down",
 	"view_next", "view_cockpit", "starter", "magnetos_next", "toggle_map", "pause",
@@ -48,8 +49,14 @@ const BUTTONS := ["flaps_up", "flaps_down", "brakes", "parking_brake", "trim_up"
 	"takeoff_light", "turnoff_lights", "wing_lights", "logo_lights",
 	"elec_bat1", "elec_bat2", "elec_gen1", "elec_gen2", "elec_apu_gen", "elec_ext_pwr", "hyd_green_edp", "hyd_yellow_edp", "hyd_blue_epump", "hyd_yellow_epump", "hyd_ptu", "fuel_pump_left", "fuel_pump_centre", "fuel_pump_right", "fuel_crossfeed", "bleed_eng1", "bleed_eng2", "bleed_apu", "pack1", "pack2", "seatbelt_signs", "no_smoking_signs",
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
-	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback"]
+	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback",
+	"condition_up", "condition_down", "starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
+	"inertial_separator", "standby_alt"]  # turboprop
 const LABELS := {
+	"prop_lever": "Propeller lever (feather .. max rpm)", "condition_up": "Condition lever up", "condition_down": "Condition lever down",
+	"starter_motor": "Starter MOTOR (hold)", "ignition": "Ignition ON / NORM", "firewall_shutoff": "Fuel firewall shutoff",
+	"fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",
+	"inertial_separator": "Inertial separator", "standby_alt": "Standby alternator",
 	"pitch": "Pitch (elevator)", "roll": "Roll (ailerons)", "yaw": "Yaw (rudder)",
 	"throttle": "Throttle", "mixture": "Mixture", "brake_left": "Left toe brake",
 	"brake_right": "Right toe brake", "pitch_trim_axis": "Pitch trim (axis)",
@@ -112,7 +119,7 @@ const LABELS := {
 const CAL_KEYS := ["lo", "hi", "rev", "clicks", "detents", "values"]
 const RANGES := ["full", "half", "trigger"]
 ## Actions whose output is 0..1 (default range "half").
-const HALF := ["throttle", "mixture", "brake_left", "brake_right", "throttle_2", "speedbrake"]
+const HALF := ["throttle", "mixture", "brake_left", "brake_right", "throttle_2", "speedbrake", "prop_lever"]
 
 
 ## Is a button binding "on", given whether the hardware button is pressed? `invert` swaps it. The game and the live bar

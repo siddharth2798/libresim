@@ -195,6 +195,8 @@ func _process(dt: float) -> void:
 	var hint := ""
 	if not crashed and engines_stopped() and not Props.get_b("failures/engine"):
 		hint = "Engine stopped — mixture rich, magnetos BOTH (M), hold S to start" if AircraftDef.current().engine_type() == "piston" else "Engine stopped — hold S to start"
+		if AircraftDef.current().engine_type() == "turboprop":
+			hint = "Engine stopped — hold S (starter); at 12 % Ng set the condition lever to LOW IDLE (Ctrl+Home)"
 		if AircraftControls.current().has_group("engine_master"):  # an airliner: mode selector, then the masters
 			hint = "Engines stopped — set the engine mode to IGN/START, then switch the engine masters on (J: controls)"
 	_hint.text = hint

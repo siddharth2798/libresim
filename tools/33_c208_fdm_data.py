@@ -1,0 +1,223 @@
+#!/usr/bin/env python3
+"""Flight-model data of the Cessna 208B Grand Caravan EX (aircraft id c208), derived here, not converted from any model.
+
+1. game/aircraft/c208/aero.json: the C172 coefficient set (game/aircraft/c172/aero.json, JSBSim form, nondimensional)
+   carried over to the Caravan geometry (metrics in config.json) with these changes, each documented in the file's _doc:
+   higher aspect ratio (9.71 vs 7.37: induced part of CDwbh x 7.37 / 9.71, lift slope x 1.067), wing incidence (CL0),
+   a clean CLmax tuned to the 78 KIAS stall, the cargo pod (CDpod), Fowler flaps (CLDf / CDDf / Cmdf, tuned to the
+   61 KCAS full-flap stall) and the larger tail volume (pitch damping, elevator power).
+2. game/aircraft/c208/config.json engines[0].propeller C_THRUST / C_POWER: thrust and power coefficients of a governed,
+   reversible 4-blade propeller vs advance ratio J = V / (n D) (rows) and blade angle at 0.75 R in degrees (cols),
+   from a blade-element / momentum (BEMT) strip model of a generic 4-blade aluminium propeller of the McCauley size
+   (2.54 m, ~0.19 m chord, 40 deg linear twist). Per radial station:
+     inflow angle phi = atan((V + v) / (Omega r)), section angle of attack = beta(r) - phi,
+     thin cambered section: cl = cl0 + a alpha up to stall, blended to a flat plate (2 sin a cos a) beyond, cd = cd0 + k cl^2
+     (+ 1.2 sin^2 a past stall); momentum dT = 4 pi r rho F |V + v| v dr (Prandtl tip loss F), solved by bisection
+     against the blade force; windmilling / reverse: the momentum term is held at the turbulent-wake bound (v >= -V / 2).
+   Swirl and compressibility are left out; game/fdm/propeller_governed.gd applies a tip-Mach factor (CT_MACH / CP_MACH).
+
+Run: tools/.venv/bin/python tools/33_c208_fdm_data.py   (pure Python, a few seconds; rewrites both files)
+"""
+import copy
+import json
+import math
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+C172_AERO = ROOT / "game" / "aircraft" / "c172" / "aero.json"
+AERO = ROOT / "game" / "aircraft" / "c208" / "aero.json"
+CONFIG = ROOT / "game" / "aircraft" / "c208" / "config.json"
+
+# --- aerodynamics -------------------------------------------------------------------------------------------------
+AR_C172 = 10.91184 ** 2 / 16.16512896
+AR_C208 = 15.88 ** 2 / 25.96
+K_INDUCED = AR_C172 / AR_C208  # induced drag ~ 1 / AR
+K_SLOPE = (AR_C208 / (2.0 + math.sqrt(AR_C208 ** 2 + 4.0))) / (AR_C172 / (2.0 + math.sqrt(AR_C172 ** 2 + 4.0)))
+CL0_C172 = 0.25
+CL0 = 0.30  # wing incidence about 2.6 deg (C172 1.5 deg)
+CLMAX_K = 0.985  # the clean stall: ~78 KIAS at 3,995 kg
+CD0 = 0.0280  # airframe, fixed gear with fairings, struts
+CD_POD = 0.0070  # cargo pod (EX standard)
+FLAP_DEG = [0.0, 10.0, 20.0, 30.0]
+CL_FLAP = [0.0, 0.36, 0.68, 0.98]  # Fowler: the 61 KCAS stall at full flaps
+CD_FLAP = [0.0, 0.008, 0.022, 0.048]
+CM_FLAP = [0.0, -0.075, -0.125, -0.165]
+K_TAIL = 1.15  # pitch damping and elevator power: larger tail volume than the C172
+
+
+def smoothstep(a: float, b: float, x: float) -> float:
+    t = min(max((x - a) / (b - a), 0.0), 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def find(axis: list, name: str) -> dict:
+    return next(t for t in axis if t["name"] == name)
+
+
+def table_of(f: dict) -> dict:
+    return next(a["table"] for a in f["f"]["args"] if isinstance(a, dict) and "table" in a)
+
+
+def set_const(f: dict, old: float, new: float) -> None:
+    args = f["f"]["args"]
+    i = next(k for k, a in enumerate(args) if isinstance(a, (int, float)) and abs(a - old) < 1e-9)
+    args[i] = new
+
+
+def aero() -> dict:
+    a = json.loads(C172_AERO.read_text())
+    out = copy.deepcopy(a)
+    ax = out["axes"]
+    drag, lift, pitch = ax["DRAG"], ax["LIFT"], ax["PITCH"]
+    set_const(find(drag, "aero/coefficient/CDo"), 0.027, CD0)
+    pod = copy.deepcopy(find(drag, "aero/coefficient/CDo"))
+    pod["name"] = "aero/coefficient/CDpod"
+    set_const(pod, CD0, CD_POD)
+    drag.insert(1, pod)
+    t = table_of(find(drag, "aero/coefficient/CDDf"))
+    t["data"] = [[v] for v in CD_FLAP]
+    t = table_of(find(drag, "aero/coefficient/CDwbh"))
+    t["data"] = [[round(v * K_INDUCED, 5) for v in row] for row in t["data"]]
+    t = table_of(find(lift, "aero/coefficient/CLwbh"))
+    t["data"] = [[round((CL0 + (v - CL0_C172) * K_SLOPE) * (1.0 + (CLMAX_K - 1.0) * smoothstep(0.10, 0.26, al)), 4)
+                  for v in row] for al, row in zip(t["rows"], t["data"])]
+    t = table_of(find(lift, "aero/coefficient/CLDf"))
+    t["data"] = [[v] for v in CL_FLAP]
+    t = table_of(find(pitch, "aero/coefficient/Cmdf"))
+    t["data"] = [[v] for v in CM_FLAP]
+    for name, old in [("aero/coefficient/Cmq", -12.4), ("aero/coefficient/Cmadot", -7.27), ("aero/coefficient/Cmde", -1.122)]:
+        set_const(find(pitch, name), old, round(old * K_TAIL, 4))
+    doc = {
+        "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); "
+                    "metrics (wing area, span, chord) come from config.json.",
+        "origin": "Derived by tools/33_c208_fdm_data.py from the C172 set (aircraft/c172/aero.json): nondimensional coefficients carried "
+                  "over to the Caravan geometry, then these changes. Not converted from any Caravan model.",
+        "CDo": f"{CD0} airframe, struts, faired fixed gear (C172 0.027).",
+        "CDpod": f"{CD_POD} cargo pod (standard on the EX).",
+        "CDwbh": f"C172 table x {K_INDUCED:.3f} (= AR 7.37 / 9.71: induced drag).",
+        "CLwbh": f"CL0 {CL0} (incidence), slope x {K_SLOPE:.3f} (aspect ratio), top x {CLMAX_K} (clean stall ~78 KIAS at 3,995 kg).",
+        "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP}, CDDf {CD_FLAP}, Cmdf {CM_FLAP} (full-flap stall ~61 KCAS).",
+        "tail": f"Cmq, Cmadot, Cmde x {K_TAIL} (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
+        "targets": "docs/C208-PLAN.md; checked by tests/test_c208_performance.gd.",
+    }
+    return {"_doc": doc, **out}
+
+
+# --- propeller ----------------------------------------------------------------------------------------------------
+B = 4  # blades
+D = 1.0  # tables are dimensionless: D = 1, n = 1, rho = 1
+R = D / 2.0
+HUB_X = 0.18  # r / R where the blade starts (spinner)
+STATIONS = 40
+TWIST_DEG = 40.0  # beta(x) = beta75 + TWIST * (0.75 - x)
+CHORD_75 = 0.0748  # chord / D at 0.75 R (0.19 m on the 2.54 m propeller)
+CL0_SEC = 0.35
+CL_A = 5.8  # per rad
+CL_MAX = 1.25
+CL_MIN = -0.85
+CD0_SEC = 0.009
+CD_K = 0.012
+J_ROWS = [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.8, 2.0, 2.2,
+          2.5, 3.0, 3.5, 4.0, 5.0]
+BETA_COLS = [-20.0, -15.0, -10.0, -5.0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0,
+             60.0, 70.0, 80.0, 90.0]
+
+
+def chord(x: float) -> float:
+    """Chord / D: slightly wider mid-blade, tapering to the tip."""
+    return CHORD_75 * (0.85 + 0.45 * x - 0.55 * x * x) / (0.85 + 0.45 * 0.75 - 0.55 * 0.5625)
+
+
+def section(alpha: float) -> tuple:
+    """cl, cd of a thin cambered section at angle of attack alpha (rad), any alpha."""
+    a = math.atan2(math.sin(alpha), math.cos(alpha))
+    lin = CL0_SEC + CL_A * a
+    plate = 2.0 * math.sin(a) * math.cos(a)
+    if CL_MIN <= lin <= CL_MAX and abs(a) < math.radians(25.0):
+        return lin, CD0_SEC + CD_K * lin * lin
+    stall = CL_MAX if lin > CL_MAX else CL_MIN
+    a_st = (stall - CL0_SEC) / CL_A
+    w = min(abs(a - a_st) / math.radians(10.0), 1.0)
+    return (1.0 - w) * stall + w * plate, CD0_SEC + CD_K * stall * stall + 1.2 * math.sin(a) ** 2 * w
+
+
+def element(x: float, beta75: float, J: float) -> tuple:
+    """dT/dr and dQ/dr at r = x R for blade angle beta75 (deg) and advance ratio J (n = D = rho = 1)."""
+    r = x * R
+    V = J
+    wr = 2.0 * math.pi * r
+    beta = math.radians(beta75 + TWIST_DEG * (0.75 - x))
+    c = chord(x) * D
+
+    def blade(v: float) -> tuple:
+        phi = math.atan2(V + v, wr)
+        cl, cd = section(beta - phi)
+        q = 0.5 * ((V + v) ** 2 + wr * wr) * B * c
+        return q * (cl * math.cos(phi) - cd * math.sin(phi)), q * (cl * math.sin(phi) + cd * math.cos(phi)) * r, phi
+
+    def tip_loss(phi: float) -> float:
+        s = abs(math.sin(phi))
+        if s < 1e-4:
+            return 1.0
+        return max(2.0 / math.pi * math.acos(min(math.exp(-B / 2.0 * (1.0 - x) / (x * s)), 1.0)), 0.05)
+
+    def resid(v: float) -> float:
+        dt, _, phi = blade(v)
+        return 4.0 * math.pi * r * tip_loss(phi) * abs(V + v) * v - dt
+
+    lo, hi = (-0.5 * V if V > 1e-6 else -3.0), 3.0
+    if resid(lo) > 0.0:
+        v = lo  # turbulent-wake bound
+    else:
+        for _ in range(60):
+            mid = 0.5 * (lo + hi)
+            lo, hi = (lo, mid) if resid(mid) > 0.0 else (mid, hi)
+        v = 0.5 * (lo + hi)
+    dt, dq, _ = blade(v)
+    return dt, dq
+
+
+def coefficients(beta75: float, J: float) -> tuple:
+    """(CT, CP): CT = T / (rho n^2 D^4), CP = P / (rho n^3 D^5)."""
+    dx = (1.0 - HUB_X) / STATIONS
+    t = q = 0.0
+    for i in range(STATIONS):
+        dt, dq = element(HUB_X + (i + 0.5) * dx, beta75, J)
+        t += dt * dx * R
+        q += dq * dx * R
+    return t, 2.0 * math.pi * q
+
+
+def prop_tables() -> tuple:
+    ct = [[round(coefficients(b, j)[0], 4) for b in BETA_COLS] for j in J_ROWS]
+    cp = [[round(coefficients(b, j)[1], 4) for b in BETA_COLS] for j in J_ROWS]
+    return ({"row": "J", "col": "blade_deg", "rows": J_ROWS, "cols": BETA_COLS, "data": ct},
+            {"row": "J", "col": "blade_deg", "rows": J_ROWS, "cols": BETA_COLS, "data": cp})
+
+
+# --- output -------------------------------------------------------------------------------------------------------
+def dumps(o, ind: int = 0) -> str:
+    """JSON, one space per level, lists of plain values on one line (tables stay readable)."""
+    pad = " " * ind
+    if isinstance(o, dict):
+        if not o:
+            return "{}"
+        return "{\n" + ",\n".join(f"{pad} {json.dumps(k)}: {dumps(v, ind + 1)}" for k, v in o.items()) + "\n" + pad + "}"
+    if isinstance(o, list):
+        if all(not isinstance(v, (dict, list)) for v in o):
+            return "[" + ", ".join(json.dumps(v) for v in o) + "]"
+        return "[\n" + ",\n".join(f"{pad} {dumps(v, ind + 1)}" for v in o) + "\n" + pad + "]"
+    return json.dumps(o, ensure_ascii=False)
+
+
+def main() -> None:
+    AERO.write_text(dumps(aero()) + "\n")
+    cfg = json.loads(CONFIG.read_text())
+    prop = cfg["engines"][0]["propeller"]
+    prop["C_THRUST"], prop["C_POWER"] = prop_tables()
+    CONFIG.write_text(dumps(cfg) + "\n")
+    print(f"wrote {AERO.relative_to(ROOT)} and the propeller tables in {CONFIG.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

@@ -62,7 +62,7 @@ func _motion(p: Control, pos: Vector2) -> void:
 
 
 func test_every_aircraft_offers_pieces_that_exist_on_its_panel() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var def := AircraftDef.load_def(id)
 		var cat := ScreenLayout.catalog(def)
 		if cat.is_empty():
@@ -81,7 +81,7 @@ func test_every_aircraft_offers_pieces_that_exist_on_its_panel() -> String:
 
 func test_defaults_follow_the_anchors_and_stay_on_screen() -> String:
 	_use_test_cfg()
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var def := AircraftDef.load_def(id)
 		var d := ScreenLayout.defaults(def)
 		for c in ScreenLayout.catalog(def):
