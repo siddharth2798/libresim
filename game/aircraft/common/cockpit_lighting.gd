@@ -149,21 +149,27 @@ func _mask() -> int:
 func _bind_lamps(root: Node) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var n := str(mi.name)
-		if not n.begins_with("lamp_"):
-			continue
-		var inst := mi as MeshInstance3D
-		if inst.mesh == null or inst.mesh.get_surface_count() < 1:
-			continue
-		var active := inst.get_active_material(0)
-		var base := active as StandardMaterial3D
-		if base == null:
-			base = inst.mesh.surface_get_material(0) as StandardMaterial3D
-		if base == null:
-			continue
-		var d := base.duplicate() as StandardMaterial3D
-		d.emission_enabled = false
-		d.emission = Color.BLACK  # added to the texture: white here made every lit caption a white square
-		d.emission_texture = d.albedo_texture
-		d.emission_energy_multiplier = 0.0
-		inst.set_surface_override_material(0, d)
-		_lamps.append({"name": n, "mat": d})
+		if n.begins_with("lamp_"):
+			_bind_lamp(mi as MeshInstance3D, n)
+	for lamp in CockpitLamps.MESH_ALIAS:  # faces the model builder left under their own name
+		var face := root.find_child(CockpitLamps.MESH_ALIAS[lamp], true, false) as MeshInstance3D
+		if face != null:
+			_bind_lamp(face, lamp)
+
+
+func _bind_lamp(inst: MeshInstance3D, n: String) -> void:
+	if inst.mesh == null or inst.mesh.get_surface_count() < 1:
+		return
+	var active := inst.get_active_material(0)
+	var base := active as StandardMaterial3D
+	if base == null:
+		base = inst.mesh.surface_get_material(0) as StandardMaterial3D
+	if base == null:
+		return
+	var d := base.duplicate() as StandardMaterial3D
+	d.emission_enabled = false
+	d.emission = Color.BLACK  # added to the texture: white here made every lit caption a white square
+	d.emission_texture = d.albedo_texture
+	d.emission_energy_multiplier = 0.0
+	inst.set_surface_override_material(0, d)
+	_lamps.append({"name": n, "mat": d})

@@ -41,7 +41,10 @@ const _ON := {
 	"lamp_gen1": ["controls/electrical/gen1", 0.0],
 	"lamp_gen2": ["controls/electrical/gen2", 0.0],
 	"lamp_apu_gen": ["controls/electrical/apu_gen", 0.0],
-	"lamp_ext_pwr": ["controls/electrical/ext_pwr", 1.0],
+	# EXT PWR has two lights: ON (blue) while the ground unit feeds the buses, AVAIL (green) while a unit is connected and
+	# the button is out (systems/airliner_electrical.gd), so ON no longer lights with no unit and AVAIL goes out when selected
+	"lamp_ext_pwr": ["systems/electrical/ext_on", 1.0],
+	"lamp_ext_avail": ["systems/electrical/ext_avail", 1.0],
 	"lamp_green_edp": ["controls/hyd/green_edp", 0.0],
 	"lamp_yellow_edp": ["controls/hyd/yellow_edp", 0.0],
 	"lamp_blue_epump": ["controls/hyd/blue_epump", 0.0],
@@ -60,6 +63,11 @@ const _ON := {
 	"lamp_pack1": ["controls/bleed/pack1", 0.0],
 	"lamp_pack2": ["controls/bleed/pack2", 0.0],
 }
+
+
+## A lamp whose face is a mesh with another name in interior.glb (the AVAIL cap of the EXT PWR button, which the model
+## builder did not rename): CockpitLighting finds the mesh by this name and lights it like any lamp_<pivot>.
+const MESH_ALIAS := {"lamp_ext_avail": "ExtPwrBtn1A"}
 
 
 static func lit(node_name: String) -> bool:

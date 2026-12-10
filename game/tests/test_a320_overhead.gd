@@ -12,6 +12,8 @@ const NEW := {"bat1": "controls/electrical/bat1", "bat2": "controls/electrical/b
 	"apu_bleed": "controls/bleed/apu", "pack1": "controls/bleed/pack1", "pack2": "controls/bleed/pack2",
 	"seatbelt_sw": "controls/signs/seatbelts", "no_smoking_sw": "controls/signs/no_smoking"}
 
+const F = preload("res://tests/airliner_fixtures.gd")
+
 var _saved := {}
 
 
@@ -65,7 +67,7 @@ func test_a_click_toggles_each_overhead_switch() -> String:
 
 func test_captions_light_off_or_on_like_the_real_panel() -> String:
 	for c in [["lamp_bat1", "controls/electrical/bat1", false], ["lamp_pack2", "controls/bleed/pack2", false],
-			["lamp_fuel_c2", "controls/fuel/pump_centre", false], ["lamp_ext_pwr", "controls/electrical/ext_pwr", true],
+			["lamp_fuel_c2", "controls/fuel/pump_centre", false],
 			["lamp_xfeed", "controls/fuel/crossfeed", true], ["lamp_apu_bleed", "controls/bleed/apu", true]]:
 		_keep(c[1])
 		Props.set_v(c[1], c[2])
@@ -74,6 +76,63 @@ func test_captions_light_off_or_on_like_the_real_panel() -> String:
 		Props.set_v(c[1], not c[2])
 		if CockpitLamps.lit(c[0]):
 			return "%s should be dark when %s is %s" % [c[0], c[1], not c[2]]
+	return ""
+
+
+func test_ext_pwr_has_two_lights_that_follow_the_ground_unit() -> String:
+	# ON (blue) = ground power feeds the buses; AVAIL (green) = a unit is connected and the button is out. Never both.
+	var on := "systems/electrical/ext_on"
+	var avail := "systems/electrical/ext_avail"
+	_keep(on)
+	_keep(avail)
+	for c in [[false, false, false, false], [true, false, true, false], [false, true, false, true]]:
+		Props.set_v(on, c[0])
+		Props.set_v(avail, c[1])
+		if CockpitLamps.lit("lamp_ext_pwr") != c[2] or CockpitLamps.lit("lamp_ext_avail") != c[3]:
+			return "ext_on %s ext_avail %s: ON lit %s, AVAIL lit %s" % [c[0], c[1], CockpitLamps.lit("lamp_ext_pwr"), CockpitLamps.lit("lamp_ext_avail")]
+	return ""
+
+
+func test_electrical_publishes_on_and_avail_from_the_unit_and_the_button() -> String:
+	return F.guard(func():
+		var el: AirlinerElectrical = F.node(AirlinerElectrical, F.def())
+		var b := "systems/electrical/"
+		F.engines(0.0, 0.0)
+		var got := []
+		for c in [[false, true], [true, true], [true, false], [false, false]]:  # [unit connected, EXT PWR in]
+			Props.set_v("ground/gpu_connected", c[0])
+			Props.set_v("controls/electrical/ext_pwr", c[1])
+			F.run([el], 0.5, 0.1)
+			got.append([Props.get_b(b + "ext_on"), Props.get_b(b + "ext_avail")])
+		el.free()
+		var want := [[false, false], [true, false], [false, true], [false, false]]
+		return "" if got == want else "(ext_on, ext_avail) for no unit / unit and in / unit and out / neither: %s, want %s" % [got, want])
+
+
+func test_the_avail_cap_is_bound_as_a_lamp_with_the_on_cap() -> String:
+	var glb := (load("res://aircraft/a320/models/interior.glb") as PackedScene).instantiate()
+	var lighting := CockpitLighting.new()
+	lighting._bind_lamps(glb)
+	var names := []
+	for row in lighting._lamps:
+		names.append(row["name"])
+	lighting.free()
+	glb.free()
+	if not names.has("lamp_ext_pwr") or not names.has("lamp_ext_avail"):
+		return "EXT PWR lamps bound: %s" % [names.filter(func(n): return n.contains("ext"))]
+	return ""
+
+
+func test_overhead_pushbuttons_move_a_few_millimetres() -> String:
+	# 10 mm sank a 3 cm button three quarters of the way in; a real one moves 2 to 3 mm
+	var lv := _levers()
+	for pivot in NEW:
+		var r: Dictionary = lv[pivot]
+		if str(r.get("move", "")) != "translate":
+			continue
+		var travel := absf(float(r.map[r.map.size() - 1][1]) - float(r.map[0][1]))
+		if travel < 0.0015 or travel > 0.003:
+			return "%s moves %.1f mm, want 1.5 to 3" % [pivot, travel * 1000.0]
 	return ""
 
 

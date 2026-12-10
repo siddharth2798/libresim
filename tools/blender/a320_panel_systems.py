@@ -3,12 +3,14 @@ AIR pushbuttons and the SIGNS rotaries, each driving the switch prop its system 
 (systems/airliner_electrical.gd, airliner_hydraulics.gd, airliner_fuel.gd, airliner_cabin.gd,
 airliner_warnings.gd). Same row shape as a320_lever_table.rows().
 
-Pushbuttons: `at` is the centroid of the primary mesh in fd_complete.ac (to_fg, then OFF); direction and
-travel are that mesh's translate <axis> segment in a320.flightdeck.xml (a320_panel_pedestal helpers).
+Pushbuttons: `at` is the centroid of the primary mesh in fd_complete.ac (to_fg, then OFF); the direction is that
+mesh's translate <axis> segment in a320.flightdeck.xml (a320_panel_pedestal helpers), the travel is TRAVEL below.
 A pushbutton is in when its prop is on (1) and out when off (0), like the real latching buttons.
 The two-word cap (`<mesh>2O`, or `<mesh>O` on the APU GEN button) is the lamp: it reads OFF on most
 buttons and lights when the switch is off; on EXT PWR, the yellow electric pump, X FEED and APU BLEED it
-reads ON and lights when on (`lamp_lit`, copied into CockpitLamps._ON by hand).
+reads ON and lights when on (`lamp_lit`, copied into CockpitLamps._ON by hand). EXT PWR is the exception: its ON light
+follows the ground power actually feeding the buses and its AVAIL cap (`ExtPwrBtn1A`) is a second lamp
+(CockpitLamps.MESH_ALIAS), both set in CockpitLamps._ON.
 The fuel panel has two pumps per tank and the sim one pump switch per tank: both buttons of a tank share
 its prop (like the left and right landing light switches).
 Rotaries: `at` is the centroid of the `<Name>.axis` helper and `axis` its last vertex minus its first,
@@ -24,7 +26,9 @@ import ac3d_parse as ac  # noqa: E402
 import a320_panel_pedestal as ped  # noqa: E402
 
 RATE = 0.05
-LIGHT = [[0.0, -30.0], [1.0, 30.0]]
+TRAVEL = 0.0023  # m: how far a pushbutton moves between out and in. The FlightGear model's 10 mm sank the face about 3/4 of
+#                  the way into a 3 cm button; a real one moves 2 to 3 mm. game/aircraft/a320/aircraft.json holds the same number.
+LIGHT =[[0.0, -30.0], [1.0, 30.0]]
 
 # mesh, pivot, drive, lamp cap, lamp lit at (0 = OFF caption, 1 = ON caption), note
 BUTTONS = (
@@ -33,7 +37,7 @@ BUTTONS = (
     ("Gen1Btn", "gen1", "controls/electrical/gen1", "Gen1Btn2O", 0, "GEN 1; OFF lights when off"),
     ("Gen2Btn", "gen2", "controls/electrical/gen2", "Gen2Btn2O", 0, "GEN 2; OFF lights when off"),
     ("APUGenBtn", "apu_gen", "controls/electrical/apu_gen", "APUGenBtnO", 0, "APU GEN; OFF lights when off"),
-    ("ExtPwrBtn", "ext_pwr", "controls/electrical/ext_pwr", "ExtPwrBtn2O", 1, "EXT PWR; ON lights when on"),
+    ("ExtPwrBtn", "ext_pwr", "controls/electrical/ext_pwr", "ExtPwrBtn2O", 1, "EXT PWR; ON lights while ground power feeds the buses, AVAIL while a unit is connected and the button is out"),
     ("GreenEngPump2", "green_edp", "controls/hyd/green_edp", "GreenEngPump22O", 0, "GREEN ENG 1 PUMP; OFF lights when off"),
     ("YellowEngPump", "yellow_edp", "controls/hyd/yellow_edp", "YellowEngPump2O", 0, "YELLOW ENG 2 PUMP; OFF lights when off"),
     ("BlueElecPump", "blue_epump", "controls/hyd/blue_epump", "BlueElecPump2O", 0, "BLUE ELEC PUMP (AUTO); OFF lights when off"),
@@ -89,7 +93,8 @@ def rows():
     for mesh, name, drive, lamp, _lit, note in BUTTONS:
         if mesh not in centres:
             raise KeyError("no primary mesh %s in %s" % (mesh, ped.AC.name))
-        axis, travel, pieces = moves.get(mesh, (ped.INTO, 0.003, [mesh]))
+        axis, _fg_travel, pieces = moves.get(mesh, (ped.INTO, TRAVEL, [mesh]))
+        travel = TRAVEL
         objs = [mesh] + [p for p in pieces if p != mesh]
         if lamp not in objs:
             objs.append(lamp)

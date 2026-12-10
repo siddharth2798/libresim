@@ -13,7 +13,8 @@ extends Node
 ## (default true), failures/{gen1, gen2, apu_gen, apu, battery, battery_1, battery_2}.
 ## Publishes systems/electrical/{ac1, ac2, ac_ess, dc1, dc2, dc_ess, dc_bat}_on (bool) and _v (volts), *_src (source names),
 ##   bus_volts (DC BAT), battery_amps (net, + charging), soc (mean), bat1_soc, bat2_soc, bat1_v, bat2_v, gen1_on, gen2_on,
-##   apu_gen_on, ext_on, gen<n>_load_pct, apu_gen_load_pct, ext_load_pct, emer (no AC 1 and AC 2 in flight), and for existing
+##   apu_gen_on, ext_on (ground power feeds the buses), ext_avail (a ground unit is connected but EXT PWR is off: the
+##   button's AVAIL light), gen<n>_load_pct, apu_gen_load_pct, ext_load_pct, emer (no AC 1 and AC 2 in flight), and for existing
 ##   consumers: powered (AC ESS), avionics_powered (AC ESS), gauges_powered, tc_powered (DC ESS),
 ##   flaps_powered (DC ESS and hydraulics flaps_ok), starter_ok (DC BAT), low_volts.
 
@@ -153,6 +154,7 @@ func _publish(gens: Array, apu: bool, ext: bool, on: Array, bat_v: Array, dc_v: 
 	Props.set_v(b + "gen2_on", gens[1])
 	Props.set_v(b + "apu_gen_on", apu)
 	Props.set_v(b + "ext_on", ext)
+	Props.set_v(b + "ext_avail", Props.get_b("ground/gpu_connected") and not _sw("ext_pwr"))
 	_publish_loads()
 	Props.set_v(b + "bus_volts", dc_v if bus.dc_bat else 0.0)
 	Props.set_v(b + "battery_amps", net_a)
