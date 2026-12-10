@@ -45,6 +45,9 @@ const SCENES := {
 	# the same towers in clear air (40 km visibility): their shape, not the monsoon haze
 	"cshape_towers_clear": {"weather": "Monsoon", "base": A320, "setup": {"air_ft": 15000.0, "visibility_m": 40000.0},
 		"cam": [-80.0, 0.0, 10.0], "aim": [20000.0, 0.0, -600.0], "fov": 75.0},
+	# ... and looking up at them, so the anvils (top 11 km, ~6.4 km above FL150) are in frame with the column below
+	"cshape_towers_up": {"weather": "Monsoon", "base": A320, "setup": {"air_ft": 15000.0, "visibility_m": 40000.0},
+		"cam": [-80.0, 0.0, 10.0], "aim": [20000.0, 0.0, 3500.0], "fov": 85.0},
 	# C5: a scattered sky from below with the altocumulus layer (~4.5 km) set, looking up between the low cells
 	"cshape_alto": {"weather": "Scattered", "base": C172, "setup": {"air_ft": 2000.0}, "props": {"weather/altocumulus": 0.6},
 		"cam": [-40.0, 0.0, 0.0], "aim": [1500.0, 0.0, 2500.0], "fov": 75.0},
