@@ -26,6 +26,13 @@ const FLIGHT := [
 	["autobrake", ["autobrake_next"], "", "autobrake"],
 	["magnetos", ["magnetos_next"], "", "magnetos"],
 	["starter", ["starter"], "", "starter"],
+	# turboprop (C208B): the switches have no default key; unbound they are listed with the J panel that sets them
+	["prop_lever", ["prop_lever_up", "prop_lever_down"], " / ", "propeller lever (fully down: FEATHER)"],
+	["condition", ["condition_up", "condition_down"], " / ", "condition lever CUTOFF · LOW IDLE · HIGH IDLE"],
+	["turboprop_start", ["starter_motor", "ignition"], " · ", "starter MOTOR (hold) · ignition ON", "J: controls"],
+	["turboprop_fuel", ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"], " ", "fuel firewall shutoff · tank valves L R", "J: controls"],
+	["inertial_separator", ["inertial_separator"], "", "inertial separator BYPASS", "J: controls"],
+	["standby_alt", ["standby_alt"], "", "standby alternator", "J: controls"],
 	["engine_master", ["engine_master_1", "engine_master_2"], " / ", "engine 1 / 2 master"],
 	["engine_mode", ["engine_mode_next"], "", "engine mode"],
 	["apu", ["apu_master", "apu_start"], " · ", "APU master · start"],

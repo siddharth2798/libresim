@@ -30,7 +30,7 @@
   "challenges": [
     {
       "id": "xwind_pune",
-      "aircraft": ["c172", "a320"],
+      "aircraft": ["c172", "a320", "c208"],
       "title": "Crosswind at Pune",
       "summary": "A gusty wind straight across runway {runway} on a hot afternoon. Crab on final, lower the wing into the wind and touch down without drifting.",
       "goal": "Land on the centreline with no sideways drift at touchdown, and keep it straight on the roll-out.",
@@ -71,7 +71,11 @@
         {"use": "td_sink"},
         {"label": "Roll-out straightness", "source": "trk", "name": "roll_cl", "good": [0, 4], "ok": [0, 10], "unit": "m max", "weight": 1}
       ],
-      "per_aircraft": {"a320": {
+      "per_aircraft": {"c208": {
+        "summary": "A gusty wind straight across runway {runway} on a hot afternoon, in the Caravan: a big fin and a long wing to hold against it. Crab on final, lower the wing into the wind and touch down without drifting.",
+        "crash_tip": "Flaps FULL and {vref} knots plus half the gust on final, crabbed into the wind; just before touchdown lower the {wind_side} wing and use {lee_side} rudder to line the nose up. Power lever IDLE over the threshold, BETA after touchdown.",
+        "setup": {"air_ft": 1000.0, "air_nm": 3.0, "air_kt": 100.0, "fuel_gal": 100.0, "rear_kg": null, "baggage_kg": null}
+      }, "a320": {
         "summary": "A gusty crosswind across runway {runway} at Pune on a hot afternoon, {xwind_kt} kt steady and {gust_xwind_kt} kt in the gusts: close to the A320's limit of 33 kt. Fly it by hand to a landing within 3° of the runway line.",
         "goal": "Land on the centreline with the nose within 3° of the runway line (the gear's side load limit), in the touchdown zone, and keep it straight on the roll-out.",
         "learn": ["Vapp: Vls plus a third of the headwind, at least 5 kt", "Stable by {stable_ft} ft", "Crab on final, de-crab in the flare", "Touchdown on the centreline, nose on the runway line", "Touchdown zone and sink rate", "Arm the ground spoilers on final", "Roll-out: spoilers, reversers, autobrake"],
@@ -232,8 +236,12 @@
     },
     {
       "id": "spot_juhu",
-      "aircraft": ["c172"],
+      "aircraft": ["c172", "c208"],
       "gust_seed": {"c172": 3},
+      "per_aircraft": {"c208": {
+        "crash_tip": "Flaps FULL and a steady approach at {vref} knots; power lever IDLE over the threshold and cross the threshold low on the path: at idle the Caravan sinks quickly, so a high approach lands long.",
+        "setup": {"air_kt": 95.0, "air_ft": 700.0, "air_nm": 2.0, "fuel_gal": 100.0, "rear_kg": null, "baggage_kg": null}
+      }},
       "title": "Spot landing at Juhu",
       "summary": "A precision landing on Juhu's runway {runway}, in from the sea: put the main wheels on a white bar {mark_m} m past the threshold.",
       "goal": "Touch down with your main wheels on the white bar, {mark_m} m past the threshold.",
@@ -270,8 +278,12 @@
     },
     {
       "id": "short_konkan",
-      "aircraft": ["c172"],
+      "aircraft": ["c172", "c208"],
       "gust_seed": {"c172": 6},
+      "per_aircraft": {"c208": {
+        "crash_tip": "Flaps FULL and {vapp} knots on final; power lever IDLE at the threshold, touch down at the slowest safe speed, then REVERSE (hold Ctrl+X) and the brakes as soon as the nose wheel is down.",
+        "setup": {"air_ft": 800.0, "air_nm": 2.5, "air_kt": 95.0, "fuel_gal": 100.0, "rear_kg": null, "baggage_kg": null}
+      }},
       "title": "Short field in the Konkan",
       "summary": "A {runway_m} m strip in the Raigad hills. Full flaps, {vapp} knots, touch down at the start of runway {runway} and stop before the red line.",
       "goal": "Short-field landing: full flaps, touch down near the start of the runway and stop before the red line, {stop_m} m in.",
@@ -318,7 +330,7 @@
     },
     {
       "id": "strip_aamby",
-      "aircraft": ["c172", "a320"],
+      "aircraft": ["c172", "a320", "c208"],
       "gust_seed": {"c172": 9},
       "title": "Mountain strip at Aamby Valley",
       "summary": "A {runway_m:100} m strip at {elev_ft:10} ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about {da_ft:100} ft: the engine gives less, true airspeed is {tas_pct} % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
@@ -367,7 +379,10 @@
         {"use": "td_cross", "good": [-2.5, 2.5], "ok": [-7, 7]},
         {"use": "td_sink"}
       ],
-      "per_aircraft": {"a320": {
+      "per_aircraft": {"c208": {
+        "crash_tip": "Thin air: the same indicated speed is faster through the air, so be set up early. Flaps 20°, {vref} knots plus half the gust, a steady 3° path, power lever IDLE over the threshold, then REVERSE (hold Ctrl+X) and the brakes once the nose wheel is down.",
+        "setup": {"air_ft": 850.0, "air_nm": 2.5, "air_kt": 95.0, "fuel_gal": 100.0, "rear_kg": null, "baggage_kg": null}
+      }, "a320": {
         "summary": "A {runway_m:100} m strip at {elev_ft:10} ft on the Sahyadri plateau, on a hot afternoon: density altitude about {da_ft:100} ft, true airspeed {tas_pct} % above indicated. Not a runway an airline could use: this is an A320 flown light (about 46.5 tonnes, almost no fuel and a few passengers), by hand, with max autobrake and reverse. Touch down in the first 400 m and stop before the red line.",
         "goal": "Land the light A320 by hand at Vapp {vapp} kt, touch down in the first 400 m of runway {runway} and stop before the red line, {stop_m} m in: max autobrake and full reverse as soon as you are down.",
         "learn": ["Light weight: Vapp {vapp} kt","Density altitude: more true airspeed, a longer roll", "Stable by {stable_ft} ft", "Touch down early: the zone is the first 400 m", "Arm the ground spoilers, select MAX autobrake, full reverse on the ground","Stopping point"],

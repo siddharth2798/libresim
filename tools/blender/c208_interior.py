@@ -4,7 +4,8 @@ models/interior_pivots.json.
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/c208_interior.py
 
 Parts: c208_panel.py (panel, screens, standby, glareshield), c208_controls.py (levers, switches, yokes, pedals),
-c208_cabin.py (inner skin, floor, seats). Same frame as the exterior (c208_shape.py). Prints the triangle count and
+c208_afcs.py (GFC 700 mode controller, its knobs, panel-light dimmer, AP DISC and GA buttons), c208_cabin.py (inner
+skin, floor, seats). Same frame as the exterior (c208_shape.py). Prints the triangle count and
 the aircraft.json cockpit.screens / spots for the three displays.
 """
 import json
@@ -15,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import bpy  # noqa: E402
 
+import c208_afcs  # noqa: E402
 import c208_cabin  # noqa: E402
 import c208_controls  # noqa: E402
 import c208_lib as L  # noqa: E402
@@ -51,7 +53,8 @@ def main():
     mats = materials()
     obs = c208_panel.panel(mats) + c208_cabin.build(mats)
     ctl, piv = c208_controls.build(mats)
-    obs += ctl
+    obs += ctl + c208_afcs.build(mats)
+    piv = dict(c208_controls.PIVOTS)  # with the AFCS keys, knobs, dimmer and the yoke / power-lever buttons
     bpy.context.view_layer.update()
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     print("TRIS TOTAL", L.triangles(meshes), "objects", len(meshes))

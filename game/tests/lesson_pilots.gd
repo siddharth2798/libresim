@@ -7,6 +7,7 @@ extends RefCounted
 ## Pilot kinds (--pilot=): good, plus faults that should end a lesson gracefully. An A320 flight goes to lesson_pilots_a320.gd.
 
 const A320Crew := preload("res://tests/lesson_pilots_a320.gd")
+const TurbopropCrew := preload("res://tests/lesson_pilots_c208.gd")
 
 
 static func tick(p: Node, dt: float) -> void:
@@ -14,6 +15,9 @@ static func tick(p: Node, dt: float) -> void:
 		return
 	if str(Session.setup.get("aircraft", "")) == "a320":  # an A320 challenge (probe-only draft): its own crew, tests/lesson_pilots_a320.gd
 		A320Crew.tick(p, dt)
+		return
+	if AircraftDef.current().engine_type() == "turboprop":  # the Caravan's lessons and challenges: tests/lesson_pilots_c208.gd
+		TurbopropCrew.tick(p, dt)
 		return
 	match Session.training:
 		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach

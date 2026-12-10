@@ -187,9 +187,10 @@ func _flight(def: Dictionary) -> void:
 			_failed = true
 			return
 		if _film > 0.0:
-			# no depth of field on a film: in the free camera it focuses on the aircraft and blurs the whole place
+			# no depth of field or motion blur on a film: in the free camera it focuses on the aircraft and blurs the whole place
 			Session.interactive_override = 0  # options stay in memory: the player's own file is not touched
 			UserOptions.set_v("depth_of_field", false)
+			UserOptions.set_v("motion_blur", false)  # the orbiting free camera smears the whole frame (the aircraft stands still)
 			PostFx.apply(f, Graphics.preset)
 			await wait(1.0)
 			if d.has("cam_end"):

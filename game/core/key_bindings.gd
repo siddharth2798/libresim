@@ -21,7 +21,8 @@ const HELD := ["pitch_down", "pitch_up", "roll_left", "roll_right", "yaw_left", 
 	"throttle_1_up", "throttle_1_down", "throttle_2_up", "throttle_2_down", "reverse", "apu_start",
 	"rudder_trim_left", "rudder_trim_right", "fcu_spd_up", "fcu_spd_down", "fcu_hdg_right", "fcu_hdg_left",
 	"fcu_alt_up", "fcu_alt_down", "fcu_vs_up", "fcu_vs_down", "tiller_left", "tiller_right", "pedal_disc", "baro_up", "baro_down",
-	"prop_lever_up", "prop_lever_down", "starter_motor"]  # turboprop
+	"prop_lever_up", "prop_lever_down", "starter_motor",  # turboprop
+	"afcs_cws", "afcs_hdg_left", "afcs_hdg_right", "afcs_alt_up", "afcs_alt_down", "afcs_crs_left", "afcs_crs_right"]  # GFC 700
 const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mouse_yoke",
 	"master", "avionics", "fuel_selector", "fuel_shutoff", "beacon", "nav_lights", "strobes",
 	"landing_light", "taxi_light", "pitot_heat",
@@ -35,7 +36,9 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback", "fcu_vs_pull", "fcu_vs_push", "map_edit_route",
 	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push",
 	"condition_up", "condition_down", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
-	"inertial_separator", "standby_alt"]  # turboprop
+	"inertial_separator", "standby_alt",  # turboprop
+	"afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_bc", "afcs_alt", "afcs_vs", "afcs_flc", "afcs_vnv",
+	"afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_hdg_sync"]  # GFC 700
 ## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
@@ -172,6 +175,7 @@ static func _add_airliner_defaults(t: Dictionary) -> void:
 	t.condition_down = [spec(KEY_END, false, true)]
 	for a in ["starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right", "inertial_separator", "standby_alt"]:
 		t[a] = []
+	AfcsKeys.add_defaults(t)  # GFC 700 (C208B)
 
 
 static func describe(s: Dictionary) -> String:

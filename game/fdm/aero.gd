@@ -12,6 +12,8 @@ const SLUG_FT3 := 515.378818
 var _functions: Array = []
 var _axes: Dictionary = {}
 var alpha_max := 0.28
+var _alpha_max0 := 0.28  # the book value (icing scales alpha_max; the warning follows by the same factor)
+var _warn := {}  # aero.json "stall_warning" {flap_deg: [...], alpha_rad: [...]} as a Table; empty = 0.85 alpha_max
 var hyst_min := 0.09
 var hyst_max := 0.36
 var stall_hyst := 0.0
@@ -38,6 +40,9 @@ func _init(path: String, metrics: Dictionary) -> void:
 	_axes = a.axes
 	if a.get("alpha_limits_rad") != null:  # the A320 FDE has none: defaults
 		alpha_max = a.alpha_limits_rad.max
+	_alpha_max0 = alpha_max
+	if a.get("stall_warning") != null:  # a Table column, built once
+		_warn = {"rows": a.stall_warning.flap_deg, "cols": null, "data": a.stall_warning.alpha_rad.map(func(v): return [v])}
 	if a.get("stall_hysteresis") != null:
 		hyst_min = a.stall_hysteresis.min
 		hyst_max = a.stall_hysteresis.max
@@ -107,6 +112,14 @@ func evaluate(s: Dictionary) -> Array:
 	if effects != null and effects.active:
 		fw = effects.shape_forces(fw, alpha, alpha_max, q_s)
 	return [fw, Vector3(sums.ROLL, sums.PITCH, sums.YAW)]
+
+
+## Alpha (rad) above which the stall warning sounds at this flap setting: the aircraft's own vane setting
+## (aero.json "stall_warning", per flap, scaled with alpha_max when ice lowers it), else 0.85 alpha_max.
+func stall_warning_alpha(flap_deg: float) -> float:
+	if _warn.is_empty():
+		return alpha_max * 0.85
+	return Table.eval2(_warn, flap_deg) * alpha_max / _alpha_max0
 
 
 ## Reynolds number on the mean chord: V * c / nu, Sutherland viscosity.

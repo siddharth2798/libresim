@@ -3,7 +3,7 @@ extends RefCounted
 ## Crew alerts of the G1000 NXi-style PFD annunciation window, worked out from Props (no alerting system of its own):
 ## level 2 = warning (red), 1 = caution (amber), 0 = advisory (white). Approximations of the Caravan's CAS messages.
 ## In: engines/1/{oil_press_pa, itt_k, ng_pct, running, igniters}, systems/electrical/{low_volts, powered},
-## controls/electrical/master_alt (generator), fuel/{left_kg, right_kg}, controls/fuel/{left_tank, right_tank,
+## controls/electrical/master_alt (generator), failures/chip_detector, fuel/{left_kg, right_kg}, controls/fuel/{left_tank, right_tank,
 ## firewall_shutoff}, controls/{starter, starter_motor, inertial_separator}.
 
 const FUEL_LOW_GAL := 25.0  # per tank, Caravan FUEL LOW annunciator (approx.)
@@ -25,6 +25,8 @@ static func collect(out: Array) -> void:
 		out.append(["VOLTAGE LOW", 2])
 	if Props.has("controls/electrical/master_alt") and not Props.get_b("controls/electrical/master_alt") and turning:
 		out.append(["GENERATOR OFF", 1])
+	if Props.get_b("failures/chip_detector"):  # metal in the engine oil (Caravan CHIP DETECTOR caution)
+		out.append(["CHIP DETECTOR", 1])
 	var kg_gal := float(AircraftDef.current().section("payload").get("fuel_kg_per_gal", 3.04)) if AircraftDef.current() else 3.04
 	for side in ["left", "right"]:
 		var k := "fuel/%s_kg" % side

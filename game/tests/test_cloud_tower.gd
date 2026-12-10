@@ -15,7 +15,9 @@ static func _const(src: String, name: String) -> float:
 func test_shader_numbers_twin_the_script() -> String:
 	var src := FileAccess.get_file_as_string(INC)
 	var want := {"TOWER_CORE_K": CloudTower.CORE_K, "TOWER_ANVIL_K": CloudTower.ANVIL_K, "TOWER_ANVIL_M": CloudTower.ANVIL_M,
-		"TOWER_TOP_FADE_M": CloudTower.TOP_FADE_M, "TOWER_MAX_M": CloudTower.REACH_M}
+		"TOWER_TOP_FADE_M": CloudTower.TOP_FADE_M, "TOWER_MAX_M": CloudTower.REACH_M, "TOWER_BULGE_M": CloudTower.BULGE_M,
+		"TOWER_BULGE_K": CloudTower.BULGE_K, "TOWER_ERODE": CloudTower.ERODE, "TOWER_SHARP": CloudTower.SHARP,
+		"TOWER_TURRET_M": CloudTower.TURRET_M, "TOWER_TURRET_K": CloudTower.TURRET_K}
 	for k in want:
 		if not is_equal_approx(_const(src, k), float(want[k])):
 			return "%s = %s in the shader, %s in CloudTower" % [k, _const(src, k), want[k]]
@@ -121,3 +123,41 @@ func test_the_drawn_tower_is_flown_through() -> String:
 	if want < 0.2:
 		return "the test point should be inside the tower (%.2f)" % want
 	return "" if got >= want - 1e-6 else "the physics must include the drawn tower (%.3f < %.3f)" % [got, want]
+
+
+func test_the_column_is_broad_and_lumpy() -> String:
+	# a 2 km cell: 1.5 km from the axis at 40 % height is still cloud on average (a broad cumulonimbus, not a pillar:
+	# the old 0.75 core ended at ~1.4 km), and round that ring the density varies (turrets), it is no smooth cylinder
+	CloudShape.ensure()
+	var cell := {"center": Vector2.ZERO, "radius": 2000.0, "strength": 1.0}
+	var lo := 1.0
+	var hi := 0.0
+	var sum := 0.0
+	for i in 32:
+		var a := TAU * float(i) / 32.0
+		var d := CloudTower.density(Vector3(cos(a) * 1500.0, sin(a) * 1500.0, Z0 + 0.4 * (TOP - Z0)), cell, Z0, TOP, Vector2.ZERO)
+		lo = minf(lo, d)
+		hi = maxf(hi, d)
+		sum += d
+	if sum / 32.0 < 0.2:
+		return "the column should be broad: mean density %.2f at 1.5 km from a 2 km cell's axis" % (sum / 32.0)
+	return "" if hi - lo > 0.3 else "the tower's edge should be lumpy (density %.2f..%.2f round one ring)" % [lo, hi]
+
+
+func test_haze_thins_with_height() -> String:
+	var vol := FileAccess.get_file_as_string("res://world/volumetric_clouds.gdshader")
+	if not is_equal_approx(_const(vol, "HAZE_H"), CloudLook.HAZE_H):
+		return "HAZE_H = %s in the shader, %s in CloudLook" % [_const(vol, "HAZE_H"), CloudLook.HAZE_H]
+	if not vol.contains("haze_height_mean(ro.z, ro.z + rd.z * th)"):
+		return "the clouds' haze must use the path's mean height"
+	if absf(CloudLook.haze_height_mean(0.0, 0.0) - 1.0) > 1e-6 or absf(CloudLook.haze_height_mean(-50.0, 0.0) - 1.0) > 1e-3:
+		return "full haze at sea level"
+	var low := CloudLook.haze_height_mean(0.0, 1000.0)
+	var mid := CloudLook.haze_height_mean(3000.0, 6000.0)
+	var high := CloudLook.haze_height_mean(10000.0, 11000.0)
+	if not (low > mid and mid > high and mid < 0.35 and high < 0.05):
+		return "haze must fall with height (%.2f, %.2f, %.2f)" % [low, mid, high]
+	# symmetric in its ends and continuous at the short-path switch
+	if absf(CloudLook.haze_height_mean(3000.0, 6000.0) - CloudLook.haze_height_mean(6000.0, 3000.0)) > 1e-6:
+		return "the mean must not depend on the ray's direction"
+	return "" if absf(CloudLook.haze_height_mean(2000.0, 2001.5) - CloudLook.haze_height_mean(2000.0, 2000.5)) < 1e-3 else "the mean jumps at short paths"

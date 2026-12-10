@@ -25,4 +25,14 @@ static func scenes() -> Dictionary:
 			"setup": {"airport": "VOCI", "start": "stand", "stand": "B5", "cold": true, "time_h": 17.6, "visibility_m": 25000.0},
 			"props": {"controls/parking_brake": true},  # a latching hardware switch (off) would release it: no ramp crew
 			"cam": [9.0, 8.0, 2.6], "aim": [0.0, -1.5, 1.0], "fov": 52.0},
+		# The Caravan spans 15.9 m to the Cessna's 11: the camera sits about 1.4 times further out.
+		"film_c208_ghats": {"weather": "Fair", "view": "chase",
+			"setup": {"aircraft": "c208", "airport": "VAAV", "start": "air", "air_ft": 3000.0, "air_nm": 6.0, "time_h": 17.3, "visibility_m": 30000.0},
+			"cam": [-30.0, -16.0, 9.0], "aim": [8.0, 0.0, -1.0], "cam_end": [-19.0, -24.0, 5.0], "aim_end": [12.0, 0.0, -1.5], "fov": 56.0},
+		"film_c208_gate": {"weather": "Fair", "view": "chase", "agl": true,
+			"setup": {"aircraft": "c208", "airport": "VOCI", "start": "stand", "stand": "B5", "cold": true, "time_h": 17.6, "visibility_m": 25000.0},
+			"props": {"controls/parking_brake": true},
+			# a tracked drift (cam -> cam_end, kept on the aircraft), not the orbit: the orbit pivots 48 m ahead, so the
+			# near aircraft slid out of frame and the stand sign came in front
+			"cam": [1.0, 12.5, 3.2], "aim": [0.5, -0.5, 1.2], "cam_end": [9.0, 10.5, 2.8], "aim_end": [0.5, -1.0, 1.2], "fov": 56.0},
 	}

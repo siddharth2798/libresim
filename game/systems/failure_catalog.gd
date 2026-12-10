@@ -5,7 +5,8 @@ extends RefCounted
 ## beyond the first adds "engine_<n>" and "engine_partial_<n>" (read by FdmNode). Each id is a Props flag "failures/<id>" read
 ## by the owning module (engine_piston/fdm_node, systems/*, instruments/gyros, avionics/*).
 ## "systems.profile" "airliner" merges in AIRLINER_EXTRA (same-named category gets the entries added, others appended; engine
-## fires per engine); its "failures.disabled" hides the piston ones (AIRLINER_HIDDEN).
+## fires per engine); its "failures.disabled" hides the piston ones (AIRLINER_HIDDEN). "failures.add" lists OPTIONAL entries
+## (turboprop: flame-out, chip light, tank valves, starter, standby alternator) and "failures.labels" renames entries.
 ## Used by the start-screen failures page, the in-flight panel (F9) and the random-failure scheduler (failure_manager.gd).
 
 const CATEGORIES := [
@@ -87,6 +88,32 @@ const AIRLINER_EXTRA := [
 ## Piston-only failures an airliner profile hides, to be listed in its aircraft.json "failures.disabled".
 const AIRLINER_HIDDEN := ["mag_left", "mag_right", "vacuum_pump", "ai", "hi", "tc", "alternator"]
 
+## Optional failures [category, id, label] an aircraft lists by id in aircraft.json "failures.add" (the C208B's turboprop set);
+## each id is appended to its category (made at the end when absent). Readers are generic, any aircraft may list them:
+##   flameout, fuel_valve_left / _right  systems/fuel.gd (a flame-out cuts the fuel for FuelSystem.FLAMEOUT_S: the engine stays
+##                                       out until the igniters relight it; a stuck valve stops that wing tank feeding)
+##   starter, standby_alt                systems/electrical.gd (the starter contactor never closes; the standby alternator is off)
+##   chip_detector                       ui/notifications.gd: the CHIP DETECTOR caution (metal in the oil; the engine keeps running)
+##   oil_pressure, itt_hot,              fdm/turboprop_faults.gd through fdm/fdm_turboprop_props.gd (oil loss: feathering and
+##   prop_governor_fine / _coarse        seizure; hot section: less power, more ITT; governor fails fine: the overspeed
+##                                       governor holds; fails coarse: the blades go toward feather)
+##   ahrs, ap                            glass panel and GFC 700 (ui/gauges/g1000_pfd.gd red X, systems/gfc700_inputs.gd)
+## "failures.labels" {id: label} renames any entry for that aircraft (the C208B's "alternator" is its starter-generator).
+const OPTIONAL := [
+	["Engine", "flameout", "Engine flame-out (relight possible)"],
+	["Engine", "chip_detector", "Chip detector light (metal in the oil)"],
+	["Engine", "oil_pressure", "Oil pressure loss (propeller feathers, engine seizes later)"],
+	["Engine", "itt_hot", "Hot section damage (power loss, high ITT)"],
+	["Engine", "prop_governor_fine", "Propeller governor fails fine (overspeed governor holds)"],
+	["Engine", "prop_governor_coarse", "Propeller governor fails coarse (blades go toward feather)"],
+	["Fuel", "fuel_valve_left", "Left tank fuel valve stuck closed"],
+	["Fuel", "fuel_valve_right", "Right tank fuel valve stuck closed"],
+	["Electrical", "starter", "Starter (will not crank)"],
+	["Electrical", "standby_alt", "Standby alternator"],
+	["Avionics", "ahrs", "AHRS (attitude and heading on the PFD)"],
+	["Autopilot", "ap", "Autopilot (disconnects, cannot be engaged)"],
+]
+
 ## Scheduled-failure trigger modes (flight setup).
 const MODES := ["Off", "At start", "After time", "Above altitude", "Above airspeed"]
 const MODE_UNITS := ["", "", "min", "ft AGL", "kt"]
@@ -103,13 +130,15 @@ static func categories() -> Array:
 	var key := "%s/%d/%s" % [def.id, n, "airliner" if airliner else "ga"]
 	if _cache.has(key):
 		return _cache[key]
-	var off: Array = def.section("failures").get("disabled", [])
+	var sec := def.section("failures")
+	var off: Array = sec.get("disabled", [])
+	var names: Dictionary = sec.get("labels", {})
 	var out := []
-	for c in _base(airliner, n):
+	for c in _with_optional(_base(airliner, n), sec.get("add", [])):
 		var items := []
 		for f in c[1]:
 			if not (f[0] in off):
-				items.append(f)
+				items.append([f[0], str(names[f[0]])] if names.has(f[0]) else f)
 		if c[0] == "Engine" and n > 1:
 			var first := []
 			var more := []
@@ -149,6 +178,25 @@ static func _base(airliner: bool, engines: int) -> Array:
 				found = true
 		if not found:
 			out.append([x[0], items])
+	return out
+
+
+## `base` with the OPTIONAL entries whose ids are in `add` (aircraft.json "failures.add"), in OPTIONAL order; an unknown id is ignored.
+static func _with_optional(base: Array, add: Array) -> Array:
+	if add.is_empty():
+		return base
+	var out := base.duplicate(true)
+	for o in OPTIONAL:
+		if not (o[1] in add):
+			continue
+		var cat: Array = []
+		for c in out:
+			if c[0] == o[0]:
+				cat = c
+		if cat.is_empty():
+			cat = [o[0], []]
+			out.append(cat)
+		cat[1].append([o[1], o[2]])
 	return out
 
 

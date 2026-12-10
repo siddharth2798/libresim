@@ -82,6 +82,15 @@ def test_pieces_face_out_and_stay_under_their_top():
         assert all(c1[2] == lm.BAND_STRUCT for c1 in acc.c1), name  # plain painted, no windows
 
 
+def test_dome_is_never_taller_than_a_hemisphere():
+    # a high published top goes into the finial (a stupa pinnacle, a cross), not into an egg-shaped dome
+    acc, em = emit()
+    lm.dome(em, 0, 0, 30.0, 12.0, 60.0, (200, 200, 200), drum=8.0, finial_rgb=(214, 178, 72))
+    dome_top = max(p[1] for p, c0 in zip(acc.pos, acc.c0) if tuple(c0[:3]) == (200, 200, 200))
+    assert dome_top <= 30.0 + 8.0 + 6.0 + 1e-6, dome_top
+    assert abs(max(p[1] for p in acc.pos) - 60.0) < 1e-6  # the finial still reaches the published top
+
+
 def test_bowl_stands_face_up_and_walls_out():
     for roof in ("none", "partial", "full"):
         acc, em = emit()

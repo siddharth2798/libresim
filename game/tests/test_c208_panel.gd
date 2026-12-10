@@ -134,9 +134,12 @@ func test_c208_eis_ranges_and_alerts() -> String:
 	if err == "" and absf(G1000Data.shown("ftlb", 1355.8179) - 1000.0) > 0.01:
 		err = "torque conversion"
 	_flying_props()
+	Props.set_v("failures/chip_detector", true)
 	var alerts := []
 	G1000Alerts.collect(alerts)
 	var texts := alerts.map(func(a): return a[0])
+	if err == "" and not ["CHIP DETECTOR", 1] in alerts:
+		err = "the chip detector failure is no amber caution: %s" % [alerts]
 	for want in ["VOLTAGE LOW", "ITT", "LEFT FUEL LOW", "FUEL SELECT OFF", "STARTER ON"]:
 		if err == "" and not want in texts:
 			err = "alert %s missing from %s" % [want, texts]

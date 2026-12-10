@@ -1,12 +1,13 @@
 {
   "_doc": "Panel of the Cessna 208B Grand Caravan EX (layout schema in ui/instrument_panel.gd): free rects. pfd_l and mfd are full-rect Display scripts drawn in an 800x600 design space (ui/gauges/g1000_pfd.gd, g1000_mfd.gd, G1000 NXi style); the co-pilot PFD in the 3D cockpit is a second spot showing the same item (cockpit.spots.pfd_r with \"item\": \"pfd_l\"), so the panel draws one PFD. Standby: round ASI, attitude and altimeter (the C172 gauges, ranges from aircraft.json limits). radios: tuning stack (ui/gauges/radio_stack.gd; the G1000 bars show the same frequencies); switches: ui/gauges/c208_switch_row.gd. The cockpit.spots in aircraft.json say where each item sits on the 3D panel.",
-  "size": [1632, 1096],
+  "size": [1632, 1200],
   "gauges": {
     "pfd_l": {"script": "res://ui/gauges/g1000_pfd.gd", "kind": "display", "rect": [8, 8, 800, 600]},
     "mfd": {"script": "res://ui/gauges/g1000_mfd.gd", "kind": "display", "rect": [824, 8, 800, 600]},
     "sby_asi": {"script": "res://ui/gauges/asi_gauge.gd", "rect": [8, 616, 190, 190]},
     "sby_ai": {"script": "res://ui/gauges/attitude_gauge.gd", "rect": [206, 616, 190, 190]},
-    "sby_alt": {"script": "res://ui/gauges/altimeter_gauge.gd", "rect": [404, 616, 190, 190]}
+    "sby_alt": {"script": "res://ui/gauges/altimeter_gauge.gd", "rect": [404, 616, 190, 190]},
+    "afcs": {"script": "res://ui/gauges/g1000_afcs_keys.gd", "kind": "display", "rect": [8, 1096, 640, 96]}
   },
   "radios": {"script": "res://ui/gauges/radio_stack.gd", "rect": [602, 616, 1022, 380]},
   "switches": {"script": "res://ui/gauges/c208_switch_row.gd", "rect": [8, 1004, 1616, 84]},
@@ -16,10 +17,11 @@
     "standby": {"label": "Standby instruments", "items": ["sby_asi", "sby_ai", "sby_alt"], "anchor": "tr", "height": 0.12, "on": false},
     "minimap": {"label": "Mini-map", "items": ["minimap"], "anchor": "tl", "height": 0.30, "on": false},
     "radios": {"label": "Radio stack", "items": ["radios"], "anchor": "rc", "height": 0.25, "on": false},
-    "switches": {"label": "Switch row", "items": ["switches"], "anchor": "bc", "height": 0.07, "on": false}
+    "switches": {"label": "Switch row", "items": ["switches"], "anchor": "bc", "height": 0.07, "on": false},
+    "afcs": {"label": "Autopilot keys (GFC 700)", "items": ["afcs"], "anchor": "bc", "height": 0.08, "on": true}
   },
   "overlay": {
-    "Full": [{"items": ["pfd_l", "mfd", "sby_asi", "sby_ai", "sby_alt", "radios", "switches"], "anchor": "bc", "height": 0.55}],
+    "Full": [{"items": ["pfd_l", "mfd", "sby_asi", "sby_ai", "sby_alt", "radios", "switches", "afcs"], "anchor": "bc", "height": 0.6}],
     "Split": [{"items": ["pfd_l"], "anchor": "bl", "height": 0.40}, {"items": ["mfd"], "anchor": "br", "height": 0.40}],
     "Compact": [{"items": ["pfd_l"], "anchor": "bl", "height": 0.32}],
     "Minimal": [{"items": ["pfd_l"], "anchor": "tr", "height": 0.2}]

@@ -5,6 +5,7 @@ extends RefCounted
 
 const Row = preload("res://ui/gauges/switch_row.gd")
 const Fcu = preload("res://ui/cockpit_tip_fcu.gd")
+const Afcs = preload("res://ui/cockpit_tip_afcs.gd")
 
 const NAMES := {
 	"thr_l": "Thrust lever 1", "thr_r": "Thrust lever 2", "rev_l": "Reverser 1", "rev_r": "Reverser 2",
@@ -21,6 +22,7 @@ const NAMES := {
 	"apu_master": "APU master", "apu_start": "APU start",
 	"wing_anti_ice": "Wing anti-ice", "eng1_anti_ice": "Engine 1 anti-ice", "eng2_anti_ice": "Engine 2 anti-ice",
 	"autobrake_lo": "Autobrake LO", "autobrake_med": "Autobrake MED", "autobrake_max": "Autobrake MAX",
+	"panel_lights": "Panel lights",
 }
 const SWITCH_NAMES := {
 	"BAT": "Battery", "ALT": "Alternator", "AVN": "Avionics", "BCN": "Beacon", "LAND": "Landing light",
@@ -132,7 +134,7 @@ static func title(id: String) -> String:
 		var side := "left" if "_l_" in id else "right"
 		var part := "brake" if id.ends_with("_brake") else "pedal"
 		return "%s %s %s" % [_who(id), side, part]
-	var glare: String = Fcu.title(id)
+	var glare: String = Fcu.title(id) + Afcs.title(id)
 	return glare if glare != "" else str(NAMES.get(id, id.replace("_", " ").capitalize()))
 
 
@@ -141,7 +143,7 @@ static func control_line(drive: String, bindings: Dictionary) -> String:
 	var bits := []
 	var seen := {}
 	for t in terms:
-		for action in KEYS.get(str(t[1]), []):
+		for action in KEYS.get(str(t[1]), Afcs.actions(str(t[1]))):
 			var slots: Array = bindings.get(action, [])
 			if slots.is_empty():
 				continue
@@ -150,7 +152,7 @@ static func control_line(drive: String, bindings: Dictionary) -> String:
 				continue
 			seen[label] = true
 			bits.append(label)
-	var how: String = Fcu.hint(drive)
+	var how: String = Fcu.hint(drive) + Afcs.hint(drive)
 	if how != "":
 		bits.append(how)
 	if not bits.is_empty():
@@ -184,6 +186,8 @@ static func _one(path: String, value: Variant) -> String:
 	var glare: String = Fcu.state(path, value)
 	if glare != "":
 		return glare
+	if Afcs.owns(path):
+		return Afcs.state(path, value)
 	match path:
 		"controls/parking_brake":
 			return "Set" if _on(value) else "Off"

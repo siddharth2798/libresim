@@ -48,11 +48,13 @@ def foot(cx, cy, r, z0, z1):
 
 
 def dome(em, cx, cy, z0, d, top, rgb, drum=None, finial_rgb=(214, 178, 72)):
-    """A drum then a dome of diameter d whose finial tip is at absolute height top."""
+    """A drum then a dome of diameter d whose finial tip is at absolute height top. The dome rises at most a
+    hemisphere (r); height beyond that goes into the finial, which becomes a spire (a stupa's pinnacle, a cross)."""
     r = d * 0.5
     fin = min(max(0.12 * d, 0.8), 4.0)
     drum = r * 0.45 if drum is None else drum
-    hd = max(top - z0 - fin - drum, r * 0.5)  # dome rise above the drum
+    hd = min(max(top - z0 - fin - drum, r * 0.5), r)  # dome rise above the drum, never taller than a hemisphere
+    fin = max(top - z0 - drum - hd, fin)
     prof = [(r * 1.04, 0.0), (r * 1.04, drum * 0.92), (r, drum)]
     prof += [(r * math.cos(a), drum + hd * math.sin(a)) for a in (0.35, 0.7, 1.0, 1.25, 1.45)]
     n = 16 if d >= 6.0 else 10

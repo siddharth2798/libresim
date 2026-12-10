@@ -9,7 +9,10 @@ extends Node
 ## "leak_kg_per_h" (what a leaking tank loses).
 ## Inputs: controls/fuel/selector (1 left, 2 right, 3 both; the dial order is ORDER), controls/fuel/shutoff
 ##         (true = closed), fuel/tank_kg (per tank, from the FDM),
-##         failures/fuel_leak_left / _right (true -> the tanks on that side drain extra).
+##         failures/fuel_leak_left / _right (true -> the tanks on that side drain extra),
+##         failures/fuel_valve_left / _right (with "tank_valves": that wing's valve stays closed whatever its switch),
+##         failures/flameout (rising edge: no fuel reaches the engine for FLAMEOUT_S, past the line fuel, so the flame goes
+##         out; a turboprop then relights only with its igniters on, ignition ON or the starter; the flag stays set until repaired).
 ## Outputs: fuel/feed (per tank, fractions summing to 1), fuel/leak_kgs (per tank), fuel/available.
 
 const DEFAULTS := {"feed": "selector", "line_s": 6.0, "unusable_kg_per_tank": 4.08, "leak_kg_per_h": 13.6}
@@ -17,11 +20,14 @@ const DEFAULTS := {"feed": "selector", "line_s": 6.0, "unusable_kg_per_tank": 4.
 const TICK_HZ := 60.0  # docs/USAGE.md "Tick rates"
 const ORDER := [1, 3, 2]  # selector values in dial order, left to right: LEFT, BOTH, RIGHT
 const LABELS := {1: "LEFT", 2: "RIGHT", 3: "BOTH"}
+const FLAMEOUT_S := 1.0  # fuel interruption of a flame-out (failures/flameout)
 
 var _p := DEFAULTS.duplicate()
 var _tick := TickRate.new(TICK_HZ)
 var _sides: Array[String] = []  # per tank: left | right | centre
 var _line := 0.0
+var _flameout_was := false
+var _flameout_t := 0.0  # s of fuel interruption left
 
 
 func _ready() -> void:
@@ -61,7 +67,8 @@ func update(dt: float) -> void:
 		var has_fuel: bool = kg is Array and i < kg.size() and float(kg[i]) > float(_p.unusable_kg_per_tank)
 		var fed: bool = _p.feed == "all" or sel == 3 or (sel == 1 and _sides[i] == "left") or (sel == 2 and _sides[i] == "right")
 		if valves:
-			fed = _sides[i] == "centre" or Props.get_b("controls/fuel/%s_tank" % _sides[i], true)
+			fed = _sides[i] == "centre" or (Props.get_b("controls/fuel/%s_tank" % _sides[i], true) \
+				and not Props.get_b("failures/fuel_valve_" + _sides[i]))
 		var w := 1.0 if has_fuel and fed and not closed else 0.0
 		feed.append(w)
 		total += w
@@ -74,7 +81,12 @@ func update(dt: float) -> void:
 		_line = maxf(_line - dt, 0.0)
 	Props.set_v("fuel/feed", feed)
 	Props.set_v("fuel/leak_kgs", leak)
-	Props.set_v("fuel/available", total > 0.0 or _line > 0.0)
+	var flameout := Props.get_b("failures/flameout")
+	if flameout and not _flameout_was:
+		_flameout_t = FLAMEOUT_S
+	_flameout_was = flameout
+	_flameout_t = maxf(_flameout_t - dt, 0.0) if _flameout_t > 0.0 else 0.0
+	Props.set_v("fuel/available", (total > 0.0 or _line > 0.0) and _flameout_t <= 0.0)
 
 
 ## Saved props from before the selector lost its OFF position (value 0): the selector goes to BOTH and the
@@ -91,8 +103,9 @@ func save_key() -> String:
 
 
 func save_state() -> Dictionary:
-	return {"line": _line}
+	return {"line": _line, "flameout": _flameout_was}  # a flame-out that already happened does not happen again on load
 
 
 func load_state(d: Dictionary) -> void:
 	_line = float(d.get("line", _line))
+	_flameout_was = bool(d.get("flameout", Props.get_b("failures/flameout")))

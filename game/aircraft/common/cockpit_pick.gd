@@ -9,8 +9,8 @@ extends RefCounted
 ##   continuous pair (exactly two rows, the ends of a range) -> current slid by drag_dy along that range.
 ##     Pointer up (negative drag_dy) moves toward the higher end. DRAG_PX covers the whole range.
 ## A lever's "kind" in aircraft.json overrides that guess: "toggle", "step", "drag", "select" (writes its "select" value, or
-## "off" (default 0) when the drive already holds it: the EFIS option buttons) and "knob" (CockpitKnob: drag turns it
-## in detents, a click pushes it, Shift+click pulls it). "momentary": true gives the pivot a short press on a click
+## "off" (default 0) when the drive already holds it: the EFIS option buttons), "pulse" (adds 1 to an int counter: the
+## C208 GFC 700 keys) and "knob" (CockpitKnob: drag turns it in detents, a click pushes it, Shift+click pulls it). "momentary": true gives the pivot a short press on a click
 ## (CockpitLevers) instead of following the latched value. "values": a step lever walks that list in its order, Shift+click
 ## back, "hold" springs back (CockpitPickStep: the C172 magneto key and fuel selector). "pick": false = shown moving, never
 ## picked (the C172 yokes follow controls/pitch and roll, which the keyboard writes every frame). "drag_sign": -1 turns a
@@ -81,6 +81,8 @@ static func commit(item: Dictionary, drag_dy: float = 0.0, back: bool = false) -
 		"toggle":  # said so in aircraft.json: flips even a switch whose prop was never set (reads 0.0, not a bool)
 			var cur: Variant = read_current(drive)
 			write_drive(drive, not (bool(cur) if cur is bool else float(cur) >= 0.5))
+		"pulse":  # one press = one bump of an int counter another module watches (the GFC 700 keys, G1000AfcsKeys.bump)
+			Props.set_v(drive, int(Props.get_v(drive, 0)) + 1)
 		"select":
 			var want = item.get("select", 1.0)
 			var off = item.get("off", 0.0)

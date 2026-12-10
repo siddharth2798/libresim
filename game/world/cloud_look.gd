@@ -14,6 +14,7 @@ const SUBJECT_FAR_M := 300.0
 const BUBBLE := 1.5  # radius of the cloud-free pocket, in camera-to-aircraft distances
 const VERT := 0.3  # in-cloud light is this much brighter looking straight up (darker straight down)
 const SUN_FLOOR := 0.26  # diffuse "sun" energy kept in cloud (the sun stays dim: no shadows, no disc)
+const HAZE_H := 2500.0  # m: scale height of the visibility's haze in the clouds' aerial perspective (volumetric_clouds)
 const GLOW := 0.22  # share of the sun colour added as a soft glow towards the sun inside cloud
 const SUN_KEEP := 0.6  # outside views: share of the direct sun kept in cloud (the rest is scattered): no blown-out white
 const EXPOSURE_CAP := 1.1  # outside views: the auto-exposure multiplier is held to this in cloud (it only brightened grey)
@@ -21,6 +22,16 @@ const GROUND_DARK := 0.5  # in cloud the ambient from below (ground bounce) is t
 const DIM := 0.25  # outside views: bright cloud interior is darkened by up to this much ...
 const BLUE := Color(0.9, 0.95, 1.06)  # ... and cooled, so the white aircraft stands out from it
 const WISP_ALPHA := 0.24  # peak opacity of a cloud wisp at full density
+
+
+## Mean of exp(-z / HAZE_H) between heights z0 and z1 (m AMSL; below sea level counts as 0): how much of the low air's
+## haze lies along a path between them (1 at sea level, ~0.2 between 3 and 6 km). Twin of the shader's haze_height_mean.
+static func haze_height_mean(z0: float, z1: float) -> float:
+	var a := maxf(z0, 0.0)
+	var b := maxf(z1, 0.0)
+	if absf(b - a) < 1.0:
+		return exp(-a / HAZE_H)
+	return HAZE_H * (exp(-a / HAZE_H) - exp(-b / HAZE_H)) / (b - a)
 
 
 ## 0..1 how far the in-cloud look applies for a camera cloud density (continuous, no switch).

@@ -80,6 +80,10 @@ const GROUPS := {
 	"turboprop_fuel": ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"],
 	"inertial_separator": ["inertial_separator"],
 	"standby_alt": ["standby_alt"],
+	# GFC 700 AFCS (C208B; systems/gfc700.gd consumes the controls/afcs/* counters, AFCS_PULSES)
+	"afcs": ["afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_bc", "afcs_alt", "afcs_vs", "afcs_flc",
+		"afcs_vnv", "afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_cws",
+		"afcs_hdg_left", "afcs_hdg_right", "afcs_hdg_sync", "afcs_alt_up", "afcs_alt_down", "afcs_crs_left", "afcs_crs_right"],
 }
 
 ## Press actions that flip a bool prop.
@@ -130,7 +134,14 @@ const TOGGLES := {
 }
 ## Press actions that bump a counter prop: a request another module acts on (world/ground_ops.gd watches them).
 const PULSES := {"taxi_route": "controls/ground/taxi_req", "pushback": "controls/ground/push_req",
-	"passenger_doors_all": "controls/doors/passenger_all_req", "cargo_doors_all": "controls/doors/cargo_all_req"}
+	"passenger_doors_all": "controls/doors/passenger_all_req", "cargo_doors_all": "controls/doors/cargo_all_req",
+	# GFC 700 keys: one counter per key, each bump is one press (systems/gfc700.gd)
+	"afcs_ap": "controls/afcs/ap", "afcs_fd": "controls/afcs/fd", "afcs_yd": "controls/afcs/yd", "afcs_hdg": "controls/afcs/hdg",
+	"afcs_nav": "controls/afcs/nav", "afcs_apr": "controls/afcs/apr", "afcs_bc": "controls/afcs/bc", "afcs_alt": "controls/afcs/alt",
+	"afcs_vs": "controls/afcs/vs", "afcs_flc": "controls/afcs/flc", "afcs_vnv": "controls/afcs/vnv",
+	"afcs_nose_up": "controls/afcs/nose_up", "afcs_nose_dn": "controls/afcs/nose_dn", "afcs_disc": "controls/afcs/disc",
+	"afcs_ga": "controls/afcs/ga", "afcs_lvl": "controls/afcs/lvl", "afcs_bank": "controls/afcs/bank",
+	"afcs_hdg_sync": "controls/afcs/hdg_sync"}
 ## Ground operations, offered by every aircraft: their own section on the Controls page (keyboard and joystick).
 const GROUND := ["taxi_route", "pushback", "jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle",
 	"door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle", "door_cargo_aft_toggle", "ground_crew_toggle"]
@@ -176,6 +187,10 @@ const KNOBS := {
 	"fcu_vs_up": ["controls/fcu/vs_fpm", 100.0, -6000.0, 6000.0, false], "fcu_vs_down": ["controls/fcu/vs_fpm", -100.0, -6000.0, 6000.0, false],
 	"baro_up": ["controls/baro/hpa", 1.0, 945.0, 1050.0, false, "weather/qnh_hpa"],
 	"baro_down": ["controls/baro/hpa", -1.0, 945.0, 1050.0, false, "weather/qnh_hpa"],
+	# G1000 HDG / ALT SEL knobs; the CRS knob turns a counter systems/gfc700.gd moves the CDI source's OBS by
+	"afcs_hdg_right": ["controls/g1000/hdg_bug_deg", 1.0, 0.0, 359.0, true], "afcs_hdg_left": ["controls/g1000/hdg_bug_deg", -1.0, 0.0, 359.0, true],
+	"afcs_alt_up": ["controls/g1000/alt_sel_ft", 100.0, 0.0, 30000.0, false], "afcs_alt_down": ["controls/g1000/alt_sel_ft", -100.0, 0.0, 30000.0, false],
+	"afcs_crs_right": ["controls/afcs/crs_turn", 1.0, -1.0e6, 1.0e6, false], "afcs_crs_left": ["controls/afcs/crs_turn", -1.0, -1.0e6, 1.0e6, false],
 }
 ## Latching switches (a joystick button that stays down): action -> [prop, value when off, value when on, sync].
 ## They act on both edges. `sync` is what the hardware position does when first seen (flight start, pad plugged in):
@@ -222,7 +237,7 @@ const SEEDS := {
 	"signs": {"controls/signs/seatbelts": false, "controls/signs/no_smoking": false},
 }
 ## Held buttons (a joystick button is down or not; no press edge).
-const HELD_BUTTONS := ["reverse", "apu_start", "pedal_disc", "starter_motor"]
+const HELD_BUTTONS := ["reverse", "apu_start", "pedal_disc", "starter_motor", "afcs_cws"]  # afcs_cws: GFC 700 control wheel steering
 
 static var _owner := {}
 

@@ -25,7 +25,8 @@ extends RefCounted
 ##   adds yaw damping (d_cnr): what lets opposite rudder stop a spin.
 ##   d_cm [[alpha rad, delta], ...]: added to the pitching moment coefficient: the tables' Cm is linear in alpha, which
 ##   past the stall gives nose-down moments no real aircraft has at 60-90 deg, and unbounded ones (+-5.6) at 180 deg. The
-##   rows span -180..180 deg so the sum is bounded, small at 180 deg and continuous through it.
+##   rows span -180..180 deg so the sum is bounded, small at 180 deg and continuous through it. d_cm_flap (optional, same
+##   form) is added x flap deg / flap_ref_deg: the flapped wing's stalled wake and downwash on the tail (the c208).
 ##   Both are 0 until past the stall (d_cm from its first row, the strip from kink_alpha), so cruise, climb and the approach
 ##   are unchanged; the stall itself changes a little (the C172's d_cm starts at 15 deg).
 ## "slipstream": the propeller's spiral slipstream hits one side of the fin (a clockwise propeller seen from behind: the
@@ -114,6 +115,8 @@ func apply_post_stall(sums: Dictionary, alpha: float, ctx: Dictionary) -> void:
 	sums.ROLL += table(post_stall.get("d_clr", []), alpha) * r_hat * q_s * ctx["metrics/bw-ft"]
 	sums.YAW += table(post_stall.get("d_cnr", []), alpha) * r_hat * q_s * ctx["metrics/bw-ft"]
 	var dcm := table(post_stall.get("d_cm", []), alpha)
+	if post_stall.has("d_cm_flap"):  # more nose-down past the stall with flaps out, x flap deg / flap_ref_deg
+		dcm += table(post_stall.d_cm_flap, alpha) * float(ctx.get("fcs/flap-pos-deg", 0.0)) / float(post_stall.get("flap_ref_deg", 30.0))
 	if dcm != 0.0:
 		sums.PITCH += q_s * ctx["metrics/cbarw-ft"] * dcm
 

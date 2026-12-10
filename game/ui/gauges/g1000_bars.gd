@@ -47,19 +47,10 @@ static func _gps_leg(d: Display) -> void:
 	d.txt(Vector2(480, 20), "%03d°" % posmod(roundi(Props.get_f("avionics/gps/brg_mag")), 360), 15, Display.MAGENTA)
 
 
-## AFCS status line (y 40..62): the autopilot's lateral mode, AP / FD state, vertical mode. Blank boxes without an
-## autopilot publishing ap/fma/* (no GFC 700 model yet).
+## AFCS status line (y 40..62): the GFC 700 modes in the Garmin layout (g1000_afcs.gd). Blank boxes without an autopilot
+## publishing ap/fma/*.
 static func afcs(d: Display) -> void:
-	var r := Rect2(250, TOP_H + 1, 300, 22)
-	d.fill(r, Color(0.05, 0.05, 0.06))
-	d.frame(r, EDGE, 1.0)
-	d.line(Vector2(350, r.position.y), Vector2(350, r.end.y), EDGE, 1.0)
-	d.line(Vector2(450, r.position.y), Vector2(450, r.end.y), EDGE, 1.0)
-	var cy := r.get_center().y
-	d.txt(Vector2(300, cy), str(Props.get_v("ap/fma/lateral", "")).get_slice("\n", 0), 13, Display.GREEN, 0)
-	var ap := "AP" if Props.get_b("ap/ap1") else ("FD" if Props.get_b("ap/fd") else "")
-	d.txt(Vector2(400, cy), ap, 14, Display.GREEN, 0)
-	d.txt(Vector2(500, cy), str(Props.get_v("ap/fma/vertical", "")).get_slice("\n", 0), 13, Display.GREEN, 0)
+	G1000Afcs.bar(d)
 
 
 ## PFD bottom bar (y 574..600): outside air temperature, transponder code and mode, local time.

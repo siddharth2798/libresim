@@ -130,7 +130,7 @@ func _process(dt: float) -> void:
 
 ## A push / pull knob watches its two motion counters (CockpitKnob.motion_path): [push path, pull path]; others get none.
 static func init_motion(item: Dictionary, id: String) -> void:
-	if not (item.get("push") is Dictionary or item.get("pull") is Dictionary):
+	if not (item.get("push") is Dictionary or item.get("pull") is Dictionary or item.has("push_pulse") or item.has("pull_pulse")):
 		return
 	item["id"] = id
 	item["motion"] = [CockpitKnob.motion_path(id, false), CockpitKnob.motion_path(id, true)]

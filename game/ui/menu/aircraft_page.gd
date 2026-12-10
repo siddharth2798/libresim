@@ -239,7 +239,8 @@ func _update_weight() -> void:
 	if in_kg:
 		txt += "Fuel %d kg ≈ %.1f h at cruise" % [int(gal), maxf(gal - float(pl.get("reserve_kg", 1800.0)), 0.0) / float(pl.get("cruise_kgh", 2500.0))]
 	else:
-		txt += "Fuel %d gal ≈ %.1f h at 75 %% power" % [int(gal), maxf(gal - float(pl.get("reserve_gal", 3.0)), 0.0) / float(pl.get("cruise_gph", 9.0))]
+		var at := "75 % power" if AircraftDef.load_def(str(_ac.get("id", ""))).engine_type() == "piston" else "cruise"  # turboprop: cruise burn
+		txt += "Fuel %d gal ≈ %.1f h at %s" % [int(gal), maxf(gal - float(pl.get("reserve_gal", 3.0)), 0.0) / float(pl.get("cruise_gph", 9.0)), at]
 	var wb := WeightBalance.compute(_ac, s, _cfg)
 	if not wb.is_empty():
 		var cgu := str(_ac.cg_envelope.get("cg_unit", "in"))

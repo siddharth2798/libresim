@@ -228,7 +228,10 @@ func test_the_tab_ring_has_every_enabled_button_once_and_back_last() -> String:
 	sheet.add_page(p)
 	add_child(sheet)
 	_nodes.append(sheet)
-	var want: Array = p.challenge_btns.values() + [p.aircraft_btns["c172"]] + p.view_btns.values() + [sheet.back_btn]
+	var flying: Array = p.aircraft_btns.values().filter(func(b): return not (b as Button).disabled)  # spot_juhu: the C172 and the Caravan
+	if not p.aircraft_btns["c172"] in flying or p.aircraft_btns["a320"] in flying:
+		return "spot_juhu is flown in the light aircraft, not the A320"
+	var want: Array = p.challenge_btns.values() + flying + p.view_btns.values() + [sheet.back_btn]
 	var first: Control = p.challenge_btns[p.challenge_btns.keys()[0]]
 	var seen: Array[Control] = [first]
 	var c := first

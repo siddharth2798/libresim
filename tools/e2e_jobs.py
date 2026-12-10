@@ -53,6 +53,21 @@ def jobs():
         ("par", "failures_VAPO", "normal", ["--airport=VAPO", "--runway=28", "--air=3000", "--e2e=failures", "--e2e_timeout=500"]),
         ("par", "nav_VABB27", "normal", b27 + ["--air=1500", "--e2e=nav"]),
         ("par", "nav_VAPO28", "normal", ["--airport=VAPO", "--runway=28", "--air=1500", "--e2e=nav"]),
+    ]
+    # the Cessna 208B Caravan: the generic scenarios (no piston cold start: sc_flight.coldstart works the mixture and magnetos)
+    c208 = ["--aircraft=c208", "--airport=VAPO", "--runway=28"]
+    out += [
+        ("par", "c208_rwy_VAPO28", "normal", c208 + ["--e2e=spawn"]),
+        ("par", "c208_air_VAPO", "normal", c208 + ["--air=1500", "--e2e=spawn"]),
+        ("par", "c208_stand_VAPO", "normal", ["--aircraft=c208", "--airport=VAPO", "--stand", "--e2e=spawn"]),
+        ("par", "c208_takeoff_VAPO28", "normal", c208 + ["--e2e=takeoff"]),
+        ("par", "c208_handsoff", "normal", c208 + ["--air=3000", "--weather=clear", "--wind=270/0", "--e2e=handsoff"]),
+        ("par", "c208_failures_VAPO", "normal", c208 + ["--air=3000", "--e2e=failures", "--e2e_timeout=500"]),
+        ("par", "c208_replay", "normal", c208 + ["--air=1500", "--e2e=replay"]),
+        ("par", "c208_saveload", "normal", c208 + ["--air=1500", "--e2e=saveload"]),
+        ("par", "c208_panels", "normal", c208 + ["--e2e=panels"]),
+    ]
+    out += [
         ("perf", "perf_medium", "normal", b27 + ["--air=1500", "--quality=medium", "--e2e=perf"]),
         ("perf", "perf_high", "normal", b27 + ["--air=1500", "--quality=high", "--e2e=perf"]),
     ]

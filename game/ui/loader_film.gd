@@ -7,7 +7,8 @@ extends TextureRect
 
 
 const FPS := 24.0  # the clips are shot at this rate with game time locked to it (tools/shoot_loader_films.sh)
-const AIRCRAFT: Array[String] = ["a320", "c172"]
+const AIRCRAFT: Array[String] = ["a320", "c172", "c208"]
+const DEFAULT_AIRCRAFT := "c172"  # an aircraft with no clips of its own plays the Cessna's
 const PLACES: Array[String] = ["ghats", "gate"]
 const TITLES := {"ghats": "The Western Ghats", "gate": "At the gate  ·  Kochi"}
 ## One clip per aircraft and place, aircraft-major: index = aircraft * PLACES.size() + place.
@@ -44,10 +45,13 @@ func _ready() -> void:
 	visible = false
 
 
-## Which clip a flight opens on: the aircraft's own clips (an A320, else the Cessna's), by how it starts.
-## `airport` is kept for callers; no clip depends on it now.
+## Which clip a flight opens on: the aircraft's own clips (A320 family by prefix, else by id, else the Cessna's), by how
+## it starts. `airport` is kept for callers; no clip depends on it now.
 static func clip_for(aircraft: String, _airport: String, start: String = "") -> int:
-	var a := 0 if aircraft.to_lower().begins_with("a320") else 1
+	var id := aircraft.to_lower()
+	if id.begins_with("a320"):
+		id = "a320"
+	var a := AIRCRAFT.find(id) if id in AIRCRAFT else AIRCRAFT.find(DEFAULT_AIRCRAFT)
 	var place := "gate" if start == "stand" else "ghats"
 	return a * PLACES.size() + PLACES.find(place)
 
