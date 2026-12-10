@@ -1,0 +1,99 @@
+name: Tests
+
+# Runs the checks that need no generated data (data/ is gitignored and takes hours to build):
+#   python  - the tools/ self-tests (tools/test_*.py, tools/package/test_*.py)
+#   godot   - the whole Godot suite on a clean checkout, headless and muted, TEST_SKIP_DATA=1
+# Tests that need data/processed (runways, airports, navaids, challenges) are left out through
+# game/tests/needs_data.gd; the summary says how many. They still run in a local `tools/test_all.sh`,
+# which stays the gate before a commit (CLAUDE.md "Tests"). Details: docs/USAGE.md "Automated tests".
+# Manual only for now (Actions tab -> Tests -> Run workflow). Add `push:` / `pull_request:` here once it is
+# green on this repository's runners.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.7.2"  # keep in step with GODOT_VERSION in run.sh
+
+jobs:
+  python:
+    name: Python tool tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: System packages (GDAL bindings come from apt, as in README.md)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gdal-bin python3-gdal python3-venv
+      - name: Python environment
+        run: |
+          python3 -m venv --system-site-packages tools/.venv
+          tools/.venv/bin/pip install --quiet -r tools/requirements.txt
+      - name: Run every tools/**/test_*.py
+        run: |
+          fail=0
+          for t in tools/test_*.py tools/package/test_*.py; do
+            echo "::group::$t"
+            tools/.venv/bin/python "$t" || { echo "::error::$t failed"; fail=1; }
+            echo "::endgroup::"
+          done
+          exit $fail
+
+  godot:
+    name: Godot suite (no data/)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries for the headless editor binary
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libfontconfig1 libx11-6 libxcursor1 libxi6 libxrandr2 libxinerama1 libgl1 libasound2t64
+      - name: Godot ${{ env.GODOT_VERSION }} (checksum checked)
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p "$HOME/.local/share/godot" "$HOME/.local/bin"
+          cd "$HOME/.local/share/godot"
+          curl -fsSL -o "$name.zip" "$base/$name.zip"
+          curl -fsSL -o SHA512-SUMS.txt "$base/SHA512-SUMS.txt"
+          grep " $name.zip\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -oq "$name.zip"
+          ln -sf "$PWD/$name" "$HOME/.local/bin/godot"
+          "$HOME/.local/bin/godot" --version
+      - name: Import the project (a fresh checkout has no .godot cache; one retry, the importer can crash once)
+        run: |
+          for i in 1 2; do
+            "$HOME/.local/bin/godot" --headless --audio-driver Dummy --import --path game && exit 0
+            echo "import attempt $i failed"
+          done
+          exit 1
+      - name: Test suite
+        env:
+          TEST_SKIP_DATA: "1"
+        run: tools/test_all.sh
+      - name: Say what was left out
+        if: always()
+        run: |
+          godot="$HOME/.local/bin/godot"
+          count() { "$godot" --headless --audio-driver Dummy --path game res://tests/run_tests.tscn -- --list | grep '^LIST_END' | awk '{print $2}'; }
+          all=$(TEST_SKIP_DATA=0 count)
+          ran=$(TEST_SKIP_DATA=1 count)
+          {
+            echo "### Godot suite"
+            echo "Ran **$ran** of **$all** tests; **$((all - ran))** need generated data (data/processed) and were left out (game/tests/needs_data.gd)."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the job logs when something failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: .cache/tests/logs
+          retention-days: 7

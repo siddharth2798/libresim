@@ -9,6 +9,7 @@ const Merge := preload("res://tests/parallel/par_merge.gd")
 const Cache := preload("res://tests/parallel/par_cache.gd")
 const Rss := preload("res://tests/parallel/par_rss.gd")
 const Runner := preload("res://tests/run_tests.gd")
+const NeedsData := preload("res://tests/needs_data.gd")
 const GB := 1024 * 1024 * 1024
 
 
@@ -152,6 +153,42 @@ func test_post_fx_puts_unset_engine_properties_back_unset() -> String:
 	if err != "":
 		return err
 	return "" if left.is_empty() else "left behind: %s" % ", ".join(left.map(func(k): return "%s=%s" % [k, Props.get_v(k)]))
+
+
+func test_the_no_data_skip_list_names_real_suites_and_tests() -> String:
+	var bad := []
+	var paths: Array = NeedsData.SUITES + NeedsData.TESTS.keys()
+	for path in paths:
+		if not path in Runner.SUITES or not ResourceLoader.exists(path):
+			bad.append("%s is not a suite of run_tests.gd" % path)
+	for path in NeedsData.TESTS:
+		var scr = load(path) if ResourceLoader.exists(path) else null
+		if not scr is Script:
+			continue
+		var have := (scr as Script).get_script_method_list().map(func(m): return str(m.name))
+		for t in NeedsData.TESTS[path]:
+			if not t in have:
+				bad.append("%s::%s no longer exists" % [path.get_file(), t])
+	return "; ".join(bad.slice(0, 8))
+
+
+## Skipping is opt-in: a plain run (tools/test_all.sh) runs every test, only TEST_SKIP_DATA=1 leaves tests out.
+func test_the_no_data_skip_only_applies_when_asked_for() -> String:
+	var old := OS.get_environment("TEST_SKIP_DATA")
+	var path: String = NeedsData.TESTS.keys()[0]
+	var test: String = NeedsData.TESTS[path][0]
+	var suite: String = NeedsData.SUITES[0]
+	var err := ""
+	OS.set_environment("TEST_SKIP_DATA", "")
+	if NeedsData.skips(path, test) or NeedsData.skips(suite, "test_x") or NeedsData.skips_suite(suite):
+		err = "skipped without TEST_SKIP_DATA"
+	OS.set_environment("TEST_SKIP_DATA", "1")
+	if not NeedsData.skips(path, test) or not NeedsData.skips_suite(suite) or not NeedsData.skips(suite, "test_x"):
+		err = "TEST_SKIP_DATA=1 does not skip a listed test or suite"
+	elif NeedsData.skips(path, "test_not_in_the_list") or NeedsData.skips("res://tests/test_not_a_suite.gd", test):
+		err = "TEST_SKIP_DATA=1 skips more than the list"
+	OS.set_environment("TEST_SKIP_DATA", old)  # restore (unset reads the same as "")
+	return err
 
 
 ## What run_tests --list reports, read here from the same SUITES.
