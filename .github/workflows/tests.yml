@@ -10,6 +10,8 @@ name: Tests
 # green on this repository's runners.
 on:
   workflow_dispatch:
+  push:
+    branches: [ci-workflow]  # TEMPORARY: lets the branch run before the file is on main; remove before merging
 
 permissions:
   contents: read
