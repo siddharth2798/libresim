@@ -19,6 +19,7 @@ const FLIGHT := [
 	["tiller", ["pedal_disc"], "", "pedals disconnect (hold)"],
 	["flaps", ["flaps_up", "flaps_down"], " / ", "flaps"],
 	["speedbrake", ["speedbrake_in", "speedbrake_out"], " / ", "speedbrake in / out"],
+	["speedbrake", ["spoilers_arm"], "", "ground spoilers arm"],
 	["gear", ["gear_toggle"], "", "landing gear"],
 	["brakes", ["brakes", "brake_left", "brake_right"], " · ", "brakes"],
 	["parking_brake", ["parking_brake"], "", "parking brake"],

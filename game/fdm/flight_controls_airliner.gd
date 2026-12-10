@@ -7,7 +7,7 @@ extends FlightControls
 ##   elevator-l/r = -pitch * max, aileron-l = +roll * max, aileron-r = -roll * max, rudder = +yaw * max,
 ##   stabilizer = trim wheel (nose up = toward clip[0]), flaps / slats by lever detent index flap_cmd,
 ##   spoilers by the speedbrake lever (config lever_input_table) and the ground spoilers (on the ground, above
-##   GROUND_SPOILER_MPS, every thrust lever at idle or reverse). Once out, the ground spoilers stay out through a
+##   GROUND_SPOILER_MPS, every thrust lever at idle or reverse, and the lever at ARM or reverse selected). Once out, the ground spoilers stay out through a
 ##   bounce and retract only when a thrust lever leaves idle.
 ##   Speedbrake inhibition (config spoilers.inhibit, see speedbrake_inhibit_cause): the speedbrake panels pull in and
 ##   stay in (speedbrake_inhibited) until the cause has gone and the lever is back below reset_lever_below.
@@ -32,6 +32,8 @@ var stabilizer_deg := 0.0
 var cmd := {}  # surface name -> commanded deg
 var ground_speed := 0.0  # set by FDM
 var thrust_idle := true  # set by FDM: every thrust lever at idle or reverse
+var spoilers_armed := true  # set by FDM from controls/spoilers_armed (the speedbrake lever at ARM); true = standalone tests
+var reverse_selected := false  # set by FDM: every thrust lever in reverse; deploys the ground spoilers without ARM (FCOM)
 var ground_spoilers := false  # latched full deployment; cleared only by a thrust lever off idle
 var speedbrake_inhibited := false  # latched: speedbrake panels held in until the cause has gone and the lever is reset
 var alpha_prot := false  # set by the control law: alpha protection or alpha floor active (last step)
@@ -146,7 +148,7 @@ func _direct() -> void:
 		sb = 0.0
 	if not thrust_idle:
 		ground_spoilers = false
-	elif not airborne and ground_speed > GROUND_SPOILER_MPS:
+	elif not airborne and ground_speed > GROUND_SPOILER_MPS and (spoilers_armed or reverse_selected):
 		ground_spoilers = true
 	var max_deg: float = _sp.get("max_deg", 50.0)
 	for i in _panels.size():

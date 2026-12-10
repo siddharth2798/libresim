@@ -30,6 +30,30 @@ func test_ground_spoilers_latch_through_a_bounce() -> String:
 	return ""
 
 
+## FCOM: the ground spoilers extend at touchdown only with the lever at ARM, or with reverse selected on every engine.
+func test_ground_spoilers_need_arming_or_reverse() -> String:
+	var c := _controls()
+	c.airborne = false
+	c.ground_speed = 40.0
+	c.thrust_idle = true
+	c.spoilers_armed = false
+	c.reverse_selected = false
+	c._direct()
+	if c.ground_spoilers or c.spoiler_cmd[0] > 0.1:
+		return "unarmed, no reverse: the ground spoilers must stay in (%.1f)" % c.spoiler_cmd[0]
+	c.reverse_selected = true
+	c._direct()
+	if not c.ground_spoilers or c.spoiler_cmd[0] < 49.0:
+		return "reverse selected must deploy them without ARM (%.1f)" % c.spoiler_cmd[0]
+	var d := _controls()
+	d.airborne = false
+	d.ground_speed = 40.0
+	d.thrust_idle = true
+	d.spoilers_armed = true
+	d._direct()
+	return "" if d.ground_spoilers and d.spoiler_cmd[0] >= 49.0 else "armed: the ground spoilers did not deploy"
+
+
 func test_slats_lead_and_flaps_lead() -> String:
 	var c := _controls()
 	c.flap_cmd = 1

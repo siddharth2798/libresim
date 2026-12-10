@@ -31,6 +31,45 @@ func test_pick_detent_steps_and_wraps() -> String:
 	return ""
 
 
+## The A320 speedbrake lever: pulled aft (toward the pilot, pointer down) it extends; forward of RET it reaches ARM.
+func test_speedbrake_lever_direction_and_arm() -> String:
+	var spec: Dictionary = AircraftDef.load_def("a320").section("cockpit").get("levers", {}).get("speedbrake", {})
+	if spec.is_empty():
+		return "no speedbrake lever in aircraft.json"
+	var item := {"drive": spec.drive, "map": spec.map, "drag_sign": spec.get("drag_sign", 1.0), "kind": spec.get("kind", "")}
+	Props.set_v("controls/speedbrake", 0.0)
+	Props.set_v("controls/spoilers_armed", false)
+	CockpitPick._slide_item(item, 40.0)  # pointer down
+	var out := Props.get_f("controls/speedbrake")
+	Props.set_v("controls/speedbrake", 0.0)
+	CockpitPick._slide_item(item, -40.0)  # pointer up from RET
+	var armed := Props.get_b("controls/spoilers_armed")
+	var held := Props.get_f("controls/speedbrake")
+	var lever := CockpitLevers.read_drive(CockpitLevers.parse_drive(str(spec.drive)))
+	var deg: float = ModelDrives.table(spec.map, lever)
+	CockpitPick._slide_item(item, 40.0)  # back down from ARM
+	var disarmed := not Props.get_b("controls/spoilers_armed")
+	Props.set_v("controls/speedbrake", 0.0)
+	Props.set_v("controls/spoilers_armed", false)
+	if out < 0.2:
+		return "pointer down must pull the lever aft (extend): %.2f" % out
+	if not armed or held > 0.001 or deg > -1.0:
+		return "pointer up from RET must reach ARM: armed %s lever %.2f deg %.1f" % [armed, held, deg]
+	return "" if disarmed else "pointer down from ARM must leave ARM"
+
+
+func test_speedbrake_keys_reach_arm() -> String:
+	Props.set_v("controls/speedbrake", 0.0)
+	Props.set_v("controls/spoilers_armed", false)
+	ControlSteps.press("speedbrake_in")
+	var armed := Props.get_b("controls/spoilers_armed")
+	ControlSteps.press("speedbrake_out")
+	var back := not Props.get_b("controls/spoilers_armed") and Props.get_f("controls/speedbrake") < 0.001
+	Props.set_v("controls/spoilers_armed", false)
+	Props.set_v("controls/speedbrake", 0.0)
+	return "" if armed and back else "keys: armed %s back at RET %s" % [armed, back]
+
+
 func test_pick_continuous_drag() -> String:
 	var stick := [[-1.0, -20.0], [1.0, 20.0]]
 	var half := -CockpitPick.DRAG_PX * 0.5

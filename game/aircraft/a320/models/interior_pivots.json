@@ -2350,11 +2350,11 @@
    "lag": 0.07
   },
   "speedbrake": {
-   "drive": "controls/speedbrake",
+   "drive": "controls/speedbrake - controls/spoilers_armed",
    "map": [
     [
-     0.0,
-     0.0
+     -0.12,
+     -5.4
     ],
     [
      1.0,

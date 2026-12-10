@@ -46,6 +46,7 @@ func _ready() -> void:
 		r.step()
 		if brake > 0 and r.f.gear.wow:
 			Props.set_v("controls/autobrake", brake)
+			Props.set_v("controls/spoilers_armed", true)
 			Props.set_v("controls/speedbrake", 1.0)
 			Props.set_v("controls/reverse_1", 0.1)
 			Props.set_v("controls/reverse_2", 0.1)

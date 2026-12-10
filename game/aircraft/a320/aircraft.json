@@ -715,7 +715,7 @@
    "boot2_fo_pitch": {"drive": "controls/pitch", "map": [[-1.0, -5.714285714285714], [1.0, 5.714285714285714]], "lag": 0.07},
    "boot3_fo_roll": {"drive": "controls/roll", "map": [[-1.0, -12.857142857142858], [1.0, 12.857142857142858]], "lag": 0.07},
    "boot3_fo_pitch": {"drive": "controls/pitch", "map": [[-1.0, -10.285714285714286], [1.0, 10.285714285714286]], "lag": 0.07},
-   "speedbrake": {"drive": "controls/speedbrake", "map": [[0.0, 0.0], [1.0, 45.0]], "rate": 70.0},
+   "speedbrake": {"drive": "controls/speedbrake - controls/spoilers_armed", "kind": "drag", "drag_sign": -1.0, "map": [[-0.12, -5.4], [1.0, 45.0]], "rate": 70.0},
    "flaps_lever": {"drive": "controls/flaps", "map": [[0.0, 0.0], [1.0, 14.0], [2.0, 14.0], [3.0, 28.0], [4.0, 42.0], [5.0, 56.0]], "rate": 80.0},
    "gear_lever": {"drive": "controls/gear", "map": [[0.0, 0.0], [1.0, 50.0]], "rate": 150.0},
    "parking_brake": {"drive": "controls/parking_brake", "map": [[0.0, 0.0], [1.0, 90.0]], "rate": 240.0},

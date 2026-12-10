@@ -17,7 +17,7 @@ const LABELS := {
 	"throttle_1_up": "Thrust lever 1 up", "throttle_1_down": "Thrust lever 1 down",
 	"throttle_2_up": "Thrust lever 2 up", "throttle_2_down": "Thrust lever 2 down",
 	"throttle_detent_up": "Thrust levers: next detent up", "throttle_detent_down": "Thrust levers: next detent down",
-	"reverse": "Thrust reverse (hold)", "speedbrake_out": "Speedbrake out", "speedbrake_in": "Speedbrake in",
+	"reverse": "Thrust reverse (hold)", "speedbrake_out": "Speedbrake out", "speedbrake_in": "Speedbrake in", "spoilers_arm": "Ground spoilers ARM / disarm",
 	"gear_toggle": "Landing gear up / down", "autobrake_next": "Autobrake cycle",
 	"engine_master_1": "Engine 1 master", "engine_master_2": "Engine 2 master", "engine_mode_next": "Engine mode cycle",
 	"apu_master": "APU master", "apu_start": "APU start (hold)",

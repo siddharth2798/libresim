@@ -55,6 +55,7 @@ static func start_state(fdm: FDM, cold: bool, air := false) -> void:
 	for k in ["controls/engine_mode", "controls/autobrake"]:
 		Props.set_v(k, 0)
 	Props.set_v("controls/speedbrake", 0.0)
+	Props.set_v("controls/spoilers_armed", false)
 	Props.set_v("controls/apu_master", false)
 	Props.set_v("controls/apu_start", false)
 
