@@ -26,7 +26,7 @@ const HELD := ["pitch_down", "pitch_up", "roll_left", "roll_right", "yaw_left", 
 const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mouse_yoke",
 	"master", "avionics", "fuel_selector", "fuel_shutoff", "beacon", "nav_lights", "strobes",
 	"landing_light", "taxi_light", "pitot_heat",
-	"throttle_detent_up", "throttle_detent_down", "speedbrake_out", "speedbrake_in", "gear_toggle",
+	"throttle_detent_up", "throttle_detent_down", "speedbrake_out", "speedbrake_in", "spoilers_arm", "gear_toggle",
 	"autobrake_next", "engine_master_1", "engine_master_2", "engine_mode_next", "apu_master",
 	"fcu_ap1", "fcu_ap2", "fcu_athr", "fcu_loc", "fcu_appr", "fcu_ap_disc", "fcu_athr_disc", "fcu_spd_mach", "fcu_trk_fpa",
 	"master_warn", "fcu_metric_alt", "fcu_alt_1000", "efis_fd", "efis_ls", "baro_std", "nd_mode_next", "nd_range_up", "nd_range_down", "nd_filter_next", "anti_ice_wing", "anti_ice_eng_1", "anti_ice_eng_2",
@@ -114,6 +114,7 @@ static func _add_airliner_defaults(t: Dictionary) -> void:
 	t.reverse = [spec(KEY_KP_MULTIPLY), spec(KEY_X, false, true)]
 	t.speedbrake_out = [spec(KEY_BACKSLASH)]
 	t.speedbrake_in = [spec(KEY_SLASH)]
+	t.spoilers_arm = [spec(KEY_SLASH, false, true)]  # Ctrl+/: ground spoilers ARM on or off (also / with the lever at RET)
 	t.gear_toggle = [spec(KEY_G, false, true)]
 	t.autobrake_next = [spec(KEY_A, false, true)]
 	t.engine_master_1 = [spec(KEY_E, false, true)]

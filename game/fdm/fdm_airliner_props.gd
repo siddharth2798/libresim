@@ -15,6 +15,7 @@ static func read(f: FDM) -> void:
 	if c is AirlinerControls:
 		c.gear_cmd = 1 if Props.get_v("controls/gear", 1) else 0
 		c.speedbrake_cmd = Props.get_f("controls/speedbrake")
+		c.spoilers_armed = Props.get_b("controls/spoilers_armed")
 		c.landing_light_l = 1.0 if Props.get_b("controls/lights/landing") else 0.0
 		c.landing_light_r = c.landing_light_l
 	var g := f.gear

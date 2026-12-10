@@ -83,7 +83,7 @@
   {"name": "Landing", "items": [
    {"text": "Landing gear - DOWN", "prop": "controls/gear", "eq": 1},
    {"text": "Flaps - FULL (CONF 3 for light weights or a strong crosswind)", "prop": "fdm/flap_lever", "range": [4, 5]},
-   {"text": "Speedbrake lever - RETRACTED (ground spoilers deploy by themselves at touchdown)", "prop": "controls/speedbrake", "range": [0.0, 0.05]},
+   {"text": "Ground spoilers - ARM (speedbrake lever forward past RET; they deploy at touchdown only when armed, or with reverse)", "all": [{"prop": "controls/spoilers_armed", "eq": true}, {"prop": "controls/speedbrake", "range": [0.0, 0.05]}]},
    {"text": "Nose light - T.O., RWY TURN OFF lights - ON", "all": [{"prop": "controls/lights/takeoff", "eq": true}, {"prop": "controls/lights/rwy_turnoff", "eq": true}]},
    {"text": "Approach speed - Vapp, stabilised by 1,000 ft"}
   ]},

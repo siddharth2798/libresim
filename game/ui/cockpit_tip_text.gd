@@ -35,7 +35,7 @@ const KEYS := {
 	"controls/throttle_2": ["throttle_2_up", "throttle_2_down", "throttle_detent_up", "reverse"],
 	"controls/pitch": ["pitch_down", "pitch_up"], "controls/roll": ["roll_left", "roll_right"],
 	"controls/yaw": ["yaw_left", "yaw_right"], "controls/flaps": ["flaps_down", "flaps_up"],
-	"controls/speedbrake": ["speedbrake_out", "speedbrake_in"], "controls/gear": ["gear_toggle"],
+	"controls/speedbrake": ["speedbrake_out", "speedbrake_in", "spoilers_arm"], "controls/gear": ["gear_toggle"],
 	"controls/parking_brake": ["parking_brake"], "controls/engine_mode": ["engine_mode_next"],
 	"controls/engine_master_1": ["engine_master_1"], "controls/engine_master_2": ["engine_master_2"],
 	"controls/brake_left": ["brake_left"], "controls/brake_right": ["brake_right"],
@@ -198,6 +198,8 @@ static func _one(path: String, value: Variant) -> String:
 		"controls/flaps":
 			return ["0", "1", "1+F", "2", "3", "FULL"][clampi(int(round(_num(value))), 0, 5)]
 		"controls/speedbrake":
+			if Props.get_b("controls/spoilers_armed") and _num(value) <= 0.001:
+				return "ARM (ground spoilers armed)"
 			return _span(_num(value), "In", "Full")
 		"controls/autobrake":
 			return ["Off", "LO", "MED", "MAX"][clampi(int(round(_num(value))), 0, 3)]

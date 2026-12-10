@@ -254,12 +254,15 @@ func _airliner_inputs() -> void:
 	var vn := velocity_ned()
 	fcs.ground_speed = Vector2(vn.x, vn.y).length()
 	var idle := true
+	var reverse := not units.is_empty()
 	for i in units.size():
 		var e := units[i].engine
 		var lever: float = e.lever if e is EngineTurbineFadec else e.throttle
 		fcs.thrust_lever[i] = lever
 		idle = idle and lever <= 0.05
+		reverse = reverse and lever < -0.05
 	fcs.thrust_idle = idle
+	fcs.reverse_selected = reverse
 
 
 ## All engines' throttle levers to one position (trim, tests).

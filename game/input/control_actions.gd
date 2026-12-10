@@ -51,7 +51,7 @@ const GROUPS := {
 	"thrust_levers": ["throttle_1_up", "throttle_1_down", "throttle_2_up", "throttle_2_down",
 		"throttle_detent_up", "throttle_detent_down", "throttle", "throttle_2"],  # lever 1 axis = "throttle" (also in group throttle)
 	"reverse": ["reverse"],
-	"speedbrake": ["speedbrake_out", "speedbrake_in", "speedbrake"],
+	"speedbrake": ["speedbrake_out", "speedbrake_in", "speedbrake", "spoilers_arm"],
 	"gear": ["gear_toggle", "gear_switch"],
 	"autobrake": ["autobrake_next", "autobrake_btv", "autobrake_low", "autobrake_2", "autobrake_3", "autobrake_hi"],
 	"engine_master": ["engine_master_1", "engine_master_2", "engine_master_1_switch", "engine_master_2_switch"],
@@ -88,7 +88,7 @@ const GROUPS := {
 
 ## Press actions that flip a bool prop.
 const TOGGLES := {
-	"parking_brake": "controls/parking_brake",
+	"parking_brake": "controls/parking_brake", "spoilers_arm": "controls/spoilers_armed",
 	"engine_master_1": "controls/engine_master_1", "engine_master_2": "controls/engine_master_2",
 	"apu_master": "controls/apu_master",
 	"anti_ice_wing": "controls/anti_ice/wing", "anti_ice_eng_1": "controls/anti_ice/eng_1", "anti_ice_eng_2": "controls/anti_ice/eng_2",
@@ -219,7 +219,7 @@ const RAMP_SEEDS := {"controls/door_open": false, "systems/door_pos": 0.0, "cont
 	"controls/ground/crew_away": false}
 ## Initial Props of a group (only set when the prop does not exist yet); aircraft.json "defaults" wins.
 const SEEDS := {
-	"speedbrake": {"controls/speedbrake": 0.0}, "gear": {"controls/gear": 1}, "autobrake": {"controls/autobrake": 0},
+	"speedbrake": {"controls/speedbrake": 0.0, "controls/spoilers_armed": false}, "gear": {"controls/gear": 1}, "autobrake": {"controls/autobrake": 0},
 	"engine_mode": {"controls/engine_mode": 0}, "apu": {"controls/apu_master": false, "controls/apu_start": false},
 	"rudder_trim": {"controls/rudder_trim": 0.0}, "tiller": {"controls/tiller": 0.0, "controls/pedal_disc": false},
 	"anti_ice": {"controls/anti_ice/wing": false, "controls/anti_ice/eng_1": false, "controls/anti_ice/eng_2": false, "controls/anti_ice/probe": true},

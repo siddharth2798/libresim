@@ -78,7 +78,7 @@
       }, "a320": {
         "summary": "A gusty crosswind across runway {runway} at Pune on a hot afternoon, {xwind_kt} kt steady and {gust_xwind_kt} kt in the gusts: close to the A320's limit of 33 kt. Fly it by hand to a landing within 3° of the runway line.",
         "goal": "Land on the centreline with the nose within 3° of the runway line (the gear's side load limit), in the touchdown zone, and keep it straight on the roll-out.",
-        "learn": ["Vapp: Vls plus a third of the headwind, at least 5 kt", "Stable by {stable_ft} ft", "Crab on final, de-crab in the flare", "Touchdown on the centreline, nose on the runway line", "Touchdown zone and sink rate", "Roll-out: spoilers, reversers, autobrake"],
+        "learn": ["Vapp: Vls plus a third of the headwind, at least 5 kt", "Stable by {stable_ft} ft", "Crab on final, de-crab in the flare", "Touchdown on the centreline, nose on the runway line", "Touchdown zone and sink rate", "Arm the ground spoilers on final", "Roll-out: spoilers, reversers, autobrake"],
         "minutes": 5,
         "vars": {"vapp": "round(vref*0.968+clampf(headwind_kt/3.0,5.0,15.0))", "stable_ft": 500, "left_cross_m": 30},
         "setup": {"air_ft": 1650.0, "air_nm": 5.0, "air_kt": 160.0,
@@ -385,9 +385,9 @@
       }, "a320": {
         "summary": "A {runway_m:100} m strip at {elev_ft:10} ft on the Sahyadri plateau, on a hot afternoon: density altitude about {da_ft:100} ft, true airspeed {tas_pct} % above indicated. Not a runway an airline could use: this is an A320 flown light (about 46.5 tonnes, almost no fuel and a few passengers), by hand, with max autobrake and reverse. Touch down in the first 400 m and stop before the red line.",
         "goal": "Land the light A320 by hand at Vapp {vapp} kt, touch down in the first 400 m of runway {runway} and stop before the red line, {stop_m} m in: max autobrake and full reverse as soon as you are down.",
-        "learn": ["Light weight: Vapp {vapp} kt","Density altitude: more true airspeed, a longer roll", "Stable by {stable_ft} ft", "Touch down early: the zone is the first 400 m", "Select MAX autobrake, full reverse on the ground", "Stopping point"],
+        "learn": ["Light weight: Vapp {vapp} kt","Density altitude: more true airspeed, a longer roll", "Stable by {stable_ft} ft", "Touch down early: the zone is the first 400 m", "Arm the ground spoilers, select MAX autobrake, full reverse on the ground","Stopping point"],
         "minutes": 5,
-        "crash_tip": "Thin air and a short runway: CONF FULL early, Vapp {vapp} kt, a steady 3° path to the first 150 m, thrust to idle at 20 ft, then autobrake MAX and full reverse the moment the wheels are down.",
+        "crash_tip": "Thin air and a short runway: CONF FULL early, Vapp {vapp} kt, a steady 3° path to the first 150 m, thrust to idle at 20 ft, then autobrake MAX and full reverse the moment the wheels are down. Arm the ground spoilers on final (speedbrake lever forward past RET).",
         "stop_m": 1000,
         "fit": {"landing_m": 1000, "safety_factor": 1.15},
         "vars": {"vapp": "round(vref*0.854+clampf(headwind_kt/3.0,5.0,15.0))", "vso_w": "vso*0.854", "stable_ft": 500, "left_cross_m": 25},

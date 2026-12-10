@@ -62,6 +62,7 @@ func start(s: Dictionary) -> void:
 	_ias_f = s.ias
 	alt_hold_ft = s.hw
 	Props.set_v("controls/autobrake", 0)
+	Props.set_v("controls/spoilers_armed", true)  # the landing checklist arms the ground spoilers
 	Props.set_v("controls/parking_brake", false)
 
 

@@ -54,8 +54,9 @@ def rows():
             out.append(dict(name=f"{part}_{seat}_pitch", objs=[], at=at, axis=RIGHT, kind="rotate", lag=0.07, children=[f"{part}_{seat}_roll"],
                             drive="controls/pitch", map=[[-1.0, -16.0 * f], [1.0, 16.0 * f]], note="pitch (+ = stick aft)"))
     out += [
-        dict(name="speedbrake", objs=["SpdBrk"], at=(-16.3871, -0.0813, -0.301), axis=RIGHT, kind="rotate", drive="controls/speedbrake",
-             map=[[0.0, 0.0], [1.0, 45.0]], rate=70.0, note="+ = aft (extended)"),
+        dict(name="speedbrake", objs=["SpdBrk"], at=(-16.3871, -0.0813, -0.301), axis=RIGHT, kind="rotate", drive="controls/speedbrake - controls/spoilers_armed",
+             map=[[-0.12, -5.4], [1.0, 45.0]], rate=70.0,
+             note="+ = aft (extended); the ARM stop is 5.4 deg forward of RET (controls/spoilers_armed)"),
         dict(name="flaps_lever", objs=["FlapsLever", "FlapsLever_low"], at=(-16.3871, 0.0799, -0.2825), axis=RIGHT, kind="rotate",
              drive="controls/flaps", map=[[0.0, 0.0], [1.0, 14.0], [2.0, 14.0], [3.0, 28.0], [4.0, 42.0], [5.0, 56.0]], rate=80.0,
              note="detent index 0,1,1+F,2,3,FULL; 14 deg per lever slot (1 and 1+F share one); + = aft"),

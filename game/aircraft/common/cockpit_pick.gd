@@ -14,9 +14,12 @@ extends RefCounted
 ## (CockpitLevers) instead of following the latched value. "values": a step lever walks that list in its order, Shift+click
 ## back, "hold" springs back (CockpitPickStep: the C172 magneto key and fuel selector). "pick": false = shown moving, never
 ## picked (the C172 yokes follow controls/pitch and roll, which the keyboard writes every frame). "drag_sign": -1 turns a
-## drag round (the C172 trim wheel: pulling its top toward you, pointer down, is nose up).
+## drag round (the C172 trim wheel: pulling its top toward you, pointer down, is nose up; the A320 speedbrake lever: pulling
+## it aft toward you extends it, and past RET forward it reaches ARM, which sets controls/spoilers_armed).
 
 const DRAG_PX := 140.0
+const ARM_PROP := "controls/spoilers_armed"
+const ARM_BELOW := 0.06  # lever value (RET 0, ARM about -0.12) past which a drag has reached ARM
 const CLICK_PX := 4.0  # pointer travel below which a knob grab is a click
 const PRESS_S := 0.18  # a momentary pushbutton stays in this long
 
@@ -53,7 +56,10 @@ static func write_drive(drive: String, value: Variant) -> void:
 	if terms.size() == 2 and float(terms[1][0]) < 0.0:
 		var v := float(value)
 		Props.set_v(str(terms[0][1]), v if v >= 0.0 else 0.0)
-		Props.set_v(str(terms[1][1]), 0.0 if v >= 0.0 else -v)
+		if str(terms[1][1]) == ARM_PROP:  # the A320 speedbrake lever: forward of RET is ARM, a switch not a range
+			Props.set_v(ARM_PROP, v < -ARM_BELOW)
+		else:
+			Props.set_v(str(terms[1][1]), 0.0 if v >= 0.0 else -v)
 		return
 	if terms.size() == 2 and float(terms[1][0]) > 0.0:
 		var n := int(round(float(value)))
@@ -243,7 +249,7 @@ static func _integral(x: Variant) -> bool:
 static func _slide(map: Array, current: float, drag_dy: float) -> float:
 	var lo := float(map[0][0])
 	var hi := float(map[1][0])
-	var v := current - drag_dy * (hi - lo) / DRAG_PX
+	var v := clampf(current, minf(lo, hi), maxf(lo, hi)) - drag_dy * (hi - lo) / DRAG_PX
 	return clampf(v, minf(lo, hi), maxf(lo, hi))
 
 

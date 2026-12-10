@@ -11,7 +11,7 @@ const RESLOW_FPS := 20.0
 const HIGH_M := 60.0  # above this height (about 200 ft) the contacts are not looked at
 const SLOW_POLL_S := 0.19  # config, damage events and failures are looked at every sixth 30 Hz poll (5 Hz)
 const WATCH := [  # [name, property, quantum (0 = integer / text), minimum seconds between two changes]
-	["flaps", "controls/flaps", 0.0, 0.0], ["gear", "controls/gear", 0.0, 0.0], ["speedbrake", "controls/speedbrake", 0.25, 0.0],
+	["flaps", "controls/flaps", 0.0, 0.0], ["gear", "controls/gear", 0.0, 0.0], ["speedbrake", "controls/speedbrake", 0.25, 0.0], ["spoilers_armed", "controls/spoilers_armed", 0.0, 0.0],
 	["autobrake", "controls/autobrake", 0.0, 0.0], ["reverse1", "controls/reverse_1", 0.5, 0.0], ["reverse2", "controls/reverse_2", 0.5, 0.0],
 	["parking_brake", "controls/parking_brake", 0.0, 0.0], ["ap1", "ap/ap1", 0.0, 0.0], ["ap2", "ap/ap2", 0.0, 0.0],
 	["athr", "ap/athr_active", 0.0, 0.0], ["fma_lat", "ap/fma/lateral", 0.0, 0.0], ["fma_vert", "ap/fma/vertical", 0.0, 0.0],

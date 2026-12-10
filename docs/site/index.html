@@ -587,7 +587,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="group only-a320"><td colspan="2">Airliner</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>=</kbd> <kbd>−</kbd></td><td>Thrust lever detent up, down: IDLE, CL, FLX/MCT, TOGA</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>G</kbd> · <kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Gear · autobrake OFF, LO, MED, MAX</td></tr>
-    <tr class="only-a320"><td><kbd>\</kbd> <kbd>/</kbd></td><td>Speedbrake out, in</td></tr>
+    <tr class="only-a320"><td><kbd>\</kbd> <kbd>/</kbd></td><td>Speedbrake out, in (<kbd>/</kbd> from in = ARM)</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>X</kbd></td><td>Reverse thrust (hold)</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd></td><td>AP1, AP2, autothrust, LOC, APPR</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd></td><td>Autopilot disconnect</td></tr>
@@ -1085,13 +1085,15 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>In normal law the sidestick asks for a load factor in pitch and a roll rate in roll. Let go in roll and it holds the bank. Pitch trim follows you. Protections cover angle of attack, high speed, bank, pitch and load factor. A failure can drop the law to alternate or direct. Below about 50 ft the flare law holds the attitude you have set. Keyboard pitch and roll keys are the sidestick.</p>
 <p>Thrust: <kbd>Page Up</kbd> and <kbd>Page Down</kbd> move both levers; <kbd>Alt</kbd>+<kbd>Page Up</kbd> / <kbd>Page Down</kbd> engine 1 alone and <kbd>Alt</kbd>+<kbd>Home</kbd> / <kbd>End</kbd> engine 2; <kbd>Alt</kbd>+<kbd>=</kbd> and <kbd>Alt</kbd>+<kbd>−</kbd> step the detent. Reverse is <kbd>Ctrl</kbd>+<kbd>X</kbd> or <kbd>Num *</kbd>.</p>
 <h4 id="a320-speedbrake">The speedbrake</h4>
-<p>Each press of <kbd>\</kbd> moves the lever a quarter further out and <kbd>/</kbd> brings it back. In flight the panels follow the lever, except that they pull in by themselves when:</p>
+<p>Each press of <kbd>\</kbd> moves the lever a quarter further out and <kbd>/</kbd> brings it back. With the mouse, drag the lever on the pedestal toward you (pointer down) to pull it aft and out, and away from you to push it in. In flight the panels follow the lever, except that they pull in by themselves when:</p>
 <ul>
   <li>the flap lever is at FULL;</li>
   <li>a thrust lever is above MCT (a go-around at TOGA);</li>
   <li>the flight controls protect a high angle of attack.</li>
 </ul>
 <p class="caution"><span class="label">Caution</span>The panels stay in until the cause has gone <strong>and</strong> you have put the lever back in with <kbd>/</kbd>. Bring the lever in before you select FULL. The ground spoilers are separate: they still come out on landing in FULL.</p>
+<h4 id="a320-ground-spoilers">Arming the ground spoilers</h4>
+<p>The lever has one more stop forward of RET: <strong>ARM</strong>. With the lever in, press <kbd>/</kbd> once more (or drag it a little further forward with the mouse) and it moves a few degrees forward; the E/WD memo shows <span class="mono">GND SPLRS ARMED</span>. Press <kbd>\</kbd> (or drag it back) to return to RET. <kbd>Ctrl</kbd>+<kbd>/</kbd> arms and disarms in one key, whatever the lever position; it has its own row on the Controls page ("Ground spoilers ARM / disarm") and can go on a joystick button. Do it on final, with the landing checklist. Armed, the ground spoilers come out at touchdown above about 30 kt with both levers at idle. Unarmed they stay in, unless you select reverse on both engines. The autobrake also waits for them. After you vacate, put the lever back to RET.</p>
 
 <h3 id="a320-start">Cold start</h3>
 <p>A stand or gate start, or a runway start with <em>Cold and dark</em> ticked, begins here. The batteries are on, so the displays work. Engines and masters are off, engine mode NORM, thrust at idle, parking brake set, APU off, lights off. The overhead buttons (battery, generators, fuel pumps, hydraulics, bleed, packs, signs) are clicked in the cockpit, or given a key on the Controls page; <kbd>F2</kbd> Cockpit Preparation walks through them. A runway start without Cold and dark has both engines running: skip to taxi.</p>
@@ -1120,7 +1122,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ol class="steps">
   <li><span><kbd>Ctrl</kbd>+<kbd>L</kbd> landing lights, <kbd>Ctrl</kbd>+<kbd>G</kbd> gear down, <kbd>Ctrl</kbd>+<kbd>A</kbd> autobrake LO or MED.</span></li>
   <li><span>Flaps from clean: <kbd>]</kbd> four times is CONF 3, five times FULL. The checklist allows CONF 3. Be stable near the approach speed on the tape.</span></li>
-  <li><span>Leave the speedbrake in. Ground spoilers come out by themselves above about 30 kt with both levers at idle or in reverse, and stay out through a bounce. For reverse, hold <kbd>Ctrl</kbd>+<kbd>X</kbd> from idle; release and the levers return to idle.</span></li>
+  <li><span>Arm the ground spoilers on final: press <kbd>/</kbd> with the speedbrake already in (the E/WD shows GND SPLRS ARMED). They then come out above about 30 kt with both levers at idle or in reverse, and stay out through a bounce. Without ARM they come out only if you select reverse on both engines. For reverse, hold <kbd>Ctrl</kbd>+<kbd>X</kbd> from idle; release and the levers return to idle.</span></li>
   <li><span>Vacate: speedbrake in, flaps up, landing lights and strobes off.</span></li>
   <li><span>Parked: <kbd>Shift</kbd>+<kbd>B</kbd> brake set, <kbd>Ctrl</kbd>+<kbd>E</kbd> and <kbd>Ctrl</kbd>+<kbd>D</kbd> masters off, beacon off, fuel pumps and seat belt sign off. The Parking and Securing lists cover the rest.</span></li>
 </ol>
@@ -1673,7 +1675,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <ul>
-  <li><strong>What you still do.</strong> Set the autobrake before you land. Pull your levers to idle at RETARD: ground spoilers need both levers at idle or in reverse above about 30 kt. Use reverse and the brakes. Turn autothrust off when you stop. You can disconnect the autopilots any time with <kbd>Ctrl</kbd>+<kbd>Backspace</kbd>.</li>
+  <li><strong>What you still do.</strong> Set the autobrake and arm the ground spoilers (<kbd>/</kbd> with the speedbrake in) before you land. Pull your levers to idle at RETARD: ground spoilers need ARM and both levers at idle or in reverse above about 30 kt. Use reverse and the brakes. Turn autothrust off when you stop. You can disconnect the autopilots any time with <kbd>Ctrl</kbd>+<kbd>Backspace</kbd>.</li>
   <li><strong>If a signal is lost.</strong> If the localizer is lost above 15 ft or the glide slope above 100 ft, the autopilots disconnect with a warning: take over. Below those heights it flies on.</li>
   <li><strong>Go-around.</strong> TOGA in <span class="mono">LAND</span> or <span class="mono">FLARE</span> ends the autoland: <span class="mono">SRS</span>, heading held. TOGA on the roll-out starts the takeoff modes.</li>
   <li><strong>Result.</strong> It usually touches down a few hundred metres past the threshold, close to the centreline, at a gentle sink rate, in calm air and in winds up to 20 kt from any side with light to moderate turbulence.</li>
@@ -1896,7 +1898,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Aamby Valley.</strong> No airline could use this 1,196 m strip: this is a short-field exercise with a light airliner, about 46.5 tonnes. You start 4 nm out at 1,320 ft and 160 kt on the 3° path in gusty, thermal air, 5,100 ft density altitude. Be stable by 500 ft at about 120 kt, aim for the first 150 to 400 m, then <strong>select autobrake MAX before landing and full reverse</strong> as soon as the spoilers are out. The red line is 1,000 m in; stopping before 900 m scores full marks, and with no brakes the airliner runs off the end or stops only metres before it.</li>
   <li><strong>Approach speed (Vapp).</strong> The card gives it: Vls plus a third of the headwind, at least 5 kt and at most 15 kt (135 kt at Pune, 139 at Mumbai, about 120 kt at Aamby at its light weight). The airliner's managed speed adds only 5 kt, so set the speed yourself on the FCU. Be stable by 500 ft at Pune and Aamby Valley and 1,000 ft at Mumbai: CONF FULL, within 15 kt above or 8 kt below Vapp, sinking no faster than 1,000 ft a minute.</li>
   <li><strong>Crosswind technique.</strong> Crab into the wind on final and keep the track on the centreline. At about 30 ft start the flare, line the nose up with the runway using the rudder, and hold the sidestick into the wind to stop the drift. Thrust levers to idle at 20 ft. The gear takes a few degrees of crab at touchdown: more than about 6° between the nose and the track damages it, and more than about 12° folds it, so the nose-off-the-line score is full inside 1.5°.</li>
-  <li><strong>Roll-out.</strong> The ground spoilers come out by themselves with the thrust levers at idle. Select idle reverse and autobrake MED, keep straight with the rudder and the sidestick, and slow to walking pace. Stopping distance is not scored at Pune and Mumbai (the runways are very long); at Aamby Valley it is the main score.</li>
+  <li><strong>Roll-out.</strong> Arm the ground spoilers on final (<kbd>/</kbd> with the speedbrake in); they then come out by themselves with the thrust levers at idle. Select idle reverse and autobrake MED, keep straight with the rudder and the sidestick, and slow to walking pace. Stopping distance is not scored at Pune and Mumbai (the runways are very long); at Aamby Valley it is the main score.</li>
   <li><strong>Scored on</strong> the same items as the Cessna's, with airliner limits: touchdown within the first 300 to 600 m, a sink rate under 300 ft a minute (over about 590 is a hard landing), and your speed against Vapp.</li>
 </ul>
 </div>
@@ -2054,7 +2056,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Engine 1 thrust. Engine 2 is <kbd>Alt</kbd>+<kbd>Home</kbd> <kbd>End</kbd></td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>=</kbd> <kbd>−</kbd></td><td>Thrust detent up / down</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>X</kbd> or <kbd>Num *</kbd></td><td>Reverse</td></tr>
-    <tr class="only-a320"><td><kbd>\</kbd> <kbd>/</kbd></td><td>Speedbrake out / in, a quarter of the travel each press</td></tr>
+    <tr class="only-a320"><td><kbd>\</kbd> <kbd>/</kbd></td><td>Speedbrake out / in, a quarter of the travel each press; <kbd>/</kbd> with the lever already in arms the ground spoilers (ARM), <kbd>\</kbd> disarms</td></tr>
+    <tr class="only-a320"><td><kbd>Ctrl</kbd> <kbd>/</kbd></td><td>Ground spoilers ARM / disarm (toggle)</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>G</kbd> · <kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Gear · autobrake</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>Z</kbd> <kbd>X</kbd></td><td>Rudder trim left / right</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>Y</kbd></td><td>Pedals disconnect (hold)</td></tr>
