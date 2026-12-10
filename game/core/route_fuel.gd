@@ -30,7 +30,7 @@ static func cruise_kt(aircraft: String) -> float:
 static func cruise_kt_of(ac: Dictionary) -> float:
 	var re := RegEx.create_from_string("(\\d+)\\s*KTAS")
 	for row in ac.get("specs", []):
-		if row is Array and row.size() >= 2 and str(row[0]).begins_with("Cruise"):
+		if row is Array and row.size() >= 2 and str(row[0]).to_lower().contains("cruise"):  # "Cruise", "Max cruise" (C208B)
 			var m := re.search(str(row[1]))
 			if m != null:
 				return float(m.get_string(1))

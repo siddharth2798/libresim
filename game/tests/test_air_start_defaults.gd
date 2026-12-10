@@ -154,17 +154,18 @@ func test_air_start_lessons_keep_their_numbers() -> String:
 	var err := ""
 	for lesson in TrainingLogic.load_lessons():
 		var want: Dictionary = lesson.setup
-		_fresh("a320")  # a lesson is written for the c172: the aircraft switches, the numbers are the lesson's
+		var ac := str(lesson.aircraft[0])  # each lesson is written for one aircraft (the C172 or the Caravan)
+		_fresh("a320")  # started from another aircraft: it switches to the lesson's, the numbers are the lesson's
 		Session.apply_air_defaults()
 		TrainingLogic.begin(lesson, "full")
 		var s: Dictionary = Session.setup
 		for key in ["air_ft", "air_nm", "air_kt"]:
-			var own := AircraftDef.load_def("c172").air_start()  # a number the lesson does not give: the C172's own start
+			var own := AircraftDef.load_def(ac).air_start()  # a number the lesson does not give: that aircraft's own start
 			var expect: float = float(want[key]) if want.has(key) else float({"air_ft": own.alt_ft, "air_nm": own.dist_nm, "air_kt": own.kias}[key])
 			if not is_equal_approx(float(s[key]), expect):
 				err = "lesson %s: %s is %s, expected %s" % [lesson.id, key, s[key], expect]
-		if err == "" and s.aircraft != "c172":
-			err = "lesson %s did not switch to the c172 (%s)" % [lesson.id, s.aircraft]
+		if err == "" and s.aircraft != ac:
+			err = "lesson %s did not switch to the %s (%s)" % [lesson.id, ac, s.aircraft]
 		if err == "" and bool(s.air_custom) != (want.has("air_ft") or want.has("air_nm") or want.has("air_kt")):
 			err = "lesson %s: air_custom %s" % [lesson.id, s.air_custom]
 		Session.end_lesson()

@@ -951,6 +951,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#c208-start">Starting the engine</a>
   <a href="#c208-fly">Takeoff, cruise, landing</a>
   <a href="#c208-panel">The glass panel</a>
+  <a href="#c208-autopilot">The autopilot</a>
 </nav>
 <p>A single-engine turboprop utility aircraft: a PT6A-140 of 867 shp, a four-blade reversing propeller, a high strut-braced wing with Fowler flaps, a cargo pod and fixed gear. Choose it on the start screen or with <code>--aircraft=c208</code>. The 3D model, cockpit and sounds are libresim's own, made from public figures; it is not a Textron or Garmin product. <kbd>F2</kbd> is the checklist; items the sim can read tick themselves.</p>
 
@@ -958,12 +959,13 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <div class="tbl"><table>
   <thead><tr><th>Item</th><th>Value</th></tr></thead>
   <tbody>
-    <tr><td>Rotate / best angle / best rate</td><td>70 / 85 / 104 KIAS</td></tr>
-    <tr><td>Stall, full flaps / clean (heavy)</td><td>61 / about 78 KIAS</td></tr>
+    <tr><td>Rotate / best angle / best rate / best glide</td><td>70 / 72 / 104 / 95 KIAS</td></tr>
+    <tr><td>Stall, flaps UP / 10° / 20° / FULL (8,750 lb)</td><td>78 / 69 / 63 / 60 KCAS</td></tr>
     <tr><td>Flaps 10 / 20 / FULL (30°)</td><td>175 / 150 / 125 KIAS</td></tr>
     <tr><td>Max operating speed</td><td>175 KIAS</td></tr>
-    <tr><td>Max cruise</td><td>about 180 KTAS at 10,000 ft</td></tr>
-    <tr><td>Engine limits</td><td>Torque 2,397 ft-lb, ITT 850 °C (1,090 °C for 2 s in a start), Ng 101.6 %, prop 1,900 rpm</td></tr>
+    <tr><td>Max cruise</td><td>about 185 KTAS at 10,000 ft (ITT 805 °C)</td></tr>
+    <tr><td>Idle descent, flaps FULL, 78 KIAS</td><td>about 1,200 fpm: plan a normal 3° approach with some power</td></tr>
+    <tr><td>Engine limits</td><td>Torque 2,397 ft-lb, ITT 850 °C (1,090 °C for 2 s in a start), Ng 103.7 %, prop 1,900 rpm</td></tr>
     <tr><td>Max takeoff weight</td><td>3,995 kg (8,807 lb)</td></tr>
     <tr><td>Fuel</td><td>Jet-A, 332 US gal usable in two wing tanks</td></tr>
   </tbody>
@@ -991,9 +993,38 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="c208-fly">Takeoff, cruise, landing</h3>
 <p>Take off with flaps 20°, condition lever HIGH IDLE, propeller 1,900 rpm. Advance the power lever smoothly and watch torque and ITT; the engine is flat rated, so near sea level full lever gives about 2,390 ft-lb. Rotate at 70 KIAS, climb at 85 to 95 KIAS, then flaps 10° above 95 and UP above 110, and climb at 110 to 120 KIAS. The ground roll is about 1,400 ft at full weight. In cruise set 1,600 to 1,900 rpm and cruise torque. Approach with flaps FULL below 125 KIAS at 75 to 85 KIAS; after touchdown pull the power lever into beta and reverse.</p>
+<p><strong>Stalls.</strong> The stall horn sounds about 6 to 9 kt before the stall in every flap setting. Wings level and in balance the Caravan stalls gently: the nose drops and the wings stay nearly level. In a turn the stall speed rises with the bank: about 7 % higher at 30°, 19 % at 45° and 41 % at 60° (flaps UP, full weight: 84, 93 and 110 KCAS). With the ball out (rudder at the break) a wing drops. The real aircraft is not approved for spins; if you hold full aft stick and full rudder anyway, it starts a steep, fast-turning spin. To recover: power IDLE, ailerons neutral, full opposite rudder, stick forward until the rotation stops, then rudder neutral and ease out of the dive.</p>
 
 <h3 id="c208-panel">The glass panel</h3>
-<p>Two primary flight displays and a multi-function display in the style of a G1000 NXi. The PFD shows attitude, the speed tape with the V-speed bugs, altitude and vertical speed, the HSI (GPS, NAV1 or NAV2), frequencies, wind and the annunciations. The MFD shows the engine strip on the left (torque, ITT, prop rpm, Ng, oil, fuel flow and quantity, amps, volts; a value turns amber or red outside its range) and a moving map. A standby airspeed, attitude and altimeter sit below. There is no autopilot yet: the heading bug and selected altitude are shown but nothing flies them.</p>
+<p>Two primary flight displays and a multi-function display in the style of a G1000 NXi. The PFD shows attitude, the speed tape with the V-speed bugs, altitude and vertical speed, the HSI (GPS, NAV1 or NAV2), frequencies, wind and the annunciations. The MFD shows the engine strip on the left (torque, ITT, prop rpm, Ng, oil, fuel flow and quantity, amps, volts; a value turns amber or red outside its range) and a moving map. A standby airspeed, attitude and altimeter sit below. Everything you work in the cockpit view is clickable in 3D: the switch row, the PANEL lights dimmer under it (wheel or drag), the three levers, flaps, fuel valves, firewall shutoff, parking brake, inertial separator, the trim wheel and the autopilot controller. Hover over a control to see its name, its key and its setting. The circuit breakers are for show, and there is no rudder trim wheel (the sim has no rudder trim).</p>
+
+<h3 id="c208-autopilot">The autopilot (GFC 700 style)</h3>
+<p>An autopilot, flight director and yaw damper modelled on the Garmin GFC 700 (behaviour from the published Garmin guides; it is not Garmin's software). There is no autothrottle: you always set the power. In the cockpit view the mode controller sits right of the MFD: click a key (AP, FD, YD, BANK, HDG, NAV, APR, BC, ALT, VS, FLC, VNV, NOSE UP, NOSE DN); turn the HDG, CRS and ALT SEL knobs above them with the mouse wheel or a drag, and click HDG to sync the bug to your heading. The red AP DISC button is on top of each yoke's left horn, GA on the left end of the power lever. The keys have no lights (as on the real controller): the status box on the PFD shows the modes. The same keys are on the 2D strip at the bottom of the screen (piece "Autopilot keys") and on the keyboard with <kbd>Alt</kbd>: <kbd>Alt</kbd>+<kbd>A</kbd> AP, <kbd>F</kbd> FD, <kbd>Q</kbd> YD, <kbd>H</kbd> HDG, <kbd>N</kbd> NAV, <kbd>P</kbd> APR, <kbd>B</kbd> BC, <kbd>L</kbd> ALT, <kbd>V</kbd> VS, <kbd>C</kbd> FLC, <kbd>G</kbd> go around, <kbd>S</kbd> CWS (hold), keypad <kbd>2</kbd> / <kbd>8</kbd> NOSE UP / NOSE DN, <kbd>K</kbd> AP DISC (the red yoke button); <kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>L</kbd> LVL. The knobs: <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>←</kbd> / <kbd>→</kbd> heading bug (<kbd>H</kbd> syncs it), <kbd>↑</kbd> / <kbd>↓</kbd> selected altitude, <kbd>,</kbd> / <kbd>.</kbd> course. All are on the Controls page (group AFCS) and can go on joystick buttons.</p>
+<ul>
+<li><strong>Engage:</strong> AP turns on the autopilot and the yaw damper in roll hold (ROL: wings level below 6° of bank, else holds up to 22°) and pitch hold (PIT). It will not engage without avionics power or with the attitude (AHRS) failed.</li>
+<li><strong>The status box</strong> under the top bar: lateral armed (white) and active (green), AP / YD in the middle, vertical active (green, with its target: <code>VS 500FPM</code>, <code>FLC 110KT</code>, <code>ALT 6000FT</code>) and armed (white). A mode that just changed flashes for 10 s.</li>
+<li><strong>Lateral:</strong> HDG flies the heading bug; NAV arms the CDI source (GPS, NAV1 or NAV2: a GPS leg, a VOR radial on the CRS, a localizer) and turns onto it when it is time; APR arms the localizer and the glide slope of an ILS; BC flies a back course. Turns are at most standard rate, 25° of bank (BANK halves it).</li>
+<li><strong>Vertical:</strong> ALT holds the present altitude; VS holds a vertical speed (NOSE UP / DN 100 ft/min); FLC holds an airspeed by pitch while you set climb or descent power (NOSE UP / DN 1 kt, nose up = slower). Whenever the selected altitude differs, ALTS is armed and the autopilot levels off there (ALTS, then ALT). Set the selected altitude before you start a climb or descent.</li>
+<li><strong>Trim:</strong> the autopilot trims for you. Pressing the trim keys, AP DISC or GA disconnects it (AP flashes amber, a chime). Pushing or pulling the yoke does not: you overpower the servo, but the autopilot trims against you, so the aircraft gets out of trim and an amber arrow with ELE shows; let go and it returns to its target. Disconnect before you hand-fly. Power or AHRS loss disconnects it with a red AP until you press AP DISC. CWS (hold) lets you fly by hand without disconnecting; the targets take the new values when you let go. An amber arrow and ELE mean the elevator servo is holding a load the trim has not taken.</li>
+<li><strong>ILS approach:</strong> tune the ILS on NAV1, set the CDI to NAV1 and the CRS to the runway course, fly HDG toward the localizer at about 30° with ALT, press APR (LOC and GS white), and reduce power for about 100 KIAS once GS is green. Disconnect by 200 ft and land by hand.</li>
+</ul>
+<p>Not modelled: VNV and the WAAS glidepath, ESP, the preflight test. Details and sources: <code>docs/C208-AUTOPILOT.md</code>.</p>
+
+<h3 id="c208-lessons">Caravan lessons and challenges</h3>
+<p>With the Caravan chosen, the Training screen lists six Caravan lessons at Pune (start one with <code>--lesson=c208_start</code> and so on). They are flown by hand; the autopilot is not part of them.</p>
+<div class="tbl"><table>
+  <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
+  <tbody>
+    <tr><td>Turboprop start <code>c208_start</code></td><td>From cold and dark: battery (<kbd>Shift</kbd>+<kbd>M</kbd>), hold the starter (<kbd>S</kbd>), condition lever to LOW IDLE (<kbd>Ctrl</kbd>+<kbd>Home</kbd>) above 12 % Ng, watch the ITT (a hot start over 1,090 °C ends the lesson), starter off at 46 % Ng, stable idle at about 52 %</td></tr>
+    <tr><td>Taxi with beta <code>c208_taxi</code></td><td>The Caravan rolls even at idle. One detent behind IDLE is BETA (<kbd>Alt</kbd>+<kbd>−</kbd>); <kbd>PgDn</kbd> / <kbd>PgUp</kbd> move the lever inside the beta range to hold a slow taxi and stop without the brakes</td></tr>
+    <tr><td>Takeoff <code>c208_takeoff</code></td><td>Flaps 20, HIGH IDLE, take-off torque inside 2,397 ft-lb and the ITT below 850 °C, right rudder against the swing, rotate at 70 kt, climb at 85 to 95, flaps up, 104 kt to 1,000 ft</td></tr>
+    <tr><td>Circuit <code>c208_circuit</code></td><td>Take off, crosswind, downwind at 1,000 ft, a long downwind (the threshold about 2 nm behind), base with flaps 20, final with flaps FULL at 80 kt, land</td></tr>
+    <tr><td>Landing with reverse <code>c208_landing</code></td><td>Flaps 20 then FULL below 125 kt, 80 kt on the 3° path, power lever IDLE over the threshold, touchdown on the mains, then REVERSE (hold <kbd>Ctrl</kbd>+<kbd>X</kbd> or <kbd>Num</kbd> <kbd>*</kbd>) and out of it below about 40 kt</td></tr>
+    <tr><td>Engine failure <code>c208_engine_failure</code></td><td>The engine stops 15 s into the lesson at 4,000 ft: lower the nose for 95 kt, condition lever CUTOFF (<kbd>Ctrl</kbd>+<kbd>End</kbd>), propeller lever to FEATHER (hold <kbd>Ctrl</kbd>+<kbd>PgDn</kbd>), hold a stable glide for 20 s</td></tr>
+  </tbody>
+</table></div>
+<p>Challenges in the Caravan: the crosswind at Pune, the spot landing at Juhu, the Konkan short strip and the Aamby Valley mountain strip (not the night ILS into Mumbai, which is A320 only). The approach speed, stop line and score bands come from the Caravan's own landing numbers, so they differ from the Cessna 172's; on the short strips use BETA and REVERSE as soon as the nose wheel is down.</p>
+<p>In flight: if the engine flames out the hint line says what to do (ignition ON to relight; if it will not, condition CUTOFF, feather and glide at 95 kt). In icing conditions a card reminds you to set the inertial separator to BYPASS. <kbd>F1</kbd> lists the propeller and condition levers and the turboprop switches.</p>
 </section>
 
 <section id="a320" class="only-a320">
@@ -1321,6 +1352,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td>Autopilot</td><td>Not fitted</td><td>Both autopilots lost: they drop with the AP OFF warning and will not engage. The flight director and autothrust keep working. Not ticked by default</td></tr>
   </tbody>
 </table></div>
+<p><strong>Caravan.</strong> No magnetos, heading indicator or turn coordinator (the glass panel's AHRS draws attitude and heading). Instead: engine flame-out (it relights with the ignition ON, or the starter at low Ng), total engine failure (no relight), partial power, the CHIP DETECTOR light (a caution card even with the notices off; land soon), either tank's fuel valve stuck closed, the starter-generator, the starter, the standby alternator, the battery, the vacuum ejector and the standby attitude gyro, the AHRS (red X over attitude and heading on the PFD: fly the standby gauges) and the autopilot. Oil-pressure loss, ITT overtemperature and a propeller governor failure are not modelled yet.</p>
 <p>Icing can block the pitot or static port on its own: <a href="#weather-ice">Icing</a>.</p>
 </section>
 
@@ -1853,6 +1885,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <p class="only-c172"><strong>Aamby Valley tip:</strong> set flaps 20° and 65 kt plus half the gust (about 69) before 600 m out, add power early when the sink starts, close the throttle over the threshold and brake hard once the nose wheel is down.</p>
+<p><strong>The Caravan</strong> flies the same four as the Cessna 172, each with its own approach speed, stop line and bands (<a href="#c208-lessons">Caravan lessons and challenges</a>).</p>
 <p><strong>Which aircraft.</strong> The Cessna flies four of the five: Pune, Juhu, the Konkan strip and Aamby Valley. The Monsoon ILS into Mumbai is flown in the A320 only, so the page shows no Cessna choice for it, and the Leaderboard page lists it under the A320. Scores you set in the Cessna on the Mumbai ILS before this are kept in your pilot's file but no longer shown or counted. The A320 is offered on the Pune crosswind, the Mumbai ILS and, as a light short-field exercise, the Aamby Valley strip. The page says why an aircraft is not offered on the others: at Juhu (1,128 m) and the Konkan strip (992 m) the airliner would need about 2,500 m and 2,600 m, allowing for the thin air, the margin airlines keep and a dry runway. At Aamby Valley the loaded airliner would need about 2,750 m, so the A320 version is flown light (about 46.5 tonnes) and its fit was measured in the sim instead of taken from the airline rule. The game works this out from the runway and the weather, so a challenge written for several aircraft offers each one that fits and greys the others with the reason. Pick the aircraft in the row under the challenge's title; the card then shows that aircraft's own weather, goal and scoring. A choice applies to that challenge only and never changes your free-flight setup. Each aircraft keeps its own best score for a challenge.</p>
 <div class="only-a320">
 <h3><span class="badge a320">A320</span>The A320 on Pune, Mumbai and Aamby Valley</h3>

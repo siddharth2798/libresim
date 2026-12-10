@@ -37,7 +37,10 @@ static func where(lesson: Dictionary) -> String:
 		if s.has("air_kt"):
 			bits.append("%d kt" % int(float(s.air_kt)))
 		return "In the air on the approach to %s%s." % [at, (" (" + ", ".join(bits) + ")") if not bits.is_empty() else ""]
-	return "On %s, engine running." % at
+	var engine := "everything off (cold and dark)" if bool(s.get("cold", false)) else "engine running"
+	if str(s.get("start", "runway")) == "stand":
+		return "On a stand at %s, %s." % [s.get("airport", "?"), engine]
+	return "On %s, %s." % [at, engine]
 
 
 ## "Markers: centreline marker, glide-path rings." ("" when the lesson draws none).
