@@ -48,24 +48,36 @@ static func targets(p: Node) -> Dictionary:
 
 ## Where the 3° path meets the runway (m past the threshold). On an ILS (a track of gs_dots) the glideslope's own aim
 ## point; else the touchdown the lesson grades (a recorded "along", or "mark" + mark_m), early in its good band, less the
-## flare's float; without either, the marker path's aim point (TrainingMarkers.TCH).
+## flare's float; without either, the marker path's aim point (TrainingMarkers.TCH). Only a distance recorded at the
+## touchdown (a step done on "wow == 1") counts: a stopping point (short_konkan, strip_aamby grade stop_along first) is
+## where the roll ends, not where to put the wheels.
 static func aim(lesson: Dictionary) -> float:
 	var path_aim := TrainingMarkers.TCH / tan(deg_to_rad(3.0))
-	var rec := {}  # recorded name -> metric
+	var td_rec := {}  # name -> metric, recorded at the touchdown
 	for stp in lesson.get("steps", []):
-		for r in stp.get("record", []):
-			rec[str(r.name)] = str(r.metric)
 		for tr in stp.get("track", []):
 			if str(tr.metric) == "gs_dots":
 				return path_aim
+		if not _at_touchdown(stp):
+			continue
+		for r in stp.get("record", []):
+			if str(r.metric) in ["along", "mark"]:
+				td_rec[str(r.name)] = str(r.metric)
 	for g in lesson.get("grades", []):
-		var m := str(rec.get(str(g.get("name", "")), "")) if str(g.get("source", "")) == "rec" else ""
-		if m != "along" and m != "mark":
+		var m := str(td_rec.get(str(g.get("name", "")), "")) if str(g.get("source", "")) == "rec" else ""
+		if m == "" or not g.get("good") is Array:
 			continue
 		var lo := float(g.good[0])
 		var td := lo + 0.3 * (float(g.good[1]) - lo) + (float(lesson.get("mark_m", 0.0)) if m == "mark" else 0.0)
 		return maxf(td - FLOAT_M, 40.0)  # 40 m: the path still crosses the threshold about 7 ft up
 	return path_aim
+
+
+static func _at_touchdown(stp: Dictionary) -> bool:
+	for c in stp.get("done", []):
+		if str(c[0]) == "wow" and float(c[2]) >= 0.5:
+			return true
+	return false
 
 
 ## Height (m above the threshold) the path needs here to clear the ground ahead, between the aircraft and the threshold:

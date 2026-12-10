@@ -128,28 +128,9 @@ static func _flaps(s: Dictionary, done: Array) -> void:
 		Props.set_v("controls/flaps", f + 1)
 
 
-## Where the 3° path meets the runway (m past the threshold): the touchdown the lesson grades, early in its good band, less
-## the flare's float (LandingAids.FLOAT_M; flown with this crew: about 15-20 m). Only a distance recorded at the touchdown
-## (a step done on "wow == 1") counts, not a stopping point; on an ILS or without a graded touchdown, LandingAids.aim().
+## Where the 3° path meets the runway (m past the threshold): LandingAids.aim(), the touchdown the lesson grades less the
+## flare's float (flown with this crew: about 15-20 m).
 static func aim(lesson: Dictionary) -> float:
-	var td_rec := {}  # name -> metric, recorded at the touchdown
-	for stp in lesson.get("steps", []):
-		for tr in stp.get("track", []):
-			if str(tr.metric) == "gs_dots":
-				return LandingAids.aim(lesson)
-		var w := find(stp.get("done", []), "wow")
-		if w.is_empty() or float(w[2]) < 0.5:
-			continue
-		for r in stp.get("record", []):
-			if str(r.metric) in ["along", "mark"]:
-				td_rec[str(r.name)] = str(r.metric)
-	for g in lesson.get("grades", []):
-		var m := str(td_rec.get(str(g.get("name", "")), ""))
-		if m == "" or str(g.get("source", "")) != "rec" or not g.get("good") is Array:
-			continue
-		var lo := float(g.good[0])
-		var td := lo + 0.3 * (float(g.good[1]) - lo) + (float(lesson.get("mark_m", 0.0)) if m == "mark" else 0.0)
-		return maxf(td - LandingAids.FLOAT_M, 40.0)  # 40 m: the path still crosses the threshold about 7 ft up
 	return LandingAids.aim(lesson)
 
 

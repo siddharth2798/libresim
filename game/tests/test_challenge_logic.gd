@@ -154,11 +154,13 @@ func test_gear_failure_reason_is_the_failure_itself() -> String:
 
 
 ## The probe pilot (tests/landing_aids.gd) aims where each lesson grades the touchdown, read from its data: the spot
-## landing at its bar, the short field near the start, an ILS on its glideslope (not one fixed 286 m path for all).
+## landing at its bar, the short field near the start, an ILS on its glideslope (not one fixed 286 m path for all). On
+## the short fields the stopping point (stop_along, graded first) is not a touchdown: the wheels go in td_along's band.
 func test_probe_pilot_aims_where_the_lesson_grades_touchdown() -> String:
 	var path := TrainingMarkers.TCH / tan(deg_to_rad(3.0))
 	var f := LandingAids.FLOAT_M
-	var want := {"spot_juhu": [120.0, 150.0], "short_konkan": [20.0, 100.0], ILS: [path + f - 1.0, path + f + 1.0]}
+	var want := {"spot_juhu": [120.0, 150.0], "short_konkan": [20.0, 60.0], "strip_aamby": [80.0, 160.0],
+		ILS: [path + f - 1.0, path + f + 1.0]}
 	for id in want:
 		var a := LandingAids.aim(ChallengeCatalog.find(id)) + LandingAids.FLOAT_M  # where the wheels should touch
 		if a < float(want[id][0]) or a > float(want[id][1]):
