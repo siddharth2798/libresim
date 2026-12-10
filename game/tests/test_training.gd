@@ -249,8 +249,14 @@ func test_training_crash_card_and_retry_reset() -> String:
 
 func test_training_lessons_are_offered_per_aircraft() -> String:
 	var all := TrainingLogic.load_lessons()
-	if TrainingLogic.lessons_for("c172").size() != all.size():
-		return "every shipped lesson is written for the c172"
+	var c172 := TrainingLogic.lessons_for("c172")
+	var c208 := TrainingLogic.lessons_for("c208")
+	if c172.size() + c208.size() != all.size() or c172.size() < 3 or c208.size() < 6:
+		return "every shipped lesson is written for the c172 or for the c208 (%d + %d of %d)" % [c172.size(), c208.size(), all.size()]
+	if c172.any(func(l): return "c208" in l.aircraft) or c208.any(func(l): return "c172" in l.aircraft):
+		return "the Cessna 172 and Caravan lessons are separate (their levers and speeds differ)"
+	if TrainingLogic.lessons_for("a320").size() != 0:
+		return "no lesson is written for the A320 (its training is the challenges)"
 	if TrainingLogic.lessons_for("twin").any(func(l): return l.has("aircraft") and not "twin" in l.aircraft):
 		return "a lesson for the c172 must not be offered for another aircraft"
 	var any := {"id": "x"}

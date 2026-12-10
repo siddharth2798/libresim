@@ -28,3 +28,4 @@ static func k_to_c(k: float) -> float: return k - 273.15
 static func c_to_k(c: float) -> float: return c + 273.15
 static func k_to_f(k: float) -> float: return k_to_c(k) * 1.8 + 32.0
 static func pa_to_psi(p: float) -> float: return p / PSI
+static func nm_to_ftlb(t: float) -> float: return t / LBF / FT  # torque, N·m -> ft-lb

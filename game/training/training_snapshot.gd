@@ -79,7 +79,23 @@ func take(pos: Vector3) -> Dictionary:
 		"pitch_in": p.get_f("controls/pitch"), "pos": pos, "td_sink": touchdown_sink(),
 		"ap": 1.0 if p.get_b("ap/ap1") or p.get_b("ap/ap2") else 0.0})  # an autopilot is engaged (an airliner challenge is hand-flown)
 	s.merge(radio_metrics())
+	s.merge(engine_metrics())
 	return s
+
+
+## Engine metrics beyond rpm and throttle (a turboprop's; 0 where an engine publishes none): running (engine/running),
+## ng (% gas generator), itt (C), torque (ft-lb), reverse (power lever behind IDLE 0..1: 0.5 beta, 1 full reverse),
+## beta (blade in beta / reverse 0..1), condition (0 CUTOFF, 1 LOW IDLE, 2 HIGH IDLE), prop (propeller lever 0 FEATHER .. 1 MAX),
+## feathered, ignition (1 = ON), starter (1 while START is held), battery (1 = battery switch on). rpm is the propeller's on a
+## turboprop.
+static func engine_metrics() -> Dictionary:
+	var p := Props
+	return {"running": 1.0 if p.get_b("engine/running") else 0.0, "ng": p.get_f("engine/ng_pct"),
+		"starter": 1.0 if p.get_b("controls/starter") else 0.0, "battery": 1.0 if p.get_b("controls/electrical/master_bat") else 0.0,
+		"itt": Units.k_to_c(p.get_f("engine/itt_k", 273.15)), "torque": Units.nm_to_ftlb(p.get_f("engine/torque_nm")),
+		"reverse": p.get_f("controls/reverse_1"), "beta": p.get_f("engines/1/beta"), "condition": p.get_f("controls/condition"),
+		"prop": p.get_f("controls/prop_lever", 1.0), "feathered": 1.0 if p.get_b("engines/1/feathered") else 0.0,
+		"ignition": 1.0 if p.get_b("controls/ignition") else 0.0}
 
 
 ## Sink rate (fpm, + down) at the latest first wheel contact, 0 before any (fdm/damage.gd last_touchdown).

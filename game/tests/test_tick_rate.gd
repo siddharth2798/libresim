@@ -10,7 +10,7 @@ const DT := 1.0 / 120.0
 
 ## Every script under game/ (not tests/) with a _physics_process, and its rate in Hz: 120 = every tick, as before.
 const RATES := {
-	"res://fdm/fdm_node.gd": 120.0, "res://systems/autoflight.gd": 120.0, "res://world/weather.gd": 120.0,
+	"res://fdm/fdm_node.gd": 120.0, "res://systems/autoflight.gd": 120.0, "res://systems/gfc700.gd": 120.0, "res://world/weather.gd": 120.0,
 	"res://world/ground_ops.gd": 120.0, "res://world/touchdown_fx.gd": 120.0, "res://world/tyre_smoke.gd": 120.0,
 	"res://avionics/gps.gd": 30.0, "res://avionics/ils_autotune.gd": 4.0,"res://avionics/nav_radios.gd": 30.0, "res://instruments/adirs.gd": 30.0,
 	"res://instruments/air_data_instruments.gd": 30.0, "res://instruments/airliner_air_data.gd": 30.0,

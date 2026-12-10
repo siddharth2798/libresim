@@ -45,6 +45,19 @@ const ENGINE_PROPS := ["rpm", "thrust_n", "fuel_flow_kgs", "egt_k", "oil_press_p
 const ENGINE_LEVERS := ["throttle", "mixture"]
 
 
+## Engine state taken over at a replay frame when it was recorded (a turboprop's, aircraft.json "replay"):
+## [published name (engines/<n>/<name>), engine field, scale].
+const RESUME_STATE := [["ng_pct", "ng", 0.01], ["itt_k", "itt_k", 1.0], ["blade_deg", "prop_blade_deg", 1.0]]
+
+
+## Set the RESUME_STATE fields engine `e` has from `value` (published name -> recorded value or null).
+static func resume_engine(e: Object, value: Callable) -> void:
+	for r in RESUME_STATE:
+		var v: Variant = value.call(r[0])
+		if v != null and r[1] in e:
+			e.set(r[1], float(v) * float(r[2]))
+
+
 ## {"lerp", "rad", "deg", "bool", "int": Array of keys, "enums": {key: Array of strings},
 ## "fcs": Array of FlightControls field names wanted}. `extra_fcs` = the default for "fcs": true.
 static func build(def: AircraftDef, n_tanks: int, extra_fcs: Array) -> Dictionary:

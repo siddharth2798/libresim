@@ -9,7 +9,7 @@
 2. game/aircraft/c208/config.json engines[0].propeller C_THRUST / C_POWER: thrust and power coefficients of a governed,
    reversible 4-blade propeller vs advance ratio J = V / (n D) (rows) and blade angle at 0.75 R in degrees (cols),
    from a blade-element / momentum (BEMT) strip model of a generic 4-blade aluminium propeller of the McCauley size
-   (2.54 m, ~0.19 m chord, 40 deg linear twist). Per radial station:
+   (2.59 m = 102 in, McCauley 4HFR34C778 per EASA TCDS; ~0.19 m chord, 40 deg linear twist). Per radial station:
      inflow angle phi = atan((V + v) / (Omega r)), section angle of attack = beta(r) - phi,
      thin cambered section: cl = cl0 + a alpha up to stall, blended to a flat plate (2 sin a cos a) beyond, cd = cd0 + k cl^2
      (+ 1.2 sin^2 a past stall); momentum dT = 4 pi r rho F |V + v| v dr (Prandtl tip loss F), solved by bisection
@@ -36,13 +36,20 @@ K_SLOPE = (AR_C208 / (2.0 + math.sqrt(AR_C208 ** 2 + 4.0))) / (AR_C172 / (2.0 + 
 CL0_C172 = 0.25
 CL0 = 0.30  # wing incidence about 2.6 deg (C172 1.5 deg)
 CLMAX_K = 0.985  # the clean stall: ~78 KIAS at 3,995 kg
-CD0 = 0.0280  # airframe, fixed gear with fairings, struts
+CD0 = 0.0240  # airframe, fixed gear with fairings, struts: the 208B POH cruise tables at their torque (Fig 5-19)
 CD_POD = 0.0070  # cargo pod (EX standard)
 FLAP_DEG = [0.0, 10.0, 20.0, 30.0]
 CL_FLAP = [0.0, 0.36, 0.68, 0.98]  # Fowler: the 61 KCAS stall at full flaps
-CD_FLAP = [0.0, 0.008, 0.022, 0.048]
+# 20 deg: the POH take-off distances to 50 ft; 30 deg: the POH short-field landing air distance (50 ft to touchdown
+# needs (D - T) / W about 0.17 on average, an L/D near 6 with full flaps)
+CD_FLAP = [0.0, 0.010, 0.030, 0.14]
 CM_FLAP = [0.0, -0.075, -0.125, -0.165]
-K_TAIL = 1.15  # pitch damping and elevator power: larger tail volume than the C172
+# Pitch damping and elevator power scale with the horizontal tail volume Sh lh / (S c): Caravan 6.5 m2 (70 sq ft,
+# FGAddon Cessna-208B) x 6.59 m / (25.96 x 1.687) = 0.98, C172 about 3.2 m2 x 4.79 / (16.17 x 1.49) = 0.64.
+K_TAIL = 1.5
+# Fin volume Sv lv / (S b): Caravan 3.71 m2 x 6.34 m / (25.96 x 15.88) = 0.057 (FGAddon Cessna-208B geometry), C172
+# 1.67 x 4.6 / (16.17 x 10.91) = 0.0435: the directional derivatives scale by the ratio.
+K_FIN = 1.31
 
 
 def smoothstep(a: float, b: float, x: float) -> float:
@@ -74,8 +81,11 @@ def aero() -> dict:
     pod["name"] = "aero/coefficient/CDpod"
     set_const(pod, CD0, CD_POD)
     drag.insert(1, pod)
-    t = table_of(find(drag, "aero/coefficient/CDDf"))
+    cddf = find(drag, "aero/coefficient/CDDf")
+    t = table_of(cddf)
     t["data"] = [[v] for v in CD_FLAP]
+    # the Fowler flap's increment is mostly profile drag: ground effect (kCDge) only reduces the induced part (CDwbh)
+    cddf["f"]["args"] = [a for a in cddf["f"]["args"] if a != {"p": "aero/function/kCDge"}]
     t = table_of(find(drag, "aero/coefficient/CDwbh"))
     t["data"] = [[round(v * K_INDUCED, 5) for v in row] for row in t["data"]]
     t = table_of(find(lift, "aero/coefficient/CLwbh"))
@@ -87,18 +97,31 @@ def aero() -> dict:
     t["data"] = [[v] for v in CM_FLAP]
     for name, old in [("aero/coefficient/Cmq", -12.4), ("aero/coefficient/Cmadot", -7.27), ("aero/coefficient/Cmde", -1.122)]:
         set_const(find(pitch, name), old, round(old * K_TAIL, 4))
+    yaw = ax["YAW"]
+    for name, old in [("aero/coefficient/Cnr", -0.0937), ("aero/coefficient/Cndr", -0.043)]:
+        set_const(find(yaw, name), old, round(old * K_FIN, 4))
+    t = table_of(find(yaw, "aero/coefficient/Cnb"))
+    t["data"] = [[round(v * K_FIN, 4) for v in row] for row in t["data"]]
     doc = {
         "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); "
                     "metrics (wing area, span, chord) come from config.json.",
         "origin": "Derived by tools/33_c208_fdm_data.py from the C172 set (aircraft/c172/aero.json): nondimensional coefficients carried "
                   "over to the Caravan geometry, then these changes. Not converted from any Caravan model.",
-        "CDo": f"{CD0} airframe, struts, faired fixed gear (C172 0.027).",
-        "CDpod": f"{CD_POD} cargo pod (standard on the EX).",
+        "CDo": f"{CD0} airframe, struts, faired fixed gear (C172 0.027), set by the 208B POH cruise tables flown at their "
+               "torque (Fig 5-19: 168 KTAS at 2,000 ft / 1,865 ft-lb, 170 at 10,000 ft / 1,580, 167 at 18,000 ft / 1,361).",
+        "CDpod": f"{CD_POD} cargo pod (standard on the EX; FGAddon Cessna-208B uses +0.005, the POH's pod / no-pod cruise "
+                 "difference, about 9 KTAS at 10,000 ft, suggests about 0.007).",
         "CDwbh": f"C172 table x {K_INDUCED:.3f} (= AR 7.37 / 9.71: induced drag).",
-        "CLwbh": f"CL0 {CL0} (incidence), slope x {K_SLOPE:.3f} (aspect ratio), top x {CLMAX_K} (clean stall ~78 KIAS at 3,995 kg).",
-        "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP}, CDDf {CD_FLAP}, Cmdf {CM_FLAP} (full-flap stall ~61 KCAS).",
-        "tail": f"Cmq, Cmadot, Cmde x {K_TAIL} (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
-        "targets": "docs/C208-PLAN.md; checked by tests/test_c208_performance.gd.",
+        "CLwbh": f"CL0 {CL0} (incidence), slope x {K_SLOPE:.3f} (aspect ratio), top x {CLMAX_K}: POH Fig 5-6 clean stall "
+                 "78 KCAS at 8,750 lb.",
+        "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP} (POH Fig 5-6 stalls 78 / 69 / 63 / 60 KCAS), "
+                 f"CDDf {CD_FLAP} (20 deg: POH take-off distance to 50 ft; 30 deg: POH short-field landing air distance, "
+                 f"an L/D near 6 with full flaps; not reduced by ground effect, it is profile drag), Cmdf {CM_FLAP}.",
+        "tail": f"Cmq, Cmadot, Cmde x {K_TAIL} (horizontal tail volume 0.98 vs the C172's 0.64; the elevator still stalls "
+                f"the wing with full flaps at the forward CG limit, as the POH's forward-CG stall row needs). Cnb, Cnr, Cndr "
+                f"x {K_FIN} (fin volume 0.057 vs 0.0435). Other roll and yaw derivatives: the C172's (nondimensional).",
+        "targets": "docs/C208-DATA.md (sources, every number); checked by tests/test_c208_performance.gd, "
+                   "test_c208_cards_air.gd, test_c208_cards_field.gd.",
     }
     return {"_doc": doc, **out}
 
@@ -110,7 +133,7 @@ R = D / 2.0
 HUB_X = 0.18  # r / R where the blade starts (spinner)
 STATIONS = 40
 TWIST_DEG = 40.0  # beta(x) = beta75 + TWIST * (0.75 - x)
-CHORD_75 = 0.0748  # chord / D at 0.75 R (0.19 m on the 2.54 m propeller)
+CHORD_75 = 0.0734  # chord / D at 0.75 R (0.19 m on the 2.59 m, 102 in McCauley 4HFR34C778)
 CL0_SEC = 0.35
 CL_A = 5.8  # per rad
 CL_MAX = 1.25

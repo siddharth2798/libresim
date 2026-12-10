@@ -132,10 +132,30 @@ func test_the_a320_is_offered_on_exactly_pune_mumbai_and_the_light_aamby_strip()
 	via_catalog.sort()
 	if via_catalog != ids:
 		return "ChallengeCatalog.for_aircraft agrees: %s" % [via_catalog]
-	for id in ["short_konkan", "spot_juhu"]:  # written for the Cessna alone
+	for id in ["short_konkan", "spot_juhu"]:  # written for the light aircraft alone (the Cessna 172 and the Caravan)
 		var c := ChallengeCatalog.find(id)
-		if ChallengeFit.candidates(c) != ["c172"] or ChallengeFit.check(c, "a320").ok:
-			return "%s stays Cessna-only: %s" % [id, ChallengeFit.check(c, "a320").reasons]
+		if ChallengeFit.candidates(c) != ["c172", "c208"] or ChallengeFit.check(c, "a320").ok:
+			return "%s stays a light-aircraft challenge: %s" % [id, ChallengeFit.check(c, "a320").reasons]
+	return ""
+
+
+func test_the_caravan_is_offered_on_the_strips_the_crosswind_and_the_spot_landing() -> String:
+	var ids := []
+	for c in ChallengeCatalog.load_all():
+		if "c208" in ChallengeFit.eligible(c):
+			ids.append(str(c.id))
+	ids.sort()
+	if ids != ["short_konkan", "spot_juhu", "strip_aamby", "xwind_pune"]:
+		return "the Caravan flies the short strips, the crosswind and the spot landing (not the A320's night ILS): %s" % [ids]
+	for id in ids:  # its own numbers: the stop line and the approach speed come from its performance block, not the Cessna's
+		var mine := ChallengeCatalog.find(id, "c208")
+		var cessna := ChallengeCatalog.find(id, "c172")
+		if mine.is_empty() or (id in ["short_konkan", "strip_aamby"] and float(mine.get("stop_m", 0)) <= float(cessna.get("stop_m", 0))):
+			return "%s: the Caravan's stop line must be its own, further than the Cessna's (aircraft.json performance)" % id
+		if absf(float(mine.setup.get("air_ft", 0.0)) - float(cessna.setup.get("air_ft", -1.0))) > 1.0:
+			return "%s: the Caravan starts where the challenge says (%s ft), not at its own default air start" % [id, cessna.setup.get("air_ft")]
+		if float(mine.setup.get("fuel_gal", 0.0)) < 50.0:
+			return "%s: the Caravan carries its own fuel load, not the Cessna's 17 gal" % id
 	return ""
 
 

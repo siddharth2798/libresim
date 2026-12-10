@@ -194,18 +194,17 @@ func _process(dt: float) -> void:
 	_stall.modulate.a = 0.75 + 0.25 * sin(_pulse)
 	var hint := ""
 	if not crashed and engines_stopped() and not Props.get_b("failures/engine"):
-		hint = "Engine stopped — mixture rich, magnetos BOTH (M), hold S to start" if AircraftDef.current().engine_type() == "piston" else "Engine stopped — hold S to start"
-		if AircraftDef.current().engine_type() == "turboprop":
-			hint = "Engine stopped — hold S (starter); at 12 % Ng set the condition lever to LOW IDLE (Ctrl+Home)"
-		if AircraftControls.current().has_group("engine_master"):  # an airliner: mode selector, then the masters
-			hint = "Engines stopped — set the engine mode to IGN/START, then switch the engine masters on (J: controls)"
+		hint = EngineHint.text(AircraftDef.current(), not Props.get_b("fdm/wow"), AircraftControls.current().has_group("engine_master"))
 	_hint.text = hint
 
 
 ## Every engine stopped. An airliner publishes engines/<n>/running; engine/running alone named only the first
-## unit's model and kept "Engines stopped" up on a running A320.
+## unit's model and kept "Engines stopped" up on a running A320. A turboprop's propeller windmills after a flame-out
+## (engine/rpm is the propeller), so there the gas generator not burning is enough.
 static func engines_stopped() -> bool:
-	return not RampCrew.engines_running() and Props.get_f("engine/rpm") < 300.0
+	if RampCrew.engines_running():
+		return false
+	return Props.get_f("engine/rpm") < 300.0 or AircraftDef.current().engine_type() == "turboprop"
 
 
 func _poll_sources() -> void:
@@ -223,13 +222,16 @@ func _poll_sources() -> void:
 	var tell := bool(Session.setup.get("notify", true))  # off = find out from the instruments
 	for id in FailureCatalog.all_ids():
 		var f := Props.get_b("failures/" + id)
-		if f and not _failed.has(id) and tell:
+		if f and not _failed.has(id) and id == "chip_detector":  # a cockpit caution light: shown even when failures are silent
+			post(EngineHint.CHIP[0], EngineHint.CHIP[1], CAUTION, "fail:" + id)
+		elif f and not _failed.has(id) and tell:
 			post(FailureCatalog.label(id), "System failure — F9 for details", WARNING, "fail:" + id)
 		if f:
 			_failed[id] = true
 		else:
 			_failed.erase(id)
-	for c in _ice.poll(AircraftDef.current().section("icing").get("protection", "") == "wing_and_engine"):
+	var icing := AircraftDef.current().section("icing")
+	for c in _ice.poll(icing.get("protection", "") == "wing_and_engine", str(icing.get("engine_anti_ice_prop", ""))):
 		if tell:
 			post(c[0], c[1], c[2], c[3])
 	var td: Dictionary = Props.get_v("damage/last_touchdown", {})

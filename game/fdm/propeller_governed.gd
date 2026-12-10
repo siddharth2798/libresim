@@ -10,6 +10,8 @@ extends Thruster
 ##     full reverse at 1 (the engine's fuel-topping governor keeps the rpm down);
 ##   feather (prop lever < 0.05), or no governor oil (propeller below gov_min_rpm: the governor pump is driven by the
 ##     propeller): the feathering spring and counterweights take the blade to feather.
+## Failures (engine.faults, fdm/turboprop_faults.gd): oil gone or governor failed coarse drive the blades toward feather;
+## governor failed fine: the overspeed governor holds overspeed_rpm.
 ## A propeller turning slower than N_MIN rev/s is handled as stopped blades (drag, a little windmilling torque).
 ## Owns the propeller rpm: I * domega/dt = Q_engine - Q_prop.
 
@@ -31,6 +33,7 @@ var gov_kd: float  # deg/s per rpm/s
 var gov_min_rpm: float
 var rpm_min: float
 var rpm_max: float
+var overspeed_rpm: float  # the overspeed governor's setting (holds the propeller when the primary governor fails fine)
 var blade_area: float  # m^2, all blades (stopped-blade drag)
 var _ct: Dictionary
 var _cp: Dictionary
@@ -63,6 +66,7 @@ func _init(cfg: Dictionary, engine_cfg: Dictionary, eng: EngineTurboprop) -> voi
 	gov_min_rpm = g.get("min_rpm", 150.0)
 	rpm_min = g.get("rpm_min", 1600.0)
 	rpm_max = g.get("rpm_max", 1900.0)
+	overspeed_rpm = g.get("overspeed_rpm", rpm_max * 1.04)
 	blade_area = cfg.get("blade_area_m2", 0.8)
 	_ct = cfg.C_THRUST
 	_cp = cfg.C_POWER
@@ -129,13 +133,18 @@ func update(dt: float, engine_torque: float, v_axial: float, rho: float, sound_s
 func _move_blade(dt: float) -> void:
 	var target := blade_deg
 	var rate := pitch_rate
+	var drift := engine.faults.blade_drift(engine.oil_press_pa, feather_deg)  # oil gone / governor failed coarse
 	if rpm < gov_min_rpm or engine.prop_lever < 0.05:
 		target = feather_deg  # no governor oil, or the lever in FEATHER: spring and counterweights
 		rate = feather_rate
+	elif not drift.is_empty():
+		target = drift[0]
+		rate = drift[1]
 	elif in_beta():
 		target = beta_blade(engine.reverse)
 	else:
-		var set_rpm := governed_rpm(engine.prop_lever)
+		# governor failed fine: the blades run fine until the overspeed governor takes over at its own setting
+		var set_rpm := overspeed_rpm if engine.faults.gov_fine else governed_rpm(engine.prop_lever)
 		var step := clampf(gov_kp * (rpm - set_rpm) + gov_kd * _rpm_dot, -pitch_rate, pitch_rate) * dt
 		blade_deg = clampf(blade_deg + step, low_pitch_deg, feather_deg)
 		return

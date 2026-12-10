@@ -75,4 +75,13 @@ const LABELS := {
 	"starter_motor": "Starter MOTOR (hold; no ignition)", "ignition": "Ignition switch ON / NORM",
 	"firewall_shutoff": "Fuel firewall shutoff", "fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",
 	"inertial_separator": "Inertial separator BYPASS / NORMAL", "standby_alt": "Standby alternator",
+	# GFC 700 AFCS (C208B)
+	"afcs_ap": "AFCS: AP (autopilot on / off)", "afcs_fd": "AFCS: FD (flight director)", "afcs_yd": "AFCS: YD (yaw damper)",
+	"afcs_hdg": "AFCS: HDG", "afcs_nav": "AFCS: NAV", "afcs_apr": "AFCS: APR", "afcs_bc": "AFCS: BC (back course)",
+	"afcs_alt": "AFCS: ALT", "afcs_vs": "AFCS: VS", "afcs_flc": "AFCS: FLC", "afcs_vnv": "AFCS: VNV",
+	"afcs_nose_up": "AFCS: NOSE UP", "afcs_nose_dn": "AFCS: NOSE DN", "afcs_disc": "AFCS: AP DISC (yoke)",
+	"afcs_ga": "AFCS: GA (go around)", "afcs_lvl": "AFCS: LVL (wings level)", "afcs_bank": "AFCS: BANK (low bank)",
+	"afcs_cws": "AFCS: CWS (hold)", "afcs_hdg_left": "HDG bug left", "afcs_hdg_right": "HDG bug right",
+	"afcs_hdg_sync": "HDG bug to the heading", "afcs_alt_up": "Selected altitude up", "afcs_alt_down": "Selected altitude down",
+	"afcs_crs_left": "CRS left", "afcs_crs_right": "CRS right",
 }

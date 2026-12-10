@@ -7,7 +7,8 @@ extends Node
 ## up over that many RPM), bus_volts (regulated), bat_v_empty / bat_v_full (open circuit), bat_ohm, charge_gain / charge_min_a
 ## (charge current taper), starter_a, flap_motor_a, low_volts, powered_volts, starter_min_volts, loads (amps at 28 V per consumer).
 ## Switches (Props controls/electrical/*): master_bat, master_alt, avionics, pitot_heat; lights from controls/lights/*.
-## Failures: failures/alternator, failures/battery (dead/flat).
+## Failures: failures/alternator, failures/battery (dead/flat), failures/starter (the starter never engages: starter_ok false,
+## no cranking load), failures/standby_alt (the standby alternator gives nothing).
 ## Turboprop (C208B): "alt_source" "ng" drives the generator from engines/1/ng_pct (alt_rpm_min / alt_rpm_ramp in % Ng)
 ## instead of engine/rpm; "starter_generator" true = the generator is the starter, no output while cranking (controls/starter
 ## or controls/starter_motor); "standby_alt_a" > 0 adds a standby alternator on controls/electrical/standby_alt.
@@ -84,7 +85,8 @@ func update(dt: float) -> void:
 	var bat_on := Props.get_b("controls/electrical/master_bat") and not Props.get_b("failures/battery")
 	var alt_on := Props.get_b("controls/electrical/master_alt") and bat_on and not Props.get_b("failures/alternator")
 	var rpm := Props.get_f("engines/1/ng_pct") if _p.alt_source == "ng" else Props.get_f("engine/rpm")
-	var cranking := Props.get_b("controls/starter") or Props.get_b("controls/starter_motor")
+	var starter_failed := Props.get_b("failures/starter")
+	var cranking := (Props.get_b("controls/starter") or Props.get_b("controls/starter_motor")) and not starter_failed
 	var load := 0.0
 	if bat_on:
 		load += _p.loads.base
@@ -103,7 +105,7 @@ func update(dt: float) -> void:
 	var alt_avail: float = _p.alt_max_a * ramp if alt_on and not (_p.starter_generator and cranking) else 0.0
 	if _p.starter_generator:
 		Props.set_v("systems/electrical/generator_online", alt_avail > 0.0)
-	if _p.standby_alt_a > 0.0 and bat_on and Props.get_b("controls/electrical/standby_alt"):
+	if _p.standby_alt_a > 0.0 and bat_on and Props.get_b("controls/electrical/standby_alt") and not Props.get_b("failures/standby_alt"):
 		alt_avail += _p.standby_alt_a * ramp
 	var bat_v: float = lerpf(_p.bat_v_empty, _p.bat_v_full, soc)
 	var volts := 0.0
@@ -129,4 +131,4 @@ func update(dt: float) -> void:
 	Props.set_v("systems/electrical/gauges_powered", powered)
 	Props.set_v("systems/electrical/tc_powered", powered)
 	Props.set_v("systems/electrical/flaps_powered", powered)
-	Props.set_v("systems/electrical/starter_ok", bat_on and volts > _p.starter_min_volts)
+	Props.set_v("systems/electrical/starter_ok", bat_on and volts > _p.starter_min_volts and not starter_failed)
