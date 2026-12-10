@@ -93,7 +93,7 @@ func _process(dt: float) -> void:
 	_lens_rain = move_toward(_lens_rain, target, dt * (RAIN_WET if target > _lens_rain else RAIN_DRY))
 	if target == 0.0 and not PostFxRules.lens_rain_wanted(view):
 		_lens_rain = 0.0  # cockpit: the outside lens is not in the picture at all
-	screen.configure(bool(flags.get("sharpen", false)), bool(flags.get("lens_effects", false)), _lens_rain, Props.get_f("fdm/ias_mps"))
+	screen.configure(bool(flags.get("sharpen", false)), bool(flags.get("lens_effects", false)), _lens_rain, Props.get_f("fdm/cas_mps"))
 	_update_dof(cam, view, to_ac, extent)
 
 

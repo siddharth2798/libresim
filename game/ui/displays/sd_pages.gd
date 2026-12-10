@@ -2,7 +2,7 @@ class_name SdPages
 extends RefCounted
 ## The pages of the system display, drawn onto the SD (static helpers, design 520 x 420 px). Props read
 ## only: instruments/engines/<n>/*, fuel/{tank_kg, tank_cap_kg, total_kg}, engines/<n>/ff, fdm/{gear_pos,
-## aileron_deg, elevator_deg, rudder_deg, stabilizer_deg, spoiler_deg}, controls/{autobrake, parking_brake,
+## aileron_deg, elevator_deg, rudder_deg, stabilizer_deg, spoiler_left_deg, spoiler_right_deg}, controls/{autobrake, parking_brake,
 ## aileron, elevator, rudder}. Missing props draw as zero.
 
 const A320_TANKS_KG := [691.0, 5712.0, 6633.0, 5712.0, 691.0]  # L outer, L inner, centre, R inner, R outer
@@ -80,7 +80,7 @@ static func flt_ctl(d: Display) -> void:
 	var elv := Props.get_f("fdm/elevator_deg", Props.get_f("controls/elevator") * -30.0)
 	var rud := Props.get_f("fdm/rudder_deg", Props.get_f("controls/rudder") * 30.0)
 	var ths := Props.get_f("fdm/stabilizer_deg")
-	var spl := Props.get_f("fdm/spoiler_deg")
+	var spl := maxf(Props.get_f("fdm/spoiler_left_deg"), Props.get_f("fdm/spoiler_right_deg"))  # one drawing for both wings
 	for s: float in [-1.0, 1.0]:
 		var x := 260.0 + s * 150.0
 		d.frame(Rect2(x - 40, 100, 80, 14), Display.GREY, 1.0)  # wing

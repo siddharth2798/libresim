@@ -66,7 +66,7 @@ func _process(dt: float) -> void:
 	var target := WeatherVisuals.wetness_target(rain)
 	_wet = move_toward(_wet, target, dt * (WET_UP * (0.3 + rain) if target > _wet else DRY))
 	Props.set_v("environment/wetness", _wet)
-	var ias := Props.get_f("fdm/ias_mps")
+	var ias := Props.get_f("fdm/cas_mps")  # the model publishes cas_mps (there never was an ias_mps)
 	RenderingServer.global_shader_parameter_set("precip", rain)
 	RenderingServer.global_shader_parameter_set("wetness", _wet)
 	RenderingServer.global_shader_parameter_set("rain_airspeed", ias)
