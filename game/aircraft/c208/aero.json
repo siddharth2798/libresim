@@ -2,13 +2,14 @@
  "_doc": {
   "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); metrics (wing area, span, chord) come from config.json.",
   "origin": "Derived by tools/33_c208_fdm_data.py from the C172 set (aircraft/c172/aero.json): nondimensional coefficients carried over to the Caravan geometry, then these changes. Not converted from any Caravan model.",
-  "CDo": "0.024 airframe, struts, faired fixed gear (C172 0.027).",
-  "CDpod": "0.007 cargo pod (standard on the EX).",
+  "CDo": "0.024 airframe, struts, faired fixed gear (C172 0.027), set by the 208B POH cruise tables flown at their torque (Fig 5-19: 168 KTAS at 2,000 ft / 1,865 ft-lb, 170 at 10,000 ft / 1,580, 167 at 18,000 ft / 1,361).",
+  "CDpod": "0.007 cargo pod (standard on the EX; FGAddon Cessna-208B uses +0.005, the POH's pod / no-pod cruise difference, about 9 KTAS at 10,000 ft, suggests about 0.007).",
   "CDwbh": "C172 table x 0.758 (= AR 7.37 / 9.71: induced drag).",
-  "CLwbh": "CL0 0.3 (incidence), slope x 1.066 (aspect ratio), top x 0.985 (clean stall ~78 KIAS at 3,995 kg).",
-  "flaps": "Fowler flaps UP / 10 / 20 / 30: CLDf [0.0, 0.36, 0.68, 0.98], CDDf [0.0, 0.01, 0.03, 0.14], Cmdf [0.0, -0.075, -0.125, -0.165] (full-flap stall ~61 KCAS).",
-  "tail": "Cmq, Cmadot, Cmde x 1.5 (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
-  "targets": "docs/C208-PLAN.md; checked by tests/test_c208_performance.gd."
+  "CLwbh": "CL0 0.3 (incidence), slope x 1.066 (aspect ratio), top x 0.985: POH Fig 5-6 clean stall 78 KCAS at 8,750 lb.",
+  "flaps": "Fowler flaps UP / 10 / 20 / 30: CLDf [0.0, 0.36, 0.68, 0.98] up to alpha 0.21 rad, x [1.0, 1.0, 1.0, 0.65] from 0.28 rad (a flapped wing stalls at a lower alpha: POH Fig 5-6 stalls 78 / 69 / 63 / 60 KCAS aft CG, FULL 61 forward CG), CDDf [0.0, 0.01, 0.03, 0.14] (20 deg: POH take-off distance to 50 ft; 30 deg: POH short-field landing air distance, an L/D near 6 with full flaps; not reduced by ground effect, it is profile drag), Cmdf [0.0, -0.075, -0.125, -0.165].",
+  "tail": "Cmq, Cmadot, Cmde x 1.5 (horizontal tail volume 0.98 vs the C172's 0.64; the elevator still stalls the wing with full flaps at the forward CG limit, as the POH's forward-CG stall row needs). Cnb, Cnr, Cndr x 1.31 (fin volume 0.057 vs 0.0435). Other roll and yaw derivatives: the C172's (nondimensional).",
+  "targets": "docs/C208-DATA.md (sources, every number); checked by tests/test_c208_performance.gd, test_c208_cards_air.gd, test_c208_cards_field.gd.",
+  "stall_warning": "alpha (rad) per flap [0.0, 10.0, 20.0, 30.0]: [0.215, 0.2, 0.18, 0.1]: the horn 5-10 kt above the stall in every configuration (FAR 23.207(c)); tests/test_c208_stalls.gd."
  },
  "units": "JSBSim native (psf, ft, rad); forces lbf, moments lbf*ft",
  "alpha_limits_rad": {
@@ -465,15 +466,13 @@
       },
       {
        "table": {
-        "row": "fcs/flap-pos-deg",
-        "col": null,
-        "cols": null,
-        "rows": [0.0, 10.0, 20.0, 30.0],
+        "row": "aero/alpha-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 10.0, 20.0, 30.0],
+        "rows": [0.21, 0.28],
         "data": [
-         [0.0],
-         [0.36],
-         [0.68],
-         [0.98]
+         [0.0, 0.36, 0.68, 0.98],
+         [0.0, 0.36, 0.68, 0.637]
         ]
        }
       }
@@ -956,5 +955,9 @@
     }
    }
   ]
+ },
+ "stall_warning": {
+  "flap_deg": [0.0, 10.0, 20.0, 30.0],
+  "alpha_rad": [0.215, 0.2, 0.18, 0.1]
  }
 }

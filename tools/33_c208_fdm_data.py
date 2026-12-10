@@ -39,7 +39,18 @@ CLMAX_K = 0.985  # the clean stall: ~78 KIAS at 3,995 kg
 CD0 = 0.0240  # airframe, fixed gear with fairings, struts: the 208B POH cruise tables at their torque (Fig 5-19)
 CD_POD = 0.0070  # cargo pod (EX standard)
 FLAP_DEG = [0.0, 10.0, 20.0, 30.0]
-CL_FLAP = [0.0, 0.36, 0.68, 0.98]  # Fowler: the 61 KCAS stall at full flaps
+CL_FLAP = [0.0, 0.36, 0.68, 0.98]  # Fowler: lift increment at a given alpha (approach, flare)
+# A flapped wing stalls at a lower alpha, so its CLmax gain is less than its lift gain at low alpha (Raymer 12.6:
+# Fowler / slotted flaps dCLmax about 0.8-0.9 of the section dCl). The increment fades between FLAP_FADE_ALPHA[0]
+# and [1] (rad) to CL_FLAP x FLAP_STALL_K: nothing changes below 12 deg (the approach, the flare, the light-weight
+# stall the elevator holds at about 11 deg). 10 and 20 deg already match POH Fig 5-6 (69 / 63 KCAS); FULL needed less
+# CLmax: 0.98 everywhere flew 57.6 / 58.0 KCAS at the aft / forward CG against the POH's 60 / 61 (forward CG -4.9 %).
+FLAP_FADE_ALPHA = [0.21, 0.28]
+FLAP_STALL_K = [1.0, 1.0, 1.0, 0.65]
+# Stall warning (fdm/stall_warning, Aero.stall_warning_alpha): the alpha per flap setting at which CL is the stall CL /
+# (1 + about 5 kt / Vs)^2, so the horn comes 5-10 kt above the stall (FAR 23.207(c): at least 5 kt) once the dynamic
+# entry is added; the leading-edge vane sees the flapped wing's earlier stall, so the angle falls with flap.
+STALL_WARN_ALPHA = [0.215, 0.20, 0.18, 0.10]
 # 20 deg: the POH take-off distances to 50 ft; 30 deg: the POH short-field landing air distance (50 ft to touchdown
 # needs (D - T) / W about 0.17 on average, an L/D near 6 with full flaps)
 CD_FLAP = [0.0, 0.010, 0.030, 0.14]
@@ -91,8 +102,10 @@ def aero() -> dict:
     t = table_of(find(lift, "aero/coefficient/CLwbh"))
     t["data"] = [[round((CL0 + (v - CL0_C172) * K_SLOPE) * (1.0 + (CLMAX_K - 1.0) * smoothstep(0.10, 0.26, al)), 4)
                   for v in row] for al, row in zip(t["rows"], t["data"])]
-    t = table_of(find(lift, "aero/coefficient/CLDf"))
-    t["data"] = [[v] for v in CL_FLAP]
+    t = table_of(find(lift, "aero/coefficient/CLDf"))  # alpha x flap: the increment fades near the stall
+    t["row"], t["col"] = "aero/alpha-rad", "fcs/flap-pos-deg"
+    t["rows"], t["cols"] = FLAP_FADE_ALPHA, FLAP_DEG
+    t["data"] = [CL_FLAP, [round(v * k, 4) for v, k in zip(CL_FLAP, FLAP_STALL_K)]]
     t = table_of(find(pitch, "aero/coefficient/Cmdf"))
     t["data"] = [[v] for v in CM_FLAP]
     for name, old in [("aero/coefficient/Cmq", -12.4), ("aero/coefficient/Cmadot", -7.27), ("aero/coefficient/Cmde", -1.122)]:
@@ -114,7 +127,9 @@ def aero() -> dict:
         "CDwbh": f"C172 table x {K_INDUCED:.3f} (= AR 7.37 / 9.71: induced drag).",
         "CLwbh": f"CL0 {CL0} (incidence), slope x {K_SLOPE:.3f} (aspect ratio), top x {CLMAX_K}: POH Fig 5-6 clean stall "
                  "78 KCAS at 8,750 lb.",
-        "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP} (POH Fig 5-6 stalls 78 / 69 / 63 / 60 KCAS), "
+        "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP} up to alpha {FLAP_FADE_ALPHA[0]} rad, x {FLAP_STALL_K} "
+                 f"from {FLAP_FADE_ALPHA[1]} rad (a flapped wing stalls at a lower alpha: POH Fig 5-6 stalls 78 / 69 / 63 / 60 "
+                 "KCAS aft CG, FULL 61 forward CG), "
                  f"CDDf {CD_FLAP} (20 deg: POH take-off distance to 50 ft; 30 deg: POH short-field landing air distance, "
                  f"an L/D near 6 with full flaps; not reduced by ground effect, it is profile drag), Cmdf {CM_FLAP}.",
         "tail": f"Cmq, Cmadot, Cmde x {K_TAIL} (horizontal tail volume 0.98 vs the C172's 0.64; the elevator still stalls "
@@ -123,6 +138,9 @@ def aero() -> dict:
         "targets": "docs/C208-DATA.md (sources, every number); checked by tests/test_c208_performance.gd, "
                    "test_c208_cards_air.gd, test_c208_cards_field.gd.",
     }
+    doc["stall_warning"] = (f"alpha (rad) per flap {FLAP_DEG}: {STALL_WARN_ALPHA}: the horn 5-10 kt above the stall in every "
+                            "configuration (FAR 23.207(c)); tests/test_c208_stalls.gd.")
+    out["stall_warning"] = {"flap_deg": FLAP_DEG, "alpha_rad": STALL_WARN_ALPHA}
     return {"_doc": doc, **out}
 
 

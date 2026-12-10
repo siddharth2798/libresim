@@ -169,9 +169,9 @@ static func _rollout(p: Node, s: Dictionary, st: Dictionary, done: Array, _dt: f
 	if not st.has("td_t"):
 		st.td_t = p.t
 	var since: float = p.t - float(st.td_t)
-	pl.air_rudder = false
-	pl.hdg_tgt = float(p.ts._rw.hdg) - clampf(float(s.cross) * 1.0, -5.0, 5.0)
-	pl.roll_tgt = 0.0
+	pl.air_rudder = s.wow < 0.5  # bounced: the rudder keeps the nose on the runway and a wing down stops the drift (no crab
+	pl.hdg_tgt = float(p.ts._rw.hdg) - clampf(float(s.cross) * 1.0, -5.0, 5.0)  # comes back for the second touch)
+	pl.roll_tgt = clampf(-8.0 * float(s.drift), -8.0, 8.0) if pl.air_rudder else 0.0
 	pl.pitch_tgt = clampf(4.0 - since * 1.5, 0.0, 4.0)
 	Props.set_v("controls/throttle", 0.0)
 	var rev := 0.0

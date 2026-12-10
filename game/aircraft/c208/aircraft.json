@@ -156,7 +156,7 @@
 		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13}]
 	},
 	"cockpit": {
-		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l, screen_mfd, screen_pfd_r meshes in interior.glb; the co-pilot PFD repeats pfd_l. Levers and pivots: tools/blender/c208_controls.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Starter OFF / START (up) / MOTOR (down): the bat follows both props, hotspots above and below it toggle them. Switch row left to right: starter, ignition, battery, generator, avionics, standby alternator, beacon, landing, taxi, nav, strobe, pitot heat. Static: rudder trim, circuit breakers. No \"switches\" spot: every c208_switch_row item is a 3D control here.",
+		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l, screen_mfd, screen_pfd_r meshes in interior.glb; the co-pilot PFD repeats pfd_l. Levers and pivots: tools/blender/c208_controls.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Starter OFF / START (up) / MOTOR (down): the bat follows both props, hotspots above and below it toggle them. Switch row left to right: starter, ignition, battery, generator, avionics, standby alternator, beacon, landing, taxi, nav, strobe, pitot heat; the PANEL lights dimmer below it is a knob (drag or wheel). GFC 700 mode controller (tools/blender/c208_afcs.py, right of the MFD, where the glareshield lip does not hide it): afcs_<key> are momentary keys of kind pulse, a click adds 1 to controls/afcs/<key> as the 2D strip (ui/gauges/g1000_afcs_keys.gd), the keyboard and the joystick do; no lamps (the real keys have none; the PFD shows the modes). Its knobs turn with a drag or the wheel: HDG the heading bug (click = HDG sync, push_pulse controls/afcs/hdg_sync), CRS the CDI source's course (controls/afcs/crs_turn), ALT SEL the preselect in 100 ft. AP DISC (red, top of each yoke's left horn) and GA (left end of the power lever handle) bump controls/afcs/disc and ga. Not in 3D: CWS (held; key or button only), circuit breakers (no system behind them), rudder trim (the flight model has no rudder trim tab: controls/rudder_trim moves nothing, so no wheel is modelled). No \"switches\" spot: every c208_switch_row item is a 3D control here.",
 		"eye": [4.30, -0.42, 2.28],
 		"panel_mesh": "panel",
 		"screens": {
@@ -205,7 +205,28 @@
 			"taxi_light": {"drive": "controls/lights/taxi", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"nav_lights": {"drive": "controls/lights/nav", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"strobes": {"drive": "controls/lights/strobe", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
-			"pitot_heat": {"drive": "controls/electrical/pitot_heat", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0}
+			"pitot_heat": {"drive": "controls/electrical/pitot_heat", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"panel_lights": {"drive": "controls/lights/panel", "kind": "knob", "step": 0.05, "step_px": 5.0, "range": [0.0, 1.0], "map": [[0.0, -135.0], [1.0, 135.0]], "rate": 360.0},
+			"afcs_ap": {"drive": "controls/afcs/ap", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_fd": {"drive": "controls/afcs/fd", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_yd": {"drive": "controls/afcs/yd", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_bank": {"drive": "controls/afcs/bank", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_hdg": {"drive": "controls/afcs/hdg", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_nav": {"drive": "controls/afcs/nav", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_apr": {"drive": "controls/afcs/apr", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_bc": {"drive": "controls/afcs/bc", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_alt": {"drive": "controls/afcs/alt", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_vs": {"drive": "controls/afcs/vs", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_flc": {"drive": "controls/afcs/flc", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_vnv": {"drive": "controls/afcs/vnv", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_nose_up": {"drive": "controls/afcs/nose_up", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_nose_dn": {"drive": "controls/afcs/nose_dn", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_disc_L": {"drive": "controls/afcs/disc", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_disc_R": {"drive": "controls/afcs/disc", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_ga": {"drive": "controls/afcs/ga", "kind": "pulse", "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
+			"afcs_hdg_knob": {"drive": "controls/g1000/hdg_bug_deg", "kind": "knob", "step": 1.0, "step_px": 4.0, "range": [0.0, 359.0], "wrap": true, "push_pulse": "controls/afcs/hdg_sync", "map": [[0.0, 0.0], [360.0, 1440.0]], "rate": 720.0},
+			"afcs_crs_knob": {"drive": "controls/afcs/crs_turn", "kind": "knob", "step": 1.0, "step_px": 4.0, "map": [[-100000.0, -400000.0], [100000.0, 400000.0]], "rate": 720.0},
+			"afcs_alt_knob": {"drive": "controls/g1000/alt_sel_ft", "kind": "knob", "step": 100.0, "step_px": 6.0, "range": [0.0, 30000.0], "map": [[0.0, 0.0], [30000.0, 10800.0]], "rate": 720.0}
 		}
 	},
 	"lights": {

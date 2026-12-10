@@ -82,7 +82,7 @@ Frame: x = 4.45 + (FS - 194.17) × 0.0254 m (aero reference point = 25 % MAC at 
 
 POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the POH's own torque (1,865 ft-lb take-off / climb, the table torque in cruise), so they test the airframe and propeller with AFM numbers; the EX cards fly full EX power against the secondary figures.
 
-- Stall (POH Fig 5-6, 8,750 lb, idle, most rearward CG, KIAS / KCAS): UP 63 / 78, 10 deg 58 / 69, 20 deg 53 / 63, FULL 48 / 60; at the forward CG UP 78, FULL 61 KCAS.
+- Stall (POH Fig 5-6, 8,750 lb, idle, most rearward CG, KIAS / KCAS): UP 63 / 78, 10 deg 58 / 69, 20 deg 53 / 63, FULL 48 / 60; at the forward CG UP 78, FULL 61 KCAS. In a turn: x 1 / √cos φ (30 / 45 / 60 deg: UP 84 / 93 / 110, 10 deg 74 / 82 / 98, 20 deg 68 / 75 / 89, FULL 64 / 71 / 85 KCAS; see "Stalls and spins").
 - Airspeed calibration (POH Fig 5-1): flaps 20, 70 KIAS = 74 KCAS; flaps UP 80 KIAS = 85 KCAS; above 100 KIAS within 1 kt.
 - Short-field take-off (POH Fig 5-10, flaps 20): 8,750 lb (lift-off 70, 83 KIAS at 50 ft) SL 15 C 1,405 / 2,500 ft, 4,000 ft 7 C 1,730 / 3,050 ft (interpolated); 7,300 lb (61 / 73 KIAS) SL 15 C 880 / 1,540, 4,000 ft 7 C 1,080 / 1,855. EX (CARD): SL ISA 8,807 lb 1,399 / 2,160 ft (conditions not published).
 - Climb (POH Fig 5-14, flaps UP, 104 KIAS): 8,750 lb SL 925 fpm, 8,000 ft ISA 785 fpm; 7,300 lb SL 1,240 fpm. EX (CARD): 1,275 fpm SL, 8,807 lb.
@@ -97,13 +97,14 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 
 | Card | Book | Sim | Diff | Source |
 |---|---|---|---|---|
-| Stall UP | 78 KCAS | 75.7 | -3.0 % | POH |
-| Stall 10 deg | 69 | 67.7 | -1.8 % | POH |
-| Stall 20 deg | 63 | 62.6 | -0.7 % | POH |
-| Stall FULL | 60 | 57.6 | -4.0 % | POH |
-| Stall UP, forward CG | 78 | 75.7 | -2.9 % | POH |
-| Stall FULL, forward CG | 61 | 58.0 | -4.9 % | POH |
-| Stall UP / FULL, 6,250 lb | 65.9 / 50.7 (√W) | 66.6 / 53.2 | +1.0 / +4.9 % | POH, scaled |
+| Stall UP | 78 KCAS | 75.6 | -3.0 % | POH |
+| Stall 10 deg | 69 | 67.6 | -2.0 % | POH |
+| Stall 20 deg | 63 | 62.4 | -0.9 % | POH |
+| Stall FULL | 60 | 59.0 | -1.7 % (was 57.6, -4.0 %) | POH |
+| Stall UP, forward CG | 78 | 75.6 | -3.0 % | POH |
+| Stall FULL, forward CG | 61 | 60.9 | -0.2 % (was 58.0, -4.9 %) | POH |
+| Stall UP / FULL, 6,250 lb | 65.9 / 50.7 (√W) | 66.3 / 53.2 | +0.6 / +4.9 % | POH, scaled |
+| Stalls in a turn, horn, spin | see "Stalls and spins" below | | | |
 | Cruise 2,000 ft, 1,865 ft-lb | 168 KTAS | 170.6 | +1.6 % | POH |
 | Cruise 10,000 ft, 1,580 ft-lb | 170 | 173.1 | +1.8 % | POH |
 | Cruise 18,000 ft, 1,361 ft-lb | 167 | 169.0 | +1.2 % | POH |
@@ -129,7 +130,7 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 ## What was tuned, and to what
 
 - **Drag** (`CDo` 0.024 + `CDpod` 0.007): the three POH cruise points at their own torque. Induced drag: the C172 table × AR 7.37 / 9.71.
-- **Lift**: clean CLmax and the Fowler flap lift per detent: the POH stall table (both CGs, two weights).
+- **Lift**: clean CLmax and the Fowler flap lift per detent: the POH stall table (both CGs, two weights). The full-flap increment (0.98) fades between 12 and 16 deg alpha to 0.64 (`aero.json` CLDf is alpha x flap; `FLAP_FADE_ALPHA`, `FLAP_STALL_K` in `tools/33_c208_fdm_data.py`): a flapped wing stalls at a lower alpha, so its CLmax gain is smaller than its lift gain at the approach alpha (Raymer, *Aircraft Design*, 12.6: dCLmax of slotted / Fowler flaps below the low-alpha dCL; estimate of the amount). Nothing below 12 deg changes (approach, flare, landing cards); the full-flap stall went from 57.6 / 58.0 KCAS (aft / forward CG, -4.0 / -4.9 %) to 59.0 / 60.9 (book 60 / 61). The forward CG still stalls higher, as in the POH (sim +1.9 kt, book +1 kt): the elevator's tail download and the lift's shorter arm to the CG.
 - **Flap drag**: 20 deg by the POH take-off distance to 50 ft, FULL by the POH landing air distance (an L/D near 6 with full flaps); not reduced by ground effect (profile drag).
 - **Pitch**: Cmq, Cmα̇, Cmδe × 1.5 (tail volume 0.98 vs the C172's 0.64, FGA geometry): the elevator reaches the full-flap stall at the forward CG limit, as the POH's forward-CG row needs. **Yaw**: Cnβ, Cnr, Cnδr × 1.31 (fin volume).
 - **Propeller**: diameter, blade angles from the TCDS; BEMT tables from `tools/33_c208_fdm_data.py`; losses the strip model leaves out: 0.96-0.97 in climb and cruise (swirl), 0.80 static (blockage, root losses), set by the POH take-off ground rolls; tip-Mach losses from 0.85.
@@ -138,12 +139,44 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 - **Failures** (`fdm/turboprop_faults.gd`, `tests/test_c208_failures.gd`): oil-pressure loss (POH p. 3-40: the blades go to feather, the engine eventually seizes, less power prolongs it; feather below 15 psi, p. 3-32), hot section, governor failing fine (the overspeed governor, POH p. 7-59, holds 1,980 rpm: about 104 %, below the TCDS 2,090 rpm transient limit; estimate) or coarse. Times and amounts are estimates (no published figures).
 - **Slipstream** (`aero_extra.json`): the clockwise propeller's swirl on the fin, FGA fin geometry: the take-off roll needs right rudder.
 
+## Stalls and spins
+
+`tests/test_c208_stalls.gd`, 8,750 lb, aft CG (40.3 % MAC), idle once power can no longer hold the entry, slowing at about 1 kt/s in a level coordinated turn; the stall is the lowest CAS before 50 ft is lost or the bank departs 20 deg (the cards' definition). Measured on Apple M4 only (the FDM is deterministic).
+
+**Bank-angle stalls** (POH Fig 5-6, KCAS). The bank columns of Cessna's stall tables are the wings-level speed x 1 / √cos φ (the 30 / 45 / 60 deg factors 1.075 / 1.189 / 1.414); the full figure could not be read here (the POH PDF is larger than the fetch limit), so the bank values below are the wings-level row through that factor (AFM row, construction **estimate**). One secondary check: the Costa Rica TI-BEI 208B accident report, as summarised by a search excerpt of Kathryn's Report, quotes the POH at 60 deg bank as 110 KCAS flaps up (78 x 1.414 = 110.3) and 98 KCAS (69 x 1.414 = 97.6, the 10 deg row). Tolerance ±6 % (the bank columns are computed, not flown; the turn adds the roll-in and the load factor to the cards' ±5 %).
+
+| Flaps | 30 deg book / sim | 45 deg | 60 deg |
+|---|---|---|---|
+| UP | 84 / 80.5 (-4.2 %) | 93 / 93.2 (+0.2 %) | 110 / 108.7 (-1.1 %) |
+| 10 | 74 / 72.1 (-2.6 %) | 82 / 82.3 (+0.3 %) | 98 / 96.6 (-1.4 %) |
+| 20 | 68 / 66.6 (-2.1 %) | 75 / 74.4 (-0.7 %) | 89 / 88.3 (-0.8 %) |
+| FULL | 64 / 66.8 (+4.3 %) | 71 / 74.8 (+5.4 %) | 85 / 84.4 (-0.6 %) |
+
+Before this work the 45 and 60 deg turns pitched up past the stall to 50-70 deg alpha and flew on to 98 KCAS at 60 deg flaps up (-11 %) and 75 KCAS at 60 deg FULL (-12 %).
+
+**Stall warning** (`fdm/stall_warning`, `Aero.stall_warning_alpha`; `aero.json` `stall_warning`, written by `tools/33_c208_fdm_data.py` `STALL_WARN_ALPHA`). Requirement: FAR 23.207(c), the warning at least 5 kt above the stall (Cessna's usual "5 to 10 knots"; the 208B POH's own wording could not be read here: **secondary**). The leading-edge vane sees the flapped wing's earlier stall, so the warning alpha falls with flap: 0.215 / 0.20 / 0.18 / 0.10 rad for UP / 10 / 20 / FULL (**estimate**, set by these margins; the C172 and A320 keep 0.85 alpha_max). The warning that counts is the one that stays on to the stall.
+
+| Flaps | wings level: horn / stall / margin | 45 deg bank |
+|---|---|---|
+| UP | 81.7 / 75.1 / 6.6 kt | 99.8 / 93.2 / 6.6 kt |
+| 10 | 74.6 / 67.5 / 7.1 kt | 89.0 / 82.3 / 6.7 kt |
+| 20 | 69.1 / 60.3 / 8.8 kt | 81.7 / 74.4 / 7.3 kt |
+| FULL | 68.4 / 61.1 / 7.3 kt | 84.0 / 74.8 / 9.1 kt |
+
+Before: one angle (0.85 alpha_max = 0.238 rad) for every flap: about 6 kt flaps up but 0.4 kt with full flaps.
+
+**Post-stall** (`aircraft/c208/aero_extra.json` `post_stall`, built from the c208's own tables as `c172/aero_extra.json` is from the C172's; each value in its `_doc`). Viterna-Corrigan lift and drag past 0.36 rad (CL 1.2404, CD 0.114, aspect ratio 9.71); the two-panel asymmetric stall on the CLwbh table (ref slope 5.65, span station 0.414 from Clp -0.484); Clr faded out and the C172's fuselage yaw damping past 15 deg; a nose-down Cm break between 15 and 40 deg (and more with flaps, `d_cm_flap`; **estimate**), replacing the C172's nose-up step: the Caravan's larger elevator at the aft CG otherwise held full aft stick at 50-70 deg alpha. Nothing changes below 15 deg alpha (`test_c208_cards_air.gd` unchanged within 0.3 kt apart from the full-flap fix above).
+
+- Wings level, coordinated, pilot holding wings level: the bank stays within 2.6 deg (UP) and 9.8 deg (FULL) to the 50 ft loss; the nose drops at about 19-23 deg alpha.
+- Half left rudder at the break, ailerons neutral: the left wing drops past 20 deg at a peak 49 deg/s (UP) and 31 deg/s (FULL); the tables alone roll at 8 and 20 deg/s.
+- Pro-spin (idle, full aft stick, full left rudder from 85 KIAS, 6 s), then the standard recovery (idle, ailerons neutral, full right rudder and stick forward until the rotation stops, then rudder neutral and a pull-out at up to 2 g): an incipient, steep spin at 56 deg/s about the vertical, 23 deg alpha, 0.4 turn in the 6 s; the rotation stops 1.4 s into the recovery; 402 m lost from the entry to the end of the pull-out (12 s). The tables alone: 15 deg/s at 21 deg alpha (a slow roll). The 208B is not approved for spins (normal category, intentional spins prohibited in the POH limitations: **AFM**, not re-read for this change); reports describe a steep, fast-rotating incipient spin that stops promptly with standard recovery (**secondary**, not quantified), which is what the sim does; the numbers above are the sim's own, not a reference.
+
 ## What remains approximate
 
 - No EX POH: EX take-off, climb and cruise checks rest on brochure and magazine figures. The EX ground roll is 16 % shorter than the card's 1,399 ft (the card's conditions are unknown; the sim's EX roll is shorter than the 675 shp POH's, as more power should make it).
 - The 4HFR34C778 blade angles, the PT6A-140's SFC, idle fuel flow, ITT against power and its thermodynamic rating are not published: estimates as above.
 - Flaps keep the 675 shp POH's four detents; the EX TCDS lists 0 / 15 / 30.
-- Bank-angle stall speeds (POH Fig 5-6 at 30 / 45 / 60 deg) are not flown: the stall follows load factor (1 / √cos φ) through the same lift curve.
+- Bank-angle stall speeds are checked against the wings-level row x 1 / √cos φ (the POH's own construction), not against the figure's printed bank columns (not read here). The stall warning angles are fitted to the 5-10 kt margin, not taken from a vane rigging figure.
 - Inertia is scaled from the FlightGear model; roll and yaw damping (other than the fin terms) are the C172's nondimensional values.
 - Empty CG (FS 188), reverse power, the zero-thrust beta angle, ground-handling numbers (nose-wheel steering ±15 deg on the pedals, castering beyond, brake friction) are estimates.
-- No post-stall / spin terms for the c208 yet (the C172 has them in its `aero_extra.json`).
+- Post-stall and spin terms are built the C172's way from the c208's own tables; the nose-down break (`d_cm`, `d_cm_flap`), the yaw damping and the spin numbers are estimates with no flight-test reference (the 208 is not spin-tested for approval).

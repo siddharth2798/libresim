@@ -228,7 +228,7 @@ func _publish() -> void:
 	Props.set_v("fdm/load_factor", f.load_factor)
 	Props.set_v("fdm/accel_body", f.accel_b)
 	Props.set_v("fdm/wow", f.gear.wow)
-	var warn_alpha: float = f.aero.alpha_max * 0.85
+	var warn_alpha: float = f.aero.stall_warning_alpha(f.fcs.flap_deg)  # 0.85 alpha_max unless the aircraft sets its vane
 	if f.fcs.law != null and "prot" in f.fcs.law:  # a law with alpha limits per configuration (A320): its own warning angle
 		warn_alpha = f.fcs.law.prot.a_warn
 	Props.set_v("fdm/stall_warning", f.alpha > warn_alpha and not f.gear.wow)

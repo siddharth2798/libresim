@@ -94,12 +94,15 @@ func test_scenic_loader_names_the_place() -> String:
 	return ""
 
 
-## Each aircraft has its own two clips, chosen by how the flight starts (Kochi air and runway starts play the Ghats).
+## Each aircraft has its own two clips, chosen by how the flight starts (Kochi air and runway starts play the Ghats);
+## an aircraft without clips plays the Cessna's.
 func test_clip_follows_the_flight() -> String:
 	var cases := [["a320", "VAPO", "runway", "a320_ghats"], ["a320", "VABB", "air", "a320_ghats"], ["a320", "VAJJ", "runway", "a320_ghats"],
 		["A320", "voci", "air", "a320_ghats"], ["a320", "VOCC", "runway", "a320_ghats"], ["a320", "VOCI", "stand", "a320_gate"],
 		["c172", "VAPO", "air", "c172_ghats"], ["c172", "VAJJ", "runway", "c172_ghats"], ["c172", "VOCI", "runway", "c172_ghats"],
-		["c172", "VABB", "stand", "c172_gate"], ["", "VANM", "", "c172_ghats"]]
+		["c172", "VABB", "stand", "c172_gate"], ["", "VANM", "", "c172_ghats"],
+		["c208", "VAPO", "runway", "c208_ghats"], ["c208", "VAAU", "air", "c208_ghats"], ["C208", "VOCI", "stand", "c208_gate"],
+		["zz99", "VAPO", "stand", "c172_gate"]]  # an aircraft with no clips of its own: the Cessna's
 	for c in cases:
 		var i := LoaderFilm.clip_for(c[0], c[1], c[2])
 		var dir: String = LoaderFilm.CLIPS[i].dir if i >= 0 and i < LoaderFilm.CLIPS.size() else ""
@@ -110,8 +113,8 @@ func test_clip_follows_the_flight() -> String:
 
 ## Every clip is shot (tools/shoot_loader_films.sh): 24 fps for at least 3 s, at 1600 px wide or more.
 func test_every_clip_is_shot() -> String:
-	if LoaderFilm.CLIPS.size() != 4:
-		return "%d clips, want 4 (two aircraft x two places)" % LoaderFilm.CLIPS.size()
+	if LoaderFilm.CLIPS.size() != 6:
+		return "%d clips, want 6 (three aircraft x two places)" % LoaderFilm.CLIPS.size()
 	for c in LoaderFilm.CLIPS:
 		if str(c.dir).contains("juhu") or str(c.dir).contains("cochin"):
 			return "the Mumbai and Cochin approach clips are gone: %s" % c.dir

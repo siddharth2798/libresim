@@ -1,5 +1,24 @@
 {
- "_doc": "Terms the c208 tables leave out (fdm/aero_extra.gd). Only the spiral slipstream for now (no post_stall section: the c208 flies on its tables past the stall, clamped like before). slipstream: the PT6A-140 turns the propeller clockwise seen from behind (sense +1), its swirl hits the left side of the fin and yaws the nose left at high power and low speed, so the take-off roll and a full-power climb need right rudder, as in the real aircraft. Fin + rudder 3.71 m2 (39.9 sq ft), arm 6.34 m (20.8 ft): the FGAddon Cessna-208B JSBSim geometry (GPL, credited in docs/C208-DATA.md). Lift slope 3.0 /rad (low-aspect fin, as the C172's), a third of the fin inside the slipstream (the Caravan's fin sits higher above the thrust line than the C172's, the disc is larger: 0.33 vs 0.25, estimate), 40 % of the shaft torque left as swirl at the tail (the C172's value, estimate). Checked by tests/test_c208_cards_field.gd (take-off needs right rudder).",
+ "_doc": "Terms the c208 tables leave out (fdm/aero_extra.gd), built from the c208's own aero.json the way aircraft/c172/aero_extra.json is built from the C172's. post_stall: match_hi / match_lo: where the tables end (CLwbh at 0.36 rad = 1.2404; CDo 0.024 + CDpod 0.007 + CDwbh clean 0.0832 at 0.349 = 0.114; CLwbh -0.201 at -0.09, CD 0.031 + 0.0031 = 0.034); Viterna to 90 deg uses the Caravan's aspect ratio 9.71 (CDmax 1.29). cl_curve: the CLwbh table of aero.json (attached / stalled hysteresis columns) for the two-panel asymmetric stall; ref_slope 5.65: the attached lift slope (the C172's 5.3 x 1.066, aspect ratio); span_station 0.414 reproduces the table's Clp -0.484 from it (-2 x 5.65 x (0.414 / 2)^2); kink_alpha 0.26: below it on both half-wings the strip adds nothing. d_cm: the Caravan's Cm is the C172's linear 0.1 - 1.8 a (aero.json Cmo, Cmalpha), so the C172's flattening from 60 deg on (about -0.9 at 90, back to 0 at 180 deg, the negative side held at Cm 1.0 past -0.5 rad; bounded and continuous through +-180 deg), but a nose-down break between 15 and 40 deg instead of the C172's nose-up step (-0.15 at 21-30 deg, 0 at 40, +0.8 at 60; estimate): the stalled wing's wake on the Caravan's bigger tail (elevator power x 1.5) and the aft CG (40 % MAC) otherwise let full aft stick pitch the aircraft to 50-70 deg alpha, where the real one has a mild nose-down break. d_cm_flap: the same idea x flap / 30 deg, -0.25 at 21 deg to -0.3 at 30, 0 at 90 (estimate): with full flaps the stalled wing kept pitching up. d_clr: the table's Clr (0.187 clean, clamped past 0.094 rad) faded out from 15 to 40 deg, since the outer wing is stalled too. d_cnr: fuselage yaw damping at high alpha, the C172's (-0.08 at 29 deg, -0.15 at 52 deg; estimate, not scaled by the fin factor: the incipient spin is checked with it). stall_drag_rise, cd_reverse: the C172's. Nothing changes below 15 deg alpha; checked by tests/test_c208_stalls.gd (stalls in a turn, the warning, the wing drop, spin entry and recovery) and test_c208_cards_air.gd. slipstream: the PT6A-140 turns the propeller clockwise seen from behind (sense +1), its swirl hits the left side of the fin and yaws the nose left at high power and low speed, so the take-off roll and a full-power climb need right rudder, as in the real aircraft. Fin + rudder 3.71 m2 (39.9 sq ft), arm 6.34 m (20.8 ft): the FGAddon Cessna-208B JSBSim geometry (GPL, credited in docs/C208-DATA.md). Lift slope 3.0 /rad (low-aspect fin, as the C172's), a third of the fin inside the slipstream (the Caravan's fin sits higher above the thrust line than the C172's, the disc is larger: 0.33 vs 0.25, estimate), 40 % of the shaft torque left as swirl at the tail (the C172's value, estimate). Checked by tests/test_c208_cards_field.gd (take-off needs right rudder).",
+ "post_stall": {
+  "match_hi": {"alpha_rad": 0.36, "cl": 1.2404, "cd": 0.1142},
+  "match_lo": {"alpha_rad": -0.09, "cl": -0.201, "cd": 0.0341},
+  "span_station": 0.414,
+  "kink_alpha": 0.26,
+  "ref_slope": 5.65,
+  "cl_curve": [[-0.09, -0.201, -0.201], [0.0, 0.3, 0.3], [0.09, 0.8116, 0.8116], [0.1, 0.9182, 0.8649], [0.12, 1.0135, 0.875],
+   [0.14, 1.1181, 0.8948], [0.16, 1.1791, 0.9033], [0.17, 1.2305, 0.9126], [0.19, 1.2904, 0.9312], [0.21, 1.3502, 0.9393],
+   [0.24, 1.4514, 0.9576], [0.26, 1.5449, 0.978], [0.28, 1.5764, 0.999], [0.3, 1.5344, 1.0304], [0.32, 1.4819, 1.0724],
+   [0.34, 1.3979, 1.1354], [0.36, 1.2404, 1.2404]],
+  "stall_drag_rise": 1.5,
+  "d_clr": [[0.26, 0.0], [0.42, -0.12], [0.7, -0.187]],
+  "d_cnr": [[0.26, 0.0], [0.5, -0.08], [0.9, -0.15]],
+  "d_cm": [[-3.15, -5.755], [-3.1416, -5.755], [-2.62, -4.316], [-2.09, -3.012], [-1.57, -1.926], [-1.05, -0.99], [-0.5, 0.0],
+   [0.26, 0.0], [0.30, -0.05], [0.36, -0.15], [0.52, -0.15], [0.70, 0.0], [1.05, 0.8], [1.57, 1.83], [2.09, 2.882], [2.62, 4.166], [3.1416, 5.555]],
+  "d_cm_flap": [[0.26, 0.0], [0.36, -0.25], [0.52, -0.3], [0.9, -0.2], [1.57, 0.0]],
+  "flap_ref_deg": 30.0,
+  "cd_reverse": 0.08
+ },
  "slipstream": {
   "fin_area_m2": 3.71,
   "fin_lift_slope": 3.0,
