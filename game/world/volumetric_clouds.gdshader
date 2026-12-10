@@ -112,6 +112,14 @@ vec2 qroots(float k, float b, float c) {
 	return vec2(min(r0, r1), max(r0, r1));
 }
 const int FAR_N = 6;  // far-field steps beyond max_dist (C5)
+const float HAZE_H = 2500.0;  // m: scale height of the visibility's haze (CloudLook.HAZE_H)
+
+// Mean of exp(-z / HAZE_H) between heights z0 and z1 (m AMSL, below sea level as 0): the low air's haze along a path.
+float haze_height_mean(float z0, float z1) {
+	float a = max(z0, 0.0), b = max(z1, 0.0);
+	if (abs(b - a) < 1.0) return exp(-a / HAZE_H);
+	return HAZE_H * (exp(-a / HAZE_H) - exp(-b / HAZE_H)) / (b - a);
+}
 float first_pos(vec2 r) { return r.x > 0.0 ? r.x : (r.y > 0.0 ? r.y : 1e30); }
 
 // Interleaved gradient noise (Jimenez): well-distributed per-pixel values, far less clumpy than a sin hash.
@@ -221,7 +229,9 @@ void fragment() {
 	// aerial perspective to the seen part of the cloud, from the visibility (at least a faint blue haze), in the
 	// colour of the sky model along the ray (haze_sky.gdshaderinc), so far cloud melts into the sky behind it
 	float th = ww > 1e-4 ? tw / ww : t0;
-	float haze = 1.0 - exp(-th * max(air_haze, 1.0 / 22000.0));
+	// the visibility's haze is low-level air: along the path from the eye (ro.z) to what is seen (ro.z + rd.z th) its
+	// density is the mean of exp(-z / HAZE_H), so towers and cloud seen from altitude are not lost in the ground murk
+	float haze = 1.0 - exp(-th * max(air_haze * haze_height_mean(ro.z, ro.z + rd.z * th), 1.0 / 22000.0));
 	// the cloud only thins with the haze in front of where the layer starts (none from inside it: a cloud wall
 	// at the horizon stays opaque, so the ground / sky edge behind it never shows through)
 	float alpha = (1.0 - trans) * (1.0 - 0.35 * (1.0 - exp(-t_first * max(air_haze, 1.0 / 22000.0))));

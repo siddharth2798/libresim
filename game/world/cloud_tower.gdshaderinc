@@ -12,12 +12,14 @@ uniform float tower_top = 11000.0;  // m AMSL: CloudField.CB_TOP_M
 uniform vec2 tower_lean = vec2(0.0);  // m (east, north): the top's offset downwind (CloudTower.lean)
 uniform int tower_steps = 16;  // march steps across the towers on a ray
 
-const float TOWER_CORE_K = 0.75;  // CloudTower.CORE_K
-const float TOWER_ANVIL_K = 2.8;  // CloudTower.ANVIL_K
+const float TOWER_CORE_K = 1.1;  // CloudTower.CORE_K
+const float TOWER_ANVIL_K = 3.2;  // CloudTower.ANVIL_K
 const float TOWER_ANVIL_M = 1600.0;  // CloudTower.ANVIL_M
 const float TOWER_TOP_FADE_M = 300.0;  // CloudTower.TOP_FADE_M
 const float TOWER_BULGE_M = 6000.0;  // CloudTower.BULGE_M
 const float TOWER_BULGE_K = 0.7;  // CloudTower.BULGE_K
+const float TOWER_TURRET_M = 2000.0;  // CloudTower.TURRET_M
+const float TOWER_TURRET_K = 0.35;  // CloudTower.TURRET_K
 const float TOWER_ERODE = 1.0;  // CloudTower.ERODE
 const float TOWER_SHARP = 3.0;  // CloudTower.SHARP
 const float TOWER_MAX_M = 60000.0;  // CloudTower.REACH_M: towers are marched this far (beyond the deck's max_dist)
@@ -32,7 +34,8 @@ float tower_cell_density(vec3 p, vec4 cell, float step_m) {
 	if (p.z <= tower_z0 || p.z >= tower_top) return 0.0;
 	float zn = (p.z - tower_z0) / (tower_top - tower_z0);
 	vec2 axis = cell.xy + tower_lean * zn * zn;
-	float bulge = (textureLod(detail_3d, p / TOWER_BULGE_M, 0.0).r - 0.5) * TOWER_BULGE_K;  // swells and pinches
+	float bulge = (textureLod(detail_3d, p / TOWER_BULGE_M, 0.0).r - 0.5) * TOWER_BULGE_K  // swells and pinches ...
+		+ (textureLod(detail_3d, p / TOWER_TURRET_M, 0.0).r - 0.5) * TOWER_TURRET_K;  // ... with turrets (cauliflower)
 	float inside = 1.0 - length(p.xy - axis) / (tower_radius(cell.z, zn, tower_top - tower_z0) * (1.0 + bulge));
 	if (inside <= -0.2) return 0.0;
 	float fade = 1.0 - smoothstep(tower_top - TOWER_TOP_FADE_M, tower_top, p.z);
@@ -70,8 +73,8 @@ vec2 tower_span(vec3 ro, vec3 rd, float t_max) {
 	for (int i = 0; i < min(tower_n, 4); i++) {
 		vec4 c = tower_cells[i];
 		// centred halfway up the lean: the axis runs from c (base) to c + lean (top), so half the lean plus the anvil
-		// 1.65: the eroded edge reaches 0.2 beyond the radius, the bulge swells it by up to TOWER_BULGE_K / 2
-		float rb = c.z * TOWER_ANVIL_K * 1.2 * (1.0 + 0.5 * TOWER_BULGE_K) + lean * 0.5;
+		// the eroded edge reaches 0.2 beyond the radius, the bulges swell it by up to half their sum (CloudTower.SWELL)
+		float rb = c.z * TOWER_ANVIL_K * 1.2 * (1.0 + 0.5 * (TOWER_BULGE_K + TOWER_TURRET_K)) + lean * 0.5;
 		vec2 o = ro.xy - (c.xy + tower_lean * 0.5);
 		float rb2 = rb * rb;
 		float b = dot(o, d2) / dd, cc = (dot(o, o) - rb2) / dd;
