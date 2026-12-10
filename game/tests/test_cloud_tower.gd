@@ -15,7 +15,8 @@ static func _const(src: String, name: String) -> float:
 func test_shader_numbers_twin_the_script() -> String:
 	var src := FileAccess.get_file_as_string(INC)
 	var want := {"TOWER_CORE_K": CloudTower.CORE_K, "TOWER_ANVIL_K": CloudTower.ANVIL_K, "TOWER_ANVIL_M": CloudTower.ANVIL_M,
-		"TOWER_TOP_FADE_M": CloudTower.TOP_FADE_M, "TOWER_MAX_M": CloudTower.REACH_M}
+		"TOWER_TOP_FADE_M": CloudTower.TOP_FADE_M, "TOWER_MAX_M": CloudTower.REACH_M, "TOWER_BULGE_M": CloudTower.BULGE_M,
+		"TOWER_BULGE_K": CloudTower.BULGE_K, "TOWER_ERODE": CloudTower.ERODE, "TOWER_SHARP": CloudTower.SHARP}
 	for k in want:
 		if not is_equal_approx(_const(src, k), float(want[k])):
 			return "%s = %s in the shader, %s in CloudTower" % [k, _const(src, k), want[k]]
