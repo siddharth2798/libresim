@@ -16,6 +16,10 @@ const float TOWER_CORE_K = 0.75;  // CloudTower.CORE_K
 const float TOWER_ANVIL_K = 2.8;  // CloudTower.ANVIL_K
 const float TOWER_ANVIL_M = 1600.0;  // CloudTower.ANVIL_M
 const float TOWER_TOP_FADE_M = 300.0;  // CloudTower.TOP_FADE_M
+const float TOWER_BULGE_M = 6000.0;  // CloudTower.BULGE_M
+const float TOWER_BULGE_K = 0.7;  // CloudTower.BULGE_K
+const float TOWER_ERODE = 1.0;  // CloudTower.ERODE
+const float TOWER_SHARP = 3.0;  // CloudTower.SHARP
 const float TOWER_MAX_M = 60000.0;  // CloudTower.REACH_M: towers are marched this far (beyond the deck's max_dist)
 
 float tower_radius(float r, float zn, float height_m) {
@@ -28,12 +32,13 @@ float tower_cell_density(vec3 p, vec4 cell, float step_m) {
 	if (p.z <= tower_z0 || p.z >= tower_top) return 0.0;
 	float zn = (p.z - tower_z0) / (tower_top - tower_z0);
 	vec2 axis = cell.xy + tower_lean * zn * zn;
-	float inside = 1.0 - length(p.xy - axis) / tower_radius(cell.z, zn, tower_top - tower_z0);
+	float bulge = (textureLod(detail_3d, p / TOWER_BULGE_M, 0.0).r - 0.5) * TOWER_BULGE_K;  // swells and pinches
+	float inside = 1.0 - length(p.xy - axis) / (tower_radius(cell.z, zn, tower_top - tower_z0) * (1.0 + bulge));
 	if (inside <= -0.2) return 0.0;
 	float fade = 1.0 - smoothstep(tower_top - TOWER_TOP_FADE_M, tower_top, p.z);
 	float detail = textureLod(detail_3d, p / DETAIL_M, clamp(log2(step_m / DETAIL_TEXEL) - 3.0, 0.0, 2.0)).r;
 	float thin = 1.0 - 0.6 * smoothstep(0.75, 1.0, zn) * smoothstep(0.3, 1.0, 1.0 - inside);
-	return clamp((inside * 1.6 + 0.24 - (1.0 - detail) * EROSION_3D) * SHARP_3D * cell.w, 0.0, 1.0) * fade * thin;
+	return clamp((inside * 1.2 + 0.3 - (1.0 - detail) * TOWER_ERODE) * TOWER_SHARP * cell.w, 0.0, 1.0) * fade * thin;
 }
 
 float tower_density(vec3 p, float step_m) {
@@ -65,7 +70,8 @@ vec2 tower_span(vec3 ro, vec3 rd, float t_max) {
 	for (int i = 0; i < min(tower_n, 4); i++) {
 		vec4 c = tower_cells[i];
 		// centred halfway up the lean: the axis runs from c (base) to c + lean (top), so half the lean plus the anvil
-		float rb = c.z * TOWER_ANVIL_K * 1.2 + lean * 0.5;  // 1.2: the eroded edge reaches 0.2 beyond the radius
+		// 1.65: the eroded edge reaches 0.2 beyond the radius, the bulge swells it by up to TOWER_BULGE_K / 2
+		float rb = c.z * TOWER_ANVIL_K * 1.2 * (1.0 + 0.5 * TOWER_BULGE_K) + lean * 0.5;
 		vec2 o = ro.xy - (c.xy + tower_lean * 0.5);
 		float rb2 = rb * rb;
 		float b = dot(o, d2) / dd, cc = (dot(o, o) - rb2) / dd;
@@ -92,7 +98,7 @@ void tower_march(vec3 ro, vec3 rd, vec2 span, float jit, vec3 sun_enu, vec4 pk, 
 			float od = (tower_density(p + sun_enu * 250.0, max(dt, 250.0)) + tower_density(p + sun_enu * 800.0, max(dt, 800.0))) * 0.5 * light_absorb * 2.0;
 			float zn = clamp((p.z - tower_z0) / (tower_top - tower_z0), 0.0, 1.0);
 			float hl = 0.55 + 0.45 * zn;
-			vec3 c = ambient * (1.0 - exp(-od) * hl) + sun_color * (sun_energy(od, pk, oct, away) * hl);
+			vec3 c = ambient * (1.0 - exp(-od) * hl) + sun_color * (sun_energy(od, pk, oct, away) * hl) + bolt_light(p);
 			float a = 1.0 - exp(-d * dt * 0.006);
 			light += acc.x * a * c;
 			acc.y += acc.x * a * t;

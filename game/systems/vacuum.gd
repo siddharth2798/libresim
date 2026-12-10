@@ -9,10 +9,12 @@ const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
 var suction := 0.0
 var _tick := TickRate.new(TICK_HZ)
+var _from_ng := false  # aircraft.json systems.vacuum.source "ng": bleed-air ejector on a turboprop, full suction from 50 % Ng
 
 
 func _ready() -> void:
 	add_to_group(SituationSystems.GROUP)
+	_from_ng = str(AircraftDef.current().section("systems").get("vacuum", {}).get("source", "rpm")) == "ng"
 
 
 func _physics_process(dt: float) -> void:
@@ -27,6 +29,8 @@ func _physics_process(dt: float) -> void:
 func update(dt: float) -> void:
 	var rpm := Props.get_f("engine/rpm")
 	var target := clampf(rpm / 1200.0, 0.0, 1.0) * 5.0
+	if _from_ng:
+		target = clampf(Props.get_f("engines/1/ng_pct") / 50.0, 0.0, 1.0) * 5.0
 	if Props.get_b("failures/vacuum_pump"):
 		target = 0.0
 	suction = lerpf(suction, target, clampf(dt * 2.0, 0.0, 1.0))

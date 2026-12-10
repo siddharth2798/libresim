@@ -1,7 +1,7 @@
 class_name PowerUnit
 extends RefCounted
 ## One engine with what turns its output into thrust, and where it sits on the airframe.
-## Built from config.json: "engines": [{type: piston | turbine, pos_m, ..., propeller: {...}}], or the
+## Built from config.json: "engines": [{type: piston | turbine | turboprop, pos_m, ..., propeller: {...}}], or the
 ## older single-engine form {engine: {...}, propeller: {...}} (a piston engine and its propeller).
 ## FDM.units holds them in order; FDM.engine / FDM.prop are unit 0 (engine 1).
 
@@ -31,6 +31,11 @@ static func from_config(cfg: Dictionary, hubs: Array = []) -> Array[PowerUnit]:
 					t = EngineTurbine.new(ec)
 				u.engine = t
 				u.thruster = TurbineThruster.new(t)
+			"turboprop":  # free turbine + governed, reversible propeller (C208B)
+				var tp := EngineTurboprop.new(ec)
+				tp.prop = PropellerGoverned.new(ec.propeller, ec, tp)
+				u.engine = tp
+				u.thruster = tp.prop
 			_:
 				u.engine = EnginePiston.new(ec)
 				u.thruster = Propeller.new(ec.propeller, ec)

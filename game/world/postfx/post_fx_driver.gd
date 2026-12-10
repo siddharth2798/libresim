@@ -101,8 +101,8 @@ func _process(dt: float) -> void:
 func _weather(cam: Camera3D) -> Dictionary:
 	var sun := _root.get_node_or_null("Sun") as DirectionalLight3D
 	var sun_dir := sun.global_transform.basis.z.normalized() if sun else Vector3.UP
-	var cover := Props.get_f("weather/cloud_cover")
-	var top := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0)) + WeatherFx.CLOUD_THICK
+	var cover := CloudCycle.cover_now()  # the day's effective cloud (C4)
+	var top := CloudCycle.base_now_m() + WeatherFx.CLOUD_THICK
 	var alt := FloatingOrigin.to_world(cam.global_position).z
 	return {"sun_dir": sun_dir, "sun_color": sun.light_color if sun else Color.WHITE, "el": rad_to_deg(asin(clampf(sun_dir.y, -1.0, 1.0))),
 		"cover": cover, "occl": WeatherVisuals.sun_occlusion(cover, 1.0 - smoothstep(top - 150.0, top + 150.0, alt)),

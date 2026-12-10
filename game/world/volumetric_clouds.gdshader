@@ -21,7 +21,6 @@ uniform int steps = 24;
 uniform float base_dark = 0.0;  // thick decks: darker, greyer undersides (light used up above)
 uniform float max_dist = 25000.0;  // m: the march ends here; beyond it the layer goes on as a uniform veil
 uniform float air_haze = 1.8e-5;  // clear-air extinction (1/m): not haze_density, which is the in-cloud fog inside cloud
-uniform vec3 mean_density = vec3(0.0);  // mean density at 20 / 50 / 80 % of the layer (CloudLayer._update_mean)
 uniform float in_cloud = 0.0;  // 0..1: flying inside cloud (CloudInside)
 uniform float near_m = 6.0;  // m: no cloud on a surface nearer than this (the cockpit), CloudTemporal.NEAR_CLEAR_M
 uniform float clear_r = 0.0;  // m: outside views keep this pocket around the camera free of cloud, so the aircraft stays readable
@@ -112,12 +111,7 @@ vec2 qroots(float k, float b, float c) {
 	float r1 = abs(q) > 1e-20 ? c / q : 0.0;
 	return vec2(min(r0, r1), max(r0, r1));
 }
-// The layer's mean density at relative height h (0 outside it): what far cloud averages to.
-float mean_at(float h) {
-	if (h < 0.0 || h > 1.0) return 0.0;
-	return h < 0.5 ? mix(mean_density.x, mean_density.y, clamp((h - 0.2) / 0.3, 0.0, 1.0))
-		: mix(mean_density.y, mean_density.z, clamp((h - 0.5) / 0.3, 0.0, 1.0));
-}
+const int FAR_N = 6;  // far-field steps beyond max_dist (C5)
 float first_pos(vec2 r) { return r.x > 0.0 ? r.x : (r.y > 0.0 ? r.y : 1e30); }
 
 // Interleaved gradient noise (Jimenez): well-distributed per-pixel values, far less clumpy than a sin hash.
@@ -202,23 +196,26 @@ void fragment() {
 	if (!towers_first) tower_march(ro, rd, tspan, jit, sun_enu, pk, oct, away, light, acc);
 	float t_first = min(t0, tspan.x);  // where cloud can first be met (deck or tower), for the haze in front of it
 	float trans = acc.x, tw = acc.y, ww = acc.z;
-	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as a veil of its mean
-	// density: near-horizontal rays from in or near the layer pile up optical depth smoothly with elevation
-	// instead of stopping at the end of the march. Lit like the average of what the march saw.
+	// Beyond max_dist the layer goes on to where the ray leaves it (curved slab, tx) as the far field (C5:
+	// far_density, the coverage pattern without detail) in FAR_N jittered steps, so the horizon keeps the clouds'
+	// pattern instead of a flat veil; very long steps sample a coarse mip, which fades to the layer's mean. Lit like
+	// the average of what the march saw.
 	float v0 = max(t0, max_dist), v1 = min(tx, 400000.0);
 	if (v1 > v0 && trans > 0.03) {
-		float vm = 0.5 * (v0 + v1);
-		float dm = mean_at((ro.z + rd.z * vm + kc * vm * vm - cloud_base) / cloud_thick);
-		dm = max(dm, 0.5 * (mean_at((ro.z + rd.z * v0 + kc * v0 * v0 - cloud_base) / cloud_thick)
-			+ mean_at((ro.z + rd.z * v1 + kc * v1 * v1 - cloud_base) / cloud_thick)));
-		float od = dm * (v1 - v0) * 0.006;
-		if (od > 1e-3) {
-			float a = 1.0 - exp(-od);
-			vec3 cv = ww > 1e-3 ? light / max(1.0 - trans, 1e-3) : ambient * 0.75 + sun_color * 0.45;
-			light += trans * a * cv;
-			tw += trans * a * (v0 + min(v1 - v0, 1.0 / max(dm * 0.006, 1e-6)) * 0.5);  // mean depth seen into the veil
-			ww += trans * a;
-			trans *= 1.0 - a;
+		float fdt = (v1 - v0) / float(FAR_N);
+		float ft = v0 + fdt * jit;
+		vec3 cv = ww > 1e-3 ? light / max(1.0 - trans, 1e-3) : ambient * 0.75 + sun_color * 0.45;
+		for (int i = 0; i < FAR_N; i++) {
+			float d = far_density(ray_at(ro, rd, kc, ft), fdt);
+			if (d > 0.005) {
+				float a = 1.0 - exp(-d * fdt * 0.006);
+				light += trans * a * cv;
+				tw += trans * a * ft;
+				ww += trans * a;
+				trans *= 1.0 - a;
+				if (trans < 0.03) break;
+			}
+			ft += fdt;
 		}
 	}
 	// aerial perspective to the seen part of the cloud, from the visibility (at least a faint blue haze), in the

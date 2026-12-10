@@ -171,6 +171,6 @@ func test_height_shading_follows_the_cell() -> String:
 
 func test_shader_takes_the_cell_top_in_metres() -> String:
 	var src := FileAccess.get_file_as_string("res://world/cloud_density.gdshaderinc")
-	if not src.contains("float cell_top(float b, float cov, float slab_m, float core)") or not src.contains("hm / cell_top(s.b, coverage, cloud_thick, core)"):
+	if not src.contains("float cell_top(float b, float cov, float slab_m, float core)") or not src.contains("hm / (cell_top(s.b, coverage, cloud_thick, core)"):
 		return "density() must divide the height in metres by the cell's own top in the drawn slab"
 	return ""

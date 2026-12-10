@@ -101,6 +101,69 @@ func test_livery_a320_luma_and_no_overlap_and_registration_clear() -> String:
 	return ""
 
 
+## The paint reaches the whole aircraft: white skin on the sides of the tube at the nose, the middle and the tail is under
+## the fuselage mask, and the blue fin skin is under the fin mask. The first masks took X as the lateral axis and covered
+## only a 5 m slice of the tube and two strips of the rudder, so most of the fuselage kept its factory white.
+func test_livery_a320_paint_covers_the_whole_fuselage_and_fin() -> String:
+	var def := AircraftDef.load_def("a320")
+	var lv := Livery.of(def)
+	var atlas := _atlas_bytes(def, lv.atlases.fuselage)
+	var body := LiveryPaint.mask_image(def, "livery/fuselage_body.png")
+	var fin := LiveryPaint.mask_image(def, "livery/fuselage_fin.png")
+	var root := (load(def.path("exterior")) as PackedScene).instantiate()
+	var tex := def.dir + "/" + str(lv.atlases.fuselage)
+	var seen := {"nose": 0, "mid": 0, "tail": 0, "fin": 0}
+	var hit := {"nose": 0, "mid": 0, "tail": 0, "fin": 0}
+	var reg := []
+	for t in def.section("registration").targets:
+		reg.append(t.erase)
+	# The "body" mesh holds the tube and the fin in the aircraft frame (moving parts have their own frames).
+	for mi in root.find_children("body", "MeshInstance3D", true, false):
+		var mesh := (mi as MeshInstance3D).mesh
+		if mesh == null:
+			continue
+		var xf := (mi as MeshInstance3D).transform
+		for s in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(s) as BaseMaterial3D
+			if mat == null or mat.albedo_texture == null or mat.albedo_texture.resource_path != tex:
+				continue
+			var arr: Array = mesh.surface_get_arrays(s)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+			var id: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+			if uv.is_empty() or id.is_empty():
+				continue
+			for t in range(0, id.size() / 3, 2):
+				var p := xf * ((vs[id[t * 3]] + vs[id[t * 3 + 1]] + vs[id[t * 3 + 2]]) / 3.0)
+				var c := (uv[id[t * 3]] + uv[id[t * 3 + 1]] + uv[id[t * 3 + 2]]) / 3.0
+				var px := Vector2i(clampi(int(c.x * atlas.get_width()), 0, atlas.get_width() - 1), clampi(int(c.y * atlas.get_height()), 0, atlas.get_height() - 1))
+				var col := atlas.get_pixelv(px)
+				var key := ""
+				var mask: Image = body
+				if p.x > 14.5 and p.y > 3.5 and absf(p.z) < 0.5:
+					if col.b - col.r < 0.2:
+						continue  # not the blue fin skin
+					key = "fin"
+					mask = fin
+				elif absf(p.z) > 1.4 and absf(p.z) < 2.1 and p.y > -1.0 and p.y < 1.4 and absf(p.x) < 14.0:
+					if Livery.luma(col) < 0.85 or maxf(col.r, maxf(col.g, col.b)) - minf(col.r, minf(col.g, col.b)) > 0.05:
+						continue  # a window, door line or marking: not paint
+					key = "nose" if p.x < -5.0 else ("tail" if p.x > 5.0 else "mid")
+				else:
+					continue
+				if _in_any(px, reg):
+					continue  # the registration is stamped there after the paint
+				seen[key] += 1
+				hit[key] += 1 if mask.get_pixelv(px).r > 0.5 else 0
+	root.free()
+	for k in seen:
+		if seen[k] < 20:
+			return "only %d %s samples on the skin" % [seen[k], k]
+		if float(hit[k]) / seen[k] < 0.9:
+			return "%s: paint covers %d of %d skin samples" % [k, hit[k], seen[k]]
+	return ""
+
+
 ## The sticker rectangles have to fall on the skin the label names. An earlier pair sat on the
 ## wings and the crown, so a picture never showed on the fuselage side or the fin.
 func test_livery_a320_stickers_land_on_the_side_and_the_fin() -> String:
@@ -130,6 +193,13 @@ func test_livery_a320_stickers_land_on_the_side_and_the_fin() -> String:
 	err = _expect(root, tex, fin[1], "fin", -1.0) if err == "" else err
 	root.free()
 	return err
+
+
+func _in_any(px: Vector2i, boxes: Array) -> bool:
+	for b in boxes:
+		if px.x >= int(b[0]) and px.x < int(b[0]) + int(b[2]) and px.y >= int(b[1]) and px.y < int(b[1]) + int(b[3]):
+			return true
+	return false
 
 
 func _rects_overlap(a: Array, b: Array) -> bool:

@@ -181,7 +181,13 @@ func test_post_fx_looks_stay_subtle() -> String:
 			or PostFxLook.ground_shimmer(40.0, 0.0, 0.0, 0.0, 600.0, 35.0) > 0.0:
 		return "no ground shimmer at night, in rain or above 1500 ft"
 	var d := PostFxLook.dof(30.0, 11.0)
-	return "" if d.far_start > 30.0 + 11.0 and d.near_end < 30.0 - 11.0 else "the aircraft must stay in focus: %s" % d
+	if not (d.far_start > 30.0 + 11.0 and d.near_end < 30.0 - 11.0):
+		return "the aircraft must stay in focus: %s" % d
+	# A landing replay: camera about 120 m from the aircraft, the runway and horizon behind it stay readable.
+	var g := PostFxLook.dof(120.0, 11.0)
+	if g.far_start < 2.0 * 120.0 or g.amount > 0.04 or g.near_end > 0.5 * (120.0 - 11.0):
+		return "DoF is too strong for a replay (runway goes soft): %s" % g
+	return ""
 
 
 ## The exhaust ripple weights each plume disc by the share of its gas in front of the pixel's surface. A flat 0.5 m

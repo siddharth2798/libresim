@@ -157,9 +157,9 @@ func _configure_env(q: Dictionary) -> void:
 
 func _update(dt: float, root: Node, cam: Camera3D, q: Dictionary) -> void:
 	var w := FloatingOrigin.to_world(cam.global_position)
-	var cover := Props.get_f("weather/cloud_cover")
-	var base := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
-	var vis := Props.get_f("environment/visibility_m", Props.get_f("weather/visibility_m", 20000.0))
+	var cover := CloudCycle.cover_now()  # the day's effective cloud (C4), as drawn
+	var base := CloudCycle.base_now_m()
+	var vis :=Props.get_f("environment/visibility_m", Props.get_f("weather/visibility_m", 20000.0))
 	var rain := Props.get_f("environment/precip")
 	var el := Props.get_f("environment/sun_elev_deg", 30.0)
 	var haze := WeatherVisuals.fog_density(vis)

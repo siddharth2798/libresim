@@ -35,6 +35,9 @@ const float SLAB_REF_M = 900.0;  // CloudShape.SLAB_REF_M: the shear lean and cu
 const float TOP_MIN_M = 405.0;  // CloudShape.TOP_MIN_M: lowest per-cell top
 const float TOP_POW_M = 1600.0;  // CloudShape.TOP_POW_M
 const float BASE_RAMP_M = 90.0;  // CloudShape.BASE_RAMP_M
+const float LIFE_S = 2400.0;  // CloudCycle.LIFE_S
+uniform float life_t = 0.0;  // s: the storm clock (environment/storm_clock_s), CloudCycle.life_now().x
+uniform float life_amp = 0.0;  // share a decaying cell's top sinks (CloudCycle.life_amp; 0 = no cycle)
 const float CORE_W = 0.6;  // CloudShape.CORE_W
 const float CORE_LO = 0.6;  // CloudShape.CORE_LO
 const float CORE_HI = 0.9;  // CloudShape.CORE_HI
@@ -69,7 +72,9 @@ float density_h(vec3 p, float step_m, out float cell_h) {
 	vec2 w = (s.rg * 2.0 - 1.0) * (CURL_M * (0.5 + 0.5 * min(hm / SLAB_REF_M, 1.0)));  // m: more swirl higher up
 	float core = textureLod(noise_lo, q + w / TILE_M, lod).r;
 	float cov = core - (1.0 - coverage) * 0.82;
-	float hn = hm / cell_top(s.b, coverage, cloud_thick, core);
+	// C4: each cell's top rises and sinks with its life (phase s.a, CloudCycle.life) on the storm clock
+	float life = 0.5 + 0.5 * sin(6.28318530718 * (life_t / LIFE_S + s.a));
+	float hn = hm / (cell_top(s.b, coverage, cloud_thick, core) * (1.0 - life_amp * (1.0 - life)));
 	cell_h = clamp(hn, 0.0, 1.0);
 	float dome = cov * 2.6 - hn * hn * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
 	if (dome < -0.3) return 0.0;
@@ -83,4 +88,21 @@ float density_h(vec3 p, float step_m, out float cell_h) {
 float density(vec3 p, float step_m) {
 	float cell_h;
 	return density_h(p, step_m, cell_h);
+}
+
+// C5 far field: the layer as seen from far away, from the coverage noise alone (no detail, no curl, no per-cell top),
+// at a mip at least FAR_LOD and as coarse as the step: domes of the 900 m shape (most cells; drawn towers and tall
+// cells near the camera are the march's), the 2D path's mean erosion. The march fades into it between
+// FAR_SHARE and 1 x max_dist, and the shader integrates it beyond max_dist, so the horizon keeps the clouds' pattern
+// instead of a flat veil. Cheap: one texture fetch.
+const float FAR_LOD = 3.0;  // ~280 m texels at the least
+float far_density(vec3 p, float step_m) {
+	float hm = p.z - cloud_base;
+	float h = hm / cloud_thick;
+	if (h < 0.0 || h > 1.0) return 0.0;
+	vec2 q = (p.xy - shear * (hm / SLAB_REF_M) + wind_offset) / TILE_M;
+	float cov = textureLod(noise_lo, q, max(log2(step_m / LO_TEXEL), FAR_LOD)).r - (1.0 - coverage) * 0.82;
+	float hs = hm / SLAB_REF_M;
+	float dome = cov * 2.6 - hs * hs * 1.1 - (1.0 - smoothstep(0.0, BASE_RAMP_M, hm)) * 0.4;
+	return clamp((dome - 0.5 * EROSION) * 2.2, 0.0, 1.0);
 }

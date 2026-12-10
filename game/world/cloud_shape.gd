@@ -130,11 +130,13 @@ static func _halve(v: PackedByteArray, m: int) -> PackedByteArray:
 
 
 ## R, G: the coverage noise's gradient turned 90 degrees (a curl: it swirls along the cloud edges, it does not push
-## cloud in or out), scaled to +-1 by its largest value. B: a per-cell top field, its own noise at cell size.
+## cloud in or out), scaled to +-1 by its largest value. B: a per-cell top field, its own noise at cell size. A: a per-cell
+## life phase (CloudCycle.life, C4), another noise at cell size (continuous, so neighbouring cells drift apart smoothly).
 static func _build_shape() -> void:
 	var w := SHAPE_N
 	var lo: PackedByteArray = CloudField._image(0.012, 4, 1).get_data()  # the coverage noise itself
 	var top: PackedByteArray = CloudField._image(0.018, 2, 3).get_data()
+	var phase: PackedByteArray = CloudField._image(0.018, 2, 4).get_data()  # A: each cell's life phase (CloudCycle, C4)
 	var gx := PackedFloat32Array()
 	var gy := PackedFloat32Array()
 	gx.resize(w * w)
@@ -153,7 +155,7 @@ static func _build_shape() -> void:
 		d[i * 4] = clampi(roundi(127.5 + 127.5 * gx[i] / big), 0, 255)
 		d[i * 4 + 1] = clampi(roundi(127.5 + 127.5 * gy[i] / big), 0, 255)
 		d[i * 4 + 2] = top[i]
-		d[i * 4 + 3] = 255
+		d[i * 4 + 3] = phase[i]
 	_shape = d
 
 
@@ -174,8 +176,9 @@ static func textures() -> Array:
 	return [ImageTexture.create_from_image(img), t3]
 
 
-## Shape map at tile coordinates uv (bilinear, wrapping, like the GPU sampler at mip 0): (curl x, curl y in -1..1, top 0..1).
-static func shape_at(uv: Vector2) -> Vector3:
+## Shape map at tile coordinates uv (bilinear, wrapping, like the GPU sampler at mip 0): (curl x, curl y in -1..1, top 0..1,
+## life phase 0..1).
+static func shape_at(uv: Vector2) -> Vector4:
 	ensure()
 	var w := SHAPE_N
 	var x := uv.x * w - 0.5
@@ -188,12 +191,12 @@ static func shape_at(uv: Vector2) -> Vector3:
 	var xb := posmod(x0 + 1, w)
 	var ya := posmod(y0, w) * w
 	var yb := posmod(y0 + 1, w) * w
-	var out := Vector3.ZERO
-	for k in 3:
+	var out := Vector4.ZERO
+	for k in 4:
 		var v := lerpf(lerpf(_shape[(ya + xa) * 4 + k], _shape[(ya + xb) * 4 + k], fx),
 			lerpf(_shape[(yb + xa) * 4 + k], _shape[(yb + xb) * 4 + k], fx), fy) / 255.0
 		out[k] = v
-	return Vector3(out.x * 2.0 - 1.0, out.y * 2.0 - 1.0, out.z)
+	return Vector4(out.x * 2.0 - 1.0, out.y * 2.0 - 1.0, out.z, out.w)
 
 
 ## 3D detail noise 0..1 at tile coordinates u (trilinear, wrapping, mip 0).

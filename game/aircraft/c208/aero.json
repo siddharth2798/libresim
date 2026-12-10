@@ -1,0 +1,963 @@
+{
+ "_doc": {
+  "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); metrics (wing area, span, chord) come from config.json.",
+  "origin": "Derived by tools/33_c208_fdm_data.py from the C172 set (aircraft/c172/aero.json): nondimensional coefficients carried over to the Caravan geometry, then these changes. Not converted from any Caravan model.",
+  "CDo": "0.028 airframe, struts, faired fixed gear (C172 0.027).",
+  "CDpod": "0.007 cargo pod (standard on the EX).",
+  "CDwbh": "C172 table x 0.758 (= AR 7.37 / 9.71: induced drag).",
+  "CLwbh": "CL0 0.3 (incidence), slope x 1.066 (aspect ratio), top x 0.985 (clean stall ~78 KIAS at 3,995 kg).",
+  "flaps": "Fowler flaps UP / 10 / 20 / 30: CLDf [0.0, 0.36, 0.68, 0.98], CDDf [0.0, 0.008, 0.022, 0.048], Cmdf [0.0, -0.075, -0.125, -0.165] (full-flap stall ~61 KCAS).",
+  "tail": "Cmq, Cmadot, Cmde x 1.15 (larger tail volume). Roll and yaw derivatives: the C172's (nondimensional).",
+  "targets": "docs/C208-PLAN.md; checked by tests/test_c208_performance.gd."
+ },
+ "units": "JSBSim native (psf, ft, rad); forces lbf, moments lbf*ft",
+ "alpha_limits_rad": {
+  "min": -0.087,
+  "max": 0.28
+ },
+ "stall_hysteresis": {
+  "min": 0.09,
+  "max": 0.36
+ },
+ "functions": [
+  {
+   "name": "aero/function/kCDge",
+   "desc": "Change_in_drag_due_to_ground_effect",
+   "f": {
+    "table": {
+     "row": "aero/h_b-mac-ft",
+     "col": null,
+     "cols": null,
+     "rows": [0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1],
+     "data": [
+      [0.48],
+      [0.515],
+      [0.629],
+      [0.709],
+      [0.815],
+      [0.882],
+      [0.928],
+      [0.962],
+      [0.988],
+      [1.0],
+      [1.0],
+      [1.0],
+      [1.0]
+     ]
+    }
+   }
+  },
+  {
+   "name": "aero/function/kCLge",
+   "desc": "Change_in_lift_due_to_ground_effect",
+   "f": {
+    "table": {
+     "row": "aero/h_b-mac-ft",
+     "col": null,
+     "cols": null,
+     "rows": [0.0, 0.1, 0.15, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1],
+     "data": [
+      [1.203],
+      [1.127],
+      [1.09],
+      [1.073],
+      [1.046],
+      [1.055],
+      [1.019],
+      [1.013],
+      [1.008],
+      [1.006],
+      [1.003],
+      [1.002],
+      [1.0]
+     ]
+    }
+   }
+  },
+  {
+   "name": "aero/function/velocity-induced-fps",
+   "desc": "velocity including the propulsion induced velocity.",
+   "f": {
+    "op": "sum",
+    "args": [
+     {
+      "p": "velocities/u-aero-fps"
+     },
+     {
+      "p": "propulsion/engine/prop-induced-velocity_fps"
+     },
+     {
+      "p": "propulsion/engine/prop-induced-velocity_fps"
+     }
+    ]
+   }
+  },
+  {
+   "name": "aero/function/qbar-induced-psf",
+   "desc": "q bar including the propulsion induced velocity.",
+   "f": {
+    "op": "product",
+    "args": [
+     {
+      "p": "aero/function/velocity-induced-fps"
+     },
+     {
+      "p": "aero/function/velocity-induced-fps"
+     },
+     {
+      "p": "atmosphere/rho-slugs_ft3"
+     },
+     0.5
+    ]
+   }
+  }
+ ],
+ "axes": {
+  "DRAG": [
+   {
+    "name": "aero/coefficient/CDo",
+    "desc": "Drag_at_zero_lift",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      0.028
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CDpod",
+    "desc": "Drag_at_zero_lift",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      0.007
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CDDf",
+    "desc": "Delta_drag_due_to_flap_deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/function/kCDge"
+      },
+      {
+       "table": {
+        "row": "fcs/flap-pos-deg",
+        "col": null,
+        "cols": null,
+        "rows": [0.0, 10.0, 20.0, 30.0],
+        "data": [
+         [0.0],
+         [0.008],
+         [0.022],
+         [0.048]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CDwbh",
+    "desc": "Drag_due_to_alpha",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/function/kCDge"
+      },
+      {
+       "table": {
+        "row": "aero/alpha-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 10.0, 20.0, 30.0],
+        "rows": [-0.0873, -0.0698, -0.0524, -0.0349, -0.0175, 0.0, 0.0175, 0.0349, 0.0524, 0.0698, 0.0873, 0.1047, 0.1222, 0.1396, 0.1571, 0.1745, 0.192, 0.2094, 0.2269, 0.2443, 0.2618, 0.2793, 0.2967, 0.3142, 0.3316, 0.3491],
+        "data": [
+         [0.00311, 0.0, 0.00038, 0.00106],
+         [0.00099, 0.0003, 0.0019, 0.00311],
+         [8e-05, 0.00174, 0.00447, 0.00637],
+         [0.00023, 0.00432, 0.00819, 0.01069],
+         [0.00152, 0.00796, 0.01304, 0.01608],
+         [0.00394, 0.01274, 0.01903, 0.02267],
+         [0.00751, 0.0188, 0.02624, 0.03048],
+         [0.01228, 0.02593, 0.03465, 0.03951],
+         [0.0182, 0.03427, 0.04421, 0.04967],
+         [0.02533, 0.04375, 0.0549, 0.06096],
+         [0.03352, 0.05444, 0.0668, 0.0734],
+         [0.04292, 0.06627, 0.07985, 0.08705],
+         [0.05353, 0.07924, 0.09402, 0.10183],
+         [0.06521, 0.09342, 0.10934, 0.11783],
+         [0.07295, 0.10259, 0.11927, 0.12815],
+         [0.08106, 0.11215, 0.12951, 0.13876],
+         [0.08948, 0.12208, 0.1402, 0.14976],
+         [0.09842, 0.13239, 0.15127, 0.16121],
+         [0.10798, 0.14346, 0.1631, 0.17334],
+         [0.11867, 0.15575, 0.17614, 0.18684],
+         [0.13095, 0.16985, 0.19116, 0.20223],
+         [0.13512, 0.17455, 0.19616, 0.20739],
+         [0.13012, 0.16887, 0.1901, 0.20117],
+         [0.12269, 0.16037, 0.18107, 0.19192],
+         [0.11184, 0.14794, 0.16788, 0.17827],
+         [0.08318, 0.11465, 0.13224, 0.14149]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CDDe",
+    "desc": "Drag_due_to_Elevator_Deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "fcs/mag-elevator-pos-rad"
+      },
+      0.06
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CDbeta",
+    "desc": "Drag_due_to_sideslip",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/mag-beta-rad"
+      },
+      0.17
+     ]
+    }
+   }
+  ],
+  "SIDE": [
+   {
+    "name": "aero/coefficient/CYb",
+    "desc": "Side_force_due_to_beta",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "table": {
+        "row": "aero/beta-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 30.0],
+        "rows": [-0.349, 0.0, 0.349],
+        "data": [
+         [0.137, 0.106],
+         [0.0, 0.0],
+         [-0.137, -0.106]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CYda",
+    "desc": "Side_force_due_to_aileron",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "fcs/left-aileron-pos-rad"
+      },
+      0.0
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CYdr",
+    "desc": "Side_force_due_to_rudder",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "fcs/rudder-pos-rad"
+      },
+      0.187
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CYp",
+    "desc": "Side_force_due_to_roll_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/p-aero-rad_sec"
+      },
+      {
+       "table": {
+        "row": "aero/alpha-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 30.0],
+        "rows": [0.0, 0.094],
+        "data": [
+         [-0.075, -0.161],
+         [-0.145, -0.231]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CYr",
+    "desc": "Side_force_due_to_yaw_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/r-aero-rad_sec"
+      },
+      {
+       "table": {
+        "row": "aero/alpha-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 30.0],
+        "rows": [0.0, 0.094],
+        "data": [
+         [0.214, 0.162],
+         [0.267, 0.215]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "LIFT": [
+   {
+    "name": "aero/coefficient/CLwbh",
+    "desc": "Lift_due_to_alpha",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/function/kCLge"
+      },
+      {
+       "table": {
+        "row": "aero/alpha-rad",
+        "col": "aero/stall-hyst-norm",
+        "cols": [0.0, 1.0],
+        "rows": [-0.09, 0.0, 0.09, 0.1, 0.12, 0.14, 0.16, 0.17, 0.19, 0.21, 0.24, 0.26, 0.28, 0.3, 0.32, 0.34, 0.36],
+        "data": [
+         [-0.201, -0.201],
+         [0.3, 0.3],
+         [0.8116, 0.8116],
+         [0.9182, 0.8649],
+         [1.0135, 0.875],
+         [1.1181, 0.8948],
+         [1.1791, 0.9033],
+         [1.2305, 0.9126],
+         [1.2904, 0.9312],
+         [1.3502, 0.9393],
+         [1.4514, 0.9576],
+         [1.5449, 0.978],
+         [1.5764, 0.999],
+         [1.5344, 1.0304],
+         [1.4819, 1.0724],
+         [1.3979, 1.1354],
+         [1.2404, 1.2404]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CLDf",
+    "desc": "Delta_lift_due_to_flap_deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/function/kCLge"
+      },
+      {
+       "table": {
+        "row": "fcs/flap-pos-deg",
+        "col": null,
+        "cols": null,
+        "rows": [0.0, 10.0, 20.0, 30.0],
+        "data": [
+         [0.0],
+         [0.36],
+         [0.68],
+         [0.98]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CLDe",
+    "desc": "Lift_due_to_Elevator_Deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "fcs/elevator-pos-rad"
+      },
+      0.43
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CLadot",
+    "desc": "Lift_due_to_alpha_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "aero/alphadot-rad_sec"
+      },
+      {
+       "p": "aero/ci2vel"
+      },
+      1.7
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/CLq",
+    "desc": "Lift_due_to_pitch_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "velocities/q-aero-rad_sec"
+      },
+      {
+       "p": "aero/ci2vel"
+      },
+      3.9
+     ]
+    }
+   }
+  ],
+  "ROLL": [
+   {
+    "name": "aero/coefficient/Clb",
+    "desc": "Roll_moment_due_to_beta",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "table": {
+        "row": "aero/beta-rad",
+        "col": null,
+        "cols": null,
+        "rows": [-0.349, 0.0, 0.349],
+        "data": [
+         [0.0322],
+         [0.0],
+         [-0.0322]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Clp",
+    "desc": "Roll_moment_due_to_roll_rate_(roll_damping)",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/p-aero-rad_sec"
+      },
+      -0.484
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Clr",
+    "desc": "Roll_moment_due_to_yaw_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/r-aero-rad_sec"
+      },
+      {
+       "table": {
+        "row": "aero/alpha-rad",
+        "col": "fcs/flap-pos-deg",
+        "cols": [0.0, 30.0],
+        "rows": [0.0, 0.094],
+        "data": [
+         [0.0798, 0.1246],
+         [0.1869, 0.2317]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/ClDa",
+    "desc": "Roll_moment_due_to_aileron",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "fcs/left-aileron-pos-rad"
+      },
+      0.229
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cldr",
+    "desc": "Roll_moment_due_to_rudder",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "fcs/rudder-pos-rad"
+      },
+      0.0147
+     ]
+    }
+   }
+  ],
+  "PITCH": [
+   {
+    "name": "aero/coefficient/Cmo",
+    "desc": "Pitching_moment_at_zero_alpha",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      0.1
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cmalpha",
+    "desc": "Pitch_moment_due_to_alpha",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      {
+       "p": "aero/alpha-rad"
+      },
+      -1.8
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cmq",
+    "desc": "Pitch_moment_due_to_pitch_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      {
+       "p": "aero/ci2vel"
+      },
+      {
+       "p": "velocities/q-aero-rad_sec"
+      },
+      -14.26
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cmadot",
+    "desc": "Pitch_moment_due_to_alpha_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      {
+       "p": "aero/ci2vel"
+      },
+      {
+       "p": "aero/alphadot-rad_sec"
+      },
+      -8.3605
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cmde",
+    "desc": "Pitch_moment_due_to_elevator_deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/function/qbar-induced-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      {
+       "p": "fcs/elevator-pos-rad"
+      },
+      -1.2903
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cmdf",
+    "desc": "Delta_pitching_moment_due_to_flap_deflection",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/cbarw-ft"
+      },
+      {
+       "table": {
+        "row": "fcs/flap-pos-deg",
+        "col": null,
+        "cols": null,
+        "rows": [0.0, 10.0, 20.0, 30.0],
+        "data": [
+         [0.0],
+         [-0.075],
+         [-0.125],
+         [-0.165]
+        ]
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "YAW": [
+   {
+    "name": "aero/coefficient/Cnb",
+    "desc": "Yaw_moment_due_to_beta",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "table": {
+        "row": "aero/beta-rad",
+        "col": null,
+        "cols": null,
+        "rows": [-0.349, 0.0, 0.349],
+        "data": [
+         [-0.0205],
+         [0.0],
+         [0.0205]
+        ]
+       }
+      }
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cnp",
+    "desc": "Yaw_moment_due_to_roll_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/p-aero-rad_sec"
+      },
+      -0.0278
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cnr",
+    "desc": "Yaw_moment_due_to_yaw_rate",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "aero/bi2vel"
+      },
+      {
+       "p": "velocities/r-aero-rad_sec"
+      },
+      -0.0937
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cnda",
+    "desc": "Yaw_moment_due_to_aileron",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/qbar-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "fcs/left-aileron-pos-rad"
+      },
+      -0.0053
+     ]
+    }
+   },
+   {
+    "name": "aero/coefficient/Cndr",
+    "desc": "Yaw_moment_due_to_rudder",
+    "f": {
+     "op": "product",
+     "args": [
+      {
+       "p": "aero/function/qbar-induced-psf"
+      },
+      {
+       "p": "metrics/Sw-sqft"
+      },
+      {
+       "p": "metrics/bw-ft"
+      },
+      {
+       "p": "fcs/rudder-pos-rad"
+      },
+      -0.043
+     ]
+    }
+   }
+  ]
+ }
+}

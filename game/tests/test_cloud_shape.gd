@@ -59,8 +59,11 @@ func test_shear_is_zero_when_the_winds_match_and_leans_downwind() -> String:
 	for i in keys.size():
 		Props.set_v(keys[i], [270.0, 10.0, 270.0, 30.0][i])
 	var now := CloudShape.shear_now()
-	for i in keys.size():
-		Props.set_v(keys[i], old[i])
+	for i in keys.size():  # restore, erasing what was not set before (a null value breaks Props.get_f)
+		if old[i] == null:
+			Props.erase(keys[i])
+		else:
+			Props.set_v(keys[i], old[i])
 	if now.x <= 0.0 or absf(now.y) > 1e-3:
 		return "westerly shear must lean the tops east, got %s" % now
 	return ""

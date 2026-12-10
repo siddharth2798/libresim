@@ -1,0 +1,262 @@
+{
+	"id": "c208",
+	"name": "Cessna 208B Grand Caravan EX",
+	"short_name": "Grand Caravan EX",
+	"category": "Single-engine turboprop · up to 14 seats · fixed gear",
+	"description": "The utility turboprop: a PT6A-140 of 867 shp on a high, strut-braced wing, cargo pod and fixed tricycle gear. Garmin G1000 NXi-style glass panel. Flight model and turboprop engine are our own, tuned to public Textron figures; 3D model, cockpit and sounds are original (made by scripts in tools/).",
+	"model_credit": "3D model, cockpit and sounds: libresim (original, GPL-3.0-or-later)",
+	"performance": {
+		"_doc": "Landing numbers for challenge eligibility (training/challenge_fit.gd) and aircraft-relative challenge bands. landing_distance_m: from 50 ft to a full stop at weight_kg, sea level, ISA, dry paved level runway, no wind, flaps FULL, power idle, maximum braking, no reverse. safety_factor multiplies it, the result is divided by the density ratio at the threshold. vso_kias: stall, landing configuration; vref_kias: approach speed, flaps FULL. min_runway_width_m: narrowest runway the aircraft is offered.",
+		"weight_kg": 3856.0,
+		"vso_kias": 61.0,
+		"vref_kias": 78.0,
+		"landing_distance_m": 530.0,
+		"landing_roll_m": 280.0,
+		"min_runway_width_m": 15.0,
+		"safety_factor": 1.5,
+		"source": "APPROXIMATE: typical published Cessna 208B figures at the 8,500 lb maximum landing weight, sea level, ISA, flaps FULL (about 915 ft ground roll, about 1,740 ft over a 50 ft obstacle; Vso 61 KCAS from Textron; approach 75-85 KIAS), not checked against the AFM and not yet flown in the sim (tests/test_c208_performance.gd covers take-off, climb, cruise and stalls). Safety factor 1.5: the usual general-aviation margin. Minimum width 15 m: the sim's own choice (span 15.9 m, utility operations on narrow strips), no regulation."
+	},
+	"radio_type": "Caravan",
+	"atc": {"profile": "ga", "wake": "L"},
+	"specs": [["Engine", "Pratt & Whitney Canada PT6A-140, 867 shp (flat rated)"], ["Propeller", "4-blade, constant speed, feathering, reversible; 1,600-1,900 rpm"], ["Max takeoff weight", "3,995 kg (8,807 lb)"], ["Max cruise", "about 185 KTAS at 10,000 ft"], ["Stall (clean / full flaps)", "about 78 / 61 KIAS"], ["Vr / Vx / Vy", "70 / 85 / 104 KIAS"], ["Vmo", "175 KIAS"], ["Fuel", "2 wing tanks, 335.6 US gal Jet-A (332 usable)"], ["Range", "about 900 nm"], ["Wingspan / length", "15.88 m / 12.67 m"]],
+	"mtow_kg": 3995.0,
+	"empty_kg": 2450.0,
+	"pilot_kg": 85.0,
+	"tank_gal": 167.8,
+	"limits": {
+		"vne_kias": 175.0, "vmo_kias": 175.0, "vno_kias": 175.0, "vd_kias": 215.0, "vd_fail_k": 1.2,
+		"vfe_kias": [[10.5, 175.0], [20.5, 150.0], [1000.0, 125.0]], "vfe_by": "flap", "flap_damage_k": 1.2,
+		"g_pos": 3.8, "g_neg": -1.52, "g_pos_flaps": 2.0, "g_neg_flaps": 0.0,
+		"vs0_kias": 61.0, "vs1_kias": 78.0, "vr_kias": 70.0, "vx_kias": 85.0, "vy_kias": 104.0, "vg_kias": 95.0,
+		"asi_min_kias": 40.0, "asi_max_kias": 220.0, "max_crosswind_kt": 20.0,
+		"note": "Approx. (public Textron figures, typical POH values; not checked against the AFM): VMO 175, VFE 10 deg 175 / 20 deg 150 / 30 deg 125 KIAS, +3.8 / -1.52 g flaps up, +2.0 / 0 g flaps down; VD 215 (VMO <= 0.8 VD). Damage model as the C172 (fdm/damage.gd). Engine limits: torque 2,397 ft-lb, ITT 850 C (1,090 C for 2 s at start), Ng 101.6 %, propeller 1,900 rpm.",
+		"tach": {"max_rpm": 2200.0, "green": [1600.0, 1900.0], "red": 1900.0},
+		"gauges": {
+			"torque_ftlb": {"min": 0.0, "max": 2600.0, "green": [0.0, 2397.0], "red": 2397.0},
+			"itt_c": {"min": 100.0, "max": 1200.0, "green": [400.0, 850.0], "red": 850.0},
+			"prop_rpm": {"min": 0.0, "max": 2200.0, "green": [1600.0, 1900.0], "red": 1900.0},
+			"ng_pct": {"min": 0.0, "max": 110.0, "green": [52.0, 101.6], "red": 101.6},
+			"oil_press_psi": {"min": 0.0, "max": 120.0, "green": [85.0, 105.0], "yellow": [40.0, 85.0], "red": [40.0, 105.0]},
+			"oil_temp_c": {"min": -40.0, "max": 120.0, "green": [10.0, 99.0], "yellow": [-40.0, 10.0], "red": 99.0},
+			"fuel_flow_pph": {"min": 0.0, "max": 600.0, "green": [0.0, 600.0]},
+			"fuel_lb": {"min": 0.0, "max": 1124.0, "green": [170.0, 1124.0], "yellow": [0.0, 170.0]},
+			"amps": {"min": -100.0, "max": 200.0, "green": [-10.0, 200.0]},
+			"volts": {"min": 20.0, "max": 32.0, "green": [24.0, 29.0], "red": [24.0, 32.0]},
+			"fuel_gal": {"min": 0.0, "max": 168.0, "green": [25.0, 168.0]}
+		}
+	},
+	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_ms": 3.0, "side_collapse_ms": 5.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.04, 0.0, 1.8]]},
+	"systems": {
+		"_doc": "Electrical (systems/electrical.gd): 28 V starter-generator, 200 A, online above ~46 % Ng (alt_source ng: alt_rpm_* are % Ng), nothing while cranking; 75 A standby alternator (controls/electrical/standby_alt); 24 V 42 Ah battery. Fuel (systems/fuel.gd): both wing tanks feed through their valves and the firewall shutoff; the reservoir keeps the engine running about 2 minutes. Vacuum: bleed-air ejector, full suction from 50 % Ng (the standby attitude indicator). Approx.",
+		"pitot_static": {"pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 100.0, 140.0, 180.0], "pos_err_dkt": [-4.0, -2.0, -1.0, 0.0, 0.0, 1.0, 1.0]},
+		"electrical": {"alt_source": "ng", "starter_generator": true, "standby_alt_a": 75.0, "battery_ah": 42.0, "alt_max_a": 200.0, "alt_rpm_min": 46.0, "alt_rpm_ramp": 4.0, "bus_volts": 28.5, "bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.02, "charge_gain": 60.0, "charge_min_a": 1.0, "starter_a": 300.0, "flap_motor_a": 20.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0, "loads": {"base": 8.0, "avionics": 25.0, "pitot_heat": 12.0, "nav": 3.0, "beacon": 2.0, "strobe": 4.0, "taxi": 6.0, "landing": 10.0, "panel": 2.0}},
+		"fuel": {"feed": "tank_valves", "line_s": 120.0, "unusable_kg_per_tank": 5.5, "leak_kg_per_h": 20.0},
+		"vacuum": {"source": "ng"}
+	},
+	"icing": {"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.2, "egt_k": 40.0, "pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/inertial_separator", "alt_air_auto_at": 0.0, "_doc": "The inertial separator (BYPASS) is the engine's ice protection: it clears inlet ice like the C172's alternate air; in BYPASS it costs about 3 % power and 10 C ITT (fdm/engine_turboprop.gd). No airframe protection (no TKS)."},
+	"payload": {
+		"fuel_kg_per_gal": 3.04, "cruise_gph": 58.0, "reserve_gal": 25.0,
+		"defaults": {"fuel_gal": 100.0},
+		"fuel_slider": {"min": 15.0, "max": 167.0, "step": 5.0, "unit": "gal"},
+		"stations": [
+			{"key": "copilot_kg", "label": "Co-pilot", "max": 120.0, "step": 5.0, "masses": ["Co-Pilot"]},
+			{"key": "cabin_kg", "label": "Cabin passengers / cargo", "max": 1200.0, "step": 10.0, "masses": ["Cabin Forward", "Cabin Middle", "Cabin Aft"]},
+			{"key": "aft_cargo_kg", "label": "Aft cabin cargo", "max": 150.0, "step": 5.0, "masses": ["Aft Cargo"]},
+			{"key": "pod_kg", "label": "Cargo pod", "max": 500.0, "step": 10.0, "masses": ["Cargo Pod"]}
+		]
+	},
+	"cg_envelope": {
+		"source": "APPROXIMATE: the general shape of a utility-turboprop CG envelope (about 10 % to 40 % MAC, the forward limit moving aft with weight), not the C208B POH chart. MAC 1.70 m; the leading edge is put so the config's aerodynamic reference point sits at 25 % MAC (an assumption).",
+		"units": "points are [CG % MAC, weight kg]", "weight_unit": "kg", "cg_label": "CG % MAC", "cg_unit": "% MAC",
+		"mac": {"lemac_x_m": 4.025, "mac_m": 1.70}, "config": "config.json", "fuel_kg_per_gal": 3.04, "landing_fuel_gal_per_tank": 25.0,
+		"max_kg": 3995.0, "chart": {"x": [5.0, 45.0], "y": [2200.0, 4200.0], "x_step": 5.0, "y_step": 250.0},
+		"normal": [[10.0, 2300.0], [10.0, 3000.0], [20.0, 3995.0], [40.0, 3995.0], [40.0, 2300.0]]
+	},
+	"start": {
+		"pitch_trim": 0.0,
+		"air": {"alt_ft": 1300, "dist_nm": 4.0, "kias": 90, "gear": "down", "flaps": 2, "limits": {"alt_ft": [500, 15000], "dist_nm": [1, 25]}},
+		"cold_props": {"controls/condition": 0, "controls/ignition": false, "controls/starter": false, "controls/starter_motor": false, "controls/prop_lever": 1.0, "controls/reverse_1": 0.0, "controls/electrical/standby_alt": false}
+	},
+	"controls": {
+		"actions": ["throttle", "reverse", "prop_lever", "condition", "trim", "flaps", "brakes", "parking_brake", "starter", "turboprop_start", "turboprop_fuel", "inertial_separator", "standby_alt", "alternate_static"],
+		"levers": {"throttle": {"reverse": true, "reverse_frac": 0.25, "detents": [{"name": "REV", "pos": -1.0}, {"name": "BETA", "pos": -0.5}, {"name": "IDLE", "pos": 0.0, "zone": 0.03}, {"name": "MAX", "pos": 1.0}]}},
+		"defaults": {"controls/prop_lever": 1.0, "controls/condition": 1, "controls/ignition": false, "controls/starter_motor": false, "controls/inertial_separator": false, "controls/fuel/firewall_shutoff": false, "controls/fuel/left_tank": true, "controls/fuel/right_tank": true, "controls/electrical/standby_alt": true}
+	},
+	"failures": {"disabled": ["mag_left", "mag_right", "vacuum_pump"]},
+	"audio": {
+		"_doc": "PT6A-140 sounds synthesised by tools/32_c208_sounds.py (sounds/SOURCES.md); ambience reused from the C172 and world packs by res:// path. Loops are made at a reference state (Ng 100 %, prop 1,900 rpm) and pitch-scaled by Ng or prop rpm, so start spool-up and shutdown spool-down are the loops themselves. Drives are the C208 contract props (docs/C208-PLAN.md).",
+		"layers": [
+			{"id": "pt6_whine", "file": "pt6_whine_loop.wav", "bus": "Engine", "drive": "engines/1/ng_pct", "volume": [[0, 0.0], [3, 0.0], [10, 0.25], [52, 0.55], [100, 0.8]], "pitch": [[0, 0.05], [100, 1.0], [105, 1.05]], "gain": 0.5, "smooth": 0.1, "view": {"cockpit": 0.6, "outside": 1.2}, "muffle_hz": 5000, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_idle", "file": "pt6_idle_loop.wav", "bus": "Engine", "drive": "engines/1/ng_pct", "gate": {"props": ["engines/1/running"]}, "volume": [[0, 0.0], [30, 0.0], [48, 0.9], [60, 1.0], [75, 0.4], [90, 0.0]], "pitch": [[30, 0.6], [52, 1.0], [75, 1.3]], "gain": 0.8, "smooth": 0.4, "view": {"cockpit": 0.8, "outside": 1.2}, "muffle_hz": 3000, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_power", "file": "pt6_power_loop.wav", "bus": "Engine", "drive": "engines/1/rpm", "gate": {"props": ["engines/1/running"]}, "volume": [[0, 0.0], [900, 0.0], [1500, 0.5], [1900, 1.0]], "pitch": [[0, 0.05], [1900, 1.0], [2100, 1.105]], "mods": [{"drive": "engines/1/torque_nm", "volume": [[0, 0.15], [800, 0.45], [3250, 1.0], [3600, 1.1]]}], "gain": 0.9, "smooth": 0.2, "view": {"cockpit": 0.8, "outside": 1.3}, "muffle_hz": 2500, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "prop", "file": "prop_loop.wav", "bus": "Engine", "drive": "engines/1/rpm", "gate": {"props": ["engines/1/running"]}, "volume": [[0, 0.0], [200, 0.05], [1000, 0.35], [1900, 0.7]], "pitch": [[0, 0.05], [1900, 1.0], [2100, 1.105]], "mods": [{"drive": "engines/1/torque_nm", "volume": [[0, 0.6], [3250, 1.2]]}], "gain": 0.7, "smooth": 0.2, "view": {"cockpit": 0.9, "outside": 1.2}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "prop_windmill", "file": "prop_windmill_loop.wav", "bus": "Engine", "drive": "engines/1/rpm", "gate": {"not_props": ["engines/1/running"], "min": {"engines/1/rpm": 60}}, "volume": [[60, 0.0], [400, 0.3], [1500, 0.8]], "pitch": [[0, 0.05], [1900, 1.0], [2100, 1.105]], "gain": 0.6, "smooth": 0.3, "view": {"cockpit": 0.8, "outside": 1.1}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_beta", "file": "pt6_beta_loop.wav", "bus": "Engine", "drive": ["mul", "engines/1/beta", ["div", "engines/1/rpm", 1900]], "volume": [[0, 0.0], [0.05, 0.15], [0.5, 0.6], [1.0, 1.0]], "pitch": [[0, 0.7], [1.0, 1.0]], "mods": [{"drive": "engines/1/torque_nm", "volume": [[0, 0.6], [2000, 1.2]]}], "gain": 0.9, "smooth": 0.15, "view": {"cockpit": 0.8, "outside": 1.3}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_starter", "file": "pt6_starter_loop.wav", "bus": "Engine", "drive": ["mul", ["max", "controls/starter", "controls/starter_motor"], ["sum", "engines/1/ng_pct", 1]], "volume": [[0, 0.0], [0.5, 0.0], [1, 0.7], [60, 0.7]], "pitch": [[1, 0.35], [15, 1.0], [50, 1.6]], "gain": 0.6, "smooth": 0.15, "view": {"cockpit": 1.0, "outside": 0.7}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_lightoff", "file": "pt6_lightoff.wav", "bus": "Engine", "loop": false, "trigger": {"prop": "engines/1/itt_k", "edge": "rising", "threshold": 600.0}, "gate": {"max": {"engines/1/ng_pct": 45}}, "gain": 0.8, "view": {"cockpit": 0.8, "outside": 1.2}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "pt6_shutdown", "file": "pt6_shutdown.wav", "bus": "Engine", "loop": false, "trigger": {"prop": "engines/1/running", "edge": "falling"}, "gate": {"min": {"engines/1/ng_pct": 20}}, "gain": 0.8, "view": {"cockpit": 0.8, "outside": 1.2}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "prop_feather", "file": "prop_feather.wav", "bus": "Engine", "loop": false, "trigger": {"prop": "engines/1/feathered", "edge": "rising"}, "gain": 0.6, "view": {"cockpit": 0.9, "outside": 1.0}, "attenuate": true, "ref_m": 20.0, "rolloff": 0.5},
+			{"id": "stall_horn", "file": "stall_horn_loop.wav", "drive": "fdm/stall_warning", "volume": [[0, 0.0], [1, 0.6]], "smooth": 0.05, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "flap_motor", "file": "flap_motor_loop.wav", "gate": {"moving": {"keys": ["fdm/flap_deg"], "rate_min": 0.1}}, "gain": 0.45, "smooth": 0.1, "view": {"cockpit": 1.0, "outside": 0.4}, "attenuate": true},
+			{"id": "caution_gen_off", "file": "g1000_caution.wav", "loop": false, "trigger": {"prop": "controls/electrical/master_alt", "edge": "falling"}, "gate": {"props": ["engines/1/running"]}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "caution_fuel_low_l", "file": "g1000_caution.wav", "loop": false, "trigger": {"prop": "fuel/left_kg", "edge": "falling", "threshold": 76.0}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "caution_fuel_low_r", "file": "g1000_caution.wav", "loop": false, "trigger": {"prop": "fuel/right_kg", "edge": "falling", "threshold": 76.0}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "warning_low_volts", "file": "g1000_warning.wav", "loop": false, "trigger": {"prop": "systems/electrical/low_volts", "edge": "rising"}, "gate": {"props": ["engines/1/running"]}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "warning_oil_press", "file": "g1000_warning.wav", "loop": false, "trigger": {"prop": "engines/1/oil_press_pa", "edge": "falling", "threshold": 275790.0}, "gate": {"min": {"engines/1/ng_pct": 50}}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "warning_itt", "file": "g1000_warning.wav", "loop": false, "trigger": {"prop": "engines/1/itt_k", "edge": "rising", "threshold": 1123.15}, "gate": {"props": ["engines/1/running"]}, "gain": 0.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "avionics_fan", "file": "avionics_fan_loop.wav", "drive": "systems/electrical/avionics_powered", "volume": [[0, 0.0], [1, 0.05]], "smooth": 1.5, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "wind", "file": "res://aircraft/c172/sounds/wind1.wav", "bus": "Environment", "drive": "fdm/tas_mps", "volume": [[10.3, 0.03], [95.0, 0.28]], "pitch": [[0, 1.2], [150, 2.2]], "mods": [{"drive": "fdm/alt_m", "volume": [[0, 1.0], [7620, 0.3]]}], "view": {"cockpit": 0.8, "outside": 1.5}, "attenuate": true, "ref_m": 20.0},
+			{"id": "flap_airflow", "file": "res://aircraft/c172/sounds/wind1.wav", "bus": "Environment", "drive": ["mul", ["div", "fdm/flap_deg", 30], "fdm/tas_mps"], "volume": [[0, 0.0], [20, 0.04], [60, 0.16]], "pitch": [[0, 0.6], [60, 0.8]], "smooth": 0.4, "view": {"cockpit": 1.0, "outside": 0.7}, "attenuate": true},
+			{"id": "tyre_roll", "file": "res://aircraft/c172/sounds/tires-rolling-asphalt.wav", "bus": "Environment", "drive": "fdm/groundspeed_mps", "volume": [[0, 0.0], [1, 0.25], [5, 0.6], [15, 0.85], [35, 1.0]], "gate": {"ground": true}, "gain": 0.7, "smooth": 0.06, "attenuate": true, "mods": [{"drive": "ground/unpaved", "volume": [[0, 1.0], [1, 0.3]]}]},
+			{"id": "tyre_rumble", "file": "res://aircraft/c172/sounds/rumble.wav", "bus": "Environment", "drive": "fdm/groundspeed_mps", "volume": [[0, 0.0], [1, 0.2], [10, 0.7], [35, 1.0]], "gate": {"ground": true}, "gain": 0.5, "smooth": 0.06, "attenuate": true, "mods": [{"drive": "ground/unpaved", "volume": [[0, 1.0], [1, 0.3]]}]},
+			{"id": "grass_roll", "file": "res://world/sounds/grass_roll_loop.wav", "bus": "Environment", "drive": "fdm/groundspeed_mps", "volume": [[0, 0.0], [1, 0.25], [8, 0.7], [30, 1.0]], "pitch": [[0, 0.7], [30, 1.2]], "mods": [{"drive": "ground/unpaved", "volume": [[0, 0.0], [1, 1.0]]}], "gate": {"ground": true}, "gain": 0.7, "smooth": 0.15, "attenuate": true, "ref_m": 15.0},
+			{"id": "brake_squeal", "file": "res://world/sounds/brake_squeal_loop.wav", "bus": "Environment", "drive": ["max", "controls/brake_left", "controls/brake_right"], "volume": [[0.25, 0.0], [0.8, 1.0]], "mods": [{"drive": "fdm/groundspeed_mps", "volume": [[0.3, 0.0], [1.0, 1.0], [4.0, 0.8], [7.0, 0.0]]}], "gate": {"ground": true}, "gain": 0.3, "smooth": 0.2, "view": {"cockpit": 0.5, "outside": 1.0}, "attenuate": true, "ref_m": 15.0},
+			{"id": "rain", "file": "res://aircraft/c172/sounds/rain.wav", "bus": "Environment", "drive": "environment/precip", "volume": [[0, 0.0], [1, 1.0]], "view": {"cockpit": 0.4, "outside": 0.6}},
+			{"id": "rain_windshield", "file": "res://aircraft/c172/sounds/rain-windshield.wav", "bus": "Environment", "drive": "fdm/tas_mps", "volume": [[0, 0.45], [60, 1.1]], "pitch": [[0, 0.9], [70, 1.2]], "mods": [{"drive": "environment/precip", "volume": [[0, 0.0], [1, 1.0]]}], "view": {"cockpit": 0.7, "outside": 0.15}},
+			{"id": "turbulence", "file": "res://aircraft/c172/sounds/rumble.wav", "bus": "Environment", "drive": ["abs", ["rate", "fdm/load_factor"]], "volume": [[0.4, 0.0], [2.0, 0.35], [6.0, 1.0]], "pitch": [[0.4, 0.8], [6.0, 1.05]], "mods": [{"drive": "fdm/tas_mps", "volume": [[15, 0.0], [40, 1.0]]}], "gate": {"ground": false}, "gain": 0.55, "smooth": 0.15, "view": {"cockpit": 1.0, "outside": 0.5}, "attenuate": true, "ref_m": 15.0},
+			{"id": "flap_lever", "file": "res://aircraft/c172/sounds/flaps-click.wav", "loop": false, "trigger": {"prop": "controls/flaps", "edge": "change"}, "gain": 0.6, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"id": "parking_brake", "file": "res://aircraft/c172/sounds/lever.wav", "loop": false, "trigger": {"prop": "controls/parking_brake", "edge": "change"}, "gain": 0.8, "view": {"cockpit": 1.0, "outside": 0.0}},
+			{"clicks": {"file_on": "res://aircraft/c172/sounds/click.wav", "file_off": "res://aircraft/c172/sounds/click2.wav", "gain": 0.7, "props": ["controls/electrical/master_bat", "controls/electrical/master_alt", "controls/electrical/avionics", "controls/electrical/pitot_heat", "controls/lights/beacon", "controls/lights/landing", "controls/lights/taxi", "controls/lights/nav", "controls/lights/strobe", "controls/ignition", "controls/starter", "controls/starter_motor", "controls/fuel/left_tank", "controls/fuel/right_tank", "controls/fuel/firewall_shutoff", "controls/inertial_separator"]}},
+			{"clicks": {"file": "res://aircraft/c172/sounds/lever.wav", "gain": 0.6, "props": ["controls/condition"]}}
+		]
+	},
+	"model": {
+		"_doc": "models/exterior.glb and interior.glb are made by tools/blender/c208_exterior.py / c208_interior.py (original). Their frame: x aft from the POH datum used by the scripts, y right, z up from the ground; origin_m puts that origin at structural x -0.58 so the main wheels sit on the config.json contacts (x 5.0). Pivots and axes: models/exterior_pivots.json. Fowler flaps turn about a hinge 0.55 m below the flap nose, so they slide aft as they go down.",
+		"origin_m": [-0.58, 0.0, 0.0],
+		"surfaces": {
+			"aileron_L": {"drive": "aileron", "sign": 1},
+			"aileron_R": {"drive": "aileron", "sign": -1},
+			"elevator_L": {"drive": "elevator", "sign": -1},
+			"elevator_R": {"drive": "elevator", "sign": -1},
+			"trim_L": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -25.0]]},
+			"trim_R": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -25.0]]},
+			"rudder": {"drive": "rudder", "sign": -1},
+			"flap_L": {"drive": "flap_deg", "sign": 1},
+			"flap_R": {"drive": "flap_deg", "sign": 1},
+			"steer_nose": {"drive": "nose_steer_deg", "sign": -1},
+			"wheel_nose": {"drive": "wheel_nose_rad", "sign": 1},
+			"wheel_main_L": {"drive": "wheel_main_l_rad", "sign": 1},
+			"wheel_main_R": {"drive": "wheel_main_r_rad", "sign": 1}
+		},
+		"wheels": {
+			"NOSE": ["pivot_steer_nose"],
+			"LEFT_MAIN": ["pivot_wheel_main_L", "brake_L", "main_leg_L"],
+			"RIGHT_MAIN": ["pivot_wheel_main_R", "brake_R", "main_leg_R"]
+		},
+		"wheel_radius_m": {"wheel_nose_rad": 0.26, "wheel_main_l_rad": 0.33, "wheel_main_r_rad": 0.33},
+		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13}]
+	},
+	"cockpit": {
+		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l, screen_mfd, screen_pfd_r meshes in interior.glb; the co-pilot PFD repeats pfd_l. Levers and pivots: tools/blender/c208_controls.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Starter OFF / START (up) / MOTOR (down): the bat follows both props, hotspots above and below it toggle them. Switch row left to right: starter, ignition, battery, generator, avionics, standby alternator, beacon, landing, taxi, nav, strobe, pitot heat. Static: rudder trim, circuit breakers. No \"switches\" spot: every c208_switch_row item is a 3D control here.",
+		"eye": [4.30, -0.42, 2.28],
+		"panel_mesh": "panel",
+		"screens": {
+			"pfd_l": {"centre": [3.553, -0.43, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
+			"mfd": {"centre": [3.553, 0.0, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
+			"pfd_r": {"centre": [3.553, 0.43, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]}
+		},
+		"spots": {
+			"pfd_l": {"pos": [3.553, -0.43, 1.8628], "size": 0.208, "screen": "pfd_l"},
+			"mfd": {"pos": [3.553, 0.0, 1.8628], "size": 0.208, "screen": "mfd"},
+			"pfd_r": {"pos": [3.553, 0.43, 1.8628], "size": 0.208, "screen": "pfd_r", "item": "pfd_l"},
+			"sby_asi": {"pos": [3.5317, -0.215, 1.9516], "size": 0.072, "round": true},
+			"sby_ai": {"pos": [3.5406, -0.215, 1.8616], "size": 0.072, "round": true},
+			"sby_alt": {"pos": [3.5494, -0.215, 1.7716], "size": 0.072, "round": true},
+			"radios": {"pos": [3.5647, 0.0, 1.6671], "size": 0.28}
+		},
+		"levers": {
+			"yoke_L_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
+			"yoke_L": {"drive": "controls/roll", "map": [[-1.0, 90.0], [1.0, -90.0]], "lag": 0.05, "pick": false},
+			"yoke_R_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
+			"yoke_R": {"drive": "controls/roll", "map": [[-1.0, 90.0], [1.0, -90.0]], "lag": 0.05, "pick": false},
+			"pedal_L_l": {"drive": "controls/yaw", "map": [[-1.0, -0.05], [1.0, 0.05]], "move": "translate", "lag": 0.05, "pick": false},
+			"pedal_L_r": {"drive": "controls/yaw", "map": [[-1.0, 0.05], [1.0, -0.05]], "move": "translate", "lag": 0.05, "pick": false},
+			"pedal_R_l": {"drive": "controls/yaw", "map": [[-1.0, -0.05], [1.0, 0.05]], "move": "translate", "lag": 0.05, "pick": false},
+			"pedal_R_r": {"drive": "controls/yaw", "map": [[-1.0, 0.05], [1.0, -0.05]], "move": "translate", "lag": 0.05, "pick": false},
+			"power": {"drive": "controls/throttle - controls/reverse_1", "kind": "drag", "map": [[-1.0, -22.0], [0.0, 0.0], [1.0, 38.0]], "lag": 0.05},
+			"prop": {"drive": "controls/prop_lever", "kind": "drag", "map": [[0.0, -18.0], [0.1, -6.0], [1.0, 34.0]], "lag": 0.05},
+			"condition": {"drive": "controls/condition", "kind": "step", "values": [0, 1, 2], "wrap": false, "map": [[0.0, -20.0], [1.0, 0.0], [2.0, 25.0]], "rate": 200.0},
+			"flaps_lever": {"drive": "controls/flaps", "kind": "step", "values": [0, 1, 2, 3], "wrap": false, "map": [[0.0, 0.0], [3.0, 0.09]], "move": "translate", "rate": 0.3},
+			"fuel_shutoff": {"drive": "controls/fuel/firewall_shutoff", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 0.05]], "move": "translate", "rate": 0.2},
+			"parking_brake": {"drive": "controls/parking_brake", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 0.06]], "move": "translate", "rate": 0.2},
+			"inertial_separator": {"drive": "controls/inertial_separator", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 0.08]], "move": "translate", "rate": 0.2},
+			"pitch_trim": {"drive": "controls/pitch_trim", "kind": "drag", "drag_sign": -1.0, "map": [[-1.0, -540.0], [1.0, 540.0]], "lag": 0.05},
+			"fuel_left": {"drive": "controls/fuel/left_tank", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 45.0]], "rate": 300.0},
+			"fuel_right": {"drive": "controls/fuel/right_tank", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 45.0]], "rate": 300.0},
+			"battery": {"drive": "controls/electrical/master_bat", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"generator": {"drive": "controls/electrical/master_alt", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"avionics": {"drive": "controls/electrical/avionics", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"ignition": {"drive": "controls/ignition", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"standby_alt": {"drive": "controls/electrical/standby_alt", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"starter": {"drive": "controls/starter - controls/starter_motor", "map": [[-1.0, 18.0], [0.0, 0.0], [1.0, -18.0]], "rate": 400.0, "pick": false},
+			"starter_start": {"at": [3.585, -0.62, 1.645], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
+			"starter_motor": {"at": [3.585, -0.62, 1.597], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
+			"beacon": {"drive": "controls/lights/beacon", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"landing_light": {"drive": "controls/lights/landing", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"taxi_light": {"drive": "controls/lights/taxi", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"nav_lights": {"drive": "controls/lights/nav", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"strobes": {"drive": "controls/lights/strobe", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
+			"pitot_heat": {"drive": "controls/electrical/pitot_heat", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0}
+		}
+	},
+	"lights": {
+		"_doc": "Structural metres (x aft, y right, z up) = model frame + model.origin_m (tools/blender/c208_details.py LIGHTS): nav and strobe in the wing-tip lenses, white tail light on the tail-cone tip, beacon on the fin top; landing light in the left wing leading edge, taxi light in the right (both lenses at |y| 4.75-5.15).",
+		"nav": [
+			{"pos": [4.40, -7.95, 3.03], "side": "left", "color": "red", "size": 1.0, "range": 2.8, "bulb": 0.035, "omni_off": [-0.25, 0.1, 0]},
+			{"pos": [4.40, 7.95, 3.03], "side": "right", "color": "green", "size": 1.0, "range": 2.8, "bulb": 0.035, "omni_off": [0.25, 0.1, 0]},
+			{"pos": [12.20, 0.0, 2.29], "side": "tail", "color": "white", "size": 0.9, "range": 2.0, "bulb": 0.03, "omni_off": [0, 0.15, 0.1]}
+		],
+		"beacon": [
+			{"pos": [11.84, 0.0, 4.77], "color": "red", "size": 1.2, "range": 3.0, "bulb": 0.04, "omni_off": [0, 0.15, 0]}
+		],
+		"strobe": [
+			{"pos": [4.50, -7.95, 3.04], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.03, "omni_off": [-0.6, 0.4, 0]},
+			{"pos": [4.50, 7.95, 3.04], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.03, "omni_off": [0.6, 0.4, 0]}
+		],
+		"lamps": [
+			{"switch": "landing", "pos": [4.08, -4.95, 2.88], "energy": 22, "range": 1000, "angle": 11, "beam": 26, "tilt": 6, "bulb": 0.045},
+			{"switch": "taxi", "pos": [4.08, 4.95, 2.88], "energy": 9, "range": 320, "angle": 28, "beam": 14, "tilt": 12, "bulb": 0.045}
+		]
+	},
+	"cameras": {"chase": [23.0, 5.5], "wing": [-8.3, 1.7, 2.0], "tail": [0.0, 4.0, 10.5], "orbit_m": 26.0},
+	"exhausts": {
+		"_doc": "The two PT6 stacks just behind the propeller, one each side, blowing out, aft and a little up (model frame, tools/blender/c208_fuselage.py exhausts). Kind jet: turbine exhaust is hot and fairly fast and leaves a long plume; strength turned down because the stacks are short and diffuse.",
+		"strength": 0.8,
+		"list": [
+			{"pos": [1.58, -0.67, 1.94], "dir": [0.92, -0.28, 0.28], "radius": 0.08, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.6},
+			{"pos": [1.58, 0.67, 1.94], "dir": [0.92, 0.28, 0.28], "radius": 0.08, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.6}
+		]
+	},
+	"ground": {"tow_ahead_m": 5.0, "ahead_m": 5.8, "behind_m": 9.2, "across_m": 9.2, "height_m": 4.8, "min_runway_m": 290.0, "nose_gear_m": 2.95},
+	"pushback": {"straight_m": 30.0, "radius_m": 22.0, "speed_mps": 1.4},
+	"ramp": {
+		"_doc": "[forward, right] m about the CG (structural x 4.3) on the stand: external power on the left forward fuselage, overwing filler cap on the left wing, crew loads cargo at the aft left double door, passengers board by the airstair door aft right; towed with a bar (no tug ahead of the nose).",
+		"fuselage_half_m": 0.9,
+		"wing": {"outline": [[0.37, 0.88], [-0.05, 7.94], [-1.18, 7.94], [-1.53, 0.88]], "low_m": [2.55, 2.95]},
+		"tailplane": {"outline": [[-6.24, 0.15], [-6.64, 3.2], [-7.56, 3.2], [-7.66, 0.15]], "low_m": [2.35, 2.35]},
+		"engines": [{"at": [4.26, 0.0], "length_m": 2.3, "radius_m": 1.27, "intake_m": 3.0, "exhaust_m": 1.5}],
+		"gpu": [2.2, -0.75],
+		"refuel": [0.3, -3.6],
+		"cargo": [[-2.75, -0.9]],
+		"doors": [[-2.57, 0.9]],
+		"tug": false
+	},
+	"registration": {"source": "callsign", "text": "VT-CVN", "texture": "models/exterior_fuselage.png", "targets": [
+		{"erase": [1289, 237, 334, 88], "text": [1295, 243, 322, 76], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"erase": [424, 877, 334, 88], "text": [430, 883, 322, 76], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"texture": "models/exterior_wing.png", "erase": [380, 294, 992, 116], "text": [386, 300, 980, 104], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false}]},
+	"livery": {
+		"_doc": "Masks made with the atlases by tools/blender/c208_exterior.py (c208_paint.py): body white, accent band and wing / stabiliser tips blue, pin stripe red, wing struts and main gear legs.",
+		"atlases": [
+			{"id": "fuselage", "texture": "models/exterior_fuselage.png"},
+			{"id": "wing", "texture": "models/exterior_wing.png"},
+			{"id": "tail", "texture": "models/exterior_tail.png"}],
+		"regions": [
+			{"key": "body", "label": "Body paint", "default": [0.93, 0.93, 0.925], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.921}, {"atlas": "wing", "mask": "livery/wing_body.png", "luma": 0.926}, {"atlas": "tail", "mask": "livery/tail_body.png", "luma": 0.93}]},
+			{"key": "accent", "label": "Main accent", "default": [0.05, 0.16, 0.38], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_accent.png", "luma": 0.152}, {"atlas": "wing", "mask": "livery/wing_accent.png", "luma": 0.152}, {"atlas": "tail", "mask": "livery/tail_accent.png", "luma": 0.153}]},
+			{"key": "stripe", "label": "Pin stripe", "default": [0.70, 0.12, 0.10], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_stripe.png", "luma": 0.241}, {"atlas": "tail", "mask": "livery/tail_stripe.png", "luma": 0.242}]},
+			{"key": "struts", "label": "Struts and gear legs", "default": [0.902, 0.902, 0.897], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_struts.png", "luma": 0.902}]}],
+		"stickers": [
+			{"key": "fin", "label": "Fin", "atlas": "tail", "box": [237, 646, 139, 87], "mirror_box": [650, 646, 138, 87], "mirror_turn": 0}]
+	}
+}

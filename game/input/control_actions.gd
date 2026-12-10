@@ -73,6 +73,13 @@ const GROUPS := {
 	"fuel_pumps": ["fuel_pump_left", "fuel_pump_centre", "fuel_pump_right", "fuel_crossfeed"],
 	"bleed": ["bleed_eng1", "bleed_eng2", "bleed_apu", "pack1", "pack2"],
 	"signs": ["seatbelt_signs", "no_smoking_signs"],
+	# turboprop (C208B; fdm/fdm_turboprop_props.gd reads the props)
+	"prop_lever": ["prop_lever_up", "prop_lever_down", "prop_lever"],
+	"condition": ["condition_up", "condition_down"],
+	"turboprop_start": ["starter_motor", "ignition"],
+	"turboprop_fuel": ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"],
+	"inertial_separator": ["inertial_separator"],
+	"standby_alt": ["standby_alt"],
 }
 
 ## Press actions that flip a bool prop.
@@ -93,6 +100,10 @@ const TOGGLES := {
 	"door_r1_toggle": "controls/doors/R1", "door_l2_toggle": "controls/doors/L2", "door_r2_toggle": "controls/doors/R2",
 	"door_cargo_fwd_toggle": "controls/doors/CF", "door_cargo_aft_toggle": "controls/doors/CA",
 	"ground_crew_toggle": "controls/ground/crew_away",
+	# turboprop (C208B): ignition ON, fuel firewall valve (true = closed) and tank valves, inertial separator BYPASS, standby alternator
+	"ignition": "controls/ignition", "firewall_shutoff": "controls/fuel/firewall_shutoff",
+	"fuel_tank_left": "controls/fuel/left_tank", "fuel_tank_right": "controls/fuel/right_tank",
+	"inertial_separator": "controls/inertial_separator", "standby_alt": "controls/electrical/standby_alt",
 	# airliner overhead ELEC / HYD / FUEL / AIR / SIGNS (systems/airliner_*.gd read them)
 	"elec_bat1": "controls/electrical/bat1",
 	"elec_bat2": "controls/electrical/bat2",
@@ -147,11 +158,15 @@ const CYCLES := {
 const ND_RANGES := [10.0, 20.0, 40.0, 80.0, 160.0, 320.0]
 ## Press actions that move a 0..1 prop by a fixed step: action -> [prop, step].
 const STEPS := {"speedbrake_out": ["controls/speedbrake", 0.25], "speedbrake_in": ["controls/speedbrake", -0.25]}
+## Press actions that step an int prop and stop at the ends: action -> [prop, step, lo, hi, value when never set].
+## Condition lever: 0 CUTOFF, 1 LOW IDLE, 2 HIGH IDLE.
+const INT_STEPS := {"condition_up": ["controls/condition", 1, 0, 2, 1], "condition_down": ["controls/condition", -1, 0, 2, 1]}
 
 ## Held keys that move a prop at a rate while down: prop (without "controls/"), minus, plus, per s, lo, hi.
 const RATE_PROPS := [
 	{"prop": "pitch_trim", "neg": "trim_down", "pos": "trim_up", "rate": 0.15, "lo": -1.0, "hi": 1.0},
 	{"prop": "rudder_trim", "neg": "rudder_trim_left", "pos": "rudder_trim_right", "rate": 0.1, "lo": -1.0, "hi": 1.0},
+	{"prop": "prop_lever", "neg": "prop_lever_down", "pos": "prop_lever_up", "rate": 0.5, "lo": 0.0, "hi": 1.0},
 ]
 ## FCU knobs (held, repeating): action -> [prop, step, lo, hi, wraps, prop read while unset (optional)].
 const KNOBS := {
@@ -207,7 +222,7 @@ const SEEDS := {
 	"signs": {"controls/signs/seatbelts": false, "controls/signs/no_smoking": false},
 }
 ## Held buttons (a joystick button is down or not; no press edge).
-const HELD_BUTTONS := ["reverse", "apu_start", "pedal_disc"]
+const HELD_BUTTONS := ["reverse", "apu_start", "pedal_disc", "starter_motor"]
 
 static var _owner := {}
 

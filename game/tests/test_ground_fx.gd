@@ -157,7 +157,7 @@ func test_ground_fx_splashes_off_without_rain() -> String:
 
 
 func test_ground_fx_low_builds_no_particles() -> String:
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		var low := _fx(id, "low")
 		if not _particles(low).is_empty():
 			return "%s on Low: no particle nodes at all (got %d)" % [id, _particles(low).size()]

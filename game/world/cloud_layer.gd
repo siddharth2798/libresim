@@ -15,6 +15,8 @@ var max_dist := 25000.0  # m: end of the march (graphics presets "cloud_dist"); 
 var detail_3d := false  # C1 shape (3D erosion, curl warp, per-cell tops): graphics preset "cloud_detail_3d", detail_3d_for
 var adaptive := false  # C2 adaptive stepping (cloud_march.gdshaderinc): graphics preset "cloud_adaptive"
 var shear := Vector2.ZERO  # m: lean downwind per 900 m of height (CloudShape.shear_now, set by SkyTime)
+var life := Vector2.ZERO  # (storm clock s, amplitude): cells grow and decay (CloudCycle.life_now, set by SkyTime; C4)
+var bolt := Vector4.ZERO  # lightning inside the cloud: position, flash (environment/lightning_bolt, set by SkyTime; C6)
 var kind := ""  # the cloud kind (environment/cloud_kind, set by SkyTime): cumulus draws a 2.5 km slab on the 3D path
 var slab := CloudField.THICK  # m: the drawn slab, CloudField.slab_m(kind, 3D drawn); the shader's cloud_thick
 var tower_steps := 0  # C3 cumulonimbus towers: march steps across them (graphics preset "cloud_towers"; 0 = none)
@@ -31,8 +33,6 @@ var base := 1400.0
 var cover := 0.0
 var drift := Vector2.ZERO
 var air_haze := 1.8e-5  # clear-air haze extinction (1/m) for the clouds' aerial perspective (SkyTime)
-var mean_d := Vector3.ZERO  # mean density at 20 / 50 / 80 % of the layer height (the far veil, _update_mean)
-var _mean_key := -1
 var shadow := Vector4.ZERO  # last cloud_shadow global: (base m, coverage, strength, drawn slab m)
 var _screen: QuadMesh
 var _up: CloudUpscale
@@ -48,7 +48,7 @@ const _GLOBAL_STEP := {&"cloud_uv_off": 1.0e-5, &"cloud_shadow": 0.002, &"cloud_
 
 func _init() -> void:
 	# air_haze is ~2e-5 1/m: any change counts; positions in metres follow at a centimetre
-	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01, &"shear": 0.5}
+	_p.step_by_name = {&"air_haze": 0.0, &"max_dist": 1.0, &"cam_world": 0.01, &"wind_offset": 0.01, &"shear": 0.5, &"life_t": 1.0, &"life_amp": 0.002, &"bolt": 0.01}
 
 
 func _ready() -> void:
@@ -112,10 +112,12 @@ func update_layer(cam_world: Vector3, base_m: float, cov: float, dr: Vector2, su
 	_p.stage(&"light_steps", clampi(light_steps, 1, 4))
 	_p.stage(&"base_dark", base_dark)
 	_p.stage(&"shear", shear)
+	_p.stage(&"life_t", life.x)  # a cell's life is 40 min long: a 1 s step is invisible
+	_p.stage(&"life_amp", life.y)
+	_p.stage(&"bolt", bolt)  # written while a flash fades (a few frames a strike), else it stands still
 	_p.stage(&"shape_3d", 1.0 if _shape_3d_on() else 0.0)
 	_p.stage(&"adaptive", 1.0 if adaptive else 0.0)
 	_p.flush()
-	_update_mean()
 	_publish_shadow(sun_dir, sun_col, base_dark)
 	if _up != null and get_parent() is Camera3D:
 		_up.call_deferred("sync")
@@ -179,23 +181,6 @@ func set_screen_draw(on: bool) -> void:
 		mesh = null
 
 
-## Mean density of the layer at three heights (CPU twin of the shader's density over one 9 km noise tile), for
-## the far veil beyond max_dist (volumetric_clouds.gdshader): recomputed when the coverage changes by 1 %.
-func _update_mean() -> void:
-	var key := (roundi(cover * 100.0) * 2 + (1 if _shape_3d_on() else 0)) * 10000 + roundi(slab)
-	if key == _mean_key:
-		return
-	_mean_key = key
-	var m := Vector3.ZERO
-	const N := 12
-	for k in 3:
-		var sum := 0.0
-		for j in N:
-			for i in N:
-				sum += density_at(Vector3((i + 0.5) * 9000.0 / N - drift.x, (j + 0.5) * 9000.0 / N - drift.y, base + slab * (0.2 + 0.3 * k)))
-		m[k] = sum / (N * N)
-	mean_d = m
-	_mat.set_shader_parameter("mean_density", mean_d)
 
 
 ## In-cloud presentation (CloudInside): k the in-cloud factor, pocket_m a radius around the camera kept free of
@@ -235,4 +220,4 @@ func _set_global(name: StringName, v: Variant) -> void:
 ## CPU copy of the drawn density at world ENU p (for in-cloud fog / effects): CloudField's twin on the shape this
 ## layer draws (2D or the C1 3D shape), with its shear.
 func density_at(p: Vector3) -> float:
-	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab)
+	return CloudField.density(p, base, cover, drift, shear, _shape_3d_on(), slab, life)

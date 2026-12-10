@@ -71,7 +71,9 @@ static func lens_rain(view: int, rain: float, in_cloud: bool) -> float:
 
 ## Depth of field around the aircraft at `focus_m` (camera distance): {near_end, near_len, far_start, far_len, amount}.
 ## extent_m: the aircraft's size (PostFxRules.aircraft_extent_m), so the whole airframe stays sharp.
+## A gentle look: the runway and horizon around the aircraft stay readable in a landing replay (the first
+## setting, far blur from f + 1.5 extent at amount 0.08, left the runway ahead of the aircraft soft).
 static func dof(focus_m: float, extent_m: float) -> Dictionary:
 	var f := maxf(focus_m, 1.0)
-	var near_end := maxf(f - extent_m, 0.5) * 0.6
-	return {"near_end": near_end, "near_len": near_end * 0.8, "far_start": f + extent_m * 1.5, "far_len": f * 3.0 + 50.0, "amount": 0.08}
+	var near_end := maxf(f - extent_m, 0.5) * 0.4
+	return {"near_end": near_end, "near_len": near_end * 0.8, "far_start": f * 2.0 + extent_m * 3.0, "far_len": f * 6.0 + 300.0, "amount": 0.03}

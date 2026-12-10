@@ -20,7 +20,8 @@ const HELD := ["pitch_down", "pitch_up", "roll_left", "roll_right", "yaw_left", 
 	# twin-jet / airliner actions (offered per aircraft: input/control_actions.gd)
 	"throttle_1_up", "throttle_1_down", "throttle_2_up", "throttle_2_down", "reverse", "apu_start",
 	"rudder_trim_left", "rudder_trim_right", "fcu_spd_up", "fcu_spd_down", "fcu_hdg_right", "fcu_hdg_left",
-	"fcu_alt_up", "fcu_alt_down", "fcu_vs_up", "fcu_vs_down", "tiller_left", "tiller_right", "pedal_disc", "baro_up", "baro_down"]
+	"fcu_alt_up", "fcu_alt_down", "fcu_vs_up", "fcu_vs_down", "tiller_left", "tiller_right", "pedal_disc", "baro_up", "baro_down",
+	"prop_lever_up", "prop_lever_down", "starter_motor"]  # turboprop
 const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mouse_yoke",
 	"master", "avionics", "fuel_selector", "fuel_shutoff", "beacon", "nav_lights", "strobes",
 	"landing_light", "taxi_light", "pitot_heat",
@@ -32,7 +33,9 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"elec_bat1", "elec_bat2", "elec_gen1", "elec_gen2", "elec_apu_gen", "elec_ext_pwr", "hyd_green_edp", "hyd_yellow_edp", "hyd_blue_epump", "hyd_yellow_epump", "hyd_ptu", "fuel_pump_left", "fuel_pump_centre", "fuel_pump_right", "fuel_crossfeed", "bleed_eng1", "bleed_eng2", "bleed_apu", "pack1", "pack2", "seatbelt_signs", "no_smoking_signs",
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback", "fcu_vs_pull", "fcu_vs_push", "map_edit_route",
-	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push"]
+	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push",
+	"condition_up", "condition_down", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
+	"inertial_separator", "standby_alt"]  # turboprop
 ## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
@@ -161,6 +164,13 @@ static func _add_airliner_defaults(t: Dictionary) -> void:
 	t.pushback = [spec(KEY_P)]
 	for o in OVERHEAD:
 		t[o] = []  # airliner overhead switches: click them in the cockpit, or bind a key on the Controls page
+	# turboprop (C208B): prop and condition levers on Ctrl + the throttle / trim keys; the switches have no default key
+	t.prop_lever_up = [spec(KEY_PAGEUP, false, true)]
+	t.prop_lever_down = [spec(KEY_PAGEDOWN, false, true)]
+	t.condition_up = [spec(KEY_HOME, false, true)]
+	t.condition_down = [spec(KEY_END, false, true)]
+	for a in ["starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right", "inertial_separator", "standby_alt"]:
+		t[a] = []
 
 
 static func describe(s: Dictionary) -> String:

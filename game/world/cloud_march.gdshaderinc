@@ -1,5 +1,5 @@
 // The cloud raymarch along one view ray (volumetric_clouds.gdshader, included just before fragment(): it uses that
-// shader's density(), mean_at(), sun_od() and sun_energy()). docs/CLOUD-PLAN.md C2, adaptive stepping.
+// shader's density(), far_density(), sun_od() and sun_energy()). docs/CLOUD-PLAN.md C2, adaptive stepping.
 // Fixed (adaptive 0, the march before C2): `steps` equal steps from t0 to t1, each a full density sample.
 // Adaptive (adaptive 1): cheap coverage-only probes at the fixed step through clear air; where one may hold cloud,
 // three more probes find the edge (bisection) and the march switches to fine steps, about FINE_K of the distance
@@ -14,6 +14,15 @@
 // Its GDScript twin is CloudMarch (world/cloud_march.gd; tests/test_cloud_march.gd compares the numbers).
 
 uniform float adaptive = 0.0;  // 1: adaptive stepping (graphics preset "cloud_adaptive")
+uniform vec4 bolt = vec4(0.0);  // lightning inside the cloud (C6): ENU position, flash 0..1 (CloudBolt, WeatherFx)
+const float BOLT_R = 2500.0;  // CloudBolt.R_M: the glow's falloff inside the cloud
+const float BOLT_GAIN = 6.0;  // brightness of cloud right at the strike, at full flash
+
+// Light the strike puts on cloud at p (the deck's and the towers' samples add it).
+vec3 bolt_light(vec3 p) {
+	if (bolt.w <= 0.0) return vec3(0.0);
+	return vec3(0.8, 0.85, 1.0) * (BOLT_GAIN * bolt.w * exp(-length(p - bolt.xyz) / BOLT_R));
+}
 
 const float FINE_K = 0.015;  // CloudMarch.FINE_K: fine step, share of the distance
 const float FINE_MIN = 12.0;  // CloudMarch.FINE_MIN: m, the shortest fine step
@@ -43,11 +52,11 @@ vec3 ray_at(vec3 ro, vec3 rd, float kc, float t) {
 
 // One full sample at distance t standing for a segment dt; adds to light and acc = (transmittance, tw, ww).
 float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, float away, inout vec3 light, inout vec3 acc) {
-	// far cloud blends into the layer's mean density, the veil that goes on beyond max_dist (no cut edge)
+	// far cloud blends into the far field that goes on beyond max_dist (C5, far_density: no cut edge)
 	float cell_h;
 	float far_w = smoothstep(FAR_SHARE * max_dist, max_dist, t);
 	float h_slab = (p.z - cloud_base) / cloud_thick;
-	float d = mix(density_h(p, dt, cell_h), mean_at(h_slab), far_w);
+	float d = mix(density_h(p, dt, cell_h), far_density(p, dt), far_w);  // C5: into the far field, not a mean
 	if (clear_r > 0.0) d *= smoothstep(0.5 * clear_r, clear_r, t);
 	if (d > 0.01) {
 		// height shading by the cell's own height (C2): dark base, bright top in every cell; the far veil, a mean over
@@ -58,6 +67,7 @@ float march_sample(vec3 p, float t, float dt, vec3 sun_enu, vec4 pk, int oct, fl
 		float lit = exp(-od) * hl;  // the old sun share: the ambient keeps it, so only the sun term changes
 		vec3 c = ambient * (1.0 - lit) + sun_color * (sun_energy(od, pk, oct, away) * hl);
 		c *= 1.0 - base_dark * (1.0 - h) * (1.0 - h);
+		c += bolt_light(p);  // lightning lights its own cloud from inside (C6)
 		float a = 1.0 - exp(-d * dt * 0.006);
 		light += acc.x * a * c;
 		acc.y += acc.x * a * t;

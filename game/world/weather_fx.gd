@@ -26,6 +26,7 @@ var _wet := -1.0
 var _flash := 0.0
 var _next_strike := 10.0
 var _strike_t := -1.0
+var _bolt := Vector3.ZERO  # where the current strike is (CloudBolt.place, C6)
 var _rng := RandomNumberGenerator.new()
 
 
@@ -54,9 +55,9 @@ static func local_rate(precip: float, p: Vector3, base_m: float, cover: float, d
 func _process(dt: float) -> void:
 	var cam := get_viewport().get_camera_3d()
 	var cam_w := FloatingOrigin.to_world(cam.global_position) if cam else Vector3(0, 0, 500)
-	var base_m := Units.ft_to_m(Props.get_f("weather/cloud_base_ft", 4500.0))
+	var base_m := CloudCycle.base_now_m()  # the day's effective cloud (C4)
 	var precip := Props.get_f("weather/precip")
-	var rain := local_rate(precip, cam_w, base_m, Props.get_f("weather/cloud_cover"), Props.get_v("environment/cloud_drift", Vector2.ZERO))
+	var rain := local_rate(precip, cam_w, base_m, CloudCycle.cover_now(), Props.get_v("environment/cloud_drift", Vector2.ZERO))
 	rain = minf(rain * (1.0 + 0.6 * Props.get_f("environment/storm_intensity")), 1.0)  # heavier under a storm cell
 	Props.set_v("environment/precip", rain)
 	# wet ground lags the rain: starts wet if the weather was set rainy
@@ -69,7 +70,7 @@ func _process(dt: float) -> void:
 	RenderingServer.global_shader_parameter_set("precip", rain)
 	RenderingServer.global_shader_parameter_set("wetness", _wet)
 	RenderingServer.global_shader_parameter_set("rain_airspeed", ias)
-	_lightning(dt, precip, Props.get_f("weather/cloud_cover"))
+	_lightning(dt, precip, CloudCycle.cover_now(), cam_w)
 	_sea_step(dt)
 	season.step(Props.get_f("weather/day_of_year", TerrainSeason.IMAGERY_DAY))
 	if cam == null:
@@ -100,15 +101,22 @@ func _sea_step(dt: float) -> void:
 
 
 ## Monsoon thunderstorms: occasional double/triple flickers lighting the cloud and the scene.
-func _lightning(dt: float, precip: float, cover: float) -> void:
+## Strikes 12..45 s apart in heavy rain under a full deck, each placed by CloudBolt (C6): publishes the scene-wide
+## flash scaled by its distance (environment/lightning), the strike itself for the cloud shader
+## (environment/lightning_bolt: position, raw flash) and its distance for the thunder (environment/lightning_dist_m).
+func _lightning(dt: float, precip: float, cover: float, cam_w: Vector3) -> void:
 	_flash = maxf(_flash - dt * 9.0, 0.0)
 	if precip < 0.6 or cover < 0.9:
 		Props.set_v("environment/lightning", 0.0)
+		Props.set_v("environment/lightning_bolt", Vector4.ZERO)
 		return
 	_next_strike -= dt
 	if _next_strike <= 0.0:
 		_next_strike = _rng.randf_range(12.0, 45.0)
 		_strike_t = 0.0
+		var c := CloudPhysics.conditions()
+		var cells := CloudTower.cells(Vector2(cam_w.x, cam_w.y), Props.get_f("environment/storm_clock_s"), c.wind_en, float(c.storms))
+		_bolt = CloudBolt.place(cam_w, cells, float(c.base_m), _rng)
 	if _strike_t >= 0.0:
 		_strike_t += dt
 		for k in [0.0, 0.12, 0.3]:  # return strokes
@@ -116,4 +124,7 @@ func _lightning(dt: float, precip: float, cover: float) -> void:
 				_flash = _rng.randf_range(0.5, 1.0)
 		if _strike_t > 0.4:
 			_strike_t = -1.0
-	Props.set_v("environment/lightning", _flash)
+	var dist := cam_w.distance_to(_bolt)
+	Props.set_v("environment/lightning", _flash * CloudBolt.reach(dist))
+	Props.set_v("environment/lightning_bolt", Vector4(_bolt.x, _bolt.y, _bolt.z, _flash))
+	Props.set_v("environment/lightning_dist_m", dist)

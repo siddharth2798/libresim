@@ -4,7 +4,9 @@ extends Node
 ## running ~line_s seconds after the supply is lost (starvation is not instant).
 ## The aircraft's aircraft.json "systems.fuel" sets "feed": "selector" (C172S: selector LEFT / BOTH /
 ## RIGHT picks the tanks by side; the separate red shutoff knob cuts the fuel) or "all" (every tank with
-## fuel feeds, no selector), "line_s", "unusable_kg_per_tank" and "leak_kg_per_h" (what a leaking tank loses).
+## fuel feeds, no selector) or "tank_valves" (C208B: each wing tank's valve controls/fuel/left_tank / right_tank, true = on,
+## and the firewall shutoff controls/fuel/firewall_shutoff, true = closed), "line_s", "unusable_kg_per_tank" and
+## "leak_kg_per_h" (what a leaking tank loses).
 ## Inputs: controls/fuel/selector (1 left, 2 right, 3 both; the dial order is ORDER), controls/fuel/shutoff
 ##         (true = closed), fuel/tank_kg (per tank, from the FDM),
 ##         failures/fuel_leak_left / _right (true -> the tanks on that side drain extra).
@@ -51,12 +53,15 @@ func update(dt: float) -> void:
 	var feed: Array = []
 	var leak: Array = []
 	var sel: int = Props.get_v("controls/fuel/selector", 3)
-	var closed := Props.get_b("controls/fuel/shutoff")
+	var valves: bool = _p.feed == "tank_valves"
+	var closed := Props.get_b("controls/fuel/firewall_shutoff" if valves else "controls/fuel/shutoff")
 	var leak_kgs: float = _p.leak_kg_per_h / 3600.0
 	var total := 0.0
 	for i in _sides.size():
 		var has_fuel: bool = kg is Array and i < kg.size() and float(kg[i]) > float(_p.unusable_kg_per_tank)
 		var fed: bool = _p.feed == "all" or sel == 3 or (sel == 1 and _sides[i] == "left") or (sel == 2 and _sides[i] == "right")
+		if valves:
+			fed = _sides[i] == "centre" or Props.get_b("controls/fuel/%s_tank" % _sides[i], true)
 		var w := 1.0 if has_fuel and fed and not closed else 0.0
 		feed.append(w)
 		total += w

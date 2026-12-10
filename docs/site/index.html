@@ -471,6 +471,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li class="part">OPS · Flying</li>
         <li><a href="#controls" data-k="keyboard mouse joystick gamepad cameras pause thrustmaster captain pack map bind rebind feel smoothing views tab"><span class="no">OPS 1</span><span>Controls, views, pause</span></a></li>
         <li><a href="#c172" data-ac="c172" data-k="cessna 172 skyhawk start to finish cold start mixture magnetos starter taxi takeoff landing shutdown speeds panel radio stack abnormal engine failure"><span class="no">OPS 2</span><span>Cessna 172S</span></a></li>
+        <li><a href="#c208" data-k="cessna 208 caravan grand caravan ex turboprop pt6 beta reverse propeller lever condition lever feather torque itt ng g1000 glass"><span class="no">OPS 2b</span><span>Grand Caravan EX</span></a></li>
         <li><a href="#a320" data-ac="a320" data-k="a320 airliner start to finish cold start apu engine taxi takeoff landing autopilot ap1 ap2 fcu fma autothrust flight director managed selected mcdu autoland speedbrake"><span class="no">OPS 3</span><span>A320-family</span></a></li>
         <li><a href="#systems" data-k="systems failures electrical fuel hydraulics f9 pitot vacuum apu"><span class="no">OPS 4</span><span>Systems and failures</span></a></li>
         <li><a href="#weather" data-k="weather live metar wind turbulence rain icing night moon sun dawn presets"><span class="no">OPS 5</span><span>Weather, time and night</span></a></li>
@@ -749,7 +750,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p><strong>Paint</strong>, on the Aircraft tab, opens the paint shop over the setup; <strong>Done</strong> or <kbd>Esc</kbd> closes it. Paint is per aircraft and is saved with the setup. Presets are kept on your computer.</p>
 <ul>
   <li><span class="badge c172">C172</span>Body, main accent, pin stripe and struts. Two picture slots: fuselage side and fin.</li>
-  <li><span class="badge a320">A320</span>Fuselage, fin, cheat line and engines. Wings, slats, flaps, spoilers and tailplane stay white. Picture slots: fuselage side and fin.</li>
+  <li><span class="badge a320">A320</span>Fuselage (nose to tail, belly and gear doors included), fin and rudder, cheat line and engines. Wings, slats, flaps, spoilers and tailplane stay white. Picture slots: fuselage side and fin.</li>
 </ul>
 <p>A picture can be PNG, JPG or WebP up to 4 MB. Resize it, slide it, and mirror it to the other side. Reset returns the factory paint. <code>--livery=</code> paints one command-line flight and does not save.</p>
 
@@ -940,6 +941,59 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="c172-radios">The radio stack</h3>
 <p>Two KX-155 COM/NAV radios, a KR-87 ADF, a KT-76A transponder and a DME that follows NAV1. The avionics master has to be on. The wheel over a standby frequency tunes it: COM 25 kHz, NAV 50 kHz, ADF 1 kHz, and <kbd>Shift</kbd> for the coarse step. The swap arrow trades active and standby. The transponder wheel changes a digit (0 to 7) and its mode box cycles OFF, SBY, ON, ALT.</p>
 <p>Defaults: COM1 118.10 / 121.90, NAV1 116.60 / 113.90, NAV2 108.10 / 109.30, ADF 381, squawk 7000. For an ILS, tune NAV2 and read the ident under its dial; see <a href="#ils-tune-c172">Tuning the radios</a>. In outside views the stack is on the Full layout; Split shows the mini-map instead. Navigation, the map and ATC are shared with the airliner (<a href="#navigation">OPS 6</a>).</p>
+</section>
+
+<section id="c208">
+<h2><span class="no">OPS 2b</span>Cessna 208B Grand Caravan EX</h2>
+<nav class="subnav" aria-label="In this chapter">
+  <a href="#c208-speeds">Speeds and limits</a>
+  <a href="#c208-levers">The three levers</a>
+  <a href="#c208-start">Starting the engine</a>
+  <a href="#c208-fly">Takeoff, cruise, landing</a>
+  <a href="#c208-panel">The glass panel</a>
+</nav>
+<p>A single-engine turboprop utility aircraft: a PT6A-140 of 867 shp, a four-blade reversing propeller, a high strut-braced wing with Fowler flaps, a cargo pod and fixed gear. Choose it on the start screen or with <code>--aircraft=c208</code>. The 3D model, cockpit and sounds are libresim's own, made from public figures; it is not a Textron or Garmin product. <kbd>F2</kbd> is the checklist; items the sim can read tick themselves.</p>
+
+<h3 id="c208-speeds">Speeds and limits</h3>
+<div class="tbl"><table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Rotate / best angle / best rate</td><td>70 / 85 / 104 KIAS</td></tr>
+    <tr><td>Stall, full flaps / clean (heavy)</td><td>61 / about 78 KIAS</td></tr>
+    <tr><td>Flaps 10 / 20 / FULL (30°)</td><td>175 / 150 / 125 KIAS</td></tr>
+    <tr><td>Max operating speed</td><td>175 KIAS</td></tr>
+    <tr><td>Max cruise</td><td>about 180 KTAS at 10,000 ft</td></tr>
+    <tr><td>Engine limits</td><td>Torque 2,397 ft-lb, ITT 850 °C (1,090 °C for 2 s in a start), Ng 101.6 %, prop 1,900 rpm</td></tr>
+    <tr><td>Max takeoff weight</td><td>3,995 kg (8,807 lb)</td></tr>
+    <tr><td>Fuel</td><td>Jet-A, 332 US gal usable in two wing tanks</td></tr>
+  </tbody>
+</table></div>
+<p>Engine limits marked here are typical published figures, not checked against the flight manual.</p>
+
+<h3 id="c208-levers">The three levers</h3>
+<ul>
+  <li><strong>Power lever</strong> (throttle keys and axis): IDLE to MAX in front of the gate. Pull it back past IDLE for <strong>beta</strong> (ground fine pitch, for slow taxi without the brakes) and then <strong>reverse</strong> after landing.</li>
+  <li><strong>Propeller lever</strong> (<kbd>Ctrl</kbd>+<kbd>PgUp</kbd> / <kbd>Ctrl</kbd>+<kbd>PgDn</kbd>): 1,600 to 1,900 rpm, and FEATHER fully back. The governor holds the rpm you set; power is set with the power lever and read on the torque gauge.</li>
+  <li><strong>Fuel condition lever</strong> (<kbd>Ctrl</kbd>+<kbd>Home</kbd> / <kbd>Ctrl</kbd>+<kbd>End</kbd>): CUTOFF, LOW IDLE (about 52 % Ng), HIGH IDLE (about 65 % Ng).</li>
+</ul>
+<p>Starter (<kbd>S</kbd>, hold), MOTOR, ignition, the firewall fuel shutoff, the tank selectors, the inertial separator and the standby alternator can be bound on the Controls page and are clickable in the 3D cockpit.</p>
+
+<h3 id="c208-start">Starting the engine</h3>
+<ol>
+  <li>Power lever IDLE, propeller lever MAX, condition lever CUTOFF, fuel shutoff in, both tank selectors ON.</li>
+  <li>Battery ON, generator ON, beacon ON.</li>
+  <li>Hold the starter. Watch Ng rise. At 12 % Ng or above, move the condition lever to LOW IDLE.</li>
+  <li>Watch ITT: it rises fast at light-off. Fuel too early (below 12 % Ng) makes a hot start; over 1,090 °C the engine is damaged.</li>
+  <li>Release the starter at about 46 % Ng. The engine settles near 52 % Ng and the generator comes online.</li>
+  <li>Avionics ON, set the altimeter.</li>
+</ol>
+<p>To shut down: power lever IDLE, wait a minute, propeller lever FEATHER, condition lever CUTOFF.</p>
+
+<h3 id="c208-fly">Takeoff, cruise, landing</h3>
+<p>Take off with flaps 20°, condition lever HIGH IDLE, propeller 1,900 rpm. Advance the power lever smoothly and watch torque and ITT; the engine is flat rated, so near sea level full lever gives about 2,390 ft-lb. Rotate at 70 KIAS, climb at 85 to 95 KIAS, then flaps 10° above 95 and UP above 110, and climb at 110 to 120 KIAS. The ground roll is about 1,400 ft at full weight. In cruise set 1,600 to 1,900 rpm and cruise torque. Approach with flaps FULL below 125 KIAS at 75 to 85 KIAS; after touchdown pull the power lever into beta and reverse.</p>
+
+<h3 id="c208-panel">The glass panel</h3>
+<p>Two primary flight displays and a multi-function display in the style of a G1000 NXi. The PFD shows attitude, the speed tape with the V-speed bugs, altitude and vertical speed, the HSI (GPS, NAV1 or NAV2), frequencies, wind and the annunciations. The MFD shows the engine strip on the left (torque, ITT, prop rpm, Ng, oil, fuel flow and quantity, amps, volts; a value turns amber or red outside its range) and a moving map. A standby airspeed, attitude and altimeter sit below. There is no autopilot yet: the heading bug and selected altitude are shown but nothing flies them.</p>
 </section>
 
 <section id="a320" class="only-a320">
@@ -1309,7 +1363,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Wind.</strong> The surface wind strengthens with height, then blends toward the wind aloft. Gusts come and go around the wind you set: 20G30 averages 20 kt and swings between about 13 and 30. They fade out above about 1,000 m. The Western Ghats give ridge lift on the windward side (a few m/s in a 20 kt westerly, felt a kilometre or more above the slope) and sink and turbulence on the lee side. In a strong wind across the escarpment, mountain waves stand downwind: bands of lift and sink of 1 to 5 m/s every 6 to 20 km, with a rough rotor low down under the first one.</li>
   <li><strong>Turbulence</strong> reads None, Light, Moderate and Severe. Near the ground it is the gustiness of a 15, 30 or 45 kt wind. Gusts along and across your path are stronger than the up-and-down ones, and bumps up or down fade over the last 10 m so the flare stays smooth. Gusts also roll and yaw the aircraft; the Cessna feels it more than the airliner. Cumulus and storm cloud are rough even at None.</li>
   <li><strong>Thermals and storm cells</strong> are their own sliders. Thermals run about 1 to 3 m/s under cumulus by day, and none over a cold sea or under a thick deck. The air between them sinks as much as thermals lift. Storm cells, in monsoon cloud, put a downdraft of about 10 m/s in the core with shear near the ground, and an updraft up to 18 m/s beside it. A card says wind shear. Monsoon storm tops reach about 11 km.</li>
-  <li><strong>Cloud.</strong> Cumulus grow in a layer up to 2.5 km deep that drifts with the wind aloft and leans downwind. Inside cloud, cockpit visibility falls to about 100 m in the dense parts. Cloud never draws over the cockpit, and no card announces entering or leaving it: the view and the instruments show it.</li>
+  <li><strong>Cloud.</strong> Cumulus grow in a layer up to 2.5 km deep that drifts with the wind aloft and leans downwind. On a convective day they follow the sun: fewer in the morning and at night, the most in the afternoon, with bases rising a few hundred metres as the day warms, and each cloud grows and dies away over about 40 minutes. Your cloud cover setting is the most the day reaches. Far away the clouds keep their pattern to the horizon instead of fading into a flat sheet, and broken skies often carry a thin layer of small puffs higher up, around 4.5 km. In a storm, lightning flickers inside the cloud that makes it; the nearer the strike, the brighter the flash around you and the sooner and louder the thunder. Inside cloud, cockpit visibility falls to about 100 m in the dense parts. Cloud never draws over the cockpit, and no card announces entering or leaving it: the view and the instruments show it.</li>
   <li><strong>Rain</strong> falls below the cloud tops, beads on the windshield and darkens the ground. Wheels throw spray from a wet runway, and heavy rain lengthens a braked stop to about 1.8 times the dry distance. Below a rain setting of 0.3 it falls only as showers under the biggest clouds.</li>
   <li><strong>Sea.</strong> Glassy in calm air, rougher with more whitecaps as the wind and gusts rise, building and easing over about a minute. Sheltered backwaters and rivers stay calmer.</li>
   <li>QNH and temperature change the density altitude. The altimeter starts at the QNH you chose.</li>

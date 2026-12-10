@@ -44,6 +44,11 @@ func warm_start(_fraction: float) -> void:
 	pass
 
 
+## Cold and dark (world/flight.gd): whatever the engine keeps besides `running` and the temperatures (a turboprop's Ng).
+func cold_stop() -> void:
+	pass
+
+
 ## Jump to the steady state of the current levers (Trim): turbofans with spool tables settle at once.
 func snap(_pressure: float, _temperature: float, _airspeed: float) -> void:
 	pass

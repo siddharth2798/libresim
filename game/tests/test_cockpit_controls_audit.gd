@@ -67,7 +67,7 @@ static func _action_props(a: String) -> Array:
 	for table in [ControlActions.TOGGLES, KeyBindings.SWITCHES, InputBindings.AXES]:
 		if table.has(a):
 			out.append(table[a])
-	for table in [ControlActions.CYCLES, ControlActions.STEPS, ControlActions.LEVELS, ControlActions.KNOBS]:
+	for table in [ControlActions.CYCLES, ControlActions.STEPS, ControlActions.INT_STEPS, ControlActions.LEVELS, ControlActions.KNOBS]:
 		if table.has(a):
 			out.append(table[a][0])
 	for r in ControlActions.RATE_PROPS:
@@ -82,6 +82,7 @@ static func _action_props(a: String) -> Array:
 		"throttle_2_up", "throttle_2_down": out.append("controls/throttle_2")
 		"reverse": out += ["controls/reverse_1", "controls/reverse_2"]
 		"apu_start": out.append("controls/apu_start")
+		"starter": out.append("controls/starter")
 		"nd_range_up", "nd_range_down": out.append("controls/nd/range_nm")
 	return out
 
