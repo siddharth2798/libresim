@@ -34,6 +34,20 @@ const SCENES := {
 	# stand within the 20 km looked across (towers are physics only until C3)
 	"cshape_storm": {"weather": "Broken", "base": C172, "setup": {"air_ft": 1800.0, "storms": 0.8, "precip": 0.5, "convection": 0.6},
 		"cam": [-40.0, 0.0, 0.0], "aim": [20000.0, 0.0, 300.0], "fov": 70.0},
+	# C3: Monsoon from above its deck (base 1200 ft, deck top ~2.9 km): the storm cells' towers and anvils (High and up)
+	"cshape_towers": {"weather": "Monsoon", "base": A320, "setup": {"air_ft": 15000.0},
+		"cam": [-80.0, 0.0, 10.0], "aim": [20000.0, 0.0, -1200.0], "fov": 70.0},
+	# C4: the same scattered sky from below in the morning and in the afternoon (cover and base follow the day)
+	"cshape_cycle_am": {"weather": "Scattered", "base": C172, "setup": {"air_ft": 2000.0, "time_h": 8.0},
+		"cam": [-40.0, 0.0, 0.0], "aim": [2000.0, 0.0, 930.0], "fov": 70.0},
+	"cshape_cycle_pm": {"weather": "Scattered", "base": C172, "setup": {"air_ft": 2000.0, "time_h": 15.5},
+		"cam": [-40.0, 0.0, 0.0], "aim": [2000.0, 0.0, 930.0], "fov": 70.0},
+	# the same towers in clear air (40 km visibility): their shape, not the monsoon haze
+	"cshape_towers_clear": {"weather": "Monsoon", "base": A320, "setup": {"air_ft": 15000.0, "visibility_m": 40000.0},
+		"cam": [-80.0, 0.0, 10.0], "aim": [20000.0, 0.0, -600.0], "fov": 75.0},
+	# C5: a scattered sky from below with the altocumulus layer (~4.5 km) set, looking up between the low cells
+	"cshape_alto": {"weather": "Scattered", "base": C172, "setup": {"air_ft": 2000.0}, "props": {"weather/altocumulus": 0.6},
+		"cam": [-40.0, 0.0, 0.0], "aim": [1500.0, 0.0, 2500.0], "fov": 75.0},
 }
 
 
