@@ -10,14 +10,12 @@ extends RefCounted
 
 const UNTRACED := {
 	"atc/state": "published with the rest of the controller state as a dictionary, d[\"atc/\" + key] (atc/atc_controller.gd)",
-	"atc/rwy_busy": "gap: nothing publishes runway occupancy, so ATC always sees the runway free (atc/atc_world.gd)",
-	"ap/n1_target": "gap: nothing publishes an N1 target; the EWD hides the target when absent (ui/displays/ewd.gd)",
+	"atc/rwy_busy": "an input, not a measurement: set it true to make the runway occupied (docs/ATC.md); nothing sets it until there is traffic (ATC A2) (atc/atc_world.gd)",
 	"fcs/law_force": "debug override, absent = automatic law (fdm/fbw_reversion.gd)",
 	"debug/lights_steady": "screenshot switch, absent = normal flashing (aircraft/common/aircraft_lights.gd)",
 	"fdm/aileron_deg": "read with a fallback from the stick; the model does not publish surface deflections (ui/displays/sd_pages.gd)",
 	"fdm/elevator_deg": "as fdm/aileron_deg",
 	"fdm/rudder_deg": "as fdm/aileron_deg",
-	"ground/gpu_connected": "nothing connects a ground power unit yet, so external power stays off (systems/airliner_electrical.gd)",
 }
 
 const READ := r'Props\.(?:get_f|get_b|get_v|has)\(\s*"([^"\n]+)"'

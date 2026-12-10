@@ -5,7 +5,7 @@ extends RefCounted
 ## Reads:  controls/gear (1 down) controls/speedbrake controls/autobrake (0..3) controls/tiller controls/pedal_disc controls/engine_master_<n>
 ##   controls/engine_mode (0 NORM, 1 CRANK, 2 IGN/START) controls/reverse_<n> controls/flex_temp_c controls/lights/landing
 ##   failures/engine_fire[_<n>] systems/hydraulics/antiskid (absent = on)
-## Publishes (turbofan engines, n = 1-based): engines/<n>/n1 n2 egt_k ff oil thrust_n running reverser lever (legacy engine/*
+## Publishes (turbofan engines, n = 1-based): engines/<n>/n1 n1_cmd (the FADEC's N1 command, percent) n2 egt_k ff oil thrust_n running reverser lever (legacy engine/*
 ##   stay engine 1's); fdm/slat_deg fdm/spoiler (per panel) fdm/spoiler_left_deg fdm/spoiler_right_deg fdm/speedbrake fdm/gear_pos
 ##   fdm/gear_state fdm/door_pos fdm/mach fdm/stabilizer_deg fdm/flap_lever fdm/autobrake_on fdm/ground_speed_mps
 
@@ -46,6 +46,7 @@ static func publish(f: FDM) -> void:
 			continue
 		var b := "engines/%d/" % (i + 1)
 		Props.set_v(b + "n1", e.n1 * 100.0)
+		Props.set_v(b + "n1_cmd", e.n1_target_pct())
 		Props.set_v(b + "n2", e.n2 * 100.0)
 		Props.set_v(b + "ff", e.fuel_flow_kgs)
 		Props.set_v(b + "oil", e.oil_press_pa)

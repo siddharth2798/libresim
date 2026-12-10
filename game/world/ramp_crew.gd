@@ -5,6 +5,7 @@ extends Node3D
 ## cold and dark: at once) and clear away when it is about to move: brake released (pushback needs that, GroundOps), an engine
 ## started, or the aircraft rolled off the stand. They are solid (OpsSolids, group "ramp:<ICAO>") but allowed in the stand's own
 ## corridor: RampLayout keeps them off the airframe, its danger zones and the taxi-in path. Child of AirportOps (setup).
+## Publishes ground/gpu_connected: true while the crew stands and an aircraft with a ground-power receptacle has its GPU there.
 
 const CHECK_S := 0.5
 const PARK_M := 3.0  # CG this close to a stand's CG point
@@ -101,6 +102,7 @@ func serve(k: String, st: Dictionary) -> void:
 			lamps.add(v.kind, n.transform.scaled_local(Vector3.ONE * float(v.scale)), seed)
 	lamps.attach(_root)
 	Props.set_v("ops/ramp_crew", "%s %s: %d vehicles" % [k, st.ref, placed.size()])
+	Props.set_v("ground/gpu_connected", placed.any(func(v): return v.kind == "gpu"))  # external power (systems/airliner_electrical.gd)
 
 
 func clear() -> void:
@@ -113,11 +115,14 @@ func clear() -> void:
 	stand = {}
 	icao = ""
 	Props.set_v("ops/ramp_crew", "")
+	Props.set_v("ground/gpu_connected", false)  # the GPU leaves with the crew: an engine start, the brake released, rolled off
 
 
 func _exit_tree() -> void:
 	if _solids:
 		_solids.clear()
+	if not stand.is_empty():
+		Props.set_v("ground/gpu_connected", false)
 
 
 ## Is something solid in the way of a vehicle footprint (world) of height top: a registered solid (jetway at rest, terminal,

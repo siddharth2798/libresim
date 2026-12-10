@@ -108,6 +108,11 @@ func update(dt: float, _rpm: float, p_amb: float, t_amb: float, airspeed: float)
 	_temperatures(dt, t_amb, f)
 
 
+## The N1 the FADEC commands for the lever, in percent (the EWD's cyan mark); 0 while the engine is not running.
+func n1_target_pct() -> float:
+	return _target_pct if running else 0.0
+
+
 ## Start, run-up, run-down and spool: n1 / n2 / running / reverser for this step.
 func _spin(dt: float, mach: float) -> void:
 	var can_burn := fuel_ok and not failed and not fire and master

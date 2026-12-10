@@ -1007,6 +1007,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#a320-fly">Taxi and takeoff</a>
   <a href="#a320-land">Landing and parking</a>
   <a href="#a320-deck">Flight deck</a>
+  <a href="#a320-elec">Electrical power</a>
+  <a href="#a320-ewd">Engine display</a>
   <a href="#a320-auto">MCDU route</a>
   <a href="#a320-ap">Autopilot</a>
   <a href="#a320-ap-knobs">Each control</a>
@@ -1106,6 +1108,28 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>FCU and EFIS panels.</strong> The Flight Control Unit is the strip of knobs across the glareshield. The two EFIS panels beside it hold FD, LS, BARO and the ND controls. Every button and knob works in the 3D cockpit and on the small FCU in outside views: <a href="#a320-ap">Flying with the autopilot</a>.</li>
 </ul>
 <p>Lights beyond the usual set: <kbd>Alt</kbd>+<kbd>T</kbd> take-off, <kbd>Alt</kbd>+<kbd>R</kbd> runway turn-off, <kbd>Alt</kbd>+<kbd>W</kbd> wing and engine scan, <kbd>Alt</kbd>+<kbd>O</kbd> logo. Wing anti-ice is <kbd>Ctrl</kbd>+<kbd>W</kbd>; engine anti-ice is <kbd>Alt</kbd>+<kbd>E</kbd> and <kbd>Alt</kbd>+<kbd>D</kbd>. Probe heat is automatic. Anti-ice uses bleed air and costs a little thrust.</p>
+
+<h3 id="a320-elec">Electrical power</h3>
+<p>The ELEC panel on the overhead holds six buttons: BAT 1, BAT 2, GEN 1, GEN 2, APU GEN and EXT PWR. All start on. Click one to switch it, or give it a key on the Controls page. Four things can feed the aircraft:</p>
+<ul>
+  <li><strong>Ground power (EXT PWR).</strong> At a stand or gate start the ramp crew is out with a ground power unit (the box at the nose). While the aircraft is parked there with the parking brake set and both engines stopped, EXT PWR feeds both AC buses and the DC buses behind them, so the whole aircraft is powered without the APU. The unit leaves with the crew: at the first engine start, when you release the parking brake, or when you press <kbd>U</kbd> to send the vehicles away. Power then falls back to the batteries until a generator takes over. Switching EXT PWR off while the unit is still there drops the AC buses at once.</li>
+  <li><strong>Batteries.</strong> With nothing else running, the two batteries carry the essential buses (the displays, the AC ESS bus through the static inverter, the starter) and slowly discharge. A runway start with <em>Cold and dark</em> ticked has no ground power, so it starts on batteries alone.</li>
+  <li><strong>Engine generators.</strong> GEN 1 and GEN 2 come online once their engine passes about 50 % N2 and take over the AC buses. Check that neither shows an OFF light after engine start.</li>
+  <li><strong>APU generator.</strong> APU GEN feeds the AC buses once the APU is running (<a href="#a320-start">Cold start</a>).</li>
+</ul>
+<p class="note"><span class="label">Not modelled</span>There is no emergency generator or RAT. If both engine generators are lost, the batteries carry on, and a failed generator is one of the failures you can arm (<a href="#systems-fail">the failure list</a>).</p>
+
+<h3 id="a320-ewd">The engine and warning display</h3>
+<p>The E/WD is the upper centre screen. The left two thirds show the engines, the right the memo and warning lines.</p>
+<ul>
+  <li><strong>N1 dial.</strong> One dial per engine, with a green needle and the N1 figure below it. A red arc marks N1 above 100 %. A stopped engine reads an amber 0.0.</li>
+  <li><strong>Cyan ring.</strong> The ring on the dial rim marks the N1 the engine computer is commanding. It appears once the engine is running and moves with the thrust lever and with the autothrust. In a climb or on a go-around, the needle chases the ring as the engine spools. With the engine off there is no ring.</li>
+  <li><strong>EGT, N2 and FF.</strong> Exhaust gas temperature with a bar that turns red at 950 °C, N2, and fuel flow in kg/h.</li>
+  <li><strong>Top row.</strong> FOB is fuel on board in kg. The cyan word at the right is the thrust limit mode: TOGA, FLX with its temperature, CLB and so on.</li>
+  <li><strong>Bottom left.</strong> Slats (S) and flaps (F) as bars, and the CONF number for the flap setting.</li>
+  <li><strong>Memo and warnings.</strong> White and green memo lines, amber cautions and red warnings, such as PARK BRK while the parking brake is set.</li>
+</ul>
+<p>The E/WD needs power like every other screen. On a gate start it is lit by ground power first, and by the generators once the engines run.</p>
 
 <h3 id="a320-auto">The MCDU route</h3>
 <p>Scratchpad keys work while the pointer is over the MCDU. A route planned on the Start screen is already filed here.</p>
@@ -1300,7 +1324,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="systems-a320" class="only-a320">Airliner systems</h3>
 <ul class="only-a320">
-  <li><strong>Electrical.</strong> Two engine generators, the APU generator and the batteries.</li>
+  <li><strong>Electrical.</strong> Two engine generators, the APU generator, ground power at a stand and the batteries: <a href="#a320-elec">Electrical power</a>.</li>
   <li><strong>Hydraulics.</strong> Green, blue and yellow. A failed system is a failure you can arm.</li>
   <li><strong>Fuel</strong> is in kilograms, with pumps for the left, centre and right tanks. The main tanks feed together.</li>
   <li><strong>Engines.</strong> N1, N2, EGT, fuel flow, reverse and start. There is no oil system and no bleed model beyond the anti-ice thrust penalty. An engine fire is a failure, not a modelled fire handle.</li>

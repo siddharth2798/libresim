@@ -1,10 +1,10 @@
 class_name EWD
 extends Display
-## Engine / warning display: per engine an N1 dial (needle, digits, optional target ring), EGT, N2 and
+## Engine / warning display: per engine an N1 dial (needle, digits, cyan ring at the commanded N1), EGT, N2 and
 ## fuel flow, the thrust-limit mode, fuel on board, flaps / slats position and the memo / warning lines.
-## Reads Props only: instruments/engines/{count, <n>/{n1_pct, n2_pct, egt_c, ff_kgh, running}}
+## Reads Props only: instruments/engines/{count, <n>/{n1_pct, n2_pct, egt_c, ff_kgh, running, n1_cmd_pct}}
 ## (instruments/airliner_engines.gd), ap/thrust_limit (string, e.g. "CLB", "FLX 50", "TOGA"),
-## ap/n1_target (fraction, optional), fuel/total_kg, fdm/{flap_lever, flap_deg, slat_deg, gear_pos,
+## fuel/total_kg, fdm/{flap_lever, flap_deg, slat_deg, gear_pos,
 ## speedbrake}, controls/parking_brake, ewd/warnings and ewd/memo (arrays of [text, colour name]).
 
 const N1_MAX := 110.0
@@ -48,9 +48,9 @@ func _engine(n: int, at: Vector2, count: int) -> void:
 	arc(c, r, n1_angle(100.0), A1, RED, 4.0)
 	for v in [0, 20, 40, 60, 80, 100]:
 		line(DispMath.polar(c, r, n1_angle(v)), DispMath.polar(c, r - 8, n1_angle(v)), WHITE, 2.0)
-	var tgt := Props.get_f("ap/n1_target", -1.0)
+	var tgt := Props.get_f(b + "n1_cmd_pct")  # the N1 the FADEC commands for the lever; 0 = engine off
 	if tgt > 0.0:
-		ring(DispMath.polar(c, r - 2, n1_angle(tgt * 100.0)), 5.0, CYAN)
+		ring(DispMath.polar(c, r - 2, n1_angle(tgt)), 5.0, CYAN)
 	var a := n1_angle(n1)
 	arc(c, r - 3, A0, a, GREEN if run else GREY, 3.0)
 	line(c, DispMath.polar(c, r - 4, a), GREEN if run else GREY, 3.0)
