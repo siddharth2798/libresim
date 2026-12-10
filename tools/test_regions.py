@@ -61,11 +61,30 @@ def check(name, ok, detail=""):
     print(f"ok  {name}")
 
 
+def same(a, b):
+    """Golden comparison: floats within 1e-9 (relative; the last digits of a projected coordinate differ between
+    GDAL / PROJ builds: a Mac and a GitHub runner gave -38515.050770463386 and -38515.05077046346), everything
+    else (ints, hashes, strings, bools) exactly."""
+    if isinstance(a, float) or isinstance(b, float):
+        ok = isinstance(a, (int, float)) and isinstance(b, (int, float)) and not isinstance(a, bool) and not isinstance(b, bool)
+        return ok and abs(a - b) <= 1e-9 * max(1.0, abs(a), abs(b))
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    return a == b
+
+
+def test_same_tolerates_only_float_noise():
+    check("float noise is the same", same([-38515.050770463386], [-38515.05077046346]) and same(1.0, 1.0 + 1e-13))
+    check("a real difference is not", not same(1.0, 1.001) and not same([1.0, 2.0], [1.0, 2.001]))
+    check("ints, hashes and lengths stay exact", not same(1, 2) and not same("ab12", "ab13") and not same([1.0], [1.0, 2.0]))
+    check("a bool is not a number", not same(True, 1.0))
+
+
 def test_golden():
     snap = json.loads(json.dumps(snapshot()))
     golden = json.loads(GOLDEN_FILE.read_text())
     for k, v in golden.items():
-        check(f"golden {k}", snap[k] == v, f"\n  got  {snap[k]}\n  want {v}")
+        check(f"golden {k}", same(snap[k], v), f"\n  got  {snap[k]}\n  want {v}")
     check("golden covers every key", set(golden) == set(snap))
 
 
@@ -197,6 +216,7 @@ def main():
     if "--capture" in sys.argv:
         print("{\n" + ",\n".join(f"{json.dumps(k)}: {json.dumps(v)}" for k, v in snapshot().items()) + "\n}")
         return
+    test_same_tolerates_only_float_noise()
     test_golden()
     test_loaded_values()
     test_edit_changes_result()
