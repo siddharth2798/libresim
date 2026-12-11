@@ -1,7 +1,7 @@
 class_name Livery
 extends RefCounted
 ## Pilot-chosen paint colours: pure logic, no rendering (the GPU pass is livery_paint.gd + livery.gdshader).
-## aircraft.json "livery" (made by tools/25_livery_masks.py):
+## aircraft.json "livery" (made by tools/37_livery_masks.py):
 ##   atlases  [{id, texture}]  exterior atlases that carry paint (texture relative to the aircraft folder)
 ##   regions  [{key, label, default [r,g,b] 0..1, masks [{atlas, mask, luma}]}]  a region may be on several
 ##            atlases; mask = 8-bit grey PNG (0 untouched, 255 recoloured), luma = mean luminance of the

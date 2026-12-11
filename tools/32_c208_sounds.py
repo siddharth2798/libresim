@@ -25,7 +25,7 @@ Writes 16-bit mono 44.1 kHz WAVs, peak -3 dBFS, seeded (same bytes every run) to
   avionics_fan_loop.wav   display / avionics cooling fans (490 Hz blade passing + air)
 
 Loops join seamlessly: every tone and modulation holds a whole number of cycles in the loop and noise is band-shaped
-by FFT over the loop length (periodic), as tools/29_generated_sounds.py (its helpers are reused).
+by FFT over the loop length (periodic), as tools/38_generated_sounds.py (its helpers are reused).
 
   tools/.venv/bin/python tools/32_c208_sounds.py          # write all, print the check table
   tools/.venv/bin/python tools/32_c208_sounds.py --check  # print length, peak, RMS, seam and spectral peaks only
@@ -37,7 +37,7 @@ import sys
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-_spec = importlib.util.spec_from_file_location("gen29", os.path.join(HERE, "29_generated_sounds.py"))
+_spec = importlib.util.spec_from_file_location("gen29", os.path.join(HERE, "38_generated_sounds.py"))
 G = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(G)
 

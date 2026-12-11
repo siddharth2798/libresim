@@ -1,5 +1,5 @@
 extends RefCounted
-## Livery logic (aircraft/common/livery.gd) and the C172's derived region masks (tools/25_livery_masks.py).
+## Livery logic (aircraft/common/livery.gd) and the C172's derived region masks (tools/37_livery_masks.py).
 ## The GPU pass itself has no headless test: tests/debug_livery.tscn (windowed) checks it pixel by pixel.
 
 const SECTION := {
@@ -181,7 +181,7 @@ func test_livery_c172_mask_files_match_atlases() -> String:
 		for m in r.masks:
 			var path: String = def.dir + "/" + m.mask
 			if not ResourceLoader.exists(path):
-				return "%s missing (run godot --headless --path game --import after tools/25_livery_masks.py)" % m.mask
+				return "%s missing (run godot --headless --path game --import after tools/37_livery_masks.py)" % m.mask
 			var atlas := _atlas_bytes(def, lv.atlases[m.atlas])
 			var mask := LiveryPaint.mask_image(def, m.mask)
 			if mask == null or mask.get_size() != atlas.get_size():

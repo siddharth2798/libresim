@@ -1,7 +1,7 @@
 # C208 (Grand Caravan EX) sound sources and licences
 
 Every file in this folder is **synthesised** by `tools/32_c208_sounds.py` (numpy, seeded: the same bytes every run;
-it reuses the helpers of `tools/29_generated_sounds.py`). No recordings, no upstream audio: libresim's own work,
+it reuses the helpers of `tools/38_generated_sounds.py`). No recordings, no upstream audio: libresim's own work,
 GPL-3.0-or-later like the rest of the game. None of it is a Garmin or Textron sample; the chimes are original tones.
 
 Format: mono, 44.1 kHz, 16-bit WAV, DC removed, peak normalised to -3 dBFS. Loops close seamlessly (every tone and
@@ -47,4 +47,4 @@ guess from these levels.
 | ../../c172/sounds/rumble.wav | tyre rumble, turbulence | fgdata, GPL-2.0 |
 | ../../c172/sounds/tires-rolling-asphalt.wav | tyre roll | c172p team, GPL-2.0-or-later |
 | ../../c172/sounds/click.wav, click2.wav, flaps-click.wav, lever.wav | switch clicks, flap lever, parking brake, condition lever | c172p team, GPL-2.0-or-later |
-| ../../../world/sounds/grass_roll_loop.wav, brake_squeal_loop.wav | grass roll, brake squeal | libresim, tools/29_generated_sounds.py |
+| ../../../world/sounds/grass_roll_loop.wav, brake_squeal_loop.wav | grass roll, brake squeal | libresim, tools/38_generated_sounds.py |

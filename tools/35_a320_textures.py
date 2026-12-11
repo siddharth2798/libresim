@@ -17,7 +17,7 @@ Outputs:
                 its full 4096 px, same UV layout: the lettering twice as sharp. The game swaps it in on every graphics preset but Low (aircraft.json
                 cockpit.detail_textures, aircraft/common/cockpit_precision.gd); VRAM-compressed (BPTC / ASTC).
 Change-log class: "textures".
-Usage: tools/.venv/bin/python -I tools/24_a320_textures.py
+Usage: tools/.venv/bin/python -I tools/35_a320_textures.py
 """
 from pathlib import Path
 

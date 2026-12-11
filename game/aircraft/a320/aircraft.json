@@ -691,7 +691,7 @@
    0.52
   ],
   "panel_mesh": "cockpit",
-  "detail_textures": {"_doc": "4096 px copies of glb atlases, same UV layout, used on every preset but Low (aircraft/common/cockpit_precision.gd; tools/24_a320_textures.py)", "a320_fd_glare": "models/interior_fd_glare_4k.png"},
+  "detail_textures": {"_doc": "4096 px copies of glb atlases, same UV layout, used on every preset but Low (aircraft/common/cockpit_precision.gd; tools/35_a320_textures.py)", "a320_fd_glare": "models/interior_fd_glare_4k.png"},
   "levers": {
    "rev_l": {"drive": "controls/throttle_1 - controls/reverse_1", "map": [[-1.0, 60.0], [-0.04, 60.0], [0.0, 0.0], [1.0, 0.0]], "rate": 240.0},
    "athr_disc_l": {"drive": "controls/fcu/athr_disc", "kind": "toggle", "momentary": true, "map": [[0.0, 0.003], [1.0, 0.0]], "move": "translate", "rate": 0.05},

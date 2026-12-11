@@ -20,8 +20,8 @@ Writes 16-bit mono 44.1 kHz WAVs, peak -3 dBFS, seeded (the same bytes every run
 
 Loops join seamlessly: tones hold a whole number of cycles in the loop, noise beds are cross-faded end into start.
 
-  tools/.venv/bin/python tools/29_generated_sounds.py          # write all
-  tools/.venv/bin/python tools/29_generated_sounds.py --check  # print length / peak / seam of each, write nothing
+  tools/.venv/bin/python tools/38_generated_sounds.py          # write all
+  tools/.venv/bin/python tools/38_generated_sounds.py --check  # print length / peak / seam of each, write nothing
 """
 import os
 import sys

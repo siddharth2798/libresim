@@ -1,6 +1,6 @@
 """Derive the A320 livery masks from the shipped white fuselage and engine atlases.
 
-The atlases (tools/24_a320_textures.py, GPL-2.0-only, third_party/a320-family/SOURCE.md) are not
+The atlases (tools/35_a320_textures.py, GPL-2.0-only, third_party/a320-family/SOURCE.md) are not
 changed. Triangles of the fuselage material (found by name, "a320_fuselage") are sorted by where
 they sit on the aircraft (model frame of exterior.glb: X along the fuselage, nose at -X; Y up;
 Z lateral):

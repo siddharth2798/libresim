@@ -17,7 +17,7 @@ the same pixels. Regions:
 Kept out of every mask: tyres, propeller, spinner, hub, lamps, glass, antennas, the registration
 boxes of aircraft.json "registration" (livery.gd paints before RegistrationPaint re-stamps the
 number) and the baked "Cessna" logo and "SKYHAWK" on the fin.
-Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/25_livery_masks.py [--preview <dir>]
+Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/37_livery_masks.py [--preview <dir>]
 (--preview writes overlay PNGs outside the repo)
 """
 import json

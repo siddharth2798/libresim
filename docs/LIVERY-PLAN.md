@@ -8,7 +8,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 
 - **No paint layer exists.** All paint is baked into atlases with ambient occlusion and dirt in the albedo. Materials have no mask, emissive or ORM map; the glb has no UV2 or vertex colours. No `Decal` or `albedo_color` is used on the aircraft.
 - **C172** (`game/aircraft/c172/models/`): three 2048 px atlases (`exterior_fuselage`, `_wing`, `_tail`). White base with blue and grey stripes; blue is saturated, so a colour threshold (b - r > 40) gives a clean mask. The fuselage atlas is shared with tyres, propeller and struts, so a plain tint is wrong. The fin carries a baked "Cessna" logo and "SKYHAWK".
-- **A320** (`game/aircraft/a320/models/`): one 4096 px atlas (`a320_fuselage`) holds fuselage, wings, fin, tailplane and all control surfaces; a separate 2048 px engine atlas has the nacelles as tiled copies. Wing tops and bottoms overlap in UV space, so they cannot be painted apart. `tools/24_a320_textures.py` holds the boolean masks used for the white livery (`paint`, `fin`, `black`, `CHEAT`).
+- **A320** (`game/aircraft/a320/models/`): one 4096 px atlas (`a320_fuselage`) holds fuselage, wings, fin, tailplane and all control surfaces; a separate 2048 px engine atlas has the nacelles as tiled copies. Wing tops and bottoms overlap in UV space, so they cannot be painted apart. `tools/35_a320_textures.py` holds the boolean masks used for the white livery (`paint`, `fin`, `black`, `CHEAT`).
 - **Registration painter** (`aircraft/common/registration_paint.gd`): copies the atlas, erases the old number, stamps the new one, caches an `ImageTexture` per `"<aircraft>|<TEXT>"` and sets surface override materials on surfaces whose `albedo_texture.resource_path` equals the atlas path. After one override the active texture has no path, so a second painter pass finds nothing. So livery and registration are composited in one pass into the same texture.
 - **Start screen:** Free flight steps are `STEPS` in `ui/menu/start_flow.gd` (Aircraft is step 1). Setup lives in `Session.setup` and is saved to `last_flight.json`. The menu has no 3D aircraft preview yet (`AircraftModel.build` needs an `FdmNode`; `tests/render_aircraft_previews.gd` shows how to load the exterior glb alone).
 
@@ -18,7 +18,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 
 **Recolour keeps the shading.** For a region with colour C: `out = lerp(orig, C * (luma(orig) / luma_base), mask)`, where `luma_base` is the region's mean luminance under the mask (stored with the mask). Baked AO, panel lines and dirt survive. Stripes, tyres, propeller, glass and the registration box are outside every mask.
 
-**Offline masks.** `tools/25_livery_masks.py` writes one 8-bit grey PNG per region per atlas (`game/aircraft/<id>/livery/*.png`) from colour thresholds (C172) and from the arrays in `tools/24_a320_textures.py` (A320), with soft edges. Hand-authored masks from the Blender UV layout would be cleaner at the edges but cost far more; review each mask visually.
+**Offline masks.** `tools/37_livery_masks.py` writes one 8-bit grey PNG per region per atlas (`game/aircraft/<id>/livery/*.png`) from colour thresholds (C172) and from the arrays in `tools/35_a320_textures.py` (A320), with soft edges. Hand-authored masks from the Blender UV layout would be cleaner at the edges but cost far more; review each mask visually.
 
 **One compositor for preview and flight.** A one-shot GPU pass (SubViewport + shader, as `render_glyphs` draws text) takes the atlas, region masks, colours and sticker images and returns one `Image`. Registration text is stamped on the result, mipmaps are generated, and the `ImageTexture` is cached under `aircraft|TEXT|livery-hash`. `Image.blend_rect_mask` places stickers.
 
@@ -49,7 +49,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 | `aircraft/common/livery_store.gd` | presets and images in `user://liveries/`, import and validation of pictures |
 | `ui/menu/livery_page.gd` (+ `livery_regions.gd`) | the start-screen step |
 | `ui/menu/livery_preview.gd` | SubViewport with the exterior glb, drag to turn, debounced live update |
-| `tools/25_livery_masks.py` | masks per aircraft, written next to the textures |
+| `tools/37_livery_masks.py` | masks per aircraft, written next to the textures |
 
 `RegistrationPaint.texture/apply` runs inside the compositor's pipeline (base atlas, then livery, then registration, over every atlas of the aircraft). Its public behaviour and tests stay.
 
@@ -74,7 +74,7 @@ L0 to L2 give the colour builder; L3 and L4 can be reordered.
 
 ### As built (L0, L1)
 Details and how to run: `docs/USAGE.md` "Aircraft data: livery".
-- `tools/25_livery_masks.py`: C172 masks by colour thresholds inside island rectangles, 9 PNGs in `game/aircraft/c172/livery/`, and the `livery` section of `aircraft.json`.
+- `tools/37_livery_masks.py`: C172 masks by colour thresholds inside island rectangles, 9 PNGs in `game/aircraft/c172/livery/`, and the `livery` section of `aircraft.json`.
 - `aircraft/common/livery.gd`: parse, colours, identity, cache key, the recolour rule. `livery.gdshader` + `livery_paint.gd`: one GPU pass per atlas, up to 4 regions.
 - A region has `masks: [{atlas, mask, luma}]`, so one colour key spans fuselage, wing and tail; `luma` is per atlas (the tail atlas is shaded darker).
 - C172 regions: `body`, `accent`, `stripe`, `struts` (optional: wing struts and main gear legs, found from the glb UV islands). The cowl and side sweeps are one blue paint. Wheel fairings are body paint. Propeller, spinner, tyres and the nose gear leg (bare steel, a metal tile shared with tie-down rings and cable hinges) are not recoloured.

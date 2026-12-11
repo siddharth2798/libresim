@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """A320 pack sounds: fetch the CC0 / CC-BY recordings, cut them into loops / one-shots, audit.
 
-  25_a320_sounds.py          audit (default): every recording is in manifest.json and SOURCES.md,
+  36_a320_sounds.py          audit (default): every recording is in manifest.json and SOURCES.md,
                              sha256 matches, loops are seamless, size budget holds. Needs numpy.
                              tools/a320_tones.py files in the same folder are skipped (original tones).
-  25_a320_sounds.py --fetch  download the sources into data/raw/a320_sounds/<id>/ (own folder each,
+  36_a320_sounds.py --fetch  download the sources into data/raw/a320_sounds/<id>/ (own folder each,
                              never executed, sha256 pinned below; needs certifi from the venv).
-  25_a320_sounds.py --build  cut the sources into game/aircraft/a320/sounds/*.wav + manifest.json
+  36_a320_sounds.py --build  cut the sources into game/aircraft/a320/sounds/*.wav + manifest.json
                              (needs numpy, scipy, soundfile: tools/.venv/bin/pip install soundfile).
 Licences: only recordings whose own file page says CC0 or CC-BY, listed file by file in
 game/aircraft/a320/sounds/SOURCES.md, CREDITS.md and docs/LICENSING.md. Nothing from the A320-family

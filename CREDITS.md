@@ -58,7 +58,7 @@ The C172 sounds are real recordings (except the turn-coordinator whine, below), 
 - **Stall horn, altitude blip, sink-rate beep, autopilot-disconnect beep:** original tones (`stall_horn_loop.wav`, `gpws_alt.wav`, `gpws_sink.wav`, `gpws_ap.wav`), generated 2026-11-06 by `tools/a320_tones.py`. Not a recording and not an Airbus or Honeywell voice.
 - The A320 also reuses C172 sound files (wind, rain, tyres, switch clicks, the flap-lever click, the parking-brake lever), credited above. No sound from the A320-family upstream project is used.
 
-**Generated sounds** (libresim's own work, no upstream audio; `tools/29_generated_sounds.py`, numpy, seeded): the A320 PTU bark, APU, master warning chime, master caution chime and avionics ventilation fan; the C172 turn-coordinator gyro whine; the airport diesel and car engines, the jetway motor and beeper, and thunder (`game/world/sounds/SOURCES.md`). The fuel truck pump reuses the A320 "Pump" recording above.
+**Generated sounds** (libresim's own work, no upstream audio; `tools/38_generated_sounds.py`, numpy, seeded): the A320 PTU bark, APU, master warning chime, master caution chime and avionics ventilation fan; the C172 turn-coordinator gyro whine; the airport diesel and car engines, the jetway motor and beeper, and thunder (`game/world/sounds/SOURCES.md`). The fuel truck pump reuses the A320 "Pump" recording above.
 
 ### Terrain detail textures
 Tiling ground materials from **ambientCG** (https://ambientcg.com), all **CC0 1.0** (public domain), packed into texture arrays by `tools/26_terrain_textures.py` (high-passed albedo modulation, normal / roughness / AO; list with layers in `game/world/textures/terrain/SOURCES.md`):

@@ -26,7 +26,7 @@ extends RefCounted
 ##            targets: [{erase, text, align, color, italic, rotate, erase_axis, texture}]}
 ##            (common/registration_paint.gd). "baked" is the number the atlas already carries (never repainted).
 ##   livery   pilot-changeable paint: {atlases: [{id, texture}], regions: [{key, label, default [r,g,b],
-##            masks: [{atlas, mask, luma}]}]} (common/livery.gd; tools/25_livery_masks.py makes the masks)
+##            masks: [{atlas, mask, luma}]}]} (common/livery.gd; tools/37_livery_masks.py makes the masks)
 ##   start    pitch_trim of a parked start; air {alt_ft, dist_nm, kias, gear "up"|"down", flaps (detent),
 ##            limits {alt_ft, dist_nm: [min, max]}}: the default "In the air" start (aircraft/air_start.gd)
 ##   fcs      {"law": "airbus_fbw"}: fly-by-wire control law (fdm/fbw_law.gd); absent = direct control

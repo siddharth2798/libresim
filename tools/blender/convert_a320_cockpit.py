@@ -1,7 +1,7 @@
 """Blender (5.x) headless: A320 flight deck (FlightGear A320-family fd_complete.ac, GPL-2.0-only)
 -> game/aircraft/a320/models/interior.glb (+ models/interior_info.json: eye point, display rectangles)
 
-Run from the repo root, after tools/24_a320_models_fetch.sh and tools/24_a320_textures.py:
+Run from the repo root, after tools/24_a320_models_fetch.sh and tools/35_a320_textures.py:
   /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/convert_a320_cockpit.py
 
 Frame as exterior.glb (FlightGear model frame); the deck gets upstream's offset

@@ -17,7 +17,7 @@ Code: `game/aircraft/common/` (`aircraft_audio.gd`, `audio_layers.gd`, `audio_cu
   `a320/audio_section.json`, marked "DRAFT, not wired", although the same list was wired in `aircraft.json`.
 - **Touchdown squeal**: positional (`AudioStreamPlayer3D` per wheel, `world/tyre_squeal.gd`). The only 3D sound.
 - **Assets**: C172 = real recordings from c172p / FlightGear fgdata (GPL-2.0+, CC0, CC-BY); A320 = cuts of CC0 / CC-BY
-  recordings (`tools/25_a320_sounds.py`) and four original tones (`tools/a320_tones.py`). All credited in `SOURCES.md`.
+  recordings (`tools/36_a320_sounds.py`) and four original tones (`tools/a320_tones.py`). All credited in `SOURCES.md`.
 
 ### What had sound
 
@@ -77,7 +77,7 @@ Each step lists its test (`game/tests/test_audio_layers.gd`, `test_audio_space.g
 3. **Distance and Doppler (done)**: `audio_space.gd` gives `distance_gain(d, ref_m, rolloff)` (inverse distance from
    `ref_m`, floor 0) and `doppler(closing_mps)` (c / (c - v), clamped 0.5..2). The node reads the camera and the aircraft
    each frame, smooths the closing speed, and applies both to `attenuate` layers outside the cockpit.
-4. **Generated sounds (done)**: `tools/29_generated_sounds.py` (numpy, seeded, deterministic) writes original sounds,
+4. **Generated sounds (done)**: `tools/38_generated_sounds.py` (numpy, seeded, deterministic) writes original sounds,
    libresim's own work, credited in each `SOURCES.md` and `/CREDITS.md`:
    - A320: `ptu_bark_loop.wav` (the PTU's low pulsing growl), `apu_loop.wav` (turbine whine plus intake rush; pitch and
      volume follow `apu/n_pct`, so spool-up and run-down are the loop itself), `master_warning_loop.wav` (continuous

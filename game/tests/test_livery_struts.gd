@@ -1,5 +1,5 @@
 extends RefCounted
-## The C172's optional "struts" livery region (wing struts and main gear legs, tools/25_livery_masks.py): where it is, what it leaves alone.
+## The C172's optional "struts" livery region (wing struts and main gear legs, tools/37_livery_masks.py): where it is, what it leaves alone.
 
 
 func _atlas_bytes(def: AircraftDef, rel: String) -> Image:

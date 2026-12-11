@@ -124,7 +124,7 @@ func test_untouched_registration_plan_and_the_baked_number() -> String:
 	Callsign.store("")
 	if not baked.is_empty():
 		return "typing the number the atlas carries repaints nothing: %s" % [baked.map(func(a): return a.rel)]
-	# the A320 atlas carries no number at all (tools/24_a320_textures.py): its default is painted like any other
+	# the A320 atlas carries no number at all (tools/35_a320_textures.py): its default is painted like any other
 	Session.setup.aircraft = "a320"
 	var a := AircraftDef.load_def("a320")
 	var plan := PaintPipeline.plan(a, RegistrationPaint.text_for(a.section("registration")), {})
