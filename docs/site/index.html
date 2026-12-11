@@ -769,7 +769,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="ss-rest">Failures and recording</h3>
 <p><strong>Failures.</strong> Pick an area, arm a failure, and choose a trigger: at start, after a number of minutes, above an altitude, or above an airspeed. Random failures hide which ones are armed. <em>Tell me when something fails</em> is optional. The lists are in <a href="#systems-fail">OPS 4</a>.</p>
 <p><strong>Recording.</strong> Tick <em>Record this flight</em>, then choose the folder, 720p, 1080p or native resolution, and 24, 30 or 60 fps. <kbd>F8</kbd> records in flight even if you left the tick off. Files are <span class="mono">libresim_&lt;date&gt;_&lt;time&gt;.mkv</span>; with ffmpeg installed an MP4 is made when you stop.</p>
-<p><strong>The wait.</strong> Opening a flight plays a short film: your aircraft at a gate in Kochi for a stand start, over the Western Ghats otherwise. The flight loads while you are still choosing, so the film holds until the ground and runway are in, at most 12 seconds.</p>
+<p><strong>The wait.</strong> Opening a flight plays a short film: your aircraft at a gate in Kochi for a stand start, over the Western Ghats otherwise. The flight loads while you are still choosing, so the film holds until the ground and runway are in, at most 12 seconds. The film is a separate download that <code>./run.sh</code> fetches (118 MB); if it could not be downloaded, the wait shows a dark screen with the spinner instead.</p>
 
 <h3 id="ss-saved">Saved flights</h3>
 <p>Saved flights are cards, newest first. <strong>Fly from this save</strong> resumes exactly there. <strong>Delete</strong> asks first. Make a save with <kbd>F11</kbd> or <kbd>Esc</kbd>, Save flight (<a href="#saving">OPS 11</a>).</p>

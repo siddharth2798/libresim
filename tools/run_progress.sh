@@ -112,7 +112,7 @@ est_file_bytes() {  # built-in size guess when HEAD gives nothing (from the size
   case $1 in
     *copernicus-dem-30m*) echo 31000000 ;; *copernicus-dem-90m*) echo 7500000 ;; *western-zone*) echo 221000000 ;;
     */airports.csv) echo 12700000 ;; */runways.csv) echo 4000000 ;; */navaids.csv) echo 1500000 ;;
-    */airport-frequencies.csv) echo 1300000 ;; *) echo 1000000 ;;
+    */airport-frequencies.csv) echo 1300000 ;; */loader-films-*) echo "${LOADER_FILMS_BYTES:-118000000}" ;; *) echo 1000000 ;;
   esac
 }
 fetch_begin() {  # fetch_begin url dest: "[3/17] name (84 MB)" header for one file of the plan

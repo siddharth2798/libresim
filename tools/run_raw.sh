@@ -17,14 +17,15 @@ fetch_list() { local u d; while read -r u d <&9; do fetch "$u" "$d"; done 9< <("
 
 # One entry per raw item: <id>_done (is it there?), <id>_get (fetch it). Items that are plain
 # downloads also have <id>_files, printing "url dest" for each missing file (used for the plan and for the fetch).
-RAW_IDS=(dem30 dem90 osm oa jsb a320 img outer corridor)
+RAW_IDS=(dem30 dem90 osm oa jsb a320 img outer corridor films)
 raw_label() { case $1 in
   dem30) echo "DEM GLO-30 (6 tiles)" ;; dem90) echo "DEM GLO-90 outer ring" ;; osm) echo "OSM western-zone pbf" ;;
   oa) echo "OurAirports CSVs" ;; jsb) echo "JSBSim c172p + engines" ;;
   a320) echo "FlightGear A320-family data (--a320, GPL-2.0-only)" ;;
   img) echo "Sentinel-2 imagery, 01b" ;; outer) echo "Sentinel-2 outer ring, 01c" ;;
-  corridor) echo "Konkan-Kerala corridor, $CORRIDOR" ;; esac; }
-raw_active() { case $1 in a320) ((A320)) ;; corridor) wants_corridor && [[ -n $CORRIDOR ]] ;; *) return 0 ;; esac; }
+  corridor) echo "Konkan-Kerala corridor, $CORRIDOR" ;; films) echo "Loader films (loading screen, GitHub release)" ;; esac; }
+raw_active() { case $1 in a320) ((A320)) ;; corridor) wants_corridor && [[ -n $CORRIDOR ]] ;;
+  films) [[ -n ${LOADER_FILMS_URL:-} && ${LOADER_FILMS:-1} != 0 ]] ;; *) return 0 ;; esac; }
 # Size (bytes) and time (s) of the items whose size no HTTP HEAD can tell (gdal over WMTS, git, the corridor script);
 # estimates from the data on the author's machine and from the notes in docs/USAGE.md section 2.
 declare -A EST_BYTES=([jsb]=5000000 [a320]=3000000 [img]=150000000 [outer]=30000000 [corridor]=1400000000)
@@ -81,6 +82,48 @@ img_done() { [[ -f $STAMPS/01b.done ]] || { [[ -f data/raw/imagery/s2.tif ]] && 
 img_get() { mkdir -p data/raw/imagery; tools/01b_fetch_imagery.sh 2>&1 | tee data/raw/imagery/fetch.log; mkdir -p $STAMPS; touch $STAMPS/01b.done; }
 outer_done() { [[ -f $STAMPS/01c.done ]] || { [[ -f data/raw/imagery/s2_outer.tif ]] && grep -q '^done' data/raw/imagery/fetch_outer.log 2>/dev/null; }; }
 outer_get() { mkdir -p data/raw/imagery; tools/01c_fetch_outer_imagery.sh 2>&1 | tee data/raw/imagery/fetch_outer.log; mkdir -p $STAMPS; touch $STAMPS/01c.done; }
+# Loader films: the 720 JPG frames of the loading screen, a GitHub release asset (not in git: they were half of the repo's
+# size). tools/loader_films.env (written by tools/pack_loader_films.py) has the URL and SHA-256. They are optional: a failed
+# download only means the loading screen shows no film (LoaderFilm.available()), so it never stops the run. LOADER_FILMS=0
+# skips them. A stamp holds the installed version; films that came with an older checkout (no stamp) count as installed.
+[[ -f tools/loader_films.env ]] && source tools/loader_films.env
+FILMS_DIR=game/ui/loader
+FILMS_STAMP=$STAMPS/loader_films.sha256
+films_have() { local f n=0; for f in $FILMS_DIR/*/*.jpg; do [[ -f $f ]] && n=$((n + 1)); done; echo "$n"; }
+films_done() {
+  if [[ -f $FILMS_STAMP ]]; then [[ $(<"$FILMS_STAMP") == "$LOADER_FILMS_SHA256" ]]
+  else (($(films_have) >= ${LOADER_FILMS_FRAMES:-720})); fi
+}
+films_zip() { echo "data/raw/loader_films/${LOADER_FILMS_URL##*/}"; }
+films_files() { films_done || echo "$LOADER_FILMS_URL $(films_zip)"; return 0; }
+sha256_of() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
+films_download() {  # like fetch, but a failure is a plain non-zero status (the films are optional)
+  local zip=$1; mkdir -p "$(dirname "$zip")"
+  fetch_begin "$LOADER_FILMS_URL" "$zip"
+  note "GET $LOADER_FILMS_URL"
+  if command -v curl >/dev/null; then curl -fL --retry 3 --retry-delay 3 -C - --progress-bar -o "$zip.part" "$LOADER_FILMS_URL" || return 1
+  else wget -c --tries=3 --show-progress -q -O "$zip.part" "$LOADER_FILMS_URL" || return 1; fi
+  mv -f "$zip.part" "$zip" && dl_credit "$(wc -c <"$zip")"
+}
+films_install() {  # verified zip -> game/ui/loader (+ the keep imports tools/shoot_loader_films.sh writes), stamp; drops frames of an older version
+  local zip=$1 e f
+  [[ -f $zip && $(sha256_of "$zip") == "$LOADER_FILMS_SHA256" ]] || { note "loader films: the download is missing or does not match tools/loader_films.env"; return 1; }
+  local -A want=()
+  while read -r e; do want[$e]=1; done < <(unzip -Z1 "$zip")
+  unzip -oq "$zip" -d game || return 1
+  for f in $FILMS_DIR/*/*.jpg; do
+    [[ -f $f ]] || continue
+    if [[ -n ${want[ui/loader/${f#"$FILMS_DIR"/}]:-} ]]; then printf '[remap]\n\nimporter="keep"\n' >"$f.import"; else rm -f "$f" "$f.import"; fi
+  done
+  mkdir -p "$STAMPS"; printf '%s\n' "$LOADER_FILMS_SHA256" >"$FILMS_STAMP"
+}
+films_get() {
+  local zip; zip=$(films_zip)
+  if films_download "$zip" && films_install "$zip"; then note "loader films installed in $FILMS_DIR"
+  else note "WARNING: the loader films were not installed: the loading screen shows no film. Run ./run.sh again later (LOADER_FILMS=0 stops trying)."; fi
+  rm -f "$zip"   # the films are the product; a partial .part stays so the next run resumes
+  return 0
+}
 CORRIDOR=""
 for c in tools/01d_fetch_corridor.py tools/01d_fetch_corridor.sh; do [[ -f $c ]] && { CORRIDOR=$c; break; }; done
 # the fetch script logs "all: finished" when every part is downloaded (also true for runs done by hand)

@@ -10,6 +10,8 @@ game/export_credentials.cfg
 
 # ---- downloaded and generated game data (run.sh builds it; see docs/USAGE.md) ----
 data/
+# loading-screen film frames: a GitHub release asset that run.sh downloads (tools/loader_films.env, docs/USAGE.md "Loader films")
+game/ui/loader/*/
 
 # ---- build and release output (tools/package/make_release.sh, flatpak, exports) ----
 build/

@@ -18,6 +18,8 @@ V="${1:-0.1.0-dev}"
 GODOT="${GODOT:-$HOME/.local/bin/godot}"
 B="$ROOT/build"
 DATA="$ROOT/data/processed"
+# The loading-screen films are not in git (./run.sh downloads them, tools/loader_films.env): without them a package loads on a dark screen.
+[ -f "$ROOT/game/ui/loader/c172_ghats/000.jpg" ] || { echo "make_release: the loader films are missing in game/ui/loader: run ./run.sh first" >&2; exit 1; }
 rm -rf "$B" && mkdir -p "$B/linux/libresim" "$B/macos"
 
 # game/override.cfg is this checkout's own renderer choice (Graphics.set_renderer). Godot loads it into the project

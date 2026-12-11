@@ -150,6 +150,8 @@ Options:
 Anything else (or everything after --) is passed to the game, e.g.
   ./run.sh --airport=VABB --stand
   ./run.sh --setup-only --region=mumbai_pune
+Loading-screen films (118 MB, a GitHub release asset, tools/loader_films.env) are fetched too; they are optional, and
+LOADER_FILMS=0 ./run.sh skips them.
 Log: data/run.log. Offline test of the plan: RUN_OFFLINE=1 (built-in size estimates).
 EOF
 }
