@@ -17,6 +17,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
+	add_to_group(Services.FAILURES)
 	_rng.randomize()
 
 

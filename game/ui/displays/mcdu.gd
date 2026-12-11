@@ -147,7 +147,7 @@ func type_key(e: InputEvent) -> bool:
 func _db() -> Object:
 	if not is_inside_tree():
 		return null
-	var nav := get_tree().root.find_child("Nav", true, false)
+	var nav := Services.find(get_tree(), Services.NAV_RADIOS)
 	return nav.get("db") if nav != null else null
 
 

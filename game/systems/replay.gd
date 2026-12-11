@@ -32,6 +32,7 @@ var _live_props := {}
 
 
 func _ready() -> void:
+	add_to_group(Services.REPLAY)
 	process_priority = 1000  # our Props writes land after keyboard controls and systems
 	if fdm_node == null:
 		setup(get_node_or_null(fdm_path))

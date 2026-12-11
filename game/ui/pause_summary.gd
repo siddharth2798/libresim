@@ -80,7 +80,7 @@ func refresh(flight: Node) -> void:
 	_vals["WIND"].text = "Calm" if kt < 1.0 else "%03d° / %d kt" % [roundi(Props.get_f("weather/wind_dir_deg")) % 360, roundi(kt)]
 	_vals["VISIBILITY"].text = "%.0f km" % (Props.get_f("weather/visibility_m") / 1000.0)
 	_vals["LOCAL TIME"].text = clock()
-	var fm = flight.get_node_or_null("Systems/Failures") if flight else null
+	var fm = Services.find(get_tree(), Services.FAILURES) if flight and is_inside_tree() else null
 	var mins := int(fm.elapsed / 60.0) if fm else 0
 	_vals["FLIGHT TIME"].text = "%d:%02d" % [mins / 60, mins % 60]
 	_vals["FUEL LEFT"].text = fuel_text(Props.get_f("fuel/total_kg"), AircraftDef.current().section("payload"))

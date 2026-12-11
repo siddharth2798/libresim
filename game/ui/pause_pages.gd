@@ -67,7 +67,7 @@ static func build(id: String, flight: Node, pause: Control) -> Control:
 		"failures":
 			page = _script_page(PanelContainer.new(), "res://ui/failures_panel.gd")
 			page.set("embedded", true)
-			page.set("manager", flight.get_node("Systems/Failures"))
+			page.set("manager", Services.find(flight.get_tree(), Services.FAILURES))
 		"route":
 			page = _script_page(VBoxContainer.new(), "res://ui/route_live_page.gd")
 			scroll = false  # the map and nav log fill the page

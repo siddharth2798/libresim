@@ -232,7 +232,9 @@ func _do(id: String) -> void:
 			_press(KEY_F2)
 		"replay":
 			close()
-			flight.get_node("Replay").start_replay(60.0)
+			var replay := Services.find(get_tree(), Services.REPLAY) as Replay
+			if replay:
+				replay.start_replay(60.0)
 		"restart":
 			close()
 			flight._reset()

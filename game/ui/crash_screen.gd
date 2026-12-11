@@ -96,7 +96,7 @@ func _restart() -> void:
 
 
 func _replay() -> void:
-	var r := get_tree().current_scene.get_node_or_null("Replay")
+	var r := Services.find(get_tree(), Services.REPLAY) as Replay
 	if r:
 		r.start_replay(30.0)
 

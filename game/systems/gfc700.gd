@@ -121,8 +121,8 @@ func _seed_selections() -> void:
 
 ## The NavRadios' database (world/flight.tscn Avionics/Nav), once it exists.
 func _late_db() -> void:
-	if is_inside_tree() and get_tree().current_scene:
-		var radios := get_tree().current_scene.get_node_or_null("Avionics/Nav")
+	if is_inside_tree():
+		var radios := Services.find(get_tree(), Services.NAV_RADIOS)
 		if radios is NavRadios:
 			db = radios.db
 
