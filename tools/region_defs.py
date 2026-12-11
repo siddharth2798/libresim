@@ -17,7 +17,7 @@ Keys of a region file (docs/USAGE.md "Adding a region"):
   buildings {density}                    density (optional): zone_airport_m, zone_city_m, zone_town_m,
                                          small_m2, thin_every, airport_types; absent = never thinned.
                                          The region's building look (roofs, palette, towers) is its style
-                                         card in tools/ref/building_styles.json (building_styles.py).
+                                         card in tools/ref/building_styles.json (building/styles.py).
 No import of common here (common imports this)."""
 import json
 from dataclasses import dataclass, field

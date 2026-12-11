@@ -25,7 +25,7 @@ from scipy.ndimage import binary_dilation, gaussian_filter, grey_opening, maximu
 from scipy.sparse import coo_matrix, identity
 from scipy.sparse.linalg import spsolve
 
-import building_tags as BT
+from building import tags as BT
 import common as c
 
 STAND_R = 50.0

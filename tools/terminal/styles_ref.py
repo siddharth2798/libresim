@@ -1,4 +1,4 @@
-"""Landmark recipes driven by the terminal reference data (terminal_ref.py, tools/ref/terminals_reference.json):
+"""Landmark recipes driven by the terminal reference data (terminal/ref.py, tools/ref/terminals_reference.json):
 heights, glazing and colours come from the researched entry (or its "model" estimates), the plan from OSM.
 
   VOKN     Kannur 2018: near-square block with a raised, curved central hall. The city-side canopy is 8
@@ -17,9 +17,9 @@ import numpy as np
 from shapely.geometry import Point
 from shapely.ops import unary_union
 
-import terminal_geom as tg
-import terminal_ref as ref
-import terminal_styles as ts
+from terminal import geom as tg
+from terminal import ref
+from terminal import styles as ts
 
 WHITE = (0.92, 0.92, 0.9)
 

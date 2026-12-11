@@ -1,12 +1,12 @@
 class_name BuildingDetail
 extends Node3D
 ## Near-detail building clutter (docs/BUILDINGS-PLAN.md B3; data/processed/buildings/<tx>_<ty>.det from
-## tools/building_clutter.py): rooftop water tanks, AC units, solar heaters, masts, chimneys. Streamed only for the
+## tools/building/clutter.py): rooftop water tanks, AC units, solar heaters, masts, chimneys. Streamed only for the
 ## level-0 tiles within `range_m` of the camera (0 = off: the Low preset), one MeshInstance3D per 960 m cell with its
 ## origin at the cell centre and a visibility range of `range_m`, so a frame draws only the cells around the camera.
 ## Meshes are built on worker threads straight from the file bytes. Child of Buildings (hidden with it).
 
-const CELL := 960.0  # twin of tools/building_clutter.py CELL
+const CELL := 960.0  # twin of tools/building/clutter.py CELL
 const MAX_LOADS := 1  # tiles finished per frame
 ## Draw distance (m) of the clutter per graphics preset (docs/BUILDINGS-PLAN.md section 6).
 const RANGES := {"low": 0.0, "medium": 1000.0, "high": 1500.0, "ultra": 2500.0, "max": 2500.0}

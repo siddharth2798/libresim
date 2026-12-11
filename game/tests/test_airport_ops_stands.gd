@@ -1,5 +1,5 @@
 extends Node
-## Stand data in data/processed/airport_ops.json (tools/13_airport_ops.py + airport_stands.py):
+## Stand data in data/processed/airport_ops.json (tools/13_airport_ops.py + airport/stands.py):
 ## Kochi's airliner stands derived from its jet bridges (gates at the cab tips, remote bays, each
 ## linked into the taxi graph), stand lines drawn the wrong way round in OSM (Mangaluru, Goa), and GA
 ## tie-downs kept off the taxiways. Needs data/processed.

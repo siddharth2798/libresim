@@ -13,10 +13,10 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
-import building_styles as BS
-import building_tags as BT
+from building import styles as BS
+from building import tags as BT
 
-TABLE = json.loads((Path(__file__).parent / "ref" / "building_classes.json").read_text())
+TABLE = json.loads((Path(__file__).resolve().parent.parent / "ref" / "building_classes.json").read_text())
 CLASS_NAMES = TABLE["classes"]
 CLS = {n: i for i, n in enumerate(CLASS_NAMES)}
 CLASS_MASK = 15  # low 4 bits of the BLD3 wall-height field

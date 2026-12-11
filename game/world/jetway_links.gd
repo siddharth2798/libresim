@@ -1,6 +1,6 @@
 class_name JetwayLinks
 extends RefCounted
-## The fixed parts of the jet-bridge networks (airport_ops.json "jetlinks", tools/jetway_net.py): enclosed walkways on
+## The fixed parts of the jet-bridge networks (airport_ops.json "jetlinks", tools/airport/jetway_net.py): enclosed walkways on
 ## columns from the terminal wall to the rotundas of the movable bridges (JetwayRig), at the bridges' floor height.
 ## One mesh per airport: a box corridor per link (light cladding, a dark glazed band along both sides), its floor at
 ## ground + JetwayPose.FLOOR_Y at each end; an end at a rotunda stops inside the rotunda's room, an end at the

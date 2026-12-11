@@ -6,10 +6,10 @@ serves (Kochi, Kannur), derived from what is mapped. Used by 13_airport_ops.py.
      tip + DOOR_STANDOFF toward the aircraft. Heading: the cab-to-cab line of a two-door gate, else
      the main tunnel (square to the terminal), else square to the cab tunnel; the cab is on the
      aircraft's left. An A320-class outline must clear terminals, hangars and other gates' bridges,
-     else the heading turns in 5 degree steps (outline: stand_geom.py, site: stand_remote.py).
+     else the heading turns in 5 degree steps (outline: airport/stand_geom.py, site: airport/stand_remote.py).
   2. walk-out gates: a gate node with no bridge and no stand beside it takes its neighbour's pose.
-  3. remote bays (stand_remote.py): nose-in rows beside the apron's long taxi lanes.
-  4. every stand gets a lead-in edge (kind parking_position, stand_links.py) into the taxi graph and
+  3. remote bays (airport/stand_remote.py): nose-in rows beside the apron's long taxi lanes.
+  4. every stand gets a lead-in edge (kind parking_position, airport/stand_links.py) into the taxi graph and
      must reach a runway end over the non-runway edges, else it is dropped.
 Stands carry "src": "osm" (existing ones, untouched) | "bridge" | "gate" | "remote".
 """
@@ -18,9 +18,9 @@ import math
 from shapely.geometry import Point
 from shapely.ops import unary_union
 
-import stand_geom as G
-import stand_links as L
-import stand_remote as R
+from airport import stand_geom as G
+from airport import stand_links as L
+from airport import stand_remote as R
 
 BRIDGE_SERVED_M = 60.0   # an OSM stand this close to a bridge already serves it (13 flags 45 m)
 SHARE_ROTUNDA_M = 22.0   # bridges with rotundas this close (and cabs within TWO_DOOR_M) serve one gate

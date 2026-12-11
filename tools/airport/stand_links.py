@@ -1,4 +1,4 @@
-"""Lead-in links between stands and the taxi graph (tools/airport_stands.py).
+"""Lead-in links between stands and the taxi graph (tools/airport/stands.py).
 
 The taxi graph is {"nodes": {id: [x, y]}, "edges": [[a, b, ref, width, kind], ...]}; AirportOps.route
 A*-searches it over every edge except runways, from the node nearest to the start to the node nearest
@@ -8,7 +8,7 @@ import math
 
 from shapely.geometry import LineString, Point
 
-import stand_geom as G
+from airport import stand_geom as G
 
 
 def _edges(taxi, kinds=None):

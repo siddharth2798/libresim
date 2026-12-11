@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode fog_disabled;  // haze applied below, as building.gdshader
-// Near-detail building clutter (tools/building_clutter.py, world/building_detail.gd): rooftop water tanks, AC units,
+// Near-detail building clutter (tools/building/clutter.py, world/building_detail.gd): rooftop water tanks, AC units,
 // solar heaters, masts, chimneys. CUSTOM0 = colour (rgb) + kind (a: 1 tank, 2 AC, 3 solar, 4 mast, 5 chimney).
 // No textures; faces lit by a derivative normal faced to the viewer (as building.gdshader, so the Compatibility
 // renderer lights them too). Only drawn within the preset's detail range.

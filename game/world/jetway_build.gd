@@ -1,7 +1,7 @@
 class_name JetwayBuild
 extends RefCounted
 ## Builds an airport's jet bridges (AirportOps, and the jetway audit tests/jetway_audit.gd): one JetwayRig per movable
-## bridge of airport_ops.json "jetbridges" (rotunda, cab end and stub direction from tools/jetway_net.py, JetwayDocks.ends)
+## bridge of airport_ops.json "jetbridges" (rotunda, cab end and stub direction from tools/airport/jetway_net.py, JetwayDocks.ends)
 ## and the fixed links between the rotundas and the terminal ("jetlinks", JetwayLinks).
 
 

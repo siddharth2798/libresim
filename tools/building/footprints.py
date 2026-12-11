@@ -11,9 +11,9 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon
 
-import building_class as bc
-import building_context as bx
-import building_tags as BT
+from building import classes as bc
+from building import context as bx
+from building import tags as BT
 
 MIN_AREA = 20.0
 MIN_HOLE = 9.0  # m2: smaller courtyards are light wells, filled in

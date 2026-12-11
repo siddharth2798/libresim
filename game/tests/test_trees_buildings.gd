@@ -238,18 +238,18 @@ func test_compat_customs_are_floats_with_the_same_values() -> String:
 	return err
 
 
-## Buildings plan B2: the shader decodes the pitched-roof material with the same step as tools/building_roofs.py,
+## Buildings plan B2: the shader decodes the pitched-roof material with the same step as tools/building/roofs.py,
 ## handles all four kinds, and keeps no renderer-specific derivative (dFdxFine) that the Compatibility path lacks.
 func test_roof_material_step_twins_the_pipeline() -> String:
 	var inc := FileAccess.get_file_as_string("res://world/building_roof.gdshaderinc")
-	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building_roofs.py"))
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building/roofs.py"))
 	if inc == "" or py == "":
-		return "cannot read building_roof.gdshaderinc or tools/building_roofs.py"
+		return "cannot read building_roof.gdshaderinc or tools/building/roofs.py"
 	if not inc.contains("ROOF_KIND_STEP = 40.0") or not py.contains("KIND_STEP = 40"):
 		return "roof material step differs between shader and pipeline"
 	for k in ["KIND_TILE, KIND_METAL, KIND_CEMENT, KIND_DOME = 0, 1, 2, 3"]:
 		if not py.contains(k):
-			return "roof kinds changed in building_roofs.py: update building_roof.gdshaderinc"
+			return "roof kinds changed in building/roofs.py: update building_roof.gdshaderinc"
 	for s in ["tile_palette", "sheet_palette", "dome_palette", "roof_ribs"]:
 		if not inc.contains(s):
 			return "pitched_roof lacks %s" % s
@@ -261,13 +261,13 @@ func test_roof_material_step_twins_the_pipeline() -> String:
 	return ""
 
 
-## Buildings plan B3b: tagged structures carry band 246 (tools/structure_mesh.py); the shader draws their own
+## Buildings plan B3b: tagged structures carry band 246 (tools/building/structure_mesh.py); the shader draws their own
 ## colour with no windows, on roofs and walls.
 func test_structure_band_twins_the_pipeline() -> String:
 	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
-	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/structure_mesh.py"))
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building/structure_mesh.py"))
 	if not py.contains("BAND_STRUCT = 246") or not main.contains("const float BAND_STRUCT = 246.0;"):
-		return "structure band differs between building.gdshader and tools/structure_mesh.py"
+		return "structure band differs between building.gdshader and tools/building/structure_mesh.py"
 	if main.count("abs(band - BAND_STRUCT) < 0.5") < 3:
 		return "building.gdshader does not handle structure roofs, walls and contact shadow"
 	return ""

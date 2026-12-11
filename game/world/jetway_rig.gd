@@ -1,6 +1,6 @@
 class_name JetwayRig
 extends Node3D
-## One movable jetway of an airport, hinged at its rotunda (tools/jetway_net.py: the OSM network node where the apron-drive bridge
+## One movable jetway of an airport, hinged at its rotunda (tools/airport/jetway_net.py: the OSM network node where the apron-drive bridge
 ## starts; a fixed link, JetwayLinks, joins it to the terminal), in two layouts: rest (straight toward the drawn cab end, hood
 ## REST_BACK_M short of it) and docked (hood face on the door of the aircraft parked at a gate it serves, JetwayDocks), and the
 ## move between them, with the cab's closure (JetwayCanopy) lowered onto the skin only once the bridge has stopped, and the

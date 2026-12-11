@@ -12,10 +12,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_class as bc  # noqa: E402
-import building_roofs as br  # noqa: E402
-import building_styles as BS  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import classes as bc  # noqa: E402
+from building import roofs as br  # noqa: E402
+from building import styles as BS  # noqa: E402
+from building import tags as BT  # noqa: E402
 import common as c  # noqa: E402
 
 ROOT = Path(__file__).parent.parent

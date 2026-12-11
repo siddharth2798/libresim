@@ -1,6 +1,6 @@
 extends Node
 ## Buildings plan B4 (neighbourhood look): BLD4 tiles load, the class and look region decode from the wall-height
-## field, and building.gdshader reads the same layout as tools/building_geom.py (64 cm steps, class and region
+## field, and building.gdshader reads the same layout as tools/building/geom.py (64 cm steps, class and region
 ## bits, roof type 3 = tagged roof:colour, floodlit domes and spires of worship at night).
 
 

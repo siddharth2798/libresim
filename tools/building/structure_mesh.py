@@ -1,4 +1,4 @@
-"""Meshes for tagged structures (buildings plan B3b; tags in structure_tags.py), in the BLD3 base mesh.
+"""Meshes for tagged structures (buildings plan B3b; tags in building/structure_tags.py), in the BLD3 base mesh.
 
 Every vertex has band BAND_STRUCT: the building shader then draws CUSTOM0.rgb (sRGB) as a plain painted
 or metal surface, no windows, no parapet (game/world/building.gdshader). Roof type 0, class 0.
@@ -16,7 +16,7 @@ import math
 import mapbox_earcut as earcut
 import numpy as np
 
-import structure_tags as ST
+from building import structure_tags as ST
 
 BAND_STRUCT = 246
 MAX_H = 320.0

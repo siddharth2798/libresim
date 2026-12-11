@@ -1,4 +1,4 @@
-"""Landmark terminal models: OSM footprints (15_terminals.py) + per-airport recipes (terminal_styles.py)
+"""Landmark terminal models: OSM footprints (15_terminals.py) + per-airport recipes (terminal/styles.py)
 -> data/processed/terminals/<ICAO>.glb and <ICAO>_model.json
 ({icao, origin [east, north, ground h], extent [w, h], signs [...]}) for world/terminals.gd.
 Also writes terminals/landmarks.json (footprints in world metres) so 10_buildings.py leaves those
@@ -21,8 +21,8 @@ from shapely.ops import unary_union
 
 import common as c
 from glb_writer import Glb
-import terminal_styles as ts
-import terminal_styles_ref as tsr
+from terminal import styles as ts
+from terminal import styles_ref as tsr
 
 DIR = c.OUT / "terminals"
 RECIPES = {**ts.RECIPES, **tsr.RECIPES}  # hand-tuned recipes + reference-data-driven ones

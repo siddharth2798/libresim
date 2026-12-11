@@ -1,6 +1,6 @@
 """Tagged structures (buildings plan B3b): chimneys, storage tanks, silos, cooling towers, water towers and
 roof-only canopies (fuel station canopies are `building=roof`). Written by 04_osm_extract.py, read by
-10_buildings.py (meshes in structure_mesh.py).
+10_buildings.py (meshes in building/structure_mesh.py).
 
 data/processed/osm/structures/<tx>_<ty>.bin: b"STR1", then per structure, little-endian:
     q   OSM id (node or area, stable, used for hashing)

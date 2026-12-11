@@ -13,7 +13,7 @@ const SLOW_MPS := 1.0
 
 
 ## One movable jetway of an airport's "jetbridges" entry: {terminal (its rotunda), cab, back, own_rot} (ENU Vector2s).
-## tools/jetway_net.py gives the rotunda, cab end and the stub's direction toward the building; {} for a way that is
+## tools/airport/jetway_net.py gives the rotunda, cab end and the stub's direction toward the building; {} for a way that is
 ## only a fixed link or has no building near it. Older data (pts only): the end nearer a stand is the cab.
 static func ends(jb: Dictionary, stands: Array) -> Dictionary:
 	if jb.has("tip"):

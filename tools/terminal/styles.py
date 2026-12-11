@@ -20,7 +20,7 @@ import numpy as np
 from shapely.geometry import Polygon, LineString, box as sbox
 from shapely import affinity
 
-import terminal_geom as tg
+from terminal import geom as tg
 
 GLASS = (0.42, 0.52, 0.55)
 GLASS_GREY = (0.33, 0.37, 0.4)

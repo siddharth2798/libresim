@@ -1,7 +1,7 @@
 """Self-check: every script that reads data/processed/osm/buildings/<tx>_<ty>.bin goes through
 building_tags.read_tile, so it reads BFP2 (what 04_osm_extract.py writes now) as well as the old layout.
 Step 11 (land class) crashed with "buffer is smaller than requested size" on BFP2 files, and 17 (apron
-flattening) and jetway_footprints.py had the same old-layout reader. No data/ files needed.
+flattening) and airport/jetway_footprints.py had the same old-layout reader. No data/ files needed.
 Run: tools/.venv/bin/python tools/test_footprint_readers.py
 """
 import struct
@@ -13,9 +13,9 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
 import apron_flatten as af  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import tags as BT  # noqa: E402
 import common as c  # noqa: E402
-import jetway_footprints as jf  # noqa: E402
+from airport import jetway_footprints as jf  # noqa: E402
 
 SQ = np.array([[10.0, 10.0], [40.0, 10.0], [40.0, 40.0], [10.0, 40.0]])  # 900 m2
 

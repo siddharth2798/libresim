@@ -2,8 +2,8 @@
 
 Input:  data/processed/osm/buildings/<tx>_<ty>.bin (04_osm_extract.py, BFP2 or the old layout; every outer
         ring is built, building:part volumes replace a parent they cover), osm/structures/ (tagged
-        chimneys, tanks, silos, cooling and water towers, canopies: structure_mesh.py), osm/landuse/, terrain/wc/0/ (class
-        context, building_context.py), level-0 DEM tiles
+        chimneys, tanks, silos, cooling and water towers, canopies: building/structure_mesh.py), osm/landuse/, terrain/wc/0/ (class
+        context, building/context.py), level-0 DEM tiles
         (tiles without them are skipped; re-run after 02), roof colours from
         data/raw/imagery/s2.tif (10 m, Mumbai-Pune) or data/raw/imagery/corridor/s2_corridor.vrt
         (20 m, Konkan-Kerala).
@@ -14,18 +14,18 @@ Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32
         nverts * u8 rgba (CUSTOM1: wall height cm lo/hi, parapet band / rooftop kind,
           wall height fraction),
         nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
-        Layout: see building_geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
+        Layout: see building/geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
         look region in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
         The game still reads BLD2 and the old BLD1 (no CUSTOM1).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
 Footprints in terminals/landmarks.json (16_terminal_models.py) are skipped in the mesh but kept
 in .col: they are drawn as landmark terminal models.
-Classes and heights: building_class.py (tags, footprint, land use, WorldCover built-up, footprint
+Classes and heights: building/classes.py (tags, footprint, land use, WorldCover built-up, footprint
 coverage, OSM aerodrome outlines in osm/aerodromes.json; tables in ref/building_classes.json); OSM
 height / building:levels when tagged. Prints a per-tile vertex budget summary. Researched terminals (tools/ref/terminals_reference.json
-via terminal_ref.py, matched to terminals/<ICAO>.json) take the reference height and roof colour
-and a terminal look (roof type 2, see building_geom.py).
+via terminal/ref.py, matched to terminals/<ICAO>.json) take the reference height and roof colour
+and a terminal look (roof type 2, see building/geom.py).
 """
 import gzip
 import json
@@ -38,21 +38,21 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from osgeo import gdal
 
-import building_class as bc
-import building_clutter as cl
-import building_context as bx
-import building_footprints as bf
-import building_geom as bg
-import building_landmarks as BL
-import building_massing as bm
-import building_roofs as br
-import building_stats
-import building_styles as BS
+from building import classes as bc
+from building import clutter as cl
+from building import context as bx
+from building import footprints as bf
+from building import geom as bg
+from building import landmarks as BL
+from building import massing as bm
+from building import roofs as br
+from building import stats as building_stats
+from building import styles as BS
 import common as c
 import osm_regions as R
-import structure_mesh as sm
-import structure_tags as ST
-import terminal_ref
+from building import structure_mesh as sm
+from building import structure_tags as ST
+from terminal import ref as terminal_ref
 
 gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
@@ -222,7 +222,7 @@ def build_tile(path):
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)
         colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
-    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (structure_mesh.py)
+    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (building/structure_mesh.py)
         colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes()
                       for r, z0, z1 in sm.build(acc, s, hts.at, x0, y0))
     cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)

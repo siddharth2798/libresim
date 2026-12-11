@@ -1,4 +1,4 @@
-"""Self-check for tagged structures (docs/BUILDINGS-PLAN.md B3b; structure_tags.py, structure_mesh.py): tag routing,
+"""Self-check for tagged structures (docs/BUILDINGS-PLAN.md B3b; building/structure_tags.py, building/structure_mesh.py): tag routing,
 the STR1 file round trip, and meshes for every kind: indices in range, no degenerate triangles, heights never
 above the tagged value, the .col volume covers the mesh, canopy posts stand inside the outline.
 No data/ files needed. Run: python3 tools/test_structures.py
@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_geom as bg  # noqa: E402
-import structure_mesh as sm  # noqa: E402
-import structure_tags as ST  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import structure_mesh as sm  # noqa: E402
+from building import structure_tags as ST  # noqa: E402
 
 GROUND = 12.0
 

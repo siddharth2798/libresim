@@ -98,7 +98,7 @@ def test_loaded_values():
     check("imagery", (mp.img_source, mp.img_res_m, mp.img_level) == ("imagery/s2.tif", 10.0, 0)
           and (kk.img_source, kk.img_res_m, kk.img_level) == ("imagery/corridor/s2_corridor.vrt", 20.0, 1))
     check("terrain meta files", (mp.terrain_meta, kk.terrain_meta) == ("meta.json", "meta_konkan_kerala.json"))
-    import building_styles as BS  # the building look moved from the region file to its style card (B5)
+    from building import styles as BS  # the building look moved from the region file to its style card (B5)
     check("roof pitch", (BS.style_for("mumbai_pune", 0.0).pitch_prob,
                          BS.style_for("konkan_kerala", -300000.0).pitch_prob) == (0.3, 0.75))
     check("density", mp.density is None and kk.density == {

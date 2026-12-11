@@ -17,8 +17,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-import building_styles as BS
-import building_tags as BT
+from building import styles as BS
+from building import tags as BT
 
 KIND_TILE, KIND_METAL, KIND_CEMENT, KIND_DOME = 0, 1, 2, 3
 KIND_STEP = 40  # band byte = kind * KIND_STEP (0, 40, 80, 120; flat-roof parapet bands use 0..200 on rtype 0 only)

@@ -24,7 +24,7 @@ import numpy as np
 
 import common as c
 import osm_regions as R
-import terminal_ref
+from terminal import ref as terminal_ref
 from osm_geom import ring_ac, inside, poly_dist, obb
 
 OUTD = c.OUT / "terminals"

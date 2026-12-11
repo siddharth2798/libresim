@@ -1,5 +1,5 @@
 extends Node
-## Near-detail building clutter (docs/BUILDINGS-PLAN.md B3; world/building_detail.gd, tools/building_clutter.py):
+## Near-detail building clutter (docs/BUILDINGS-PLAN.md B3; world/building_detail.gd, tools/building/clutter.py):
 ## BDT1 parsing (cells, vertices relative to the cell centre, CUSTOM0 RGBA8 or floats on the Compatibility renderer),
 ## draw ranges per preset (off on Low, growing with the preset), streaming only near the camera, constants that twin
 ## the pipeline, and Buildings handing its renderer choice and range to the detail streamer.
@@ -46,9 +46,9 @@ func test_ranges_per_preset_and_twins() -> String:
 		return "the Low preset must draw no clutter"
 	if not (r["medium"] > 0.0 and r["medium"] <= r["high"] and r["high"] <= r["ultra"] and r["ultra"] <= r["max"]):
 		return "clutter ranges should grow with the preset: %s" % [r]
-	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building_clutter.py"))
+	var py := FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../tools/building/clutter.py"))
 	if not py.contains("CELL = %.1f" % BuildingDetail.CELL):
-		return "CELL differs from tools/building_clutter.py"
+		return "CELL differs from tools/building/clutter.py"
 	return ""
 
 

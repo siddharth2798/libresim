@@ -1,7 +1,7 @@
 """Building mesh budget report (buildings plan B0/B1): vertices per tile, mesh and collision MB, and for
 BLD3 tiles the share of each building class. Reads only headers and the CUSTOM1 bytes; prints counts.
 
-Usage: building_stats.py [buildings dir]   (default data/processed/buildings)
+Usage: PYTHONPATH=tools python3 -m building.stats [buildings dir]   (default data/processed/buildings)
 The grid (Mumbai-Pune) and the corridor (Konkan-Kerala) are reported apart.
 """
 import gzip
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
-import building_class as bc
+from building import classes as bc
 import common as c
 import osm_regions as R
 
@@ -33,7 +33,7 @@ def tile_stats(path):
 
 
 def det_stats(path):
-    """(vertices, file bytes) of a near-detail tile (building_clutter.py BDT1)."""
+    """(vertices, file bytes) of a near-detail tile (building/clutter.py BDT1)."""
     b = gzip.decompress(path.read_bytes())
     nc, o, nv = struct.unpack_from("<H", b, 4)[0], 6, 0
     for _ in range(nc):

@@ -13,7 +13,7 @@ from pathlib import Path
 
 import common as c
 
-REF = Path(__file__).resolve().parent / "ref" / "building_styles.json"
+REF = Path(__file__).resolve().parent.parent / "ref" / "building_styles.json"
 M_PER_DEG_LAT = 110574.0  # metres per degree of latitude near the origin (the world TM is centred there)
 
 

@@ -1,6 +1,6 @@
-"""Self-check for building classes and heights (docs/BUILDINGS-PLAN.md B0 + B1): building_tags.py (BFP2 footprints,
-old layout still read), building_class.py (tags first, then footprint and land use; class-driven heights with a
-smooth neighbourhood field), building_context.py (land use, coverage) and the BLD3 class bits (building_geom.py).
+"""Self-check for building classes and heights (docs/BUILDINGS-PLAN.md B0 + B1): building/tags.py (BFP2 footprints,
+old layout still read), building/classes.py (tags first, then footprint and land use; class-driven heights with a
+smooth neighbourhood field), building/context.py (land use, coverage) and the BLD3 class bits (building/geom.py).
 Plain asserts, also collected by pytest. No data/ files needed. Run: python3 tools/test_building_class.py
 """
 import hashlib
@@ -13,10 +13,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_class as bc  # noqa: E402
-import building_context as bx  # noqa: E402
-import building_geom as bg  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import classes as bc  # noqa: E402
+from building import context as bx  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import tags as BT  # noqa: E402
 
 SQ = np.array([[0.0, 0.0], [10.0, 0.0], [10.0, 10.0], [0.0, 10.0]])
 

@@ -12,9 +12,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_geom as bg  # noqa: E402
-import building_landmarks as BL  # noqa: E402
-import landmark_mesh as lm  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import landmarks as BL  # noqa: E402
+from building import landmark_mesh as lm  # noqa: E402
 
 RECT = np.array([[0, 0], [80, 0], [80, 40], [0, 40]], float)
 OVAL = np.array([[100 * math.cos(a), 70 * math.sin(a)] for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)])

@@ -20,7 +20,7 @@ import numpy as np
 from osgeo import gdal
 from PIL import Image, ImageDraw
 
-import building_tags as BT
+from building import tags as BT
 import common as c
 import regions as R
 

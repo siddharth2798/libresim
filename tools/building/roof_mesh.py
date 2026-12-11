@@ -11,7 +11,7 @@ import math
 
 import numpy as np
 
-import building_roofs as br
+from building import roofs as br
 
 TILE_CAP, SHEET_CAP, SPIRE_CAP = 4.5, 3.0, 12.0
 

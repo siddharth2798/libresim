@@ -1,4 +1,4 @@
-"""Building footprints near an airport's jet bridges, for jetway_net.py: the OSM buildings of
+"""Building footprints near an airport's jet bridges, for airport/jetway_net.py: the OSM buildings of
 04_osm_extract.py (data/processed/osm/buildings/<tx>_<ty>.bin, the same footprints 10_buildings.py
 extrudes) plus the landmark terminal footprints (terminals/landmarks.json, 16_terminal_models.py)."""
 import json
@@ -6,7 +6,7 @@ import math
 
 from shapely.geometry import Polygon
 
-import building_tags as BT
+from building import tags as BT
 import common as c
 
 SRC = c.OUT / "osm" / "buildings"

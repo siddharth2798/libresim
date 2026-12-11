@@ -27,21 +27,69 @@ def required_imports(req: Path) -> set[str]:
     return names
 
 
+def in_entries(run_sh: Path) -> dict[str, list[str]]:
+    """step -> the tools/ entries (files and globs) of its IN[..] line in run.sh."""
+    out = {}
+    for line in run_sh.read_text().splitlines():
+        m = re.match(r'IN\[(\w+)\]="([^"]*)"', line)
+        if m:
+            out[m.group(1)] = [e for e in m.group(2).split() if e.startswith("tools/")]
+    return out
+
+
+def expand_entry(entry: str) -> list[Path]:
+    """The .py files an IN entry stands for (a file, or a glob like tools/building/*.py)."""
+    rel = entry[len("tools/"):]
+    return sorted(p for p in TOOLS.glob(rel) if p.suffix == ".py" and p.is_file())
+
+
 def pipeline_scripts(run_sh: Path) -> list[Path]:
-    found = re.findall(r"tools/([A-Za-z0-9_]+\.py)", "\n".join(
-        l for l in run_sh.read_text().splitlines() if l.startswith("IN[")))
-    return sorted({TOOLS / f for f in found if (TOOLS / f).exists()})
+    return sorted({p for entries in in_entries(run_sh).values() for e in entries for p in expand_entry(e)})
+
+
+def local_file(dotted: str) -> Path | None:
+    """tools/ file of a dotted module name (module, or package __init__), None when it is not local."""
+    base = TOOLS.joinpath(*dotted.split("."))
+    if base.with_suffix(".py").is_file():
+        return base.with_suffix(".py")
+    if (base / "__init__.py").is_file():
+        return base / "__init__.py"
+    return None
+
+
+def is_local(top: str) -> bool:
+    return local_file(top) is not None
+
+
+def import_names(path: Path) -> list[tuple[str, list[str]]]:
+    """(top-level name, dotted candidates) per import of the file, also inside functions."""
+    tree = ast.parse(path.read_text(), str(path))
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for a in node.names:
+                out.append((a.name.split(".")[0], [a.name]))
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            out.append((node.module.split(".")[0], [node.module] + [f"{node.module}.{a.name}" for a in node.names]))
+    return out
+
+
+def local_imports(path: Path) -> tuple[set[Path], set[str]]:
+    """(tools/ files the file imports, local-looking imports that resolve to no file)."""
+    files, broken = set(), set()
+    for top, cands in import_names(path):
+        if not is_local(top):
+            continue
+        found = [f for f in (local_file(c) for c in cands) if f]
+        if found:
+            files.update(found)
+        else:
+            broken.add(cands[0])
+    return files, broken
 
 
 def imports_of(path: Path) -> set[str]:
-    tree = ast.parse(path.read_text(), str(path))
-    out = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            out.update(a.name.split(".")[0] for a in node.names)
-        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
-            out.add(node.module.split(".")[0])
-    return out
+    return {top for top, _ in import_names(path)}
 
 
 def missing(scripts: list[Path], have: set[str]) -> dict[str, set[str]]:
@@ -52,9 +100,8 @@ def missing(scripts: list[Path], have: set[str]) -> dict[str, set[str]]:
             continue
         seen.add(p)
         for mod in imports_of(p):
-            local = TOOLS / f"{mod}.py"
-            if local.exists():
-                todo.append(local)
+            if is_local(mod):
+                todo.extend(local_imports(p)[0])
             elif mod in sys.stdlib_module_names or mod in SYSTEM or mod in have:
                 continue
             else:

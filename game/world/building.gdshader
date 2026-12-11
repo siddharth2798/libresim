@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode fog_disabled;  // haze is applied below (aerial perspective, as terrain.gdshader)
-// OSM buildings (tools/10_buildings.py, tools/building_geom.py). Per vertex:
+// OSM buildings (tools/10_buildings.py, tools/building/geom.py). Per vertex:
 //   CUSTOM0 = roof colour from imagery (rgb) + style (a = pid << 2 | roof type, 0 flat / 1 pitched roof or dome
 //             (material in the band byte, building_roof.gdshaderinc) / 2 terminal:
 //             building_terminal.gdshaderinc, cladding colour on the walls, curtain-wall glazing, even night glow)
@@ -51,7 +51,7 @@ float box1(float x, float a, float b, float w) {
 
 #include "res://world/building_palette.gdshaderinc"
 #include "res://world/building_roof.gdshaderinc"
-const float BAND_STRUCT = 246.0;  // twin of tools/structure_mesh.py BAND_STRUCT: tagged structure, own colour
+const float BAND_STRUCT = 246.0;  // twin of tools/building/structure_mesh.py BAND_STRUCT: tagged structure, own colour
 
 void fragment() {
 	vec3 n_world = normalize(cross(dFdx(v_world), dFdy(v_world)));
@@ -81,7 +81,7 @@ void fragment() {
 		// ---- roofs ----
 		float cover = 0.0;
 		vec3 cap = wall_colour(cls, region, rel, id) * 1.2;
-		if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure top (structure_mesh.py): its own colour
+		if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure top (building/structure_mesh.py): its own colour
 			col = term_lin(v_c0.rgb) * (0.9 + 0.14 * vnoise(v_world.xz * 0.7 + id * 30.0));
 		} else if (band > 240.0) {  // stairwell box top or water tank lid
 			col = band > 251.0 ? vec3(0.04, 0.045, 0.05) : cap * 0.85;
@@ -108,7 +108,7 @@ void fragment() {
 		float Hh = H > 0.5 ? H : 1000.0;
 		float u = abs(n_world.x) > abs(n_world.z) ? v_world.z : v_world.x;
 		float age = rb(id, 9.0);
-		// facade colour: the OSM building:colour on walls of roof type 3 (own rings, building_geom.py), else the palette
+		// facade colour: the OSM building:colour on walls of roof type 3 (own rings, building/geom.py), else the palette
 		vec3 pal = rtype > 2.5 ? term_lin(v_c0.rgb) : wall_colour(cls, region, rel, id) * (0.9 + 0.2 * rb(id, 2.0));
 		bool tower = Hh > 32.0 && rb(id, 3.0) < 0.6;
 		// stilted ground floor (B3): some city apartment blocks stand on columns over an open, dark storey

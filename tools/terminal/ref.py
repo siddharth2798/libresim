@@ -18,7 +18,7 @@ import numpy as np
 
 import common as c
 
-REF = Path(__file__).resolve().parent / "ref" / "terminals_reference.json"
+REF = Path(__file__).resolve().parent.parent / "ref" / "terminals_reference.json"
 STOREY_M = 4.5  # typical terminal storey (Kochi T3: floors 5 m apart, VOKN / VABB T1 photos)
 
 

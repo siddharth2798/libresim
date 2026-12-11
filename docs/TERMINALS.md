@@ -14,10 +14,10 @@ heights and colours of the reference-driven recipes and of the generic terminal 
 |---|---|---|
 | Extract | `tools/15_terminals.py` | OSM → `data/processed/terminals/<ICAO>.json` |
 | Model | `tools/16_terminal_models.py` | `<ICAO>.json` → `<ICAO>.glb`, `<ICAO>_model.json`, `landmarks.json` |
-| Recipes | `tools/terminal_styles.py` | one function per airport (`RECIPES = {VABB, VAPO, VOCI}`) |
-| Reference recipes | `tools/terminal_styles_ref.py` | recipes whose heights / colours come from the reference data (`VOKN`) |
-| Reference data | `tools/ref/terminals_reference.json` + `tools/terminal_ref.py` | researched facts per ICAO / terminal (§6) |
-| Geometry | `tools/terminal_geom.py` | walls, caps, slabs, hip roofs with gablets, vaults, columns, boxes |
+| Recipes | `tools/terminal/styles.py` | one function per airport (`RECIPES = {VABB, VAPO, VOCI}`) |
+| Reference recipes | `tools/terminal/styles_ref.py` | recipes whose heights / colours come from the reference data (`VOKN`) |
+| Reference data | `tools/ref/terminals_reference.json` + `tools/terminal/ref.py` | researched facts per ICAO / terminal (§6) |
+| Geometry | `tools/terminal/geom.py` | walls, caps, slabs, hip roofs with gablets, vaults, columns, boxes |
 | Writer | `tools/glb_writer.py` | minimal glTF 2.0 binary: one mesh, one primitive per material |
 | Game | `game/world/terminals.gd` + `terminal.gdshader` | loads the glb near the camera and swaps in the shader |
 | Preview | `game/tests/debug_terminal.gd/.tscn` | renders PNGs of one airport on its own |
@@ -255,14 +255,14 @@ Heights are **low confidence** (photo estimates); the plan and roof form are fro
 - **VOCI** is placed in the Mumbai-origin world frame, more than 900 km from the origin. Re-run 15, 16 and 10 if the world is re-projected.
 - **VOCI ground height** comes from the OurAirports field elevation, not a DEM.
 - **Jet bridges** are only used here to work out which side is landside. The in-game jetways
-  come from the stand system: `tools/jetway_net.py` (step 13) splits each OSM jet-bridge network
+  come from the stand system: `tools/airport/jetway_net.py` (step 13) splits each OSM jet-bridge network
   into movable bridges (one per cab end, hinged at its rotunda: a junction, a sharp bend, or 12-45 m back
   from the cab) and fixed links, which run 2 m into the wall; a rotunda at the wall is moved 3.5 m out
   of it. In game `world/jetway_build.gd` draws the bridges (`jetway_rig.gd`: the rotunda and its stub stay
   put, the wheel support stands upright on the apron) and the links (`jetway_links.gd`, plain corridors on
   columns at the bridges' 3.78 m floor). `tests/test_jetway_terminal.gd` / `debug_jetway_audit.tscn` measure
   every bridge's root against the terminal model's collision raster and the building footprints. Kochi's 16 bridges have no mapped stands in OSM, so
-  `tools/airport_stands.py` (called from step 13) derives them: one gate stand per bridge
+  `tools/airport/stands.py` (called from step 13) derives them: one gate stand per bridge
   gate (two bridges at one door count once), the aircraft's nose gear 2.4 m beside the cab
   tip, heading square to the main tunnel or along the line between two cabs, turned in 5
   degree steps until an A320-sized outline clears the terminal footprints. That gives
@@ -304,12 +304,12 @@ Sentinel-2 roof pixels, not measured paint. Wikipedia was used only as a lead.
 
 `model` holds what the pipeline builds with where the research is null, each with its `basis`
 (estimates, e.g. "3 levels under a curved roof"), plus recipe switches (`recipe: "generic"`,
-`roof: flat | curved | pitched`, `overhang_m`). `tools/terminal_ref.py` reads the file:
+`roof: flat | curved | pitched`, `overhang_m`). `tools/terminal/ref.py` reads the file:
 `value(t, key)` = research, else model; `ref_heights(t)` = (eaves, roof top), falling back to
 storeys × 4.5 m + 1 m; `rgb(t, key, default)`.
 
 **What uses it**
-- **Landmark recipes** (`terminal_styles_ref.py`): `VOKN` takes its heights, glass share and colours
+- **Landmark recipes** (`terminal/styles_ref.py`): `VOKN` takes its heights, glass share and colours
   from the entry. `VANM` is a glazed hall under alternating vaults on a column grid. The `generic`
   recipe models any terminal whose `model.recipe` is `"generic"` (**VOGO** Dabolim, **VOGA** Mopa,
   **VOML** Mangaluru, **VOSH** Shivamogga): a glazed block to the eaves with a curved or hipped roof,
@@ -319,7 +319,7 @@ storeys × 4.5 m + 1 m; `rgb(t, key, default)`.
   footprint is extruded to its reference box height (the eaves when the roof rises above them, else the
   roof top) with the reference roof colour, over any OSM `height` tag or the synthetic airfield rule. The
   same height goes into the collision `.col` (landmarks keep a collision box too).
-- **Terminal look:** those boxes are not drawn as office blocks. `building_geom.py`
+- **Terminal look:** those boxes are not drawn as office blocks. `building/geom.py`
   marks them as roof type 2 and gives the walls their own vertex ring carrying the reference cladding colour
   (`facade_colour_hex`, else light grey), the glazing share (`glass_share`, else 0.5) and the glass tone
   (`glass_hex` luminance); the roof keeps `roof_colour_hex` (else the imagery colour as the city shades it)
@@ -353,7 +353,7 @@ URL and access date of each source), link its footprint by putting the OSM id fr
 in `model` with a `basis`, then re-run `16_terminal_models.py` (if it is a landmark) and `10_buildings.py`.
 To promote an airport to a data-only landmark set `model.recipe = "generic"` and `model.roof`; a
 building that needs its own shapes (like Kannur's gabled canopy) gets a function in
-`terminal_styles_ref.py`. The showcase views are in `game/tests/showcase_terminal_scenes.gd`
+`terminal/styles_ref.py`. The showcase views are in `game/tests/showcase_terminal_scenes.gd`
 (`term_<icao>_apron` / `_appr`, `term_vokn_gate`), generated from the terminal centroids, stands and runways.
 
 ## Sources

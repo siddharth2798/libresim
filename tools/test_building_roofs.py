@@ -1,4 +1,4 @@
-"""Self-check for roof forms (docs/BUILDINGS-PLAN.md B2): building_roofs.py (choice) and building_roof_mesh.py
+"""Self-check for roof forms (docs/BUILDINGS-PLAN.md B2): building/roofs.py (choice) and building/roof_mesh.py
 (meshes) through building_geom.add_building. On fuzzed footprints every form gives non-degenerate triangles,
 outward walls, up-facing roof slopes (plus their undersides), a rise that matches the mesh top (.col) and a
 bounded vertex count; bad input falls back to the flat roof. No data/ files needed.
@@ -11,9 +11,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_geom as bg  # noqa: E402
-import building_roofs as br  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import roofs as br  # noqa: E402
+from building import tags as BT  # noqa: E402
 
 BASE, H = 10.0, 6.0
 MAX_EXTRA = {"gabled": 6, "hipped": 6, "half-hipped": 6, "pyramidal": 5, "skillion": 4, "round": 14}

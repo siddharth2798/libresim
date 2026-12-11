@@ -1,5 +1,5 @@
 extends Node
-## Jet bridges meet their terminal (tools/jetway_net.py + world/jetway_build.gd, measured by tests/jetway_audit.gd on
+## Jet bridges meet their terminal (tools/airport/jetway_net.py + world/jetway_build.gd, measured by tests/jetway_audit.gd on
 ## the real data): every movable bridge's rotunda is joined by its fixed stub or a fixed link to a building wall
 ## (no gap in the air, rotunda column not inside the building), its wheels stand on the apron in the rest and docked
 ## poses, and a docked hood is on the A320's door. Before: one bridge per OSM way, hinged at the way's terminal end

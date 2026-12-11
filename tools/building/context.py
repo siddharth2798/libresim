@@ -14,7 +14,7 @@ import numpy as np
 import shapely
 from shapely.geometry import Polygon
 
-import building_tags as BT
+from building import tags as BT
 import common as c
 
 WC_BUILT = 5        # compact WorldCover code of built-up (19_worldcover.py)

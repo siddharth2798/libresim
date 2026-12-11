@@ -107,7 +107,7 @@ func _load(k: Vector2i) -> void:
 	o += nv * 12
 	arrays[Mesh.ARRAY_CUSTOM0] = b.slice(o, o + nv * 4)
 	o += nv * 4
-	# BLD2 (tools/building_geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros.
+	# BLD2 (tools/building/geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros.
 	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()); BLD4 adds the look
 	# region in bits 4-5 (region_of()), the layout is otherwise the same.
 	if magic != "BLD1":

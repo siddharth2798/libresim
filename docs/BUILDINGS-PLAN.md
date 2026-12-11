@@ -7,7 +7,7 @@ benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficienc
 
 ## 1. What exists today (verified in code)
 
-Pipeline: `tools/04_osm_extract.py` -> `tools/10_buildings.py` + `tools/building_geom.py` -> `buildings/<tx>_<ty>.bin` (BLD2)
+Pipeline: `tools/04_osm_extract.py` -> `tools/10_buildings.py` + `tools/building/geom.py` -> `buildings/<tx>_<ty>.bin` (BLD2)
 -> `game/world/buildings.gd` (one MeshInstance3D per level-0 tile, one shared `building.gdshader` material, radius 9 km,
 hidden above 2,500 m AGL) -> `game/world/building.gdshader` (all look is procedural, no textures).
 
@@ -56,11 +56,11 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - **Far-to-near detail split** (rules 2, 15). Fine detail (ridges, AC units, chimneys, cornices) goes in a second surface or
   mesh per tile that is hidden past about 1.5 km; the base mesh stays as it is.
 - **Format compatibility.** Keep BLD2 readable; any new vertex data goes through a new magic (BLD3) with the game still
-  reading BLD1 and BLD2, or through spare bits in CUSTOM0/CUSTOM1 (`building_geom.py` header lists the layout).
+  reading BLD1 and BLD2, or through spare bits in CUSTOM0/CUSTOM1 (`building/geom.py` header lists the layout).
 - **Every graphics form** (rules 24-26). Shader changes work on Low (Mobile), High (Forward+) and the Compatibility fallback;
   no `dFdxFine`, no vendor checks; uniforms only on change.
-- **Files under 300 lines.** `10_buildings.py` is 288 and `building_geom.py` 181: new code goes in new modules
-  (e.g. `building_roofs.py`, `building_massing.py`, `building_class.py`), not into those files.
+- **Files under 300 lines.** `10_buildings.py` is 288 and `building/geom.py` 181: new code goes in new modules
+  (e.g. `building/roofs.py`, `building/massing.py`, `building/classes.py`), not into those files.
 - **Collisions stay correct.** `.col` footprints and heights must match the new silhouettes (roof rise included), as hip
   roofs already do (`rise`).
 - **Tests fail on old behaviour** (rule 32): structure tests on the generated bin (roof types present, height distribution
@@ -81,7 +81,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
   fixed spots (dense Mumbai, Pune outskirts, Kochi, a Konkan village) for before and after. Label "measured on Apple M4 only".
 
 ### B1. Classify every building (1 week, low risk)
-- New `tools/building_class.py` returns a class per building from: `building=*` tag; `amenity`/`religion`; footprint area,
+- New `tools/building/classes.py` returns a class per building from: `building=*` tag; `amenity`/`religion`; footprint area,
   aspect ratio and corner count; **land-use context** (OSM `landuse` residential, industrial, commercial, retail; WorldCover
   built-up class already in `terrain/wc`; distance to an airport apron). Classes (initial): house, low-rise informal (chawl
   or slum cluster), apartment block, high-rise tower, commercial or shop row, industrial shed, warehouse, institution
@@ -96,7 +96,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - Test: class and height distributions per region are stable and deterministic; a building keeps its class when re-run.
 
 ### B2. Real roof forms (1.5 weeks, medium risk, biggest visible win)
-- New `tools/building_roofs.py`: gable, skillion (shed), hip (extended beyond 4 corners using the minimum-area bounding
+- New `tools/building/roofs.py`: gable, skillion (shed), hip (extended beyond 4 corners using the minimum-area bounding
   rectangle and straight-skeleton-free "ridge along the long axis"), half-hip, pyramid, mansard-lite, dome (place of
   worship by `religion` and `roof:shape=dome`), saw-tooth for large industrial, barrel for warehouses; overhang (eave) of
   0.3-0.6 m on pitched roofs. Pick: tag first (`roof:shape`), else class rules, else weighted hash per region (Konkan and
@@ -134,14 +134,14 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - All in `building.gdshader` (244 lines now): move the palettes into a new `building_palette.gdshaderinc` first.
 
 ### B5. Landmarks and variety limits (open-ended, optional)
-- Researched landmark models exist for terminals (`terminal_ref.py`). The same data-file approach can hold a short list of
+- Researched landmark models exist for terminals (`terminal/ref.py`). The same data-file approach can hold a short list of
   famous towers, temples and stadiums (footprint match plus massing recipe), built procedurally, never modelled by hand.
 - A per-region "style card" file (palette, roof weights, height curves) so adding a region means editing data, in line with
   regions-as-data work.
 
 ### B0 / B1 results (2026-12-04, measured on Apple M4 only)
 
-- **Footprints** (`04_osm_extract.py` + `building_tags.py`, BFP2): 2,383,588 buildings and parts in 1,718 tiles
+- **Footprints** (`04_osm_extract.py` + `building/tags.py`, BFP2): 2,383,588 buildings and parts in 1,718 tiles
   (191 MB), 66.9 k land-use polygons (15 MB). The old footprint layout is still read.
 - **Tag coverage** (counts only): Mumbai-Pune 579,312 buildings + 883 parts: type other than `yes` 10.5 %, real height
   (`height` or `building:levels`) 4.8 %, `roof:shape` 0.30 %, `roof:colour` 2.7 %, `building:colour` 0.03 %, material
@@ -169,7 +169,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### B2 results (2026-12-05, measured on Apple M4 only)
 
-- `tools/building_roofs.py` (choice) and `tools/building_roof_mesh.py` (meshes); `world/building_roof.gdshaderinc` (materials).
+- `tools/building/roofs.py` (choice) and `tools/building/roof_mesh.py` (meshes); `world/building_roof.gdshaderinc` (materials).
   Pitched forms are built only on convex, near-rectangular 4-corner footprints (edges 2-60 m, corners 60-120 deg); the
   plan's inscribed-rectangle ridge for other footprints is not done (they keep the flat roof). Half-hip is a hip with
   short hip ends; mansard and gambrel tags map to hip; dome on any footprint with room for it.
@@ -185,9 +185,9 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### B3a results (2026-12-05, measured on Apple M4 only)
 
-- Done: podium + tower setbacks and a top step (`building_massing.py`), courtyards from inner rings, `building:part`
-  volumes replacing a parent they cover (`building_footprints.py`), per-volume `.col` records, near rooftop clutter in
-  `.det` files streamed per 960 m cell (`building_clutter.py`, `world/building_detail.gd`; ranges per section 6).
+- Done: podium + tower setbacks and a top step (`building/massing.py`), courtyards from inner rings, `building:part`
+  volumes replacing a parent they cover (`building/footprints.py`), per-volume `.col` records, near rooftop clutter in
+  `.det` files streamed per 960 m cell (`building/clutter.py`, `world/building_detail.gd`; ranges per section 6).
 - Budget: base mesh 37.18 M -> 37.28 M vertices (406 MB), collision 80 MB, clutter 13.35 M vertices in 123 MB
   (grid 6.74 M / 63 MB, corridor 6.61 M / 61 MB; at most 404 k vertices in a tile). Meshes 529 MB in all, under the
   ~600 MB budget; clutter is in memory only within its range.
@@ -196,7 +196,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### B3b results (2026-12-05, measured on Apple M4 only)
 
-- Done: tagged structures (`structure_tags.py` STR1 from 04, `structure_mesh.py` in the base mesh, shader band 246):
+- Done: tagged structures (`building/structure_tags.py` STR1 from 04, `building/structure_mesh.py` in the base mesh, shader band 246):
   2,193 storage tanks, 1,000 roof-only canopies (fuel forecourts), 575 water towers, 111 chimneys, 67 silos; no
   cooling tower is tagged in the region. Heights are tagged on under 2 %, so sizes come from the outline or a default
   per kind. Each has a `.col` volume.
@@ -220,7 +220,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### B3 left-over and B4b results (2026-12-05, measured on Apple M4 only)
 
-- Per-wing heights (`building_wings.py`): concave flat-roofed apartment, commercial and institution blocks (L, U, T;
+- Per-wing heights (`building/wings.py`): concave flat-roofed apartment, commercial and institution blocks (L, U, T;
   250 m2+, 9 m+) are cut at their reflex corners into 2-4 near-rectangular wings; the smaller wings lose one or two
   floors, the largest keeps the height and carries the rooftop clutter. One `.col` volume per wing.
 - Stilted ground floors: about 30 % of the city's 11-45 m apartment blocks (not glass towers) draw an open dark
@@ -235,14 +235,14 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### B5 results (2026-12-09, measured on Apple M4 only)
 
-- **Region style cards** (`tools/ref/building_styles.json`, `tools/building_styles.py`): per region the shader palette,
+- **Region style cards** (`tools/ref/building_styles.json`, `tools/building/styles.py`): per region the shader palette,
   pitched-house share and forms, house tile share, informal slab share, tower share and height factors per class (all
-  were hard-coded in `building_roofs.py`, `building_classes.json` rules and the region files' `roof_pitch_prob`, which
+  were hard-coded in `building/roofs.py`, `building_classes.json` rules and the region files' `roof_pitch_prob`, which
   is gone). A tile takes the first card whose `where` matches its data region and the latitude of its centre (Kerala:
   the corridor south of 12.79 N). The cards reproduce B4 exactly: class shares unchanged, vertex count within 2,500.
   A new region is a new card that reuses a palette; a new palette is still shader work.
-- **Researched landmarks** (`tools/ref/landmarks_reference.json`, `tools/building_landmarks.py`,
-  `tools/landmark_mesh.py`): 19 entries from web research (Wikipedia, CTBUH, official and heritage sites, press;
+- **Researched landmarks** (`tools/ref/landmarks_reference.json`, `tools/building/landmarks.py`,
+  `tools/building/landmark_mesh.py`): 19 entries from web research (Wikipedia, CTBUH, official and heritage sites, press;
   sources and confidence per entry, published values apart from the estimates in each entry's `model` block, with
   their basis). The footprint holding a landmark's point is built from its recipe: walls in the researched colours to
   the main roof, then domes (drum, dome, finial), minarets, square spires with pyramid tops, shikharas, gopurams, or a

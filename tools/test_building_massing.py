@@ -1,5 +1,5 @@
 """Self-check for building massing (docs/BUILDINGS-PLAN.md B3): podium + tower setbacks, courtyards and building:part
-volumes (building_massing.py, building_footprints.py, building_geom.add_building). Heights never exceed the building's
+volumes (building/massing.py, building/footprints.py, building_geom.add_building). Heights never exceed the building's
 height, setbacks stay inside the footprint, .col volumes follow the sections, courtyard walls face into the courtyard,
 parts keep their min_height and tagged top. No data/ files needed. Run: python3 tools/test_building_massing.py
 """
@@ -11,10 +11,10 @@ import numpy as np
 from shapely.geometry import Polygon
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_footprints as bf  # noqa: E402
-import building_geom as bg  # noqa: E402
-import building_massing as bm  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import footprints as bf  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import massing as bm  # noqa: E402
+from building import tags as BT  # noqa: E402
 
 BASE = 5.0
 

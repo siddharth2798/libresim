@@ -2,7 +2,7 @@ class_name JetwayPose
 extends RefCounted
 ## Geometry of the FlightGear generic jetway (world/models/vehicles/jetway.glb) and the poses of its parts.
 ## Model frame: x along the tunnel, y up, z right; metres. The rig's origin (the rotunda node of the jet-bridge network,
-## tools/jetway_net.py) is the rotunda column at model x = PIVOT_X: the tunnel turns and tilts about it; the rotunda itself
+## tools/airport/jetway_net.py) is the rotunda column at model x = PIVOT_X: the tunnel turns and tilts about it; the rotunda itself
 ## (Rotunda1: column, room, fixed stub reaching STUB_X behind it) stays put.
 ## A pose is {yaw, len, cab_yaw, pitch}: yaw = ENU angle of the tunnel (atan2(north, east)), len = rotunda column to cab drum
 ## centre, cab_yaw = ENU angle the cab faces, pitch = tilt about the rotunda (raises the cab floor to a door sill). The tunnel
@@ -11,7 +11,7 @@ extends RefCounted
 const TIP_X := 17.01  # hood face
 const DRUM_X := 14.33  # centre of the cab-end drum (the cab swings about it)
 const PIVOT_X := 2.04  # the rotunda column (Rotunda1's column is 1.68..2.40)
-const STUB_X := -5.24  # Rotunda1's fixed stub ends here (7.28 m behind the column: tools/jetway_net.py STUB_M)
+const STUB_X := -5.24  # Rotunda1's fixed stub ends here (7.28 m behind the column: tools/airport/jetway_net.py STUB_M)
 const FLOOR_Y := 3.78  # cab floor / tunnel floor above the ground
 const TOP_Y := 6.67  # tunnel roof (top of the support girder)
 const TUN_X0 := 3.5  # the stretching tunnel sections start here (fixed rotunda ends) ...

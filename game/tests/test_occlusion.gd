@@ -44,7 +44,7 @@ func test_box_building_occluder_is_inside_the_walls() -> String:
 	return ""
 
 
-## An L-shaped building and a courtyard block (walls only, as tools/terminal_geom.py makes them): every occluder point
+## An L-shaped building and a courtyard block (walls only, as tools/terminal/geom.py makes them): every occluder point
 ## lies inside the footprint, at least MARGIN from its outline, and nothing covers the courtyard.
 func test_concave_and_courtyard_footprints_stay_inside() -> String:
 	var l_shape := PackedVector2Array([Vector2(0, 0), Vector2(80, 0), Vector2(80, 30), Vector2(30, 30), Vector2(30, 90), Vector2(0, 90)])

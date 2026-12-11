@@ -11,10 +11,10 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_class as bc  # noqa: E402
-import building_context as bx  # noqa: E402
-import building_geom as bg  # noqa: E402
-import building_tags as BT  # noqa: E402
+from building import classes as bc  # noqa: E402
+from building import context as bx  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import tags as BT  # noqa: E402
 import common as c  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
@@ -49,7 +49,7 @@ def test_tagged_roof_colour():
 
 
 def test_look_region():
-    import building_styles as BS  # B5: the look region is the style card's palette
+    from building import styles as BS  # B5: the look region is the style card's palette
     kerala_y = (12.79 - 18.75) * BS.M_PER_DEG_LAT  # Kerala's northern tip
     assert BS.style_for("mumbai_pune", -800000.0).palette == 0  # the grid is always the city look
     assert BS.style_for("konkan_kerala", 0.0).palette == 1

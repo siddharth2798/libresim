@@ -73,7 +73,7 @@ the jetways, the vehicles and the terminal facade, and they rebuild each pixel's
   1.16 % to 0.48 % (the rest is foliage, phase 5).
 
 Also done on the way: the VOCI/VOGA Kerala roofs were built from pieces that overlapped by 2 x overhang with coplanar
-slopes, ridges and soffits (13 pairs, 1 966 m2 at VOCI); `tools/terminal_styles.py` `PIECE_STEP` lifts alternate
+slopes, ridges and soffits (13 pairs, 1 966 m2 at VOCI); `tools/terminal/styles.py` `PIECE_STEP` lifts alternate
 pieces 1.5 cm (4 pairs, 137 m2 remain, from different roof calls). Not the flicker cause, but z-fighting material.
 Regenerate with `python tools/16_terminal_models.py VOCI VOGA`.
 

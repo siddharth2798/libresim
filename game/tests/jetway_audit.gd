@@ -3,7 +3,7 @@ extends RefCounted
 ## models' collision raster): builds an airport's jet bridges as AirportOps does (JetwayBuild) and measures per
 ## movable bridge where its root meets the terminal, the wheels against the apron, the cab floor height, the rest
 ## pose against the taxi lanes and the docked pose against an A320's door. Used by tests/test_jetway_terminal.gd and
-## tests/debug_jetway_audit.gd. legacy(): the same root / wheel numbers for the layout before tools/jetway_net.py
+## tests/debug_jetway_audit.gd. legacy(): the same root / wheel numbers for the layout before tools/airport/jetway_net.py
 ## (one bridge per OSM way, hinged at the end farther from a stand, the whole model scaled by clamp(len/22, .6, 1.8)).
 
 const LINK_TOUCH := 1.5  # segment ends this close to another segment are joined

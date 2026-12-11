@@ -1,4 +1,4 @@
-"""Mesh pieces for researched landmarks (docs/BUILDINGS-PLAN.md B5; recipes in building_landmarks.py).
+"""Mesh pieces for researched landmarks (docs/BUILDINGS-PLAN.md B5; recipes in building/landmarks.py).
 
 All pieces are built procedurally from a few numbers (no hand-made models) into the BLD4 base mesh, as plain
 painted surfaces in band BAND_STRUCT (structure_mesh.Emit: the shader draws CUSTOM0.rgb, no windows).
@@ -15,7 +15,7 @@ import math
 
 import numpy as np
 
-from structure_mesh import Emit, BAND_STRUCT  # noqa: F401  (re-exported for the tests)
+from building.structure_mesh import Emit, BAND_STRUCT  # noqa: F401  (re-exported for the tests)
 
 
 def ring_pts(cx, cy, r, n, phase=0.0, ax=0.0):

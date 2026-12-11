@@ -14,15 +14,15 @@ alone. Otherwise the stand slides to the end of its parking line the bridge can 
 its heading turns so the left door faces the nearest cab. A pose that puts the aircraft
 outline inside a building is refused. Derived stands stay as airport_stands placed them.
 
-`python tools/stand_aim.py` rewrites data/processed/airport_ops.json in place.
+`PYTHONPATH=tools python3 -m airport.stand_aim` rewrites data/processed/airport_ops.json in place.
 """
 import json
 import math
 
 from shapely.ops import unary_union
 
-import jetway_footprints as JF
-import stand_geom as G
+from airport import jetway_footprints as JF
+from airport import stand_geom as G
 
 REACH = 26.0          # JetwayDocks.REACH_M
 CAB = 17.01 - 14.33   # JetwayPose hood face to the cab drum

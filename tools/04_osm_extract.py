@@ -2,12 +2,12 @@
   aeroways.json  runways/taxiways (lines + width) and aprons/runway areas (polygons)
   roads.json     major roads as polylines with class
   water.json     water/riverbank polygons (outer rings)
-  buildings/<tx>_<ty>.bin  footprints per level-0 terrain tile (BFP2, building_tags.py): per building
+  buildings/<tx>_<ty>.bin  footprints per level-0 terrain tile (BFP2, building/tags.py): per building
       or building:part the OSM id, tagged height / levels / roof levels / min height, building type,
       roof shape, material, amenity, religion, colours, and every outer ring with its inner rings
-  landuse/<tx>_<ty>.bin    OSM landuse and amenity-ground polygons touching the tile (building_tags.py)
+  landuse/<tx>_<ty>.bin    OSM landuse and amenity-ground polygons touching the tile (building/tags.py)
   structures/<tx>_<ty>.bin tagged chimneys, storage tanks, silos, cooling and water towers (nodes or
-      outlines) and roof-only canopies (STR1, structure_tags.py; buildings plan B3b)
+      outlines) and roof-only canopies (STR1, building/structure_tags.py; buildings plan B3b)
 Prints tag coverage counts for Mumbai-Pune and the corridor (buildings plan B0).
 Covers the Mumbai-Pune BBOX and the Konkan-Kerala corridor, reading both Geofabrik extracts
 (western + southern zone, de-duplicated by OSM id). Corridor buildings follow the density policy in
@@ -23,10 +23,10 @@ from collections import defaultdict
 import osmium
 
 import building_density
-import building_tags as BT
+from building import tags as BT
 import common as c
 import osm_regions as R
-import structure_tags as ST
+from building import structure_tags as ST
 
 OUTD = c.OUT / "osm"
 ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary",
@@ -110,7 +110,7 @@ def main():
                     pts = line_xy(ring)
                     if pts and len(pts) >= 4:
                         water.append([[r2(x), r2(y)] for x, y in pts])
-            elif (sk := ST.kind_of(tags)) is not None:  # B3b: drawn by structure_mesh.py, not as a prism
+            elif (sk := ST.kind_of(tags)) is not None:  # B3b: drawn by building/structure_mesh.py, not as a prism
                 pts = line_xy(rings[0]) if rings else None
                 if pts and 4 <= len(pts) <= MAX_RING:
                     pts = pts[:-1]

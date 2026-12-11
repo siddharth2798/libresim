@@ -1,7 +1,7 @@
 // Terminal look for building.gdshader (included after hash / vnoise / box1 and building_night.gdshaderinc).
 // Generic passenger terminals (researched in tools/ref/terminals_reference.json, no landmark model) are roof
 // type 2: on the walls CUSTOM0.rgb = cladding colour (sRGB), band = glazing share x 200, pid = glass luminance
-// x 63 (tools/building_geom.py). The facade is a curtain wall: a low plinth, one tall glazed band with
+// x 63 (tools/building/geom.py). The facade is a curtain wall: a low plinth, one tall glazed band with
 // mullions (1.5 m) and transoms (each 4.5 m storey), a solid fascia under the roof edge and structural piers
 // every bay; the less glass, the deeper the fascia, the wider the piers and the more spandrel per storey.
 // No storey windows, balconies, shopfronts or tanks. At night the glazed hall glows evenly (not random rooms).

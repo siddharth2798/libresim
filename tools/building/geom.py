@@ -5,19 +5,19 @@ Per vertex: position, CUSTOM0 = (roof rgb from imagery, style), CUSTOM1 = (heigh
            roof:colour, rgb in sRGB); pid 0..63 is a per-building hash the shader turns into wall colour,
            window style and so on (places of worship: religion x 8 + hash, B4).
   height = wall height incl. parapet in cm (16 bit); the shader lays floors out from the ground.
-           BLD3: the low 4 bits hold the building class (building_class.py, 0 = unclassified); BLD4 also
+           BLD3: the low 4 bits hold the building class (building/classes.py, 0 = unclassified); BLD4 also
            the look region in bits 4-5 (0 city, 1 Konkan, 2 Kerala), so the shader reads the height in
            64 cm steps (+32 cm, off by at most 32 cm); class = byte 0 & 15 on every vertex.
   band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank;
-           on pitched roof and dome vertices (roof type 1) the roof material: kind x 40 (building_roofs.py:
+           on pitched roof and dome vertices (roof type 1) the roof material: kind x 40 (building/roofs.py:
            0 clay tile, 40 metal sheet, 80 cement sheet, 120 dome / spire finish).
   wall   = 0 on the ground ring, 255 on every other ring (the shader interpolates height above ground).
-Terminals (term = Term(...) from terminal_ref.py): roof type 2; walls get their own top ring, so on
+Terminals (term = Term(...) from terminal/ref.py): roof type 2; walls get their own top ring, so on
 wall vertices CUSTOM0.rgb = cladding colour (sRGB), band = glazing share x 200 (1..200), pid = glass
 luminance x 63; the roof keeps the roof colour (sRGB). No hip roof, rooftop boxes or tanks.
 Flat roofs of footprints >= PARAPET_MIN_AREA get a sloped parapet strip (outer edge raised by
 PARAPET_H); pitched roofs (gable, hip, pyramid, skillion, barrel, saw-tooth) and domes come from
-building_roofs.py / building_roof_mesh.py (B2); big flat roofs get a stairwell box and/or a (hexagonal)
+building/roofs.py / building/roof_mesh.py (B2); big flat roofs get a stairwell box and/or a (hexagonal)
 water tank.
 """
 import math
@@ -26,8 +26,8 @@ import mapbox_earcut as earcut
 import numpy as np
 from shapely.geometry import Polygon
 
-import building_roof_mesh as rm
-import building_roofs as br
+from building import roof_mesh as rm
+from building import roofs as br
 
 KIND_BOX, KIND_TANK = 250, 253
 CLASS_MASK = 15
@@ -128,7 +128,7 @@ def add_building(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, area, term=Non
     """Walls + roof of one CCW footprint; returns extra height above base + h (pitched roof rise or dome height).
     roof: building_roofs.Roof (pitched form on a valid quad, or a dome on the flat roof) or None (flat roof).
     term: None, or (cladding rgb 0..255, glazing share 0..1, glass luminance 0..1) of a terminal building.
-    cls: building class (building_class.py) | look region << 4 (building_class.look_bits), stored in the low
+    cls: building class (building/classes.py) | look region << 4 (building_class.look_bits), stored in the low
         6 bits of the wall-height field (BLD4).
     roof_rgb: the OSM roof:colour (sRGB 0..255) for a flat roof: roof type 3, drawn as is (B4).
     wall_rgb: the OSM building:colour (sRGB 0..255): the walls get their own rings with roof type 3 (B4b). With

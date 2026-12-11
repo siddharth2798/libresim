@@ -4,17 +4,17 @@ Per airport (nearest OurAirports airport within 6 km), in world metres (x east, 
   stands:     [{ref, x, y, heading_deg, kind: "gate"|"remote", jetbridge: bool, src}]
               src "osm": aeroway=parking_position (a way gives line and heading; the stop point is
               the end not touching a taxiway; a node is headed toward the nearest terminal).
-              stand_aim.py then slides a jetbridge stand along its lead-in, or turns it, when
+              airport/stand_aim.py then slides a jetbridge stand along its lead-in, or turns it, when
               that pose leaves the left door where no bridge can dock.
               jetbridge = a jet_bridge way within 45 m.
               src "bridge" | "gate" | "remote": airliner stands derived for terminals whose jet
-              bridges no OSM stand serves (airport_stands.py): cab tip of each bridge, walk-out
+              bridges no OSM stand serves (airport/stands.py): cab tip of each bridge, walk-out
               gate, remote bays along apron lanes; each is linked into the taxi graph.
               src "synth": GA tie-downs on aprons where OSM maps no stands.
   gates:      [{ref, x, y}] aeroway=gate nodes
   jetbridges: [{pts: [[x, y], ...], rot, tip, back, own_rot | fixed | orphan}] aeroway=jet_bridge
-              ways, with the movable bridge of each from jetway_net.py
-  jetlinks:   [{a, b}] fixed corridors from the terminal wall to the rotundas (jetway_net.py)
+              ways, with the movable bridge of each from airport/jetway_net.py
+  jetlinks:   [{a, b}] fixed corridors from the terminal wall to the rotundas (airport/jetway_net.py)
   holds:      [{x, y}] aeroway=holding_position nodes
   windsocks, towers: [{x, y}]
   taxi:       {nodes: {id: [x, y]}, edges: [[id_a, id_b, ref, width_m, kind]]} from
@@ -30,12 +30,12 @@ from collections import defaultdict
 import osmium
 from shapely.geometry import Polygon
 
-import airport_stands as ST
+from airport import stands as ST
 import common as c
-import jetway_footprints as JF
-import jetway_net as JN
+from airport import jetway_footprints as JF
+from airport import jetway_net as JN
 import osm_regions as R
-import stand_aim as SA
+from airport import stand_aim as SA
 
 KEYS = ("aeroway",)
 LINK_KINDS = {"taxiway", "taxilane", "runway", "parking_position"}

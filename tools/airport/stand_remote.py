@@ -1,4 +1,4 @@
-"""Remote airliner bays and the clash test for GA tie-downs (see airport_stands.py).
+"""Remote airliner bays and the clash test for GA tie-downs (see airport/stands.py).
 
 Remote bays are nose-in rows beside the apron's taxi lanes. For a point q on a lane, the stand sits
 REMOTE_ROW_M to the side, nose pointing away from the lane, so the lead-in is the perpendicular back
@@ -12,7 +12,7 @@ import math
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
-import stand_geom as G
+from airport import stand_geom as G
 
 REMOTE_ROW_M = 58.0
 TAXI_CLEAR_M = 18.0

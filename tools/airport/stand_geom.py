@@ -1,4 +1,4 @@
-"""Geometry helpers for airport_stands.py: an A320-class (ICAO code C) reference aircraft.
+"""Geometry helpers for airport/stands.py: an A320-class (ICAO code C) reference aircraft.
 
 Local frame of a stand: origin = the nose-gear stop point (what airport_ops.json stores as x, y),
 s metres forward along the heading, u metres to the right. Heading is compass degrees (0 = north,

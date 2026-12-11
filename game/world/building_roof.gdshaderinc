@@ -1,10 +1,10 @@
-// Pitched roofs and domes of OSM buildings (roof type 1; docs/BUILDINGS-PLAN.md B2, tools/building_roofs.py).
+// Pitched roofs and domes of OSM buildings (roof type 1; docs/BUILDINGS-PLAN.md B2, tools/building/roofs.py).
 // The material comes from the band byte on roof vertices: kind = band / 40 (0 clay tile, 1 metal sheet,
 // 2 cement sheet, 3 dome / spire finish); old BLD1 / BLD2 hip roofs carry band 0 and stay tiled.
 // Sheet ribs run down the slope (across the slope's horizontal direction), faded by the pixel footprint like
 // the tile courses. Needs hash1, rb, vnoise from building.gdshader. No renderer-specific code.
 
-const float ROOF_KIND_STEP = 40.0;  // twin of tools/building_roofs.py KIND_STEP
+const float ROOF_KIND_STEP = 40.0;  // twin of tools/building/roofs.py KIND_STEP
 
 vec3 tile_palette(float r) {
 	if (r < 0.45) return vec3(0.46, 0.20, 0.12);

@@ -3,7 +3,7 @@ built procedurally from a recipe in tools/ref/landmarks_reference.json, on their
 
 An entry: name, lat / lon (a point inside the main building), height_m (to the highest point), wall_height_m (the
 main roof the domes sit on), max_area_m2 (optional: a bigger footprint is not this building), colours (walls, roof, domes, '#rrggbb'), features [{kind, at, ...}], confidence,
-sources. Kinds (landmark_mesh.py): dome {d, top}, minaret {h, w}, spire {h, w}, shikhara {h, w},
+sources. Kinds (building/landmark_mesh.py): dome {d, top}, minaret {h, w}, spire {h, w}, shikhara {h, w},
 gopuram {h, w}, bowl {stand_h, depth, roof}. 'at' places a feature in the footprint's own frame (the minimum
 rotated rectangle): "centre", "point" (the researched point), "corners" (four, pulled in by 'inset' of the half
 sizes, default 0.85), or [u, v] in half sizes (-1..1, u along the long side). 'from' is "roof" (default for
@@ -24,9 +24,9 @@ import numpy as np
 from shapely.geometry import Polygon
 
 import common as c
-import landmark_mesh as lm
+from building import landmark_mesh as lm
 
-REF = Path(__file__).resolve().parent / "ref" / "landmarks_reference.json"
+REF = Path(__file__).resolve().parent.parent / "ref" / "landmarks_reference.json"
 KINDS = ("dome", "minaret", "spire", "shikhara", "gopuram", "bowl")
 MAX_H = 320.0
 
@@ -130,7 +130,7 @@ def places(f, fr, m):
 def build_all(acc, m, ring, x0, y0, base, pid, look, rnd):
     """The whole landmark into the tile accumulator: walls to wall_height_m in the researched colours (none for a
     stadium bowl) with a flat roof, then the features. Returns its collision volumes."""
-    import building_geom as bg
+    from building import geom as bg
     ring = np.asarray(ring, float)
     col = []
     if not any(f["kind"] == "bowl" for f in m.features):

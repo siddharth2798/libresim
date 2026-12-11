@@ -174,7 +174,7 @@ Not determined:
 
 ## Procedural scenery
 
-The building facades, roofs, rooftop details and hip roofs (`game/world/building.gdshader`, `tools/building_geom.py`) and the tree species, impostor atlas, LOD0 meshes and their shaders (`game/world/tree*.gd`, `tree*.gdshader`) are written from scratch for libresim: no third-party model, texture, sprite or sound is used. Shapes and sprites are generated in code at startup or by the pipeline; the only external input is OpenStreetMap footprints and the Sentinel-2 roof colour already covered above.
+The building facades, roofs, rooftop details and hip roofs (`game/world/building.gdshader`, `tools/building/geom.py`) and the tree species, impostor atlas, LOD0 meshes and their shaders (`game/world/tree*.gd`, `tree*.gdshader`) are written from scratch for libresim: no third-party model, texture, sprite or sound is used. Shapes and sprites are generated in code at startup or by the pipeline; the only external input is OpenStreetMap footprints and the Sentinel-2 roof colour already covered above.
 
 ## Captain Pack map photos
 

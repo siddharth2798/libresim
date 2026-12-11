@@ -1,5 +1,5 @@
 """OSM building tags and the footprint file (buildings plan B0): written by 04_osm_extract.py, read by
-10_buildings.py and building_stats.py.
+10_buildings.py and building/stats.py.
 
 data/processed/osm/buildings/<tx>_<ty>.bin
   BFP2 (this file):  b"BFP2", then per building or building:part, little-endian:

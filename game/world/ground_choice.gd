@@ -1,6 +1,6 @@
 class_name GroundChoice
 extends RefCounted
-## Which stands and runways suit the aircraft. The stand record (tools/airport_stands.py) has no size
+## Which stands and runways suit the aircraft. The stand record (tools/airport/stands.py) has no size
 ## class, so it is derived here from the fields it has: a jetbridge gate, a GA tie-down (ref "GA..." or a
 ## synthesised stand) or any other remote bay. The aircraft says what it wants in aircraft.json
 ## ground.stand_class: "any" (default, no preference: the C172's legacy behaviour), "ga" (not a jetbridge

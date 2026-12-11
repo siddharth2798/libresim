@@ -1,4 +1,4 @@
-"""Self-check for per-wing heights of L / U / T footprints (docs/BUILDINGS-PLAN.md B3 left-over; building_wings.py,
+"""Self-check for per-wing heights of L / U / T footprints (docs/BUILDINGS-PLAN.md B3 left-over; building/wings.py,
 building_massing.build): wings cover the footprint without overlap, the largest keeps the full height and comes last,
 no wing is taller than the building, at least one is lower, convex or small or odd footprints stay one prism, and
 the massing returns one collision volume per wing. No data/ files needed. Run: python3 tools/test_building_wings.py
@@ -12,9 +12,9 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 sys.path.insert(0, str(Path(__file__).parent))
-import building_geom as bg  # noqa: E402
-import building_massing as bm  # noqa: E402
-import building_wings as bw  # noqa: E402
+from building import geom as bg  # noqa: E402
+from building import massing as bm  # noqa: E402
+from building import wings as bw  # noqa: E402
 
 L = np.array([[0, 0], [40, 0], [40, 12], [12, 12], [12, 30], [0, 30]], float)
 U = np.array([[0, 0], [36, 0], [36, 30], [26, 30], [26, 10], [10, 10], [10, 30], [0, 30]], float)

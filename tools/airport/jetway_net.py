@@ -5,7 +5,7 @@ walkway (VABB T2: 40-70 m) to a rotunda where one or two apron-drive bridges sta
 of short ways (VOGA). The game draws one movable bridge (game/world/jetway_rig.gd) per cab tip,
 hinged at its rotunda, and a fixed corridor (game/world/jetway_links.gd) between rotunda and building.
 
-Per airport (called by 13_airport_ops.py, or `python jetway_net.py` to patch airport_ops.json in place):
+Per airport (called by 13_airport_ops.py, or `PYTHONPATH=tools python3 -m airport.jetway_net` to patch airport_ops.json in place):
   jetbridges[i] gets  rot [x, y]   the rotunda column (hinge) of its movable bridge
                       tip [x, y]   the cab end
                       back [x, y]  unit vector from the rotunda toward the building (the fixed stub)
@@ -224,7 +224,7 @@ def apply(ops, polys_of):
 
 
 if __name__ == "__main__":
-    import jetway_footprints as JF
+    from airport import jetway_footprints as JF
     import common as c
     path = c.OUT / "airport_ops.json"
     ops = json.loads(path.read_text())

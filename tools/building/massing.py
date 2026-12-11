@@ -7,14 +7,14 @@ footprints follow the silhouette (podium and tower separately). A setback is onl
 Podium + tower: towers, and apartment / commercial blocks of 1,200 m2+ and 24 m+: a 2-4 floor podium over the
 footprint, the tower on a ring inset by 12 % of the footprint's size (3-8 m). Towers of 45 m+ get a top step of
 2-3 floors on a further 1.5-2.5 m inset. Heights never exceed the building's height. Concave L / U / T blocks
-without a setback are split into wings of different heights (building_wings.py).
+without a setback are split into wings of different heights (building/wings.py).
 """
 import math
 
 import numpy as np
 
-import building_geom as bg
-import building_wings as bw
+from building import geom as bg
+from building import wings as bw
 
 FLOOR = 3.0
 PODIUM_CLASSES = ("apartment", "commercial")
