@@ -39,6 +39,7 @@ static func from_config(cfg: Dictionary, hubs: Array = []) -> Array[PowerUnit]:
 			_:
 				u.engine = EnginePiston.new(ec)
 				u.thruster = Propeller.new(ec.propeller, ec)
+				(u.thruster as Propeller).breakaway_nm = u.engine.breakaway_nm
 		u.cruise_rpm = ec.get("cruise_rpm", 0.85 * u.engine.max_rpm)
 		u.start_rpm = ec.get("start_rpm", 1.45 * u.engine.idle_rpm)
 		var o: Dictionary = ec.get("orient_deg", {})

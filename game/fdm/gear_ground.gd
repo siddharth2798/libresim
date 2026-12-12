@@ -27,11 +27,14 @@ const HOLD_D := 0.02  # m of tyre displacement at which the hold reaches the fri
 ## DAMP_RAMP, so the first touch is not a c·v spike). A wheel that is extending gives only part of the
 ## spring back: the oleo oil has already turned the stroke into heat, so the leg sits down instead of
 ## throwing the aircraft up while the wing is still lifting. A skid has no oleo.
-static func normal_force(wheel: bool, k: float, c: float, depth: float, vz: float) -> float:
+## `cq` (config damping_quad_n_s2_per_m2, 0 = none) adds an orifice term c·v|v|: an oil-and-gas strut damps with the
+## square of its speed, so the extra load of a touchdown grows with sink speed squared (n - 1 = v^2 / (2 g eta stroke)),
+## where a linear damper alone makes it grow with the sink speed itself (a 300 fpm touchdown peaking above 2 g).
+static func normal_force(wheel: bool, k: float, c: float, depth: float, vz: float, cq := 0.0) -> float:
 	var spring := k * depth
 	if wheel:
 		spring *= 1.0 - OLEO_GIVE * clampf(-vz / OLEO_V, 0.0, 1.0)
-	return maxf(spring + c * vz * clampf(depth / DAMP_RAMP, 0.0, 1.0), 0.0)
+	return maxf(spring + (c * vz + cq * vz * absf(vz)) * clampf(depth / DAMP_RAMP, 0.0, 1.0), 0.0)
 
 
 ## Braking friction in rain. Heavy rain (precip 1) stretches a stop to about 1.8 times the dry distance.
@@ -59,7 +62,7 @@ func _init(cfg: Dictionary) -> void:
 		contacts.append({
 			"name": g.name, "wheel": wheel, "role": str(g.get("role", _role(g, wheel, main_x))),
 			"pos": Vector3(g.pos_m[0], g.pos_m[1], g.pos_m[2]),
-			"k": g.spring_n_per_m, "c": g.damping_n_s_per_m,
+			"k": g.spring_n_per_m, "c": g.damping_n_s_per_m, "cq": float(g.get("damping_quad_n_s2_per_m2", 0.0)),
 			"mu_s": g.static_friction, "mu_d": g.dynamic_friction, "mu_roll": g.rolling_friction,
 			"steer": deg_to_rad(g.max_steer_deg), "steer_spec": g.get("steer", {}),
 			"castor": deg_to_rad(float(g.get("castor_deg", 0.0))), "castor_bo": float(g.get("castor_breakout", 0.3)),
@@ -184,7 +187,7 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 		if c.wheel:
 			wow = true
 		var v_c := r_bn * (v_b + w_b.cross(r_b))  # contact point velocity, NED
-		var n := normal_force(c.wheel, c.k, c.c, depth, v_c.z)
+		var n := normal_force(c.wheel, c.k, c.c, depth, v_c.z, c.cq)
 		info[c.name] = {"depth": depth, "vz": v_c.z, "force": n, "n": p.x, "e": p.y}
 		# wheel heading in the horizontal plane
 		var fwd := r_bn * Vector3(1, 0, 0)

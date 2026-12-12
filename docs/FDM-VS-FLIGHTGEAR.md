@@ -94,6 +94,21 @@ Hands-off versus speed (3000 ft, ISA+15, calm, solo; bank / heading change after
 
 JSBSim's c172p tables end just past the stall (lift at 0.36 rad) and clamp, so neither it nor our FDM could spin: full aft stick held 17° alpha in a slow roll. `fdm/aero_extra.gd` adds, only past 15° alpha: Viterna-Corrigan lift and drag to 90°, a two-panel asymmetric stall (local alpha of each half-wing from the roll rate; lift short of the attached line, drag rising), roll-due-to-yaw-rate faded out, fuselage yaw damping, and a flatter post-stall pitching moment. Pro-spin controls at idle now give about −80°/s yaw at 25° alpha after 10 s, and the standard recovery stops it within about a second (`tests/test_aero_extra.gd`). Below 15° nothing changes: every row of the table above, and the stall speeds (53.9 / 47.9 KCAS against the POH's 53 / 48), are as before. These terms are estimates from the published trends (light-aircraft spin-tunnel data), not a fit to a C172 spin test.
 
+## Beyond JSBSim's tables: the windmilling propeller
+
+JSBSim's `prop_75in2f` tables run to J = 2.4 (and 5.0) but their upper half is a mirror of the lower half about J = 1.2: `C_POWER(2.4) = C_POWER(0)`, and `C_POWER` stays positive everywhere. A propeller that always takes power can never be driven by the airstream, so in our FDM (as in JSBSim's table) a dead engine's propeller slowed to a stop at every airspeed and an idling engine's never overspeeded in a dive.
+
+A fixed-pitch propeller windmills because past the zero-thrust advance ratio its blades meet the air at a negative angle of attack: the lift tilts forward of the rotation plane and drives the shaft, and the zero-torque advance ratio J0 lies only just above the zero-thrust one (the lift has to beat the profile drag, little more). `tools/prop_windmill.py` rebuilds the rows above J = 1.1 (the table's own numbers up to there stay): thrust from a one-station blade-element model at 0.75 R fitted to the table's thrust for J 0.4 to 1.1, power from the energy balance Cp = Ct·J + L, with the loss L = 0.0021 + 3.15 Ct² (never negative, fitted to the table's own Cp − Ct·J). Result: zero thrust at J = 1.21, zero torque at J0 = 1.23; windmilling power never exceeds the work of the drag. The generator `tools/06_jsbsim_to_json.py` applies it (`windmill_branch`); `config.json` was changed to match by running `tools/prop_windmill.py` on it, since the JSBSim files in `data/` are not readable from the agent sessions.
+
+`fdm/propeller.gd`: beyond the last table row both coefficients grow as J², so a stopped or very slow propeller keeps the finite drag and torque a blade in an airstream has (forces go with V², not n²); and a propeller below 5 rpm only starts turning when the net torque beats the engine's breakaway torque (0.9 of the starter's 120 N·m, `EnginePiston.BREAKAWAY_FRAC`), so a parked aircraft in wind does not creep or flicker. Measured with the real engine model (dead engine, closed throttle, 2,000 ft, 2,400 lb):
+
+| KIAS | 65 | 75 | 85 | 100 | 120 | 140 |
+|---|---|---|---|---|---|---|
+| Windmilling rpm | stops | 700 | 900 | 1,170 | 1,490 | 1,780 |
+| Propeller drag (N) | 49 | 153 | 170 | 189 | 210 | 229 |
+
+An open throttle pumps less, so it windmills faster (1,020 rpm at 85 KIAS). A stopped propeller restarts between 80 and 90 KIAS (the airstream's torque on the stopped blades passes the breakaway torque); the engine's own windmill restart then needs fuel and a magneto. Idle power in a 20° dive from 100 KIAS: 1,580 rpm after 4 s, 2,300 at 145 KIAS, 2,650 at 167 KIAS, so the 2,700 rpm limit is reached at about 170 KIAS: watch the tachometer in a steep descent. Glide ratio at 85 KIAS, flaps up: 8.7 with the engine dead and the propeller windmilling, 9.5 with the engine at idle. Cruise and climb (J < 1.1) are unchanged. These numbers come from a model fitted to the table's own data, not from a C172 windmilling flight test: the speed at which the propeller stops depends on the engine's friction and pumping torque (about 75 N·m closed throttle, 48 N·m open).
+
 ## Smoothness
 
 - **Render interpolation:** `AircraftModel._process` and every camera use `FdmNode.render_transform()` (64-bit); the camera runs after the model (`process_priority` 10). `game/tests/debug_handsoff.tscn` logs the per-frame step of aircraft and camera against simulated time: the aircraft is uniform to 1.5 % (turbulence included).
@@ -107,6 +122,11 @@ JSBSim's c172p tables end just past the stall (lift at 0.36 rad) and clamp, so n
 - `tools/fdm_compare_metrics.py`: metrics and plots.
 - `game/tests/fdm_compare.gd`: our side.
 - `game/tests/debug_handsoff.gd`: hands-off and stutter probe: `godot --headless --path game res://tests/debug_handsoff.tscn -- --airport=VAPO --air=1500`.
+
+## Ground effect
+
+- **Height reference.** Ground effect depends on the height of the wing over its span (McCormick: the quarter chord; JSBSim's `h_b-mac` is the aero reference point), not on the CG's. The FDM used the CG's height (`agl`). `FDM.h_ref` is now the aero reference point's height above the terrain (CG height minus the down component of its body offset, so the attitude counts), and `aero.gd` feeds that to the `kCLge` / `kCDge` tables. On the gear the reference point is 0.55 m above the CG on the C172 (1.88 m against 1.33 m), 1.17 m above it on the C208 (2.89 m against 1.72 m) and 0.21 m below it on the A320 (3.07 m against 3.29 m). On a C172 at rest h/b goes from 0.12 to 0.17, so `kCLge` is 1.08 where it was 1.11; the flare floats less. The A320's scripted landing is unchanged to within noise (371 fpm, 1.86 g peak, 1,075 m roll).
+- **Table.** JSBSim's c172p `kCLge` (C172 and, derived from it, C208) rose from 1.046 at h/b = 0.3 to 1.055 at 0.4 before falling to 1.019 at 0.5: lift's ground effect only fades with height. It now has the A320's JSBSim value, 1.028, there (`fix_ground_effect` in tools/06). `kCDge` was already monotonic. Test: `tests/test_ground_effect.gd`.
 
 ## Landing gear
 

@@ -31,6 +31,7 @@ var cht_k := 288.0
 var oil_temp_k := 288.0
 var oil_press_pa := 0.0
 var torque := 0.0  # N*m on the shaft the thruster absorbs (0 for a jet)
+var breakaway_nm := 0.0  # N*m of static friction a stopped shaft must be driven past (0 = none; piston: see EnginePiston)
 
 
 ## Advance one step. rpm: the thruster's speed (the propeller); pressure (Pa), temperature (K)

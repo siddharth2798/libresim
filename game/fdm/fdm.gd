@@ -48,7 +48,8 @@ var vt := 0.0  # true airspeed
 var cas := 0.0
 var qbar := 0.0
 var mach := 0.0
-var agl := 0.0
+var agl := 0.0  # CG height above the terrain, m
+var h_ref := 0.0  # the wing's aero reference point above the terrain, m: the height ground effect depends on
 var load_factor := 1.0  # total (what the pilot feels, incl. ground contact)
 var flight_load_factor := 1.0  # aerodynamic + thrust only (structural flight limits)
 var accel_b := Vector3.ZERO  # specific force (what an accelerometer feels), body
@@ -154,6 +155,7 @@ func step(dt: float) -> void:
 	var r_bn := Basis(q)
 	var r_nb := r_bn.transposed()
 	agl = -pos_d - ground_height.call(pos_n, pos_e)
+	h_ref = maxf(agl - (r_bn * mb.body_of(_aero_rp)).z, 0.0)  # body z is down: a reference point above the CG adds its height
 	atmo.update(-pos_d)
 	var v_air := v_b - r_nb * wind_ned
 	vt = v_air.length()
@@ -188,7 +190,8 @@ func step(dt: float) -> void:
 	# --- aerodynamics (wind axes -> body), moments about the aero ref point
 	var res: Array = aero.evaluate({
 		"vt": vt, "alpha": alpha, "alphadot": _alphadot, "beta": beta, "qbar": qbar,
-		"agl": maxf(agl, 0.0), "rho": atmo.density, "u": v_air.x,
+		"agl": maxf(agl, 0.0), "h_ref": h_ref,  # ground effect: the wing's height, not the CG's
+		"rho": atmo.density, "u": v_air.x,
 		"p": w_b.x - gust_pqr.x, "q": w_b.y - gust_pqr.y, "r": w_b.z - gust_pqr.z, "v_induced": v_induced,
 		"elevator": fcs.elevator, "aileron": fcs.aileron, "rudder": fcs.rudder, "flap_deg": fcs.flap_deg,
 		"mach": mach, "temperature": atmo.temperature, "ctx": fcs.aero_ctx()})

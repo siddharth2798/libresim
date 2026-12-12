@@ -14,6 +14,7 @@ const VOL_EFF := 0.85
 const FRICTION_FRAC := 0.10  # friction power at max RPM as a fraction of max power
 const STARTER_TORQUE := 120.0  # N*m at the crankshaft
 const STARTER_RPM := 220.0
+const BREAKAWAY_FRAC := 0.9  # a stopped engine needs 0.9 of the starter's torque to turn (the starter still just does it)
 ## The engine fires (and keeps running) above this crank speed. The starter alone turns the
 ## engine at only ~75-130 RPM (it works against friction and pumping), so a threshold above that
 ## (it was 150) made a cold start impossible. Real engines fire at cranking speed (impulse-coupled
@@ -38,6 +39,7 @@ func _init(cfg: Dictionary) -> void:
 	var mdot := _air_flow(29.0 * INHG, max_rpm, 288.15 + 10.0)
 	var p_fric := FRICTION_FRAC * max_power
 	_k_power = (max_power + p_fric) / (mdot * (1.0 - MAP_ZERO / (29.0 * INHG)))
+	breakaway_nm = BREAKAWAY_FRAC * STARTER_TORQUE  # compression and oil: about what the starter has to supply
 
 
 func _air_flow(map: float, rpm: float, t_k: float) -> float:

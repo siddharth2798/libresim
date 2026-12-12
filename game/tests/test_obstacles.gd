@@ -24,6 +24,9 @@ func _fly(recs: Array, alt: float, kias := 80.0, e := 0.0, secs := 12.0) -> FDM:
 	var h := FdmHarness.new()
 	h.f.obstacles = _world(recs)
 	h.f.set_airborne(0.0, e, alt, 0.0, kias * KT, 0.0)
+	for u in h.f.units:  # a running engine at cruise power, as in a real air start: a stopped propeller in the airstream has drag and
+		u.warm_start(true)  # a pinwheel torque (fdm/propeller.gd), and this test is about the obstacle, not that
+	h.f.trim_level_cas(kias * KT)
 	h.mode = "alt"
 	h.target_alt = alt
 	h.run(secs, func(): return h.f.damage.crashed)

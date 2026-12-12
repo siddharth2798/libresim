@@ -66,6 +66,7 @@ def gear(gr, spec, unconverted):
             "max_steer_deg": x.txt(ct, "max_steer", 0.0), "brake_group": x.txt(ct, "brake_group", "NONE", str),
             "retractable": bool(x.txt(ct, "retractable", 0, int)),
             "cornering_coeff": x.table(t) if t is not None else None,
+            **spec.get("gear_extra", {}).get(ct.get("name"), {}),  # per-contact overrides of the SPECS entry (tools/06)
         })
         for e in ct:
             if e.tag not in UNIT_CHILD_SKIP and e.tag is not x.ET.Comment:

@@ -72,7 +72,9 @@ func evaluate(s: Dictionary) -> Array:
 	ctx["aero/qbar-psf"] = s.qbar / PSF
 	ctx["aero/bi2vel"] = ctx["metrics/bw-ft"] / (2.0 * v_fps) if v_fps > 1.0 else 0.0
 	ctx["aero/ci2vel"] = ctx["metrics/cbarw-ft"] / (2.0 * v_fps) if v_fps > 1.0 else 0.0
-	ctx["aero/h_b-mac-ft"] = s.agl / (ctx["metrics/bw-ft"] * FT)
+	# Ground effect depends on the height of the wing over its span (McCormick: the quarter chord, here the aero reference
+	# point, as JSBSim's h_b-mac), not the CG's: the C172's wing is 0.5 m above its CG on the wheels.
+	ctx["aero/h_b-mac-ft"] = float(s.get("h_ref", s.agl)) / (ctx["metrics/bw-ft"] * FT)
 	ctx["aero/stall-hyst-norm"] = stall_hyst
 	ctx["atmosphere/rho-slugs_ft3"] = s.rho / SLUG_FT3
 	ctx["velocities/u-aero-fps"] = s.u / FT

@@ -18,6 +18,7 @@ import xml.etree.ElementTree as ET
 
 import common as c
 import jsb_a320
+import prop_windmill
 from jsb_expr import aero, expr, function, loc, table, txt  # noqa: F401 (the expression / table format lives in jsb_expr.py)
 
 SRC = c.RAW / "jsbsim" / "src"
@@ -35,6 +36,9 @@ SPECS = {
         # extra keys merged into a contact by name: the nose wheel castors (swings to its track, up to
         # castor_deg) once its side force at the pedal angle passes castor_breakout x its load (gear_ground.gd)
         "gear_extra": {"NOSE": {"castor_deg": 30.0, "castor_breakout": 0.3}},
+        # prop_75in2f mirrors its tables about J = 1.2 (Cp stays positive, the propeller can never windmill):
+        # tools/prop_windmill.py replaces the rows above J = 1.1 with a windmilling branch
+        "windmill_branch": True,
         "unusable_fuel_kg": 1.5 * 2.72,
         # rigging = fixed ground-adjustable trim tabs (normalised, + = right roll / right pedal) so
         # 100 KIAS level (mid 90-110 KIAS cruise) is hands-off neutral with the default solo pilot
@@ -61,8 +65,23 @@ SPECS = {
         "src": "fg/a320", "fde": "FDE/A320-200-CFM.xml", "set": "A320-200-CFM-set.xml",
         "fadec": "a320-cfm56-5b4-engine-fadec.xml", "dst": "a320",
         "name": "A320-family twin-jet airliner (FlightGear A320-family JSBSim FDE, CFM56-5B4)",
-        # Upstream wheels are used as published; tune per aircraft in the FDM phase if touchdown loads are wrong.
+        # Upstream wheels are used as published (nose wheel and spring rates) except the main legs' damper: upstream's
+        # linear c = 242 kN s/m (0.76 of critical) makes a 300 fpm touchdown peak at 2.1 g and 540 fpm at 3.2 g, while an
+        # oil-orifice strut absorbs a touchdown with n - 1 growing as the sink speed squared (the project's anchor is about
+        # 2.6 g at 600 fpm). The mains get a small linear term plus an orifice term c2 v|v| (gear_ground.gd normal_force):
+        # 1.56 g at 274 fpm and 2.63 g at 539 fpm (game/tests/test_fdm_a320_touchdown.gd). Spring rates unchanged.
         "gear_damping": 1.0,
+        # Tyre friction: upstream has 0.4 static / 0.6 dynamic on the mains (gear_ground.gd runs the side-force coefficient
+        # from the static value at no slip to the dynamic one at 2 m/s slip, so the tyre would get stronger as it slides)
+        # and 1.4 / 0.6 on the nose wheel (no rubber on concrete grips like that). All three wheels take the dry-runway
+        # tyre values the C172 uses: 0.8 peak, 0.5 sliding (rolling 0.02 stays).
+        "gear_extra": {
+            "NOSE_LG": {"static_friction": 0.8, "dynamic_friction": 0.5},
+            "LEFT_MLG": {"damping_n_s_per_m": 10000.0, "damping_quad_n_s2_per_m2": 60000.0,
+                         "static_friction": 0.8, "dynamic_friction": 0.5},
+            "RIGHT_MLG": {"damping_n_s_per_m": 10000.0, "damping_quad_n_s2_per_m2": 60000.0,
+                          "static_friction": 0.8, "dynamic_friction": 0.5},
+        },
         # Deviation (docs/A320-STATUS.md): upstream puts the thrusters at y +-2.8775, z -1.048 m; the
         # model's fans (models/exterior_pivots.json fan_L / fan_R) are at y +-5.63, z -2.269. Thrust acts there.
         "thrust_pos_m": [[-5.34904, -5.62977, -2.26943], [-5.34904, 5.62977, -2.26943]],
@@ -168,7 +187,20 @@ def engine_blocks(root, spec):
                           "ct_factor_vs_j": {"row": None, "col": None, "cols": None, **spec["ct_factor_vs_j"]},
                           **{t.get("name"): table(t) for t in prop.findall("table")}},
         })
+        if spec.get("windmill_branch"):
+            prop_windmill.extend(out[-1]["propeller"])
     return out
+
+
+def fix_ground_effect(a):
+    """JSBSim's c172p kCLge has 1.055 at h/b = 0.4, between 1.046 (0.3) and 1.019 (0.5): ground effect on lift fades with
+    height, it does not come back. The A320's JSBSim table (same curve at every other row) has 1.028 there."""
+    for f in a["functions"]:
+        if f.get("name") == "aero/function/kCLge":
+            t = f["f"]["table"]
+            i = t["rows"].index(0.4)
+            if t["data"][i][0] > t["data"][i - 1][0]:
+                t["data"][i] = [1.028]
 
 
 def main():
@@ -189,6 +221,7 @@ def main():
     root = ET.parse(SRC / "aircraft" / spec["jsbsim_aircraft"] / (spec["jsbsim_aircraft"] + ".xml")).getroot()
     dst.mkdir(parents=True, exist_ok=True)
     a = aero(root)
+    fix_ground_effect(a)
     (dst / "aero.json").write_text(json.dumps(a, indent=1))
     (dst / "config.json").write_text(json.dumps(config(root, spec), indent=1))
     print(aid, "aero functions:", len(a["functions"]), {k: len(v) for k, v in a["axes"].items()})
