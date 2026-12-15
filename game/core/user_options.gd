@@ -43,6 +43,8 @@ const DEFAULTS := {
 	"captain_pack": "",  # offer of the Thrustmaster Captain Pack profile (core/captain_detect.gd): "" ask | "applied" | "declined"
 	"volumetric_fog": true,  # High+, Forward+ only: shafts, rain curtains, mist (world/volumetric_fog.gd)
 	"edge_smoothing": "Auto",  # screen-space AA when neither TAA nor FSR2 runs (core/screen_aa.gd); Auto = the preset's (SMAA)
+	"internet": "",  # "Let libresim use the internet?" (core/internet.gd): "" not asked yet | "on" | "off"
+	"update_check": true,  # with internet on: look for a new version once a day (core/update/updates.gd)
 	"flight_log": true,  # write a compact log of each flight to user://flightlogs (core/flight_logger.gd); --no-flightlog turns it off for a run
 }
 const CHOICES := {

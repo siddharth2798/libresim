@@ -6,6 +6,7 @@ extends VBoxContainer
 
 
 const SEEN := "user://live_weather_notice"
+const OFFLINE := "Internet access is off. Turn it on in Options, Internet."
 
 var seen_path := SEEN  # tests point this at a scratch file
 
@@ -57,6 +58,10 @@ func _ready() -> void:
 
 
 func sync() -> void:
+	if Internet.blocked():  # the player's "Stay offline" wins over a setup saved with live weather on
+		Session.setup.live_weather = false
+	elif _status.text == OFFLINE:
+		_status.text = ""
 	var on := bool(Session.setup.get("live_weather", false))
 	_live.set_pressed_no_signal(on)
 	_update.set_pressed_no_signal(bool(Session.setup.get("live_update", false)))
@@ -69,6 +74,10 @@ func sync() -> void:
 
 
 func _on_live(on: bool) -> void:
+	if on and Internet.blocked():
+		_live.set_pressed_no_signal(false)
+		_status.text = OFFLINE
+		return
 	if on and not FileAccess.file_exists(seen_path):
 		_ask()
 		return
@@ -126,7 +135,7 @@ func _process(dt: float) -> void:
 
 
 func _fetch() -> void:
-	if not bool(Session.setup.get("live_weather", false)):
+	if Internet.blocked() or not bool(Session.setup.get("live_weather", false)):
 		return
 	_busy = true
 	_spin = 0.0

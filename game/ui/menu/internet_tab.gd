@@ -1,0 +1,100 @@
+class_name InternetTab
+extends VBoxContainer
+## Options > Internet: the master switch, the daily look for a new version, what live weather does, and the version with
+## Check now. Shown on the start screen and on the pause screen.
+
+signal changed
+
+var net: SwitchRow
+var daily: SwitchRow
+var check_btn: Button
+var news_btn: Button
+var _line: Label
+
+
+func _ready() -> void:
+	add_theme_constant_override("separation", 10)
+	size_flags_horizontal = SIZE_EXPAND_FILL
+	add_child(MenuTheme.heading("Internet"))
+	add_child(MenuTheme.note("libresim works fully offline. Nothing is sent unless you turn it on."))
+	net = SwitchRow.new().setup("Allow internet access", "Off blocks everything below, live weather included.", Internet.allowed())
+	net.toggled.connect(_on_net)
+	add_child(net)
+	daily = SwitchRow.new().setup("Tell me about new versions", "Asks github.com once a day, at start. GitHub sees your IP address.", bool(UserOptions.get_v("update_check")))
+	daily.toggled.connect(func(on):
+		UserOptions.set_v("update_check", on)
+		changed.emit())
+	add_child(daily)
+	add_child(MenuTheme.note("Live weather is turned on for a flight, on the Conditions page. It asks first and names the sites it uses."))
+	add_child(MenuTheme.heading("Version"))
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", MenuTheme.box(Color(1, 1, 1, 0.05), 12, Color(0, 0, 0, 0), 14.0))
+	add_child(box)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var col := VBoxContainer.new()
+	col.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(col)
+	var v := Label.new()
+	v.text = "libresim " + AppVersion.current()
+	v.add_theme_font_override("font", MenuTheme.font("medium"))
+	col.add_child(v)
+	_line = MenuTheme.note("")
+	col.add_child(_line)
+	news_btn = Button.new()
+	news_btn.text = "What's new"
+	news_btn.pressed.connect(_news)
+	check_btn = Button.new()
+	check_btn.text = "Check now"
+	check_btn.pressed.connect(func(): Updates.check(true))
+	for b in [news_btn, check_btn]:
+		ScenicTheme.style_pill(b, false)
+		b.custom_minimum_size = Vector2(0, 38)
+		b.size_flags_vertical = SIZE_SHRINK_CENTER
+		row.add_child(b)
+	add_child(MenuTheme.note("Installed as: %s." % UpdateInstall.label(str(Updates.install.get("kind", "")))))
+	Updates.changed.connect(_sync)
+	visibility_changed.connect(_sync)
+	_sync()
+
+
+func _on_net(on: bool) -> void:
+	Internet.answer(on)
+	if not on:
+		Session.setup.live_weather = false  # "off" blocks it: the switch on the Conditions page must not say otherwise
+	Updates.internet_changed()
+	_sync()
+	changed.emit()
+
+
+func _sync() -> void:
+	net.set_on(Internet.allowed())
+	daily.set_disabled(not Internet.allowed())
+	check_btn.disabled = not Internet.allowed() or not Updates.enabled() or Updates.state in ["checking", "downloading", "held", "unpacking", "ready"]
+	check_btn.focus_mode = FOCUS_NONE if check_btn.disabled else FOCUS_ALL  # Tab must not land on a dead button
+	_line.text = line(Updates.enabled(), Internet.allowed(), Updates.state, Updates.version(), Updates.note)
+
+
+## The line under the version (pure, tested).
+static func line(enabled: bool, allowed: bool, state: String, version: String, note: String) -> String:
+	if not enabled:
+		return "This build cannot look for updates."
+	if not allowed:
+		return "Internet is off: new versions are not looked for."
+	match state:
+		"checking": return "Asking GitHub…"
+		"downloading", "held", "unpacking": return "Downloading %s." % version
+		"ready": return "%s is ready: restart to update." % version
+	return note if note != "" else "Not checked yet today."
+
+
+## The card of a new version where it can open (the start screen), else the releases page.
+func _news() -> void:
+	var n: Node = self
+	while n != null and not "update_ui" in n:
+		n = n.get_parent()
+	if n != null and not Updates.release.is_empty():
+		n.update_ui.open_card()
+	else:
+		OS.shell_open(UpdateFeed.REPO + "/releases")

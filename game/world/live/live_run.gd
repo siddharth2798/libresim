@@ -17,7 +17,7 @@ var _gen := 0
 
 
 static func wanted() -> bool:
-	return bool(Session.setup.get("live_weather", false)) and str(Session.training) == "" and Situation.pending_load == ""
+	return not Internet.blocked() and bool(Session.setup.get("live_weather", false)) and str(Session.training) == "" and Situation.pending_load == ""
 
 
 func _ready() -> void:
@@ -54,6 +54,8 @@ func _process(dt: float) -> void:
 
 
 func _fetch() -> void:
+	if Internet.blocked():  # switched off in the pause screen's Options during the flight
+		return
 	var place := LivePlace.of(str(Session.setup.get("airport", "VAJJ")))
 	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)), float(place.lat), float(place.lon))
 	var h := float(Session.setup.get("time_h", 10.0))

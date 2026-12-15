@@ -17,6 +17,8 @@ static func quit(tree: SceneTree, code := 0, quitter := Callable()) -> void:
 		l.finish("quit", true)
 	for b in tree.get_nodes_in_group("logbook"):  # the pilot's logbook gets its line for the flight (core/logbook_recorder.gd)
 		b.finish("quit")
+	for u in tree.get_nodes_in_group("updates"):  # "When I quit": the downloaded version goes in once this process ends
+		u.before_quit()
 	for r in tree.get_nodes_in_group(GROUP):
 		if is_instance_valid(r) and r.has_method("finish"):
 			await r.finish()

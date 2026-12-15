@@ -6,6 +6,7 @@ extends HBoxContainer
 signal quit_confirmed
 signal credits_pressed
 signal pilots_pressed  # the pilot chip: back to "Who's flying?"
+signal ring_changed  # the update pill came or went: the home screen links its Tab ring again
 signal logbook_pressed  # the Logbook link beside it: the pilot's logbook sheet
 
 const LOGO := "res://branding/logo.png"
@@ -14,6 +15,7 @@ const QUIT_AGAIN := "Press again to quit"
 
 var brand: HBoxContainer
 var buttons: Array[Control] = []  # Handbook, Credits, Quit
+var update_pill: UpdatePill  # "Version 0.2.0 is out": first of the links, home screen only, hidden when there is nothing to say
 var pilot_chip: PilotChip  # before Handbook; shown on the home screen only (start_screen.gd)
 var logbook_btn: Button  # right after the pilot chip, shown with it (set_home)
 var ring: Array[Control] = []  # pilot chip, Logbook, Handbook, Credits, Quit: what the home screen's Tab ring continues into
@@ -51,6 +53,9 @@ func _init() -> void:
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.size_flags_stretch_ratio = 0.01
 	add_child(gap)
+	update_pill = UpdatePill.new()
+	update_pill.visibility_changed.connect(_fill_ring)
+	add_child(update_pill)
 	pilot_chip = PilotChip.new()
 	pilot_chip.pressed.connect(func(): pilots_pressed.emit())
 	add_child(pilot_chip)
@@ -62,12 +67,25 @@ func _init() -> void:
 		b.pressed.connect(item[1])
 		add_child(b)
 		buttons.append(b)
-	ring = [pilot_chip, logbook_btn]
-	ring.append_array(buttons)
+	_fill_ring()
 
 
-## The pilot chip and the Logbook link belong to the home screen only.
+## The Tab ring, changed in place (the home screen holds the same array): the update pill is in it only while it shows.
+func _fill_ring() -> void:
+	var now: Array[Control] = []
+	if update_pill.visible:
+		now.append(update_pill)
+	now.append_array([pilot_chip, logbook_btn])
+	now.append_array(buttons)
+	if now == ring:
+		return
+	ring.assign(now)
+	ring_changed.emit()
+
+
+## The update pill, the pilot chip and the Logbook link belong to the home screen only.
 func set_home(on: bool) -> void:
+	update_pill.set_home(on)
 	pilot_chip.visible = on
 	logbook_btn.visible = on
 

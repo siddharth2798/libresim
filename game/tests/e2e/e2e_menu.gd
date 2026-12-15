@@ -45,6 +45,7 @@ func _ready() -> void:
 		pilots.create("E2E", "blue")
 	Pilots.use_store(pilots)
 	Pilots.ask_override = 0  # no "Who's flying?" here: tests/test_pilots_page.gd covers it
+	Updates.pem = ""  # no internet question over the menu and no look at GitHub: tests/test_update_ui.gd covers them
 	Session.reload_for_pilot()
 	_s = load("res://ui/menu/start_screen.tscn").instantiate()
 	add_child(_s)

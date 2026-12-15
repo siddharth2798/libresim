@@ -7,13 +7,14 @@ extends HBoxContainer
 ##   Flight controls  yoke keys, input smoothing, auto-coordination
 ##   Radio / ATC      call sign, radio assist, ATC voice (atc/atc_options_box.gd)
 ##   Training aids    callouts and their voice, lesson coaching (subtitles or the card)
+##   Internet         the internet switch, new versions, Check now (internet_tab.gd)
 ## Everything is saved as soon as it changes. Every tab is built at once and only hidden.
 
 signal changed
 
 const PRESET_NOTES := OptionsGraphics.PRESET_NOTES
 const TABS := [["sound", "Sound"], ["graphics", "Graphics"], ["display", "Display & units"], ["screen", "Screen layout"],
-	["controls", "Flight controls"], ["radio", "Radio / ATC"], ["aids", "Training aids"]]
+	["controls", "Flight controls"], ["radio", "Radio / ATC"], ["aids", "Training aids"], ["internet", "Internet"]]
 const UNIT_ROWS := [["Altitude", "alt_unit"], ["Speed", "speed_unit"], ["Pressure", "pressure_unit"]]
 
 var tabs: MenuTabs
@@ -36,6 +37,9 @@ func _ready() -> void:
 			"controls": body = _flight_controls()
 			"radio": body = _radio()
 			"aids": body = _aids()
+			"internet":
+				body = InternetTab.new()
+				body.changed.connect(func(): changed.emit())
 		tabs.add_tab(t[0], t[1], body)
 	_restart_note = gfx.restart_note
 

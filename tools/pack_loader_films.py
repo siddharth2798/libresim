@@ -82,7 +82,8 @@ def main(argv: list[str]) -> int:
     print(f"{zip_path}  {size / 1e6:.1f} MB, {frames} frames, sha256 {sha}")
     print(f"wrote {a.env}")
     print("Publish it (before pushing the commit that changes the env file):")
-    print(f"  gh release create {name} {zip_path} --repo {a.repo} --title 'Loader films {a.version}' "
+    # --latest=false: the game looks for new versions at the release marked Latest (game/core/update/update_feed.gd)
+    print(f"  gh release create {name} {zip_path} --repo {a.repo} --latest=false --title 'Loader films {a.version}' "
           "--notes 'Loading-screen film frames for libresim; ./run.sh downloads this.'")
     return 0
 

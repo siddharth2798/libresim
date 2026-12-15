@@ -3,7 +3,7 @@
 ## Goal
 A realistic, lightweight desktop flight simulator in the style of MSFS and Real Flight Simulator, for the Mumbai–Pune region (later a corridor to Kochi).
 
-- Free tools only. Runs locally and offline. The one exception is an opt-in live weather switch, off by default (`docs/LIVE-WEATHER-PLAN.md`).
+- Free tools only. Runs locally and offline. Two exceptions, both opt-in and asked first: live weather (`docs/LIVE-WEATHER-PLAN.md`) and the look for new versions (`docs/USAGE.md` "Updates").
 - Light: integrated GPU and keyboard first; dedicated GPU and joystick next.
 - Small map: Mumbai–Pune only (~140 × 110 km), install under 1 GB.
 - Main aircraft: Cessna 172S, as realistic as possible.

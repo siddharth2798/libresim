@@ -485,7 +485,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#training" data-ac="c172" data-k="training lessons takeoff cruise landing stars"><span class="no">PRA 1</span><span>Training</span></a></li>
         <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
-        <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids"><span class="no">SET 1</span><span>Options and sound</span></a></li>
+        <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids internet update new version offline privacy"><span class="no">SET 1</span><span>Options and sound</span></a></li>
         <li><a href="#graphics" data-k="graphics preset low medium high ultra max fps blurry auto resolution motion blur renderer restart edge smoothing smaa fxaa shadows trees"><span class="no">SET 2</span><span>Graphics</span></a></li>
         <li><a href="#faq" data-k="faq troubleshooting problems no sound fps live weather engine will not start autopilot atc flight log bug report logs"><span class="no">SET 3</span><span>Troubleshooting</span></a></li>
         <li class="part">REF · Look-up</li>
@@ -611,7 +611,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <section id="overview">
 <h2><span class="no">GEN 3</span>Overview</h2>
-<p>libresim is a local program. There is no account and no server. The only network use is optional: a live weather report, and the speech voices already on your computer.</p>
+<p>libresim is a local program. There is no account and no server. The only network use is optional, and it asks first: a look for new versions (<a href="#settings-internet">Internet and updates</a>), a live weather report, and the speech voices already on your computer.</p>
 
 <h3 id="overview-region">The region</h3>
 <ul>
@@ -1410,6 +1410,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ul>
   <li>One METAR from aviationweather.gov, from a station within 50 km, plus an Open-Meteo forecast for winds aloft. Pune has no METAR, so it uses the forecast alone.</li>
   <li>The first time, a panel says that a station id, or coordinates rounded to about a kilometre, will be sent. Nothing else about you is.</li>
+  <li>If you chose Stay offline, the switch stays off. Allow internet access first, in Options, Internet.</li>
   <li>With no connection the sim uses the last fetch, then the preset you had selected.</li>
   <li>While it is on, the presets and sliders are read-only. <strong>Use as base</strong> copies the numbers into the sliders and turns live weather off.</li>
   <li><strong>Update during flight</strong> (off by default) fetches every 15 minutes and eases the change in over about 5 minutes. The altimeter setting you dialled is not moved.</li>
@@ -1945,13 +1946,14 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#settings-layout">Screen layout</a>
   <a href="#controls-sound">Sound</a>
 </nav>
-<p>Options is on the home screen and in the pause menu. It has seven tabs and saves at once. <strong>Controls</strong> (home screen, or <kbd>J</kbd> in flight) is separate and is described in <a href="#controls">OPS 1</a>.</p>
+<p>Options is on the home screen and in the pause menu. It has eight tabs and saves at once. <strong>Controls</strong> (home screen, or <kbd>J</kbd> in flight) is separate and is described in <a href="#controls">OPS 1</a>.</p>
 
 <h3 id="settings-tabs">The tabs</h3>
 <div class="tbl"><table>
   <thead><tr><th>Tab</th><th>What it sets</th></tr></thead>
   <tbody>
     <tr><td>Sound</td><td>Volume and mute for Master, Engine, Wind and environment, Cockpit, Radio and Menus</td></tr>
+  <a href="#settings-internet">Internet and updates</a>
     <tr><td>Graphics</td><td>Preset (Low to Max), renderer, render resolution, edge smoothing and individual effects (<a href="#graphics">SET 2</a>)</td></tr>
     <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution. <strong>Reduce motion</strong> makes menus appear at once, without fades</td></tr>
     <tr><td>Screen layout</td><td>Your own arrangement for outside views (below), and <strong>Flight data</strong>: a small pill (the default), the full strip, or off (<kbd>H</kbd> cycles them in flight)</td></tr>
@@ -1968,8 +1970,20 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="controls-sound">Sound</h3>
 <p>Everything you hear follows the aircraft's state, so a sound tells you something.</p>
 <ul>
+    <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
   <li><strong>Engines.</strong> <span class="only-c172">The Cessna's engine follows RPM and sounds harder under full throttle than at the same RPM in a dive. The starter, the catch and the cut are their own sounds, and a windmilling propeller turns over quietly.</span> <span class="only-a320">Each airliner engine is heard on its own side: idle and power by N1, the whine by N2, the start, the shutdown and reverse. The APU spools up and down with its speed.</span></li>
   <li><strong>Systems.</strong> <span class="only-c172">The vacuum gyros and the electric turn coordinator spin up and down, the avionics fan hums, the flap motor and trim wheel run while they move, and the stall horn sounds near the stall.</span> <span class="only-a320">Hydraulic pumps, the PTU (it barks when it transfers pressure), the packs, the avionics fan, the gear and flap and slat motors. The master warning chimes until you press MASTER WARN (<kbd>Ctrl</kbd>+<kbd>M</kbd>); a caution chimes once. Overhead and FCU buttons click.</span></li>
+
+<h3 id="settings-internet">Internet and updates</h3>
+<p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
+<ul>
+  <li>When there is a new version, a small pill shows in the top bar of the home screen. It never shows in flight. Press it to read what is new.</li>
+  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. The scenery is downloaded again only when it changed (the AppImage is always one whole file).</li>
+  <li><strong>Restart and update</strong> closes the game, puts the new version in and opens it. <strong>When I quit</strong> does it the next time you leave. Pilots, saved flights, settings and recordings stay. If the new version does not start after a restart, the old one is put back.</li>
+  <li><strong>Skip this version</strong> hides the pill until the next one. <strong>Check now</strong> in Options brings it back.</li>
+  <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>
+  <li>Switching <strong>Allow internet access</strong> off also blocks live weather.</li>
+</ul>
   <li><strong>Air and ground.</strong> Wind grows with airspeed. Extended flaps and gear add their own rush. Rough air shakes the airframe and you hear it. Rain drums on the windshield. Tyres roll differently on grass than on the runway, and the brakes squeal at walking pace.</li>
   <li><strong>Outside.</strong> In an outside view the aircraft is quieter the further away the camera is, and its pitch drops as it passes the fly-by camera. Thunder follows lightning by a few seconds. At an airport the pushback tug and follow-me car run their engines, the ground power unit and fuel truck hum while the ramp crew is out, and a jet bridge whines and beeps while it moves.</li>
 </ul>
@@ -2026,6 +2040,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td>I turned the altitude knob and nothing happened</td><td>Turning only sets the number. Pull the knob for an open climb or descent, push it for a managed one (<a href="#a320-ap">Flying with the autopilot</a>)</td></tr>
     <tr class="only-a320"><td>I pushed the heading knob and NAV did not engage</td><td>NAV needs a route. Plan one with Plan a route on the Where tab, file one on the MCDU, or click an airport on the moving map for a direct-to</td></tr>
     <tr id="faq-ils-signal"><td>No localizer or glide slope signal on an ILS approach</td><td>Check in this order. The avionics are on and the radio has not failed (<kbd>F9</kbd>). The frequency is the one in the <a href="#ils-where">table</a> and the ident (under the Cessna's NAV2 dial, or at the bottom left of the airliner's PFD) is right. The runway end has an ILS: the other end often has none, such as Mumbai 32 or Pune 10. You are within 18 nm of the localizer and within 35° of the centreline, on the approach side. The glide slope needs 10 nm and 8°. Low and far out, hills can block the beam</td></tr>
+    <tr><td>An update did not go in</td><td>Your version keeps working. "Can't update itself here" means the game's folder is read-only: move the game to a folder of yours, or download the new version by hand. What happened is in <code>updates/swap.log</code> in the game's data folder</td></tr>
     <tr id="faq-ils-flags"><td>Tuned, but a red NAV or GS flag shows, or the airliner shows only the ident and frequency</td><td>The ident and frequency show as soon as the radio is tuned; the beams show only when the signal is received. A red NAV flag is no localizer signal. A red GS flag is a localizer without a glide slope: you are further than 10 nm, more than 8° off the centreline, or the signal is blocked. The airliner's PFD needs LS on. A nearer station on the same frequency can also answer: check the ident</td></tr>
     <tr class="only-a320"><td>LOC or APPR will not arm, or the localizer never captures</td><td>The flight director or an autopilot has to be on, and an ILS has to be received: check the ident and frequency at the bottom left of the PFD (LS on). The airliner tunes the ILS of your arrival runway, or you can type one on RAD NAV. It captures when the track is within about 100° of the course</td></tr>
     <tr id="faq-ils-gs" class="only-a320"><td>G/S stays light blue and never captures</td><td>The glide slope needs the localizer captured first and the signal received (within 10 nm and 8°). It captures when the path reaches you from below, so stay level below it. It also captures from above if you are less than about one dot high. Much higher than that nothing captures until you descend through the path. See <a href="#ils-a320-above">If you level off above the glide slope</a></td></tr>

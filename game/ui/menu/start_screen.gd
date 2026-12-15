@@ -1,6 +1,5 @@
 extends Control
-## Start screen (main scene). It opens on the home screen, which asks one question: Free
-## flight or Training? Each choice then shows only its own path:
+## Start screen (main scene). Home asks one question, Free flight or Training?, and each choice shows only its own path:
 ##   Free flight  scenic_flow.gd: the region map with four tabs (Where, Aircraft, Conditions,
 ##                Extras) and the Fly bar. The choices go into the Session autoload and are
 ##                remembered for next time.
@@ -41,6 +40,7 @@ var _scrim: Control  # the home screen's left-to-right shade (HomeScrim)
 var top_bar: HBoxContainer  # start_top_bar.gd
 var quit_pressed := 0  # tests: quits confirmed (dry_run does not quit)
 var map_tiles: MapTiles  # a share of the start screen's imagery cache, taken on Home so Free flight opens on a drawn map
+var update_ui: UpdateUi  # the internet question and the new-version card (update_ui.gd)
 var pilot_flow: PilotFlow  # which screen a launch opens on, the pilot tiles page and its New / Edit sheet (pilot_flow.gd)
 
 
@@ -93,6 +93,7 @@ func _ready() -> void:
 	credits.connect("attribution_resized", _fit_credits)
 	add_child(credits)
 	Session.end_lesson()  # coming back from a lesson: restore the free-flight setup
+	update_ui = UpdateUi.attach(self)
 	pilot_flow = PilotFlow.attach(self)
 	Pilots.switched.connect(_drop_screens)  # another pilot: screens built from the previous pilot's files are built again
 	pilot_flow.start()  # "Who's flying?" at the start of a launch, else home
@@ -110,8 +111,7 @@ func _exit_tree() -> void:
 		MapTiles.release()
 
 
-## The attribution line wraps on a narrow window. It also resizes while the screen is being
-## freed, after the margin it pushes has already gone.
+## The attribution line wraps on a narrow window, and resizes while the screen is freed, after the margin it pushes has gone.
 func _fit_credits(h: float) -> void:
 	if is_instance_valid(_page_margin):
 		_page_margin.add_theme_constant_override("margin_bottom", maxi(28, int(h) + 6))
@@ -143,17 +143,17 @@ func go(id: String) -> void:
 	for k in _screens:
 		_screens[k].visible = k == id
 	_scrim.visible = id == "home"  # the brand stays in the top bar on every screen; Home adds the shade under its words
-	top_bar.set_home(id == "home")  # the pilot chip and the Logbook link
+	top_bar.set_home(id == "home")  # the update pill, the pilot chip and the Logbook link
+	update_ui.shown()
 	if _screens[id].has_method("enter"):
 		_screens[id].enter()
 	Motion.appear(_screens[id])  # fades in (Options > Display > Reduce motion: at once)
 
 
-## Another modal is up (the "Fly anyway?" question, the live-weather question, the Route step's plan dialog, the pilot sheet) or a
-## flight is loading: nothing else may open over it.
+## Another modal is up ("Fly anyway?", live weather, the Route step's plan dialog, the pilot sheet, updates) or a flight is loading: nothing else may open.
 func modal_open() -> bool:
 	return _confirm != null or BusyOverlay.root_veil(get_tree()) != null or get_node_or_null("LiveWeatherNotice") != null \
-		or get_node_or_null("RoutePlanDialog") != null or pilot_flow.busy()  # the Route step's Save / Load plan; New pilot, Delete pilot
+		or get_node_or_null("RoutePlanDialog") != null or pilot_flow.busy() or update_ui.busy()  # the Route step's Save / Load plan; New pilot, Delete pilot
 
 
 ## The pilot changed (Pilots.switched): free every screen but the tiles; each is built again from the new pilot's files.
@@ -175,6 +175,7 @@ func _build(id: String) -> Control:
 		h.choose.connect(_choose)
 		h.open_page.connect(go)
 		h.outer = top_bar.ring
+		top_bar.ring_changed.connect(h._link_focus)
 		h.fly_again.connect(_fly_again)
 		h.continue_lesson.connect(_continue_lesson)
 		return h
@@ -203,8 +204,7 @@ func _choose(mode: String) -> void:
 	go(mode)
 
 
-## Training page: the lesson was already written into Session.setup (start_requested).
-func _start_lesson() -> void:
+func _start_lesson() -> void:  # the Training page has already written the lesson into Session.setup (start_requested)
 	_load_flight("Loading lesson…")
 
 

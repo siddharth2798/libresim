@@ -1,0 +1,91 @@
+class_name UpdateFeed
+extends RefCounted
+## The list of the newest release, update.json on GitHub (written and signed by tools/package/make_manifest.py):
+##   {"payload": "<JSON text>", "signature": "<base64 RSA-SHA256 of the payload>"}
+## and in the payload: version, date, notes [lines], page (the release's web page), scenery {id, files}, packages
+## {"macos" | "tar": the program without scenery, "appimage": the whole file}. A file is {name, size, sha256, url}.
+## The fixed address below always leads to the release GitHub marks "Latest", so only game releases may carry that mark
+## (other releases, such as the loader films, are made with --latest=false). Pure: no network here.
+
+const REPO := "https://github.com/siddharth2798/libresim"
+const URL := REPO + "/releases/latest/download/update.json"
+const MAX_BYTES := 262144
+const MAX_NOTES := 6
+
+static var downloads := REPO + "/releases/download/"  # every file must come from here; tests and the rehearsal point it elsewhere
+
+
+## The release in update.json's text, or {"error": "<why>"}. Nothing of the payload is used before its signature holds.
+static func read(text: String, pem: String) -> Dictionary:
+	var json := JSON.new()  # quiet on bad text: a hotel's login page is an answer too
+	var outer = json.data if json.parse(text) == OK else null
+	if not outer is Dictionary or not outer.get("payload") is String or not outer.get("signature") is String:
+		return {"error": "The release list could not be read."}
+	if not signed(outer.payload, outer.signature, pem):
+		return {"error": "The release list is not signed by libresim."}
+	var d = JSON.parse_string(outer.payload)
+	if not d is Dictionary or AppVersion.parse(str(d.get("version", ""))).is_empty() or not d.get("packages") is Dictionary:
+		return {"error": "The release list could not be read."}
+	for f in _all_files(d):
+		if not file_ok(f):
+			return {"error": "The release list names a file that is not libresim's."}
+	var notes := []
+	if d.get("notes") is Array:
+		notes = d.notes.slice(0, MAX_NOTES).map(func(n): return str(n).left(160))
+	d.notes = notes
+	if not str(d.get("page", "")).begins_with(REPO + "/"):
+		d.page = REPO + "/releases"
+	return d
+
+
+static func signed(payload: String, signature: String, pem: String) -> bool:
+	if pem.strip_edges() == "" or signature == "":
+		return false
+	var key := CryptoKey.new()
+	if key.load_from_string(pem, true) != OK:
+		return false
+	return Crypto.new().verify(HashingContext.HASH_SHA256, payload.sha256_buffer(), Marshalls.base64_to_raw(signature), key)
+
+
+static func _all_files(d: Dictionary) -> Array:
+	var out := []
+	for k in d.packages:
+		out.append(d.packages[k])
+	var sc = d.get("scenery", {})
+	if sc is Dictionary and sc.get("files", []) is Array:
+		out.append_array(sc.files)
+	return out
+
+
+## A plain file name, a size, a SHA-256 and an address inside libresim's own releases.
+static func file_ok(f) -> bool:
+	if not f is Dictionary:
+		return false
+	var name_ok := RegEx.create_from_string("^[A-Za-z0-9_-][A-Za-z0-9._-]{0,120}$").search(str(f.get("name", ""))) != null
+	var sha_ok := RegEx.create_from_string("^[0-9a-f]{64}$").search(str(f.get("sha256", ""))) != null
+	var url := str(f.get("url", ""))
+	return name_ok and sha_ok and float(f.get("size", 0)) > 0.0 and url.begins_with(downloads) and not url.contains("..")
+
+
+## What this install has to download: {files, bytes, scenery: "keep" | "new"}, or {} when the release has no package for it.
+## The scenery is most of the size and rarely changes: an install that has the same one keeps it. An AppImage is one
+## file, so it is always whole.
+static func plan(d: Dictionary, kind: String, scenery_id: String) -> Dictionary:
+	if not d.get("packages", {}).has(kind):
+		return {}
+	var files := [d.packages[kind]]
+	var scenery := "keep"
+	if kind != "appimage":
+		var sc: Dictionary = d.get("scenery", {})
+		if str(sc.get("id", "")) != scenery_id or scenery_id == "":
+			if (sc.get("files", []) as Array).is_empty():
+				return {}
+			scenery = "new"
+			files.append_array(sc.files)
+	return {"files": files, "bytes": files.reduce(func(a, f): return a + int(f.size), 0), "scenery": scenery}
+
+
+static func size_text(bytes: int) -> String:
+	if bytes >= 1_000_000_000:
+		return "%.1f GB" % (bytes / 1e9)
+	return "%d MB" % maxi(1, roundi(bytes / 1e6))

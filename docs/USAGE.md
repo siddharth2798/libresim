@@ -320,6 +320,7 @@ The logo splash shows first, then the home screen (UI plan C, phase C1): three l
 - **Flight controls:** yoke keys, input smoothing, auto-coordination ("Control feel").
 - **Radio / ATC:** call sign, **radio assist** (default on), ATC voice.
 - **Training aids:** callouts (K) and "Speak them". **Voice** ("Speak them", "ATC voice"; both off by default) uses the system text-to-speech and probes the system once when switched on (about 0.5 s); with no voice found it stays silent with a note. Linux needs `speech-dispatcher` and a voice: `sudo apt install speech-dispatcher espeak-ng` (Fedora `sudo dnf install ...`, Arch `sudo pacman -S ...`), then restart. Windows and macOS use built-in voices. Code: `core/speech_service.gd` (one door for callouts and ATC; `tests/test_speech.gd`). A run started with `--audio-driver Dummy` (muted tests) never speaks: the system voice bypasses the Godot audio driver, so `core/speech_backend.gd` checks the driver itself.
+- **Internet:** the internet switch, "Tell me about new versions", Check now and the version ("Updates" in section 4b).
 
 **Saved flights** (home → Saved flights): cards with picture, name, airport, aircraft and date, newest first. **Fly from this save** (or double click / Enter) resumes exactly there. **Delete** asks first (**Yes, delete** / **Keep it**). Saves are in `user://saves/`. Make one with Esc → Save flight or F11.
 
@@ -1343,10 +1344,18 @@ Third aircraft: a PT6A-140 turboprop (867 shp, flat rated) on a high strut-brace
 
 ## 4b. Building and installing release packages
 
-**Build** (repo root, after the data pipeline; needs the Godot export templates below; ~4 min):
+**Release, step by step** (repo root, after the data pipeline; on macOS or Linux):
+
+1. Once ever: `tools/package/make_update_key.sh` makes the key that signs updates. The private half stays in `~/.config/libresim/` (back it up with its passphrase: without it no installed game can be updated again), the public half goes into `game/core/update/update_key.gd`; commit that. Until then updates are off: the game neither asks nor checks.
+2. Raise `config/version` in `game/project.godot`, and the same number in `game/export_presets.cfg` and `packaging/flatpak/` (`tests/test_updates.gd` checks they agree). Write `docs/releases/<version>.md`: its "- " lines (at most 6) are what the game shows. Commit, tag `v<version>`, push both.
+3. `tools/package/make_release.sh` builds everything below from that commit. Needs the export templates below and `mksquashfs` (`brew install squashfs` / `apt install squashfs-tools`). `ALLOW_DIRTY=1` for a trial build.
+4. `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
+5. `tools/package/publish_release.sh publish <version>` checks the draft against the signed list, makes it public and "Latest". Installed games offer it within a day. The first packaged version has to be installed by hand.
+
+Only game releases may be "Latest" on GitHub: the game looks there. Any other release is made with `--latest=false` (`pack_loader_films.py` prints it so).
 
 ```bash
-tools/package/make_release.sh 0.1.0
+tools/package/make_release.sh
 ```
 
 Export templates (one time):
@@ -1365,6 +1374,8 @@ mv tpl/templates/* export_templates/4.7.2.stable/ && rm -rf tpl *.tpz
 - **The right host for each driver.** Each preset bakes for its platform's `rendering/rendering_device/driver` (project defaults: Linux Vulkan, macOS Metal, Windows Vulkan). A macOS editor can bake Metal and Vulkan, so `make_release.sh` on a Mac bakes both packages; a Linux editor bakes Vulkan only, so the macOS package built on Linux has no baked Metal shaders. A Windows preset left on Vulkan can be baked from macOS or Linux; Direct3D 12 needs a Windows editor.
 - **macOS packages, two limits** (seen in a test export from macOS 27 with only the Command Line Tools): (1) without Xcode's Metal toolchain (`xcrun -f metal` must work: full Xcode, then `xcodebuild -downloadComponent MetalToolchain`) Godot warns "Metal shader baking limited to SPIR-V" and the Mac still builds the Metal libraries on first use; (2) the macOS preset targets macOS 14 (`application/min_macos_version_arm64` and `_x86_64` = 14.00, chosen 2026-11-18) because the Forward+ scene shader, volumetric fog and FSR2 need Metal Shading Language 3.1 (macOS 14); at 11 Godot left them to be compiled on the player's Mac. Macs on macOS 11-13 cannot run the game. Before a release build, install full Xcode and run `xcodebuild -downloadComponent MetalToolchain` so `xcrun -f metal` works.
 - Export templates as below (the baker itself needs nothing more). Exports take longer and the `.pck` grows by a few MB (test export: 79 baked files, 2.1 MB, Linux / Vulkan; 86 files, 5.7 MB, macOS / Metal).
+On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7.2.stable/` instead (the download is 1.3 GB).
+
 
 **Outputs in `build/`:**
 
@@ -1380,11 +1391,26 @@ mv tpl/templates/* export_templates/4.7.2.stable/ && rm -rf tpl *.tpz
 
 ```bash
 flatpak install --user flathub org.freedesktop.Platform//25.08 org.freedesktop.Sdk//25.08 org.flatpak.Builder
+| `libresim-<v>-linux-x86_64-program.tar.gz`, `libresim-<v>-macos-program.tar.gz` | not measured yet | Updates: the two above without `data/` |
+| `libresim-scenery-<id>.tar.gz.aa`, ... | not measured yet | Updates: `data/` in parts under GitHub's 2 GiB a file; `<id>` is a hash of its content |
+| `update.json` | small | The signed list the game reads (made by `publish_release.sh draft`) |
 flatpak run org.flatpak.Builder --user --install --force-clean build/flatpak packaging/flatpak/org.freesim.FreeSim.yml
 flatpak run org.freesim.FreeSim
 ```
+The sizes are from an older build, before the detailed buildings; `make_release.sh` prints the real ones and stops when a file is over 2 GiB.
 
-**macOS:** the build is ad-hoc signed with `rcodesign` (runs on Linux) and **not notarised**. On first launch right-click the app → Open, or run `xattr -dr com.apple.quarantine /Applications/libresim.app`. For public distribution, sign with an Apple Developer ID and notarise (`rcodesign` or Xcode; needs a paid Apple Developer account).
+### Updates
+Opt-in, asked once on the home screen (`ui/menu/internet_offer.gd`, stored as `internet` in options.cfg, `core/internet.gd`). With a yes the autoload `Updates` (`core/update/updates.gd`) reads `releases/latest/download/update.json` once every 20 h at start. Requests carry the user agent "libresim" and nothing else. Live weather keeps its own question; "Stay offline" blocks it too. Tests, probes and command-line flights never ask or check.
+
+- **Trust:** `update_feed.gd` uses nothing of the list before its RSA-SHA256 signature holds against `update_key.gd`; files must sit in this repository's releases and match their size and SHA-256.
+- **Download:** `update_download.gd` asks for 16 MB pieces (Range) and appends them, so it goes on after a lost connection or a restart; it waits while the flight scene is open. The same scenery id (`data/scenery.json`) means the program only.
+- **Install:** `update_install.gd` recognises the install. `swap.sh` (one script for macOS and Linux) waits for the game to end, swaps, moves scenery, `recordings/` and `override.cfg` across, starts the new version and waits for it to report in; if it ends without that, the old version comes back and that version is skipped. "When I quit" swaps without starting and keeps the old copy until the next start. Files: `user://updates/` (`updates.cfg`, `state`, `swap.log`).
+- **UI:** `update_ui.gd` (the question, the card), `update_pill.gd` (top bar, home only), `update_card.gd`, `internet_tab.gd`. Screenshots: `tests/debug_updates.tscn`.
+- **Tests:** `tests/test_updates.gd`, `tests/test_update_ui.gd`; `python3 tools/package/test_update_swap.py` (the swap on fake installs) and `test_update_flow.py` (whole updates with the real game code against a local server); CI runs both on Linux.
+- **macOS:** an ad-hoc signed test app in Applications replaced itself without a question (macOS 27.2, 2026-12-15). Not tried: an app that was downloaded with a browser and allowed in System Settings.
+
+
+**macOS:** the build is ad-hoc signed (`codesign` on a Mac, `rcodesign` on Linux) and **not notarised**. From macOS 15 on, right-click → Open no longer works: open the app once, then System Settings → Privacy & Security → **Open Anyway**; or run `xattr -dr com.apple.quarantine /Applications/libresim.app`. To avoid that, sign with an Apple Developer ID (`CODESIGN_ID=<identity>`) and notarise (needs a paid Apple Developer account).
 
 **Command-line options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`; the AppImage takes them directly: `libresim.AppImage -- --stand`.
 

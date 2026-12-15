@@ -3,6 +3,7 @@ config_version=5
 
 [application]
 config/name="libresim"
+config/version="0.1.0"
 run/main_scene="res://ui/menu/start_screen.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://branding/icon.png"
@@ -18,6 +19,7 @@ Graphics="*res://core/graphics_settings.gd"
 Pilots="*res://core/pilots.gd"
 Session="*res://core/session.gd"
 UiScale="*res://core/ui_scale.gd"
+Updates="*res://core/update/updates.gd"
 
 [display]
 window/size/viewport_width=1280
