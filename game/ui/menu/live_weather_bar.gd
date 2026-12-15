@@ -37,9 +37,11 @@ func _ready() -> void:
 		changed.emit())
 	add_child(_update)
 	_status = MenuTheme.note("")
+	_status.visible = false  # an empty line still took its height: a gap under the switches (e2e menu sweep)
 	add_child(_status)
 	_metar = MenuTheme.note("")
 	_metar.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_metar.visible = false
 	add_child(_metar)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
@@ -61,7 +63,7 @@ func sync() -> void:
 	if Internet.blocked():  # the player's "Stay offline" wins over a setup saved with live weather on
 		Session.setup.live_weather = false
 	elif _status.text == OFFLINE:
-		_status.text = ""
+		_put(_status, "")
 	var on := bool(Session.setup.get("live_weather", false))
 	_live.set_pressed_no_signal(on)
 	_update.set_pressed_no_signal(bool(Session.setup.get("live_update", false)))
@@ -76,7 +78,7 @@ func sync() -> void:
 func _on_live(on: bool) -> void:
 	if on and Internet.blocked():
 		_live.set_pressed_no_signal(false)
-		_status.text = OFFLINE
+		_put(_status, OFFLINE)
 		return
 	if on and not FileAccess.file_exists(seen_path):
 		_ask()
@@ -84,8 +86,8 @@ func _on_live(on: bool) -> void:
 	Session.setup.live_weather = on
 	if not on:
 		Session.setup.live_pack = {}
-		_status.text = ""
-		_metar.text = ""
+		_put(_status, "")
+		_put(_metar, "")
 		_busy = false
 	else:
 		_armed = true
@@ -131,7 +133,7 @@ func _process(dt: float) -> void:
 		return
 	_spin += dt * 3.0
 	var dots := ".".repeat(1 + int(_spin) % 3)
-	_status.text = "Reading the weather" + dots
+	_put(_status, "Reading the weather" + dots)
 
 
 func _fetch() -> void:
@@ -139,7 +141,7 @@ func _fetch() -> void:
 		return
 	_busy = true
 	_spin = 0.0
-	_status.text = "Reading the weather."
+	_put(_status, "Reading the weather.")
 	_lock(_refresh, true)
 	var place := LivePlace.of(str(Session.setup.get("airport", "VAJJ")))
 	var rs := DayMath.sun_times(float(Session.setup.get("day_of_year", 45.0)), float(place.lat), float(place.lon))  # daylight at the airport
@@ -152,14 +154,14 @@ func _fetch() -> void:
 
 func _on_result(r: Dictionary) -> void:
 	_busy = false
-	_status.text = str(r.get("status", ""))
+	_put(_status, str(r.get("status", "")))
 	var weather: Dictionary = r.get("weather", {})
 	if not weather.is_empty() and str(r.get("tier", "")) != "preset":
 		LiveApply.into_setup(Session.setup, weather)
-		_metar.text = str(weather.get("live_metar", ""))
+		_put(_metar, str(weather.get("live_metar", "")))
 	elif str(r.get("tier", "")) == "preset":
 		Session.setup.live_pack = {}
-		_metar.text = ""
+		_put(_metar, "")
 	changed.emit()
 
 
@@ -171,7 +173,13 @@ func _lock(b: BaseButton, off: bool) -> void:
 func _as_base() -> void:
 	Session.setup.live_weather = false
 	Session.setup.live_pack = {}
-	_status.text = "Copied into the sliders."
-	_metar.text = ""
+	_put(_status, "Copied into the sliders.")
+	_put(_metar, "")
 	_busy = false
 	changed.emit()
+
+
+## A note line shows only while it has text.
+func _put(l: Label, t: String) -> void:
+	l.text = t
+	l.visible = t != ""

@@ -32,6 +32,19 @@ In-game captures at 1600x900, Max preset, not edited.
   </tr>
 </table>
 
+The start screen, at 1920x1080 with the Forward+ renderer:
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/menu-home.jpg" alt="Home screen: Free flight, Training and Challenges over a live view of a Cessna 172 above a river and forest." width="100%"><br><sub>Home: Free flight, Training, Challenges.</sub></td>
+    <td width="50%"><img src="docs/screenshots/menu-free-flight.jpg" alt="Free flight setup: a satellite map of the coast at Mangaluru with a planned route, and a panel with Where, Aircraft, Conditions and Extras tabs set for an air start." width="100%"><br><sub>Free flight: pick on the map, set up in four tabs.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/menu-training.jpg" alt="Training: the lesson list beside a satellite map of an airfield with the takeoff runway marked." width="100%"><br><sub>Training: ten lessons, each shown on the map.</sub></td>
+    <td width="50%"><img src="docs/screenshots/menu-challenges.jpg" alt="Challenges: the challenge list with a crosswind landing at Pune selected, its approach path drawn on the map." width="100%"><br><sub>Challenges: scored landings with a leaderboard.</sub></td>
+  </tr>
+</table>
+
 ## Quick start
 
 ```bash

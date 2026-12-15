@@ -68,11 +68,14 @@ func _init() -> void:
 	tl.size_flags_horizontal = SIZE_EXPAND_FILL
 	tl.custom_minimum_size.x = W - 48.0 - 40.0  # measured at its real width: at 120 it wrapped into a tall column
 	var gap := Control.new()
+	gap.custom_minimum_size.y = 12.0
 	gap.size_flags_vertical = SIZE_EXPAND_FILL
 	v.add_child(gap)
 	for s in STAGES:
 		stage_labels.append(_text(v, "", ScenicTheme.SIZE_HINT + 1, ScenicTheme.FAINT))
 	status = _text(v, "", ScenicTheme.SIZE_HINT, ScenicTheme.DIM)
+	for l in stage_labels + [status, where]:  # measured at the card's width: at 120 they wrapped and the card grew
+		l.custom_minimum_size.x = W - 48.0
 	bar = ProgressBar.new()
 	bar.show_percentage = false
 	bar.max_value = 1.0
@@ -125,9 +128,15 @@ func set_progress(scene_in: bool, ground: float, airport: float) -> void:
 
 
 ## Right of the film, the full height less the margins (and the attribution line under it).
+## As tall as its content, bottom right above the attribution line, so it clears the top bar wherever the window has
+## the room; a full-height card left a tall empty gap at 1080 and covered the top bar's links.
 func place(vs: Vector2) -> void:
-	size = Vector2(minf(W, vs.x - 2.0 * MARGIN), maxf(vs.y - 2.0 * MARGIN - 24.0, 200.0))
-	position = Vector2(vs.x - size.x - MARGIN, MARGIN)
+	var w := minf(W, vs.x - 2.0 * MARGIN)
+	size = Vector2(w, 0.0)
+	var bottom := vs.y - MARGIN - 24.0
+	var h := minf(get_combined_minimum_size().y, bottom - MARGIN)
+	size = Vector2(w, h)
+	position = Vector2(vs.x - w - MARGIN, maxf(bottom - h, MARGIN))
 
 
 static func _small(parent: Control, text: String) -> void:
