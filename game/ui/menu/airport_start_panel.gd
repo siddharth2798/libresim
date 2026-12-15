@@ -12,13 +12,20 @@ signal air_reset
 signal cold_toggled(on: bool)
 
 const MODES := [["runway", "Runway"], ["stand", "Stand / gate"], ["air", "In the air"]]
+## The one short line under the start choice (the stand note says the stand start is always cold & dark); the long
+## version is the line's tooltip.
+const MODE_NOTES := {"runway": "Lined up, engine running.", "stand": "Parked, cold and dark. Pick a stand.",
+	"air": "On final to the runway chosen below."}
+const MODE_TIPS := {"runway": "On the runway, engine running, lined up. Click a runway end on the map or below.",
+	"stand": "Parked at the apron or a gate, cold & dark with the brake set. Click a dot on the map or pick one below.",
+	"air": "Airborne on final to the runway chosen below."}
+const COLD_NOTE := "Run the checklists."
 
 var mode_btns := {}
 var alt: SpinBox
 var dist: SpinBox
 var air_note: Label  # the aircraft's default start
 var cold: SwitchRow
-var stand_note: Label
 var mode_note: Label
 var profile: GlideProfile
 var _syncing := false  # the spin boxes are being set from the setup: not an edit by the pilot
@@ -61,12 +68,10 @@ func _init() -> void:
 	_build_runways()
 	_build_stands()
 	_build_air()
-	cold = SwitchRow.new().setup("Cold & dark start", "Engine off, everything off: run the checklists.")
+	cold = SwitchRow.new().setup("Cold & dark start", COLD_NOTE)
 	cold.tooltip_text = "Engine off, everything off: run the checklists."
 	cold.toggled.connect(func(on): cold_toggled.emit(on))
 	add_child(cold)
-	stand_note = MenuTheme.note("Stand starts are cold & dark, brake set.")
-	add_child(stand_note)
 
 
 func _section(parent: Control, text: String) -> Label:
@@ -152,16 +157,13 @@ func set_list_height(h: float) -> void:
 func show_mode(mode: String, has_stands: bool) -> void:
 	mode_btns.stand.disabled = not has_stands
 	mode_btns[mode].set_pressed_no_signal(true)
-	mode_note.text = {"runway": "On the runway, engine running, lined up. Click a runway end on the map or below.",
-		"stand": "Parked at the apron or a gate. Click a dot on the map or pick one below.",
-		"air": "Airborne on final to the runway chosen below."}[mode]
-	mode_note.visible = mode != "air"  # (the air-start block says it)
+	mode_note.text = MODE_NOTES[mode]
+	SliderRow.tip_on(mode_note, MODE_TIPS[mode])
 	_runway_head.text = "Land on runway" if mode == "air" else "Runway"
 	_runway_box.visible = mode != "stand"
 	_stand_box.visible = mode == "stand" and has_stands
 	_air_box.visible = mode == "air"
-	cold.visible = mode == "runway"  # a stand start is always cold & dark (the note), an air start never
-	stand_note.visible = mode == "stand"
+	cold.visible = mode == "runway"  # a stand start is always cold & dark (its note says so), an air start never
 
 
 ## rows: [{ident, text (first line), wind (second line), short, bad, tip}].

@@ -260,16 +260,16 @@ The game first asks **who is flying**. Add a pilot, or pick one and press Enter.
 
 **Home** offers Free flight, Training and Challenges. Click one, or press 1, 2 or 3. Below them are Saved flights, Controls and Options; the top bar has Handbook, Credits and Quit (press Quit twice). When there is something to continue, a card lets you fly your last setup again (R) or start the next lesson (C).
 
-**Free flight** opens on a map with a side panel of four tabs. You can also pick an airport, runway or stand on the map itself.
+**Free flight** opens on a map with a side panel of four numbered steps. **Next** at the bottom of the panel goes to the next step and **Back** to the one before; on the last step Next becomes **Fly**. A step you have been past gets a tick. Every step starts at a sensible value, so you can click any step, or press **Fly** (bottom left) at any time. You can also pick an airport, runway or stand on the map itself.
 
-| Tab | What you set |
+| Step | What you set |
 |---|---|
-| **Where** | Airport (search by code, name or city), runway, stand or a start in the air, and a route |
+| **Where** | Departure airport (a drop-down: click for the list, or type a code, name or city), runway, stand or a start in the air, and a route |
 | **Aircraft** | Aircraft, call sign, fuel and load, paint |
 | **Conditions** | Weather, time of day, wind |
 | **Extras** | Failures and recording |
 
-Keys: 1 to 4 open the tabs, Ctrl+Enter flies, Esc goes back.
+Keys: 1 to 4 open the steps, Page Up / Page Down step through them, Ctrl+Enter flies, Esc goes back. Longer explanations (loading limits, weather presets, turbulence, icing, recording cost) are in tooltips; hover over the short line.
 
 If something looks wrong, the button reads **Fly anyway** and the game asks before it starts. It asks about: too much weight, centre of gravity out of limits, a runway that is too short, more than 5 kt of tailwind, too much crosswind, a route below the ground, or too little fuel for the route. It never blocks you.
 
@@ -305,7 +305,7 @@ Home → Training, or `--lesson=<id>`. Lessons do not change your Free flight se
 | Cessna 172 | The controls (`controls`), Takeoff (`takeoff`), Cruise (`cruise`), Landing (`landing`) |
 | Caravan | Turboprop start (`c208_start`), Taxi with beta (`c208_taxi`), Takeoff (`c208_takeoff`), Circuit (`c208_circuit`), Landing with reverse (`c208_landing`), Engine failure and glide (`c208_engine_failure`) |
 
-**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves, then answer a short check. You get three stars for 80 % right first time without a reminder, two for 50 %, and none until all seven checks are done.
+**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves. Holding it each way for 2 seconds ticks that way off; when every way is held, **Next control** (or Enter) moves on, and only when you press it. All seven held gives three stars. The lesson shows the moves of the device that is plugged in (keyboard, joystick or gamepad, or the Thrustmaster Captain Pack once its profile is applied), with a picture of it; **Change** in the list overrides the choice.
 
 In the other lessons:
 
@@ -316,6 +316,8 @@ In the other lessons:
 ### Challenges
 
 Home → Challenges, or `--challenge=<id>`. These are difficult landings flown without help and scored out of 1000. 800 points is three stars and 550 is two. Every attempt has the same wind and gusts.
+
+The chosen challenge is shown as a briefing: its length, runway and time of day, the aircraft choice, a wind card (the runway and wind on a compass, the crosswind in large figures with its gusts, and a bar with a red mark at the aircraft's crosswind limit), tiles for sky, time and start, then **To score well**: the goal and the scored items in order, and your best score.
 
 | Challenge (id) | Aircraft | The problem |
 |---|---|---|
@@ -943,8 +945,11 @@ The start screen is in `ui/menu/`. Every page writes to the same dictionary, `Se
 | File | Job |
 |---|---|
 | `start_screen.gd`, `home_screen.gd` | The screen itself, Home |
-| `scenic_flow.gd`, `setup_panel.gd`, `setup_map.gd` | Free flight: the tabs and the map |
-| `airport_page.gd`, `aircraft_page.gd`, `conditions_page.gd`, `route_page.gd` | Contents of the tabs |
+| `scenic_flow.gd`, `setup_panel.gd`, `setup_map.gd` | Free flight: the steps, the Back / Next footer and the map |
+| `setup_step_tab.gd` | One numbered step tab (number, tick once passed, ▲ on a problem) |
+| `airport_page.gd`, `aircraft_page.gd`, `conditions_page.gd`, `route_page.gd` | Contents of the steps |
+| `airport_search.gd`, `airport_field_look.gd` | The departure airport drop-down (the list and how the closed field is drawn) |
+| `challenges_page.gd`, `challenge_brief.gd`, `challenge_wind_card.gd`, `challenge_score_list.gd` | The Challenges page and its briefing: texts, the wind card, the score list |
 | `core/setup_checks.gd`, `core/route_checks.gd`, `fly_confirm.gd` | The "Fly anyway" checks and question |
 | `core/route_setup.gd`, `core/route_live.gd` | The route into the flight, and changes in flight |
 | `options_page.gd`, `controls_page.gd`, `failures_page.gd`, `recording_page.gd`, `saves_page.gd` | The other pages |

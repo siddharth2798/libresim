@@ -6,7 +6,7 @@
       "kind": "controls",
       "aircraft": ["c172"],
       "title": "The controls",
-      "summary": "The aircraft hangs still in the sky. Move one control at a time, watch what it does, then check yourself.",
+      "summary": "The aircraft hangs still in the sky. Move one control at a time, hold it each way and watch what it does.",
       "where": "Held still in the sky off Juhu beach, 2,500 ft up. It cannot stall, drift or crash.",
       "learn": ["What each control moves, and what the air does then", "What each control is used for", "Which key or lever does it"],
       "minutes": 6,
@@ -22,7 +22,7 @@
         {"title": "Trim", "text": "Trim the nose up and down.", "done": [["checks", ">=", 6]]},
         {"title": "Brakes", "text": "Stop the wheels.", "done": [["checks", ">=", 7]]}
       ],
-      "grades": [{"label": "Right first time", "source": "rec", "name": "first_try_pct", "good": [80, 100], "ok": [50, 100], "unit": "%"}]
+      "grades": [{"label": "Held each way", "source": "rec", "name": "done_pct", "good": [100, 100], "ok": [50, 100], "unit": "%"}]
     },
     {
       "id": "takeoff",

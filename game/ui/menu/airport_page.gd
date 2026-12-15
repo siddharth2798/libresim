@@ -25,7 +25,7 @@ var _alt: SpinBox
 var _dist: SpinBox
 var _air_note: Label
 var _cold: SwitchRow
-var _stand_note: Label
+var _mode_note: Label  # the one short line under the start choice
 
 
 func _ready() -> void:
@@ -36,8 +36,11 @@ func _ready() -> void:
 	left.custom_minimum_size = Vector2(340, 0)
 	left.add_theme_constant_override("separation", 6)
 	add_child(left)
+	if map_mode:
+		left.add_child(MenuTheme.heading("Departure airport", 13))
 	_search = AirportSearch.new()
-	_search.tooltip_text = "Type an ICAO code, an airport name or a city."
+	_search.map_hint = map_mode
+	_search.tooltip_text = "Click to list every airport, or type an ICAO code, a name or a city."
 	_search.picked.connect(pick_airport)
 	left.add_child(_search)
 	_name = Label.new()
@@ -59,6 +62,7 @@ func _ready() -> void:
 	legend.visible = not map_mode
 	if map_mode:
 		left.custom_minimum_size.x = 0
+		_name.visible = false  # the drop-down field shows the airport's code, name and city
 		_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_name.clip_text = false
 		_facts.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -86,7 +90,7 @@ func _ready() -> void:
 	_dist = _panel.dist
 	_air_note = _panel.air_note
 	_cold = _panel.cold
-	_stand_note = _panel.stand_note
+	_mode_note = _panel.mode_note
 	var s: Dictionary = Session.setup
 	_sync_air()
 	visibility_changed.connect(_when_shown)

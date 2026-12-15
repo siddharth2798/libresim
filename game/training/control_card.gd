@@ -1,28 +1,35 @@
 class_name ControlCard
 extends PanelContainer
-## The card of the control being practised (training/control_lesson_ui.gd, along the bottom): its keys as key caps that can be
-## held with the mouse, Show me and Check, what it does and what it is for, and the chain from key to aircraft (key, cockpit
-## control, part, air, aircraft), whose links light one after another as the control moves.
+## The card of the control being practised (training/control_lesson_ui.gd, along the bottom): two steps along its top ("Hold each
+## way for 2 seconds", "Next control, when you are ready"), the control's name and what it does, a chip per direction
+## (hold_chip.gd: the key, or the pad's move when a pad is used) that fills while held and ticks itself off, Show me and Next
+## control (dimmed and inert until the control is done; Finish lesson on the last open one), "Done." with what the control is
+## for, and the chain from key to aircraft (key, cockpit control, part, air, aircraft), whose links light as the control moves.
 
 signal held(dir: int, down: bool)
 signal show_me
-signal check
+signal next
 
-var buttons := {}  # dir -> KeyButton
-var check_btn: Button
+var buttons := {}  # dir -> HoldChip
+var next_btn: Button
 var demo_btn: Button
 var links: Array[PanelContainer] = []
+var ready_to_go := false
+var _stages: HBoxContainer
+var _steps: Array[Label] = []
+var _dots: Array[Label] = []
 var _title: Label
 var _keys: HBoxContainer
-var _stick: Label
 var _does: Label
-var _use: Label
+var _hint: Label
+var _done: PanelContainer
+var _done_text: Label
 var _tip: Label
-var _facts: HBoxContainer
 var _parts: Array = []
 var _lit := -1
 var _dir := 0
 var _table := {}
+var _last := false
 
 
 func _init() -> void:
@@ -30,46 +37,67 @@ func _init() -> void:
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
+	_stages = HBoxContainer.new()
+	var stages := _stages
+	stages.add_theme_constant_override("separation", 16)
+	v.add_child(stages)
+	for i in 2:
+		var dot := Label.new()
+		dot.custom_minimum_size = Vector2(20, 20)
+		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		ScenicTheme.use_font(dot, "semibold", 11)
+		stages.add_child(dot)
+		_dots.append(dot)
+		_steps.append(_text(stages, ScenicTheme.SIZE_HINT, ScenicTheme.DIM))
+		_steps[i].autowrap_mode = TextServer.AUTOWRAP_OFF
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 28)
 	v.add_child(top)
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 6)
+	left.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", 8)
 	top.add_child(left)
 	_title = ResultCard.headline("", 26)
 	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	left.add_child(_title)
+	_does = _text(left, ScenicTheme.SIZE_BODY - 1, ScenicTheme.DIM)
 	_keys = HBoxContainer.new()
 	_keys.add_theme_constant_override("separation", 10)
 	left.add_child(_keys)
-	_stick = _text(left, ScenicTheme.SIZE_HINT, ScenicTheme.DIM)
-	_stick.autowrap_mode = TextServer.AUTOWRAP_OFF
+	var right := VBoxContainer.new()
+	right.alignment = BoxContainer.ALIGNMENT_END
+	right.add_theme_constant_override("separation", 8)
+	top.add_child(right)
+	_hint = _text(right, ScenicTheme.SIZE_HINT, ScenicTheme.DIM)
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
-	left.add_child(row)
+	right.add_child(row)
 	demo_btn = pill("Show me")
 	demo_btn.tooltip_text = "Space"
 	demo_btn.pressed.connect(func(): show_me.emit())
 	row.add_child(demo_btn)
-	check_btn = pill("Check")
-	check_btn.tooltip_text = "Enter"
-	check_btn.pressed.connect(func(): check.emit())
-	row.add_child(check_btn)
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 6)
-	top.add_child(right)
-	_facts = HBoxContainer.new()
-	_facts.add_theme_constant_override("separation", 24)
-	right.add_child(_facts)
-	_does = _fact("What it does")
-	_use = _fact("What it is for")
-	_tip = _text(right, ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
+	next_btn = pill("Next control →")
+	next_btn.tooltip_text = "Enter"
+	next_btn.pressed.connect(func(): if ready_to_go: next.emit())
+	row.add_child(next_btn)
+	_done = PanelContainer.new()
+	var ds := StyleBoxFlat.new()
+	ds.bg_color = Color(ScenicTheme.OK, 0.12)
+	ds.set_corner_radius_all(ScenicTheme.RADIUS_ROW)
+	ds.set_content_margin_all(10.0)
+	_done.add_theme_stylebox_override("panel", ds)
+	_done_text = _text(_done, ScenicTheme.SIZE_BODY - 1, ScenicTheme.TEXT)
+	v.add_child(_done)
+	_tip = _text(v, ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
 	var chain := HBoxContainer.new()
 	chain.add_theme_constant_override("separation", 6)
 	v.add_child(chain)
 	for i in 5:
 		links.append(_link(chain))
+	set_done(false, false)
 
 
 static func pill(text: String) -> Button:
@@ -92,19 +120,6 @@ static func _text(parent: Control, size: int, col: Color) -> Label:
 	return l
 
 
-func _fact(head: String) -> Label:
-	var v := VBoxContainer.new()
-	v.size_flags_horizontal = SIZE_EXPAND_FILL
-	v.add_theme_constant_override("separation", 1)
-	_facts.add_child(v)
-	var h := Label.new()
-	h.text = head
-	ScenicTheme.use_font(h, "medium", ScenicTheme.SIZE_HINT)
-	h.add_theme_color_override("font_color", ScenicTheme.ACCENT)
-	v.add_child(h)
-	return _text(v, ScenicTheme.SIZE_BODY - 1, ScenicTheme.TEXT)
-
-
 func _link(parent: Control) -> PanelContainer:
 	var p := PanelContainer.new()
 	p.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -115,44 +130,69 @@ func _link(parent: Control) -> PanelContainer:
 	return p
 
 
-## `table`: the key bindings; `stick`: a joystick or gamepad is connected, so its words show too.
-func show_control(c: Dictionary, table: Dictionary, stick: bool) -> void:
+## `table`: the key bindings; `device`: whose moves the chips show.
+func show_control(c: Dictionary, table: Dictionary, device: ControlDevice) -> void:
 	_table = table
 	_parts = c.parts
 	_title.text = c.name
 	_does.text = c.does
-	_use.text = c.use
+	_done_text.text = "✓  Done. Used for: %s Keep practising, or go on when you are ready." % c.use
 	_tip.text = KeyText.fill(c.tip, table)
-	check_btn.text = "Check the %s" % c.short
+	_steps[0].text = "Hold each way for %d seconds" % int(ControlHold.HOLD_S) if _parts.size() > 1 else "Hold it for %d seconds" % int(ControlHold.HOLD_S)
+	_steps[1].text = "Next control, when you are ready"
 	for ch in _keys.get_children():
 		_keys.remove_child(ch)
 		ch.queue_free()
 	buttons.clear()
-	var words := []
-	for p in _by_dir():
-		var b := KeyButton.new(KeyText.of(p.action, table), p.say)
+	for p in by_dir(_parts):
+		var b := HoldChip.new()
+		var words := device.words(p)
+		if words == "":
+			b.set_key(KeyText.of(p.action, table), p.say)
+		else:
+			b.set_key(device.chip(c), words[0].to_upper() + words.substr(1), true)
 		var dir := int(p.dir)
 		b.button_down.connect(func(): held.emit(dir, true))
 		b.button_up.connect(func(): held.emit(dir, false))
 		_keys.add_child(b)
 		buttons[dir] = b
-		if p.has("stick"):
-			words.append(str(p.stick))
-	_stick.visible = stick and not words.is_empty()
-	_stick.text = "On your stick or pad: %s" % ", ".join(words)
 	_dir = 0
 	set_side(int(_parts[0].dir))
 
 
 ## The "less" side first, as the keys sit on the keyboard (↑ ↓, ← →, − =).
-func _by_dir() -> Array:
-	return by_dir(_parts)
-
-
 static func by_dir(parts: Array) -> Array:
 	var out := parts.duplicate()
 	out.sort_custom(func(a, b): return int(a.dir) < int(b.dir))
 	return out
+
+
+## Each chip's hold: `hold` the timers, `done` {dir: true} ticked off, `down` the directions held now.
+func show_holds(hold: ControlHold, done: Dictionary, down: Array) -> void:
+	for d in buttons:
+		(buttons[d] as HoldChip).show_hold(hold.seconds(d), done.has(d), d in down)
+
+
+## Done: the green line, step 2 current and the filled Next button. `last`: no other control is open (Finish lesson).
+func set_done(done: bool, last: bool) -> void:
+	_done.visible = done
+	_hint.text = "Hold each move for %d seconds." % int(ControlHold.HOLD_S) if not done else ("All done." if last else "Go on when you are ready.")
+	for i in 2:
+		var now := 1 if done else 0
+		_dots[i].text = "✓" if i < now else str(i + 1)
+		var s := StyleBoxFlat.new()
+		s.bg_color = ScenicTheme.OK if i < now else (ScenicTheme.ACCENT if i == now else Color(1, 1, 1, 0.16))
+		s.set_corner_radius_all(10)
+		_dots[i].add_theme_stylebox_override("normal", s)
+		_dots[i].add_theme_color_override("font_color", ScenicTheme.ACCENT_INK if i <= now else ScenicTheme.TEXT)
+		_steps[i].add_theme_color_override("font_color", ScenicTheme.TEXT if i == now else ScenicTheme.DIM)
+	next_btn.text = "Finish lesson" if last else "Next control →"
+	if done != ready_to_go or last != _last or not next_btn.has_meta("styled"):
+		next_btn.set_meta("styled", true)
+		ScenicTheme.style_pill(next_btn, done)
+		next_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND if done else CURSOR_ARROW
+	ready_to_go = done
+	_last = last
 
 
 ## The chain of one direction of the control.
@@ -186,23 +226,10 @@ func set_lit(n: int) -> void:
 		(links[i].get_child(0) as Label).add_theme_color_override("font_color", ScenicTheme.ACCENT_INK if on else ScenicTheme.DIM)
 
 
-func set_pressed_dir(dir: int) -> void:
-	for d in buttons:
-		(buttons[d] as KeyButton).lit = d == dir
-
-
-## Check is the filled button once the control was tried both ways.
-func set_ready(tried: bool, checked: bool) -> void:
-	var want := tried and not checked
-	if check_btn.get_meta("filled", not want) != want:
-		check_btn.set_meta("filled", want)
-		ScenicTheme.style_pill(check_btn, want)
-
-
-## A small window drops the tip and tightens the text.
+## A small window drops the two steps (the Next button says where you are), the tip and what it does, and tightens the text.
 func set_compact(on: bool) -> void:
+	_stages.visible = not on
 	_tip.visible = not on
-	for l in [_does, _use]:
-		l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_HINT if on else ScenicTheme.SIZE_BODY - 1)
+	_does.visible = not on
 	for p in links:
 		(p.get_child(0) as Label).add_theme_font_size_override("font_size", ScenicTheme.SIZE_LABEL if on else ScenicTheme.SIZE_HINT)

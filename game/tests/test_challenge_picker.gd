@@ -170,12 +170,12 @@ func test_the_page_shows_and_starts_the_variant_of_the_lit_aircraft() -> String:
 	var err := ""
 	if not row._seg.visible or row.button_of("a320") == null or row.button_of("a320").disabled:
 		err = "Pune offers the A320 in the row"
-	elif page._summary.text.contains("A320's limit") or not page._goal.text.contains("sideways drift"):
-		err = "with the Cessna lit the Cessna's texts show: '%s' / '%s'" % [page._summary.text, page._goal.text]
+	elif int(page._wind.info.wind_kt) != 15 or not page._score.goal_line.text.contains("sideways drift"):
+		err = "with the Cessna lit the Cessna's wind and goal show: %s kt / '%s'" % [page._wind.info.wind_kt, page._score.goal_line.text]
 	else:
 		row.button_of("a320").pressed.emit()
-		if not page._summary.text.contains("A320's limit") or not page._goal.text.contains("3°") or page.summary().find("A320") < 0:
-			err = "the A320 lit: its own summary, goal and bar line: '%s' / '%s' / '%s'" % [page._summary.text, page._goal.text, page.summary()]
+		if int(page._wind.info.wind_kt) != 22 or not page._score.goal_line.text.contains("3°") or page.summary().find("A320") < 0:
+			err = "the A320 lit: its own wind, goal and bar line: %s kt / '%s' / '%s'" % [page._wind.info.wind_kt, page._score.goal_line.text, page.summary()]
 		else:
 			page.start()
 			if Session.setup.aircraft != "a320" or Session.setup.fuel_gal != 4500.0 or Session.setup.air_nm != 5.0 or int(Session.setup.wind_kt) != 22:
@@ -208,4 +208,87 @@ func test_the_page_shows_the_best_of_the_chosen_aircraft() -> String:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(BESTS))
 	ChallengeScore.save_path = keep_path
 	Session.interactive_override = keep_i
+	return err
+
+
+## Option A, "briefing at a glance", on the real catalog and runways: the wind card's numbers are the sim's own for the lit
+## aircraft (the Pune crosswind: Cessna 15 kt gusting 20 against its 15 kt limit, A320 22 gusting 28 against 33), the tiles,
+## the numbered score list, a neutral best chip, and no Goal / Where you start / Scored on / summary paragraphs.
+func test_the_briefing_shows_the_lit_aircrafts_wind_and_score_list() -> String:
+	var keep: Dictionary = Session.setup.duplicate(true)
+	var was_skip := Session.skip_menu
+	Session.skip_menu = false
+	var s: Control = load("res://ui/menu/start_screen.tscn").instantiate()
+	add_child(s)
+	s.go("challenges")
+	var page: Control = s.screen("challenges").pages[0]
+	var i: int = page._list.map(func(c): return c.id).find("xwind_pune")
+	page._select(i)
+	var err := ""
+	var want := {"c172": [15.0, 20.0, "Cessna 172S", 15], "a320": [22.0, 28.0, "A320", 33]}
+	for ac in want:
+		page._pick(ac)
+		var w: Dictionary = page._wind.info
+		var x: Array = want[ac]
+		if err == "" and (w.what != "Crosswind from the right" or w.kt != x[0] or w.gust != x[1]):
+			err = "%s: crosswind from the right %d kt gusting %d, got %s %s / %s" % [ac, x[0], x[1], w.what, w.kt, w.gust]
+		elif err == "" and (not page._wind.tick_shown() or not w.caption.contains(x[2]) or not w.caption.ends_with(", %d kt" % x[3])):
+			err = "%s: the red tick and its caption at the %d kt limit: '%s'" % [ac, x[3], w.caption]
+		elif err == "" and page._score.items() != ChallengeBrief.score_items(ChallengeCatalog.find("xwind_pune", ac)):
+			err = "%s: the score list is that aircraft's grade labels: %s" % [ac, page._score.items()]
+	var texts := _texts(page)
+	if err == "" and (page._sub.text != "Runway 28  ·  hot afternoon" or page._minutes.text != "5 min"):
+		err = "the sub line and minutes chip (A320): '%s' / '%s'" % [page._sub.text, page._minutes.text]
+	elif err == "" and page._tiles.map(func(l): return l.text) != ["Clear", "15:00", "5 nm final"]:
+		err = "Sky, Time, Start tiles: %s" % [page._tiles.map(func(l): return l.text)]
+	elif err == "" and (texts.has("GOAL") or texts.has("WHERE YOU START") or texts.has("SCORED ON") or not texts.has("TO SCORE WELL")):
+		err = "no Goal / Where you start / Scored on paragraphs, one To score well list: %s" % [texts]
+	elif err == "" and texts.has(str(page.shown(page._list[i]).summary)):
+		err = "the summary paragraph is no longer shown"
+	elif err == "" and (page._best.has_theme_color_override("font_color") or not (page._best.text == "Not flown yet" or page._best.text.begins_with("Your best: "))):
+		err = "the best is a neutral chip: '%s'" % page._best.text
+	s.free()
+	Session.skip_menu = was_skip
+	Session.end_lesson()
+	Session.setup = keep
+	return err
+
+
+## Every Label on screen under `n`.
+func _texts(n: Node) -> Array:
+	var out := []
+	if n is CanvasItem and not (n as CanvasItem).visible:
+		return out
+	if n is Label and (n as Label).text != "":
+		out.append((n as Label).text)
+	for c in n.get_children():
+		out.append_array(_texts(c))
+	return out
+
+
+## The briefing's wind card (challenge_wind_card.gd) for other winds and an aircraft that states no crosswind limit (no tick,
+## no caption), and ChallengeBrief's goal line (the first sentence), time words and start texts.
+func test_wind_card_words_limit_tick_and_goal_line() -> String:
+	var card := ChallengeWindCard.new()
+	add_child(card)
+	var f := {"headwind_kt": 2.0, "xwind_kt": 6.0, "gust_xwind_kt": 6.0, "wind_side": "left", "wind_kt": 6.3, "runway_hdg": 80.0, "wind_dir_deg": 20.0}
+	card.show_wind(f, ChallengeWindCard.limit_of(AircraftDef.new()), "Nothing")
+	var err := ""
+	if card.tick_shown() or card._caption.visible or card.info.what != "Crosswind from the left" or card.info.gust != 0.0:
+		err = "no limit in aircraft.json: no tick, no caption; a steady left crosswind has no gust: %s" % [card.info]
+	var head := ChallengeWindCard.info_of({"headwind_kt": 8.0, "xwind_kt": 0.0, "wind_kt": 8.0, "gust_kt": 12.0}, 15.0, "C")
+	if err == "" and (head.what != "Headwind" or head.kt != 8.0 or head.gust != 12.0):
+		err = "a wind down the runway is a headwind with its gust: %s" % [head]
+	elif err == "" and ChallengeWindCard.info_of({"headwind_kt": -7.0, "wind_kt": 7.0}, 15.0, "C").what != "Tailwind":
+		err = "a wind from behind is a tailwind"
+	elif err == "" and ChallengeWindCard.info_of({}, 15.0, "C").what != "Calm":
+		err = "no wind is calm"
+	var g := ChallengeBrief.goal_line({"goal": "Touch down in the first 300 m and stop before the red line, 1,050 m in. The air is thin."})
+	if err == "" and g != "Touch down in the first 300 m and stop before the red line, 1,050 m in.":
+		err = "the goal line is the goal's first sentence: '%s'" % g
+	elif err == "" and (ChallengeBrief.time_word(21.5) != "night" or ChallengeBrief.time_word(7.5) != "morning" or ChallengeBrief.start_text({"start": "stand"}) != "At a stand"):
+		err = "time words and start texts"
+	elif err == "" and (ChallengeBrief.best_text({}) != "Not flown yet" or ChallengeBrief.best_text({"best": 640, "attempts": 2}) != "Your best: 640 / 1000  (2 attempts)"):
+		err = "the best chip's texts"
+	card.free()
 	return err

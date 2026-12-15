@@ -1,7 +1,8 @@
 extends RefCounted
 ## The parts of the controls lesson that need no scene: its data (aircraft/c172/controls_lesson.json), the aircraft held still
-## (fdm/held_aircraft.gd), which control was moved (training/control_motion.gd), the checks and their grade
-## (control_checks.gd), key names in texts (key_text.gd), the trim keys every keyboard has, and the picture's maths.
+## (fdm/held_aircraft.gd), which control was moved (training/control_motion.gd), hold to tick off (control_hold.gd), what is
+## done and its grade (control_checks.gd), the device shown and its words (control_device.gd, input_profiles.gd), key names in
+## texts (key_text.gd), the trim keys every keyboard has, and the picture's maths.
 
 const DT := 1.0 / 120.0
 const REST := {"pitch": 0.0, "roll": 0.0, "yaw": 0.0, "power": 0.5, "flaps": 0.0, "trim": 0.0, "brake": 0.0}
@@ -24,10 +25,6 @@ func teardown() -> void:
 		_keep = {}
 	if FileAccess.file_exists(TMP):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TMP))
-
-
-func _data() -> Dictionary:
-	return AircraftDef.load_def("c172").json(ControlChecks.FILE)
 
 
 func _checks() -> ControlChecks:
@@ -55,23 +52,26 @@ func _fly(seconds: float) -> void:
 
 
 func test_lesson_data_is_complete() -> String:
-	var d := _data()
+	var d := AircraftDef.load_def("c172").json(ControlChecks.FILE)
 	var seen := []
 	var actions := KeyBindings.defaults()
 	var surfaces: Dictionary = AircraftDef.load_def("c172").section("model").surfaces
 	for c in d.get("controls", []):
-		for k in ["id", "name", "short", "axis", "part", "does", "use", "tip", "parts", "look"]:
+		for k in ["id", "name", "short", "axis", "part", "does", "use", "tip", "parts", "look", "device"]:
 			if not c.has(k):
 				return "control %s lacks %s" % [c.get("id", "?"), k]
 		seen.append(c.axis)
+		for dev in ["stick", "captain"]:
+			if not ControlDevice.CHIPS.has(str(c.device.get(dev, ""))):
+				return "%s: the %s picture has no part '%s'" % [c.id, dev, c.device.get(dev, "")]
 		for p in c.parts:
 			if not actions.has(p.action) or p.chain.size() != 5 or not int(p.dir) in [-1, 1]:
 				return "%s / %s: a known action, five links and a direction" % [c.id, p.say]
 			if not str(p.chain[0]).contains("{%s}" % p.action):
 				return "%s: the first link names its key" % p.say
-			for t in [p.ask, p.why]:
-				if t.contains("{") or t.to_lower().contains("key"):
-					return "the request must not give the key away: '%s'" % t
+			for k in ["stick", "captain"]:
+				if str(p.get(k, "")) == "" or str(p[k]).contains("{"):
+					return "%s / %s: the move on the %s, in words" % [c.id, p.say, k]
 		for t in [c.does, c.use, c.tip] + c.parts.map(func(p): return p.chain[0]):
 			for a in KeyText.actions(t):
 				if not actions.has(a):
@@ -161,46 +161,89 @@ func test_motion_names_the_control_that_moved() -> String:
 	return ""
 
 
-func test_checks_ask_each_action_and_explain_mistakes() -> String:
+func test_a_direction_ticks_after_two_seconds_held_without_a_break() -> String:
+	var h := ControlHold.new()
+	var ticked := []
+	for i in 190:  # 1.9 s at 100 steps a second
+		ticked += h.step([1], 0.01)
+	if not ticked.is_empty() or absf(h.seconds(1) - 1.9) > 0.001:
+		return "held 1.9 s: not yet (%.2f s)" % h.seconds(1)
+	h.step([], 0.01)
+	if h.seconds(1) != 0.0:
+		return "letting go starts that direction again"
+	for i in 190:
+		ticked += h.step([1, -1], 0.01)
+	ticked += h.step([1], 0.15)  # time, not steps: one long frame takes it past 2 s
+	if ticked != [1] or h.seconds(-1) != 0.0:
+		return "2 s in all ticks once, the other way was let go: %s" % [ticked]
+	if not h.step([1], 0.5).is_empty():
+		return "held on after the tick: no second tick"
+	return "" if ControlHold.HOLD_S == 2.0 else "two seconds"
+
+
+func test_a_control_is_done_when_every_direction_is_and_all_done_gives_the_stars() -> String:
 	var c := _checks()
-	c.start("nose")
-	if c.part("nose").say != "Nose up" or c.is_checked("nose"):
-		return "the check starts with its first action"
-	var other := c.answer("nose", "rudder", 1)
-	var way := c.answer("nose", "nose", -1)
-	var mixed := c.answer("nose", "trim", 1)
-	if other.right or not other.text.contains("swing right") or not way.text.begins_with("Right control, other way") or not mixed.text.contains("trim"):
-		return "a wrong control says what it does: %s | %s | %s" % [other.text, way.text, mixed.text]
-	var yes := c.answer("nose", "nose", 1)
-	if not yes.right or c.part("nose").say != "Nose down" or ControlChecks.how(c.results["nose"][1]) != "4 tries":
-		return "right, then on to the next action: %s" % [yes]
-	c.remind("nose")
-	c.answer("nose", "nose", -1)
-	if not c.is_checked("nose") or ControlChecks.how(c.results["nose"][-1]) != "with a reminder" or c.next_after("nose") != "bank":
-		return "both actions done: checked, on to the bank"
-	c.start("nose")
-	return "" if not c.is_checked("nose") and c.next_after("brakes") == "nose" else "repeating a check clears it"
-
-
-func test_stars_count_what_was_right_first_time() -> String:
-	var lesson := TrainingLogic.find("controls")
-	var want := {0: 3, 2: 3, 3: 2, 6: 2, 7: 1, 13: 1}  # actions needing a reminder, of 13 -> stars (80 %, 50 %)
-	for slips in want:
-		var c := _checks()
-		var left: int = slips
-		for ctl in c.controls:
-			c.start(ctl.id)
+	if c.mark_tried("brakes", -1) or not c.mark_tried("nose", 1) or c.mark_tried("nose", 1):
+		return "only a direction the control has, once"
+	if c.is_tried("nose") or not c.is_tried("nose", 1) or c.done_count() != 0:
+		return "one way of two is not done"
+	c.mark_tried("nose", -1)
+	c.mark_tried("brakes", 1)
+	if not c.is_tried("nose") or c.done_count() != 2 or c.next_open("nose") != "bank" or c.next_open("trim") != "bank":
+		return "both ways done: done, the next open one is the bank (%s)" % c.next_open("nose")
+	var run := TrainingLogic.new_run(TrainingLogic.find("controls"))
+	for ctl in c.controls:
+		if ctl.id != "trim":
 			for p in ctl.parts:
-				if left > 0:
-					c.remind(ctl.id)
-					left -= 1
-				c.answer(ctl.id, ctl.id, int(p.dir))
-		var run := TrainingLogic.new_run(lesson)
-		run.rec["first_try_pct"] = c.first_try_pct()
-		if not c.all_checked() or int(TrainingLogic.grade(run).stars) != want[slips]:
-			return "%d of 13 with a reminder: %d stars, want %d (%.0f %%)" % [slips, TrainingLogic.grade(run).stars, want[slips], c.first_try_pct()]
-		if c.weakest().is_empty() != (slips == 0):
-			return "the result names what took longer"
+				c.mark_tried(ctl.id, int(p.dir))
+	if c.all_done() or c.next_open("nose") != "trim" or c.next_open("trim") != "":
+		return "trim is the last open control"
+	c.mark_tried("trim", 1)
+	c.mark_tried("trim", -1)
+	run.rec["done_pct"] = c.done_pct()
+	if not c.all_done() or c.done_pct() != 100.0 or int(TrainingLogic.grade(run).stars) != 3:
+		return "every direction held: three stars (%.0f %%)" % c.done_pct()
+	return ""
+
+
+func test_the_lesson_shows_the_device_that_is_plugged_in() -> String:
+	var pad := [{"id": 0, "name": "Xbox Wireless Controller", "guid": "a"}]
+	var pack := [{"id": 0, "name": "TCA Sidestick X Copilot", "guid": "b"}, {"id": 1, "name": "TCA Q-Eng 1&2", "guid": "c"}]
+	var captain := InputBindings.defaults()
+	InputProfiles.apply_to(captain, InputProfiles.CAPTAIN_PACK)
+	if ControlDevice.detect([], {}) != "keyboard" or ControlDevice.detect(pad, {}) != "joystick":
+		return "nothing: keyboard, a pad: joystick"
+	if ControlDevice.detect(pack, InputBindings.defaults()) != "joystick" or ControlDevice.detect(pack, captain) != "captain":
+		return "the Captain Pack once its profile is in the table (else its buttons do other things)"
+	var d := ControlDevice.new()
+	var nose := _checks().control("nose")
+	var up: Dictionary = nose.parts[0]
+	d.found = "joystick"
+	d.choose("auto")
+	if d.words(up) != "pull the stick back" or d.chip(nose) != "STICK" or d.title() != "Joystick":
+		return "joystick words: %s" % d.words(up)
+	d.choose("captain")
+	if d.words(up) != "pull the sidestick back" or d.auto or d.part_of(_checks().control("brakes")) != "trigger":
+		return "the pilot's choice: %s" % d.words(up)
+	d.choose("keyboard")
+	return "" if d.words(up) == "" and d.chip(nose) == "PAD" else "the keyboard shows keys, not words"
+
+
+## The Captain Pack's words are what core/input_profiles.gd binds: brakes on the trigger, trim on the hat, rudder on the twist.
+func test_captain_words_follow_its_profile() -> String:
+	var stick: Dictionary = InputProfiles.PROFILES[InputProfiles.CAPTAIN_PACK].sidestick
+	var quad: Dictionary = InputProfiles.PROFILES[InputProfiles.CAPTAIN_PACK].quadrant
+	if int(stick.buttons.brakes) != 0 or not stick.axes.has("yaw") or not quad.axes.has("throttle") or not quad.axes.has("flaps_lever"):
+		return "the profile changed: reword the lesson's captain words"
+	if int(stick.buttons.trim_up) != 12 or int(stick.buttons.trim_down) != 11:  # 11 = hat up, 12 = hat down
+		return "the trim moved off the hat"
+	var c := _checks()
+	var want := {"brakes": ["trigger"], "trim": ["hat switch down", "hat switch up"], "rudder": ["twist"], "power": ["thrust lever"], "flaps": ["flaps lever"]}
+	for id in want:
+		var words: Array = c.control(id).parts.map(func(p): return str(p.captain))
+		for i in words.size():
+			if not words[i].contains(want[id][mini(i, want[id].size() - 1)]):
+				return "%s: '%s'" % [id, words[i]]
 	return ""
 
 

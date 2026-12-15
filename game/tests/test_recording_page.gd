@@ -67,3 +67,14 @@ func test_recording_page_folder_and_refresh() -> String:
 	if not p.record_switch.is_on() or p.rate.get_value() != 24 or p.resolution.get_value() != 1080:
 		return "refresh() follows a replaced setup"
 	return ""
+
+
+## Less text: a short line under the switch (the frame-rate cost on hover); the file facts live in the handbook.
+func test_recording_page_keeps_the_text_short() -> String:
+	var p := _page()
+	if p.record_switch._desc.text != "Video and sound. F8 in flight." or not p.record_switch.tooltip_text.contains("frame rate"):
+		return "switch line '%s', tooltip '%s'" % [p.record_switch._desc.text, p.record_switch.tooltip_text]
+	for l in p.find_children("*", "Label", true, false):
+		if l.text.contains("Crash-safe") or l.text.contains("What you get") or l.text.contains("worker threads"):
+			return "the recording facts are not on the page: '%s'" % l.text
+	return ""

@@ -1,24 +1,20 @@
 extends HBoxContainer
 ## Start screen step 6 (optional): session recording. Records the whole flight (picture + sound) to a folder you
-## choose (default: recordings/ in the game folder). F8 in flight starts / stops it at any time. Left: the "Record
-## this flight" switch, the folder, resolution and frame rate (segmented), the MP4 switch and a size line; right: a
-## "What you get" card. The options stay usable while recording is off (F8 can still start it in flight), they are
-## only dimmed. Setup keys (unchanged): record, record_dir, record_height, record_fps, record_mp4.
+## choose (default: recordings/ in the game folder). F8 in flight starts / stops it at any time. The "Record this
+## flight" switch, the folder, resolution and frame rate (segmented), the MP4 switch and a size line. The facts about
+## the files (format, crash-safe, worker threads, read-only installs) are in the player handbook, not on this page.
+## The options stay usable while recording is off (F8 can still start it in flight), they are only dimmed.
+## Setup keys (unchanged): record, record_dir, record_height, record_fps, record_mp4.
 
 signal changed
 
-## Set before add_child: one narrow column for the scenic setup's Extras tab (UI plan C, C3d): the "What you get" card
-## goes under the options.
+## Set before add_child: one narrow column for the scenic setup's Extras tab (UI plan C, C3d).
 var narrow := false
 
 const RESOLUTIONS := [[720, "720p"], [1080, "1080p"], [0, "Native window"]]
 const RATES := [[24, "24 fps"], [30, "30 fps"], [60, "60 fps"]]
-const GET_CARD := [
-	"Files are named libresim_<date>_<time>.mkv (MJPEG video, 16-bit PCM sound), written by the game itself: no extra software needed.",
-	"Crash-safe: the file is written as a stream, so it stays playable even if the game is killed.",
-	"Frames are encoded on worker threads: frame rate is barely affected.",
-	"Read-only installs fall back to the game's user-data folder, in recordings/.",
-]
+const RECORD_NOTE := "Video and sound. F8 in flight."
+const RECORD_TIP := "Starts with the flight. In flight F8 starts / stops it and a red REC shows the time and size. Capturing costs some frame rate, mostly at 1080p / 60 fps."
 
 var record_switch: SwitchRow
 var mp4_switch: SwitchRow
@@ -45,10 +41,8 @@ func _ready() -> void:
 	left.custom_minimum_size = Vector2(0 if narrow else 380, 0)
 	left.add_theme_constant_override("separation", 12)
 	add_child(left)
-	record_switch = SwitchRow.new().setup("Record this flight (video + sound)",
-		"Starts with the flight. In flight F8 starts / stops it and a red REC shows the time and size. Capturing costs some frame rate, mostly at 1080p / 60 fps.",
-		bool(s.record))
-	record_switch.tooltip_text = "Recording starts when the flight starts. In flight, F8 starts / stops it."
+	record_switch = SwitchRow.new().setup("Record this flight", RECORD_NOTE, bool(s.record))
+	record_switch.tooltip_text = RECORD_TIP
 	record_switch.toggled.connect(func(on):
 		s.record = on
 		_dim()
@@ -73,12 +67,6 @@ func _ready() -> void:
 	_options.add_child(mp4_switch)
 	_size_note = MenuTheme.note("")
 	_options.add_child(_size_note)
-	var card := _card()
-	if narrow:
-		card.custom_minimum_size.x = 0.0
-		left.add_child(card)
-	else:
-		add_child(card)
 	_dialog = FileDialog.new()
 	_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
 	_dialog.access = FileDialog.ACCESS_FILESYSTEM
@@ -159,24 +147,6 @@ func _choice(parent: Control, title: String, items: Array, key: String) -> Segme
 		_update())
 	col.add_child(seg)
 	return seg
-
-
-func _card() -> Control:
-	var p := PanelContainer.new()
-	p.custom_minimum_size = Vector2(300, 0)
-	p.size_flags_vertical = SIZE_SHRINK_BEGIN
-	p.add_theme_stylebox_override("panel", MenuTheme.box(Color(0.35, 0.75, 1.0, 0.07), 12, Color(MenuTheme.ACCENT, 0.35), 16.0))
-	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
-	p.add_child(v)
-	v.add_child(MenuTheme.heading("What you get"))
-	for t in GET_CARD:
-		var l := Label.new()
-		l.text = "•  " + t
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.custom_minimum_size = Vector2(260, 0)
-		v.add_child(l)
-	return p
 
 
 func _folder() -> String:
