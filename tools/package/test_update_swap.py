@@ -58,14 +58,14 @@ class Swap(unittest.TestCase):
     def data(kind):
         return "Contents/Resources/data" if kind == "macos" else "data"
 
-    def run_swap(self, kind, target, new, scenery="keep", after="open", pid=None, tries="8"):
+    def run_swap(self, kind, target, new, after="open", pid=None, tries="8"):
         if pid is None:
             p = subprocess.Popen(["true"])
             p.wait()
             pid = p.pid  # a process that is gone
         env = dict(os.environ, SWAP_TRIES=tries, SWAP_OPEN=str(self.d / "open.sh").replace(" ", "?"),
                    FREESIM_DATA="/old/mount/data", APPDIR="/old/mount")
-        return subprocess.run(["/bin/sh", str(SWAP), "swap", str(pid), kind, str(target), str(new), scenery, str(self.state), "0.2.0", after],
+        return subprocess.run(["/bin/sh", str(SWAP), "swap", str(pid), kind, str(target), str(new), str(self.state), "0.2.0", after],
                               env=env, capture_output=True, text=True, timeout=60)
 
     def version(self, kind, p: Path):
@@ -97,14 +97,6 @@ class Swap(unittest.TestCase):
                     self.assertTrue(k.is_file(), f"{k} was lost")
                 self.assertEqual(self.leftovers(t), [])
                 self.assertIn("run 0.2.0 none", self.log.read_text(), "the old scenery path leaked into the new version")
-
-    def test_new_scenery_replaces_the_old(self):
-        for kind in ["tar", "macos"]:
-            with self.subTest(kind=kind):
-                t = self.make(kind, self.d / f"{kind}1" / "libresim", "0.1.0")
-                n = self.make(kind, self.d / f"{kind}2" / "libresim", "0.2.0", data="new scenery")
-                self.assertEqual(self.run_swap(kind, t, n, scenery="new").returncode, 0)
-                self.assertEqual((t / self.data(kind) / "tile.bin").read_text(), "new scenery")
 
     def test_version_that_does_not_start_is_taken_out(self):
         for kind in KINDS:
@@ -165,9 +157,10 @@ class Swap(unittest.TestCase):
         parts = [self.d / "s.1", self.d / "s.2"]
         parts[0].write_bytes(raw[:100_000])
         parts[1].write_bytes(raw[100_000:])
-        subprocess.run(["/bin/sh", str(UNPACK), str(self.d / "out dir"), *map(str, parts)], check=True)
+        subprocess.run(["/bin/sh", str(UNPACK), str(self.d / "the list"), str(self.d / "out dir"), *map(str, parts)], check=True)
         self.assertEqual((self.d / "out dir/data/tile.bin").read_bytes(), (src / "tile.bin").read_bytes())
-        bad = subprocess.run(["/bin/sh", str(UNPACK), str(self.d / "out2"), str(parts[0])], capture_output=True)
+        self.assertIn("data/tile.bin", (self.d / "the list").read_text(), "a line per file: the progress bar counts them")
+        bad = subprocess.run(["/bin/sh", str(UNPACK), "", str(self.d / "out2"), str(parts[0])], capture_output=True)
         self.assertNotEqual(bad.returncode, 0, "a cut archive must fail")
 
 

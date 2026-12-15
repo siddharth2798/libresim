@@ -7,6 +7,7 @@ extends Node
 
 signal progressed(done: int)  # bytes on disk, over all files
 signal held(on: bool)
+signal checking  # a file is complete, its SHA-256 is being read (seconds for a big one)
 signal finished(error: String)  # "" = every file is there and checked
 
 const PIECE := 16 * 1024 * 1024
@@ -175,6 +176,7 @@ static func _append(part: String, body: PackedByteArray) -> String:
 
 
 func _check(f: Dictionary) -> void:
+	checking.emit()
 	_work(_verify.bind(_path(f), str(f.sha256)), _next)
 
 

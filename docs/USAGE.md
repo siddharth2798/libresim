@@ -1474,10 +1474,12 @@ Do this in the project folder, after the data is built. It works on macOS and Li
 
 1. **Once ever:** `tools/package/make_update_key.sh` makes the key that signs updates. The private half stays in `~/.config/libresim/`. **Back it up with its passphrase.** Without it, no installed game can be updated again. Commit the public half, `game/core/update/update_key.gd`. Until it exists, updates are off.
 2. **Version:** raise it in `game/project.godot`, `game/export_presets.cfg` and `packaging/flatpak/`. `tests/test_updates.gd` checks that they agree.
-3. **Notes:** write `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most. Commit, tag `v<version>` and push both.
-4. **Build:** `tools/package/make_release.sh`. `ALLOW_DIRTY=1` allows a trial build.
-5. **Draft:** `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
-6. **Publish:** `tools/package/publish_release.sh publish <version>` checks the draft and makes it public.
+3. **Notes:** write `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most. Commit.
+4. **Build:** `tools/package/make_release.sh`. `ALLOW_DIRTY=1` allows a trial build. Start a flight in the built app: some faults only show in a package.
+5. **Tag:** `v<version>` on the commit you built, and push it.
+6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery as its own public release. It does nothing when that scenery is there already.
+7. **Draft:** `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
+8. **Publish:** `tools/package/publish_release.sh publish <version>` checks everything and makes it public.
 
 Installed games offer the new version within a day. The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
 
@@ -1494,24 +1496,23 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 **What you get in `build/`:**
 
-| File | For |
-|---|---|
-| `libresim-<v>-linux-x86_64.tar.gz` | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
-| `libresim-<v>-x86_64.AppImage` | Any Linux: `chmod +x`, then run |
-| `libresim-<v>-macos-universal.zip` | macOS 14 or later: unzip, move to Applications |
-| `libresim-<v>-linux-x86_64-program.tar.gz`, `libresim-<v>-macos-program.tar.gz` | Updates, without the scenery |
-| `libresim-scenery-<id>.tar.gz.aa`, ... | Updates: the scenery, in parts under 2 GiB |
-| `update.json` | The signed list the game reads. Made by the draft step |
-| `libresim-<v>-source.tar.gz` | Source code, required by the GPL |
-| `libresim-a320-<v>.tar.gz` | The A320 on its own, from `tools/package/make_pack.sh` |
+| File | Size | For |
+|---|---|---|
+| `libresim-<v>-linux-x86_64.tar.gz` | 247 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
+| `libresim-<v>-x86_64.AppImage` | 243 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-macos-universal.zip` | 273 MB | macOS 14 or later: unzip, move to Applications |
+| `libresim-scenery-<id>.tar.gz` | 2.0 GB | The scenery. The game installs it on the first start |
+| `update.json` | small | The signed list the game reads. Made by the draft step |
+| `libresim-<v>-source.tar.gz` | 155 MB | Source code, required by the GPL |
+| `libresim-a320-<v>.tar.gz` | 48 MB | The A320 on its own, from `tools/package/make_pack.sh` |
 
-The full packages are about 450 MB or more each. The build stops if a file is over 2 GiB.
+The same files serve a first install and an update. The build stops if a file is over 2 GiB, GitHub's limit. Scenery over that is split into parts by itself.
 
-**Shader baking.** The export compiles the shaders in advance, so the first start is smoother.
+**Shader baking.** The Linux export compiles the shaders in advance, so the first start is smoother.
 
 - It needs a graphics card and opens a window for a moment. Without one, use `HEADLESS=1`; the packages still work.
 - Only Forward+ shaders are included. Low and Medium compile theirs on the first start.
-- For macOS, build on a Mac with full Xcode and run `xcodebuild -downloadComponent MetalToolchain` first. Packages built on Linux have no baked Metal shaders.
+- It is off for macOS. Godot 4.7.2 could not read one of the baked Metal shaders back, and the packaged app crashed when a flight began. The first flight on a Mac takes longer to load instead. Try again with a newer Godot, and start a flight in the built app before you release it.
 - After exporting by hand from a window, check `git diff game/project.godot`: the editor rewrites that file. The script restores it for you, and also moves `game/override.cfg` out of the way.
 
 **Installing on macOS.** The app is not notarised, so macOS blocks it the first time. Open it once, then go to System Settings → Privacy & Security → **Open Anyway**. Or run:
@@ -1532,13 +1533,25 @@ flatpak run org.freesim.FreeSim
 
 **Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
 
+### Scenery in a package
+
+A packaged game starts without scenery. The first start shows one card, before anything else, that installs it. A source folder never shows it, because it reads `data/processed`.
+
+- **Download.** It comes from its own GitHub release, `scenery-<id>`. You can pause, quit or lose the connection; it goes on from where it stopped.
+- **A brought file.** "I have the file" takes the same file from another computer. The game stays offline.
+- **Checks.** Every file must match its size and SHA-256. The scenery gets its real name only when it is complete.
+- **Place.** `user://scenery/<id>/data`, or a folder the player chose when the disk was full (`user://scenery.cfg`). Deleting the game does not delete it. Options → Internet → Show folder opens it.
+- **Space.** 2.6 GB, and 4.8 GB while it installs.
+
+`<id>` is a hash of the content, so versions with the same scenery share it. `tools/package/scenery_pack.py` packs it to the same bytes every time. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git. The code is in `core/scenery/`, `ui/menu/scenery_screen.gd` and `ui/menu/scenery_card.gd`. Screenshots: `tests/debug_scenery.tscn`.
+
 ### Updates
 
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
-- **Download.** It continues after a lost connection or a restart, and waits while you fly. If the scenery has not changed, only the program is downloaded.
-- **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Scenery, recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
+- **Download.** It continues after a lost connection or a restart, and waits while you fly. If the scenery has not changed, only the program is downloaded. New scenery is unpacked beside the old one, which goes when the new version has started.
+- **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.
 
 The code is in `core/update/`. Test it with `python3 tools/package/test_update_swap.py` and `python3 tools/package/test_update_flow.py`. Not yet tried: updating an app that was downloaded with a browser and then allowed in System Settings.

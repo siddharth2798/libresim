@@ -28,8 +28,8 @@ VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
 
 
 def names(v: str) -> dict:
-    """The update packages of a version by install kind; the scenery parts are found by pattern."""
-    return {"macos": f"libresim-{v}-macos-program.tar.gz", "tar": f"libresim-{v}-linux-x86_64-program.tar.gz",
+    """The packages of a version by install kind: first installs and updates use the same files."""
+    return {"macos": f"libresim-{v}-macos-universal.zip", "tar": f"libresim-{v}-linux-x86_64.tar.gz",
             "appimage": f"libresim-{v}-x86_64.AppImage"}
 
 
@@ -57,15 +57,12 @@ def payload(build: Path, v: str, notes: str, repo: str = REPO, downloads: str = 
         if not (build / name).is_file():
             raise SystemExit(f"make_manifest: {name} is missing in {build}: build the release first")
         packages[kind] = entry(build / name, base)
-    sid = (build / "scenery-id.txt").read_text().strip()
-    parts = sorted(build.glob(f"libresim-scenery-{sid}.tar.gz.*"))
-    if not parts:
-        raise SystemExit(f"make_manifest: no libresim-scenery-{sid}.tar.gz.* in {build}")
+    need = json.loads((build / "scenery-need.json").read_text())  # its files have their own release (scenery_pack.py)
     lines = note_lines(notes)
     if not lines:
         raise SystemExit("make_manifest: the notes have no '- ' lines: the game would show an empty card")
     return {"version": v, "date": date.today().isoformat(), "notes": lines, "page": f"{repo}/releases/tag/v{v}",
-            "scenery": {"id": sid, "files": [entry(p, base) for p in parts]}, "packages": packages}
+            "scenery": {"id": need["id"], "files": need["files"]}, "packages": packages}
 
 
 def sign(text: str, key: Path) -> str:

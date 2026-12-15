@@ -3,10 +3,10 @@ extends Control
 ## The badge icon of a question dialog (UI plan C dialogs option B, chosen 2026-12-08): a rounded square tinted with the
 ## dialog's tone and a line icon drawn in that tone (no image assets): "warn" (a triangle with !), "restart" (a circular
 ## arrow), "power", "screen", "cloud", "trash", "pad" (a gamepad),
-## "globe", "download", "check", "code" (the internet question and the update cards). Drawn once; nothing runs per frame.
+## "globe", "download", "check", "code" (the internet question, the update cards), "land", "folder" (the scenery card). Drawn once; nothing runs per frame.
 
 const SIZE := 56.0
-const KINDS := ["warn", "restart", "power", "screen", "cloud", "trash", "pad", "globe", "download", "check", "code"]
+const KINDS := ["warn", "restart", "power", "screen", "cloud", "trash", "pad", "globe", "download", "check", "code", "land", "folder"]
 
 var kind := "warn"
 var tone := ScenicTheme.WARN
@@ -84,6 +84,11 @@ func _draw() -> void:
 			draw_line(c + Vector2(-11, 12), c + Vector2(11, 12), tone, w, true)
 		"check":
 			draw_polyline(PackedVector2Array([c + Vector2(-10, 1), c + Vector2(-3, 8), c + Vector2(10, -7)]), tone, w, true)
+		"land":
+			draw_polyline(PackedVector2Array([c + Vector2(-13, 10), c + Vector2(-4, -5), c + Vector2(1, 3), c + Vector2(5, -2), c + Vector2(13, 10), c + Vector2(-13, 10)]), tone, w, true)
+			draw_arc(c + Vector2(8, -9), 2.6, 0.0, TAU, 16, tone, 2.0, true)
+		"folder":
+			draw_polyline(PackedVector2Array([c + Vector2(-12, 9), c + Vector2(-12, -9), c + Vector2(-4, -9), c + Vector2(-1, -5), c + Vector2(12, -5), c + Vector2(12, 9), c + Vector2(-12, 9)]), tone, w, true)
 		"code":
 			draw_polyline(PackedVector2Array([c + Vector2(-5, -7), c + Vector2(-12, 0), c + Vector2(-5, 7)]), tone, w, true)
 			draw_polyline(PackedVector2Array([c + Vector2(5, -7), c + Vector2(12, 0), c + Vector2(5, 7)]), tone, w, true)

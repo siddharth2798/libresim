@@ -3,7 +3,7 @@ extends RefCounted
 ## The list of the newest release, update.json on GitHub (written and signed by tools/package/make_manifest.py):
 ##   {"payload": "<JSON text>", "signature": "<base64 RSA-SHA256 of the payload>"}
 ## and in the payload: version, date, notes [lines], page (the release's web page), scenery {id, files}, packages
-## {"macos" | "tar": the program without scenery, "appimage": the whole file}. A file is {name, size, sha256, url}.
+## {"macos" | "tar" | "appimage": the package of that install}. A file is {name, size, sha256, url}.
 ## The fixed address below always leads to the release GitHub marks "Latest", so only game releases may carry that mark
 ## (other releases, such as the loader films, are made with --latest=false). Pure: no network here.
 
@@ -67,22 +67,25 @@ static func file_ok(f) -> bool:
 	return name_ok and sha_ok and float(f.get("size", 0)) > 0.0 and url.begins_with(downloads) and not url.contains("..")
 
 
-## What this install has to download: {files, bytes, scenery: "keep" | "new"}, or {} when the release has no package for it.
-## The scenery is most of the size and rarely changes: an install that has the same one keeps it. An AppImage is one
-## file, so it is always whole.
-static func plan(d: Dictionary, kind: String, scenery_id: String) -> Dictionary:
+## What this install has to download: {files, bytes, scenery: "keep" | "new", scenery_id}, or {} when the release has no
+## package for it. The scenery is most of the size and rarely changes: an install that has the same one keeps it.
+static func plan(d: Dictionary, kind: String, have_id: String) -> Dictionary:
 	if not d.get("packages", {}).has(kind):
 		return {}
 	var files := [d.packages[kind]]
-	var scenery := "keep"
-	if kind != "appimage":
-		var sc: Dictionary = d.get("scenery", {})
-		if str(sc.get("id", "")) != scenery_id or scenery_id == "":
-			if (sc.get("files", []) as Array).is_empty():
-				return {}
-			scenery = "new"
-			files.append_array(sc.files)
-	return {"files": files, "bytes": files.reduce(func(a, f): return a + int(f.size), 0), "scenery": scenery}
+	var sc: Dictionary = d.get("scenery", {})
+	var id := str(sc.get("id", ""))
+	var new := id != have_id or have_id == ""
+	if new:
+		if (sc.get("files", []) as Array).is_empty():
+			return {}
+		files.append_array(sc.files)
+	return {"files": files, "bytes": files.reduce(func(a, f): return a + int(f.size), 0), "scenery": "new" if new else "keep", "scenery_id": id}
+
+
+## "254 of 410 MB", "0.8 of 2.1 GB".
+static func part_text(done: int, total: int) -> String:
+	return "%.1f of %s" % [done / 1e9, size_text(total)] if total >= 1_000_000_000 else "%d of %s" % [roundi(done / 1e6), size_text(total)]
 
 
 static func size_text(bytes: int) -> String:

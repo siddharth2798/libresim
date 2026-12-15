@@ -1,13 +1,13 @@
 #!/bin/sh
 # Puts a downloaded version in the place of the installed one, on macOS and Linux. The game (core/update/update_stage.gd)
 # copies this file to user://updates/ and starts it just before it quits; nothing here runs while the game is open.
-#   swap.sh swap <game pid> <kind> <installed> <new> <keep|new scenery> <state file> <version> <open|leave>
+#   swap.sh swap <game pid> <kind> <installed> <new> <state file> <version> <open|leave>
 #     kind       macos: the .app | tar: the libresim/ folder | appimage: the file
-#     scenery    keep: move the installed data/ folder across (the new copy came without one) | new: it has its own
 #     open       start the new version and put the old one back if it does not report in; leave: swap only (on quit)
 #   swap.sh clean <installed>     delete the old copy a "leave" swap kept, once the new version has started
 # The state file tells the game what happened: "swapped V" (leave) or "trying V", then "started V" (written by the new version itself,
-# core/update/updates.gd) or "failed V <why>". Player files kept inside the install (recordings, override.cfg) move across.
+# core/update/updates.gd) or "failed V <why>". Player files kept inside the install (recordings, override.cfg,
+# a data/ folder of a hand-made build) move across; the scenery lives outside it (core/scenery/scenery_store.gd).
 # Tested by tools/package/test_update_swap.py. SWAP_TRIES (seconds to wait) and SWAP_OPEN (launcher) are for that test.
 set -u
 cd / || exit 1
@@ -18,8 +18,8 @@ if [ "${1:-}" = clean ]; then
 	[ -n "${2:-}" ] && [ -e "$2.libresim-old" ] && rm -rf "$2.libresim-old"
 	exit 0
 fi
-[ "${1:-}" = swap ] && [ $# -eq 9 ] || { say "usage: see the top of swap.sh"; exit 2; }
-pid=$2 kind=$3 target=$4 new=$5 scenery=$6 state=$7 version=$8 after=$9
+[ "${1:-}" = swap ] && [ $# -eq 8 ] || { say "usage: see the top of swap.sh"; exit 2; }
+pid=$2 kind=$3 target=$4 new=$5 state=$6 version=$7 after=$8
 old="$target.libresim-old"
 next="$target.libresim-new"
 tries=${SWAP_TRIES:-120}
@@ -55,12 +55,11 @@ give_up() { # the installed version is in place again
 }
 
 case $kind in
-	macos) data=Contents/Resources/data keep="Contents/Resources/recordings Contents/MacOS/override.cfg" ;;
-	tar) data=data keep="recordings override.cfg" ;;
-	appimage) data="" keep="" ;;
+	macos) keep="Contents/Resources/data Contents/Resources/recordings Contents/MacOS/override.cfg" ;;
+	tar) keep="data recordings override.cfg" ;;
+	appimage) keep="" ;;
 	*) say "unknown kind $kind"; exit 2 ;;
 esac
-[ "$scenery" = keep ] && [ -n "$data" ] && keep="$data $keep"
 
 carry() { # <from> <to>: move the kept paths that exist in <from> and not in <to>
 	for p in $keep; do
@@ -96,7 +95,7 @@ back() { # put the old version back, with everything that was moved out of it
 
 if [ "$kind" != appimage ] && ! carry "$old" "$target"; then
 	back
-	give_up "The scenery could not be moved."
+	give_up "Your files could not be moved."
 fi
 if [ "$after" = leave ]; then
 	put "swapped $version"

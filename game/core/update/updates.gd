@@ -102,6 +102,7 @@ func _after_swap() -> void:
 		if words[0] == "swapped":  # the old copy a swap on quit kept; after "trying" the script still runs and deletes it itself
 			UpdateStage.clean(install, _path(""))
 		_remove(words[1])
+		WorkerThreadPool.add_task(SceneryStore.clean_others.bind(str(SceneryStore.need().get("id", ""))))  # the version before has gone, and so may its scenery
 	elif words.size() >= 2 and words[0] == "failed":
 		rolled_back = words[1]
 		_put("skip", words[1])
@@ -111,7 +112,7 @@ func _after_swap() -> void:
 
 func _remove(v: String) -> void:
 	if not AppVersion.parse(v).is_empty():
-		WorkerThreadPool.add_task(UpdateStage.remove_tree.bind(_path(v)))
+		WorkerThreadPool.add_task(SceneryStore.remove_tree.bind(_path(v)))
 
 
 ## The version found earlier shows again without asking GitHub (the signature is checked again).
@@ -274,7 +275,7 @@ func before_quit() -> void:
 func _hand_over(reopen: bool) -> bool:
 	if _handed:
 		return true
-	_handed = UpdateStage.hand_over(install, _new, str(plan.scenery), _path(""), _path("state"), version(), reopen)
+	_handed = UpdateStage.hand_over(install, _new, _path(""), _path("state"), version(), reopen)
 	if not _handed:
 		_set_state("failed", "The update could not be started.")
 	return _handed

@@ -1,8 +1,7 @@
 extends Control
 ## Start screen (main scene). Home asks one question, Free flight or Training?, and each choice shows only its own path:
-##   Free flight  scenic_flow.gd: the region map with four tabs (Where, Aircraft, Conditions,
-##                Extras) and the Fly bar. The choices go into the Session autoload and are
-##                remembered for next time.
+##   Free flight  scenic_flow.gd: the region map with four tabs (Where, Aircraft, Conditions, Extras) and the Fly
+##                bar. The choices go into the Session autoload and are remembered for next time.
 ##   Training,    the region map with the lessons (or challenges) pinned and listed beside it, and
 ##   Challenges   Start lesson / Start challenge (lesson_map_page.gd with training_page.gd / challenges_page.gd).
 ## Saved flights, Controls and Options open from the home screen and Credits from the top bar, each a sheet
@@ -12,6 +11,7 @@ extends Control
 const FLIGHT := "res://world/flight.tscn"
 const BG := "res://ui/menu/menu_bg.jpg"
 const TopBar := preload("res://ui/menu/start_top_bar.gd")
+const SceneryScreen := preload("res://ui/menu/scenery_screen.gd")
 const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
 const Home := preload("res://ui/menu/home_screen.gd")
 ## Single-page screens: name -> [title, page script, prompt]: Training and Challenges on the region map (LessonMapPage), the others sheets (SheetFrame).
@@ -45,7 +45,7 @@ var pilot_flow: PilotFlow  # which screen a launch opens on, the pilot tiles pag
 
 
 func _ready() -> void:
-	if _resume_after_restart():
+	if SceneryScreen.detour(get_tree()) or _resume_after_restart():  # a packaged game gets its scenery first
 		return
 	if Session.skip_menu:
 		_boot_flight()
@@ -290,7 +290,7 @@ func _load_flight(text: String) -> void:
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
-	if not e.pressed or e.echo or e.keycode != KEY_ESCAPE or cur == "home":
+	if not e.pressed or e.echo or e.keycode != KEY_ESCAPE or cur in ["", "home"]:
 		return
 	if get_viewport().gui_get_focus_owner() is LineEdit:  # Esc leaves the text box first
 		get_viewport().gui_release_focus()

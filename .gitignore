@@ -16,6 +16,7 @@ game/ui/loader/*/
 # ---- build and release output (tools/package/make_release.sh, flatpak, exports) ----
 build/
 dist/
+game/core/scenery/need.json
 *.pck
 *.apk
 *.aab

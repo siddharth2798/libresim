@@ -14,7 +14,7 @@ finish-args:
   - --socket=pulseaudio
   - --device=dri
   - --device=input      # joysticks / yokes
-  - --env=FREESIM_DATA=/app/lib/libresim/data
+  - --share=network     # the scenery on the first start, and what the player allows (new versions, live weather)
 modules:
   - name: libresim
     buildsystem: simple

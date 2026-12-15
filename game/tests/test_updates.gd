@@ -85,8 +85,8 @@ func test_packaging_files_have_the_same_version() -> String:
 		if not FileAccess.get_file_as_string("res://../packaging/flatpak/" + p[0]).contains(p[1]):
 			return "packaging/flatpak/%s does not say %s" % p
 	for s in ["preset.0", "preset.1"]:
-		if not str(cf.get_value(s, "include_filter", "")).contains("core/update/*.sh"):
-			return "%s leaves the updater's scripts out of the package" % s
+		if not str(cf.get_value(s, "include_filter", "")).contains("core/update/*.sh,core/scenery/need.json"):
+			return "%s leaves the updater's scripts or the scenery's list out of the package" % s
 	return ""
 
 
@@ -125,8 +125,8 @@ func test_the_same_scenery_is_not_downloaded_again() -> String:
 		return "the installed scenery is the release's: program only, got %s" % same
 	if other.scenery != "new" or other.bytes != 11400 or other.files.size() != 3:
 		return "another scenery: program and both parts, got %s" % other
-	if app.bytes != 9000 or app.files.size() != 1:
-		return "an AppImage is one whole file, got %s" % app
+	if app.bytes != 9000 or app.scenery != "keep" or other.scenery_id != "s1":
+		return "an AppImage keeps the same scenery too, got %s" % app
 	return "" if UpdateFeed.plan(d, "flatpak", "s1").is_empty() else "no package, no plan"
 
 
@@ -230,8 +230,8 @@ func _write(path: String, text: String) -> void:
 
 
 func test_swap_arguments_match_the_script() -> String:
-	var a := UpdateStage.swap_args("s.sh", 7, {"kind": "tar", "target": "/x"}, "/n", "keep", "/st", "9.9.9", false)
-	if a != PackedStringArray(["s.sh", "swap", "7", "tar", "/x", "/n", "keep", "/st", "9.9.9", "leave"]):
+	var a := UpdateStage.swap_args("s.sh", 7, {"kind": "tar", "target": "/x"}, "/n", "/st", "9.9.9", false)
+	if a != PackedStringArray(["s.sh", "swap", "7", "tar", "/x", "/n", "/st", "9.9.9", "leave"]):
 		return "arguments: %s" % [a]
 	for s in ["swap.sh", "unpack.sh"]:
 		if not FileAccess.get_file_as_string(UpdateStage.DIR + s).begins_with("#!/bin/sh"):

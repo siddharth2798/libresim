@@ -34,6 +34,7 @@ func teardown() -> void:
 	Updates.release = {}
 	Updates.plan = {}
 	Updates.state = "idle"
+	Updates.on_quit = false  # Esc on the "ready" card is "When I quit"
 	Updates.rolled_back = ""
 	UserOptions._v["internet"] = _keep.internet
 	Session.skip_menu = _keep.skip

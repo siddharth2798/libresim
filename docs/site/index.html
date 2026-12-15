@@ -668,7 +668,14 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><code>libresim-&lt;v&gt;-source.tar.gz</code></td><td>The matching source code</td></tr>
   </tbody>
 </table></div>
-<p class="note"><span class="label">macOS</span>The app is not notarised. The first time, right-click it and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/libresim.app</code>. On a Mac a joystick works only when the two variables <code>SDL_JOYSTICK_MFI=0</code> and <code>SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1</code> are set; the app, <code>run.sh</code> and <code>Start libresim.command</code> set them for you.</p>
+<h4 id="install-scenery">The first start: the scenery</h4>
+<p>The download is small (about 250 to 275 MB) because the scenery comes separately. The first time you open the game, one card asks for it:</p>
+<ul>
+  <li><strong>Download scenery</strong> fetches about 2 GB from github.com, once. GitHub sees your IP address. You can pause or quit; it carries on from there next time. You need about 5 GB free while it installs, and 2.6 GB after that.</li>
+  <li><strong>I have the file</strong> is for a computer without internet. The card names the file. Download it from the libresim releases page on another computer, bring it over and choose it.</li>
+</ul>
+<p>When it is ready, the game opens by itself. The scenery stays when the game is updated or deleted. To remove it, use <strong>Show folder</strong> in Options, Internet.</p>
+<p class="note"><span class="label">macOS</span>The app is not notarised. Open it once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. Or run <code>xattr -dr com.apple.quarantine /Applications/libresim.app</code>. On a Mac a joystick works only when the two variables <code>SDL_JOYSTICK_MFI=0</code> and <code>SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1</code> are set; the app, <code>run.sh</code> and <code>Start libresim.command</code> set them for you.</p>
 <p>There is no Windows build yet. Command-line options work in every package: <code>./libresim.sh -- --airport=VABB --stand</code>. The AppImage takes them directly.</p>
 
 <h3 id="install-quick">From the project folder</h3>
@@ -1980,7 +1987,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
 <ul>
   <li>When there is a new version, a small pill shows in the top bar of the home screen. It never shows in flight. Press it to read what is new.</li>
-  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. The scenery is downloaded again only when it changed (the AppImage is always one whole file).</li>
+  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. The scenery is downloaded again only when it changed.</li>
   <li><strong>Restart and update</strong> closes the game, puts the new version in and opens it. <strong>When I quit</strong> does it the next time you leave. Pilots, saved flights, settings and recordings stay. If the new version does not start after a restart, the old one is put back.</li>
   <li><strong>Skip this version</strong> hides the pill until the next one. <strong>Check now</strong> in Options brings it back.</li>
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>
@@ -2075,7 +2082,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3>Can I fly online, or with today's weather?</h3>
 <p>There is no multiplayer and no live traffic. Live weather is optional and sends only a station id or a coarse position (<a href="#weather-live">Live weather</a>).</p>
 <h3>Where are my files?</h3>
-<p>In the Godot user folder: <code>last_flight.json</code>, key and joystick bindings, <code>options.cfg</code>, <code>audio.cfg</code>, <code>graphics.cfg</code>, <code>saves/</code> and <code>liveries/</code>. On Linux, <code>~/.local/share/godot/app_userdata/libresim/</code>.</p>
+<p>In the Godot user folder: <code>last_flight.json</code>, key and joystick bindings, <code>options.cfg</code>, <code>audio.cfg</code>, <code>graphics.cfg</code>, <code>saves/</code> and <code>liveries/</code>, and in a packaged game the <code>scenery/</code>. On Linux, <code>~/.local/share/godot/app_userdata/libresim/</code>.</p>
 <h3>What is not in the sim yet?</h3>
 <p>A Cessna autopilot, spoken ATC with real radio sounds, other traffic in the circuit, and parts of the airliner: predicted climb and descent paths (VNAV), EXPED, the automatic knots-to-Mach changeover, and the finer points of the autoland (one-autopilot landings, CAT 2, decision heights and monitors). Instrument approaches other than the ILS (VOR, NDB, RNAV) and approach charts are not in the sim either. Airliner limits: <a href="#a320-ap-limits">OPS 3</a>.</p>
 </section>

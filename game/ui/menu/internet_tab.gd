@@ -27,6 +27,23 @@ func _ready() -> void:
 	add_child(daily)
 	add_child(MenuTheme.note("Live weather is turned on for a flight, on the Conditions page. It asks first and names the sites it uses."))
 	add_child(MenuTheme.heading("Version"))
+	_line = MenuTheme.note("")
+	news_btn = _pill("What's new", _news)
+	check_btn = _pill("Check now", func(): Updates.check(true))
+	_row("libresim " + AppVersion.current(), _line, [news_btn, check_btn])
+	var need := SceneryStore.need()
+	if not need.is_empty():  # a packaged game: its scenery lies outside the app, so deleting the app leaves it
+		add_child(MenuTheme.heading("Scenery"))
+		_row("Mumbai to Kochi, " + UpdateFeed.size_text(int(need.get("bytes", 0))), MenuTheme.note("Kept apart from the game, so updates stay small. Deleting the game does not delete it."),
+			[_pill("Show folder", func(): OS.shell_show_in_file_manager(SceneryStore.folder(str(need.id))))])
+	add_child(MenuTheme.note("Installed as: %s." % UpdateInstall.label(str(Updates.install.get("kind", "")))))
+	Updates.changed.connect(_sync)
+	visibility_changed.connect(_sync)
+	_sync()
+
+
+## A faint box: a title with a line under it, and buttons at the right.
+func _row(title: String, line_: Label, buttons: Array) -> void:
 	var box := PanelContainer.new()
 	box.add_theme_stylebox_override("panel", MenuTheme.box(Color(1, 1, 1, 0.05), 12, Color(0, 0, 0, 0), 14.0))
 	add_child(box)
@@ -37,26 +54,22 @@ func _ready() -> void:
 	col.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(col)
 	var v := Label.new()
-	v.text = "libresim " + AppVersion.current()
+	v.text = title
 	v.add_theme_font_override("font", MenuTheme.font("medium"))
 	col.add_child(v)
-	_line = MenuTheme.note("")
-	col.add_child(_line)
-	news_btn = Button.new()
-	news_btn.text = "What's new"
-	news_btn.pressed.connect(_news)
-	check_btn = Button.new()
-	check_btn.text = "Check now"
-	check_btn.pressed.connect(func(): Updates.check(true))
-	for b in [news_btn, check_btn]:
-		ScenicTheme.style_pill(b, false)
-		b.custom_minimum_size = Vector2(0, 38)
-		b.size_flags_vertical = SIZE_SHRINK_CENTER
+	col.add_child(line_)
+	for b in buttons:
 		row.add_child(b)
-	add_child(MenuTheme.note("Installed as: %s." % UpdateInstall.label(str(Updates.install.get("kind", "")))))
-	Updates.changed.connect(_sync)
-	visibility_changed.connect(_sync)
-	_sync()
+
+
+func _pill(text: String, what: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.pressed.connect(what)
+	ScenicTheme.style_pill(b, false)
+	b.custom_minimum_size = Vector2(0, 38)
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	return b
 
 
 func _on_net(on: bool) -> void:

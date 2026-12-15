@@ -1,5 +1,5 @@
 class_name UpdateCard
-extends Control
+extends StepCard
 ## The card behind the home screen's update pill: what is new, then the download, then "Restart and update". One card that is
 ## rebuilt when the updater (autoload Updates) moves on; while it downloads only the bar and the two numbers change. Where
 ## the game cannot replace itself (a source folder, a Flatpak, no write access) it says what to do instead.
@@ -9,11 +9,7 @@ signal closed
 
 const COMMANDS := "git pull\n./run.sh"
 
-var buttons: Array[Button] = []
 var view := ""
-var _bar: ProgressBar
-var _size_l: Label
-var _left_l: Label
 var _t0 := 0
 var _from := -1
 
@@ -50,67 +46,60 @@ func _now() -> String:
 
 
 func _build() -> void:
-	for c in get_children():
-		c.queue_free()
-	buttons.clear()
-	_bar = null
 	view = _now()
-	var v := ConfirmCard.frame(self, 460.0)
+	var v := begin()
 	var ver := Updates.version()
 	match view:
 		"news": _news(v, ver)
 		"source": _source(v, ver)
 		"flatpak":
-			_head(v, "download", "libresim %s is out" % ver, "This copy is a Flatpak. Update it with your software centre, or with: flatpak update org.freesim.FreeSim")
-			_add(v, "What's new", true, _open_page)
-			_add(v, "Later", false, _close, true)
+			head(v, "download", "libresim %s is out" % ver, "This copy is a Flatpak. Update it with your software centre, or with: flatpak update org.freesim.FreeSim")
+			add(v, "What's new", true, _open_page)
+			add(v, "Later", false, _close, true)
 		"by_hand":
-			_head(v, "download", "libresim %s is out" % ver, _why_by_hand())
+			head(v, "download", "libresim %s is out" % ver, _why_by_hand())
 			_notes(v)
-			_add(v, "Open the download page", true, _open_page)
-			_add(v, "Later", false, _close, true)
+			add(v, "Open the download page", true, _open_page)
+			add(v, "Later", false, _close, true)
 		"downloading", "held": _progress(v, ver)
 		"unpacking":
-			_head(v, "download", "Getting %s ready" % ver, "Unpacking the download. This takes a moment.")
-			_add(v, "Keep going in the background", false, _close, true)
+			head(v, "download", "Getting %s ready" % ver, "Unpacking the download. This takes a moment.")
+			add(v, "Keep going in the background", false, _close, true)
 		"ready":
-			_head(v, "check", "%s is ready" % ver, "Downloaded and checked. libresim closes, updates and opens again. Pilots, saved flights and settings are kept.", ScenicTheme.OK)
-			_add(v, "Restart and update", true, func(): Updates.install_now())
-			_add(v, "When I quit", false, func():
+			head(v, "check", "%s is ready" % ver, "Downloaded and checked. libresim closes, updates and opens again. Pilots, saved flights and settings are kept.", ScenicTheme.OK)
+			add(v, "Restart and update", true, func(): Updates.install_now())
+			add(v, "When I quit", false, func():
 				Updates.install_on_quit()
 				_close(), true)
 		"failed":
-			_head(v, "warn", "The update stopped", Updates.error + " Your version has not changed.", ScenicTheme.WARN)
-			_add(v, "Try again", true, func(): Updates.download())
-			_add(v, "Later", false, _close, true)
+			head(v, "warn", "The update stopped", Updates.error + " Your version has not changed.", ScenicTheme.WARN)
+			add(v, "Try again", true, func(): Updates.download())
+			add(v, "Later", false, _close, true)
 		"rolled_back":
-			_head(v, "warn", "%s did not start" % Updates.rolled_back, "The version you had is back in place, with everything in it. This update is skipped; the next one is offered as usual.", ScenicTheme.WARN)
-			_add(v, "OK", true, _close, true)
-	ConfirmCard.trap_focus(buttons)
-	buttons[0].grab_focus.call_deferred()
+			head(v, "warn", "%s did not start" % Updates.rolled_back, "The version you had is back in place, with everything in it. This update is skipped; the next one is offered as usual.", ScenicTheme.WARN)
+			add(v, "OK", true, _close, true)
+	finish()
 
 
 func _news(v: VBoxContainer, ver: String) -> void:
-	var same: bool = Updates.plan.scenery == "keep" and Updates.install.kind != "appimage"
-	_head(v, "download", "libresim %s" % ver, "You have %s. Download: %s.%s" % [AppVersion.current(), UpdateFeed.size_text(int(Updates.plan.bytes)),
-		" The scenery has not changed, so it is kept." if same else ""])
+	head(v, "download", "libresim %s" % ver, "You have %s. Download: %s.%s" % [AppVersion.current(), UpdateFeed.size_text(int(Updates.plan.bytes)),
+		" The scenery has not changed, so it is kept." if Updates.plan.scenery == "keep" else " It brings new scenery."])
 	_notes(v)
-	_add(v, "Download update", true, func(): Updates.download())
-	_add(v, "Later", false, _close, true)
-	_add(v, "Skip this version", false, func():
+	add(v, "Download update", true, func(): Updates.download())
+	add(v, "Later", false, _close, true)
+	add(v, "Skip this version", false, func():
 		Updates.skip()
 		_close())
 	_add_link(v)
 
 
 func _source(v: VBoxContainer, ver: String) -> void:
-	_head(v, "code", "libresim %s is out" % ver, "You run libresim from its source folder. Update it there:")
-	var l := ConfirmCard.body(v, COMMANDS)
-	l.add_theme_color_override("font_color", ScenicTheme.TEXT)
-	_add(v, "Copy the commands", true, func():
+	head(v, "code", "libresim %s is out" % ver, "You run libresim from its source folder. Update it there:")
+	ConfirmCard.body(v, COMMANDS).add_theme_color_override("font_color", ScenicTheme.TEXT)
+	add(v, "Copy the commands", true, func():
 		DisplayServer.clipboard_set(COMMANDS)
 		buttons[0].text = "Copied")
-	_add(v, "Later", false, _close, true)
+	add(v, "Later", false, _close, true)
 	_add_link(v)
 
 
@@ -123,77 +112,30 @@ func _why_by_hand() -> String:
 
 
 func _progress(v: VBoxContainer, ver: String) -> void:
-	var held := view == "held"
-	_head(v, "download", "Downloading %s" % ver, "Paused while you fly." if held else "")
-	_bar = ProgressBar.new()
-	_bar.show_percentage = false
-	_bar.custom_minimum_size = Vector2(0, 8)
-	for k in [["background", Color(1, 1, 1, 0.14)], ["fill", ScenicTheme.ACCENT]]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = k[1]
-		s.set_corner_radius_all(4)
-		_bar.add_theme_stylebox_override(k[0], s)
-	v.add_child(_bar)
-	var row := HBoxContainer.new()
-	v.add_child(row)
-	_size_l = ConfirmCard.body(row, "")
-	_left_l = ConfirmCard.body(row, "")
-	for l in [_size_l, _left_l]:
-		l.custom_minimum_size.x = 0
-		l.size_flags_horizontal = SIZE_EXPAND_FILL
-		l.add_theme_font_size_override("font_size", 14)
-	_size_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	_left_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	head(v, "download", "Downloading %s" % ver, "Paused while you fly." if view == "held" else "")
+	bar(v)
 	_from = -1
 	_on_progress(Updates.done, int(Updates.plan.get("bytes", 1)))
-	_add(v, "Keep downloading in the background", false, _close, true)
-	_add(v, "Cancel download", false, func():
+	add(v, "Keep downloading in the background", false, _close, true)
+	add(v, "Cancel download", false, func():
 		Updates.cancel()
 		_close())
 
 
 func _on_progress(done: int, total: int) -> void:
-	if _bar == null:
+	if not view in ["downloading", "held"]:
 		return
 	if _from < 0:
 		_from = done
 		_t0 = Time.get_ticks_msec()
-	_bar.value = 100.0 * done / maxf(total, 1.0)
-	_size_l.text = "%d of %s" % [roundi(done / 1e6), UpdateFeed.size_text(total)]
-	_left_l.text = left_text(done - _from, total - done, (Time.get_ticks_msec() - _t0) / 1000.0)
-
-
-## "about 3 min left" from the bytes of the last `s` seconds; "" before there is anything to go by (pure, tested).
-static func left_text(got: int, rest: int, s: float) -> String:
-	if got <= 0 or s < 1.0:
-		return ""
-	var t := rest / (got / s)
-	return "less than a minute left" if t < 60.0 else "about %d min left" % roundi(t / 60.0)
-
-
-func _head(v: VBoxContainer, icon: String, title: String, text: String, tone := ScenicTheme.ACCENT) -> void:
-	v.add_child(DialogIcon.new(icon, tone))
-	ConfirmCard.heading(v, title)
-	if text != "":
-		ConfirmCard.body(v, text).custom_minimum_size.x = 400.0
+	set_bar(done / maxf(total, 1.0), UpdateFeed.part_text(done, total),
+		left_text(done - _from, total - done, (Time.get_ticks_msec() - _t0) / 1000.0))
 
 
 func _notes(v: VBoxContainer) -> void:
 	var lines: Array = Updates.release.get("notes", [])
-	if lines.is_empty():
-		return
-	var box := PanelContainer.new()
-	box.add_theme_stylebox_override("panel", MenuTheme.box(Color(1, 1, 1, 0.05), 10))
-	v.add_child(box)
-	var l := ConfirmCard.body(box, "\n".join(lines.map(func(n): return "•  " + n)))
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY - 1)
-
-
-func _add(v: VBoxContainer, text: String, primary: bool, what: Callable, esc := false) -> void:
-	var b := ConfirmCard.stack_button(v, text, primary, ScenicTheme.ACCENT, "Esc" if esc else "")
-	b.pressed.connect(what)
-	buttons.append(b)
+	if not lines.is_empty():
+		box(v, "\n".join(lines.map(func(n): return "•  " + n)))
 
 
 func _add_link(v: VBoxContainer) -> void:
@@ -213,14 +155,3 @@ func _close() -> void:
 	Updates.rolled_back = ""
 	Updates.changed.emit()
 	closed.emit()
-
-
-func _input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE and is_visible_in_tree():
-		get_viewport().set_input_as_handled()
-		_close()
-
-
-func _unhandled_key_input(_e: InputEvent) -> void:
-	if is_visible_in_tree():
-		get_viewport().set_input_as_handled()

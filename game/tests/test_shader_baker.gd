@@ -1,7 +1,10 @@
 extends RefCounted
-## Every export preset bakes its shaders (export_presets.cfg shader_baker/enabled, Godot 4.5+), so a fresh install does
-## not compile them on the first start. The baker only runs for Forward+ / Mobile on a RenderingDevice driver, never for a
-## dedicated server export; tools/package/make_release.sh exports with a GPU so it can bake (docs/USAGE.md "Packaging").
+## The Linux export bakes its shaders (export_presets.cfg shader_baker/enabled, Godot 4.5+), so a fresh install does not
+## compile them on the first start. The macOS export must not: the packaged app of 2026-12-15 (Godot 4.7.2, Metal) could not
+## read one of them back ("Not enough bytes for uniform in shader container") and crashed as a flight began; without them
+## it flies, and so do the Linux package's Vulkan shaders. Try again with a newer Godot by starting a flight in the built
+## app. The baker only runs for Forward+ / Mobile on a RenderingDevice driver, never for a dedicated server export;
+## tools/package/make_release.sh exports with a GPU so it can bake (docs/USAGE.md "Packaging").
 
 const PRESETS := "res://export_presets.cfg"
 
@@ -17,7 +20,7 @@ func _sections() -> Array:
 	return out
 
 
-func test_every_export_preset_bakes_shaders() -> String:
+func test_linux_bakes_shaders_and_macos_does_not() -> String:
 	var secs := _sections()
 	if secs.is_empty():
 		return "no export presets in " + PRESETS
@@ -27,8 +30,9 @@ func test_every_export_preset_bakes_shaders() -> String:
 		var name := str(cf.get_value(sec, "name", sec))
 		if not cf.has_section(sec + ".options"):
 			return "%s has no options section" % name
-		if cf.get_value(sec + ".options", "shader_baker/enabled", false) != true:
-			return "%s: shader_baker/enabled is not true" % name
+		var want := str(cf.get_value(sec, "platform", "")) != "macOS"
+		if cf.get_value(sec + ".options", "shader_baker/enabled", false) != want:
+			return "%s: shader_baker/enabled should be %s" % [name, want]
 		if cf.get_value(sec, "dedicated_server", false):
 			return "%s is a dedicated server export: the baker skips those" % name
 	return ""
