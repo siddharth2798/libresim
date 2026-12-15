@@ -22,6 +22,22 @@ func test_generic_c172_is_one_engine_two_tanks() -> String:
 	return ""
 
 
+## Nothing in a flight model may hold a counted reference back to its owner: the Caravan's engine and propeller held each
+## other, so every one loaded stayed in memory.
+func test_every_flight_model_is_freed_when_dropped() -> String:
+	for id in AircraftDef.list_ids():
+		var f := FDM.new(AircraftDef.load_def(id))
+		var parts := {"FDM": weakref(f), "gear": weakref(f.gear), "damage": weakref(f.damage)}
+		for i in f.units.size():
+			parts["engine %d" % (i + 1)] = weakref(f.units[i].engine)
+			parts["propeller / fan %d" % (i + 1)] = weakref(f.units[i].thruster)
+		f = null
+		for part in parts:
+			if parts[part].get_ref() != null:
+				return "%s: the %s is still in memory after its flight model was dropped (a reference cycle)" % [id, part]
+	return ""
+
+
 # --- AircraftDef --------------------------------------------------------------
 
 func test_generic_aircraft_def() -> String:

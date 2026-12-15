@@ -61,6 +61,31 @@ func test_c172_limits_in_degrees() -> String:
 	return "" if _folded(h) else "C172 at 11 degrees of drift should fold the gear: %s" % [h.damage.events]
 
 
+func test_c208_limits_in_degrees() -> String:
+	# the same as the C172's ("Damage model as the C172", c208 limits note), at the Caravan's touchdown speed of about 62 kt
+	var d := AircraftDef.load_def("c208").section("damage")
+	if not d.has("side_damage_deg") or not d.has("side_collapse_deg"):
+		return "the Caravan states no slip-angle limits of its own (it flies on Damage.DEFAULTS)"
+	var f := _touch("c208", 32.0, 7.0)
+	if _hurt(f) or _folded(f):
+		return "C208 at 7 degrees of drift is under the damage limit: %s" % [f.damage.events]
+	var g := _touch("c208", 32.0, 9.0)
+	if not _hurt(g) or _folded(g):
+		return "C208 at 9 degrees of drift is damage, not a fold: %s" % [g.damage.events]
+	var h := _touch("c208", 32.0, 11.0)
+	return "" if _folded(h) else "C208 at 11 degrees of drift should fold the gear: %s" % [h.damage.events]
+
+
+## A key the damage model does not know is ignored without a word: the Caravan kept the old side_damage_ms for a while.
+func test_every_damage_key_is_read() -> String:
+	var known: Array = Damage.DEFAULTS.keys() + ["prop_hubs_m"]  # prop_hubs_m: fdm/power_unit.gd
+	for id in AircraftDef.list_ids():
+		for k in AircraftDef.load_def(id).section("damage"):
+			if not k in known and not str(k).begins_with("_"):
+				return "%s aircraft.json damage.%s: nothing reads this key (known: %s)" % [id, k, ", ".join(known)]
+	return ""
+
+
 func test_the_angle_does_not_depend_on_the_speed() -> String:
 	# the same slip at half the speed is the same verdict (the old rule judged 2.4 m/s against 3 m/s)
 	for v in [20.0, 40.0, 70.0]:

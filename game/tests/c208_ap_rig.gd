@@ -36,7 +36,8 @@ func _init(nav_db: NavDatabase, east: float, north: float, alt_m: float, heading
 	var def := AircraftDef.load_def("c208")
 	var rig := C208Rig.new(float(o.get("mass_kg", 3600.0)))
 	f = rig.f
-	f.ground_height = func(_n: float, _e: float) -> float: return ground_m
+	var h := ground_m  # a local: a callback that reads a member holds this rig, which holds f (never freed)
+	f.ground_height = func(_n: float, _e: float) -> float: return h
 	node = FdmNode.new()
 	node.fdm = f
 	var defaults: Dictionary = def.section("controls").get("defaults", {})

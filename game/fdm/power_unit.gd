@@ -33,9 +33,10 @@ static func from_config(cfg: Dictionary, hubs: Array = []) -> Array[PowerUnit]:
 				u.thruster = TurbineThruster.new(t)
 			"turboprop":  # free turbine + governed, reversible propeller (C208B)
 				var tp := EngineTurboprop.new(ec)
-				tp.prop = PropellerGoverned.new(ec.propeller, ec, tp)
+				var gp := PropellerGoverned.new(ec.propeller, ec, tp)
+				tp.prop = gp  # a weak reference: u.thruster is what keeps the propeller
 				u.engine = tp
-				u.thruster = tp.prop
+				u.thruster = gp
 			_:
 				u.engine = EnginePiston.new(ec)
 				u.thruster = Propeller.new(ec.propeller, ec)

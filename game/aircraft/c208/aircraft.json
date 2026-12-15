@@ -46,7 +46,7 @@
 			"fuel_gal": {"min": 0.0, "max": 168.0, "green": [25.0, 168.0]}
 		}
 	},
-	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_ms": 3.0, "side_collapse_ms": 5.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.04, 0.0, 1.8]]},
+	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.04, 0.0, 1.8]]},
 	"systems": {
 		"_doc": "Electrical (systems/electrical.gd): 28 V starter-generator, 200 A, online above ~46 % Ng (alt_source ng: alt_rpm_* are % Ng), nothing while cranking; 75 A standby alternator (controls/electrical/standby_alt); 24 V 42 Ah battery. Fuel (systems/fuel.gd): both wing tanks feed through their valves and the firewall shutoff; the reservoir keeps the engine running about 2 minutes. Vacuum: bleed-air ejector, full suction from 50 % Ng (the standby attitude indicator). Approx.",
 		"pitot_static": {"_doc": "Position error KIAS - KCAS against KCAS, the 208B POH Fig 5-1 airspeed calibration (normal static source, 8,750 lb, all flap settings read together): 85 KCAS = 80 KIAS flaps up, 74 KCAS = 70 KIAS flaps 20, 100 KCAS and above read true.", "pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 180.0], "pos_err_dkt": [-8.0, -7.0, -5.0, -2.0, -1.0, 0.0, 0.0]},

@@ -66,7 +66,12 @@ var starter_motor := false
 var ignition := false
 var sep_bypass := false
 # state
-var prop: PropellerGoverned  # set by PowerUnit
+var prop: PropellerGoverned:  # set and owned by PowerUnit; weak, as it holds this engine (a cycle would free neither)
+	get:
+		return _prop.get_ref() as PropellerGoverned if _prop != null else null
+	set(v):
+		_prop = weakref(v) if v != null else null
+var _prop: WeakRef
 var ng := 0.0  # gas generator speed, fraction of 100 %
 var itt_k := 288.15
 var gas_w := 0.0  # gas power to the power turbine, W
