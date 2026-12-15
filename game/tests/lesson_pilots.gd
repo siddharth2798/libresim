@@ -43,7 +43,10 @@ static func landing(p: Node, dt: float) -> void:
 		pl.pitch_tgt = clampf(4.0 - since * 1.5, 0.0, 4.0)  # let the nose down gently
 		pl.roll_tgt = 0.0
 		pl.hdg_tgt = rwy_hdg
-		var b := 1.0 if (since > 2.5 and pilot != "nobrake") else 0.0
+		var short_field := bool(LandingAids.targets(p).stop)  # graded on the stop: flaps up, brakes once the wheels are firm
+		if short_field and pilot != "nobrake" and s.wow > 0.5 and s.along > 0.0:  # on the runway, not a touch short of it
+			Props.set_v("controls/flaps", 0)
+		var b := 1.0 if (since > (1.0 if short_field else 2.5) and pilot != "nobrake") else 0.0
 		Props.set_v("controls/brake_left", b)
 		Props.set_v("controls/brake_right", b)
 		return

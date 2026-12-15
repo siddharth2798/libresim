@@ -168,6 +168,7 @@ static func approach(p: Node, s: Dictionary, st: Dictionary, dt: float) -> void:
 	pl.pitch_tgt = clampf(pl.pitch_tgt + PITCH_PER_POWER * (float(st.get("thr_cmd", thr_path)) - thr_path), -12.0, 12.0)
 	if not st.has("aim"):
 		st.aim = aim(p.ts._lesson)
+		st.late = LandingAids.late_point(p.ts._lesson)  # the flare puts it down from here (LandingAids.flare_sink)
 	var along := float(s.along)
 	var h_path := maxf(float(st.aim) - along, 0.0) * tan(deg_to_rad(3.0))
 	h_path = maxf(h_path, LandingAids.ground_ahead_height(p, along))  # over a hill short of the runway
