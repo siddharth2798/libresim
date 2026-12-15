@@ -54,6 +54,7 @@ const FILES := {
 	"sounds": "sounds/", "preview": "preview.jpg", "planform": "models/planform.json",
 }
 
+static var left_out: Array = []  # tests only: ids to treat as not installed (call clear_cache after changing it)
 static var _cache := {}
 static var _previews := {}
 
@@ -69,12 +70,13 @@ static func load_def(aircraft_id: String) -> AircraftDef:
 	if _cache.has(aircraft_id):
 		return _cache[aircraft_id]
 	var d := ROOT + aircraft_id
-	if not FileAccess.file_exists(d + "/aircraft.json"):
+	if not installed(aircraft_id):
 		if aircraft_id == DEFAULT_ID:
 			push_error("AircraftDef: no %s/aircraft.json" % d)
 			return null
 		push_warning("AircraftDef: unknown aircraft '%s', using %s" % [aircraft_id, DEFAULT_ID])
-		return load_def(DEFAULT_ID)
+		_cache[aircraft_id] = load_def(DEFAULT_ID)  # asked for many times a frame in flight: say it once
+		return _cache[aircraft_id]
 	var j = JSON.parse_string(FileAccess.get_file_as_string(d + "/aircraft.json"))
 	var def := make(aircraft_id, j if j is Dictionary else {}, d)
 	_cache[aircraft_id] = def
@@ -99,14 +101,16 @@ static func make(aircraft_id: String, aircraft_data: Dictionary, folder: String,
 
 ## Ids of every installed aircraft (a folder with an aircraft.json), sorted.
 static func list_ids() -> Array:
-	var out := []
 	var d := DirAccess.open(ROOT)
-	if d:
-		for sub in d.get_directories():
-			if FileAccess.file_exists(ROOT + sub + "/aircraft.json"):
-				out.append(sub)
+	var out := Array(d.get_directories()).filter(installed) if d else []
 	out.sort()
 	return out
+
+
+## Is this aircraft in this copy of the game? A release may leave one out (export_presets.cfg exclude_filter); its lessons,
+## challenge entries and loading films are then not offered.
+static func installed(aircraft_id: String) -> bool:
+	return not aircraft_id in left_out and FileAccess.file_exists(ROOT + aircraft_id + "/aircraft.json")
 
 
 static func clear_cache() -> void:

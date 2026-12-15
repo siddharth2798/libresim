@@ -1512,15 +1512,17 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 | File | Size | For |
 |---|---|---|
-| `libresim-<v>-linux-x86_64.tar.gz` | 247 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
-| `libresim-<v>-x86_64.AppImage` | 243 MB | Any Linux: `chmod +x`, then run |
-| `libresim-<v>-macos-universal.zip` | 273 MB | macOS 14 or later: unzip, move to Applications |
+| `libresim-<v>-linux-x86_64.tar.gz` | 200 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
+| `libresim-<v>-x86_64.AppImage` | 195 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-macos-universal.zip` | 225 MB | macOS 14 or later: unzip, move to Applications |
 | `libresim-scenery-<id>.tar.gz` | 2.0 GB | The scenery. The game installs it on the first start |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
-| `libresim-<v>-source.tar.gz` | 155 MB | Source code, required by the GPL |
+| `libresim-<v>-source.tar.gz` | 150 MB | Source code, required by the GPL |
 | `libresim-a320-<v>.tar.gz` | 48 MB | The A320 on its own, from `tools/package/make_pack.sh` |
 
 The same files serve a first install and an update. The build stops if a file is over 2 GiB, GitHub's limit. Scenery over that is split into parts by itself.
+
+**Leaving an aircraft out.** Add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`. The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`). Version 0.1.0 leaves the Caravan out; the reason is in [LICENSING.md](LICENSING.md).
 
 **Shader baking.** The Linux export compiles the shaders in advance, so the first start is smoother.
 
@@ -1576,7 +1578,7 @@ The code is in `core/update/`. Test it with `python3 tools/package/test_update_s
 |---|---|
 | Cessna 172 model and cockpit | FlightGear c172p, GPL-2.0-or-later (`third_party/c172p/`) |
 | A320 model and flight data | FlightGear A320-family, GPL-2.0-only (`third_party/a320-family/`) |
-| Caravan | Original, GPL-3.0-or-later |
+| Caravan | Original, marked GPL-3.0-or-later. Not in the 0.1.0 packages, because that does not go with the A320's licence |
 | Satellite imagery | EOX Sentinel-2 cloudless, CC BY-NC-SA: **non-commercial use only** |
 | Buildings, roads, airports | OpenStreetMap, OurAirports |
 

@@ -34,8 +34,8 @@ const SIGMA_MIN := 0.5
 
 ## The aircraft ids the challenge was written for, in order (no list: the default aircraft).
 static func candidates(ch: Dictionary) -> Array:
-	var ids: Array = ch.get("aircraft", [])
-	return ids.duplicate() if not ids.is_empty() else [AircraftDef.DEFAULT_ID]
+	var ids: Array = (ch.get("aircraft", []) as Array).filter(AircraftDef.installed)  # a release may leave one out
+	return ids if not ids.is_empty() else [AircraftDef.DEFAULT_ID]
 
 
 ## {length, width, elev} (m) of the challenge's runway, {} when it is not in `runways` (default: runways.json).
