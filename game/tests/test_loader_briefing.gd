@@ -57,6 +57,14 @@ func test_veil_shows_the_briefing_only_for_a_flight() -> String:
 		return "a flight loading: the briefing in place of the caption and spinner"
 	if v.briefing.position.x + v.briefing.size.x > 1280.0 - LoaderBriefing.MARGIN + 0.5 or v.briefing.size.x > LoaderBriefing.W:
 		return "on the right, at most %.0f wide: %s %s" % [LoaderBriefing.W, v.briefing.position, v.briefing.size]
+	v.briefing.set_progress(true, 1.0, 0.4)  # the longest status line
+	v.briefing.place(Vector2(1280, 720))
+	if v.briefing.position.y < 100.0:
+		return "720: the card clears the top bar (top at %.0f)" % v.briefing.position.y
+	v.briefing.place(Vector2(1920, 1080))
+	var b := v.briefing
+	if b.size.y > b.get_combined_minimum_size().y + 0.5 or b.position.y < 100.0 or b.position.y + b.size.y > 1080.0 - LoaderBriefing.MARGIN:
+		return "1080: as tall as its content, low on the right, clear of the top bar (%s %s)" % [b.position, b.size]
 	v.set_progress(0.5, 0.5)
 	if absf(v.briefing.bar.value - 0.5) > 0.001:
 		return "the flight scene's progress reaches the card"

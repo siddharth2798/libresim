@@ -191,6 +191,8 @@ func test_stay_offline_blocks_live_weather() -> String:
 	bar._live.set_pressed(true)
 	if bar._live.button_pressed or bar._status.text != LiveWeatherBar.OFFLINE or get_node_or_null("LiveWeatherNotice") != null:
 		return "the switch stays off and says why: '%s'" % bar._status.text
+	if not bar._status.visible or bar._metar.visible:
+		return "only a note with text takes a line (an empty one left a gap under the switches)"
 	UserOptions._v["internet"] = ""
 	Session.setup.live_weather = true
 	return "" if LiveRun.wanted() or Situation.pending_load != "" else "unanswered: live weather keeps its own question"

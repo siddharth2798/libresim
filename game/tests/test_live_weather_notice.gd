@@ -45,10 +45,16 @@ func test_live_weather_notice_is_a_menu_panel() -> String:
 func test_live_weather_first_toggle_asks_on_the_screen() -> String:
 	if FileAccess.file_exists(SCRATCH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
+	var had: Variant = UserOptions._v.get("internet", null)
+	UserOptions._v["internet"] = Internet.ON  # not the player's own answer: "off" there kept the panel shut
 	var bar := LiveWeatherBar.new()
 	bar.seen_path = SCRATCH
 	add_child(bar)
 	bar._live.set_pressed(true)
+	if had == null:
+		UserOptions._v.erase("internet")
+	else:
+		UserOptions._v["internet"] = had
 	var n := get_node_or_null("LiveWeatherNotice")
 	var err := ""
 	if n == null or not (n is Control):
