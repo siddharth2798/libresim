@@ -81,6 +81,9 @@ func test_cues_say_on_or_how_far() -> String:
 		return "slow: %s" % [slow]
 	if fast.text != "Airspeed 20 kt high" or fast.level != "bad":
 		return "fast: %s" % [fast]
+	var bank := CoachSubtitle.cue({"label": "Bank", "target": -20.0, "tol": 5.0, "min": -45.0, "max": 45.0, "unit": "°", "above": "more left", "below": "more right"}, -5.0)
+	if bank.text != "Bank 15° more left":
+		return "a gauge's own words: %s" % bank.text
 	return "" if CoachSubtitle.step_dots(1, 4) == "● ▶ ○ ○" else "dots: " + CoachSubtitle.step_dots(1, 4)
 
 
@@ -101,7 +104,17 @@ func test_subtitle_sits_under_the_data_and_off_the_panel() -> String:
 	var q := CoachSubtitle.place_rect(vs, top_piece, box)
 	if Rect2(q, box).intersects(top_piece[0]) or q.y < 240.0:
 		return "a piece up top pushes it below: %s" % q
-	return ""
+	var small := Vector2(853, 480)  # 150 % text: the box fits beside the mini map, so it stays up there and off the aircraft
+	var sub := CoachSubtitle.new()
+	add_child(sub)
+	_nodes.append(sub)
+	var dial := DialView.new()
+	sub.set_dial(dial)
+	dial._region = Rect2(0, 0, 190, 190)
+	dial.visible = true
+	sub.show_step(0, TrainingLogic.find("dials").steps)
+	sub.place(small, [Rect2(696, 13, 154, 154)])
+	return "" if sub._box.position.y == CoachSubtitle.TOP else "150 %% text: at the top, got y %.0f, %.0f wide" % [sub._box.position.y, sub._box.size.x]
 
 
 ## C8: things that appear fade in (and rise into place outside a container); Reduce motion shows them at once.
@@ -131,6 +144,38 @@ func test_cautions_carry_a_symbol() -> String:
 	n.post("Flaps 20", "", Notifications.INFO)
 	var marks: Array = n._cards.map(func(c): return (c.panel as Control).find_children("*", "Label", true, false).any(func(l): return l.text == "▲"))
 	return "" if marks == [true, false] else "a triangle on the caution only: %s" % [marks]
+
+
+## The coach's calls came up as notifications under the subtitle's box, where nobody could read them.
+func test_the_coachs_calls_show_in_the_subtitle() -> String:
+	_opt("coaching_style", "Subtitles")
+	var hud := TrainingHud.new()
+	add_child(hud)
+	_nodes.append(hud)
+	hud.setup(TrainingLogic.find("turns"), "full")
+	hud.show_step(0)
+	var reason: String = hud._sub.why.text
+	if reason == "" or not hud.say("Too much bank", true) or hud._sub.why.text != "▲  Too much bank":
+		return "a call takes the second line: '%s'" % hud._sub.why.text
+	hud.show_step(1)
+	if hud._sub.why.text != "▲  Too much bank":
+		return "and stays for its time when the step changes"
+	hud._sub.pass_time(5.1)
+	if hud._sub.why.text != str(hud._lesson.steps[1].why):
+		return "then the reason is back: '%s'" % hud._sub.why.text
+	var old := TrainingHud.new()
+	add_child(old)
+	_nodes.append(old)
+	old.setup(TrainingLogic.find("landing"), "full")
+	old.show_step(0)
+	old.say("Slow", true)
+	if not old._sub.why.visible:
+		return "also in a lesson without reasons"
+	old._sub.pass_time(5.1)
+	if old._sub.why.visible:
+		return "where the second line goes again"
+	old._unhandled_key_input(_key(KEY_F4))
+	return "" if not old.say("Slow", true) else "with the card up it is a notification, as before"
 
 
 func test_lesson_uses_subtitles_and_f4_shows_the_card() -> String:

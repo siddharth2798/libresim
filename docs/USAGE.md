@@ -302,14 +302,16 @@ Home → Training, or `--lesson=<id>`. Lessons do not change your Free flight se
 
 | Aircraft | Lessons (id) |
 |---|---|
-| Cessna 172 | The controls (`controls`), Takeoff (`takeoff`), Cruise (`cruise`), Landing (`landing`) |
+| Cessna 172 | The controls (`controls`), The dials (`dials`), Straight and level (`level`), Turns, climbs and descents (`turns`), Cruise practice (`cruise`), Takeoff (`takeoff`), Landing (`landing`) |
 | Caravan | Turboprop start (`c208_start`), Taxi with beta (`c208_taxi`), Takeoff (`c208_takeoff`), Circuit (`c208_circuit`), Landing with reverse (`c208_landing`), Engine failure and glide (`c208_engine_failure`) |
 
 **The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves, then answer a short check. You get three stars for 80 % right first time without a reminder, two for 50 %, and none until all seven checks are done.
 
+**The dials**, **Straight and level** and **Turns, climbs and descents** follow on from it, in still air. At Full guidance a card explains each new idea while the flight waits (Enter goes on), a ring marks the dial to look at, and a live copy of that dial sits beside the instruction. The reason for each step is written under it, and after 25 seconds a hint takes its place. Keys are shown as you have set them. The dials ends with a check: point at the dial that answers each question.
+
 In the other lessons:
 
-- The current instruction shows as a subtitle with short cues such as "Airspeed 8 kt low". F4 shows the full lesson card. Options → Training aids makes the card the default.
+- The current instruction shows as a subtitle with short cues such as "Airspeed 8 kt low". The coach's calls ("Too much bank") show in the same box. F4 shows the full lesson card. Options → Training aids makes the card the default.
 - Help level is Full guidance, Hints only or Minimal. On the command line add `,full`, `,light` or `,off`.
 - You get one to three stars. If the lesson can no longer be finished, it ends and says why. F5 or **Try again** restarts it.
 
@@ -919,6 +921,12 @@ Code: `core/leaderboard.gd`, `training/challenge_card*.gd`, `ui/menu/leaderboard
 
 Lessons are in `training/lessons.json`: steps, conditions, gauges, grades and `abort` rules. The format is described in the file's `_doc`. "The controls" has its own code (`training/control_*.gd`), and its steps are data in the same file.
 
+Five optional step keys are for beginners, run by `training/lesson_guide.gd`; a lesson without them is unchanged. `why` is the reason under the instruction. `look` is the panel item to ring (`look_marker.gd`) and copy live (`dial_view.gd`). `idea` is a card that holds the flight first (`idea_card.gd`). `quiz` is the dial check (`dial_quiz.gd`). `{pitch_up}` in a text becomes the pilot's key. `look` and `idea` need Full guidance, `why` is left out at Minimal, and `quiz` is always part of the lesson.
+
+Write "tap", not "hold", for the nose and the bank: 0.2 s on a pitch key moves the Cessna's nose about 4°, and one second about 37°. A bank under about 15° levels itself within seconds, and 20 to 30° stays.
+
+`tests/test_first_lessons_flown.gd` has a careful and a clumsy beginner fly these lessons with the real keyboard controls (`tests/lesson_pilots_first.gd`). Both must finish. Run it after changing a lesson's text, its limits or the Cessna's handling.
+
 ### Challenge data
 
 Challenges are in `training/challenges.json`. They use the lesson format plus the keys below. The file's `_doc` is the full reference, and the design is in [CHALLENGES-PLAN.md](CHALLENGES-PLAN.md).
@@ -934,7 +942,7 @@ Challenges are in `training/challenges.json`. They use the lesson format plus th
 
 Every challenge is checked when the game loads. One with an error is left out, and the reason is in the log and in `ChallengeCatalog.errors()`. `tests/test_challenge_golden.gd` compares the Cessna versions with a frozen copy, because a changed band would make old scores meaningless. List deliberate changes in its `DELIBERATE` table.
 
-**Scripted pilot.** `landing_probe.tscn` flies a lesson (`--lesson=ID`) or a challenge (`--challenge=ID`) and prints the score. `--pilot=` takes `good`, `fast`, `short`, `late_flaps`, `noflaps` or `nobrake`. Choose another aircraft with `--aircraft=`.
+**Scripted pilot.** `landing_probe.tscn` flies a lesson (`--lesson=ID`) or a challenge (`--challenge=ID`) and prints the score. `--pilot=` takes `good`, `fast`, `short`, `late_flaps`, `noflaps` or `nobrake`, and for `dials`, `level` and `turns` `good`, `clumsy` or `idle`. Choose another aircraft with `--aircraft=`.
 
 ### Start screen code
 
@@ -996,6 +1004,7 @@ These start the game in a special way to answer one question. The options of eac
 | What does one spot look like? | `debug_view.tscn -- --eye=e,n,alt --at=e,n,alt --wait=12 --out=/tmp/v.png` |
 | Does something flicker? | `debug_flicker.tscn`, see [below](#flicker--scenery-check) |
 | Do crashes register? Does normal taxiing hit anything? | `obstacle_probe.tscn -- --only=mirror,forest,city,taxi,airport,corridor,fast,scan,ops` |
+| How do the first lessons look, step by step? | `debug_first_lessons.tscn -- --lesson=dials --shots=<dir> [--view=cockpit] [--scale=1.5]` |
 | Can a beginner still land? | `play_landing.tscn -- --lesson=landing,off` with `--fixed-fps 120` |
 | Can the A320 land from its air start? | `probe_a320_landing.tscn` with `--fixed-fps 120` |
 | Do the tyres touch the ground? | `debug_tyres.tscn -- --aircraft=a320 --airport=VABB --stand --clean --shots=<dir>` |

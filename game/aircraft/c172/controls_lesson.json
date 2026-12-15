@@ -164,7 +164,7 @@
    "part": "Ailerons",
    "does": "Moves the ailerons, one on each wing. As one goes up, the other goes down.",
    "use": "Turning in the air. Bank towards where you want to go and the wings pull you round.",
-   "tip": "The bank stays when you let go. Press the other way to level the wings.",
+   "tip": "In flight a small bank fades when you let go. A bigger one stays, so press the other way to level the wings.",
    "parts": [
     {
      "dir": 1,

@@ -7,6 +7,7 @@ extends RefCounted
 ## Pilot kinds (--pilot=): good, plus faults that should end a lesson gracefully. An A320 flight goes to lesson_pilots_a320.gd.
 
 const A320Crew := preload("res://tests/lesson_pilots_a320.gd")
+const FirstLessons := preload("res://tests/lesson_pilots_first.gd")
 const TurbopropCrew := preload("res://tests/lesson_pilots_c208.gd")
 
 
@@ -23,6 +24,7 @@ static func tick(p: Node, dt: float) -> void:
 		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
 		"takeoff": takeoff(p, dt)
 		"cruise": cruise(p, dt)
+		"dials", "level", "turns": FirstLessons.tick(p, dt)  # a beginner who presses keys
 
 
 ## Landing: pitch holds the speed, throttle holds the glide path (what the lesson teaches).

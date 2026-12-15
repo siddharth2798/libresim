@@ -1,7 +1,9 @@
 # Beginner plan: controls and lessons for someone who has never flown
 
 Status: lesson 1, The controls (4.1), is **built** (2026-12-15; docs/USAGE.md "Training mode"), with the trim keys for laptops and key names from the bindings
-(`training/key_text.gd`), and so are the opening story and the start-screen tour (U0), the question on the pilot sheet (U1) and Home's "Start here" (U2). Everything else here is still a proposal. Open decisions: section 7.
+(`training/key_text.gd`), and so are the opening story and the start-screen tour (U0), the question on the pilot sheet (U1) and Home's "Start here" (U2), and lessons 2 to 4 (section 4).
+Those brought the parts of B2 they need (the reason line, the ringed and copied dial, New idea cards that hold the flight, key names in the texts) at Full guidance
+instead of a separate Teach me level. Everything else here is still a proposal. Open decisions: section 7.
 
 Goal: a person who does not know what a throttle is can go from a new pilot to a landing without leaving the game.
 Today's coaching stays as it is for players who choose it.
@@ -113,9 +115,9 @@ Add a line from the weakest grade: "Next time: start the flare a little earlier,
 | # | Lesson | Teaches | State |
 |---|---|---|---|
 | 1 | The controls | The aircraft held still in the sky (4.1): seven controls, one at a time, each with its own short check | new |
-| 2 | The dials | Speed, height, heading, attitude, climb rate: make each one move | new |
-| 3 | Straight and level | Hold height, cruise power, trim | from `cruise` |
-| 4 | Turns, climbs and descents | 90° turn, up 500 ft, down 500 ft | from `cruise` |
+| 2 | The dials | Speed, height, heading, attitude, climb rate: make each one move, then find them | `dials`, built |
+| 3 | Straight and level | Hold height, cruise power, trim | `level`, built |
+| 4 | Turns, climbs and descents | 90° turn, up 500 ft, down 500 ft, 90° back | `turns`, built |
 | 5 | Takeoff | As today, with the words explained | `takeoff` |
 | 6 | The approach | Glide path, flaps and speed, ending in a go-around, so no landing yet | new |
 | 7 | Landing | As today | `landing` |
@@ -148,7 +150,8 @@ Checks can be done in any order and repeated alone. The result lists every contr
 reminder, not done) and opens just the check that needs work. Stars count actions right first time, with no reminder: 80 % three
 stars, 50 % two (the lesson bands in `TrainingLogic.grade`). No stars until all seven are done.
 
-Kept true to real flight, so nothing has to be unlearned: the bank stays when the key is released (press the other way to level),
+Kept true to real flight, so nothing has to be unlearned: the bank stays when the key is released (press the other way to level; in flight that is true from about
+20° of bank, and a smaller one fades within a second or two, `roll_stability` in the C172's config.json),
 nose and rudder return, power and trim stay where they are left.
 
 `takeoff`, `cruise` and `landing` keep their ids, stars and command-line names. `cruise` becomes a "Cruise practice" lesson after 4.

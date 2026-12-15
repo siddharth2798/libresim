@@ -135,15 +135,15 @@ func test_continue_shown_with_the_next_lesson() -> String:
 	_write(STARS, JSON.stringify({"takeoff": 2}))
 	var h := _home()
 	var c: PanelContainer = h._card
-	if not c.next_btn.visible or c.next_btn.text != "Next lesson: Cruise  (C)":
+	if not c.next_btn.visible or c.next_btn.text != "Next lesson: Landing  (C)":
 		return "Next lesson should name the lesson after the last one flown: '%s'" % c.next_btn.text
-	if c._title.text != "Training · 1 of 4 lessons flown" or c._detail.text != "Last flown: Takeoff ★★☆":
+	if c._title.text != "Training · 1 of 7 lessons flown" or c._detail.text != "Last flown: Takeoff ★★☆":
 		return "progress on the card: '%s' / '%s'" % [c._title.text, c._detail.text]
 	if c.fly_btn.visible:
 		return "no saved flight, no Fly again"
 	if not c.is_primary(c.next_btn):
 		return "alone on the card, Next lesson is the filled button"
-	if h._words[1].desc() != "1 of 4 lessons flown  ·  next: Cruise":
+	if h._words[1].desc() != "1 of 7 lessons flown  ·  next: Landing":
 		return "the Training word's line: '%s'" % h._words[1].desc()
 	if not h._hint.text.contains("C next lesson"):
 		return "the bottom hint should name the key: " + h._hint.text
@@ -298,8 +298,8 @@ func test_continue_starts_the_next_lesson() -> String:
 	var s := _screen()
 	var h: Control = s.screen("home")
 	h._card.next_btn.pressed.emit()
-	if s.lessons_started != 1 or Session.training != "cruise" or Session.assist != "full":
-		return "Continue should start Cruise with full help (started %d, '%s', %s)" % [s.lessons_started, Session.training, Session.assist]
+	if s.lessons_started != 1 or Session.training != "landing" or Session.assist != "full":
+		return "Continue should start Landing with full help (started %d, '%s', %s)" % [s.lessons_started, Session.training, Session.assist]
 	return ""
 
 
@@ -318,7 +318,7 @@ func test_keys_r_and_c_use_the_shortcuts_only_when_shown() -> String:
 	h.refresh()
 	_key(KEY_R)
 	_key(KEY_C)
-	if got != ["fly", "cruise"]:
+	if got != ["fly", "landing"]:
 		return "R then C should fly again and continue: %s" % [got]
 	_key(KEY_1)
 	_key(KEY_2)
@@ -383,7 +383,7 @@ func test_lesson_marks_are_clamped_and_reading_writes_nothing() -> String:
 	var before := FileAccess.get_file_as_string(STARS)
 	var h := _home()
 	var marks := HomeShortcuts.lesson_marks(HomeShortcuts.lessons("c172"), {"controls": 0, "takeoff": 9, "cruise": -2})
-	if marks.map(func(m): return m.stars) != [0, 3, 0, 0]:
+	if marks.map(func(m): return m.stars) != [0, 0, 0, 0, 0, 3, 0]:
 		return "stars are clamped to 0..3: %s" % [marks]
 	h.refresh()
 	if FileAccess.get_file_as_string(STARS) != before:
@@ -398,7 +398,7 @@ func test_training_line_follows_new_stars() -> String:
 		return "no lesson flown: the plain line ('%s')" % h._words[1].desc()
 	_write(STARS, JSON.stringify({"landing": 2}))
 	h.refresh()
-	return "" if h._words[1].desc() == "1 of 4 lessons flown" else "after a flight the line should show progress: '%s'" % h._words[1].desc()
+	return "" if h._words[1].desc() == "1 of 7 lessons flown" else "after a flight the line should show progress: '%s'" % h._words[1].desc()
 
 
 func test_home_scale_follows_the_room_and_everything_scales_with_it() -> String:

@@ -76,15 +76,17 @@ func test_choosing_a_lesson_frames_its_start_in_the_free_part_of_the_map() -> St
 	var free_w := lm.visible_map_width()
 	if free_w >= lm.size.x or free_w < lm.size.x * 0.5:
 		return "the panel covers the right of the map: free width %.0f of %.0f" % [free_w, lm.size.x]
-	lm.page._cards[1].pressed.emit()  # Takeoff: on the runway (the first lesson, The controls, starts in the air)
+	var at := func(id: String) -> int: return lm.page.items().find_custom(func(l): return l.id == id)
+	var t: int = at.call("takeoff")  # on the runway
+	lm.page._cards[t].pressed.emit()
 	var runway: Dictionary = lm.map.start
 	if runway.is_empty() or runway.from != Vector2.INF or lm.map.selected != "VAPO" or not SetupMapAirport.close(lm.map.view):
 		return "takeoff: a runway start, close in on Pune: %s, %.1f nm" % [runway, lm.map.view.across_nm()]
-	for end in LessonMap._runway_of(LessonMap.spec(lm.page.items()[1])):  # screenshot review: the runway ran off the left
+	for end in LessonMap._runway_of(LessonMap.spec(lm.page.items()[t])):  # screenshot review: the runway ran off the left
 		var px := lm.map.view.to_px(end)
 		if px.x < 0.0 or px.x > free_w:
 			return "takeoff: the whole runway is seen; an end is at x %.0f of 0..%.0f" % [px.x, free_w]
-	var k := 2  # Cruise: in the air
+	var k: int = at.call("cruise")  # in the air
 	lm.page._cards[k].pressed.emit()
 	var st: Dictionary = lm.map.start
 	if st.is_empty() or st.from == Vector2.INF:

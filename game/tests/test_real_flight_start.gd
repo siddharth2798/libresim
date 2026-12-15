@@ -70,7 +70,7 @@ func test_fly_again_reaches_the_flight() -> String:
 
 
 func test_continue_lesson_reaches_the_flight_and_runs_the_lesson() -> String:
-	return _check("continue", "training=cruise")  # the lesson after the one flown (takeoff)
+	return _check("continue", "training=landing")  # the lesson after the one flown (takeoff)
 
 
 func test_fly_anyway_confirmation_reaches_the_flight() -> String:

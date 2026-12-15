@@ -482,7 +482,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
         <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart pilots logbook flight hours landings"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
-        <li><a href="#training" data-ac="c172" data-k="training lessons controls beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
+        <li><a href="#training" data-ac="c172" data-k="training lessons controls dials level turns climb descent beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
         <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids internet update new version offline privacy"><span class="no">SET 1</span><span>Options and sound</span></a></li>
@@ -1886,14 +1886,17 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <section id="training" class="only-c172">
 <h2><span class="no">PRA 1</span><span class="badge c172">C172</span>Training</h2>
-<p>Four short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, start with The controls.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>takeoff</code>, <code>cruise</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
+<p>Seven short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, take the first four in order.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>dials</code>, <code>level</code>, <code>turns</code>, <code>cruise</code>, <code>takeoff</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
 <p>The Training screen is the region map with the lessons listed on the right. Choose one (click it, or walk the list with <kbd>↑</kbd> / <kbd>↓</kbd>) and the map shows where you start: on the runway, close in on the airport, or in the air with the dashed line to the runway. Pick how much help you want under the list, then press <strong>Start lesson</strong> in the bar at the bottom, <kbd>Enter</kbd> on the lesson, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <strong>◀ Main menu</strong> or <kbd>Esc</kbd> goes back.</p>
 <div class="tbl"><table>
   <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
   <tbody>
     <tr><td>The controls</td><td>What each control does and what it is for, with the aircraft held still, then a short check of each</td></tr>
+    <tr><td>The dials</td><td>The five dials that matter: make each one move, then find them in a short check</td></tr>
+    <tr><td>Straight and level</td><td>Holding a height, cruise power, and trim so that you can let go</td></tr>
+    <tr><td>Turns, climbs and descents</td><td>A quarter turn left, up 500 ft, down 500 ft, a quarter turn right</td></tr>
+    <tr><td>Cruise practice</td><td>The same in one flight with fewer words: level flight, cruise power, trim, a 90° turn, a 500 ft climb and descent</td></tr>
     <tr><td>Takeoff</td><td>Full power, the centreline, rotate at 55 kt, climb at 74 kt, reach 500 ft</td></tr>
-    <tr><td>Cruise</td><td>Level flight, cruise power, trim, a 90° turn, a 500 ft climb and descent</td></tr>
     <tr><td>Landing</td><td>Slowing, flaps, the 3° path, the threshold, the flare, the roll-out</td></tr>
   </tbody>
 </table></div>
@@ -1905,10 +1908,19 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span><strong>Check yourself</strong> with <kbd>Enter</kbd> or the Check button. You are asked for one action at a time, such as "Make the nose go up", without being told the key. If you move the wrong control it tells you what that one does. <strong>Remind me of the key</strong> helps, but that action then does not count as right first time.</span></li>
   <li><span><strong>Finish lesson</strong> shows how each action went. Select a control there to repeat only its check. You get three stars when four out of five actions were right first time, two when half were, once all seven checks are done.</span></li>
 </ol>
-<p>Keys, a joystick, a gamepad and the mouse on the key caps all work, and the keys shown are the ones you have set. Two things to remember from it: the bank stays when you let go, so press the other way to level the wings, and trim holds the nose so that you can let go.</p>
+<p>Keys, a joystick, a gamepad and the mouse on the key caps all work, and the keys shown are the ones you have set. Two things to remember from it: a small bank fades when you let go but a bigger one stays, so press the other way to level the wings, and trim holds the nose so that you can let go.</p>
+<h3 id="training-first">Lessons 2 to 4: the dials, level flight and turns</h3>
+<ul>
+  <li><strong>New idea.</strong> A card explains each new thing with the dial it is about, and the flight waits while you read. <kbd>Enter</kbd> or <strong>Got it</strong> goes on.</li>
+  <li><strong>Where to look.</strong> A ring marks the dial on the panel or in the cockpit, and a live copy of it sits beside the instruction, so you see it in every view. Under the instruction is the reason. If a step takes a while, a hint takes its place.</li>
+  <li><strong>Tap the keys.</strong> The controls are strong: a short tap moves the nose a few degrees, and holding the key throws it up. If the aircraft starts to swing, let go, count to three, then tap once.</li>
+  <li><strong>Banking.</strong> A small bank levels itself. A bank of 20 to 30° stays, and the aircraft keeps turning until you press the other way.</li>
+  <li><strong>The check</strong> at the end of The dials asks five questions. Click the dial that answers each one, or press its number. Four right the first time give three stars.</li>
+</ul>
+<p>The cards, the ring and the dial belong to Full guidance. Hints only keeps the instructions and reasons, and Minimal the instructions.</p>
 <p>The landing lesson starts 3 nm out at 1,000 ft and 80 kt, flaps up, on the path. Slow to about 1,700 RPM and 58 to 78 kt, take flaps 20 at about 65 kt, stay within 1.5° of the path and be stable by 0.8 nm, cross the threshold near 60 kt, flare, and brake to 10 kt or less.</p>
 <ul>
-  <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
+  <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words, and the coach's calls ("Too much bank") show under the instruction. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
   <li><strong>Help level:</strong> Full guidance, Hints only, or Minimal (step list only). Callouts are on for the first two, whatever you set. Stars come from the graded numbers. The result appears in a band along the bottom of the screen, so the aircraft stays in view: each graded number as a tile, then try again, take the next lesson, keep flying or return to the menu.</li>
   <li>Steps are in order but not strict: if you already meet a later step, earlier ones tick for you.</li>
   <li>If a lesson can no longer be finished (you touched down too early, left the runway, flew into the ground, crashed) it ends with what happened and what to work on. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>

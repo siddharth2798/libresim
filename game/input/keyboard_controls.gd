@@ -92,10 +92,10 @@ func _on(e: InputEventKey, action: String) -> bool:
 	return controls().offers(action) and KeyBindings.matches(keys, action, e, _shifted)
 
 
-## Held keys count for nothing while the pause screen is open: its arrow keys navigate it.
+## Held keys count for nothing while the pause screen is open (its arrow keys navigate it) or a lesson card holds the flight.
 ## A held joystick button (input/held/<action>, JoystickControls) counts like the key.
 func _k(action: String) -> bool:
-	return not Props.get_b("ui/pause_open") and controls().offers(action) \
+	return not Props.get_b("ui/pause_open") and not Props.get_b(LessonGuide.HOLD) and controls().offers(action) \
 		and (KeyBindings.held(keys, action, _shifted) or Props.get_b("input/held/" + action))
 
 

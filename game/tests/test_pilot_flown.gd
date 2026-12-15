@@ -131,7 +131,7 @@ func test_home_points_a_beginner_at_lesson_1_until_they_have_flown() -> String:
 	f.store_string("{\"controls\": 2}")
 	f.close()
 	_screen.go("home")
-	if not h.word("flight").has_focus() or h._card._head.text != "CONTINUE" or h._card.next_btn.text != "Next lesson: Takeoff  (C)":
+	if not h.word("flight").has_focus() or h._card._head.text != "CONTINUE" or h._card.next_btn.text != "Next lesson: The dials  (C)":
 		return "once flown, Home is as for everybody: '%s' '%s'" % [h._card._head.text, h._card.next_btn.text]
 	return ""
 

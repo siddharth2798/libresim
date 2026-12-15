@@ -27,6 +27,11 @@ func _page() -> Control:
 	return p
 
 
+## Where lesson `id` is in the list.
+func _at(p: Control, id: String) -> int:
+	return p.items().find_custom(func(l): return l.id == id)
+
+
 func teardown() -> void:
 	for n in _nodes:
 		if is_instance_valid(n):
@@ -71,8 +76,9 @@ func test_training_page_cards_show_stars() -> String:
 	var p := _page()
 	if p._cards.size() != TrainingLogic.lessons_for("c172").size() or p._cards.size() < 3:
 		return "one card per lesson of the aircraft: %d" % p._cards.size()
-	if p._cards[0]._stars.text != "★★★" or p._cards[1]._stars.text != "★☆☆" or p._cards[2]._stars.text != "not flown yet":
-		return "stars: %s | %s | %s" % [p._cards[0]._stars.text, p._cards[1]._stars.text, p._cards[2]._stars.text]
+	var shown := ["controls", "takeoff", "cruise"].map(func(id): return p._cards[_at(p, id)]._stars.text)
+	if shown != ["★★★", "★☆☆", "not flown yet"]:
+		return "stars: %s" % [shown]
 	if not p._cards[0].button_pressed or p._title.text != "The controls":
 		return "the first lesson starts chosen"
 	return ""
@@ -83,8 +89,8 @@ func test_training_page_choose_lesson_and_help() -> String:
 	var p := _page()
 	var changes := [0]
 	p.changed.connect(func(): changes[0] += 1)
-	p._cards[2].pressed.emit()
-	if p._title.text != "Cruise" or not p.summary().begins_with("Cruise  ·  Full guidance") or changes[0] != 1:
+	p._cards[_at(p, "cruise")].pressed.emit()
+	if p._title.text != "Cruise practice" or not p.summary().begins_with("Cruise practice  ·  Full guidance") or changes[0] != 1:
 		return "choosing Cruise: '%s' / '%s'" % [p._title.text, p.summary()]
 	if p._chips.get_child_count() != 4 or p._steps.get_child_count() != 7:
 		return "chips %d, steps %d" % [p._chips.get_child_count(), p._steps.get_child_count()]
@@ -99,7 +105,7 @@ func test_training_page_start_begins_the_lesson() -> String:
 	var p := _page()
 	var started := [false]
 	p.start_requested.connect(func(): started[0] = true)
-	p._cards[3].pressed.emit()
+	p._cards[_at(p, "landing")].pressed.emit()
 	p._help[2].pressed.emit()
 	p.start()
 	if not started[0] or Session.training != "landing" or Session.assist != "off":
