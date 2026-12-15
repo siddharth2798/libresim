@@ -65,6 +65,12 @@ func resolve(over: String, file: String) -> String:
 	return over if over != "" else path(file)
 
 
+## The current pilot's answer to "Have you flown before?" (core/pilot_flown.gd). Tests, probes and command-line flights start from
+## the defaults whoever plays on this computer.
+func flown() -> String:
+	return "" if _own_store and not Session.interactive() else str(current().get("flown", ""))
+
+
 ## Should the start screen ask who is flying (first screen of a launch)? Not in tests, probes and command-line flights.
 func pick_required() -> bool:
 	if picked:
@@ -74,8 +80,8 @@ func pick_required() -> bool:
 
 # ---- changing -----------------------------------------------------------------------------------
 
-func create(name: String, color: String) -> Dictionary:
-	var r := _guard().create(name, color)
+func create(name: String, color: String, flown_before := "") -> Dictionary:
+	var r := _guard().create(name, color, flown_before)
 	if r.ok:
 		changed.emit()
 	return r
@@ -90,6 +96,11 @@ func rename(id: String, name: String) -> String:
 
 func recolor(id: String, color: String) -> void:
 	_guard().recolor(id, color)
+	changed.emit()
+
+
+func set_flown(id: String, flown_before: String) -> void:
+	_guard().set_flown(id, flown_before)
 	changed.emit()
 
 
@@ -119,6 +130,10 @@ func switch_to(id: String) -> bool:
 
 func mark_flown() -> void:
 	_guard().mark_flown(current_id())
+
+
+func mark_toured() -> void:
+	_guard().mark_toured(current_id())
 
 
 ## Read everything bound to the pilot again from the new pilot's folder.

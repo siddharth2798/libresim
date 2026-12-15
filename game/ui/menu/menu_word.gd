@@ -12,6 +12,11 @@ const BAR_W := 6.0
 const DIM_ALPHA := 0.55  # an unselected word (large text: at least 3:1 on the home scrim, test_home_screen)
 
 var id := ""
+## The welcome tour is pointing at this word: full white without the focus.
+var marked := false:
+	set(v):
+		marked = v
+		_restyle()
 var _bar: ColorRect
 var _title: Label
 var _desc: Label
@@ -75,11 +80,16 @@ func lit() -> bool:
 	return has_focus()
 
 
+## Where the bar and the word are on the screen (the button itself runs across the page).
+func word_rect() -> Rect2:
+	return _bar.get_global_rect().merge(_title.get_global_rect())
+
+
 func _restyle() -> void:
 	var on := lit()
 	_bar.modulate.a = 1.0 if on else 0.0
 	_desc.modulate.a = 1.0 if on else 0.0
-	_title.add_theme_color_override("font_color", ScenicTheme.TEXT if on else Color(ScenicTheme.TEXT, DIM_ALPHA))
+	_title.add_theme_color_override("font_color", ScenicTheme.TEXT if on or marked else Color(ScenicTheme.TEXT, DIM_ALPHA))
 
 
 ## 1.0 at 1280x720 (HomeScreen.scale_for).

@@ -10,6 +10,7 @@ Output frame = FlightGear model frame (x aft, y right, z up, origin = JSBSim VRP
 glTF export turns it Y-up. Animated parts are parented to empties named
 "pivot_<part>" whose local +X is the hinge axis (from c172p.xml), so Godot can
 rotate them about X. Normal maps (<tex>-normal.png) are wired into the materials.
+After the export the normals of CREASED parts are recomputed (crease_normals_glb.py).
 Without the FlightGear source it reworks the committed exterior.glb instead: imports it,
 adds the HINGES pivots it lacks (existing ones are kept) and exports it again.
 """
@@ -20,6 +21,9 @@ from pathlib import Path
 
 import bpy
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import crease_normals_glb  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 FG = ROOT / "data/raw/fg/c172p/Models"
@@ -58,6 +62,9 @@ HINGES = {
     "wheel_main_L": (["LeftWheel"], (0.52996, -1.014, -1.1469), (0.52996, -1.214, -1.1469)),
     "wheel_main_R": (["RightWheel"], (0.52996, 1.215, -1.1469), (0.52996, 1.015, -1.1469)),
 }
+
+# parts whose exported normals are smoothed across sharp edges (black marks in the game's lighting)
+CREASED = ["rudder_1"]
 
 
 def clean():
@@ -156,6 +163,7 @@ def main():
                               export_yup=True, export_apply=True, export_cameras=False,
                               export_lights=False, export_image_format="AUTO")
     print("EXPORTED", OUT / "exterior.glb", "objects", len(bpy.data.objects))
+    crease_normals_glb.repair(str(OUT / "exterior.glb"), CREASED)
 
 
 main()

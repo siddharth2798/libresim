@@ -2,11 +2,14 @@ class_name PilotStore
 extends RefCounted
 ## The pilot list on this computer and each pilot's folder (docs/USAGE.md "Pilots"). Pure data and file work, no nodes:
 ## the Pilots autoload (core/pilots.gd) wraps one of these for the game, tests make their own over a scratch folder.
-##   <root>/pilots.json            {version, last, legacy_migrated, pilots: [{id, name, color, created, last_used, last_flown}]}
+##   <root>/pilots.json            {version, last, legacy_migrated, pilots: [{id, name, color, created, last_used, last_flown, tour, flown}]}
 ##   <root>/pilots/<id>/<file>     one pilot's own files: key and joystick bindings, challenge bests, lesson stars, the last
 ##                                 flight setup, saved flights (saves/) and route plans (plans/)
 ## The first pilot ever created also receives a copy of the files the game kept in <legacy> (the user folder) before there
 ## were pilots, once (`legacy_migrated`); the originals stay where they are.
+## tour: "due" for a new pilot until the start screen's tour ended or was skipped (ui/menu/welcome_flow.gd), then "done"; "" for
+## pilots from before it, and for a first pilot who brought older files along (not new to the game).
+## flown: the answer to "Have you flown before?" (core/pilot_flown.gd), "" for pilots from before the question.
 ## Names: trimmed, 1 to MAX_NAME characters, unique ignoring case. At most MAX_PILOTS; the last pilot cannot be deleted.
 
 const VERSION := 1
@@ -63,7 +66,8 @@ func load_list() -> void:
 	for p in d.get("pilots", []):
 		if p is Dictionary and valid_id(str(p.get("id", ""))) and str(p.get("name", "")).strip_edges() != "" and pilots.size() < MAX_PILOTS:
 			pilots.append({"id": str(p.id), "name": clean(str(p.name)), "color": color_key(str(p.get("color", ""))),
-				"created": str(p.get("created", "")), "last_used": str(p.get("last_used", "")), "last_flown": str(p.get("last_flown", ""))})
+				"created": str(p.get("created", "")), "last_used": str(p.get("last_used", "")), "last_flown": str(p.get("last_flown", "")), "tour": str(p.get("tour", "")),
+				"flown": PilotFlown.clean(str(p.get("flown", "")))})
 	last = str(d.get("last", ""))
 	if find(last) < 0:
 		last = ""
@@ -175,7 +179,7 @@ func next_color() -> String:
 # ---- changing -----------------------------------------------------------------------------------
 
 ## Add a pilot: {ok, error, id}. The first one ever also gets the legacy files.
-func create(name: String, color: String) -> Dictionary:
+func create(name: String, color: String, flown := "") -> Dictionary:
 	if not can_add():
 		return {"ok": false, "error": "There can be %d pilots at most." % MAX_PILOTS, "id": ""}
 	var err := name_problem(name)
@@ -184,8 +188,9 @@ func create(name: String, color: String) -> Dictionary:
 	var id := _new_id()
 	if persist:
 		DirAccess.make_dir_recursive_absolute(pilot_dir(id))
+	var tour := "" if pilots.is_empty() and has_legacy() else "due"
 	pilots.append({"id": id, "name": clean(name), "color": color_key(color), "created": Time.get_datetime_string_from_system(false, true),
-		"last_used": "", "last_flown": ""})
+		"last_used": "", "last_flown": "", "tour": tour, "flown": PilotFlown.clean(flown)})
 	if persist and not legacy_migrated:
 		legacy_migrated = true
 		PilotLegacy.copy_into(legacy, pilot_dir(id))
@@ -213,6 +218,13 @@ func recolor(id: String, color: String) -> void:
 		save_list()
 
 
+func set_flown(id: String, flown: String) -> void:
+	var i := find(id)
+	if i >= 0:
+		pilots[i].flown = PilotFlown.clean(flown)
+		save_list()
+
+
 ## Delete a pilot and everything in their folder: false for an unknown pilot and for the last one.
 func delete(id: String) -> bool:
 	var i := find(id)
@@ -236,6 +248,19 @@ func switch_to(id: String) -> bool:
 	pilots[i].last_used = Time.get_datetime_string_from_system(false, true)
 	save_list()
 	return true
+
+
+## Did somebody play here before there were pilots, whose files no pilot has yet?
+func has_legacy() -> bool:
+	return not legacy_migrated and LEGACY_FILES.any(func(f): return FileAccess.file_exists(legacy.path_join(f)))
+
+
+## The pilot has seen the tour of the start screen, or skipped it.
+func mark_toured(id: String) -> void:
+	var i := find(id)
+	if i >= 0 and pilots[i].tour != "done":
+		pilots[i].tour = "done"
+		save_list()
 
 
 ## The pilot started a flight or lesson today.

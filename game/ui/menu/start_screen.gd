@@ -213,7 +213,7 @@ func _continue_lesson(id: String) -> void:
 	var lesson := TrainingLogic.find(id)
 	if lesson.is_empty():
 		return
-	TrainingLogic.begin(lesson, "full")
+	TrainingLogic.begin(lesson, PilotFlown.help(Pilots.flown()))
 	lessons_started += 1
 	if not dry_run:
 		await _start_lesson()

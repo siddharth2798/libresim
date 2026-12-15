@@ -13,7 +13,7 @@ The modifications are scripted, so they can be reproduced:
 - `tools/blender/convert_c172p.py`:
   - Imports the `.ac` file and removes FlightGear-only objects (click hotspots, light halos, the fast-propeller disc, view blockers).
   - Adds hinge pivots taken from `c172p.xml`, adds normal maps and adjusts roughness.
-  - Exports glTF.
+  - Exports glTF, then recomputes the rudder's vertex normals (`tools/blender/crease_normals_glb.py`).
 - `tools/blender/convert_c172p_interior.py`:
   - Imports the interior, yoke and pedals, removes dome lights and the glass panel, and adds pivots for the yokes, throttle and mixture.
   - Exports glTF.
@@ -27,3 +27,4 @@ To regenerate the `.glb` files:
 ## Change log (derived data)
 - 2026-11-04 (livery masks): `tools/37_livery_masks.py` derives 8-bit grey region masks (`game/aircraft/c172/livery/*.png`: body paint, blue accent, grey pin stripe per atlas) from the unchanged `exterior_fuselage.png`, `exterior_wing.png` and `exterior_tail.png` by colour thresholds. The masks are derived from GPL-2.0-or-later art and are distributed under the same licence. At run time the game recolours a copy of an atlas in memory (`aircraft/common/livery_paint.gd`); no repository texture is changed.
 - 2026-11-04 (livery struts mask): `tools/37_livery_masks.py` also derives `game/aircraft/c172/livery/fuselage_struts.png` (8-bit grey, the wing struts and the main gear legs on the unchanged `exterior_fuselage.png`, found from the UV layout of `exterior.glb`) and a corrected `fuselage_body.png` that no longer covers them. Derived from GPL-2.0-or-later art, same licence; no repository texture is changed, the game recolours a copy in memory.
+- 2026-12-15 (rudder normals): `tools/blender/crease_normals_glb.py` recomputed the vertex normals of `rudder_1` in `exterior.glb` from its own faces with the source's 65° crease angle. The conversion had smoothed them across the rudder's sharp edges, and 0.48 m² of it was lit from the wrong side (a jagged black mark on the left of the tail). Positions, UVs, faces and every other part are unchanged; 15 vertices were split. Derived file, same licence.

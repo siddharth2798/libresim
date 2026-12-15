@@ -1,8 +1,8 @@
 class_name PilotSheet
 extends Control
 ## The New pilot sheet, and the same sheet to edit a pilot (docs/USAGE.md "Pilots"): a dim backdrop and one centred card with a
-## live badge (the initial in the chosen colour), the name field (focused), eight colour swatches, the note about what is kept for
-## the pilot, and Cancel / Create pilot. Edit mode starts from the pilot's name and colour, says Save, and adds Delete pilot
+## live badge (the initial in the chosen colour), the name field (focused), eight colour swatches, "Have you flown before?"
+## (flown_question.gd), the note about what is kept for the pilot, and Cancel / Create pilot. Edit mode starts from the pilot's name and colour, says Save, and adds Delete pilot
 ## (never offered for the last pilot). Creating needs a name that is not empty, at most 16 characters and not taken (any case);
 ## the reason shows under the field. `first`: nobody exists yet, so there is no Cancel and Esc does nothing.
 ## Keys: Enter in the field creates / saves, Esc cancels, Tab and the arrow keys stay inside the card, nothing behind reacts.
@@ -26,6 +26,7 @@ var badge: PilotFace
 var name_edit: LineEdit
 var hint_label: Label
 var swatches: Array[PilotSwatch] = []
+var flown: FlownQuestion
 var create_btn: Button
 var cancel_btn: Button
 var delete_btn: Button
@@ -94,6 +95,8 @@ func _ready() -> void:
 	v.add_child(colours)
 	colours.add_child(_caption("Colour"))
 	colours.add_child(_swatch_row())
+	flown = FlownQuestion.new(_caption(FlownQuestion.TITLE), PilotFlown.suggested(Pilots.store, pilot_id))
+	v.add_child(flown)
 	v.add_child(_note())
 	v.add_child(_buttons(editing))
 	_ring()
@@ -213,12 +216,12 @@ func _pill(text: String, primary: bool, tone := ScenicTheme.ACCENT) -> Button:
 	return b
 
 
-## Tab and the arrows walk the name, the swatches and the buttons only.
+## Tab and the arrows walk the name, the swatches, the answers and the buttons only.
 func _ring() -> void:
 	var ring: Array[Control] = [name_edit]
 	for s in swatches:
 		ring.append(s)
-	for b in [delete_btn, logbook_btn, cancel_btn, create_btn]:
+	for b in flown.buttons + [delete_btn, logbook_btn, cancel_btn, create_btn]:
 		if b.visible:
 			ring.append(b)
 	for i in ring.size():
@@ -266,7 +269,7 @@ func confirm() -> void:
 		name_edit.grab_focus()
 		return
 	if pilot_id == "":
-		var r := Pilots.create(name_edit.text, selected)
+		var r := Pilots.create(name_edit.text, selected, flown.value)
 		if not r.ok:
 			_show_hint(str(r.error))
 			return
@@ -277,6 +280,7 @@ func confirm() -> void:
 		_show_hint(err)
 		return
 	Pilots.recolor(pilot_id, selected)
+	Pilots.set_flown(pilot_id, flown.value)
 	done.emit(pilot_id)
 
 

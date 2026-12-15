@@ -18,7 +18,7 @@ extends Node3D
 ##   --random-failures            random failures (defaults: 1 in 2-30 min, any system)
 ##   --record                     record the session (video + sound, see the start screen)
 ##   --clean                      hide all UI (screenshots)
-##   --lesson=takeoff|cruise|landing[,full|light|off]   start a training lesson (see Training page)
+##   --lesson=controls|takeoff|cruise|landing[,full|light|off]   start a training lesson (see Training page)
 ##   --menu                       show the start screen pre-filled with these options
 ## Keys: Esc pause menu, F5 reset to start, F9 failures, F11 quick-save (Shift: load), R replay, J controls.
 

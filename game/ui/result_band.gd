@@ -240,6 +240,8 @@ func set_actions(items: Array, primary: int) -> Array[Button]:
 		quiet.columns = 1
 	if quiet.get_child_count() > 0:
 		actions.add_child(quiet)
+	else:
+		quiet.free()  # one filled button and a link: no quiet row
 	for b in links:
 		actions.add_child(b)
 	return buttons

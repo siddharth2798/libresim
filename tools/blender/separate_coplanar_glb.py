@@ -179,4 +179,5 @@ def main():
     print("moved %d triangles by %.3f m x level" % (len(moved), eps))
 
 
-main()
+if __name__ == "__main__":
+    main()

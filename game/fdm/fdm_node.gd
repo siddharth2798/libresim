@@ -1,8 +1,7 @@
 class_name FdmNode
 extends Node
-## Runs the FDM at the physics rate (120 Hz) with SUBSTEPS sub-steps, reads pilot
-## controls from Props ("controls/*") and publishes state to Props ("fdm/*",
-## "engine/*"). Rendering reads interpolated pose via render_transform().
+## Runs the FDM at the physics rate (120 Hz) with SUBSTEPS sub-steps, reads pilot controls from Props ("controls/*") and
+## publishes state to Props ("fdm/*", "engine/*"). Rendering reads interpolated pose via render_transform().
 
 const SUBSTEPS := 2
 const SMOOTHING_TAU := {"off": 0.0, "light": 0.05, "strong": 0.12}  # s, UserOptions control_smoothing
@@ -16,6 +15,7 @@ var fdm: FDM
 var env_fx: EnvironmentEffects  # ice and rain on the airframe and engines (made on the first tick)
 var paused := false
 var replaying := false  # replay (systems/replay.gd) drives the state; physics holds
+var held: HeldAircraft  # not null: the aircraft hangs still and only its controls move (the controls lesson)
 var _prev_pos := PackedFloat64Array([0.0, 0.0, 0.0])  # ENU at previous tick (64-bit: Vector3 is float32)
 var _prev_q := Quaternion.IDENTITY
 var _terrain: TerrainQuadtree
@@ -56,9 +56,8 @@ func _exit_tree() -> void:
 
 
 func _defaults() -> void:
-	for k in ["pitch", "roll", "yaw", "pitch_trim", "brake_left", "brake_right"]:
+	for k in ["pitch", "roll", "yaw", "pitch_trim", "brake_left", "brake_right", "throttle"]:
 		Props.set_v("controls/" + k, 0.0)
-	Props.set_v("controls/throttle", 0.0)
 	Props.set_v("controls/mixture", 1.0)
 	Props.set_v("controls/flaps", 0)
 	Props.set_v("controls/magnetos", 3)
@@ -81,9 +80,8 @@ func place_on_ground(east: float, north: float, heading_deg: float) -> void:
 	_snap()
 
 
-## Trimmed level flight at kias through the air mass (wind_ned: NED m/s at that height),
-## in the current weather (weather/qnh_hpa, weather/temp_c), so the start is in trim, with the flaps at
-## detent `flaps` (already extended, not moving).
+## Trimmed level flight at kias through the air mass (wind_ned: NED m/s at that height), in the current weather
+## (weather/qnh_hpa, weather/temp_c), so the start is in trim, with the flaps at detent `flaps` (already extended, not moving).
 func place_airborne(east: float, north: float, alt: float, heading_deg: float, kias: float, wind_ned := Vector3.ZERO, flaps := 0) -> void:
 	if _blds:
 		_blds.place_aircraft(east, north)
@@ -128,6 +126,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_prev_pos = PackedFloat64Array([fdm.pos_e, fdm.pos_n, -fdm.pos_d])
 	_prev_q = fdm.q
+	if held != null:
+		held.tick(self, delta)
+		return
 	if _blds:  # building collision follows the aircraft (and where it is heading), not the camera
 		var v := fdm.velocity_ned()
 		_blds.focus_aircraft(fdm.pos_e, fdm.pos_n, v.y, v.x)
@@ -140,8 +141,7 @@ func _physics_process(delta: float) -> void:
 
 func _read_controls(dt: float) -> void:
 	var c := fdm.fcs
-	# Pilot inputs arrive at frame rate (keyboard ramps, joystick noise, mouse jitter):
-	# a first-order low-pass at the physics rate smooths the steps before the FCS.
+	# Pilot inputs arrive at frame rate (key ramps, joystick noise): a first-order low-pass smooths the steps before the FCS.
 	var tau: float = SMOOTHING_TAU.get(UserOptions.get_v("control_smoothing"), 0.05)
 	var k := 1.0 if _input_snap or tau <= 0.0 else 1.0 - exp(-dt / tau)
 	_input_snap = false

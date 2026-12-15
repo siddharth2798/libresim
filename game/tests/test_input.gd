@@ -176,7 +176,7 @@ func test_input_keys_defaults_match_old() -> String:
 		"yaw_left": [KEY_Z, KEY_KP_0], "yaw_right": [KEY_X, KEY_KP_ENTER],
 		"throttle_up": [KEY_PAGEUP, KEY_EQUAL, KEY_KP_ADD], "throttle_down": [KEY_PAGEDOWN, KEY_MINUS, KEY_KP_SUBTRACT],
 		"mixture_rich": [KEY_APOSTROPHE], "mixture_lean": [KEY_SEMICOLON],
-		"trim_down": [KEY_HOME, KEY_KP_7], "trim_up": [KEY_END, KEY_KP_1],
+		"trim_down": [KEY_HOME, KEY_KP_7, KEY_UP], "trim_up": [KEY_END, KEY_KP_1, KEY_DOWN],  # the last with Shift (version 3)
 		"brakes": [KEY_B], "brake_left": [KEY_COMMA], "brake_right": [KEY_PERIOD], "starter": [KEY_S],
 		"flaps_down": [KEY_F7, KEY_BRACKETRIGHT], "flaps_up": [KEY_F6, KEY_BRACKETLEFT],
 		"magnetos_next": [KEY_M], "mouse_yoke": [KEY_Y], "parking_brake": [KEY_B],
@@ -190,6 +190,8 @@ func test_input_keys_defaults_match_old() -> String:
 			return "%s: %s != %s" % [a, got, old[a]]
 	if not d.parking_brake[0].shift or d.brakes[0].shift:
 		return "parking brake must be Shift+B and brakes plain B"
+	if not d.trim_up[2].shift or not d.trim_down[2].shift or d.pitch_up[0].shift:
+		return "trim is Shift + the pitch keys, pitch the plain ones"
 	if not KeyBindings.conflicts(d).is_empty():
 		return "defaults have conflicts: %s" % KeyBindings.conflicts(d)
 	return ""

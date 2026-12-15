@@ -4,7 +4,8 @@ extends VBoxContainer
 ## Controls and Options as quiet links under them; and, bottom right, the Continue card with "Fly again" (the last
 ## Free-flight setup) and "Next lesson" (data and rules in home_shortcuts.gd), hidden when there is nothing to continue.
 ## Up / Down or 1 / 2 / 3 pick a word, Enter opens it, R and C use the shortcuts; the last choice is remembered
-## (UserOptions start_mode) and focused next time. Focus order (Tab): the words, the shortcuts shown, the links, the top bar.
+## (UserOptions start_mode) and focused next time. A pilot who is new to flying (PilotFlown) finds Training focused and "Start
+## here: lesson 1" on the card until they have flown. Focus order (Tab): the words, the shortcuts shown, the links, the top bar.
 
 signal choose(mode: String)  # "flight" | "training" | "challenges"
 signal open_page(page: String)  # "saves" | "controls" | "options"
@@ -39,6 +40,7 @@ var _gap_hint: Control
 ## Tab continues from the last link into them and Shift+Tab from the first word goes back to them.
 var outer: Array[Control] = []
 var _next_lesson := {}  # the lesson "Next lesson" starts, {} = no shortcut
+var _first := false  # that lesson is a new pilot's first one
 
 
 func _ready() -> void:
@@ -114,13 +116,18 @@ func refresh() -> void:
 	var stars := TrainingLogic.load_stars()
 	var list := HomeShortcuts.lessons(str(last.get("aircraft", Session.setup.get("aircraft", AircraftDef.DEFAULT_ID))))
 	var prog := HomeShortcuts.progress_info(list, stars)
-	_next_lesson = HomeShortcuts.next_lesson(list, stars)
+	_next_lesson = HomeShortcuts.start_here(Pilots.flown(), stars)
+	_first = not _next_lesson.is_empty()
+	if not _first:
+		_next_lesson = HomeShortcuts.next_lesson(list, stars)
 	_words[1].set_desc(MODES[1][2] if prog.is_empty() else str(prog.detail) + ("  ·  next: %s" % _next_lesson.title if not _next_lesson.is_empty() else ""))
+	if _first:
+		_words[1].set_desc("Start here: lesson 1, %s" % _next_lesson.title)
 	var cp := HomeShortcuts.challenge_info(ChallengeCatalog.load_all(), ChallengeScore.load_bests())
 	_words[2].set_desc(MODES[2][2] if cp.is_empty() else str(cp.title))
-	_card.show_info(HomeShortcuts.fly_again_info(last), _next_lesson, prog)
+	_card.show_info(HomeShortcuts.fly_again_info(last), _next_lesson, prog, _first)
 	_links[0].tooltip_text = HomeShortcuts.saves_line(Situation.list_saves())
-	_hint.text = HINT + ("  ·  R fly again" if _card.fly_btn.visible else "") + ("  ·  C next lesson" if _card.next_btn.visible else "")
+	_hint.text = HINT + ("  ·  R fly again" if _card.fly_btn.visible else "") + ("  ·  C %s" % ("lesson 1" if _first else "next lesson") if _card.next_btn.visible else "")
 	_link_focus()
 	_apply_scale()
 
@@ -189,10 +196,21 @@ static func scale_for(units: Vector2) -> float:
 	return clampf(minf(units.y / 720.0, (units.x - MARGIN_X) / DESIGN_W), MIN_K, MAX_K)
 
 
-## Called each time the home screen is shown: refresh, focus the word chosen last time.
+## The big word of `mode` ("flight" | "training" | "challenges") and the quiet links, for the welcome tour.
+func word(mode: String) -> Button:
+	return _words[maxi(MODES.map(func(m): return m[0]).find(mode), 0)]
+
+
+func links() -> Array[Button]:
+	return _links
+
+
+## Called each time the home screen is shown: refresh, focus the word chosen last time (Training for a new pilot who has not
+## flown anything yet: the last choice is shared by the pilots, so it may be somebody else's).
 func enter() -> void:
 	refresh()
-	_pick(maxi(MODES.map(func(m): return m[0]).find(str(UserOptions.get_v("start_mode"))), 0))
+	var mode := "training" if _first and not _card.fly_btn.visible else str(UserOptions.get_v("start_mode"))
+	_pick(maxi(MODES.map(func(m): return m[0]).find(mode), 0))
 
 
 func _pick(i: int) -> void:

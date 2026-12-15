@@ -9,9 +9,10 @@ extends RefCounted
 
 const FILE := "key_bindings.json"
 const SLOTS := 3
-## File version 2: the autopilot / autothrust disconnect actions got default keys. A version 1 file saved them empty (no key
-## was the default then, not a choice), so an empty slot list of these in an older file takes the new default.
-const VERSION := 2
+## File version 2: the autopilot / autothrust disconnect got default keys; a version 1 file has them empty (no choice) and takes
+## them. Version 3: trim also on Shift+Up / Down (not every keyboard has Home, End); an older file with OLD_TRIM takes it.
+const VERSION := 3
+const OLD_TRIM := {"trim_down": [KEY_HOME, KEY_KP_7], "trim_up": [KEY_END, KEY_KP_1]}
 const DEFAULT_SINCE_V2 := ["fcu_ap_disc", "fcu_athr_disc"]
 
 const HELD := ["pitch_down", "pitch_up", "roll_left", "roll_right", "yaw_left", "yaw_right",
@@ -78,6 +79,7 @@ static func defaults() -> Dictionary:
 	for a in k:
 		t[a] = k[a].map(func(c): return spec(c))
 	t.parking_brake = [spec(KEY_B, true)]
+	t.trim_down.append(spec(KEY_UP, true)); t.trim_up.append(spec(KEY_DOWN, true))  # Shift + the pitch keys
 	# switch row (cold & dark start-up without the mouse)
 	t.master = [spec(KEY_M, true)]
 	t.avionics = [spec(KEY_V, true)]
@@ -290,7 +292,8 @@ static func load_from(path := "") -> Dictionary:
 			for s in d.keys[a]:
 				if s is Dictionary and s.has("key"):
 					l.append(spec(int(s.key), bool(s.get("shift", false)), bool(s.get("ctrl", false)), bool(s.get("alt", false))))
-			if l.is_empty() and a in DEFAULT_SINCE_V2 and int(d.get("version", 1)) < 2:
+			var v := int(d.get("version", 1))
+			if (v < 2 and l.is_empty() and a in DEFAULT_SINCE_V2) or (v < 3 and OLD_TRIM.has(a) and l == OLD_TRIM[a].map(func(c): return spec(c))):
 				continue
 			t[a] = l.slice(0, SLOTS)
 	return t

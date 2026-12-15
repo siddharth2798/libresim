@@ -15,6 +15,7 @@ signal primary_pressed
 const PANEL_W := 500.0
 const MARGIN := 24.0
 const NARROW_SCREEN := 1100.0
+const LOW_SCREEN := 420.0  # narrow and lower than this (large text in a small window): the list takes the heading's room
 const BAR_H := 96.0
 const BOTTOM := 12.0  # air between the screen's last edge and the attribution line under it
 
@@ -202,6 +203,8 @@ func _layout() -> void:
 	map.size = Vector2(size.x, h)
 	back_btn.position = Vector2(m, m)
 	map.scale_bar_pos = Vector2(m + 4.0, h - BAR_H - m - 16.0)
+	title.visible = not _narrow() or size.y >= LOW_SCREEN
+	prompt.visible = title.visible
 	if _narrow():
 		map.visible = false
 		panel.position = Vector2(m, m + back_btn.get_combined_minimum_size().y + 8.0)

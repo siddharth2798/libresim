@@ -3,7 +3,7 @@ extends Node
 ## The start screen's pilot flow (start_screen.gd owns one): which screen a launch opens on, picking a pilot, the New pilot / Edit
 ## pilot sheet over the tiles, and the "Delete <name>?" question. It talks to the Pilots autoload (core/pilots.gd) and to the
 ## "pilots" page it builds (ui/menu/pilots_page.gd); the host only shows screens (`go`, `screen`).
-##   Launch: no pilot yet -> the tiles page with the New pilot sheet over it (no Cancel); pilots and none picked this launch ->
+##   Launch: no pilot yet -> the opening story (welcome_flow.gd), then the tiles page with the New pilot sheet over it (no Cancel); pilots and none picked this launch ->
 ##   the tiles page; otherwise (tests, probes, command-line flights, coming back from a flight) -> home.
 
 var host: Control  # start_screen.gd
@@ -12,6 +12,7 @@ var confirm: ConfirmCard  # the open "Delete?" question, or null
 var logbook_pilot := ""  # whose logbook the Logbook sheet shows ("" = the current pilot)
 var logbook_back := "home"  # where its Back goes
 var leaderboard_back := "challenges"  # where the Leaderboard sheet's Back goes
+var welcome: WelcomeFlow  # the opening story and the tour of the start screen (a new player, once)
 var _board_start := ["", ""]  # challenge id and aircraft the next Leaderboard sheet opens on
 
 
@@ -20,6 +21,7 @@ static func attach(host_: Control) -> PilotFlow:
 	var f := PilotFlow.new()
 	f.host = host_
 	host_.add_child(f)
+	f.welcome = WelcomeFlow.attach(host_)
 	host_.top_bar.logbook_pressed.connect(f.open_logbook.bind(""))  # the Logbook link of the home screen
 	return f
 
@@ -31,12 +33,12 @@ func start() -> void:
 		return
 	host.go("pilots")
 	if Pilots.count() == 0:
-		open_sheet(PilotSheet.first_pilot())
+		welcome.first_launch(func(): open_sheet(PilotSheet.first_pilot()))
 
 
 ## A question or sheet is open: nothing behind it may react (start_screen.modal_open).
 func busy() -> bool:
-	return sheet != null or confirm != null
+	return sheet != null or confirm != null or welcome.busy()
 
 
 ## The screen `id` of this flow: "pilots" (the tiles), "logbook" (a pilot's logbook sheet, see open_logbook) or "leaderboard" (every
@@ -108,6 +110,7 @@ func _leaderboard_sheet() -> SheetFrame:
 func pick(id: String) -> void:
 	if Pilots.switch_to(id):
 		host.go("home")
+		welcome.pilot_chosen()
 
 
 func open_sheet(s: PilotSheet) -> void:

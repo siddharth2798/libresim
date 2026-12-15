@@ -90,6 +90,14 @@ static func next_lesson(list: Array, stars: Dictionary) -> Dictionary:
 	return list[at + 1] if at >= 0 and at + 1 < list.size() else {}
 
 
+## The lesson a pilot who is new to flying starts with ("The controls"), {} for the others and once any lesson was flown.
+static func start_here(flown: String, stars: Dictionary) -> Dictionary:
+	if flown != PilotFlown.NEW or stars.values().any(func(n): return int(n) > 0):
+		return {}
+	var all := TrainingLogic.load_lessons().filter(func(l): return str(l.get("kind", "")) == "controls")
+	return all[0] if not all.is_empty() else {}
+
+
 ## Texts for the Training card: {title: "Takeoff ★★☆", detail: "1 of 3 lessons flown"} (empty: nothing flown yet).
 static func progress_info(list: Array, stars: Dictionary) -> Dictionary:
 	var at := last_done(list, stars)

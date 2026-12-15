@@ -107,6 +107,14 @@ func _aids() -> Control:
 	v.add_child(MenuTheme.heading("Lesson coaching"))
 	v.add_child(OptionRows.choice("Coaching", "coaching_style", func(_x): changed.emit()))
 	v.add_child(MenuTheme.note("Subtitles: one instruction at a time above the panel, the step dots and short side cues. Card: the full lesson card. F4 shows the card in a lesson either way."))
+	var welcome := get_tree().get_first_node_in_group(WelcomeFlow.GROUP) as WelcomeFlow
+	if welcome != null:  # on the start screen only, not in a flight's pause screen
+		v.add_child(MenuTheme.heading("First steps"))
+		var b := Button.new()
+		b.text = "Play the opening story and tour again"
+		b.size_flags_horizontal = SIZE_SHRINK_BEGIN
+		b.pressed.connect(welcome.replay)
+		v.add_child(b)
 	return v
 
 

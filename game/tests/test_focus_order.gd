@@ -292,6 +292,7 @@ func test_the_new_pilot_sheet_keeps_tab_inside_itself_in_reading_order() -> Stri
 	_screen.add_child(s)
 	var inside: Array[Control] = [s.name_edit]
 	inside.append_array(s.swatches)
+	inside.append_array(s.flown.buttons)
 	inside.append_array([s.cancel_btn, s.create_btn])
 	var c: Control = s.name_edit
 	var seen: Array[Control] = [c]
@@ -303,7 +304,7 @@ func test_the_new_pilot_sheet_keeps_tab_inside_itself_in_reading_order() -> Stri
 			break
 		seen.append(c)
 	if seen != inside:
-		return "Tab should visit the name, the 8 swatches, Cancel, Create in that order (%d of %d)" % [seen.size(), inside.size()]
+		return "Tab should visit the name, the 8 swatches, the 3 answers, Cancel, Create in that order (%d of %d)" % [seen.size(), inside.size()]
 	for b in inside:
 		for side in ["focus_neighbor_left", "focus_neighbor_right", "focus_neighbor_top", "focus_neighbor_bottom"]:
 			if not inside.has((b as Control).get_node_or_null((b as Control).get(side))):

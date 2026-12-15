@@ -13,7 +13,8 @@ extends Node
 ## (challenge_score.gd).
 ## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
 ## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
-## The snapshot (metrics) is training_snapshot.gd.
+## The snapshot (metrics) is training_snapshot.gd. A lesson of kind "controls" is run by control_lesson.gd instead (the aircraft
+## held still); `run`, `stars` and `result_kind` stay here, so the logbook and the flight log read every lesson the same way.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
@@ -22,6 +23,7 @@ var airports: AirportBuilder
 var terrain: TerrainQuadtree
 var run: Dictionary = {}
 var _lesson: Dictionary
+var _held: ControlLesson  # runs a lesson of kind "controls"
 var _hud: TrainingHud  # a ChallengeHud in a challenge
 var _markers: TrainingMarkers
 var _marks: ChallengeMarks  # a challenge's own ground marks (spot, stop line), at every assist level
@@ -50,6 +52,10 @@ func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
 	if _lesson.is_empty():
 		push_warning("unknown %s %s" % [Session.mode, Session.training])
 		set_physics_process(false)
+		return
+	if str(_lesson.get("kind", "")) == "controls":
+		set_physics_process(false)
+		_held = ControlLesson.begin(self, f)
 		return
 	_hud = ChallengeHud.new() if challenge else TrainingHud.new()
 	get_parent().get_node("UI").add_child(_hud)
@@ -102,6 +108,9 @@ func restart() -> void:
 	result_kind = ""
 	stars = 0
 	score = {}
+	if _held != null:
+		_held.restart()
+		return
 	_intro_shown = false
 	_last_along = -1.0e9
 	_hud.reset()

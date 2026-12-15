@@ -1,6 +1,29 @@
 {
-  "_doc": "Training lessons. aircraft [ids] (optional) = the aircraft the lesson is written for; absent = any; starting it from another aircraft switches to the first id. Each step: text (instruction), hint, done (conditions that all hold), hold (s), any_order (true: also counts when its conditions already hold while an earlier step is current; earlier steps are ticked off; absolute metrics only), warn [{when, say, level}], track [{name, metric, reduce absmax|max|min|avg|absavg, when (optional conditions: only frames where they hold count)}], record [{name, metric}], gauges [{label, metric, min, max, target, tol, unit}]. Conditions are [metric, op, value]; ops >= <= > < == abs< abs> between. Metrics: ias gs agl alt vs hdg bank pitch throttle rpm flaps wow brake pitch_in along (m past the threshold) cross (m right of the centreline) gp gp_dev dist (m before the threshold) rem (m of runway left) crab (heading minus runway heading) drift (sideways m/s, + right) mark (m past the lesson's mark_m) hat (ft above the threshold) td_sink (fpm at the latest first wheel contact, + down) loc gs_dots (NAV1 ILS deviation, dots, 2 = full scale; 0 without a signal) ils_ok, engine metrics running ng (%) itt (C) torque (ft-lb) reverse (0..1 behind IDLE: 0.5 beta) beta condition (0 CUTOFF 1 LOW 2 HIGH IDLE) prop (0 FEATHER..1 MAX) feathered ignition starter battery (training/training_snapshot.gd). setup.failures {id: [mode, value]} arms failures for the lesson (FailureCatalog.MODES: 2 = after value minutes), and d_<metric> = change since the step began (d_hdg is wrapped to +/-180). Grades: [{label, source rec|trk, name, good [lo,hi], ok [lo,hi], unit}]. abort: [{steps [first, last] (0-based, while that step is current), when (conditions, all hold), for (s), reason, tip}]: the lesson ends as 'not completed' (reason, what to improve, Try again) when a rule holds for that long; {step} / {n} in the reason are the current step's title / number. incomplete: title of that card.",
+  "_doc": "Training lessons. kind \"controls\" (optional) = the aircraft is held still and training/control_lesson.gd runs the lesson from the aircraft's controls_lesson.json (its steps are only listed, one per control). where (optional) = the text under Where you start. aircraft [ids] (optional) = the aircraft the lesson is written for; absent = any; starting it from another aircraft switches to the first id. Each step: text (instruction), hint, done (conditions that all hold), hold (s), any_order (true: also counts when its conditions already hold while an earlier step is current; earlier steps are ticked off; absolute metrics only), warn [{when, say, level}], track [{name, metric, reduce absmax|max|min|avg|absavg, when (optional conditions: only frames where they hold count)}], record [{name, metric}], gauges [{label, metric, min, max, target, tol, unit}]. Conditions are [metric, op, value]; ops >= <= > < == abs< abs> between. Metrics: ias gs agl alt vs hdg bank pitch throttle rpm flaps wow brake pitch_in along (m past the threshold) cross (m right of the centreline) gp gp_dev dist (m before the threshold) rem (m of runway left) crab (heading minus runway heading) drift (sideways m/s, + right) mark (m past the lesson's mark_m) hat (ft above the threshold) td_sink (fpm at the latest first wheel contact, + down) loc gs_dots (NAV1 ILS deviation, dots, 2 = full scale; 0 without a signal) ils_ok, engine metrics running ng (%) itt (C) torque (ft-lb) reverse (0..1 behind IDLE: 0.5 beta) beta condition (0 CUTOFF 1 LOW 2 HIGH IDLE) prop (0 FEATHER..1 MAX) feathered ignition starter battery (training/training_snapshot.gd). setup.failures {id: [mode, value]} arms failures for the lesson (FailureCatalog.MODES: 2 = after value minutes), and d_<metric> = change since the step began (d_hdg is wrapped to +/-180). Grades: [{label, source rec|trk, name, good [lo,hi], ok [lo,hi], unit}]. abort: [{steps [first, last] (0-based, while that step is current), when (conditions, all hold), for (s), reason, tip}]: the lesson ends as 'not completed' (reason, what to improve, Try again) when a rule holds for that long; {step} / {n} in the reason are the current step's title / number. incomplete: title of that card.",
   "lessons": [
+    {
+      "id": "controls",
+      "kind": "controls",
+      "aircraft": ["c172"],
+      "title": "The controls",
+      "summary": "The aircraft hangs still in the sky. Move one control at a time, watch what it does, then check yourself.",
+      "where": "Held still in the sky off Juhu beach, 2,500 ft up. It cannot stall, drift or crash.",
+      "learn": ["What each control moves, and what the air does then", "What each control is used for", "Which key or lever does it"],
+      "minutes": 6,
+      "setup": {"airport": "VAJJ", "runway": "08", "start": "air", "air_ft": 2500.0, "air_nm": 3.0, "air_kt": 90.0, "cold": false, "time_h": 9.5, "weather": "Clear",
+                "wind_dir_deg": 280.0, "wind_kt": 0.0, "gust_kt": 0.0, "turbulence": 0.0, "convection": 0.0, "storms": 0.0, "fuel_gal": 17.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+      "markers": [],
+      "steps": [
+        {"title": "Nose", "text": "Raise and lower the nose.", "done": [["checks", ">=", 1]]},
+        {"title": "Bank", "text": "Bank left and right.", "done": [["checks", ">=", 2]]},
+        {"title": "Rudder", "text": "Swing the nose left and right.", "done": [["checks", ">=", 3]]},
+        {"title": "Power", "text": "More and less engine power.", "done": [["checks", ">=", 4]]},
+        {"title": "Flaps", "text": "Lower and raise the flaps.", "done": [["checks", ">=", 5]]},
+        {"title": "Trim", "text": "Trim the nose up and down.", "done": [["checks", ">=", 6]]},
+        {"title": "Brakes", "text": "Stop the wheels.", "done": [["checks", ">=", 7]]}
+      ],
+      "grades": [{"label": "Right first time", "source": "rec", "name": "first_try_pct", "good": [80, 100], "ok": [50, 100], "unit": "%"}]
+    },
     {
       "id": "takeoff",
       "aircraft": ["c172"],

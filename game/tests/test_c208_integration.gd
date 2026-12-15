@@ -251,7 +251,7 @@ func test_every_lesson_metric_is_one_the_snapshot_has() -> String:
 	var names := snap.runway_metrics(Vector3.ZERO, 0.0, 0.0, 0.0).keys() + TrainingSnapshot.engine_metrics().keys() \
 		+ TrainingSnapshot.radio_metrics().keys() + ["ias", "gs", "agl", "alt", "vs", "hdg", "bank", "pitch", "throttle", "rpm", "flaps",
 		"wow", "brake", "pitch_in", "td_sink", "ap"]
-	for l in TrainingLogic.load_lessons():
+	for l in TrainingLogic.load_lessons().filter(func(x): return x.get("kind", "") != "controls"):  # that one counts its own checks
 		for st in l.steps:
 			var conds: Array = st.done.duplicate()
 			for w in st.get("warn", []):

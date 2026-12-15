@@ -137,13 +137,13 @@ func test_continue_shown_with_the_next_lesson() -> String:
 	var c: PanelContainer = h._card
 	if not c.next_btn.visible or c.next_btn.text != "Next lesson: Cruise  (C)":
 		return "Next lesson should name the lesson after the last one flown: '%s'" % c.next_btn.text
-	if c._title.text != "Training · 1 of 3 lessons flown" or c._detail.text != "Last flown: Takeoff ★★☆":
+	if c._title.text != "Training · 1 of 4 lessons flown" or c._detail.text != "Last flown: Takeoff ★★☆":
 		return "progress on the card: '%s' / '%s'" % [c._title.text, c._detail.text]
 	if c.fly_btn.visible:
 		return "no saved flight, no Fly again"
 	if not c.is_primary(c.next_btn):
 		return "alone on the card, Next lesson is the filled button"
-	if h._words[1].desc() != "1 of 3 lessons flown  ·  next: Cruise":
+	if h._words[1].desc() != "1 of 4 lessons flown  ·  next: Cruise":
 		return "the Training word's line: '%s'" % h._words[1].desc()
 	if not h._hint.text.contains("C next lesson"):
 		return "the bottom hint should name the key: " + h._hint.text
@@ -176,7 +176,7 @@ func test_continue_follows_the_last_lesson_flown_and_ends_with_the_final_one() -
 		return "after the first comes the second"
 	if HomeShortcuts.next_lesson(list, {ids[1]: 3}).get("id", "") != ids[2]:
 		return "the last lesson flown counts, not the first unflown (flown only the second): next is the third"
-	if HomeShortcuts.next_lesson(list, {ids[0]: 3, ids[1]: 1, ids[2]: 1}).get("id", "") != "":
+	if HomeShortcuts.next_lesson(list, {ids[0]: 3, ids[1]: 1, ids[-1]: 1}).get("id", "") != "":
 		return "nothing comes after the last lesson"
 	var all := {}
 	for id in ids:
@@ -382,8 +382,8 @@ func test_lesson_marks_are_clamped_and_reading_writes_nothing() -> String:
 	_write(STARS, JSON.stringify({"takeoff": 3, "cruise": 1}))
 	var before := FileAccess.get_file_as_string(STARS)
 	var h := _home()
-	var marks := HomeShortcuts.lesson_marks(HomeShortcuts.lessons("c172"), {"takeoff": 9, "cruise": -2})
-	if marks.map(func(m): return m.stars) != [3, 0, 0]:
+	var marks := HomeShortcuts.lesson_marks(HomeShortcuts.lessons("c172"), {"controls": 0, "takeoff": 9, "cruise": -2})
+	if marks.map(func(m): return m.stars) != [0, 3, 0, 0]:
 		return "stars are clamped to 0..3: %s" % [marks]
 	h.refresh()
 	if FileAccess.get_file_as_string(STARS) != before:
@@ -398,7 +398,7 @@ func test_training_line_follows_new_stars() -> String:
 		return "no lesson flown: the plain line ('%s')" % h._words[1].desc()
 	_write(STARS, JSON.stringify({"landing": 2}))
 	h.refresh()
-	return "" if h._words[1].desc() == "1 of 3 lessons flown" else "after a flight the line should show progress: '%s'" % h._words[1].desc()
+	return "" if h._words[1].desc() == "1 of 4 lessons flown" else "after a flight the line should show progress: '%s'" % h._words[1].desc()
 
 
 func test_home_scale_follows_the_room_and_everything_scales_with_it() -> String:

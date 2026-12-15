@@ -31,6 +31,7 @@ var _where: Label
 var _markers: Label
 var _assist_note: Label
 var _assist := "full"
+var _flown := ""  # the pilot's answer the help level started from (PilotFlown)
 
 
 func _ready() -> void:
@@ -39,6 +40,8 @@ func _ready() -> void:
 	# starting one switches to the aircraft it is written for
 	var mine := TrainingLogic.lessons_for(str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID)))
 	_lessons = mine if not mine.is_empty() else TrainingLogic.load_lessons()
+	_flown = Pilots.flown()
+	_assist = PilotFlown.help(_flown)
 	_build_list()
 	_build_detail()
 	visibility_changed.connect(_when_shown)
@@ -49,6 +52,9 @@ func _ready() -> void:
 func _when_shown() -> void:
 	if is_visible_in_tree():
 		_refresh_stars()
+		if Pilots.flown() != _flown:  # the answer was edited since: its help level
+			_flown = Pilots.flown()
+			_set_help(PilotFlown.help(_flown))
 
 
 func primary_text() -> String:
@@ -65,6 +71,19 @@ func selected() -> int:
 
 func cards() -> Array[LessonCard]:
 	return _cards
+
+
+func _set_help(level: String) -> void:
+	_assist = level
+	for i in ASSISTS.size():
+		_help[i].button_pressed = ASSISTS[i][0] == level
+	_assist_note.text = _level()[2]
+	changed.emit()
+
+
+## The chosen row of ASSISTS.
+func _level() -> Array:
+	return ASSISTS.filter(func(a): return a[0] == _assist)[0]
 
 
 func _build_list() -> void:
@@ -93,13 +112,10 @@ func _build_list() -> void:
 		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		PageStyles.list_item(b, 10.0, 7.0)
 		b.button_pressed = a[0] == _assist
-		b.pressed.connect(func():
-			_assist = a[0]
-			_assist_note.text = a[2]
-			changed.emit())
+		b.pressed.connect(_set_help.bind(a[0]))
 		row.add_child(b)
 		_help.append(b)
-	_assist_note = LessonMapPage.note(ASSISTS[0][2])
+	_assist_note = LessonMapPage.note(_level()[2])
 	add_child(_assist_note)
 
 
@@ -178,7 +194,7 @@ func _refresh_stars() -> void:
 func summary() -> String:
 	if _lessons.is_empty():
 		return "No lessons found."
-	return "%s  ·  %s" % [_lessons[_sel].title, ASSISTS.filter(func(a): return a[0] == _assist)[0][1]]
+	return "%s  ·  %s" % [_lessons[_sel].title, _level()[1]]
 
 
 ## Start lesson: write the lesson into Session.setup and ask the start screen to fly it.

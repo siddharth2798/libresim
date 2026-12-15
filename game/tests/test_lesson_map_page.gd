@@ -57,7 +57,7 @@ func test_training_screen_has_map_panel_and_start_bar() -> String:
 		return "the panel holds the Training page"
 	if not lm.map.visible or not lm.panel.visible or lm.primary_btn.text != "Start lesson  ▶" or not ScenicTheme.is_filled(lm.primary_btn):
 		return "map, panel and a filled Start lesson button: '%s'" % lm.primary_btn.text
-	if not lm.summary.text.begins_with("Takeoff"):
+	if not lm.summary.text.begins_with("The controls"):
 		return "the start bar names the chosen lesson: '%s'" % lm.summary.text
 	if lm.panel.position.x + lm.panel.size.x > lm.size.x or lm.bar.position.x + lm.bar.size.x > lm.panel.position.x:
 		return "panel on the right, start bar left of it"
@@ -76,14 +76,15 @@ func test_choosing_a_lesson_frames_its_start_in_the_free_part_of_the_map() -> St
 	var free_w := lm.visible_map_width()
 	if free_w >= lm.size.x or free_w < lm.size.x * 0.5:
 		return "the panel covers the right of the map: free width %.0f of %.0f" % [free_w, lm.size.x]
+	lm.page._cards[1].pressed.emit()  # Takeoff: on the runway (the first lesson, The controls, starts in the air)
 	var runway: Dictionary = lm.map.start
 	if runway.is_empty() or runway.from != Vector2.INF or lm.map.selected != "VAPO" or not SetupMapAirport.close(lm.map.view):
 		return "takeoff: a runway start, close in on Pune: %s, %.1f nm" % [runway, lm.map.view.across_nm()]
-	for end in LessonMap._runway_of(LessonMap.spec(lm.page.items()[0])):  # screenshot review: the runway ran off the left
+	for end in LessonMap._runway_of(LessonMap.spec(lm.page.items()[1])):  # screenshot review: the runway ran off the left
 		var px := lm.map.view.to_px(end)
 		if px.x < 0.0 or px.x > free_w:
 			return "takeoff: the whole runway is seen; an end is at x %.0f of 0..%.0f" % [px.x, free_w]
-	var k := 1  # Cruise: in the air
+	var k := 2  # Cruise: in the air
 	lm.page._cards[k].pressed.emit()
 	var st: Dictionary = lm.map.start
 	if st.is_empty() or st.from == Vector2.INF:
@@ -147,7 +148,11 @@ func test_narrow_screen_gives_the_panel_the_width() -> String:
 		return "narrow: Main menu above the panel, the start bar under it"
 	lm.size = Vector2(1600, 900)
 	lm._layout()
-	return "" if lm.map.visible and lm.panel.size.x == LessonMapPage.PANEL_W else "wide again: the map is back"
+	if not lm.map.visible or lm.panel.size.x != LessonMapPage.PANEL_W or not lm.title.visible:
+		return "wide again: the map is back"
+	lm.size = Vector2(800, 340)  # 150% text in a 1280x720 window
+	lm._layout()
+	return "" if not lm.title.visible and not lm.prompt.visible else "a low window: the list gets the heading's room"
 
 
 ## Screenshot review: the start bar showed an empty box taller than the screen allowed (a wrapping label measured at no

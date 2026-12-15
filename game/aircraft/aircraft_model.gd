@@ -197,6 +197,28 @@ func _process(dt: float) -> void:
 		_tyres.update(fdm_node.fdm, self)  # tyres on the ground: legs / wheel parts raised by the gear compression
 
 
+## The meshes that move with the glb pivot `name` ("rudder", "flaps"), without those of a pivot nested in it (the trim tab on
+## the elevator). For colouring the part a lesson talks about; empty on the placeholder airframe.
+func pivot_meshes(name: String) -> Array[MeshInstance3D]:
+	var out: Array[MeshInstance3D] = []
+	var pv := _glb.find_child("pivot_" + name, true, false) if _glb != null else null
+	var todo: Array = pv.get_children() if pv != null else []
+	while not todo.is_empty():
+		var n: Node = todo.pop_back()
+		if n.name.begins_with("pivot_"):
+			continue
+		if n is MeshInstance3D:
+			out.append(n)
+		todo.append_array(n.get_children())
+	return out
+
+
+## Turn the wheels at `rate` rad/s in the air (the controls lesson shows the brakes stopping them).
+func spin_wheels(rate: float) -> void:
+	for k in ["wheel_nose_rad", "wheel_main_l_rad", "wheel_main_r_rad"]:
+		_wheels[k + "_rate"] = rate
+
+
 ## Signs come from each hinge axis (see convert_c172p.py HINGES): +angle about the pivot's +X moves the trailing edge
 ## down (ailerons, flaps), up (elevators, axis reversed), right (rudder); model.surfaces carries them.
 func _animate_glb(f: FDM, dt: float) -> void:

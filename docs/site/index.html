@@ -482,7 +482,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
         <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart pilots logbook flight hours landings"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
-        <li><a href="#training" data-ac="c172" data-k="training lessons takeoff cruise landing stars"><span class="no">PRA 1</span><span>Training</span></a></li>
+        <li><a href="#training" data-ac="c172" data-k="training lessons controls beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
         <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids internet update new version offline privacy"><span class="no">SET 1</span><span>Options and sound</span></a></li>
@@ -575,7 +575,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Roll</td></tr>
     <tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>Rudder, and nosewheel steering on the ground</td></tr>
     <tr><td><kbd>Page Up</kbd> <kbd>Page Down</kbd></td><td>Throttle up, down (both engines on the airliner)</td></tr>
-    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Trim nose down, nose up</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd><br><kbd>Shift</kbd>+<kbd>↑</kbd> <kbd>↓</kbd></td><td>Trim nose down, nose up</td></tr>
     <tr><td><kbd>]</kbd> <kbd>[</kbd></td><td>Flaps down, up one notch</td></tr>
     <tr><td><kbd>B</kbd> · <kbd>Shift</kbd>+<kbd>B</kbd></td><td>Brakes (hold) · parking brake</td></tr>
     <tr><td><kbd>Shift</kbd>+<kbd>M</kbd> · <kbd>Shift</kbd>+<kbd>V</kbd></td><td>Master switch · avionics</td></tr>
@@ -792,7 +792,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="controls-keys">Keyboard</h3>
 <ul>
   <li><kbd>↓</kbd> pulls the nose up, <kbd>↑</kbd> pushes it down. <kbd>←</kbd> <kbd>→</kbd> roll. <kbd>Z</kbd> <kbd>X</kbd> yaw and steer the nosewheel.</li>
-  <li><kbd>Page Up</kbd> and <kbd>Page Down</kbd> move the throttle. <kbd>Home</kbd> and <kbd>End</kbd> trim nose down and nose up.</li>
+  <li><kbd>Page Up</kbd> and <kbd>Page Down</kbd> move the throttle. <kbd>Home</kbd> and <kbd>End</kbd> trim nose down and nose up; on a keyboard without them use <kbd>Shift</kbd>+<kbd>↑</kbd> and <kbd>Shift</kbd>+<kbd>↓</kbd>.</li>
   <li><kbd>]</kbd> or <kbd>F7</kbd> extends one flap notch, <kbd>[</kbd> or <kbd>F6</kbd> retracts one. On the airliner the notches are 0, 1, 1+F, 2, 3 and FULL, and the slats move first.</li>
   <li><kbd>B</kbd> holds both brakes, <kbd>,</kbd> and <kbd>.</kbd> are the left and right toe brakes, <kbd>Shift</kbd>+<kbd>B</kbd> is the parking brake. <kbd>Y</kbd> toggles the mouse yoke.</li>
   <li>To rebind, open <strong>Controls, Keyboard</strong>: click a slot and press the new key. Each action takes up to three keys. Keys match by physical position. <kbd>Esc</kbd> cancels, <kbd>Delete</kbd> clears, and conflicts show in orange.</li>
@@ -1858,7 +1858,9 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 <h3 id="pilots">Pilots</h3>
 <ul>
-  <li>The game opens on <strong>Who's flying?</strong>. Choose a pilot with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd>, or click a tile. <strong>Add pilot</strong> makes a new one: a name of up to 16 characters and a colour. There can be up to 5 pilots. The first time you start, the New pilot sheet opens by itself.</li>
+  <li>The game opens on <strong>Who's flying?</strong>. Choose a pilot with <kbd>←</kbd> <kbd>→</kbd> and press <kbd>Enter</kbd>, or click a tile. <strong>Add pilot</strong> makes a new one: a name of up to 16 characters and a colour. There can be up to 5 pilots.</li>
+  <li><strong>Have you flown before?</strong> is asked when you make a pilot. It only sets where you start; nothing is locked. <strong>New to flying:</strong> Home points you to lesson 1 until you have flown a lesson, and lessons give full guidance. <strong>Other simulators:</strong> lessons give full guidance. <strong>Real aircraft:</strong> lessons start with hints only. You can change the help level for any lesson on the Training page, and the answer in <strong>Manage pilots</strong>.</li>
+  <li><strong>The first time you start</strong>, a short story in three pictures plays, then you make your pilot. A tour of the start screen follows: it lights one thing at a time, says what it is for, and ends at your first lesson, <a href="#training-controls">The controls</a>. Press <kbd>Enter</kbd> for the next part and <kbd>Esc</kbd> to skip. Each new pilot gets the tour once. To see both again, open Options &gt; Training aids and choose <strong>Play the opening story and tour again</strong>.</li>
   <li>Each pilot has their own <strong>keyboard and joystick controls, logbook, challenge scores, lesson stars, saved flights, route plans and last flight</strong>. Graphics, sound, the other Options and liveries are the same for everyone. Under each name the tile shows that pilot's flying time and landings.</li>
   <li><kbd>M</kbd> (or <strong>Manage pilots</strong>) lets you rename, recolour or delete a pilot. Deleting removes that pilot's logbook, scores, controls and saves, and asks first. The last pilot cannot be deleted. The pilot's name shows at the top right of Home; click it to change pilot.</li>
   <li>If you played before pilots existed, your existing controls, scores and saves are copied to the first pilot you create. Everything stays on this computer.</li>
@@ -1877,16 +1879,26 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <section id="training" class="only-c172">
 <h2><span class="no">PRA 1</span><span class="badge c172">C172</span>Training</h2>
-<p>Three short Cessna lessons at Pune in calm, clear weather. They do not change your free-flight setup and do not use live weather. Start them from the Training card or with <code>--lesson=takeoff</code>, <code>cruise</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
+<p>Four short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, start with The controls.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>takeoff</code>, <code>cruise</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
 <p>The Training screen is the region map with the lessons listed on the right. Choose one (click it, or walk the list with <kbd>↑</kbd> / <kbd>↓</kbd>) and the map shows where you start: on the runway, close in on the airport, or in the air with the dashed line to the runway. Pick how much help you want under the list, then press <strong>Start lesson</strong> in the bar at the bottom, <kbd>Enter</kbd> on the lesson, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <strong>◀ Main menu</strong> or <kbd>Esc</kbd> goes back.</p>
 <div class="tbl"><table>
   <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
   <tbody>
+    <tr><td>The controls</td><td>What each control does and what it is for, with the aircraft held still, then a short check of each</td></tr>
     <tr><td>Takeoff</td><td>Full power, the centreline, rotate at 55 kt, climb at 74 kt, reach 500 ft</td></tr>
     <tr><td>Cruise</td><td>Level flight, cruise power, trim, a 90° turn, a 500 ft climb and descent</td></tr>
     <tr><td>Landing</td><td>Slowing, flaps, the 3° path, the threshold, the flare, the roll-out</td></tr>
   </tbody>
 </table></div>
+<h3 id="training-controls">The controls: your first lesson</h3>
+<p>The aircraft hangs still in the sky. It cannot stall, drift or crash, so try anything.</p>
+<ol>
+  <li><span><strong>Pick a control</strong> on the left, or just move one. It shows itself once; <kbd>Space</kbd> or <strong>Show me</strong> shows it again.</span></li>
+  <li><span><strong>Move it both ways.</strong> The part that moves turns orange, white dashes show the air bending over it, and an arrow shows the push. The boxes along the bottom light up in order, from your key to what the aircraft does. Drag with the mouse to look round.</span></li>
+  <li><span><strong>Check yourself</strong> with <kbd>Enter</kbd> or the Check button. You are asked for one action at a time, such as "Make the nose go up", without being told the key. If you move the wrong control it tells you what that one does. <strong>Remind me of the key</strong> helps, but that action then does not count as right first time.</span></li>
+  <li><span><strong>Finish lesson</strong> shows how each action went. Select a control there to repeat only its check. You get three stars when four out of five actions were right first time, two when half were, once all seven checks are done.</span></li>
+</ol>
+<p>Keys, a joystick, a gamepad and the mouse on the key caps all work, and the keys shown are the ones you have set. Two things to remember from it: the bank stays when you let go, so press the other way to level the wings, and trim holds the nose so that you can let go.</p>
 <p>The landing lesson starts 3 nm out at 1,000 ft and 80 kt, flaps up, on the path. Slow to about 1,700 RPM and 58 to 78 kt, take flaps 20 at about 65 kt, stay within 1.5° of the path and be stable by 0.8 nm, cross the threshold near 60 kt, flare, and brake to 10 kt or less.</p>
 <ul>
   <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
@@ -1943,6 +1955,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h2><span class="no">SET 1</span>Options and sound</h2>
 <nav class="subnav" aria-label="In this chapter">
   <a href="#settings-tabs">The tabs</a>
+  <a href="#settings-internet">Internet and updates</a>
   <a href="#settings-layout">Screen layout</a>
   <a href="#controls-sound">Sound</a>
 </nav>
@@ -1953,26 +1966,15 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <thead><tr><th>Tab</th><th>What it sets</th></tr></thead>
   <tbody>
     <tr><td>Sound</td><td>Volume and mute for Master, Engine, Wind and environment, Cockpit, Radio and Menus</td></tr>
-  <a href="#settings-internet">Internet and updates</a>
     <tr><td>Graphics</td><td>Preset (Low to Max), renderer, render resolution, edge smoothing and individual effects (<a href="#graphics">SET 2</a>)</td></tr>
     <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution. <strong>Reduce motion</strong> makes menus appear at once, without fades</td></tr>
     <tr><td>Screen layout</td><td>Your own arrangement for outside views (below), and <strong>Flight data</strong>: a small pill (the default), the full strip, or off (<kbd>H</kbd> cycles them in flight)</td></tr>
     <tr><td>Flight controls</td><td>Yoke keys, smoothing, auto-coordination (<a href="#controls-feel">Control feel</a>)</td></tr>
     <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
-    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card</td></tr>
+    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card; the opening story and tour again</td></tr>
+    <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
   </tbody>
 </table></div>
-<p><strong>Voice</strong> ("Speak them" and "ATC voice", both off by default) uses the speech synthesiser already on your computer. On Linux install <code>speech-dispatcher</code> and a voice such as <code>espeak-ng</code>, then restart. Windows and macOS use their built-in voices. With no voice found it stays silent and says so.</p>
-
-<h3 id="settings-layout">Screen layout</h3>
-<p>A small picture of the screen has a box for each instrument group, the mini-map and the flight-data bar. Drag a box to move it; drag its corner, or turn the wheel over it, to resize. The switches beside it show or hide each one. Choose the aircraft you are editing at the top. Reset puts everything back. Your layout is the <strong>Custom</strong> entry when you press <kbd>Tab</kbd> in flight, and changing it selects Custom for you. The flight-data bar keeps its place in every layout.</p>
-
-<h3 id="controls-sound">Sound</h3>
-<p>Everything you hear follows the aircraft's state, so a sound tells you something.</p>
-<ul>
-    <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
-  <li><strong>Engines.</strong> <span class="only-c172">The Cessna's engine follows RPM and sounds harder under full throttle than at the same RPM in a dive. The starter, the catch and the cut are their own sounds, and a windmilling propeller turns over quietly.</span> <span class="only-a320">Each airliner engine is heard on its own side: idle and power by N1, the whine by N2, the start, the shutdown and reverse. The APU spools up and down with its speed.</span></li>
-  <li><strong>Systems.</strong> <span class="only-c172">The vacuum gyros and the electric turn coordinator spin up and down, the avionics fan hums, the flap motor and trim wheel run while they move, and the stall horn sounds near the stall.</span> <span class="only-a320">Hydraulic pumps, the PTU (it barks when it transfers pressure), the packs, the avionics fan, the gear and flap and slat motors. The master warning chimes until you press MASTER WARN (<kbd>Ctrl</kbd>+<kbd>M</kbd>); a caution chimes once. Overhead and FCU buttons click.</span></li>
 
 <h3 id="settings-internet">Internet and updates</h3>
 <p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
@@ -1984,6 +1986,16 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>
   <li>Switching <strong>Allow internet access</strong> off also blocks live weather.</li>
 </ul>
+<p><strong>Voice</strong> ("Speak them" and "ATC voice", both off by default) uses the speech synthesiser already on your computer. On Linux install <code>speech-dispatcher</code> and a voice such as <code>espeak-ng</code>, then restart. Windows and macOS use their built-in voices. With no voice found it stays silent and says so.</p>
+
+<h3 id="settings-layout">Screen layout</h3>
+<p>A small picture of the screen has a box for each instrument group, the mini-map and the flight-data bar. Drag a box to move it; drag its corner, or turn the wheel over it, to resize. The switches beside it show or hide each one. Choose the aircraft you are editing at the top. Reset puts everything back. Your layout is the <strong>Custom</strong> entry when you press <kbd>Tab</kbd> in flight, and changing it selects Custom for you. The flight-data bar keeps its place in every layout.</p>
+
+<h3 id="controls-sound">Sound</h3>
+<p>Everything you hear follows the aircraft's state, so a sound tells you something.</p>
+<ul>
+  <li><strong>Engines.</strong> <span class="only-c172">The Cessna's engine follows RPM and sounds harder under full throttle than at the same RPM in a dive. The starter, the catch and the cut are their own sounds, and a windmilling propeller turns over quietly.</span> <span class="only-a320">Each airliner engine is heard on its own side: idle and power by N1, the whine by N2, the start, the shutdown and reverse. The APU spools up and down with its speed.</span></li>
+  <li><strong>Systems.</strong> <span class="only-c172">The vacuum gyros and the electric turn coordinator spin up and down, the avionics fan hums, the flap motor and trim wheel run while they move, and the stall horn sounds near the stall.</span> <span class="only-a320">Hydraulic pumps, the PTU (it barks when it transfers pressure), the packs, the avionics fan, the gear and flap and slat motors. The master warning chimes until you press MASTER WARN (<kbd>Ctrl</kbd>+<kbd>M</kbd>); a caution chimes once. Overhead and FCU buttons click.</span></li>
   <li><strong>Air and ground.</strong> Wind grows with airspeed. Extended flaps and gear add their own rush. Rough air shakes the airframe and you hear it. Rain drums on the windshield. Tyres roll differently on grass than on the runway, and the brakes squeal at walking pace.</li>
   <li><strong>Outside.</strong> In an outside view the aircraft is quieter the further away the camera is, and its pitch drops as it passes the fly-by camera. Thunder follows lightning by a few seconds. At an airport the pushback tug and follow-me car run their engines, the ground power unit and fuel truck hum while the ramp crew is out, and a jet bridge whines and beeps while it moves.</li>
 </ul>
@@ -2030,6 +2042,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Renderer toggle does nothing</td><td>It applies after a restart. Choose Restart now when asked, or it waits for the next start. A read-only install needs <code>--rendering-method forward_plus</code></td></tr>
     <tr><td>No sound</td><td>Check the system output and Options, Sound. Linux uses PulseAudio or PipeWire</td></tr>
     <tr><td>Something went wrong in a flight (bug report)</td><td>Each flight leaves a small log in the <code>flightlogs</code> folder of the game's data folder (the last 10 flights; Options, Flight controls, Write a flight log turns it off). Send the newest <code>.summary.md</code> and <code>.log.gz</code> with your report</td></tr>
+    <tr><td>An update did not go in</td><td>Your version keeps working. "Can't update itself here" means the game's folder is read-only: move the game to a folder of yours, or download the new version by hand. What happened is in <code>updates/swap.log</code> in the game's data folder</td></tr>
     <tr><td>Voice stays silent</td><td>Linux: install <code>speech-dispatcher</code> and <code>espeak-ng</code>, then restart</td></tr>
     <tr><td>No joystick on macOS</td><td>The sidestick switch must be on PC. Start through <code>run.sh</code>, the <code>.command</code> file or the app so the SDL variables are set (<a href="#install-packages">GEN 4</a>)</td></tr>
     <tr><td>ATC does not answer</td><td>COM1 must be the frequency of the unit you called and the avionics must be powered. With radio assist on, the call tunes it; with assist off, pick Tune COM1 in the list. Fields with no published frequency answer on any frequency. A lesson stays silent until you call</td></tr>
@@ -2040,7 +2053,6 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td>I turned the altitude knob and nothing happened</td><td>Turning only sets the number. Pull the knob for an open climb or descent, push it for a managed one (<a href="#a320-ap">Flying with the autopilot</a>)</td></tr>
     <tr class="only-a320"><td>I pushed the heading knob and NAV did not engage</td><td>NAV needs a route. Plan one with Plan a route on the Where tab, file one on the MCDU, or click an airport on the moving map for a direct-to</td></tr>
     <tr id="faq-ils-signal"><td>No localizer or glide slope signal on an ILS approach</td><td>Check in this order. The avionics are on and the radio has not failed (<kbd>F9</kbd>). The frequency is the one in the <a href="#ils-where">table</a> and the ident (under the Cessna's NAV2 dial, or at the bottom left of the airliner's PFD) is right. The runway end has an ILS: the other end often has none, such as Mumbai 32 or Pune 10. You are within 18 nm of the localizer and within 35° of the centreline, on the approach side. The glide slope needs 10 nm and 8°. Low and far out, hills can block the beam</td></tr>
-    <tr><td>An update did not go in</td><td>Your version keeps working. "Can't update itself here" means the game's folder is read-only: move the game to a folder of yours, or download the new version by hand. What happened is in <code>updates/swap.log</code> in the game's data folder</td></tr>
     <tr id="faq-ils-flags"><td>Tuned, but a red NAV or GS flag shows, or the airliner shows only the ident and frequency</td><td>The ident and frequency show as soon as the radio is tuned; the beams show only when the signal is received. A red NAV flag is no localizer signal. A red GS flag is a localizer without a glide slope: you are further than 10 nm, more than 8° off the centreline, or the signal is blocked. The airliner's PFD needs LS on. A nearer station on the same frequency can also answer: check the ident</td></tr>
     <tr class="only-a320"><td>LOC or APPR will not arm, or the localizer never captures</td><td>The flight director or an autopilot has to be on, and an ILS has to be received: check the ident and frequency at the bottom left of the PFD (LS on). The airliner tunes the ILS of your arrival runway, or you can type one on RAD NAV. It captures when the track is within about 100° of the course</td></tr>
     <tr id="faq-ils-gs" class="only-a320"><td>G/S stays light blue and never captures</td><td>The glide slope needs the localizer captured first and the signal received (within 10 nm and 8°). It captures when the path reaches you from below, so stay level below it. It also captures from above if you are less than about one dot high. Much higher than that nothing captures until you descend through the path. See <a href="#ils-a320-above">If you level off above the glide slope</a></td></tr>
@@ -2081,7 +2093,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Roll. Also numpad 4 / 6</td></tr>
     <tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>Rudder. Also numpad 0 / Enter</td></tr>
     <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Throttle up / down. Also <kbd>=</kbd> <kbd>−</kbd> and Num + / Num −</td></tr>
-    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Trim nose down / nose up. Also numpad 7 / 1</td></tr>
+    <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Trim nose down / nose up. Also numpad 7 / 1, or <kbd>Shift</kbd>+<kbd>↑</kbd> / <kbd>↓</kbd></td></tr>
     <tr><td><kbd>]</kbd> <kbd>[</kbd></td><td>Flaps down / up. Also <kbd>F7</kbd> <kbd>F6</kbd></td></tr>
     <tr><td><kbd>B</kbd> · <kbd>,</kbd> <kbd>.</kbd> · <kbd>Shift</kbd>+<kbd>B</kbd></td><td>Brakes, toe brakes, parking brake</td></tr>
     <tr><td><kbd>Y</kbd></td><td>Mouse yoke</td></tr>

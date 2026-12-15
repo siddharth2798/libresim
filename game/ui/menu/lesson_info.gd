@@ -26,6 +26,8 @@ static func conditions(setup: Dictionary) -> String:
 
 ## Where the lesson starts: on the runway, or in the air on the extended centreline.
 static func where(lesson: Dictionary) -> String:
+	if lesson.has("where"):  # the lesson says it itself (the aircraft held still in the sky)
+		return str(lesson.where)
 	var s: Dictionary = lesson.get("setup", {})
 	var at := "%s runway %s" % [s.get("airport", "?"), s.get("runway", "?")]
 	if str(s.get("start", "runway")) == "air":

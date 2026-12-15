@@ -161,7 +161,7 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 		err = "Training should show alone, without the free-flight stepper"
 	elif not (t is LessonMapPage) or not t.primary_btn.visible or t.primary_btn.text.find("Start lesson") < 0:
 		err = "Training is the map page with a Start lesson button"
-	elif t.summary.text.find("Takeoff") < 0:
+	elif t.summary.text.find("The controls") < 0:
 		err = "the bar should name the chosen lesson: %s" % t.summary.text
 	if err == "":
 		var page: Control = t.pages[0]
@@ -170,8 +170,8 @@ func test_menu_training_page_has_its_own_start_button() -> String:
 			page.start_requested.disconnect(c.callable)
 		page.start_requested.connect(func(): started[0] = true)
 		t.primary_btn.pressed.emit()
-		if not started[0] or Session.training != "takeoff":
-			err = "Start lesson should begin the takeoff lesson (training=%s)" % Session.training
+		if not started[0] or Session.training != "controls":
+			err = "Start lesson should begin the first lesson, the controls (training=%s)" % Session.training
 	_close(s)
 	return err
 
