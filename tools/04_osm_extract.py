@@ -1,7 +1,7 @@
 """OSM pbf -> data/processed/osm/
   aeroways.json  runways/taxiways (lines + width) and aprons/runway areas (polygons)
   roads.json     major roads as polylines with class
-  water.json     water/riverbank polygons (outer rings)
+  water.json     water/riverbank areas: [{"o": outer ring, "i": [inner rings (islands)]}] (water_polys.py)
   buildings/<tx>_<ty>.bin  footprints per level-0 terrain tile (BFP2, building/tags.py): per building
       or building:part the OSM id, tagged height / levels / roof levels / min height, building type,
       roof shape, material, amenity, religion, colours, and every outer ring with its inner rings
@@ -27,6 +27,7 @@ from building import tags as BT
 import common as c
 import osm_regions as R
 from building import structure_tags as ST
+import water_polys as WP
 
 OUTD = c.OUT / "osm"
 ROAD_CLASSES = {"motorway", "trunk", "primary", "secondary", "tertiary",
@@ -106,10 +107,7 @@ def main():
                         aero_areas.append({"kind": aw, "ref": tags.get("ref", ""),
                                            "pts": [[r2(x), r2(y)] for x, y in pts]})
             elif tags.get("natural") == "water" or tags.get("waterway") == "riverbank":
-                for ring in rings:
-                    pts = line_xy(ring)
-                    if pts and len(pts) >= 4:
-                        water.append([[r2(x), r2(y)] for x, y in pts])
+                water.extend(WP.from_area(obj, line_xy, r2))  # outer rings with their islands (inner rings)
             elif (sk := ST.kind_of(tags)) is not None:  # B3b: drawn by building/structure_mesh.py, not as a prism
                 pts = line_xy(rings[0]) if rings else None
                 if pts and 4 <= len(pts) <= MAX_RING:

@@ -24,6 +24,7 @@ from scipy.ndimage import zoom
 import common as c
 import regions as R
 import road_raster as rr
+import water_polys as WP
 import ways_extract as wx
 
 OUT = c.OUT / "terrain" / "ro" / "0"
@@ -101,12 +102,14 @@ def lc_water(tx, ty):
     return np.zeros((rr.RN, rr.RN), bool)
 
 
-def raster_mask(tx, ty, polys, lines=()):
-    """polys: [pts], lines: [(pts, width_m)] -> bool mask, rows from the south."""
+def raster_mask(tx, ty, polys, lines=(), areas=()):
+    """polys: [pts], lines: [(pts, width_m)], areas: water_polys areas [(outer, [islands])] -> bool mask, rows from
+    the south."""
     x0, y0 = tx * c.TILE_SIZE, ty * c.TILE_SIZE
     img = Image.new("L", (rr.RN, rr.RN), 0)
     d = ImageDraw.Draw(img)
     tp = lambda pts: [((x - x0) / rr.RES, (y - y0) / rr.RES) for x, y in pts]
+    WP.draw(d, areas, tp, fill=1)  # first: the islands are cut back out
     for pts in polys:
         d.polygon(tp(pts), fill=1)
     for pts, w in lines:
@@ -125,7 +128,7 @@ def make_tile(job):
     F = {n: rr.field(p[m], kind[m], tx, ty) if m.any() else (np.full((rr.RN, rr.RN), rr.E_MAX, np.float32),
                                                              np.zeros((rr.RN, rr.RN), np.uint8))
          for n, m in sel.items()}
-    water = lc_water(tx, ty) | raster_mask(tx, ty, vec["water"])
+    water = lc_water(tx, ty) | raster_mask(tx, ty, (), areas=vec["water"])
     hard = raster_mask(tx, ty, vec["aero_areas"], vec["aero_lines"])
     fence = raster_mask(tx, ty, vec["aerodromes"]) if vec["aerodromes"] else None
     nowater = water | hard
@@ -152,13 +155,13 @@ def _boxes(lists):
 def vectors():
     """OSM polygons / aeroway lines used as masks, each with a bounding-box array for tile lookups."""
     osm = c.OUT / "osm"
-    water = json.loads((osm / "water.json").read_text())
+    water = WP.load(osm / "water.json")
     aero = json.loads((osm / "aeroways.json").read_text())
     drome = [d["pts"] for d in json.loads((osm / "aerodromes.json").read_text())]
     lines = [(l["pts"], (RWY_W if l["kind"] == "runway" else TWY_W) + 2 * MARGIN) for l in aero["lines"]]
     areas = [a["pts"] for a in aero["areas"]]
     items = {"water": water, "aero_areas": areas, "aero_lines": lines, "aerodromes": drome}
-    boxes = {"water": _boxes(water), "aero_areas": _boxes(areas), "aero_lines": _boxes([l for l, _ in lines]),
+    boxes = {"water": np.array([WP.bbox(w) for w in water]).reshape(-1, 4),"aero_areas": _boxes(areas), "aero_lines": _boxes([l for l, _ in lines]),
              "aerodromes": _boxes(drome)}
     return items, boxes
 
