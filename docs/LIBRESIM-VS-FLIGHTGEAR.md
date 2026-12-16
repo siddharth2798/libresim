@@ -11,7 +11,7 @@ A factual comparison, not a ranking. FlightGear is a mature, general-purpose ope
 
 | | FlightGear (stable 2024.1.7) | libresim (this repo) |
 |---|---|---|
-| Latest release | 2024.1.7, released 14 Aug 2026 ([release notes](https://www.flightgear.org/blog/release-2024-1-7/)) | No public release yet. `tools/package/make_release.sh` builds a Linux AppImage and a macOS app |
+| Latest release | 2024.1.7, released 14 Aug 2026 ([release notes](https://www.flightgear.org/blog/release-2024-1-7/)) | 0.1.0, released 16 Dec 2026 ([release notes](https://github.com/siddharth2798/libresim/releases)): a Linux AppImage and folder, and a macOS app |
 | Licence | Core GPL-2.0-or-later; **SimGear** library LGPL-2.0-or-later; fgdata GPL-2.0 | GPL-2.0-or-later; third-party assets keep their own licences ([docs/LICENSING.md](LICENSING.md)) |
 | Language / engine | C++ on OpenSceneGraph (≥ 3.6; FlightGear also hosts an OSG fork on GitLab); Nasal scripting | GDScript on the Godot 4.7 engine |
 | User interface | Legacy PUI, a Qt launcher (Qt5/Qt6), Canvas | Godot start screen (free flight setup, training, saved flights, options, controls), in-sim HUD, F10 settings, F12 credits |

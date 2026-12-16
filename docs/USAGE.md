@@ -17,7 +17,7 @@ This file covers setup, running, keys and options, followed by a reference for d
 - [5. Developer reference](#5-developer-reference): [tests](#automated-tests), [tick rates](#tick-rates), [flight log](#flight-log), [pilots](#pilots), [logbook](#logbook), [leaderboard](#leaderboard-and-result-card), [challenge data](#challenge-data), [debug scenes](#debug-scenes-and-probes)
 - [6. Aircraft data](#6-aircraft-data): [adding an aircraft](#adding-an-aircraft), [limits and payload](#limits-systems-and-payload), [model and cockpit](#model-cockpit-lights-and-audio), [livery](#aircraft-data-livery), [displays](#displays), [A320 autoflight](#a320-autoflight), [Cessna 208B](#cessna-208b-grand-caravan-ex)
 - [7. World and graphics](#7-world-and-graphics): [presets](#graphics-presets), [weather physics](#weather-physics), [clouds](#cloud-shape), [scenery](#scenery), [Godot quirks](#godot-quirks)
-- [8. Building and installing release packages](#8-building-and-installing-release-packages): [packaging](#packaging), [scenery by region](#scenery-in-a-package), [updates](#updates)
+- [8. Building and installing release packages](#8-building-and-installing-release-packages): [making a release](#making-a-release), [packaging by hand](#packaging), [scenery by region](#scenery-in-a-package), [updates](#updates)
 - [9. Models and licences](#9-models-and-licences)
 - [10. Troubleshooting](#10-troubleshooting)
 
@@ -782,7 +782,7 @@ Two leaks come from Godot 4.7.2 itself and appear only outside the suite: one ob
 
 **Tests that need `data/`.** A clean checkout has no `data/`. `TEST_SKIP_DATA=1 tools/test_all.sh` skips the tests listed in `tests/needs_data.gd`. Add a new test there if it needs data, or CI fails. After pulling a change to `tools/`, run `./run.sh --setup-only` before the suite.
 
-**CI.** `.github/workflows/tests.yml` is started by hand. It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
+**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
 
 **Flight-model test cards** (`tests/test_fdm_cards.gd`): the Cessna 172 at 2,550 lb, sea level, standard day, against its handbook (POH).
 
@@ -1486,20 +1486,39 @@ Found in Godot 4.7.2 while building this:
 
 ## 8. Building and installing release packages
 
+### Making a release
+
+GitHub builds the packages; you only sign them. No terminal is needed.
+
+1. **Notes:** on GitHub, add `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most.
+2. **Build:** open the repository's **Actions** tab, choose **Release**, press **Run workflow** and type the version. GitHub sets the version number, runs the tests, builds the Mac and Linux packages, checks that they start and makes a draft only you can see. Tick **Trial** to test and build without making a release.
+3. **Try it:** download the draft's packages from the releases page and fly.
+4. **Publish:** on the computer with your key, open `tools/package/Publish release.command` (macOS: double-click; Linux: right-click, Run as a Program). It asks for your passphrase, signs the draft and makes it public.
+
+Installed games offer the new version within a day.
+
+- **The key never goes to GitHub.** The workflow uses no secrets. Someone who took over the GitHub account could change the releases page, but installed games would refuse their update.
+- **Do not skip step 4.** If you press Publish on GitHub instead, new players can download the version, but installed games are not told about it. Open `Publish release.command` afterwards: it finds that release and signs it.
+- **You need**, on that computer: this project folder, the [GitHub CLI](https://cli.github.com) signed in once (`gh auth login`), Python 3, and the key in `~/.config/libresim/update_key.pem`.
+- **Changed map data** is the exception. GitHub has no `data/`, so it builds with the published scenery (`packaging/scenery.json`). Build on a computer with `data/`, upload the new regions with `tools/package/publish_release.sh scenery <version>`, commit `packaging/scenery.json`, then press the button.
+- **Differences from a build at home:** GitHub's computers have no graphics card, so the Linux package has no shaders baked in and its first flight loads longer. The tests that need `data/` are left out.
+
+The code: `.github/workflows/release.yml`, `tools/package/ci_setup.sh`, `set_version.py`, `try_package.sh`, `sign_release.sh`. Tests: `tools/package/test_release_tools.py`.
+
 ### Packaging
 
-Do this in the project folder, after the data is built. It works on macOS and Linux.
+This is how to build and publish by hand, in the project folder, after the data is built. It works on macOS and Linux.
 
 1. **Once ever:** `tools/package/make_update_key.sh` makes the key that signs updates. The private half stays in `~/.config/libresim/`. **Back it up with its passphrase.** Without it, no installed game can be updated again. Commit the public half, `game/core/update/update_key.gd`. Until it exists, updates are off.
-2. **Version:** raise it in `game/project.godot`, `game/export_presets.cfg` and `packaging/flatpak/`. `tests/test_updates.gd` checks that they agree.
+2. **Version:** `python3 tools/package/set_version.py <version>` raises it in `game/project.godot`, `game/export_presets.cfg` and `packaging/flatpak/`. `tests/test_updates.gd` checks that they agree.
 3. **Notes:** write `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most. Commit.
 4. **Build:** `tools/package/make_release.sh`. `ALLOW_DIRTY=1` allows a trial build. Start a flight in the built app: some faults only show in a package.
 5. **Tag:** `v<version>` on the commit you built, and push it.
-6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery, one public release per region. It skips the regions that are there already.
+6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery, one public release per region. It skips the regions that are there already, and updates `packaging/scenery.json`; commit that.
 7. **Draft:** `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
 8. **Publish:** `tools/package/publish_release.sh publish <version>` checks everything and makes it public.
 
-Installed games offer the new version within a day. The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
+The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
 
 **You need** the loader films (`run.sh` downloads them), `mksquashfs` (`brew install squashfs` or `sudo apt install squashfs-tools`) and the export templates (1.3 GB, once):
 

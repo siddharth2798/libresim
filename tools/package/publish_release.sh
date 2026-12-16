@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Put a built release on GitHub, step by step so nothing goes public by accident.
+# Put a release that was built on this computer on GitHub, step by step so nothing goes public by accident. The usual way
+# needs none of this: the Release button on GitHub, then "Publish release" (docs/USAGE.md "Making a release").
 #   tools/package/publish_release.sh scenery <version>   upload the scenery this version needs: one PUBLIC release per region,
 #                                                        scenery-<region>-<id> (never "Latest": no game offers it). A region
 #                                                        that is there already is skipped: versions share what did not change
@@ -13,7 +14,7 @@ cd "$(dirname "$0")/../.."
 STEP="${1:-}" V="${2:-}"
 TAG="v$V" B=build NOTES="docs/releases/$V.md"
 die() { echo "publish_release: $1" >&2; exit 1; }
-[[ "$STEP" =~ ^(scenery|draft|publish)$ && -n "$V" ]] || { sed -n 2,11p "$0"; exit 2; }
+[[ "$STEP" =~ ^(scenery|draft|publish)$ && -n "$V" ]] || { sed -n 2,12p "$0"; exit 2; }
 command -v gh >/dev/null || die "the GitHub CLI (gh) is not installed"
 [ "$(cat "$B/version.txt" 2>/dev/null)" = "$V" ] || die "build/ does not hold version $V: run tools/package/make_release.sh $V"
 NEED="$B/scenery-need.json"
@@ -46,6 +47,10 @@ if [ "$STEP" = scenery ]; then
 			"$B/libresim-$tag".tar.gz*
 		scenery_is_up "$tag" || die "the upload of $tag is not complete"
 	done 3< "$T/tags"
+	if ! cmp -s "$NEED" packaging/scenery.json; then  # the Release button builds with this list
+		cp "$NEED" packaging/scenery.json
+		echo "packaging/scenery.json now names this scenery: commit it."
+	fi
 	exit 0
 fi
 

@@ -2,6 +2,7 @@
 """Write and sign update.json, the list the game reads to find a new version (game/core/update/update_feed.gd).
 
   python3 tools/package/make_manifest.py <build folder> <version> --notes docs/releases/<version>.md [--key <private key>]
+  ... --assets <assets.json>      the packages are on GitHub already (sign_release.sh): their sizes and hashes from there
   python3 tools/package/make_manifest.py --check <update.json>      does it hold against the key in update_key.gd?
 
 The build folder holds make_release.sh's files. The notes' "- " lines (at most 6) are what the game's card shows. The
@@ -12,6 +13,7 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -22,7 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 REPO = "https://github.com/siddharth2798/libresim"
 KEY = Path.home() / ".config/libresim/update_key.pem"
-KEY_GD = ROOT / "game/core/update/update_key.gd"
+KEY_GD = Path(os.environ.get("UPDATE_KEY_GD", ROOT / "game/core/update/update_key.gd"))  # tests give their own
 GITHUB_MAX = 2 * 1024 ** 3  # GitHub: every file of a release must be under 2 GiB
 VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
 
@@ -48,12 +50,26 @@ def note_lines(text: str) -> list:
     return [m.group(1).strip() for m in re.finditer(r"^[-*] (.+)$", text, re.M)][:6]
 
 
-def payload(build: Path, v: str, notes: str, repo: str = REPO, downloads: str = "") -> dict:
+def uploaded(assets: dict, v: str, base: str) -> dict:
+    """The packages as they lie on GitHub (gh release view --json assets), by the SHA-256 GitHub worked out itself."""
+    have = {a["name"]: a for a in assets["assets"]}
+    out = {}
+    for kind, name in names(v).items():
+        a = have.get(name, {})
+        sha = re.match(r"^sha256:([0-9a-f]{64})$", a.get("digest") or "")
+        if sha is None or a.get("state", "uploaded") != "uploaded" or not 0 < a["size"] < GITHUB_MAX:
+            raise SystemExit(f"make_manifest: {name} is not on GitHub, complete")
+        out[kind] = {"name": name, "size": a["size"], "sha256": sha.group(1), "url": base + name}
+    return out
+
+
+def payload(build: Path, v: str, notes: str, repo: str = REPO, downloads: str = "", assets: dict = None) -> dict:
+    """`build` holds scenery-need.json and, unless `assets` gives them, the packages."""
     if not VERSION.match(v):
         raise SystemExit(f"make_manifest: {v} is not a version such as 0.2.0")
     base = downloads or f"{repo}/releases/download/v{v}/"
-    packages = {}
-    for kind, name in names(v).items():
+    packages = uploaded(assets, v, base) if assets is not None else {}
+    for kind, name in names(v).items() if assets is None else ():
         if not (build / name).is_file():
             raise SystemExit(f"make_manifest: {name} is missing in {build}: build the release first")
         packages[kind] = entry(build / name, base)
@@ -95,6 +111,7 @@ def main(argv) -> int:
     ap.add_argument("version", nargs="?")
     ap.add_argument("--notes", type=Path)
     ap.add_argument("--key", type=Path, default=KEY)
+    ap.add_argument("--assets", type=Path)
     ap.add_argument("--check", type=Path)
     a = ap.parse_args(argv)
     if a.check:
@@ -105,7 +122,8 @@ def main(argv) -> int:
         ap.error("build folder, version and --notes are needed")
     if not a.key.is_file():
         raise SystemExit(f"make_manifest: no private key at {a.key}: run tools/package/make_update_key.sh once")
-    text = json.dumps(payload(a.build, a.version, a.notes.read_text()), ensure_ascii=False)
+    assets = json.loads(a.assets.read_text()) if a.assets else None
+    text = json.dumps(payload(a.build, a.version, a.notes.read_text(), assets=assets), ensure_ascii=False)
     out = a.build / "update.json"
     out.write_text(json.dumps({"payload": text, "signature": sign(text, a.key)}, ensure_ascii=False) + "\n")
     if not holds(out, game_key()):

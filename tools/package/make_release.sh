@@ -11,6 +11,8 @@
 #                                         without it: the game gets the first region on its first start and the others when
 #                                         the player asks; an update keeps a region with the same <id>, a hash of its
 #                                         content (scenery_pack.py; the regions: game/core/scenery/regions.json)
+# SCENERY=published packs no scenery and needs no data/: the packages ask for what is on GitHub already
+# (packaging/scenery.json). The Release button builds like this (.github/workflows/release.yml).
 # Then: tools/package/publish_release.sh. Flatpak: see packaging/flatpak/ (builds from the tar.gz).
 # Shader baker (export_presets.cfg shader_baker/enabled): the exports pre-compile the shaders into the .pck so the first
 # start does not compile them. Godot can only bake with a GPU, so the exports run windowed (a short editor window opens)
@@ -51,16 +53,25 @@ if [ -n "${HEADLESS:-}" ]; then
 fi
 
 # 1. the scenery: the runtime subset of data/ (no intermediate OSM files, no originals kept by tools/airport_fixups_io.py)
-S="$B/scenery/data"
-cp -r "$DATA/terrain" "$DATA/buildings" "$S/"
-rm -rf "$S/terrain/fixups_orig"
-cp "$DATA/airports.json" "$DATA/navaids.json" "$DATA/runways.json" "$DATA/airport_ops.json" "$DATA/ils.json" "$S/"
-if [ -f "$DATA/airways.json" ]; then cp "$DATA/airways.json" "$S/"; fi
-if [ -f "$DATA/procedures.json" ]; then cp "$DATA/procedures.json" "$S/"; fi  # SIDs and STARs (step 31; optional: the game runs without them)
-mkdir -p "$S/terminals"  # landmark terminal models (not the OSM extracts)
-cp "$DATA"/terminals/*.glb "$DATA"/terminals/*_model.json "$S/terminals/" 2>/dev/null || true
-cp "$ROOT/packaging/DATA-LICENSES.txt" "$S/"
-python3 "$ROOT/tools/package/scenery_pack.py" "$B/scenery" "$B" "$B/scenery-need.json"
+PUBLISHED="$ROOT/packaging/scenery.json"
+pack_scenery() {
+	local S="$B/scenery/data"
+	cp -r "$DATA/terrain" "$DATA/buildings" "$S/"
+	rm -rf "$S/terrain/fixups_orig"
+	cp "$DATA/airports.json" "$DATA/navaids.json" "$DATA/runways.json" "$DATA/airport_ops.json" "$DATA/ils.json" "$S/"
+	if [ -f "$DATA/airways.json" ]; then cp "$DATA/airways.json" "$S/"; fi
+	if [ -f "$DATA/procedures.json" ]; then cp "$DATA/procedures.json" "$S/"; fi  # SIDs and STARs (step 31; optional: the game runs without them)
+	mkdir -p "$S/terminals"  # landmark terminal models (not the OSM extracts)
+	cp "$DATA"/terminals/*.glb "$DATA"/terminals/*_model.json "$S/terminals/" 2>/dev/null || true
+	cp "$ROOT/packaging/DATA-LICENSES.txt" "$S/"
+	python3 "$ROOT/tools/package/scenery_pack.py" "$B/scenery" "$B" "$B/scenery-need.json"
+	cmp -s "$B/scenery-need.json" "$PUBLISHED" || echo "make_release: this scenery is not the published one (packaging/scenery.json): upload it with publish_release.sh scenery $V" >&2
+}
+if [ "${SCENERY:-}" = published ]; then
+	cp "$PUBLISHED" "$B/scenery-need.json"
+else
+	pack_scenery
+fi
 cp "$B/scenery-need.json" "$NEED"
 
 stage_docs() {  # $1 = destination folder

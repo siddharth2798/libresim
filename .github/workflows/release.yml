@@ -1,0 +1,182 @@
+name: Release
+
+# The Release button (Actions tab -> Release -> Run workflow): set the version, test, build the Mac and Linux packages, try
+# that they start, and make a DRAFT release only the owner sees. docs/USAGE.md "Making a release".
+#   Before: docs/releases/<version>.md with the release notes (its "- " lines are shown in the game).
+#   After:  try the draft's packages, then open "tools/package/Publish release.command" on the computer that has the key.
+# This workflow holds no secret and cannot sign: installed games accept an update only with a signature made by the private
+# key, which stays with its owner (tools/package/sign_release.sh). The scenery is not built here (data/ is not in git): the
+# packages use the scenery that is on GitHub already (packaging/scenery.json).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version, such as 0.2.0"
+        required: true
+        type: string
+      trial:
+        description: "Trial: test and build only, make no release"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.7.2"  # keep in step with GODOT_VERSION in run.sh
+  V: ${{ inputs.version }}
+  BRANCH: release/v${{ inputs.version }}  # holds the commit with the new version until the draft is made
+
+jobs:
+  prepare:
+    name: Version and notes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Can this version be released?
+        env:
+          TRIAL: ${{ inputs.trial }}
+        run: |
+          stop() { echo "::error::$1"; exit 1; }
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || stop "The version must look like 0.2.0"
+          [ "$TRIAL" = true ] && exit 0
+          [ "$GITHUB_REF" = refs/heads/main ] || stop "Run the release from the main branch"
+          [ -z "$(git ls-remote --tags origin "refs/tags/v$V")" ] || stop "Version $V exists already: choose a higher one"
+          [ -f "docs/releases/$V.md" ] || stop "Write the release notes first: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/new/main/docs/releases?filename=$V.md"
+          grep -q '^[-*] ' "docs/releases/$V.md" || stop "docs/releases/$V.md needs lines that start with '- ': the game shows them"
+      - name: Set the version
+        id: commit
+        run: |
+          python3 tools/package/set_version.py "$V"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git diff --quiet || git commit -qam "release: version $V"
+          git push --quiet origin ":refs/heads/$BRANCH" 2>/dev/null || true  # left by a run that failed
+          git push --quiet origin "HEAD:refs/heads/$BRANCH"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: Tests
+    needs: prepare
+    uses: ./.github/workflows/tests.yml
+    with:
+      ref: ${{ needs.prepare.outputs.sha }}
+
+  build:
+    name: Build the packages
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends squashfs-tools zip unzip libfontconfig1 libx11-6 libxcursor1 libxi6 libxrandr2 libxinerama1 libgl1 libasound2t64
+      - name: Godot, export templates, loading films and rcodesign (checksums checked)
+        run: tools/package/ci_setup.sh "$GODOT_VERSION"
+      - name: Import the project (one retry, the importer can crash once)
+        run: |
+          for i in 1 2; do
+            "$HOME/.local/bin/godot" --headless --audio-driver Dummy --import --path game && exit 0
+            echo "import attempt $i failed"
+          done
+          exit 1
+      - name: Build (no graphics card here, so no shaders are baked)
+        run: HEADLESS=1 SCENERY=published tools/package/make_release.sh "$V"
+      - name: Do the Linux packages start?
+        run: |
+          mkdir -p "$RUNNER_TEMP/try" && tar -xzf "build/libresim-$V-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/try"
+          tools/package/try_package.sh "$RUNNER_TEMP/try/libresim/libresim.sh"
+          APPIMAGE_EXTRACT_AND_RUN=1 tools/package/try_package.sh "$PWD/build/libresim-$V-x86_64.AppImage"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: build/libresim-*
+          if-no-files-found: error
+          retention-days: 5
+          compression-level: 0
+
+  mac:
+    name: Does the Mac app start?
+    needs: [prepare, build]
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: build
+      - run: |
+          ditto -x -k "build/libresim-$V-macos-universal.zip" "$RUNNER_TEMP/try"
+          codesign --verify --strict --verbose=2 "$RUNNER_TEMP/try/libresim.app"
+          tools/package/try_package.sh "$RUNNER_TEMP/try/libresim.app/Contents/MacOS/libresim"
+
+  draft:
+    name: Make the draft
+    needs: [prepare, tests, build, mac]
+    if: ${{ !inputs.trial }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.prepare.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: packages
+          path: build
+      - name: Tag, draft, and the version on main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "v$V" -m "libresim $V" "$SHA"
+          git push origin "refs/tags/v$V"
+          gh release create "v$V" --draft --verify-tag --title "libresim $V" --notes-file "docs/releases/$V.md" build/libresim-*
+          git fetch origin main
+          git merge-base --is-ancestor origin/main "$SHA" || git merge --no-edit -m "Merge release $V" origin/main  # main moved meanwhile
+          git push origin HEAD:refs/heads/main
+      - name: What now
+        run: |
+          {
+            echo "### libresim $V is a draft"
+            echo "1. Try its packages: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases"
+            echo "2. On the computer with your release key, open \`tools/package/Publish release.command\`. It signs the draft and makes it public."
+            echo ""
+            echo "Publishing it on GitHub without step 2 works for new players, but installed games would not be offered the update."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  clean:
+    name: Delete the working branch
+    needs: [prepare, tests, build, mac, draft]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" || echo "there was none"
