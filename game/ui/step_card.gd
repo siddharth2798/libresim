@@ -2,7 +2,7 @@ class_name StepCard
 extends Control
 ## A question card (ConfirmCard's frame and buttons) that goes through steps: each step rebuilds the card with begin(), head(),
 ## add() and finish(); a download step has bar() and only its bar and two small lines change while it runs. Esc presses
-## the step's quiet answer (the button added with esc). Used by UpdateCard and SceneryCard.
+## the step's quiet answer (the button added with esc). Used by UpdateCard and the scenery cards (SceneryStep).
 
 var buttons: Array[Button] = []
 var _esc: Button
@@ -11,13 +11,13 @@ var _left_l: Label
 var _right_l: Label
 
 
-func begin() -> VBoxContainer:
+func begin(width := 460.0) -> VBoxContainer:
 	for c in get_children():
 		c.queue_free()
 	buttons.clear()
 	_esc = null
 	_bar = null
-	return ConfirmCard.frame(self, 460.0)
+	return ConfirmCard.frame(self, width)
 
 
 ## The buttons are in: Tab stays on them, the first has the focus. A step without buttons just takes the focus away.
@@ -26,8 +26,22 @@ func finish() -> void:
 		if is_inside_tree():
 			get_viewport().gui_release_focus()
 		return
-	ConfirmCard.trap_focus(buttons)
+	ring(buttons)
 	buttons[0].grab_focus.call_deferred()
+
+
+## Tab and the arrows walk these controls only, round and round (ConfirmCard.trap_focus for any control).
+static func ring(list: Array) -> void:
+	for i in list.size():
+		var c: Control = list[i]
+		var nxt := c.get_path_to(list[(i + 1) % list.size()])
+		var prv := c.get_path_to(list[(i - 1 + list.size()) % list.size()])
+		c.focus_next = nxt
+		c.focus_previous = prv
+		c.focus_neighbor_bottom = nxt
+		c.focus_neighbor_right = nxt
+		c.focus_neighbor_top = prv
+		c.focus_neighbor_left = prv
 
 
 func head(v: VBoxContainer, icon: String, title: String, text := "", tone := ScenicTheme.ACCENT) -> void:
@@ -54,7 +68,7 @@ func box(v: VBoxContainer, text: String) -> Label:
 	return l
 
 
-func add(v: VBoxContainer, text: String, primary: bool, what: Callable, esc := false) -> Button:
+func add(v: BoxContainer, text: String, primary: bool, what: Callable, esc := false) -> Button:
 	var b := ConfirmCard.stack_button(v, text, primary, ScenicTheme.ACCENT, "Esc" if esc else "")
 	b.pressed.connect(what)
 	buttons.append(b)

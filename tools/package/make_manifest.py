@@ -62,7 +62,7 @@ def payload(build: Path, v: str, notes: str, repo: str = REPO, downloads: str = 
     if not lines:
         raise SystemExit("make_manifest: the notes have no '- ' lines: the game would show an empty card")
     return {"version": v, "date": date.today().isoformat(), "notes": lines, "page": f"{repo}/releases/tag/v{v}",
-            "scenery": {"id": need["id"], "files": need["files"]}, "packages": packages}
+            "scenery": {"packs": [{k: p[k] for k in ("region", "id", "files")} for p in need["packs"]]}, "packages": packages}
 
 
 def sign(text: str, key: Path) -> str:

@@ -9,7 +9,6 @@ extends Control
 ## this (Session.skip_menu); Esc is Back everywhere except on the home screen.
 
 const FLIGHT := "res://world/flight.tscn"
-const BG := "res://ui/menu/menu_bg.jpg"
 const TopBar := preload("res://ui/menu/start_top_bar.gd")
 const SceneryScreen := preload("res://ui/menu/scenery_screen.gd")
 const ScenicFlow := preload("res://ui/menu/scenic_flow.gd")
@@ -40,6 +39,7 @@ var _scrim: Control  # the home screen's left-to-right shade (HomeScrim)
 var top_bar: HBoxContainer  # start_top_bar.gd
 var quit_pressed := 0  # tests: quits confirmed (dry_run does not quit)
 var map_tiles: MapTiles  # a share of the start screen's imagery cache, taken on Home so Free flight opens on a drawn map
+var scenery_gate: SceneryGate  # asks for a region a flight needs and this copy does not have (scenery_gate.gd)
 var update_ui: UpdateUi  # the internet question and the new-version card (update_ui.gd)
 var pilot_flow: PilotFlow  # which screen a launch opens on, the pilot tiles page and its New / Edit sheet (pilot_flow.gd)
 
@@ -47,24 +47,14 @@ var pilot_flow: PilotFlow  # which screen a launch opens on, the pilot tiles pag
 func _ready() -> void:
 	if SceneryScreen.detour(get_tree()) or _resume_after_restart():  # a packaged game gets its scenery first
 		return
-	if Session.skip_menu:
+	if Session.skip_menu and RegionMark.lacks(str(Session.setup.get("airport", ""))) == "":  # else the menu: it offers the scenery
 		_boot_flight()
 		return
 	BusyOverlay.dismiss(get_tree())
 	AudioSettings.apply()
 	set_anchors_preset(PRESET_FULL_RECT)
 	theme = MenuTheme.make()
-	if ResourceLoader.exists(BG):
-		var bg := TextureRect.new()
-		bg.texture = load(BG)
-		bg.set_anchors_preset(PRESET_FULL_RECT)
-		bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-		add_child(bg)
-	var shade := ColorRect.new()
-	shade.color = HomeScrim.BASE
-	shade.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(shade)
+	MenuBackdrop.add(self)
 	_scrim = HomeScrim.make()  # Home only: darker on the left under the big words (UI plan C, 3.1)
 	add_child(_scrim)
 	var guard := ScrollContainer.new()  # a window (or UI scale) too small for a page scrolls instead of pushing Fly and Quit off-screen
@@ -85,14 +75,9 @@ func _ready() -> void:
 	_body = VBoxContainer.new()
 	_body.size_flags_vertical = SIZE_EXPAND_FILL
 	root.add_child(_body)
-	var credits := Control.new()
-	credits.set_script(load("res://ui/credits_screen.gd"))
-	credits.name = "Credits"
-	credits.set("margin_left", 24.0)  # no instrument stacks here: the line may use the whole width
-	credits.set("margin_right", 24.0)
-	credits.connect("attribution_resized", _fit_credits)
-	add_child(credits)
+	MenuBackdrop.credits(self).connect("attribution_resized", _fit_credits)
 	Session.end_lesson()  # coming back from a lesson: restore the free-flight setup
+	scenery_gate = SceneryGate.attach(self)
 	update_ui = UpdateUi.attach(self)
 	pilot_flow = PilotFlow.attach(self)
 	Pilots.switched.connect(_drop_screens)  # another pilot: screens built from the previous pilot's files are built again
@@ -153,7 +138,7 @@ func go(id: String) -> void:
 ## Another modal is up ("Fly anyway?", live weather, the Route step's plan dialog, the pilot sheet, updates) or a flight is loading: nothing else may open.
 func modal_open() -> bool:
 	return _confirm != null or BusyOverlay.root_veil(get_tree()) != null or get_node_or_null("LiveWeatherNotice") != null \
-		or get_node_or_null("RoutePlanDialog") != null or pilot_flow.busy() or update_ui.busy()  # the Route step's Save / Load plan; New pilot, Delete pilot
+		or get_node_or_null("RoutePlanDialog") != null or pilot_flow.busy() or update_ui.busy() or scenery_gate.busy()  # the Route step's Save / Load plan; New pilot, Delete pilot
 
 
 ## The pilot changed (Pilots.switched): free every screen but the tiles; each is built again from the new pilot's files.
@@ -205,7 +190,8 @@ func _choose(mode: String) -> void:
 
 
 func _start_lesson() -> void:  # the Training page has already written the lesson into Session.setup (start_requested)
-	_load_flight("Loading lesson…")
+	if not scenery_gate.stops_lesson():
+		_load_flight("Loading lesson…")
 
 
 ## Home "Continue: next lesson": start that lesson with full guidance (the Training page's default help level).
@@ -227,7 +213,9 @@ func _fly_again() -> void:
 		return
 	var before := Session.setup.duplicate(true)
 	_set_setup(saved)
-	await _fly()
+	await _fly(_fly_again)
+	if scenery_gate.busy():
+		_set_setup(before)
 	if _confirm != null:
 		_confirm.cancelled.connect(_set_setup.bind(before))
 
@@ -238,10 +226,11 @@ func _set_setup(d: Dictionary) -> void:
 
 
 ## Free flight (Fly now, the FLY button, Ctrl+Enter): a ready setup flies at once; one with a "bad" check
-## (SetupChecks: weight, CG, short runway, tailwind, crosswind) first asks "Fly anyway?". Never blocks.
-func _fly() -> void:
-	if _confirm != null:
-		return  # the question is already open
+## (SetupChecks: weight, CG, short runway, tailwind, crosswind) first asks "Fly anyway?". Only a start without its scenery
+## region waits (scenery_gate.gd). `again`: what to call when the pilot flies a route over a missing region anyway.
+func _fly(again := Callable()) -> void:
+	if _confirm != null or scenery_gate.stops(Session.setup, again if again.is_valid() else _fly):
+		return  # a question is open
 	var bad := SetupChecks.reasons(SetupChecks.checks(Session.setup))
 	if bad.is_empty():
 		await _fly_now()

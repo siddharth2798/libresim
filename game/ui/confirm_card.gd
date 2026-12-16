@@ -12,6 +12,7 @@ extends Control
 
 signal confirmed
 signal cancelled
+signal extra  # the second answer, when the dialog has one (extra_text)
 
 const WIDTH := 400.0
 
@@ -19,6 +20,8 @@ var title_text := ""
 var reason := ""
 var lines: Array[String] = []
 var action_text := ""
+var extra_text := ""  # "" = two buttons; else a button above the action (set before add_child)
+var extra_btn: Button
 var tone := ScenicTheme.WARN
 var icon := "warn"
 var title_label: Label
@@ -68,11 +71,17 @@ func _ready() -> void:
 			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 			l.add_theme_font_size_override("font_size", ScenicTheme.SIZE_BODY - 1)
 			line_labels.append(l)
-	action_btn = stack_button(v, action_text, true, tone)
+	if extra_text != "":
+		extra_btn = stack_button(v, extra_text, true, ScenicTheme.ACCENT)
+		extra_btn.pressed.connect(func(): extra.emit())
+	action_btn = stack_button(v, action_text, extra_btn == null, tone)
 	action_btn.pressed.connect(func(): confirmed.emit())
 	go_back_btn = stack_button(v, "Go back", false, tone, "Esc")
 	go_back_btn.pressed.connect(func(): cancelled.emit())
-	trap_focus([action_btn, go_back_btn])
+	var all: Array[Button] = [action_btn, go_back_btn]
+	if extra_btn != null:
+		all.push_front(extra_btn)
+	trap_focus(all)
 	go_back_btn.grab_focus.call_deferred()
 	Motion.appear(self, false)
 

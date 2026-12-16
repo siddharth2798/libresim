@@ -97,6 +97,7 @@ func _init(page_script := "", title_text := "", prompt_text := "") -> void:
 	resized.connect(_layout)
 	if page != null:
 		primary_btn.text = page.primary_text()
+		Scenery.changed.connect(refresh)
 		page.changed.connect(refresh)
 		page.ready.connect(_wire_cards, CONNECT_ONE_SHOT)
 
@@ -119,6 +120,7 @@ func refresh() -> void:
 		return
 	var v := LessonMap.view_of(LessonMap.spec(list[page.selected()]))
 	map.selected = v.selected
+	primary_btn.text = page.primary_text() if RegionMark.lacks(str(v.selected)) == "" else "↓  Get the scenery"
 	map.sel = v.sel
 	map.start = v.start
 	map.stands = []

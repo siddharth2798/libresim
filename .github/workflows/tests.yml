@@ -79,7 +79,9 @@ jobs:
         env:
           TEST_SKIP_DATA: "1"
         run: tools/test_all.sh
-      - name: A whole in-game update on Linux, against a local server (tools/package/test_update_flow.py)
+      - name: Packing the scenery regions (tools/package/test_scenery_pack.py)
+        run: python3 tools/package/test_scenery_pack.py
+      - name: Scenery downloads and a whole in-game update on Linux, against a local server (tools/package/test_update_flow.py)
         run: python3 tools/package/test_update_flow.py
       - name: Say what was left out
         if: always()

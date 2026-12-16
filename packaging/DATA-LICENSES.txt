@@ -1,4 +1,5 @@
-libresim data pack: licences of the generated map data in this folder
+libresim scenery: licences of the generated map data (in a region's pack the files are below data/, and a pack holds only
+part of them)
 
 terrain/img/     Satellite imagery tiles derived from EOxCloudless / Sentinel-2 cloudless
                  (https://cloudless.eox.at) by EOX IT Services GmbH

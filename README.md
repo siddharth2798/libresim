@@ -45,13 +45,34 @@ The start screen, at 1920x1080 with the Forward+ renderer:
   </tr>
 </table>
 
-## Quick start
+## Install a package
+
+From version 0.1.0 on, ready-made packages for macOS and Linux are on the [releases page](https://github.com/siddharth2798/libresim/releases), about 200 MB each:
+
+- **macOS 14 or later:** unzip `libresim-<version>-macos-universal.zip`, move libresim to Applications and open it. macOS blocks it the first time; allow it in System Settings → Privacy & Security → **Open Anyway**.
+- **Linux, one file:** `chmod +x libresim-<version>-x86_64.AppImage`, then open it.
+- **Linux, a folder:** extract `libresim-<version>-linux-x86_64.tar.gz` and run `libresim/libresim.sh`.
+
+The scenery comes separately, so you only download the part of the coast you want to fly:
+
+| Region | Download | On disk |
+|---|---|---|
+| Mumbai–Pune, always included | 0.7 GB | 0.9 GB |
+| Konkan and Goa | 0.4 GB | 0.5 GB |
+| Karnataka coast | 0.3 GB | 0.3 GB |
+| Kerala | 0.8 GB | 0.9 GB |
+
+The first start asks which regions you want. You can add one later at an airport that shows a download symbol, or in Options → Scenery, where you can also remove it. A computer without internet can use files brought from another one.
+
+After that the game works offline. It looks for new versions only if you allow it, and can then update itself. An update downloads only the regions you have that changed.
+
+## Build it yourself
 
 ```bash
 ./run.sh
 ```
 
-The first run checks and installs what is missing (asking before any `sudo`), downloads about 2.5 GB of raw data, builds the game data (a few hours) and opens the game; later runs start in seconds. Without a terminal, double-click **Start libresim** (`.command` on macOS, `.desktop` on Linux). `./run.sh --help` lists the options.
+This builds the whole coast, so there are no regions to download. The first run checks and installs what is missing (asking before any `sudo`), downloads about 2.5 GB of raw data, builds the game data (a few hours) and opens the game; later runs start in seconds. Without a terminal, double-click **Start libresim** (`.command` on macOS, `.desktop` on Linux). `./run.sh --help` lists the options.
 
 **Requirements:** Linux (Ubuntu 24.04 / Pop!_OS tested) or macOS, Godot 4.7.2 (`run.sh` offers to download it), GDAL and Python 3 (on macOS `brew install bash gdal python`), about 3 GB of disk.
 

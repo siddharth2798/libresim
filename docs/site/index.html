@@ -669,12 +669,29 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <h4 id="install-scenery">The first start: the scenery</h4>
-<p>The download is small (about 200 MB) because the scenery comes separately. The first time you open the game, one card asks for it:</p>
+<p>The download is small (about 200 MB) because the scenery comes separately, in four regions. The first time you open the game it asks <strong>Where do you want to fly?</strong></p>
+<div class="tbl"><table>
+  <thead><tr><th>Region</th><th>Airports</th><th>Download</th><th>On disk</th></tr></thead>
+  <tbody>
+    <tr><td>Mumbai–Pune (always included)</td><td>Juhu, Mumbai, Pune, Aamby Valley; all lessons</td><td>0.7 GB</td><td>0.9 GB</td></tr>
+    <tr><td>Konkan and Goa</td><td>Ratnagiri, Sindhudurg, Kolhapur, Goa</td><td>0.4 GB</td><td>0.5 GB</td></tr>
+    <tr><td>Karnataka coast</td><td>Karwar to Mangaluru, Shivamogga</td><td>0.3 GB</td><td>0.3 GB</td></tr>
+    <tr><td>Kerala</td><td>Kannur, Kozhikode, Kochi</td><td>0.8 GB</td><td>0.9 GB</td></tr>
+  </tbody>
+</table></div>
 <ul>
-  <li><strong>Download scenery</strong> fetches about 2 GB from github.com, once. GitHub sees your IP address. You can pause or quit; it carries on from there next time. You need about 5 GB free while it installs, and 2.6 GB after that.</li>
-  <li><strong>I have the file</strong> is for a computer without internet. The card names the file. Download it from the libresim releases page on another computer, bring it over and choose it.</li>
+  <li>Tick what you want and press <strong>Download</strong>. It comes from github.com, which sees your IP address. You can pause or quit; it carries on from there next time. While it installs you need room for the download as well.</li>
+  <li>As soon as Mumbai–Pune is ready you can press <strong>Start</strong>. The other regions carry on while you are in the menus, and wait while you fly.</li>
+  <li><strong>I have the files</strong> is for a computer without internet. The card names them. Download them from the libresim releases page on another computer, bring them over and choose them.</li>
 </ul>
-<p>When it is ready, the game opens by itself. The scenery stays when the game is updated or deleted. To remove it, use <strong>Show folder</strong> in Options, Internet.</p>
+<p>You can add a region later, when you need it:</p>
+<ul>
+  <li>An airport whose scenery is not installed has a download symbol with the size at its right. Choose the airport and press <strong>Get Kerala</strong>, which stands where Fly was. Your flight setup is kept.</li>
+  <li>A challenge that needs a region says so, and its button gets the scenery. A saved flight asks for its region and then goes on.</li>
+  <li>If your planned route crosses a region you do not have, the game asks before takeoff. You can fly anyway: the land there is simple, without buildings.</li>
+  <li><strong>Options, Scenery</strong> shows every region with <strong>Download</strong> or <strong>Remove</strong>. Your saved flights and scores stay when you remove one.</li>
+</ul>
+<p>The scenery stays when the game is updated or deleted. To delete all of it, remove the folder that <strong>Show folder</strong> opens in Options, Scenery.</p>
 <p class="note"><span class="label">macOS</span>The app is not notarised. Open it once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. Or run <code>xattr -dr com.apple.quarantine /Applications/libresim.app</code>. On a Mac a joystick works only when the two variables <code>SDL_JOYSTICK_MFI=0</code> and <code>SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1</code> are set; the app, <code>run.sh</code> and <code>Start libresim.command</code> set them for you.</p>
 <p>There is no Windows build yet. Command-line options work in every package: <code>./libresim.sh -- --airport=VABB --stand</code>. The AppImage takes them directly.</p>
 
@@ -763,7 +780,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="ss-airport">Airport and start</h3>
 <ul>
-  <li><strong>Departure airport</strong> is a drop-down: click it for the full list (your airport is ticked), or type an ICAO code, name or city to narrow it. Every word must match. Airports too short for the aircraft are dimmed.</li>
+  <li><strong>Departure airport</strong> is a drop-down: click it for the full list (your airport is ticked), or type an ICAO code, name or city to narrow it. Every word must match. Airports too short for the aircraft are dimmed. A download symbol with a size means the scenery there is not installed (<a href="#install-scenery">The scenery</a>).</li>
   <li>The map is north-up. Click an airport to start there (hover names it and its longest runway). Zoom in (wheel, <kbd>+</kbd>) and the airport's runways and stands appear: click a runway end or a stand. <kbd>Home</kbd> brings the map back to your airport; with the keyboard, <kbd>Enter</kbd> picks what is under the cross in the middle.</li>
   <li><strong>Runway.</strong> The engine is running (both engines on the airliner). One chip per end shows its length and the wind, and turns red when Fly would ask. Tick <em>cold and dark</em> to start with everything off.</li>
   <li><strong>Stand or gate.</strong> Always cold and dark, parking brake set. Stands keep their OpenStreetMap numbers; one without a number becomes Gate n or Bay n. Gates are listed first for the airliner, bays and tie-downs first for the Cessna.</li>
@@ -1992,6 +2009,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Flight controls</td><td>Yoke keys, smoothing, auto-coordination (<a href="#controls-feel">Control feel</a>)</td></tr>
     <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
     <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card; the opening story and tour again</td></tr>
+    <tr><td>Scenery</td><td>Download or remove the regions of a packaged game (<a href="#install-scenery">The scenery</a>)</td></tr>
     <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
   </tbody>
 </table></div>
@@ -2000,7 +2018,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
 <ul>
   <li>When there is a new version, a small pill shows in the top bar of the home screen. It never shows in flight. Press it to read what is new.</li>
-  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. The scenery is downloaded again only when it changed.</li>
+  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. Of the scenery, only regions you have and that changed are downloaded again.</li>
   <li><strong>Restart and update</strong> closes the game, puts the new version in and opens it. <strong>When I quit</strong> does it the next time you leave. Pilots, saved flights, settings and recordings stay. If the new version does not start after a restart, the old one is put back.</li>
   <li><strong>Skip this version</strong> hides the pill until the next one. <strong>Check now</strong> in Options brings it back.</li>
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>

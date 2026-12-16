@@ -17,7 +17,7 @@ func _begin(internet := "") -> void:
 	Session.save_path = "user://_update_ui_test.json"
 	Updates.dir = DIR
 	Updates.pem = "a key"
-	Updates.install = {"kind": "source", "target": "", "moved": false, "scenery": ""}
+	Updates.install = {"kind": "source", "target": "", "moved": false, "scenery": {}}
 	UserOptions._v["internet"] = internet
 
 
@@ -61,7 +61,7 @@ func _screen() -> Control:
 
 func _new_version(state := "available") -> void:
 	Updates.release = {"version": "9.9.9", "notes": ["One", "Two"], "page": UpdateFeed.REPO + "/releases"}
-	Updates.plan = {"files": [], "bytes": 410_000_000, "scenery": "keep"}
+	Updates.plan = {"files": [], "bytes": 410_000_000, "packs": []}
 	Updates.state = state
 	Updates.changed.emit()
 

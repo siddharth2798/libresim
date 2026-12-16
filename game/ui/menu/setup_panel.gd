@@ -24,6 +24,10 @@ var footer: HBoxContainer
 var back_btn: Button  # the footer's Back (disabled on step 1)
 var next_btn: Button  # the footer's "Next: Aircraft  →", "Fly" on the last step
 var hint: Label
+var fly_text := "Fly  ▶":  # "Get Kerala" while the departure's scenery is not installed
+	set(v):
+		fly_text = v
+		_refresh_steps()
 var _scrolls := {}  # id -> ScrollContainer
 var _levels := {}  # id -> "ok" | "warn" | "bad" | "none"
 
@@ -166,7 +170,7 @@ func _refresh_steps() -> void:
 	step_label.text = "Step %d of %d" % [i + 1, TABS.size()]
 	back_btn.disabled = i == 0
 	back_btn.focus_mode = Control.FOCUS_NONE if i == 0 else Control.FOCUS_ALL
-	next_btn.text = "Fly  ▶" if is_last() else "Next: %s  →" % TABS[i + 1][1]
+	next_btn.text = fly_text if is_last() else "Next: %s  →" % TABS[i + 1][1]
 	next_btn.tooltip_text = "Start flying with this setup (Ctrl+Enter)" if is_last() else "Go to step %d (Page Down)" % (i + 2)
 	hint.text = HINT_LAST if is_last() else HINT
 

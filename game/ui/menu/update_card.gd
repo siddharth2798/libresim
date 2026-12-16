@@ -81,9 +81,17 @@ func _build() -> void:
 	finish()
 
 
+## What happens to the scenery: `new` regions come with the update, the other installed ones stay as they are.
+static func scenery_text(new: Array, installed: Array) -> String:
+	if new.is_empty():
+		return " Your scenery has not changed, so it is kept."
+	var same := installed.filter(func(r): return not r in new)
+	return " It brings new scenery for %s.%s" % [SceneryRegions.labels(new), "" if same.is_empty() else " %s %s not changed, so it is kept." % [SceneryRegions.labels(same), "has" if same.size() == 1 else "have"]]
+
+
 func _news(v: VBoxContainer, ver: String) -> void:
 	head(v, "download", "libresim %s" % ver, "You have %s. Download: %s.%s" % [AppVersion.current(), UpdateFeed.size_text(int(Updates.plan.bytes)),
-		" The scenery has not changed, so it is kept." if Updates.plan.scenery == "keep" else " It brings new scenery."])
+		scenery_text(Updates.plan.packs.map(func(p): return str(p.region)), SceneryStore.ids().keys())])
 	_notes(v)
 	add(v, "Download update", true, func(): Updates.download())
 	add(v, "Later", false, _close, true)

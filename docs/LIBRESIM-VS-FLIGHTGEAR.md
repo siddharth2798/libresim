@@ -17,13 +17,13 @@ A factual comparison, not a ranking. FlightGear is a mature, general-purpose ope
 | User interface | Legacy PUI, a Qt launcher (Qt5/Qt6), Canvas | Godot start screen (free flight setup, training, saved flights, options, controls), in-sim HUD, F10 settings, F12 credits |
 | Official platforms | Windows 10/11 x86_64, macOS 11+ (universal), Linux x86_64 AppImage; also on Flathub | Developed on Linux and macOS (Apple silicon). The Linux AppImage and the macOS app come from `make_release.sh`; the macOS app is untested end to end |
 | Mobile | No iOS or Android builds offered | None yet (a mobile/tablet port is an optional later phase) |
-| Download size | Data package 1.9 GB compressed; AppImage 329 MB (2024.1.7) | No published package; the generated regional data is about 2.6 GB |
+| Download size | Data package 1.9 GB compressed; AppImage 329 MB (2024.1.7) | Package about 200 MB; scenery in four regions of 0.3 to 0.8 GB, of which only Mumbai–Pune (0.7 GB) is needed; all four are 2.0 GB, 2.6 GB on disk |
 
 ## World and scenery
 
 | | FlightGear | libresim |
 |---|---|---|
-| Coverage | Worldwide, downloaded on demand with TerraSync | Two regions: Mumbai to Pune (about 145 × 115 km) and the Konkan to Kerala corridor down to Kochi, with a coarser outer ring around them |
+| Coverage | Worldwide, downloaded on demand with TerraSync | Two regions: Mumbai to Pune (about 145 × 115 km) and the Konkan to Kerala corridor down to Kochi, with a coarser outer ring around them. A package downloads them in four parts, when the player asks |
 | Terrain | World Scenery 2.0 by default; a World Scenery 3.0 preview exists in 2024.1, **off by default** | Copernicus GLO-30 (30 m) heightmap tiles with runway and apron flattening, streamed chunked LOD |
 | Ground imagery | Photoscenery support is built in but **disabled by default** | Sentinel-2 cloudless 10 m satellite imagery on all terrain, by default |
 | Buildings and roads | OSM2City buildings, roads and pylons as optional TerraSync layers, **off by default** *(delivery partly verified)* | 3D buildings from OpenStreetMap footprints, on by default within ~9 km; roads and rivers drawn crisply on the terrain from OpenStreetMap |

@@ -4,6 +4,8 @@ extends Node
 ## tools/package/test_update_swap.py. Scratch folder only: never the player's user://updates.
 
 const DIR := "user://updates_test"
+const ID := "0123456789abcdef"
+const OLD := "fedcba9876543210"
 const SHA := "a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5"
 
 static var _key: CryptoKey  # one key pair for the whole run (making one takes a moment)
@@ -21,7 +23,7 @@ func _begin() -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	Updates.dir = DIR
 	Updates.pem = _key.save_to_string(true)
-	Updates.install = {"kind": "tar", "target": "", "moved": false, "scenery": "s1"}
+	Updates.install = {"kind": "tar", "target": "", "moved": false, "scenery": {"mumbai_pune": ID}}
 	UserOptions._v["internet"] = "on"
 
 
@@ -55,7 +57,8 @@ static func _file(name: String, size := 1000) -> Dictionary:
 
 static func _release(version := "9.9.9") -> Dictionary:
 	return {"version": version, "date": "2027-01-01", "notes": ["Softer touchdowns"], "page": UpdateFeed.REPO + "/releases/tag/v" + version,
-		"scenery": {"id": "s1", "files": [_file("scenery.1", 5000), _file("scenery.2", 6000)]},
+		"scenery": {"packs": [{"region": "mumbai_pune", "id": ID, "files": [_file("scenery.1", 5000), _file("scenery.2", 6000)]},
+			{"region": "kerala", "id": ID, "files": [_file("kerala.1", 70000)]}]},
 		"packages": {"macos": _file("mac.tar.gz", 400), "tar": _file("linux.tar.gz", 300), "appimage": _file("libresim.AppImage", 9000)}}
 
 
@@ -111,23 +114,38 @@ func test_files_outside_our_releases_are_refused() -> String:
 	for bad in [{"url": "https://example.com/x"}, {"name": "../../evil"}, {"sha256": "abc"}, {"size": 0}, {"url": UpdateFeed.downloads + "../../x"}]:
 		var d := _release()
 		d.packages.tar.merge(bad, true)
-		if not UpdateFeed.read(_signed(d), Updates.pem).has("error"):
+		var s := _release()
+		s.scenery.packs[1].files[0].merge(bad, true)
+		if not UpdateFeed.read(_signed(d), Updates.pem).has("error") or not UpdateFeed.read(_signed(s), Updates.pem).has("error"):
 			return "a list with %s must be refused" % bad
 	return ""
 
 
-func test_the_same_scenery_is_not_downloaded_again() -> String:
+func test_an_update_brings_only_installed_regions_that_changed() -> String:
 	var d := _release()
-	var same := UpdateFeed.plan(d, "tar", "s1")
-	var other := UpdateFeed.plan(d, "macos", "s0")
-	var app := UpdateFeed.plan(d, "appimage", "s1")
-	if same.scenery != "keep" or same.bytes != 300:
-		return "the installed scenery is the release's: program only, got %s" % same
-	if other.scenery != "new" or other.bytes != 11400 or other.files.size() != 3:
-		return "another scenery: program and both parts, got %s" % other
-	if app.bytes != 9000 or app.scenery != "keep" or other.scenery_id != "s1":
-		return "an AppImage keeps the same scenery too, got %s" % app
-	return "" if UpdateFeed.plan(d, "flatpak", "s1").is_empty() else "no package, no plan"
+	var same := UpdateFeed.plan(d, "tar", {"mumbai_pune": ID, "kerala": ID})
+	if not same.packs.is_empty() or same.bytes != 300:
+		return "every installed region is the release's: program only, got %s" % same
+	var one := UpdateFeed.plan(d, "macos", {"mumbai_pune": OLD, "kerala": ID})
+	if one.packs.map(func(p): return p.region) != ["mumbai_pune"] or one.bytes != 11400 or one.files.size() != 3:
+		return "one region changed: program and its two parts, got %s" % one
+	var few := UpdateFeed.plan(d, "appimage", {"mumbai_pune": ID})
+	if few.bytes != 9000 or not few.packs.is_empty():
+		return "a region the player does not have is not brought, got %s" % few
+	if UpdateFeed.plan(d, "tar", {"mumbai_pune": OLD, "kerala": OLD}).files.size() != 4:
+		return "both changed: both come"
+	d.scenery.packs[0].id = "../../x"
+	if not UpdateFeed.plan(d, "tar", {"mumbai_pune": OLD}).packs.is_empty():
+		return "an id names a folder: a bad one is never used"
+	return "" if UpdateFeed.plan(d, "flatpak", {}).is_empty() else "no package, no plan"
+
+
+func test_the_card_says_which_scenery_comes() -> String:
+	for c in [[[], ["mumbai_pune"], " Your scenery has not changed, so it is kept."], [["mumbai_pune"], ["mumbai_pune"], " It brings new scenery for Mumbai–Pune."],
+			[["mumbai_pune"], ["mumbai_pune", "kerala"], " It brings new scenery for Mumbai–Pune. Kerala has not changed, so it is kept."]]:
+		if UpdateCard.scenery_text(c[0], c[1]) != c[2]:
+			return "%s: %s" % [c[0], UpdateCard.scenery_text(c[0], c[1])]
+	return ""
 
 
 func test_install_kinds() -> String:

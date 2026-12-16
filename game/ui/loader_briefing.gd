@@ -10,8 +10,9 @@ extends PanelContainer
 const W := 400.0
 const MARGIN := 48.0
 const STAGES := ["Flight and aircraft", "Ground", "Airport and stands"]
-const TIPS := [
-	"H cycles the flight data: a small pill, the full strip, or nothing. F1 shows every key the aircraft offers.",
+const TIPS := [  # two lines at most: with three the card reaches the top bar in a 720-high window
+	"H cycles the flight data: a small pill, the full strip, or nothing.",
+	"F1 shows every key the aircraft offers.",
 	"Esc pauses the flight. Weather, saves, failures and the route are all there.",
 	"N opens the moving map. Click an airport on it for a direct-to.",
 	"F2 opens the checklists. They tick off as you go.",
@@ -26,6 +27,7 @@ var values := {}  # caption -> Label
 var stage_labels: Array[Label] = []
 var bar: ProgressBar
 var status: Label
+var tip_label: Label
 
 
 func _init() -> void:
@@ -64,9 +66,9 @@ func _init() -> void:
 	tag.add_theme_color_override("font_color", ScenicTheme.ACCENT)
 	tag.size_flags_vertical = SIZE_SHRINK_BEGIN
 	tip.add_child(tag)
-	var tl := _text(tip, TIPS[randi() % TIPS.size()], ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
-	tl.size_flags_horizontal = SIZE_EXPAND_FILL
-	tl.custom_minimum_size.x = W - 48.0 - 40.0  # measured at its real width: at 120 it wrapped into a tall column
+	tip_label = _text(tip, TIPS[randi() % TIPS.size()], ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
+	tip_label.size_flags_horizontal = SIZE_EXPAND_FILL
+	tip_label.custom_minimum_size.x = W - 48.0 - 40.0  # measured at its real width: at 120 it wrapped into a tall column
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 12.0
 	gap.size_flags_vertical = SIZE_EXPAND_FILL

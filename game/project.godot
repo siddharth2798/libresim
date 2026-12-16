@@ -20,6 +20,7 @@ Pilots="*res://core/pilots.gd"
 Session="*res://core/session.gd"
 UiScale="*res://core/ui_scale.gd"
 Updates="*res://core/update/updates.gd"
+Scenery="*res://core/scenery/scenery_install.gd"
 
 [display]
 window/size/viewport_width=1280

@@ -7,9 +7,10 @@
 #   libresim-<v>-x86_64.AppImage          single-file Linux app
 #   libresim-<v>-macos-universal.zip      the .app (ad-hoc signed; CODESIGN_ID=<identity> for another)
 #   libresim-<v>-source.tar.gz            exact source of this build (GPL corresponding source)
-#   libresim-scenery-<id>.tar.gz          data/: terrain, imagery, buildings, airports. The packages come without it (GitHub
-#                                         takes files up to 2 GiB); the game installs it on the first start and an update
-#                                         with the same <id>, a hash of its content, keeps it (scenery_pack.py)
+#   libresim-scenery-<region>-<id>.tar.gz data/ split by region: terrain, imagery, buildings, airports. The packages come
+#                                         without it: the game gets the first region on its first start and the others when
+#                                         the player asks; an update keeps a region with the same <id>, a hash of its
+#                                         content (scenery_pack.py; the regions: game/core/scenery/regions.json)
 # Then: tools/package/publish_release.sh. Flatpak: see packaging/flatpak/ (builds from the tar.gz).
 # Shader baker (export_presets.cfg shader_baker/enabled): the exports pre-compile the shaders into the .pck so the first
 # start does not compile them. Godot can only bake with a GPU, so the exports run windowed (a short editor window opens)

@@ -99,6 +99,9 @@ func _init() -> void:
 		_layout())
 	panel.map_toggled.connect(func(): set_map_only(true))
 	resized.connect(_layout)
+	Scenery.changed.connect(func():  # a region came in, or its download started or stopped
+		if is_visible_in_tree():
+			refresh_chrome())
 
 
 ## Called each time Free flight is opened from the home screen: the Where tab, the map on the departure.
@@ -160,7 +163,9 @@ func _narrow() -> bool:
 func refresh_chrome() -> void:
 	var s: Dictionary = Session.setup
 	var list := SetupChecks.checks(s)
-	pill.refresh(list)
+	var lacks := RegionMark.lacks(str(s.get("airport", "")))
+	pill.refresh(list if lacks == "" else list + [{"level": "warn", "step": "airport", "text": RegionMark.tip(lacks)}])
+	panel.fly_text = "Fly  ▶" if lacks == "" else "↓  " + RegionMark.button_text(lacks)
 	fly_bar.refresh(s, list)
 	panel.set_level("where", worst_level([SetupChecks.step_level(list, "airport"), FlowValues.level("route", s, list)]))
 	panel.set_level("aircraft", SetupChecks.step_level(list, "aircraft"))

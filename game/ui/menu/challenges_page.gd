@@ -41,6 +41,7 @@ func _ready() -> void:
 	_build_list()
 	_build_detail()
 	visibility_changed.connect(_when_shown)
+	Scenery.changed.connect(_refresh_bests)  # a region came in: its challenges lose the "Needs …" chip
 	if not _list.is_empty():
 		_select(0)
 
@@ -202,6 +203,12 @@ func _select(i: int) -> void:
 	changed.emit()
 
 
+## The name of the scenery region a challenge starts in when it is not installed, else "".
+static func needs_of(c: Dictionary) -> String:
+	var r := RegionMark.lacks(str((c.get("setup", {}) as Dictionary).get("airport", "")))
+	return SceneryRegions.label(r) if r != "" else ""
+
+
 ## The cards' best, stars and rank chip, and the chosen challenge's best line, from the boards read when the page was shown.
 func _refresh_bests() -> void:
 	var me := (store if store != null else Pilots.store).current_id()
@@ -209,7 +216,7 @@ func _refresh_bests() -> void:
 		var id := str(_list[i].id)
 		var ac := pick_of(_list[i])
 		var rows := Leaderboard.best_rows(_boards, id, ac, me)
-		_cards[i].set_standing(Leaderboard.tile(_boards, id, ac, me), rows.size(), int(_list[i].get("minutes", 5)))
+		_cards[i].set_standing(Leaderboard.tile(_boards, id, ac, me), rows.size(), int(_list[i].get("minutes", 5)), needs_of(_list[i]))
 	if _list.is_empty():
 		return
 	var e := _entry_of(_boards, me, str(_list[_sel].id), pick_of(_list[_sel]))  # the chosen aircraft's own best

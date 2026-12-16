@@ -53,8 +53,9 @@ func set_stars(stars: int, minutes: int) -> void:
 
 ## A challenge's card: the stars, the pilot's best ("best 912", or the minutes when not flown) and, at the right, a chip with the
 ## rank among the pilots ("2nd of 3", green when first) or how many scores there are ("No scores yet"). `tile` is
-## Leaderboard.tile() ({} = the pilot has not flown it), `count` the scores of everybody in this aircraft.
-func set_standing(tile: Dictionary, count: int, minutes: int) -> void:
+## Leaderboard.tile() ({} = the pilot has not flown it), `count` the scores of everybody in this aircraft. `needs`: the
+## scenery region it starts in when that is not installed; the chip then says so instead.
+func set_standing(tile: Dictionary, count: int, minutes: int, needs := "") -> void:
 	set_stars(int(tile.get("stars", 0)), minutes)
 	if not tile.is_empty():
 		_rest.text = "·  best %d" % int(tile.best)
@@ -68,8 +69,10 @@ func set_standing(tile: Dictionary, count: int, minutes: int) -> void:
 	for c in _chip.get_children():
 		_chip.remove_child(c)
 		c.free()
-	var first := not tile.is_empty() and int(tile.rank) == 1
+	var first := needs == "" and not tile.is_empty() and int(tile.rank) == 1
 	var text := Leaderboard.rank_text(int(tile.rank), int(tile.of)) if not tile.is_empty() else ("No scores yet" if count == 0 else "%d score%s" % [count, "" if count == 1 else "s"])
+	if needs != "":
+		text = "Needs " + needs
 	var p := LessonMapPage.chip(text)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE

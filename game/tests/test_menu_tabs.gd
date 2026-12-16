@@ -130,7 +130,7 @@ func test_options_tabs_and_one_call_sign_field() -> String:
 	var gfx: Array = p.tabs.page("graphics").find_children("*", "Button", true, false).map(func(b): return b.text)
 	var fx := p.find_children("*", "PostFxToggles", true, false).size()
 	p.free()
-	if ids != ["sound", "graphics", "display", "screen", "controls", "radio", "aids", "internet"]:
+	if ids != ["sound", "graphics", "display", "screen", "controls", "radio", "aids", "scenery", "internet"]:
 		return "tabs: %s" % [ids]
 	if calls != 1:
 		return "exactly one call sign field on Options, got %d" % calls

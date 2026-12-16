@@ -45,6 +45,8 @@ Today's coaching stays as it is for players who choose it.
 
 Existing pilots never see either. Other one-time questions on the home screen (the internet question in `internet_offer.gd`, the
 Captain Pack offer) wait until the tour has ended or been skipped, so two first-launch dialogs never meet.
+In a packaged game the choice of scenery ("Where do you want to fly?", `scenery_first_card.gd`) comes before all of this: the
+start screen needs the Mumbai–Pune region, which holds every lesson.
 
 A clickable prototype of everything in this section: https://claude.ai/artifact/Xs3qG4P9aBiKjNnDcLbBus (private to its owner).
 

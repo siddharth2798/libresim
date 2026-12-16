@@ -47,7 +47,10 @@ static func draw(f: LineEdit, e: Dictionary, title: String, open: bool, edit: bo
 	f.draw_string(bold, Vector2(badge.position.x + (badge.size.x - bw) * 0.5 + 7.0, h * 0.5 + bold.get_ascent(bs) * 0.5 - 1.0), ident,
 		HORIZONTAL_ALIGNMENT_LEFT, -1, bs, ScenicTheme.ACCENT_INK)
 	var x := PAD_SHOW
-	var w := maxf(f.size.x - x - PAD_R, 10.0)
+	var lacks := RegionMark.lacks(str(e.get("id", "")))
+	if lacks != "":  # its scenery is not installed: the download symbol, left of the chevron
+		RegionMark.draw(f, mark_rect(f).get_center(), lacks)
+	var w := maxf(f.size.x - x - PAD_R - (RegionMark.W if lacks != "" else 0.0), 10.0)
 	var sub := sub_line(e)
 	var ns := 16
 	var ss := 13
@@ -57,6 +60,11 @@ static func draw(f: LineEdit, e: Dictionary, title: String, open: bool, edit: bo
 	f.draw_string(semi, Vector2(x, y), fit(semi, title, ns, w), HORIZONTAL_ALIGNMENT_LEFT, -1, ns, ScenicTheme.TEXT)
 	if sub != "":
 		f.draw_string(reg, Vector2(x, y + reg.get_height(ss) + 1.0), fit(reg, sub, ss, w), HORIZONTAL_ALIGNMENT_LEFT, -1, ss, ScenicTheme.DIM)
+
+
+## Where the download symbol sits in the field (a press there asks for the scenery).
+static func mark_rect(f: LineEdit) -> Rect2:
+	return Rect2(f.size.x - PAD_R - RegionMark.W, 0.0, RegionMark.W, f.size.y)
 
 
 ## `t` cut with "…" to fit `w`.

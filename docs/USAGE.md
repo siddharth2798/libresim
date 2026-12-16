@@ -17,11 +17,13 @@ This file covers setup, running, keys and options, followed by a reference for d
 - [5. Developer reference](#5-developer-reference): [tests](#automated-tests), [tick rates](#tick-rates), [flight log](#flight-log), [pilots](#pilots), [logbook](#logbook), [leaderboard](#leaderboard-and-result-card), [challenge data](#challenge-data), [debug scenes](#debug-scenes-and-probes)
 - [6. Aircraft data](#6-aircraft-data): [adding an aircraft](#adding-an-aircraft), [limits and payload](#limits-systems-and-payload), [model and cockpit](#model-cockpit-lights-and-audio), [livery](#aircraft-data-livery), [displays](#displays), [A320 autoflight](#a320-autoflight), [Cessna 208B](#cessna-208b-grand-caravan-ex)
 - [7. World and graphics](#7-world-and-graphics): [presets](#graphics-presets), [weather physics](#weather-physics), [clouds](#cloud-shape), [scenery](#scenery), [Godot quirks](#godot-quirks)
-- [8. Building and installing release packages](#8-building-and-installing-release-packages): [packaging](#packaging), [updates](#updates)
+- [8. Building and installing release packages](#8-building-and-installing-release-packages): [packaging](#packaging), [scenery by region](#scenery-in-a-package), [updates](#updates)
 - [9. Models and licences](#9-models-and-licences)
 - [10. Troubleshooting](#10-troubleshooting)
 
 ## Quick start
+
+**With a package** (macOS or Linux): install it from the releases page, open it and choose your scenery. See [Installing on macOS](#packaging) and [Scenery in a package](#scenery-in-a-package). The rest of this section is for running from the project folder, which builds every region itself.
 
 From a terminal, in the project folder:
 
@@ -346,6 +348,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 | Flight controls | Keyboard feel, smoothing, automatic rudder, flight log |
 | Radio / ATC | Call sign, radio assist, ILS auto-tune (C172), ATC voice |
 | Training aids | Callouts, coaching style, spoken callouts |
+| Scenery | Download or remove regions of a packaged game (see [Scenery in a package](#scenery-in-a-package)) |
 | Internet | Internet on or off, update checks |
 
 **Control feel:**
@@ -692,6 +695,7 @@ Godot keeps your files in a folder written as `user://` in this document:
 | `liveries/` | Paint presets and pictures |
 | `flightlogs/` | The last 10 flight logs |
 | `updates/` | Update downloads and their log |
+| `scenery/`, `scenery.cfg` | The installed scenery regions of a packaged game, and where they are ([Scenery in a package](#scenery-in-a-package)) |
 
 Recordings go to `recordings/` in the game folder, or to this folder when the game's own folder is read-only.
 
@@ -1022,7 +1026,7 @@ These start the game in a special way to answer one question. The options of eac
 
 | Topic | Scenes |
 |---|---|
-| Menus | `debug_menu`, `debug_home`, `debug_scenic_flow`, `debug_setup_map`, `debug_airport`, `debug_weather`, `debug_route`, `debug_tabs`, `debug_u7a` (failures, recording, training, saves), `debug_focus`, `debug_welcome`, `debug_updates` |
+| Menus | `debug_menu`, `debug_home`, `debug_scenic_flow`, `debug_setup_map`, `debug_airport`, `debug_weather`, `debug_route`, `debug_tabs`, `debug_u7a` (failures, recording, training, saves), `debug_focus`, `debug_welcome`, `debug_updates`, `debug_scenery` |
 | Pilots and scores | `debug_pilots`, `debug_logbook`, `debug_leaderboard`, `debug_challenge_picker`, `debug_challenge_report` |
 | A320 panel and autopilot | `debug_a320_fcu`, `debug_fcu_panel`, `debug_fcu_loop`, `debug_athr_loop`, `debug_ap_controls`, `debug_autoland`, `debug_autoland_rig`, `debug_gs_sweep` |
 | Aircraft | `debug_registration`, `debug_rigging` (hands-off balance; `--spin` flies a spin), `debug_air_start`, `debug_gear_bank`, `debug_overhead_shake` |
@@ -1491,7 +1495,7 @@ Do this in the project folder, after the data is built. It works on macOS and Li
 3. **Notes:** write `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most. Commit.
 4. **Build:** `tools/package/make_release.sh`. `ALLOW_DIRTY=1` allows a trial build. Start a flight in the built app: some faults only show in a package.
 5. **Tag:** `v<version>` on the commit you built, and push it.
-6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery as its own public release. It does nothing when that scenery is there already.
+6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery, one public release per region. It skips the regions that are there already.
 7. **Draft:** `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
 8. **Publish:** `tools/package/publish_release.sh publish <version>` checks everything and makes it public.
 
@@ -1515,7 +1519,7 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 | `libresim-<v>-linux-x86_64.tar.gz` | 200 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
 | `libresim-<v>-x86_64.AppImage` | 195 MB | Any Linux: `chmod +x`, then run |
 | `libresim-<v>-macos-universal.zip` | 225 MB | macOS 14 or later: unzip, move to Applications |
-| `libresim-scenery-<id>.tar.gz` | 2.0 GB | The scenery. The game installs it on the first start |
+| `libresim-scenery-<region>-<id>.tar.gz` | 250 to 750 MB each | The scenery, one file per region. The game installs them |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
 | `libresim-<v>-source.tar.gz` | 150 MB | Source code, required by the GPL |
 | `libresim-a320-<v>.tar.gz` | 48 MB | The A320 on its own, from `tools/package/make_pack.sh` |
@@ -1547,26 +1551,44 @@ flatpak run org.flatpak.Builder --user --install --force-clean build/flatpak pac
 flatpak run org.freesim.FreeSim
 ```
 
-**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
+**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. An airport whose scenery is not installed opens the menu instead. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
 
 ### Scenery in a package
 
-A packaged game starts without scenery. The first start shows one card, before anything else, that installs it. A source folder never shows it, because it reads `data/processed`.
+A packaged game comes without scenery and installs it by region. A source folder has every region, because it reads `data/processed`, and shows none of this.
 
-- **Download.** It comes from its own GitHub release, `scenery-<id>`. You can pause, quit or lose the connection; it goes on from where it stopped.
-- **A brought file.** "I have the file" takes the same file from another computer. The game stays offline.
-- **Checks.** Every file must match its size and SHA-256. The scenery gets its real name only when it is complete.
-- **Place.** `user://scenery/<id>/data`, or a folder the player chose when the disk was full (`user://scenery.cfg`). Deleting the game does not delete it. Options → Internet → Show folder opens it.
-- **Space.** 2.6 GB, and 4.8 GB while it installs.
+| Region | Download | On disk |
+|---|---|---|
+| Mumbai–Pune, always installed | 0.68 GB | 0.92 GB |
+| Konkan and Goa | 0.36 GB | 0.49 GB |
+| Karnataka coast | 0.25 GB | 0.34 GB |
+| Kerala | 0.75 GB | 0.89 GB |
 
-`<id>` is a hash of the content, so versions with the same scenery share it. `tools/package/scenery_pack.py` packs it to the same bytes every time. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git. The code is in `core/scenery/`, `ui/menu/scenery_screen.gd` and `ui/menu/scenery_card.gd`. Screenshots: `tests/debug_scenery.tscn`.
+**What the player sees:**
+
+- **First start.** "Where do you want to fly?" lists the regions, before anything else. The game opens as soon as Mumbai–Pune is in; the rest follows in the background.
+- **An airport without its scenery** has a download symbol with the size at its right, in the list and in the field, and on the map. Fly becomes "Get Kerala". You cannot start there without the region, because the runway would sit in coarse land.
+- **A route over a missing region** asks before takeoff: download, fly anyway or go back. That land is shown from the coarse tiles, without buildings.
+- **Challenges, lessons and saved flights** ask for the region they start in.
+- **Options → Scenery** downloads and removes regions. Nothing can be removed during a flight.
+
+**How it works:**
+
+- **Download.** Each region has its own GitHub release, `scenery-<region>-<id>`. A download waits during a flight and goes on after a pause, a lost connection or a restart. It never starts by itself, and with the internet switched off an unfinished one stays paused.
+- **Brought files.** "I have the file" takes the same files from another computer, several at once if you like.
+- **Checks.** Every file must match its size and SHA-256. A region counts as installed only when its last file is in place. A move that was interrupted is finished at the next start.
+- **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder while nothing is installed and the disk is full (`user://scenery.cfg`).
+- **Splitting.** `core/scenery/regions.json` holds the borders, on 30,720 m tile lines, and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Mumbai–Pune, so no file is in two regions.
+- **Ids.** `<id>` is a hash of the content, so versions share the regions that did not change. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git.
+
+The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` the autoload `Scenery`, `scenery_regions.gd` places and routes) and `ui/menu/`: `scenery_first_card.gd`, `scenery_get_card.gd`, `scenery_gate.gd` (what is asked before a flight), `region_mark.gd` (the symbol), `scenery_tab.gd`. Tests: `test_scenery.gd`, `test_scenery_ui.gd`, `tools/package/test_scenery_pack.py`, `test_update_flow.py`. Screenshots: `tests/debug_scenery.tscn`.
 
 ### Updates
 
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
-- **Download.** It continues after a lost connection or a restart, and waits while you fly. If the scenery has not changed, only the program is downloaded. New scenery is unpacked beside the old one, which goes when the new version has started.
+- **Download.** It continues after a lost connection or a restart, and waits while you fly. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
 - **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.
 
@@ -1601,6 +1623,10 @@ If you distribute a package, you must follow the GPL and include the source. The
 | The imagery download stops with HTTP errors | Run it again. The server sometimes limits requests |
 | No runway, or the aircraft starts in the wrong place | Run step 09 again |
 | Many script errors after pulling changes | Import again: `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` |
+| A package: Fly says "Get Kerala" | That region's scenery is not installed. Press it, or choose an airport without a download symbol |
+| A package: plain land without buildings | You are over a region that is not installed. Add it in Options → Scenery |
+| A package: the scenery download stops | Press **Try again**: it goes on from where it stopped. Or bring the files from another computer ("I have the file") |
+| A package: the disk is full | Remove a region in Options → Scenery. On the first start you can choose another folder |
 | No joystick on macOS | See [Captain Pack](#thrustmaster-tca-captain-pack-x) |
 | A lever does nothing | Move it once. macOS reports nothing until then |
 | No sound | Check the system's output device, and Options → Sound |

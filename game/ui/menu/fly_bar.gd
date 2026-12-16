@@ -2,7 +2,8 @@ extends PanelContainer
 ## The Free-flight setup's Fly bar (UI plan C, 4.2), bottom left over the map: the setup as one sentence (FlySentence),
 ## whose underlined parts jump to the tab that changes them (link), and Fly. Fly is never disabled: accent "Fly" when
 ## ready, amber "Fly anyway" when SetupChecks finds a problem (the start screen then asks); outlined in that tone until
-## the setup's last step, filled there (set_primary).
+## the setup's last step, filled there (set_primary). When the departure's scenery is not installed it reads "Get Kerala"
+## with a download arrow, then how far the download is (the start screen opens the card: SceneryGate).
 
 signal link(tab: String)
 signal fly
@@ -13,6 +14,13 @@ var sentence: RichTextLabel
 var fly_btn: Button
 var primary := false  # filled (the setup's last step) or outlined (set_primary)
 var _bad := false
+var _lacks := ""  # the departure's missing region
+
+
+func _ready() -> void:
+	Scenery.progressed.connect(func():
+		if _lacks != "":
+			fly_btn.text = "↓  " + RegionMark.button_text(_lacks))
 
 
 func _init() -> void:
@@ -50,6 +58,11 @@ func refresh(setup: Dictionary, list: Array) -> void:
 	fly_btn.text = "Fly anyway  ▶" if _bad else "Fly  ▶"
 	fly_btn.tooltip_text = ("Fly anyway: %s (Ctrl+Enter asks first)" % "; ".join(SetupChecks.reasons(list))) if _bad \
 		else "Start flying with this setup (Ctrl+Enter)"
+	_lacks = RegionMark.lacks(str(setup.get("airport", "")))
+	if _lacks != "":
+		_bad = false
+		fly_btn.text = "↓  " + RegionMark.button_text(_lacks)
+		fly_btn.tooltip_text = RegionMark.tip(_lacks)
 	_style()
 
 

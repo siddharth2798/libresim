@@ -31,11 +31,6 @@ func _ready() -> void:
 	news_btn = _pill("What's new", _news)
 	check_btn = _pill("Check now", func(): Updates.check(true))
 	_row("libresim " + AppVersion.current(), _line, [news_btn, check_btn])
-	var need := SceneryStore.need()
-	if not need.is_empty():  # a packaged game: its scenery lies outside the app, so deleting the app leaves it
-		add_child(MenuTheme.heading("Scenery"))
-		_row("Mumbai to Kochi, " + UpdateFeed.size_text(int(need.get("bytes", 0))), MenuTheme.note("Kept apart from the game, so updates stay small. Deleting the game does not delete it."),
-			[_pill("Show folder", func(): OS.shell_show_in_file_manager(SceneryStore.folder(str(need.id))))])
 	add_child(MenuTheme.note("Installed as: %s." % UpdateInstall.label(str(Updates.install.get("kind", "")))))
 	Updates.changed.connect(_sync)
 	visibility_changed.connect(_sync)
