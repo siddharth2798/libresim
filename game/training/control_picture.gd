@@ -1,8 +1,8 @@
 class_name ControlPicture
 extends RefCounted
 ## One frame of the controls lesson's picture (training/control_lesson.gd): the camera at the shown control's seat
-## (control_camera.gd), what is drawn on the aircraft (control_fx.gd), the labels and the cockpit inset (control_lesson_ui.gd).
-## The shown control is the one being taught, or the one moved by mistake in a check.
+## (control_camera.gd), what is drawn on the aircraft (control_fx.gd), the labels and the device picture (control_lesson_ui.gd).
+## The shown control is the one being taught.
 
 const WHEEL_RATE := 9.0  # rad/s of the wheels with the brakes off
 
@@ -27,8 +27,9 @@ func show_control(c: Dictionary) -> void:
 	fx.show_control(c)
 
 
-## `taught`: the axis lit in the inset; `dir`: the way the control was last moved; `plain`: the result, no labels or marks.
-func update(dt: float, held: HeldAircraft, taught: String, dir: int, plain: bool) -> void:
+## `dir`: the way the control was last moved; `down`: the directions held now (lit in the device picture); `plain`: the
+## result, no labels or marks.
+func update(dt: float, held: HeldAircraft, dir: int, down: Array, plain: bool) -> void:
 	var v := held.value.duplicate()
 	v.trim = clampf(float(v.trim) / float(held.tilt.trim_full), -1.0, 1.0)
 	fx.signed = float(v[shown.axis])
@@ -45,8 +46,8 @@ func update(dt: float, held: HeldAircraft, taught: String, dir: int, plain: bool
 	if plain:
 		ui.hide_tags()
 		return
-	if ui.inset.visible:
-		ui.inset.show_values(held.value, taught)
+	if ui.pad.visible:
+		ui.pad.show_values(v, down)
 	_labels(cam, dir)
 
 

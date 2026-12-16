@@ -1,7 +1,10 @@
 extends VBoxContainer
 ## Challenges (UI plan C, 4.3; the home screen's third mode): the side panel of the Challenges screen
-## (lesson_map_page.gd), one narrow column. Pick a challenge (cards with your best stars); under them the chosen one: its
-## goal, the conditions, what is scored, where you start (text; the map behind shows it, LessonMap) and your best score.
+## (lesson_map_page.gd), one narrow column. Pick a challenge (cards with your best stars); under them the chosen one as a
+## briefing at a glance: the title with its minutes and a sub line (ChallengeBrief), the aircraft switch, the wind card
+## (challenge_wind_card.gd), Sky / Time / Start tiles, "To score well" (challenge_score_list.gd) and your best as a chip.
+## Where you start is on the map behind (LessonMap); the challenge's summary paragraph is not shown (the cards and the wind
+## card say it).
 ## Challenges are flown with no coaching and scored out of 1000 (training/challenges.json, challenge_catalog.gd,
 ## challenge_score.gd; bests in user://challenges.json, one per aircraft). Start challenge is the screen's start bar (it
 ## calls start()); summary() is the text beside it, items() and selected() feed the map.
@@ -21,13 +24,13 @@ var _list: Array = []
 var _sel := 0
 var _cards: Array[LessonCard] = []
 var _title: Label
+var _minutes: Label  # the label of the minutes chip
+var _sub: Label
 var _badge: Label
-var _conditions: Label
-var _summary: Label
-var _goal: Label
-var _scored: VBoxContainer
-var _where: Label
-var _best: Label
+var _wind: ChallengeWindCard
+var _tiles: Array[Label] = []  # the values of the Sky, Time and Start tiles
+var _score: ChallengeScoreList
+var _best: Label  # the label of the best chip
 var _aircraft: ChallengeAircraftRow
 var _picks := {}  # challenge id -> the aircraft the player lit (kept while the page is open)
 
@@ -92,33 +95,65 @@ func _build_list() -> void:
 func _build_detail() -> void:
 	add_child(LessonMapPage.rule())
 	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 10)
 	add_child(head)
+	var names := VBoxContainer.new()
+	names.size_flags_horizontal = SIZE_EXPAND_FILL
+	names.add_theme_constant_override("separation", 2)
+	head.add_child(names)
 	_title = Label.new()
-	_title.size_flags_horizontal = SIZE_EXPAND_FILL
 	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	ScenicTheme.use_font(_title, "semibold", ScenicTheme.SIZE_PANEL_TITLE)
-	head.add_child(_title)
-	_badge = LessonMapPage.heading("")
-	_badge.size_flags_vertical = SIZE_SHRINK_CENTER
-	head.add_child(_badge)
-	_conditions = LessonMapPage.note("")
-	add_child(_conditions)
+	_title.custom_minimum_size = Vector2(120, 0)
+	ScenicTheme.use_font(_title, "semibold", 24)
+	names.add_child(_title)
+	_sub = LessonMapPage.note("")
+	names.add_child(_sub)
+	var mins := LessonMapPage.chip("")
+	mins.size_flags_vertical = SIZE_SHRINK_BEGIN
+	head.add_child(mins)
+	_minutes = mins.get_child(0)
+	_badge = LessonMapPage.heading("")  # one aircraft: its name; several: the switch below names them
+	add_child(_badge)
 	_aircraft = ChallengeAircraftRow.new()
 	_aircraft.picked.connect(_pick)
 	add_child(_aircraft)
-	_summary = LessonMapPage.wrapped(self, "")
-	_best = Label.new()
-	_best.add_theme_color_override("font_color", ScenicTheme.WARN)
-	add_child(_best)
-	add_child(LessonMapPage.heading("Goal"))
-	_goal = LessonMapPage.wrapped(self, "")
-	add_child(LessonMapPage.heading("Where you start"))
-	_where = LessonMapPage.wrapped(self, "")
-	add_child(LessonMapPage.heading("Scored on"))
-	_scored = VBoxContainer.new()
-	_scored.add_theme_constant_override("separation", 3)
-	add_child(_scored)
+	_wind = ChallengeWindCard.new()
+	add_child(_wind)
+	_build_tiles()
+	_score = ChallengeScoreList.new()
+	add_child(_score)
+	var best := LessonMapPage.chip("")
+	best.size_flags_horizontal = SIZE_SHRINK_BEGIN
+	add_child(best)
+	_best = best.get_child(0)
+	ScenicTheme.use_font(_best, "medium", ScenicTheme.SIZE_HINT)
 	add_child(LessonMapPage.note("Your free-flight setup is not changed."))
+
+
+## Sky, Time and Start: three small tiles in a row.
+func _build_tiles() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	add_child(row)
+	for cap in ["Sky", "Time", "Start"]:
+		var tile := PanelContainer.new()
+		tile.size_flags_horizontal = SIZE_EXPAND_FILL
+		var sb := ScenicTheme.glass(true, 12, 10.0)
+		sb.bg_color = Color(1, 1, 1, 0.05)
+		tile.add_theme_stylebox_override("panel", sb)
+		row.add_child(tile)
+		var col := VBoxContainer.new()
+		col.add_theme_constant_override("separation", 2)
+		tile.add_child(col)
+		var c := LessonMapPage.note(cap)
+		c.custom_minimum_size = Vector2.ZERO
+		col.add_child(c)
+		var v := Label.new()
+		v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.custom_minimum_size = Vector2(60, 0)
+		ScenicTheme.use_font(v, "semibold", 15)
+		col.add_child(v)
+		_tiles.append(v)
 
 
 ## The aircraft this challenge would be flown in: the one the player lit, else the Free-flight aircraft when it is eligible, else the
@@ -154,15 +189,15 @@ func _select(i: int) -> void:
 	_aircraft.show_choices(ChallengeFit.choices(base, "").options, pick_of(base), many)
 	_badge.visible = not many  # one aircraft: a plain badge; several: the row names them
 	_badge.text = LessonInfo.aircraft_name(base).to_upper()
-	_conditions.text = LessonInfo.conditions(c.get("setup", {}))
-	_summary.text = str(c.get("summary", ""))
-	_goal.text = str(c.get("goal", ""))
-	for n in _scored.get_children():
-		_scored.remove_child(n)
-		n.queue_free()
-	for g in c.get("grades", []):
-		LessonMapPage.wrapped(_scored, "•  " + str(g.label))
-	_where.text = LessonInfo.where(c)
+	var f := ChallengeBrief.facts(c)
+	_sub.text = ChallengeBrief.sub_line(c, f)
+	_minutes.text = "%d min" % int(c.get("minutes", 5))
+	var ac := AircraftDef.load_def(pick_of(base))
+	_wind.show_wind(f, ChallengeWindCard.limit_of(ac), ChallengeFit.short_name(ac) if ac != null else "")
+	var tiles := ChallengeBrief.tiles(c, pick_of(base))
+	for k in _tiles.size():
+		_tiles[k].text = str(tiles[k][1])
+	_score.show_items(ChallengeBrief.goal_line(c), ChallengeBrief.score_items(c))
 	_refresh_bests()
 	changed.emit()
 
@@ -178,7 +213,7 @@ func _refresh_bests() -> void:
 	if _list.is_empty():
 		return
 	var e := _entry_of(_boards, me, str(_list[_sel].id), pick_of(_list[_sel]))  # the chosen aircraft's own best
-	_best.text = "Your best: %d / 1000  (%d attempt%s)" % [int(e.best), int(e.attempts), "" if int(e.attempts) == 1 else "s"] if not e.is_empty() else "Not flown yet"
+	_best.text = ChallengeBrief.best_text(e)  # a neutral chip: not flown yet is no warning
 
 
 ## The viewer's saved entry of a challenge in an aircraft ({} when not flown).

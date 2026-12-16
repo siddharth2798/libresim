@@ -1,26 +1,28 @@
 class_name ControlLesson
 extends Node
 ## "The controls", the first lesson (a lesson of kind "controls", started by training_session.gd): the aircraft hangs still in
-## the sky (HeldAircraft) and the pilot learns one control at a time. Practise: moving a control shows the part, the air, the
-## push and what the aircraft does; moving another control switches to it. Check: one part per action, asked without naming the
-## key; whatever the pilot moves is the answer, from any device. Who moves the controls is in ControlHand, what was done in
-## ControlChecks, the picture in ControlPicture, the panels in ControlLessonUi, the end in ControlResult.
-## Keys: Enter = Check, or the filled button; Space = Show me; the flight controls as bound. While it runs, the camera rig's
-## own code, the flight data and the 2D panel are off; leaving the lesson always loads a scene, so nothing is put back.
-
-const ANSWER_S := 1.9  # an answer shows on the aircraft this long
+## the sky (HeldAircraft) and the pilot learns one control at a time. Moving a control shows the part, the air, the push and
+## what the aircraft does; moving another control switches to it. A direction is ticked off when the pilot holds it for
+## ControlHold.HOLD_S without a break, from any device (ControlHand.holding()); when every direction is, the control is done,
+## the card says what it is for and Next control lights up. Nothing moves on by itself. Who moves the controls is in
+## ControlHand, what was done in ControlChecks, which device's moves the lesson shows in ControlDevice (found again on every
+## joypad (dis)connection), the picture in ControlPicture, the panels in ControlLessonUi, the end in ControlResult.
+## Keys: Enter = Next control (once done); Space = Show me; the flight controls as bound. While it runs, the camera rig's own
+## code, the flight data and the 2D panel are off; leaving the lesson always loads a scene, so nothing is put back.
 
 var session: TrainingSession
 var fdm_node: FdmNode
 var held: HeldAircraft
 var checks: ControlChecks
 var hand := ControlHand.new()
+var hold := ControlHold.new()
+var device := ControlDevice.new()
 var picture := ControlPicture.new()
 var ui: ControlLessonUi
 var cur := ""
-var mode := ""  # "learn" | "check" | "done" | "result"
+var mode := ""  # "learn" | "result"
+var down: Array = []  # the directions held now
 var _band: ResultBand
-var _wait := 0.0  # s left of an answer on show
 var _drag := false
 
 
@@ -39,7 +41,6 @@ func restart() -> void:
 	if ui == null:
 		_build(session.get_parent())
 	checks.tried.clear()
-	checks.results.clear()
 	held = HeldAircraft.new(checks.data.get("tilt", {}))
 	held.begin(fdm_node)
 	fdm_node.held = held
@@ -51,6 +52,7 @@ func restart() -> void:
 func _build(flight: Node) -> void:
 	checks = ControlChecks.load_for(fdm_node.fdm.def)
 	hand.setup(checks, flight.get_node_or_null("Controls") as KeyboardControls)
+	hand.joy = flight.get_node_or_null("JoystickControls") as JoystickControls
 	var rig: CameraRig = flight.get_node("Camera")
 	rig.set_process(false)
 	rig.set_process_unhandled_input(false)
@@ -65,24 +67,51 @@ func _build(flight: Node) -> void:
 	ui.setup(checks)
 	picture.setup(flight.get_node("Aircraft"), ui, str(Graphics.preset) == "low")
 	hand.turned.connect(func(d): ui.card.set_side(d))
-	ui.picked.connect(_pick)
+	ui.picked.connect(learn)
 	ui.finish.connect(finish)
 	ui.card.show_me.connect(hand.show_me)
-	ui.card.check.connect(func(): check(cur, true))
+	ui.card.next.connect(next)
 	ui.card.held.connect(hand.mouse)
-	ui.ask.remind.connect(_remind)
-	ui.ask.repeat.connect(func(): check(cur, true))
-	ui.ask.check_next.connect(func(): check(checks.next_after(cur), true))
-	ui.ask.practise_next.connect(func(): learn(checks.next_after(cur)))
-	ui.ask.finish.connect(finish)
+	ui.list.choose.connect(choose_device)
+	ui.notice.use_keys.connect(func(): choose_device(ControlDevice.KEYBOARD))
+	Input.joy_connection_changed.connect(_on_joy)
+	pads_changed()
 
 
-## A control chosen in the list: practise it, or check it when checking.
-func _pick(id: String) -> void:
-	if mode in ["check", "done"]:
-		check(id)
-	else:
-		learn(id)
+func _on_joy(_device: int, _connected: bool) -> void:
+	pads_changed()
+
+
+func _exit_tree() -> void:
+	if Input.joy_connection_changed.is_connected(_on_joy):
+		Input.joy_connection_changed.disconnect(_on_joy)
+
+
+## Look at the pads again (a joypad came or went): the lesson shows the found device's moves unless the pilot chose one.
+func pads_changed() -> void:
+	if device.refresh():
+		_show_device()
+		if device.kind != ControlDevice.KEYBOARD:
+			ui.say_found(device.title())
+		else:
+			ui.close_notice()
+	elif cur == "":
+		ui.list.show_device(device)
+
+
+## A pick from the Change menu or the notice's Use keyboard instead.
+func choose_device(what: String) -> void:
+	device.choose(what)
+	ui.close_notice()
+	_show_device()
+
+
+func _show_device() -> void:
+	ui.list.show_device(device)
+	if cur != "":
+		var c := checks.control(cur)
+		ui.card.show_control(c, hand.keys, device)
+		ui.pad.show_control(device, c, hand.keys)
 
 
 ## Practise control `id`; it shows itself once, unless the pilot's hand is on it already (`moved`).
@@ -90,106 +119,57 @@ func learn(id: String, moved := false) -> void:
 	_drop_band()
 	mode = "learn"
 	cur = id
+	hold.reset()
 	var c := checks.control(id)
 	hand.take(c, moved)
 	picture.show_control(c)
-	ui.card.show_control(c, hand.keys, _stick())
-	ui.show_mode(false)
+	_show_device()
 	ui.refresh(id)
 	if not moved:
 		hand.show_me()
 
 
-static func _stick() -> bool:
-	return not Input.get_connected_joypads().is_empty()
+## Next control, once this one is done: the next one not done yet, or the result when it was the last.
+func next() -> void:
+	if mode != "learn" or not checks.is_tried(cur):
+		return
+	var n := checks.next_open(cur)
+	if n == "":
+		finish()
+	else:
+		learn(n)
 
 
-func _learn_step() -> void:
+func _learn_step(dt: float) -> void:
 	hand.take_over()
 	var got := hand.moved()
 	if not got.is_empty():
 		if got[0] != cur:
 			learn(got[0], true)
 		hand.turn(got[1])
+	down = hand.holding()
+	for d in hold.step(down, dt):
+		if checks.mark_tried(cur, d):
+			session.run.step = checks.done_count()
+			ui.refresh(cur)
 	var p := hand.progress()
-	if p > 0.8 and hand.own and checks.mark_tried(cur, hand.dir):
-		ui.refresh(cur)
 	ui.card.set_lit(0 if p < 0.06 else mini(5, 1 + int(p * 4.4)))
-	ui.card.set_pressed_dir(hand.pressed())
+	ui.card.show_holds(hold, checks.tried.get(cur, {}), down)
 
 
-## Check control `id`. A check already done shows how it went, unless `again`.
-func check(id: String, again := false) -> void:
-	_drop_band()
-	cur = id
-	if again or not checks.is_checked(id):
-		checks.start(id)
-	ui.show_mode(true)
-	_ask()
-
-
-## The next part of the check, or how it went.
-func _ask() -> void:
-	var c := checks.control(cur)
-	var p := checks.part(cur)
-	_wait = 0.0
-	hand.take(c)
-	picture.show_control(c)
-	mode = "check" if not p.is_empty() else "done"
-	if p.is_empty():
-		ui.ask.show_done(c, checks.results[cur], checks.control(checks.next_after(cur)))
-	else:
-		hand.dir = int(p.dir)
-		var before: Variant = c.get("check_rest", {}).get(str(int(p.dir)))
-		if before != null:  # flaps up can only be asked with the flaps down
-			hand.put(c.axis, float(before))
-		ui.ask.show_part(c, p, checks.results[cur])
-	ui.refresh(cur)
-
-
-func _remind() -> void:
-	var p := checks.part(cur)
-	checks.remind(cur)
-	var text := "It is %s" % KeyText.of(p.action, hand.keys)
-	if p.has("stick") and _stick():
-		text += ", or %s" % p.stick
-	ui.ask.say(text + ".", ScenicTheme.ACCENT)
-
-
-func _check_step(dt: float) -> void:
-	if _wait > 0.0:
-		_wait -= dt
-		if _wait <= 0.0:
-			_ask()
-		return
-	var got := hand.moved()
-	if got.is_empty():
-		return
-	var a := checks.answer(cur, got[0], got[1])
-	_wait = ANSWER_S
-	if a.right:
-		ui.ask.right(checks.control(cur), checks.results[cur], a.text)
-		hand.hold(got[1])  # a tap is enough: the aircraft shows the whole action
-		ui.refresh(cur)
-		session.run.step = checks.checked_count()
-	else:
-		hand.dir = got[1]
-		picture.show_control(checks.control(got[0]))
-		ui.ask.wrong(a.text)
-
-
-## The result: stars once every check is done, else what is left.
+## The result: stars once every control is done, else what is left.
 func finish() -> void:
 	_drop_band()
 	mode = "result"
+	down = []
 	hand.rest()
 	picture.fx.show_control({})
 	ui.visible = false
 	var stars := 0
 	var run := session.run
-	run.step = checks.checked_count()
-	run.rec["first_try_pct"] = checks.first_try_pct()
-	if checks.all_checked():
+	run.step = checks.done_count()
+	run.rec["done_pct"] = checks.done_pct()
+	if checks.all_done():
 		stars = int(TrainingLogic.grade(run).stars)
 		run.done = true
 		session.stars = maxi(session.stars, stars)
@@ -197,9 +177,10 @@ func finish() -> void:
 		TrainingLogic.save_stars(str(run.lesson.id), stars)
 	var lessons := TrainingLogic.lessons_for(fdm_node.fdm.def.id)
 	var has_next := not lessons.is_empty() and str(lessons[-1].id) != str(run.lesson.id)
-	_band = ControlResult.build(checks, str(run.lesson.title), stars, has_next, {"repeat": func(id): check(id, true),
+	var open := checks.next_open(cur) if checks.is_tried(cur) else cur
+	_band = ControlResult.build(checks, str(run.lesson.title), stars, has_next, {"practise": learn,
 		"next": session._next_lesson, "menu": session._to_menu,
-		"again": func(): learn(checks.controls[0].id if checks.all_checked() else checks.next_after(cur))})
+		"again": func(): learn(checks.controls[0].id if checks.all_done() or open == "" else open)})
 	ui.get_parent().add_child(_band)
 	_band.layout_for(_band.get_viewport_rect().size)
 	Motion.appear(_band, false)
@@ -217,11 +198,11 @@ func _process(dt: float) -> void:
 	if held == null or fdm_node.paused or fdm_node.replaying:
 		return
 	session.run.t += dt
+	ui.tick(dt)
 	hand.step(dt)
-	match mode:
-		"learn": _learn_step()
-		"check": _check_step(dt)
-	picture.update(dt, held, str(checks.control(cur).axis), hand.dir, mode == "result")
+	if mode == "learn":
+		_learn_step(dt)
+	picture.update(dt, held, hand.dir, down, mode == "result")
 
 
 func _input(e: InputEvent) -> void:
@@ -229,10 +210,8 @@ func _input(e: InputEvent) -> void:
 		return
 	if get_viewport().gui_get_focus_owner() != null:
 		return  # somebody types or walks another panel (the Controls panel's search); the lesson's own buttons take no focus
-	if e.keycode == KEY_ENTER and mode == "learn":
-		check(cur, true)
-	elif e.keycode == KEY_ENTER and mode == "done":
-		ui.ask.main_btn.pressed.emit()
+	if e.keycode in [KEY_ENTER, KEY_KP_ENTER] and mode == "learn" and checks.is_tried(cur):
+		next()
 	elif e.keycode == KEY_SPACE and mode == "learn":
 		hand.show_me()
 	else:

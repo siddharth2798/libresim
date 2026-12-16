@@ -12,6 +12,7 @@ signal changed
 var narrow := false
 
 const LOADING_NOTE := "Over-weight or out-of-CG loading is allowed but you will feel it: longer takeoff roll, slower climb, higher stall speed; an aft CG makes pitch light and unstable."
+const LOADING_SHORT := "Too heavy or out of balance is allowed, but it flies worse."
 const KEY_SPECS := 3  # specification rows always shown, as tiles (all of them are in the overlay)
 const NO_RUNWAY := {"ident": "-", "length_m": 100000.0, "heading_deg": 0.0}  # SetupChecks needs a runway to look at; only the aircraft step's items are used here
 
@@ -27,6 +28,7 @@ var _weight: Label
 var _badge: Label  # Within limits | Over MTOW | CG out of limits
 var _bar: ProgressBar
 var _issue: Label  # SetupChecks texts for this step, empty when the loading is fine
+var loading_note: Label  # LOADING_SHORT, with LOADING_NOTE as its tooltip
 var _chart: Control
 var _cfg := {}
 var _ac := {}
@@ -107,6 +109,10 @@ func _ready() -> void:
 	_issue.add_theme_font_size_override("font_size", 14)
 	_issue.add_theme_color_override("font_color", MenuTheme.BAD)
 	right.add_child(_issue)
+	loading_note = MenuTheme.note(LOADING_SHORT)  # the short line on screen, the whole sentence on hover
+	loading_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	SliderRow.tip_on(loading_note, LOADING_NOTE)
+	right.add_child(loading_note)
 	_chart = Control.new()
 	_chart.set_script(load("res://ui/menu/wb_chart.gd"))
 	_chart.size_flags_vertical = SIZE_EXPAND_FILL

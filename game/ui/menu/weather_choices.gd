@@ -25,7 +25,21 @@ const SLIDERS := {  # key: [label, min, max, step, format, hover text]
 	"wind_kt": ["Wind speed", 0.0, 40.0, 1.0, "%d kt", ""],
 	"gust_kt": ["Gusts to", 0.0, 50.0, 1.0, "%d kt", ""],
 }
-const WEATHER_TIP := "Broken = passing showers, Overcast = drizzle, Monsoon = heavy rain under a low deck with gusty south-westerlies. Winter haze = Mumbai's smoggy Dec-Feb mornings."
+## One short line on screen under a slider (the whole hover text stays in SLIDERS).
+const HELP := {
+	"turbulence": "Light at a third, severe at full.",
+	"icing": "Ice forms in cloud, +2 to -20 °C.",
+}
+## One line per weather chip, its tooltip (no paragraph about the presets on screen).
+const WEATHER_TIPS := {
+	"Clear": "Clear sky, 40 km visibility.",
+	"Fair": "A few fair-weather cumulus, 20 km.",
+	"Scattered": "Scattered cumulus at about 3,000 ft.",
+	"Broken": "Broken cloud with passing showers.",
+	"Overcast": "Overcast low deck with drizzle.",
+	"Winter haze": "Mumbai's smoggy December to February mornings.",
+	"Monsoon": "Heavy rain under a low deck, gusty south-westerlies.",
+}
 const WIND_TIP := "Surface wind follows a log profile into the wind aloft. Wind over the Ghats gives ridge lift on the windward side and sink and turbulence in the lee."
 const NOTES := {  # one line under the weather presets (the chosen design's card text)
 	"Clear": "40 km, no cloud",

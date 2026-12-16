@@ -1,7 +1,9 @@
 extends Control
 ## Free flight, UI plan C (4.2; docs/UI-PLAN-C.md): the region map fills the screen (SetupMap), the side panel holds four
-## tabs (SetupPanel: Where, Aircraft, Conditions, Extras), the readiness pill sits top left (ReadyPill) and the Fly bar
-## bottom left (FlyBar: the setup as one sentence, and Fly). The setup pages are the same ui/menu/*_page.gd scripts as the
+## tabs as numbered steps with Back / Next in its footer (SetupPanel: Where, Aircraft, Conditions, Extras; the last step's
+## Next is Fly), the readiness pill sits top left (ReadyPill) and the Fly bar bottom left (FlyBar: the setup as one
+## sentence, and Fly, usable at every step: outlined until the last step, filled there). The footer stays while the
+## route is edited (the route page has its own Back to start). The setup pages are the same ui/menu/*_page.gd scripts as the
 ## stepper's; the airport page runs in map mode, so a click on the map and a pick in the panel end in the same calls.
 ## The Free-flight setup (since C3e; it replaced the step-by-step start_flow.gd). Every tab is one narrow column: Where (the airport page in map mode;
 ## under it the Route row, which swaps in the route page and puts a RouteMap in the setup map's place while the route is
@@ -91,7 +93,10 @@ func _init() -> void:
 	fly_bar.link.connect(show_tab)
 	fly_bar.fly.connect(func(): fly_requested.emit())
 	pill.jump.connect(show_tab)
-	panel.tab_changed.connect(func(_id): _layout())
+	panel.fly_pressed.connect(func(): fly_requested.emit())  # the footer's Fly on the last step: what the Fly bar does
+	panel.tab_changed.connect(func(_id):
+		fly_bar.set_primary(panel.is_last())  # Fly is outlined until the last step, filled there
+		_layout())
 	panel.map_toggled.connect(func(): set_map_only(true))
 	resized.connect(_layout)
 
@@ -99,6 +104,7 @@ func _init() -> void:
 ## Called each time Free flight is opened from the home screen: the Where tab, the map on the departure.
 func enter() -> void:
 	map_only = false
+	panel.seen = 0  # the steps start over: no ticks
 	show_tab("where")
 	refresh_chrome()
 	map.show_airport(str(Session.setup.get("airport", "")), true)

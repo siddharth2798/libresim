@@ -1,9 +1,10 @@
 extends Node
 ## Debug: the controls lesson (training/control_lesson.gd) in the real flight scene, in a window: every control practised both
-## ways, a check with a wrong and a right answer, and the result, one screenshot each. Needs a display and data/.
+## ways, the nose held half way and done, the joystick and Captain Pack pictures, and the result, one screenshot each. Needs a
+## display and data/.
 ##   godot --audio-driver Dummy --path game res://tests/debug_controls_lesson.tscn -- --lesson=controls --shots=<abs dir>
-##     [--only=nose,bank] [--size=1280x720] [--scale=1.5] [--tag=low_] [--keys]
-## --keys plays with real key events instead (the default keys of the pitch and roll, Space, Enter) and prints what happened.
+##     [--only=nose,bank,result] [--size=1280x720] [--scale=1.5] [--tag=low_] [--keys]
+## --keys plays with real key events instead (the default pitch keys held short and long, Enter) and prints what happened.
 ## --scale: the UI scale factor. Renderer and preset come from the usual --rendering-method and --quality options. Prints the
 ## frame's draw calls and the smallest and largest frame time, for comparing with another lesson's start.
 
@@ -76,29 +77,29 @@ func _run() -> void:
 	_times.sort()
 	print("CONTROLS %s draw calls %d, frame ms median %.1f, 95%% %.1f" % [_tag, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
 		_times[_times.size() / 2], _times[int(_times.size() * 0.95)]])
-	if _only.is_empty() or "check" in _only:
-		l.check("nose", true)
-		await _wait(1.2)
-		await _shot("check_ask")
-		Props.set_v("controls/flaps", 1)
-		await _wait(1.2)
-		await _shot("check_wrong")
-		await _wait(1.6)
-		for c in l.checks.controls.slice(0, 4):
-			l.checks.start(c.id)
-			for p in c.parts:
-				l.checks.answer(c.id, c.id, int(p.dir))
-		l.check("nose")
-		await _wait(0.8)
-		await _shot("check_done")
+	if _only.is_empty() or "result" in _only:
+		l.checks.tried.clear()
+		l.learn("nose", true)
+		l.hand.mouse(1, true)
+		await _wait(1.0)
+		await _shot("hold_half")
+		await _wait(1.3)
+		l.hand.mouse(1, false)
+		l.hand.mouse(-1, true)
+		await _wait(2.3)
+		l.hand.mouse(-1, false)
+		await _shot("hold_done")
+		for c in ["joystick", "captain"]:
+			l.choose_device(c)
+			await _wait(0.5)
+			await _shot("device_" + c)
+		l.choose_device(ControlDevice.AUTO)
 		l.finish()
 		await _wait(0.8)
 		await _shot("result_open")
-		for c in l.checks.controls.slice(4):
-			l.checks.start(c.id)
-			l.checks.remind(c.id)
+		for c in l.checks.controls:
 			for p in c.parts:
-				l.checks.answer(c.id, c.id, int(p.dir))
+				l.checks.mark_tried(c.id, int(p.dir))
 		l.finish()
 		await _wait(0.8)
 		await _shot("result_done")
@@ -120,30 +121,19 @@ func _hold(k: Key, seconds: float) -> void:
 
 
 func _play(l: ControlLesson) -> void:
-	await _hold(KEY_DOWN, 1.5)
+	await _hold(KEY_DOWN, 1.0)
 	await _wait(0.8)
-	await _hold(KEY_UP, 1.5)
+	print("KEYS nose up held 1 s: tried %s" % [l.checks.tried.get("nose", {})])
+	await _hold(KEY_DOWN, 2.4)
 	await _wait(0.8)
-	print("KEYS nose tried %s, filled Check %s" % [l.checks.tried.get("nose", {}), ScenicTheme.is_filled(l.ui.card.check_btn)])
-	await _hold(KEY_LEFT, 1.2)
-	print("KEYS moving the roll switches to: %s, bank %.0f" % [l.cur, l.held.att.x])
+	await _hold(KEY_UP, 2.4)
 	await _wait(0.8)
-	l.learn("nose")
-	await _hold(KEY_ENTER, 0.1)
-	await _wait(0.8)
-	print("KEYS Enter: %s, asks '%s'" % [l.mode, l.ui.ask.request.text])
-	await _hold(KEY_LEFT, 0.6)
-	print("KEYS wrong: %s" % l.ui.ask.answer.text)
-	await _wait(2.6)
-	await _hold(KEY_DOWN, 0.6)
-	print("KEYS right: %s" % l.ui.ask.answer.text)
-	await _wait(2.6)
-	await _hold(KEY_UP, 0.6)
-	await _wait(2.6)
-	print("KEYS done: %s, %s" % [l.mode, l.ui.ask.answer.text])
+	print("KEYS nose tried %s, filled Next %s" % [l.checks.tried.get("nose", {}), ScenicTheme.is_filled(l.ui.card.next_btn)])
 	await _hold(KEY_ENTER, 0.1)
 	await _wait(0.5)
 	print("KEYS Enter goes on to: %s %s" % [l.mode, l.cur])
+	await _hold(KEY_DOWN, 1.2)
+	print("KEYS moving the pitch switches to: %s" % l.cur)
 	_key(KEY_ESCAPE, true)
 	_key(KEY_ESCAPE, false)
 	await _wait(0.5)

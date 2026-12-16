@@ -22,6 +22,7 @@ var narrow := false
 
 var _sl := {}
 var _val := {}
+var _help := {}  # slider key -> its short help line (WeatherChoices.HELP)
 var _weather_row: PresetRow
 var _time_row: PresetRow
 var _wind_row: PresetRow
@@ -44,7 +45,7 @@ func _ready() -> void:
 	var top: BoxContainer = VBoxContainer.new() if narrow else HBoxContainer.new()
 	top.add_theme_constant_override("separation", 18 if narrow else 20)
 	root.add_child(top)
-	_build_weather(_column(top, "Weather", WeatherChoices.WEATHER_TIP))
+	_build_weather(_column(top, "Weather"))
 	_build_time(_column(top, "Time of day"))
 	_build_wind(_column(top, "Wind", WeatherChoices.WIND_TIP, true))
 	_more_btn = Button.new()
@@ -80,6 +81,7 @@ func _build_weather(col: VBoxContainer) -> void:
 	_live.changed.connect(_sync)
 	col.add_child(_live)
 	_weather_row = PresetRow.new().setup(Session.WEATHER.keys(), 2)
+	_weather_row.set_tips(WeatherChoices.WEATHER_TIPS)
 	_weather_row.picked.connect(func(n):
 		Session.apply_weather_preset(n)
 		_sync())
@@ -200,6 +202,12 @@ func _slider(parent: Control, key: String) -> void:
 	parent.add_child(row)
 	_sl[key] = row.slider
 	_val[key] = row.value_label
+	if WeatherChoices.HELP.has(key):  # a short line on screen; the whole text is the hover text
+		var help := MenuTheme.note(WeatherChoices.HELP[key])
+		help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		SliderRow.tip_on(help, d[5])
+		parent.add_child(help)
+		_help[key] = help
 
 
 func _put(key: String, v: float) -> void:

@@ -1,8 +1,8 @@
 class_name ControlHand
 extends RefCounted
 ## The hand on the controls in the controls lesson (training/control_lesson.gd): the pilot's own, read whatever device it is,
-## or the lesson's (Show me, the mouse on a key cap, an answer shown on the aircraft), which holds a direction through
-## HeldAircraft.demo. Also puts the controls back to rest between two controls and says how far the taught one has moved.
+## or the lesson's (Show me, the mouse on a key cap), which holds a direction through HeldAircraft.demo. Also puts the controls
+## back to rest between two controls, says how far the taught one has moved and which of its directions are held (holding()).
 
 signal turned(dir: int)  # the lesson's hand moves the control this way now
 
@@ -12,12 +12,17 @@ const DRIVE := {"power": 0.42, "trim": 0.25}  # travel per second of a control t
 const MOMENTARY := ["pitch", "roll", "yaw", "brake"]
 const PROPS := {"power": "controls/throttle", "flaps": "controls/flaps", "trim": "controls/pitch_trim"}
 const TOUCH := 0.3  # a sprung control held past this is the pilot's hand
+const HOLD_SHARE := 0.5  # a sprung control (stick, pedals, brakes) counts as held past half its travel that way
+const LEVER := {"power": 0.2, "flaps": 0.5, "trim": 0.1}  # a lever a device moved this far that way counts as held there
 
 var held: HeldAircraft
 var checks: ControlChecks
 var motion := ControlMotion.new()
 var keys := {}  # the key bindings
 var kb: KeyboardControls
+var joy: JoystickControls  # the pads' buttons, null without the node
+var _lo := 0.0  # the lever's lowest and highest value since a key, the mouse or the lesson last moved it
+var _hi := 0.0
 var control := {}  # the one being taught or checked
 var dir := 1  # the way it was last moved
 var from := 0.0  # where it was when it was turned that way
@@ -55,6 +60,8 @@ func take(c: Dictionary, keep := false) -> void:
 	dir = int(c.parts[0].dir)
 	from = float(held.value[c.axis]) if keep else 0.0
 	rest(str(c.axis) if keep else "")
+	_lo = _now()
+	_hi = _lo
 
 
 ## The control goes the way `d` from here on.
@@ -178,12 +185,37 @@ static func travel(axis: String, v: float, way: int, idle: float, start: float) 
 	return clampf(v * way, 0.0, 1.0)
 
 
-## The direction being held now, by the lesson, a key or a stick; 0 for none.
-func pressed() -> int:
-	if push != 0:
-		return push
+func _now() -> float:
+	return float(held.wanted(false)[control.axis])
+
+
+## The directions the pilot holds now, whatever the device: a key, the mouse on a key cap, a pad button bound to the action, a
+## stick or pedal past HOLD_SHARE that way, or a lever a pad moved by LEVER that way (and left there). Show me holds nothing.
+## A lever moved by a key, the mouse or Show me does not count once let go: its low and high marks start again from there.
+func holding() -> Array:
+	var out := []
+	if control.is_empty():
+		return out
+	var axis: String = control.axis
+	var v := _now()
+	var by_hand := showing()
 	for p in control.parts:
-		if KeyBindings.held(keys, p.action, _shifted):
-			return int(p.dir)
-	var v := float(held.wanted(false)[control.axis]) if control.axis in MOMENTARY else 0.0
-	return int(signf(v)) if absf(v) > TOUCH else 0
+		var d := int(p.dir)
+		var on := not showing() and (push == d or KeyBindings.held(keys, p.action, _shifted) or (joy != null and joy.button_down(p.action)))
+		by_hand = by_hand or on or push != 0
+		if on or (axis in MOMENTARY and not showing() and v * d >= HOLD_SHARE):
+			out.append(d)
+	if axis in MOMENTARY:
+		return out
+	if by_hand:
+		_lo = v
+		_hi = v
+		return out
+	_lo = minf(_lo, v)
+	_hi = maxf(_hi, v)
+	for p in control.parts:
+		var d := int(p.dir)
+		var moved := v - _lo if d > 0 else _hi - v
+		if moved >= float(LEVER[axis]) - 1e-6 and not d in out:
+			out.append(d)
+	return out

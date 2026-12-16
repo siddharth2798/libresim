@@ -219,12 +219,14 @@ func test_menu_cold_and_dark_exists_only_where_it_is_a_choice() -> String:
 		err = "air start: no check box should take up room"
 	setup.start = "stand"
 	p._refresh()
-	if err == "" and (p._cold.visible or not p._stand_note.visible):
-		err = "stand start: the box is replaced by the always-cold note"
+	if err == "" and (p._cold.visible or p._mode_note.text != "Parked, cold and dark. Pick a stand."):
+		err = "stand start: the box is replaced by the one short always-cold note ('%s')" % p._mode_note.text
+	if err == "" and p.find_children("*", "Label", true, false).any(func(l): return l.visible and "brake set" in l.text):
+		err = "stand start: the separate cold & dark note is merged into the start line"
 	setup.start = "runway"
 	p._refresh()
-	if err == "" and (not p._cold.visible or p._stand_note.visible):
-		err = "back on a runway: the box returns and the stand note goes"
+	if err == "" and (not p._cold.visible or p._mode_note.text != "Lined up, engine running." or p._cold._desc.text != "Run the checklists."):
+		err = "back on a runway: the box returns, short line '%s', switch line '%s'" % [p._mode_note.text, p._cold._desc.text]
 	Session.setup = keep
 	_close(s)
 	return err

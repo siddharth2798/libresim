@@ -28,9 +28,15 @@ func test_live_weather_notice_is_a_menu_panel() -> String:
 		err = "the panel should cover the screen"
 	elif m.not_now_btn.text != "Not now" or m.use_btn.text != "Use live weather":
 		err = "buttons: %s / %s" % [m.not_now_btn.text, m.use_btn.text]
-	elif not LiveWeatherNotice.BODY.contains("aviationweather.gov"):
-		err = "the explanation is missing"
+	elif LiveWeatherNotice.BODY != "Gets this airport's weather from aviationweather.gov and open-meteo.com. They see your IP address. No account.":
+		err = "the short explanation: '%s'" % LiveWeatherNotice.BODY
+	elif m.details.visible or m.details_btn.tooltip_text != LiveWeatherNotice.DETAILS or not LiveWeatherNotice.DETAILS.contains("rounded"):
+		err = "what is sent sits behind Details (tooltip, hidden line)"
 	else:
+		m.details_btn.pressed.emit()
+		if not m.details.visible:
+			err = "Details shows what is sent"
+	if err == "":
 		var e := InputEventKey.new()
 		e.keycode = KEY_ESCAPE
 		e.pressed = true
