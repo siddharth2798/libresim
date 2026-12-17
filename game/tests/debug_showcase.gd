@@ -26,6 +26,8 @@ const SeaScenes := preload("res://tests/showcase_sea_scenes.gd")
 const CloudShapeScenes := preload("res://tests/showcase_cloud_shape_scenes.gd")
 const CloudAB := preload("res://tests/bench_cloud_ab.gd")  # --cloud-ab=<s>: fixed vs adaptive cloud stepping
 const BuildingScenes := preload("res://tests/showcase_building_scenes.gd")
+const C208CockpitScenes := preload("res://tests/showcase_c208_cockpit_scenes.gd")
+const C208ExteriorScenes := preload("res://tests/showcase_c208_exterior_scenes.gd")
 const Mask := preload("res://tests/showcase_mask.gd")
 const Setup := preload("res://tests/showcase_setup.gd")
 const Views := preload("res://tests/showcase_views.gd")
@@ -56,7 +58,7 @@ var _film_w := 1600  # saved frame width (px)
 
 ## Every scene by name (tests/test_showcase_scenes.gd checks their cameras).
 static func all_scenes() -> Dictionary:
-	return Scenes.SCENES.merged(CloudScenes.scenes()).merged(LightScenes.scenes()).merged(VehicleScenes.scenes()).merged(JetwayScenes.scenes()).merged(FlybyScenes.scenes()).merged(FogScenes.scenes()).merged(TerminalScenes.scenes()).merged(FilmScenes.scenes()).merged(HlodScenes.scenes()).merged(TreeScenes.scenes()).merged(DawnScenes.scenes()).merged(SeaScenes.scenes()).merged(CloudShapeScenes.scenes()).merged(BuildingScenes.scenes())
+	return Scenes.SCENES.merged(CloudScenes.scenes()).merged(LightScenes.scenes()).merged(VehicleScenes.scenes()).merged(JetwayScenes.scenes()).merged(FlybyScenes.scenes()).merged(FogScenes.scenes()).merged(TerminalScenes.scenes()).merged(FilmScenes.scenes()).merged(HlodScenes.scenes()).merged(TreeScenes.scenes()).merged(DawnScenes.scenes()).merged(SeaScenes.scenes()).merged(CloudShapeScenes.scenes()).merged(BuildingScenes.scenes()).merged(C208CockpitScenes.scenes()).merged(C208ExteriorScenes.scenes())
 
 
 func _ready() -> void:

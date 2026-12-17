@@ -13,6 +13,7 @@ import c208_shape as S
 
 WS_R = 0.80   # metres per radian over the windshield (approximate skin radius there)
 ARC_N = 8     # points per rounded corner
+EDGE_STEP = 0.06  # longest straight piece of an outline (m)
 # name, space, side (+1 right / -1 left / 0 both), core polygon (convex, counter-clockwise in its 2D space), radius, glass
 _SIDE_CABIN_X = (5.18, 5.93, 6.68, 7.43)
 WINDOWS = [
@@ -31,7 +32,10 @@ for _s in (-1, 1):
 
 
 def rounded(core, r):
-    """Outline = convex core polygon grown by r (r may be > 0 only); ARC_N points per corner."""
+    """Outline = convex core polygon grown by r (r may be > 0 only); ARC_N points per corner, and each straight edge cut
+    into pieces of at most EDGE_STEP (the count comes from the core, so every grow of one window has the same points).
+    Without the cuts the windshield's 1.45 m top edge was one chord under the curved roof: a flat bar across the view
+    with a slot of sky above it (glass and cabin trim both)."""
     c = np.asarray(core, float)
     n = len(c)
     out = []
@@ -45,6 +49,9 @@ def rounded(core, r):
             a1 += 2 * math.pi
         for a in np.linspace(a0, a1, ARC_N):
             out.append(p1 + r * np.array([math.cos(a), math.sin(a)]))
+        k = max(1, math.ceil(float(np.linalg.norm(e1)) / EDGE_STEP))
+        for j in range(1, k):                                   # the straight edge to the next corner, offset by r
+            out.append(p1 + e1 * (j / k) + r * n1)
     return np.array(out)
 
 

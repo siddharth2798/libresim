@@ -1,5 +1,5 @@
-"""c208 cockpit flight controls: both control wheels (ram's-horn yokes on chrome columns, rubber boots at the panel)
-and the four rudder pedals with toe brakes.
+"""c208 cockpit flight controls: both control wheels (black ram's-horn yokes with a satin hub plate on short black
+shafts out of the panel under the displays, rubber boots at the panel) and the four rudder pedals with toe brakes.
 
 build(mats) -> objects. Pivots (c208_controls.PIVOTS): yoke_<L|R> (roll, about the column), yoke_<L|R>_pitch (slides
 along the column), pedal_<seat>_<l|r> (slides fore and aft with the rudder) and inside each its pedal_<..>_brake (the
@@ -15,9 +15,9 @@ from c208_controls import PIVOTS, _pivot
 from c208_fuselage import tube
 from c208_gear import lathe
 
-HUB_X, HUB_Z = 3.93, 1.70
+HUB_X, HUB_Y, HUB_Z = 3.75, 0.40, 1.72   # wheel hub (|y|): a short shaft out of the panel under the displays
 GRIP_TOP = (0.012, 0.172, 0.068)  # grip top above the hub (x, |y|, z)
-DISC = (GRIP_TOP[0], -GRIP_TOP[1], GRIP_TOP[2] + 0.016)
+DISC = (GRIP_TOP[0], -GRIP_TOP[1], GRIP_TOP[2] + 0.019)
 PEDAL_X, PEDAL_Z, PEDAL_DY = 3.30, 1.24, 0.11
 TILT = (np.array((0.94, 0.0, 0.34)), np.array((-0.34, 0.0, 0.94)))  # pedal plate: thickness axis, up the plate
 
@@ -26,26 +26,26 @@ def _horn(md, hub, s, mat):
     gx, gy, gz = GRIP_TOP
     path = [(0.0, s * 0.045, -0.006), (0.004, s * 0.095, -0.024), (0.008, s * 0.135, -0.026), (0.011, s * 0.158, -0.012),
             (gx, s * gy, 0.012), (gx, s * gy, 0.045), (gx, s * (gy - 0.002), gz)]
-    tube(md, [hub + np.array(p) for p in path], 0.016, mat, n=12)
-    P.sphere(md, hub + np.array((gx, s * (gy - 0.002), gz)), 0.016, mat, n=12)
+    tube(md, [hub + np.array(p) for p in path], 0.019, mat, n=12)
+    P.sphere(md, hub + np.array((gx, s * (gy - 0.002), gz)), 0.019, mat, n=12)
 
 
 def yoke(m, side):
     sn = "L" if side < 0 else "R"
-    y = side * 0.43
+    y = side * HUB_Y
     root, hub = P.face(y, HUB_Z, 0.0), np.array((HUB_X, y, HUB_Z))
+    md = L.MeshData()                                                         # black shaft, deep enough for full push
+    tube(md, [root - P.NRM * 0.16, hub - (0.03, 0, 0)], 0.016, 0, n=14)
+    col = L.make_object("yoke_column_" + sn, md, [m["yoke"]], 40.0)
     md = L.MeshData()
-    tube(md, [root - P.NRM * 0.06, hub - (0.03, 0, 0)], 0.0145, 0, n=14)
-    col = L.make_object("yoke_column_" + sn, md, [m["metal"]], 40.0)
-    md = L.MeshData()
-    T.roundbox(md, hub, (0.055, 0.10, 0.065), 0.016, 0)
-    T.roundbox(md, hub + (0.026, 0, 0.004), (0.006, 0.07, 0.042), 0.006, 1)        # centre plate
-    md.merge(T.labels([("208", hub + (0.0295, 0, 0.004), 0.012)], 2, (0, 1.0, 0), (0, 0, 1.0), (1.0, 0, 0)))
+    T.roundbox(md, hub, (0.055, 0.12, 0.075), 0.018, 0)
+    T.roundbox(md, hub + (0.027, 0, 0.004), (0.006, 0.085, 0.05), 0.007, 1)        # centre hub plate
+    md.merge(T.labels([("CESSNA", hub + (0.0305, 0, 0.004), 0.0085)], 2, (0, 1.0, 0), (0, 0, 1.0), (1.0, 0, 0)))
     for s in (-1, 1):
         _horn(md, hub, s, 0)
     if side < 0:                                                               # electric trim rocker beside AP DISC
-        T.roundbox(md, hub + (DISC[0] + 0.004, DISC[1] + 0.022, DISC[2] - 0.016), (0.012, 0.01, 0.014), 0.003, 1)
-    wheel = L.make_object("yoke_" + sn, md, [m["yoke"], m["key"], m["label"]], 40.0)
+        T.roundbox(md, hub + (DISC[0] + 0.004, DISC[1] + 0.025, DISC[2] - 0.019), (0.012, 0.01, 0.014), 0.003, 2)
+    wheel = L.make_object("yoke_" + sn, md, [m["yoke"], m["metal"], m["black"]], 40.0)
     roll = _pivot("yoke_" + sn, hub, hub + (1.0, 0, 0), [wheel])
     _pivot("yoke_%s_pitch" % sn, hub, hub + (1.0, 0, 0), [roll, col])
     PIVOTS["yoke_%s_pitch" % sn]["objects"] = ["pivot_yoke_" + sn, col.name]

@@ -1175,7 +1175,13 @@ This is the section other documents call "Aircraft data: model, cockpit, lights,
 
 - `model.surfaces` connects a pivot to a control: `{"drive": "elevator", "sign": 1}`. Airliners also have `slat_deg`, `gear_pos`, `reverser`, `nose_steer_deg` and others (`aircraft/model_drives.gd`).
 - `model.propellers` lists the parts that spin.
+- **Propeller disc.** A `disc` entry on a propeller (`color`, `tip`, `tip_from`, `blades`, `hub_m`) adds a faint disc (`aircraft/common/prop_disc.gd`).
+  - It fades in between 250 and 1,500 prop rpm and is sized from the blade meshes.
+  - It casts no shadow, draws before the canopy glass, and is 0.6 times as opaque on the Compatibility renderer.
+  - Without it a spinning propeller showed as frozen dark spokes, at night especially. The C172 and C208 use it; the A320 keeps its fan-blur discs.
 - **Tyres** are measured from the meshes and placed on the ground by themselves. Name the meshes so that they contain "wheel" or "tyre", or list them in `model.wheels`. See [TYRE-CONTACT-PLAN.md](TYRE-CONTACT-PLAN.md).
+  - Tyre surfaces (material `wheel_mat`) are made matte rubber that gives off no light (`AircraftModel.matte_tyres`).
+  - Until December 2026 they had a constant grey glow, which night auto exposure raised until the wheels looked white.
 
 **Model normals.** Every vertex normal must point to the side its face is on. If not, the pixel turns black on the Mobile renderer and pale on the others. To repair a part, run `tools/blender/crease_normals_glb.py <glb> <node>` and import again. `tests/test_exterior_normals.gd` checks all three aircraft.
 
@@ -1325,13 +1331,52 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - At idle in flight the propeller causes a lot of drag. Land at HIGH IDLE, as the handbook says.
 - The inertial separator (BYPASS) protects the engine from ice, and costs about 3 % power.
 
-**3D cockpit.** A charcoal G1000 panel under a padded glareshield, with printed labels on every switch, key and circuit breaker. Besides the levers, switches and GFC 700 keys, these work by hand:
+**Handling** (`tests/test_c208_handling.gd`; numbers and sources in [C208-DATA.md](C208-DATA.md), "Handling"):
 
-- On each PFD bezel, the NAV (left) and COM (right) dual knobs tune NAV 1 and COM 1 standby: the outer knob whole MHz, the inner knob kHz. Each wraps on its own, as the real ones do (COM 118.975 up gives 118.000). The key above each swaps active and standby.
-- The CRS/BARO knob: the outer ring sets the altimeter (0.01 inHg a notch, click for 29.92), the inner knob turns the course. RANGE on each PFD and the MFD steps the map range.
+- Roll control is a table on the left aileron's angle, linear in the wheel and the same both ways. The old constant rolled left 1.56 times faster, because the ailerons travel 25° up and 16° down.
+- The spoilers' proverse yaw cuts adverse yaw by about 40 % per unit roll rate.
+- Flaps 10 and 20 change the trim little (`Cmdf`).
+- `Cmslip` in `aero.json` puts the slipstream on the tail, so power changes the trim little clean and with flaps 20.
+- Full flap is unchanged, because the handbook's forward-CG stall speeds bound it.
+
+The handling terms live in `tools/c208_handling.py`, called by `tools/33_c208_fdm_data.py`.
+
+**Exterior shading.**
+
+- `tools/blender/c208_ao.py`, run by `c208_exterior.py`, bakes ambient occlusion per paint atlas (`models/exterior_<atlas>_ao.png`, half size, VRAM-compressed) into the glTF occlusion slot. Sky light darkens where parts meet; the sun keeps its real shadows.
+- The planform textures (the ground shadow on Low and the fallback renderer) must be VRAM-compressed with mipmaps, because lossless ones do not draw on the ground. `tests/test_perf_settings.gd` checks the C172, A320 and C208.
+- Look checks: `debug_showcase.tscn -- --scene=ext_c208_<noon|golden|golden_back|dusk|night|night_rear|rain|overcast|air|prop_idle|prop_power|prop_day|prop_dark|prop_cockpit>`, and `ext_c172_*`.
+
+**3D cockpit.** It follows a G1000 Caravan:
+
+- **Panel:** a light grey panel under a low padded glareshield lip about 5 cm over the displays, running nearly flat to the windshield.
+- **Displays:** one PFD left of centre and the MFD right of it, with the audio panel between them. The G1000 bezels are GDU 1040A size (0.300 × 0.196 m round the 10.4 in screens). The standby airspeed, attitude and altimeter (3 in class) are at the far left, with a plate of static toggles below them. The GFC 700 runs across the centre under the displays.
+- **Switches** are on the overhead console above the windscreen, left to right:
+  - ENGINE: starter, ignition.
+  - MASTER: battery, generator, standby alternator.
+  - AVIONICS.
+  - FUEL PUMP: boost, fixed at NORM.
+  - LIGHTS: beacon, landing, taxi, nav, strobe.
+  - ANTI ICE: pitot heat.
+- **Switch positions:** a switch is ON when tipped aft, toward its label. The starter is OFF, START (aft) or MOTOR (forward). The PANEL lights dimmer is the left knob on the strip under the console.
+- **Static, with no system behind them:** the FLOOD, OVHD and CABIN knobs, the annunciators, the clock, the test buttons and the side-wall breakers.
+- **Default eye:** 0.73 m from the PFD.
+
+Surfaces:
+
+- Six tiling detail maps from `tools/blender/c208_detail_maps.py`: leather, crinkle paint, headliner, carpet, brushed metal and textured plastic. They hold normal, colour and roughness variation on a second UV layer measured in metres.
+- Grime and wear masks from `c208_interior_masks.py`, in the AO atlas baked by `c208_interior_ao.py`.
+- Per-material settings in `aircraft.json` `cockpit.surface_detail`, drawn by `cockpit_lit_detail.gdshader`.
+- These surfaces also get multi-bounce AO and the sun's bounce light inside the cabin (shader global `ckpt_bounce`, written by `CockpitPrecision` only when it changes, zero at night), so the cream walls stay warm in shade.
+- `tests/test_c208_cockpit_look.gd` checks the detail maps, the sizes, the eye framing and the bounce.
+
+Besides the levers, switches and GFC 700 keys, these work by hand:
+
+- On the PFD bezel, the NAV (left) and COM (right) dual knobs tune NAV 1 and COM 1 standby: the outer knob whole MHz, the inner knob kHz. Each wraps on its own, as the real ones do (COM 118.975 up gives 118.000). The key above each swaps active and standby.
+- The CRS/BARO knob: the outer ring sets the altimeter (0.01 inHg a notch, click for 29.92), the inner knob turns the course. RANGE on the PFD and the MFD steps the map range.
 - The toe brakes tip the pedal plates forward, and a pointer beside the trim wheel shows the trim.
 
-The MFD's own NAV and COM knobs, the volume, HDG, ALT and FMS knobs on the bezels and the softkeys do not work. The model is built by `tools/blender/c208_interior.py` from `c208_panel.py` (panel, glareshield, audio and lower panels), `c208_bezel.py` (G1000 bezels), `c208_controls.py` (pedestal, quadrant, overhead), `c208_yoke.py` (yokes and pedals), `c208_afcs.py`, `c208_cabin.py`, `c208_seats.py` and `c208_text.py` (labels and rounded boxes). It has about 75,000 triangles; the C172 cockpit has 58,000 and the A320 96,000.
+The MFD's own NAV and COM knobs, the volume, HDG, ALT and FMS knobs on the bezels and the softkeys do not work. The model is built by `tools/blender/c208_interior.py` from `c208_panel.py` (panel, glareshield, audio and lower panels), `c208_bezel.py` (G1000 bezels), `c208_controls.py` (pedestal, quadrant, overhead), `c208_yoke.py` (yokes and pedals), `c208_afcs.py`, `c208_cabin.py`, `c208_seats.py` and `c208_text.py` (labels and rounded boxes), plus `c208_detail_maps.py`, `c208_interior_masks.py` and `c208_interior_ao.py` for the surfaces (`--no-ao` skips the bake while iterating). It has about 77,000 triangles; the C172 cockpit has 58,000 and the A320 96,000.
 
 **Rebuild the data:**
 

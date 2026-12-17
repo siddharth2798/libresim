@@ -19,6 +19,7 @@ import bpy  # noqa: E402
 import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+import c208_ao  # noqa: E402
 import c208_details  # noqa: E402
 import c208_fuselage  # noqa: E402
 import c208_gear  # noqa: E402
@@ -117,6 +118,7 @@ def main():
         piv.update(p)
     objs += c208_details.build(mats)
     bpy.context.view_layer.update()
+    c208_ao.bake(mats)  # contact shading per atlas, the glTF occlusion map (c208_ao.py)
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     for o in meshes:
         print("TRIS %-22s %6d" % (o.name, L.triangles([o])))

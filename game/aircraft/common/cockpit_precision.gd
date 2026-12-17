@@ -11,6 +11,8 @@ extends Node
 ## ckpt_cam / ckpt_on. The shader then builds the cockpit's view-space position from small numbers.
 ## aircraft.json cockpit.detail_textures {material name: path in the aircraft folder}: a higher-resolution copy of an
 ## atlas (same UV layout) used instead of the glb's on every graphics preset but "low" (memory on small GPUs).
+## aircraft.json cockpit.surface_detail {material name: {map, tiles, normal, ...}}: tiling surface detail, grime and wear
+## (CockpitSurface.make; every preset: one small texture tap, the maps shared between materials).
 ## --cockpit-precision=off keeps the glb materials (A/B checks, or a GPU that cannot run the shader).
 
 var _model: AircraftModel
@@ -19,6 +21,9 @@ var _pivots: Array = []  # [[pivot Node3D, last Transform3D, [index into _meshes
 var _mats: Array = []  # [[StandardMaterial3D, ShaderMaterial, last key]]
 var _on := false
 var _root: Node3D
+var _surf := {}  # surface_detail(def)
+var _sun: DirectionalLight3D
+var _bounce := -Vector3.ONE  # last ckpt_bounce written
 var scanned := false
 
 
@@ -41,6 +46,7 @@ func scan() -> int:
 	scanned = true
 	var root := _root
 	var detail := _detail(_model.def)
+	_surf = surface_detail(_model.def)
 	var made := {}  # StandardMaterial3D -> ShaderMaterial
 	var by_pivot := {}  # pivot Node3D -> [mesh index]
 	for n in root.find_children("*", "MeshInstance3D", true, false):
@@ -78,6 +84,26 @@ static func _detail(def: AircraftDef) -> Dictionary:
 	return out
 
 
+## {material name: cockpit.surface_detail entry with "texture" = its map, loaded once per map}.
+static func surface_detail(def: AircraftDef) -> Dictionary:
+	var out := {}
+	if def == null:
+		return out
+	var cfg: Dictionary = def.section("cockpit").get("surface_detail", {})
+	var maps := {}
+	for k in cfg:
+		if str(k).begins_with("_") or not cfg[k] is Dictionary:
+			continue
+		var e: Dictionary = (cfg[k] as Dictionary).duplicate()
+		var path: String = def.dir + "/" + str(e.get("map", ""))
+		if not maps.has(path):
+			maps[path] = load(path) if ResourceLoader.exists(path) else null
+		if maps[path] != null:
+			e["texture"] = maps[path]
+			out[str(k)] = e
+	return out
+
+
 func _convert(mi: MeshInstance3D, made: Dictionary, detail: Dictionary) -> bool:
 	if mi.material_override != null:
 		var s := _shader(mi.material_override, made, detail)
@@ -105,7 +131,7 @@ func _shader(m: Material, made: Dictionary, detail: Dictionary) -> ShaderMateria
 	if not m is BaseMaterial3D:
 		return null
 	if not made.has(m):
-		var s := CockpitSurface.make(m, detail.get(m.resource_name))
+		var s := CockpitSurface.make(m, detail.get(m.resource_name), _surf.get(m.resource_name, {}))
 		if s == null:
 			return null
 		made[m] = s
@@ -129,6 +155,7 @@ func _process(_dt: float) -> void:
 	if on:
 		RenderingServer.global_shader_parameter_set("ckpt_view", Projection(cam.cockpit_local.affine_inverse()))
 		RenderingServer.global_shader_parameter_set("ckpt_cam", cam.global_position)
+		_update_bounce()
 	if on != _on:
 		_on = on
 		RenderingServer.global_shader_parameter_set("ckpt_on", 1.0 if on else 0.0)
@@ -143,6 +170,28 @@ func _process(_dt: float) -> void:
 		if k != row[2]:
 			row[2] = k
 			CockpitSurface.sync(row[0], row[1])
+
+
+## Sunlight bounced around a closed cabin, as the global ckpt_bounce (linear colour times energy): CKPT_DETAIL surfaces
+## add albedo * this * a small fraction, so shaded cream walls stay warm and light while the sun is up (the Environment's
+## ambient is the blue sky alone). Zero with no sun, the sun hidden or down. Written only when it changes (rule 10).
+static func sun_bounce(sun: DirectionalLight3D) -> Vector3:
+	if sun == null or not sun.visible or sun.light_energy <= 0.0:
+		return Vector3.ZERO
+	var c := sun.light_color.srgb_to_linear() * sun.light_energy
+	return Vector3(c.r, c.g, c.b)
+
+
+func _update_bounce() -> void:
+	if _sun == null or not is_instance_valid(_sun):
+		var n: Node = _model
+		while n != null and _sun == null:
+			_sun = n.get_node_or_null("Sun") as DirectionalLight3D
+			n = n.get_parent()
+	var b := sun_bounce(_sun)
+	if (b - _bounce).abs().dot(Vector3.ONE) > 0.004:
+		_bounce = b
+		RenderingServer.global_shader_parameter_set("ckpt_bounce", b)
 
 
 func _exit_tree() -> void:

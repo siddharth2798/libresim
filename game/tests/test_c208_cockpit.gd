@@ -195,6 +195,45 @@ func test_c208_disc_ga_and_panel_dimmer() -> String:
 	return err
 
 
+## The switches sit on the overhead console above the windscreen (tools/blender/c208_overhead.py), as in the G1000
+## Caravan, not in a row under the panel: each one is above the glareshield and a click from the pilot's eye picks it
+## (the starter's two hotspots too), and a click toggles it. Before: one row at knee height under the PFD.
+const OVERHEAD := ["starter_start", "starter_motor", "ignition", "battery", "generator", "standby_alt", "avionics",
+	"beacon", "landing_light", "taxi_light", "nav_lights", "strobes", "pitot_heat", "panel_lights"]
+
+
+func test_c208_switches_are_on_the_overhead_and_picked_from_the_seat() -> String:
+	var e: Array = AircraftDef.load_def("c208").section("cockpit").eye
+	var eye := Vector3(e[0], e[2], -e[1])  # model frame (x aft, y right, z up) -> glb frame (x aft, y up, z left)
+	_keep(["controls/electrical/master_bat"])
+	var r := _rig()
+	var lv: CockpitLevers = r[1]
+	var err := ""
+	for id in OVERHEAD:
+		var it := _item(lv, id)
+		if it.is_empty():
+			err = "no pivot_" + id
+			break
+		var at: Vector3 = (it.node as Node3D).global_position
+		for ch in (it.node as Node3D).get_children():
+			if ch is MeshInstance3D:
+				at = (ch as MeshInstance3D).global_transform * (ch as MeshInstance3D).get_aabb().get_center()
+		if at.y < 2.4:  # the glareshield lip is at 2.1 m, the old switch row at 1.62 m
+			err = "%s is at height %.2f m, not on the overhead" % [id, at.y]
+			break
+		var hit := CockpitPick.pick(lv._items, eye, (at - eye).normalized())
+		if _picked(hit) != id:
+			err = "a click from the seat on %s picked %s" % [id, _picked(hit)]
+			break
+	Props.set_v("controls/electrical/master_bat", false)
+	if err == "":
+		CockpitPick.commit(_item(lv, "battery"))
+		if not bool(Props.get_v("controls/electrical/master_bat")):
+			err = "a click on BATT left it at %s" % Props.get_v("controls/electrical/master_bat")
+	r[0].free()
+	return err
+
+
 func test_c208_afcs_hover_notes() -> String:
 	_keep(["controls/g1000/hdg_bug_deg"])
 	Props.set_v("controls/g1000/hdg_bug_deg", 45.0)

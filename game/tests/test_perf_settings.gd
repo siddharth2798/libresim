@@ -170,14 +170,14 @@ func test_auto_scale_does_not_step_down_a_cpu_bound_frame_and_recovers() -> Stri
 func test_model_textures_import_vram_compressed_with_mipmaps() -> String:
 	var bad: Array[String] = []
 	var painted := {}
-	for id in ["c172", "a320"]:
+	for id in ["c172", "a320", "c208"]:
 		_painted(JSON.parse_string(FileAccess.get_file_as_string("res://aircraft/%s/aircraft.json" % id)), "res://aircraft/" + id, painted)
 	if not painted.has("res://aircraft/c172/models/exterior_fuselage.png"):
 		return "the C172 fuselage atlas is a livery texture"
 	# 2D label art drawn on a canvas (small text, sampled 1:1), not a 3D model texture
 	painted[FcuLcdDraw.ART] = true
 	painted[FcuLcdDraw.ART_TRK] = true
-	for dir in ["res://aircraft/c172/models", "res://aircraft/a320/models", "res://world/models/vehicles"]:
+	for dir in ["res://aircraft/c172/models", "res://aircraft/a320/models", "res://aircraft/c208/models", "res://world/models/vehicles"]:
 		for f in DirAccess.get_files_at(dir):
 			if f.ends_with(".png.import") and not painted.has(dir.path_join(f.trim_suffix(".import"))):
 				var cf := ConfigFile.new()

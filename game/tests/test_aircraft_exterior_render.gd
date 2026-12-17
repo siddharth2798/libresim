@@ -1,7 +1,7 @@
 extends Node
 ## Render hygiene of the aircraft exterior (aircraft_model.gd, light_parts.gd, aircraft_lights.gd, landing_pool.gd):
 ## every see-through or additive material has an explicit, ordered render_priority (PERFORMANCE-RULES 17), steady
-## lights write no material values (rule 10), and only the tyres, not a brake disc, get the night glow.
+## lights write no material values (rule 10), and no aircraft's tyres glow: they are matte rubber, lit only by real lights.
 
 const PROPS := ["controls/lights/nav", "controls/lights/beacon", "controls/lights/strobe", "controls/lights/landing",
 	"systems/electrical/powered", "debug/lights_steady", "environment/sun_elev_deg", "fdm/gear_pos", "fdm/agl_m"]
@@ -83,24 +83,35 @@ func test_steady_lights_write_nothing() -> String:
 	return err
 
 
-func test_only_tyres_glow_not_brakes() -> String:
-	var path := AircraftDef.load_def("c172").path("exterior")
-	if not ResourceLoader.exists(path):
-		return "no c172 exterior model"
-	var root: Node = (load(path) as PackedScene).instantiate()
-	AircraftModel.lift_tyres(root)
-	var glow := {}
-	for mi in root.find_children("*", "MeshInstance3D", true, false):
-		var m := mi as MeshInstance3D
-		for i in m.mesh.get_surface_count():
-			var o := m.get_surface_override_material(i) as BaseMaterial3D
-			if o != null and o.emission_enabled:
-				glow[String(m.name)] = true
-	root.free()
-	for n in glow:
-		if n.to_lower().contains("brake"):
-			return "%s glows like a tyre (only the tyres should)" % n
-	for n in ["LeftWheel", "RightWheel", "NoseWheel"]:
-		if not glow.has(n):
-			return "%s should get the night tyre glow, glowing: %s" % [n, glow.keys()]
+## Every aircraft: after the tyre pass no wheel surface gives off light (a constant glow showed as white wheels at night,
+## once auto exposure raised it), every tyre is matte rubber, and the C172's brake discs keep their own material.
+func test_tyres_are_matte_and_never_glow() -> String:
+	for id in ["c172", "a320", "c208"]:
+		var path := AircraftDef.load_def(id).path("exterior")
+		if not ResourceLoader.exists(path):
+			return "no %s exterior model" % id
+		var root: Node = (load(path) as PackedScene).instantiate()
+		AircraftModel.matte_tyres(root)
+		var err := ""
+		var tyres := 0
+		for mi in root.find_children("*", "MeshInstance3D", true, false):
+			var m := mi as MeshInstance3D
+			for i in m.mesh.get_surface_count():
+				var base := m.mesh.surface_get_material(i)
+				if base == null or base.resource_name != "wheel_mat":
+					continue
+				var o := m.get_surface_override_material(i) as BaseMaterial3D
+				if String(m.name).to_lower().contains("brake"):
+					if o != null and err == "":
+						err = "%s %s: the tyre pass changed a brake disc" % [id, m.name]
+					continue
+				tyres += 1
+				var mat := o if o != null else base as BaseMaterial3D
+				if err == "" and (mat == null or mat.emission_enabled or mat.roughness < 0.85):
+					err = "%s %s: tyre should be matte rubber with no glow" % [id, m.name]
+		root.free()
+		if err != "":
+			return err
+		if tyres == 0:
+			return "%s: no wheel_mat tyre found" % id
 	return ""

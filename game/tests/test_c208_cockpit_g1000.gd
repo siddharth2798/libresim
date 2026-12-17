@@ -1,6 +1,6 @@
 extends Node
 ## The C208 G1000 bezel controls and the moving parts added with the cockpit rework (aircraft.json cockpit.levers,
-## tools/blender/c208_bezel.py, c208_yoke.py, c208_controls.py): on each PFD the NAV and COM dual knobs tune the standby
+## tools/blender/c208_bezel.py, c208_yoke.py, c208_controls.py): on the PFD the NAV and COM dual knobs tune the standby
 ## frequency, outer whole MHz and inner kHz, each wrapping on its own (CockpitKnob digit); the transfer key swaps active
 ## and standby (kind swap); BARO turns the altimeter setting and a click sets 29.92; CRS turns the course; RANGE steps the
 ## map range; the toe brakes tip the pedal plates and the trim pointer follows the trim. Each is picked by a click on it.
@@ -68,7 +68,7 @@ func test_c208_g1000_knobs_are_picked_by_a_click() -> String:
 	var r := _rig()
 	var lv: CockpitLevers = r[1]
 	var err := ""
-	for sn in ["L", "R"]:
+	for sn in ["L"]:  # one PFD (left of centre) and the MFD, as in the two-display G1000 Caravan
 		for k in ["nav_inner", "nav_swap", "com_inner", "com_swap", "crs", "range"]:
 			var id := "g1000_%s_%s" % [k, sn]
 			if err == "" and _aim(lv, id) != id:
@@ -93,7 +93,7 @@ func test_c208_g1000_frequency_knobs_wrap_each_digit() -> String:
 	if not _near("controls/com1/standby_mhz", 118.0):
 		err = "COM inner up from 118.975 gave %s, want 118.000" % Props.get_f("controls/com1/standby_mhz")
 	Props.set_v("controls/com1/standby_mhz", 136.250)
-	_step(lv, "g1000_com_outer_R", 1)  # MHz wraps 136 -> 118 and keeps the kHz
+	_step(lv, "g1000_com_outer_L", 1)  # MHz wraps 136 -> 118 and keeps the kHz
 	if err == "" and not _near("controls/com1/standby_mhz", 118.25):
 		err = "COM outer up from 136.250 gave %s, want 118.250" % Props.get_f("controls/com1/standby_mhz")
 	Props.set_v("controls/nav1/standby_mhz", 108.0)
@@ -104,7 +104,7 @@ func test_c208_g1000_frequency_knobs_wrap_each_digit() -> String:
 	if err == "" and not _near("controls/nav1/standby_mhz", 117.95):
 		err = "NAV outer down from 108.95 gave %s, want 117.95" % Props.get_f("controls/nav1/standby_mhz")
 	Props.set_v("controls/nav1/freq_mhz", 116.6)
-	CockpitPick.commit(_item(lv, "g1000_nav_swap_R"))
+	CockpitPick.commit(_item(lv, "g1000_nav_swap_L"))
 	if err == "" and not (_near("controls/nav1/freq_mhz", 117.95) and _near("controls/nav1/standby_mhz", 116.6)):
 		err = "NAV swap gave active %s standby %s" % [Props.get_f("controls/nav1/freq_mhz"), Props.get_f("controls/nav1/standby_mhz")]
 	r[0].free()
@@ -125,7 +125,7 @@ func test_c208_g1000_baro_crs_and_range() -> String:
 	if err == "" and not _near("instruments/altimeter/kollsman_inhg", 29.92):
 		err = "a click on BARO gave %s, want 29.92 (STD)" % Props.get_f("instruments/altimeter/kollsman_inhg")
 	Props.set_v("controls/afcs/crs_turn", 0.0)
-	_step(lv, "g1000_crs_R", 2)
+	_step(lv, "g1000_crs_L", 2)
 	if err == "" and not is_equal_approx(Props.get_f("controls/afcs/crs_turn"), 2.0):
 		err = "CRS two detents gave crs_turn %s, want 2" % Props.get_f("controls/afcs/crs_turn")
 	Props.set_v("controls/g1000/map_range_nm", 10.0)
@@ -172,7 +172,7 @@ func test_c208_g1000_hover_notes() -> String:
 	Props.set_v("controls/com1/standby_mhz", 121.9)
 	var b := KeyBindings.defaults()
 	var com := CockpitTipText.card("g1000_com_inner_L", "controls/com1/standby_mhz", 121.9, b)
-	var baro := CockpitTipText.card("g1000_baro_R", "instruments/altimeter/kollsman_inhg", 29.92, b)
+	var baro := CockpitTipText.card("g1000_baro_L", "instruments/altimeter/kollsman_inhg", 29.92, b)
 	if not com.contains("COM") or not com.contains("121.900"):
 		return "COM inner note: %s" % com
 	if not baro.contains("29.92") or not baro.contains("STD"):

@@ -1,6 +1,7 @@
 """c208 cockpit moving controls: power quadrant (power lever with beta / reverse behind idle, prop lever, condition
 lever) on the pedestal, flap selector, fuel shutoff, elevator trim wheel and its position pointer, parking brake,
-inertial separator, the switch row and the overhead fuel-tank selectors. Yokes and pedals: c208_yoke.py.
+inertial separator and the overhead fuel-tank selectors. Yokes and pedals: c208_yoke.py; the switches and the PANEL
+lights dimmer: c208_overhead.py.
 
 build(mats) -> (objects, pivots). Every moving part sits under an empty pivot_<name> whose +X is its axis (rotate
 about it, or slide along it). PIVOTS records point, axis and the meshes for models/interior_pivots.json.
@@ -20,9 +21,7 @@ QUAD_TOP = 1.432                     # quadrant plate surface
 GA_AT = (QUAD_X, -0.1095, 1.612)    # GA button: left end of the power lever's handle (c208_afcs.py)
 TRIM_C = (4.05, -0.112, 1.25)        # elevator trim wheel centre (left face of the pedestal)
 SHUTOFF = np.array((3.68, 0.085, 1.465))  # fuel shutoff knob (pulls aft), on a plate standing on the pedestal
-SWITCHES = ["starter", "ignition", "battery", "generator", "avionics", "standby_alt", "beacon", "landing_light",
-            "taxi_light", "nav_lights", "strobes", "pitot_heat"]
-SWITCH_Y0, SWITCH_DY = -0.62, 0.036
+FLAPS = (0.235, 1.60)                # flap selector on the panel, right of the pedestal (UP at the top of its slot)
 PIVOTS = {}
 UPTXT = ((0, 1.0, 0), (-1.0, 0, 0), (0, 0, 1.0))  # text lying on a level surface, read from the seats
 
@@ -43,7 +42,7 @@ def _knob(md, c, r, mat, axis=(0, 0, 1)):
 def pedestal(m):
     md = L.MeshData()
     T.roundbox(md, (3.97, 0.0, 1.22), (0.82, 0.21, 0.36), 0.025, 0)            # pedestal
-    T.roundbox(md, (3.80, 0.0, QUAD_TOP - 0.02), (0.30, 0.22, 0.04), 0.012, 0)  # quadrant plate
+    T.roundbox(md, (3.80, 0.0, QUAD_TOP - 0.02), (0.30, 0.22, 0.04), 0.012, 3)  # quadrant plate (dark top)
     for y in (-0.055, 0.0, 0.055):
         P.box(md, (3.78, y, QUAD_TOP + 0.0005), (0.21, 0.012, 0.002), 1)         # lever slots
     P.box(md, (TRIM_C[0], -0.1065, TRIM_C[2]), (0.20, 0.004, 0.17), 1)            # trim wheel well
@@ -62,12 +61,12 @@ def pedestal(m):
     for t, z in (("NOSE DN", 1.335), ("TAKEOFF", 1.25), ("NOSE UP", 1.165)):
         side.append((t, (TRIM_C[0] - 0.175, -0.1076, z), 0.0055))
     side.append(("ELEV TRIM", (TRIM_C[0], -0.1076, 1.355), 0.006))
-    md.merge(T.labels(side, 2, (1.0, 0, 0), (0, 0, 1.0), (0, -1.0, 0)))
+    md.merge(T.labels(side, 1, (1.0, 0, 0), (0, 0, 1.0), (0, -1.0, 0)))           # black on the light grey side
     sm = SHUTOFF - (0.0415, 0, 0)
     md.merge(T.labels([("FUEL", sm + (0, 0, 0.036), 0.0045), ("SHUTOFF", sm + (0, 0, 0.029), 0.0045),
-                       ("PULL OFF", sm - (0, 0, 0.03), 0.0038)], 2,
+                       ("PULL OFF", sm - (0, 0, 0.03), 0.0038)], 1,
                       (0, 1.0, 0), (0, 0, 1.0), (1.0, 0, 0)))
-    return [L.make_object("pedestal", md, [m["pedestal"], m["black"], m["label"]], 40.0)]
+    return [L.make_object("pedestal", md, [m["pedestal"], m["black"], m["label"], m["bezel"]], 40.0)]
 
 
 def quadrant(m):
@@ -92,17 +91,18 @@ def quadrant(m):
 
 def flap_selector(m):
     md = L.MeshData()
-    base = P.face(0.17, 1.64, 0.0)
-    tip = P.face(0.17, 1.64, 0.06)
+    y, z = FLAPS
+    base = P.face(y, z, 0.0)
+    tip = P.face(y, z, 0.06)
     P.box(md, (base + tip) / 2, (0.004, 0.006, 0.06), 0, ex=(0, 1, 0), ey=P.UP, ez=P.NRM)
     T.roundbox(md, tip + P.NRM * 0.008, (0.03, 0.012, 0.02), 0.005, 1, ex=(0, 1, 0), ey=P.UP, ez=P.NRM)  # flap-shaped grip
     ob = L.make_object("lever_flaps", md, [m["metal"], m["knob_white"]], 40.0)
     _pivot("flaps_lever", base, base - P.UP, [ob])                            # slides down the face: UP .. FULL
     md = L.MeshData()
-    P.on_face(md, 0.17, 1.595, 0.008, 0.11, 0.004, 0)                          # the slot
-    lbl = [(t, (0.203, 1.64 - i * 0.03), 0.0045, 0.0005) for i, t in enumerate(("UP", "10", "20", "FULL"))]
-    lbl.append(("FLAPS", (0.17, 1.655), 0.0048, 0.0005))
-    md.merge(T.panel_labels(lbl, 1))
+    P.on_face(md, y, z - 0.045, 0.008, 0.11, 0.004, 0)                          # the slot
+    lbl = [(t, (y + 0.033, z - i * 0.03), 0.0045, 0.0005) for i, t in enumerate(("UP", "10", "20", "FULL"))]
+    lbl.append(("FLAPS", (y, z + 0.015), 0.0048, 0.0005))
+    md.merge(T.panel_labels(lbl, 0))                                           # black on the grey panel
     return [ob, L.make_object("flap_slot", md, [m["black"], m["label"]], 40.0)]
 
 
@@ -139,32 +139,17 @@ def trim_wheel(m):
     return [ob, ob2]
 
 
-def switches(m):
-    obs = []
-    for i, name in enumerate(SWITCHES):
-        md = L.MeshData()
-        y = SWITCH_Y0 + i * SWITCH_DY
-        base = P.face(y, P.SWITCH_Z, 0.012)
-        lathe(md, base, P.NRM, [(0.0068, 0.0), (0.0068, 0.003), (0.005, 0.0045), (0.0042, 0.006), (0.001, 0.006)], 6, 0)
-        tube(md, [base + P.NRM * 0.004, base + P.NRM * 0.026], 0.0028, 0, n=8)
-        tube(md, [base + P.NRM * 0.018, base + P.NRM * 0.028], 0.0042, 0, n=8)
-        _knob(md, base + P.NRM * 0.028, 0.0042, 0, axis=tuple(P.NRM))
-        ob = L.make_object("switch_" + name, md, [m["metal"]], 40.0)
-        obs.append(ob)
-        _pivot(name, base, base + np.array((0, 1.0, 0)), [ob])               # +y: -angle lifts the bat (ON up)
-    return obs
-
-
 def overhead(m):
+    """The fuel console aft of the overhead switch console (c208_overhead.py): tank selectors, vents, map lights."""
     md = L.MeshData()
-    T.roundbox(md, (4.25, 0.0, 2.56), (0.46, 0.26, 0.08), 0.02, 0)
+    T.roundbox(md, (4.30, 0.0, 2.56), (0.40, 0.26, 0.08), 0.02, 0)
     for y in (-0.09, 0.09):                                                    # eyeball vents and map lights
-        lathe(md, (4.42, y, 2.52), (0, 0, -1), [(0.022, 0.0), (0.02, 0.006), (0.014, 0.012), (0.001, 0.012)], 14, 1)
-        lathe(md, (4.08, y * 1.3, 2.52), (0, 0, -1), [(0.013, 0.0), (0.013, 0.004), (0.001, 0.004)], 10, 2)
-    lbl = [("FUEL TANK SELECTORS", (4.14, 0.0, 2.5195), 0.0075), ("LEFT", (4.345, -0.05, 2.5195), 0.007),
+        lathe(md, (4.44, y, 2.52), (0, 0, -1), [(0.022, 0.0), (0.02, 0.006), (0.014, 0.012), (0.001, 0.012)], 14, 1)
+        lathe(md, (4.15, y * 1.3, 2.52), (0, 0, -1), [(0.013, 0.0), (0.013, 0.004), (0.001, 0.004)], 10, 2)
+    lbl = [("FUEL TANK SELECTORS", (4.17, 0.0, 2.5195), 0.0075), ("LEFT", (4.345, -0.05, 2.5195), 0.007),
            ("RIGHT", (4.345, 0.05, 2.5195), 0.007), ("ON", (4.20, 0.0, 2.5195), 0.0055), ("OFF", (4.30, 0.0, 2.5195), 0.0055)]
     md.merge(T.labels(lbl, 3, (0, 1.0, 0), (1.0, 0, 0), (0, 0, -1.0)))   # read looking up: letter tops toward the tail
-    obs = [L.make_object("overhead_console", md, [m["pedestal"], m["black"], m["knob_white"], m["label"]], 40.0)]
+    obs = [L.make_object("overhead_console", md, [m["bezel"], m["black"], m["knob_white"], m["label"]], 40.0)]
     for name, y in (("fuel_left", -0.05), ("fuel_right", 0.05)):
         md = L.MeshData()
         p = np.array((4.25, y, 2.52))
@@ -178,7 +163,7 @@ def overhead(m):
 
 def build(m):
     PIVOTS.clear()
-    obs = pedestal(m) + quadrant(m) + flap_selector(m) + trim_wheel(m) + switches(m) + overhead(m)
+    obs = pedestal(m) + quadrant(m) + flap_selector(m) + trim_wheel(m) + overhead(m)
     obs += pull_knob(m, "fuel_shutoff", SHUTOFF, "knob_red")
     obs += pull_knob(m, "parking_brake", (3.56, -0.62, 1.47), "lever", tee=True)
     obs += pull_knob(m, "inertial_separator", (3.56, -0.74, 1.53), "lever", tee=True)

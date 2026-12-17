@@ -1,10 +1,10 @@
-"""c208 cockpit: the GFC 700 mode controller (a GMC 710-style block in the gap right of the MFD), its HDG / CRS / ALT SEL
-knobs, the PANEL lights dimmer, an AP DISC button on each yoke and the GA button on the power lever.
+"""c208 cockpit: the GFC 700 mode controller (a GMC 710-style block across the centre, under the displays and above
+the pedestal: two rows of seven keys, HDG knob at its left, CRS and ALT SEL at its right), an AP DISC button on each
+yoke and the GA button on the power lever. The PANEL lights dimmer is on the overhead (c208_overhead.py).
 
 build(mats) -> objects. Run after c208_controls.build (the yoke and power-lever pivots must exist); pivots go into
 c208_controls.PIVOTS. Keys slide in along -NRM (pivot +X points into the panel), knobs turn about it. Labels are Blender
 text turned into one static mesh on the block (one draw call); the keys carry no lamps (the real keys have none).
-The block sits right of the MFD because the glareshield lip hides the panel above about z 2.016 from the eye.
 """
 import math
 
@@ -18,19 +18,18 @@ import c208_yoke as Y
 from c208_controls import GA_AT, _pivot
 from c208_gear import lathe
 
-BLOCK_Y, BLOCK_Z, BLOCK_W, BLOCK_H, BLOCK_D = 0.215, 1.87, 0.14, 0.19, 0.012
-KEY_W, KEY_H, KEY_D = 0.027, 0.013, 0.007
-COLS = [0.165, 0.198, 0.231, 0.264]
-ROWS = [1.885, 1.853, 1.821, 1.789]
+BLOCK_Y, BLOCK_Z, BLOCK_W, BLOCK_H, BLOCK_D = 0.01, 1.781, 0.39, 0.086, 0.012   # just under the display bezels
+KEY_W, KEY_H, KEY_D = 0.026, 0.013, 0.007
+COLS = [-0.093 + i * 0.031 for i in range(7)]
+ROWS = [1.802, 1.770]
 KEYS = [  # (pivot id = afcs_<key>, label, row, column)
-    ("ap", "AP", 0, 0), ("fd", "FD", 0, 1), ("yd", "YD", 0, 2), ("bank", "BANK", 0, 3),
-    ("hdg", "HDG", 1, 0), ("nav", "NAV", 1, 1), ("apr", "APR", 1, 2), ("bc", "BC", 1, 3),
-    ("alt", "ALT", 2, 0), ("vs", "VS", 2, 1), ("flc", "FLC", 2, 2), ("vnv", "VNV", 2, 3),
-    ("nose_up", "NOSE UP", 3, 2), ("nose_dn", "NOSE DN", 3, 3),
+    ("ap", "AP", 0, 0), ("fd", "FD", 0, 1), ("hdg", "HDG", 0, 2), ("apr", "APR", 0, 3), ("alt", "ALT", 0, 4),
+    ("vs", "VS", 0, 5), ("nose_up", "NOSE UP", 0, 6),
+    ("yd", "YD", 1, 0), ("bank", "BANK", 1, 1), ("nav", "NAV", 1, 2), ("bc", "BC", 1, 3), ("vnv", "VNV", 1, 4),
+    ("flc", "FLC", 1, 5), ("nose_dn", "NOSE DN", 1, 6),
 ]
-KNOB_Z = 1.937
-KNOBS = [("hdg_knob", "HDG", 0.168), ("crs_knob", "CRS", 0.215), ("alt_knob", "ALT SEL", 0.262)]
-DIMMER = (-0.25, 1.555)
+KNOB_Z = 1.778
+KNOBS = [("hdg_knob", "HDG", -0.150), ("crs_knob", "CRS", 0.130), ("alt_knob", "ALT SEL", 0.172)]
 
 
 def _labels(items, mat):
@@ -66,14 +65,11 @@ def block(m):
         base = P.face(y, z, BLOCK_D)
         _pivot("afcs_" + key, base, base - P.NRM, [ob])                       # pressed in along -NRM
         obs.append(ob)
-        txt.append((label, P.face(y, z + KEY_H / 2 + 0.006, out), 0.0058 if len(label) < 5 else 0.0043))
+        txt.append((label, P.face(y, z + KEY_H / 2 + 0.0055, out), 0.005 if len(label) < 5 else 0.0038))
     for key, label, y in KNOBS:
         obs.append(_knob(m, "afcs_" + key, y, KNOB_Z, 0.011, 0.014, BLOCK_D))
-        txt.append((label, P.face(y, KNOB_Z - 0.0195, out), 0.0055))
-    txt.append(("GFC 700", P.face((COLS[0] + COLS[1]) / 2, ROWS[3], out), 0.006))      # the free corner of the grid
-    y, z = DIMMER                                                              # PANEL lights dimmer under the switch row
-    obs.append(_knob(m, "panel_lights", y, z, 0.009, 0.012, 0.0))
-    txt.append(("PANEL", P.face(y, z - 0.018, 0.0004), 0.0045))               # its label shares the block's mesh
+        txt.append((label, P.face(y, KNOB_Z + 0.0245, out), 0.0048))
+    txt.append(("GFC 700", P.face(COLS[3], BLOCK_Z - BLOCK_H / 2 + 0.0075, out), 0.0048))   # under the keys
     md.merge(_labels(txt, 1))
     obs.append(L.make_object("afcs_block", md, [m["bezel"], m["knob_white"]], 40.0))
     return obs
@@ -92,7 +88,7 @@ def _button(m, name, c, axis, r, h, mat, parent):
 def yoke_and_lever(m):
     """AP DISC (red) on top of each yoke's left horn; GA on the left end of the power lever's T handle."""
     obs = []
-    for sn, y in (("L", -0.43), ("R", 0.43)):
+    for sn, y in (("L", -Y.HUB_Y), ("R", Y.HUB_Y)):
         hub = np.array((Y.HUB_X, y, Y.HUB_Z))
         obs.append(_button(m, "afcs_disc_" + sn, hub + np.array(Y.DISC), (0, 0, -1), 0.0085, 0.006, "knob_red",
                            "pivot_yoke_" + sn))

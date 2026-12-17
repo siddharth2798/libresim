@@ -23,6 +23,8 @@ import json
 import math
 from pathlib import Path
 
+import c208_handling  # roll control and the slipstream on the tail (tools/c208_handling.py)
+
 ROOT = Path(__file__).resolve().parent.parent
 C172_AERO = ROOT / "game" / "aircraft" / "c172" / "aero.json"
 AERO = ROOT / "game" / "aircraft" / "c208" / "aero.json"
@@ -49,12 +51,22 @@ FLAP_FADE_ALPHA = [0.21, 0.28]
 FLAP_STALL_K = [1.0, 1.0, 1.0, 0.65]
 # Stall warning (fdm/stall_warning, Aero.stall_warning_alpha): the alpha per flap setting at which CL is the stall CL /
 # (1 + about 5 kt / Vs)^2, so the horn comes 5-10 kt above the stall (FAR 23.207(c): at least 5 kt) once the dynamic
-# entry is added; the leading-edge vane sees the flapped wing's earlier stall, so the angle falls with flap.
-STALL_WARN_ALPHA = [0.215, 0.20, 0.18, 0.10]
+# entry is added; the leading-edge vane sees the flapped wing's earlier stall, so the angle falls with flap. Flaps 10:
+# 0.19 (0.20 gave 4.8 kt once Cmdf made flaps 10 pitch-neutral; tests/test_c208_stalls.gd).
+STALL_WARN_ALPHA = [0.215, 0.19, 0.18, 0.10]
 # 20 deg: the POH take-off distances to 50 ft; 30 deg: the POH short-field landing air distance (50 ft to touchdown
 # needs (D - T) / W about 0.17 on average, an L/D near 6 with full flaps)
 CD_FLAP = [0.0, 0.010, 0.030, 0.14]
-CM_FLAP = [0.0, -0.075, -0.125, -0.165]
+# Cmdf: the Fowler flaps' nose-down moment (aft centre of pressure; the tail's download from the flaps' downwash is in
+# the same term). Pilots find "virtually no pitch change" with flap (AvWeb, Used Aircraft Guide: Cessna Caravan); the
+# C172-like [0, -0.075, -0.125, -0.165] left the extra lift to pitch the nose up: at 100 KCAS the elevator moved 1.7 /
+# 4.1 / 5.9 deg nose-down for 10 / 20 / 30 deg, and flaps 10 hands-off ballooned 8 deg of pitch and 214 ft. Full flap
+# keeps the old -0.165: the POH's forward-CG full-flap stall rows (Fig 5-6; 6,250 lb 51 KCAS, 8,750 lb 61 KCAS) are
+# elevator-limited, and -0.17 to -0.34 there moved them 3 to 4 kt out of tolerance (the full-flap trim change with flap
+# is not in a pilot report). Checked by tests/test_c208_handling.gd (trim change with flap), test_c208_cards_air.gd and
+# test_c208_stalls.gd.
+CM_FLAP = [0.0, -0.12, -0.24, -0.165]
+# Roll control (ClDa, Cnda) and the slipstream on the tail's download (Cmslip): tools/c208_handling.py.
 # Pitch damping and elevator power scale with the horizontal tail volume Sh lh / (S c): Caravan 6.5 m2 (70 sq ft,
 # FGAddon Cessna-208B) x 6.59 m / (25.96 x 1.687) = 0.98, C172 about 3.2 m2 x 4.79 / (16.17 x 1.49) = 0.64.
 K_TAIL = 1.5
@@ -115,6 +127,7 @@ def aero() -> dict:
         set_const(find(yaw, name), old, round(old * K_FIN, 4))
     t = table_of(find(yaw, "aero/coefficient/Cnb"))
     t["data"] = [[round(v * K_FIN, 4) for v in row] for row in t["data"]]
+    handling_doc = c208_handling.apply(ax, find, FLAP_DEG)
     doc = {
         "aircraft": "Cessna 208B Grand Caravan EX (libresim c208). JSBSim-form coefficients (psf, ft, rad; forces lbf, moments lbf ft); "
                     "metrics (wing area, span, chord) come from config.json.",
@@ -131,12 +144,14 @@ def aero() -> dict:
                  f"from {FLAP_FADE_ALPHA[1]} rad (a flapped wing stalls at a lower alpha: POH Fig 5-6 stalls 78 / 69 / 63 / 60 "
                  "KCAS aft CG, FULL 61 forward CG), "
                  f"CDDf {CD_FLAP} (20 deg: POH take-off distance to 50 ft; 30 deg: POH short-field landing air distance, "
-                 f"an L/D near 6 with full flaps; not reduced by ground effect, it is profile drag), Cmdf {CM_FLAP}.",
+                 f"an L/D near 6 with full flaps; not reduced by ground effect, it is profile drag), Cmdf {CM_FLAP} "
+                 "(\"virtually no pitch change\" with flap, AvWeb; full flap bounded by the forward-CG stall).",
         "tail": f"Cmq, Cmadot, Cmde x {K_TAIL} (horizontal tail volume 0.98 vs the C172's 0.64; the elevator still stalls "
                 f"the wing with full flaps at the forward CG limit, as the POH's forward-CG stall row needs). Cnb, Cnr, Cndr "
                 f"x {K_FIN} (fin volume 0.057 vs 0.0435). Other roll and yaw derivatives: the C172's (nondimensional).",
+        **handling_doc,
         "targets": "docs/C208-DATA.md (sources, every number); checked by tests/test_c208_performance.gd, "
-                   "test_c208_cards_air.gd, test_c208_cards_field.gd.",
+                   "test_c208_cards_air.gd, test_c208_cards_field.gd, test_c208_handling.gd.",
     }
     doc["stall_warning"] = (f"alpha (rad) per flap {FLAP_DEG}: {STALL_WARN_ALPHA}: the horn 5-10 kt above the stall in every "
                             "configuration (FAR 23.207(c)); tests/test_c208_stalls.gd.")
