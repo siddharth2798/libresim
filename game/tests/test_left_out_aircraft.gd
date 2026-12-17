@@ -1,5 +1,5 @@
 extends RefCounted
-## A release can leave an aircraft out (0.1.0 has no Caravan: docs/LICENSING.md). The game must then not offer its lessons,
+## A release can leave an aircraft out (0.1.0 had no Caravan: docs/LICENSING.md). The game must then not offer its lessons,
 ## its name in the challenges or its loading films, and a setup saved with it must still start. AircraftDef.left_out stands
 ## in for the missing folder.
 
@@ -53,13 +53,30 @@ func test_films_of_a_missing_aircraft_are_left_out() -> String:
 		return "" if left == ["a320", "c172"] else "films of %s" % [left])
 
 
-## Both packages leave the same things out, and the folder is the only place the aircraft's own files are in.
-func test_both_packages_leave_the_caravan_out() -> String:
+## Since 0.2.0 nothing is left out: no filter of a package may catch an aircraft's folder or its films.
+func test_both_packages_hold_every_aircraft() -> String:
+	var ids := AircraftDef.list_ids()
+	if not "c208" in ids:
+		return "the Caravan is not in this copy: %s" % [ids]
 	var cf := ConfigFile.new()
-	cf.load("res://export_presets.cfg")
+	if cf.load("res://export_presets.cfg") != OK:
+		return "cannot read export_presets.cfg"
 	for s in ["preset.0", "preset.1"]:
-		var out := str(cf.get_value(s, "exclude_filter", "")).split(",")
-		for want in ["aircraft/c208/*", "ui/loader/c208_*"]:
-			if not want in out:
-				return "%s does not exclude %s" % [s, want]
+		for pattern in str(cf.get_value(s, "exclude_filter", "")).split(",", false):
+			for id in ids:
+				for path in ["aircraft/%s/aircraft.json" % id, "ui/loader/%s_gate/000.jpg" % id]:
+					if path.match(pattern):
+						return "%s leaves out %s (%s)" % [s, path, pattern]
+	return ""
+
+
+## The A320's data is GPL-2.0-only, so nothing marked GPL-3 can be in the same package (docs/LICENSING.md).
+func test_no_aircraft_is_marked_gpl_3() -> String:
+	for id in AircraftDef.list_ids():
+		for file in ["aircraft.json", "sounds/SOURCES.md"]:
+			var path := AircraftDef.ROOT + str(id) + "/" + str(file)
+			if not FileAccess.file_exists(path):
+				return "%s is missing" % path
+			if "GPL-3" in FileAccess.get_file_as_string(path):
+				return "%s says GPL-3" % path
 	return ""

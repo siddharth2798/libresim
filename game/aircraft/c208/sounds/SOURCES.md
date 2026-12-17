@@ -2,7 +2,7 @@
 
 Every file in this folder is **synthesised** by `tools/32_c208_sounds.py` (numpy, seeded: the same bytes every run;
 it reuses the helpers of `tools/38_generated_sounds.py`). No recordings, no upstream audio: libresim's own work,
-GPL-3.0-or-later like the rest of the game. None of it is a Garmin or Textron sample; the chimes are original tones.
+GPL-2.0-or-later like the rest of the game. None of it is a Garmin or Textron sample; the chimes are original tones.
 
 Format: mono, 44.1 kHz, 16-bit WAV, DC removed, peak normalised to -3 dBFS. Loops close seamlessly (every tone and
 modulation holds a whole number of cycles in the loop, noise is band-shaped by FFT over the loop length). Volume

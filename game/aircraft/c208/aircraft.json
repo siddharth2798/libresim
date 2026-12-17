@@ -4,7 +4,7 @@
 	"short_name": "Grand Caravan EX",
 	"category": "Single-engine turboprop · up to 14 seats · fixed gear",
 	"description": "The utility turboprop: a PT6A-140 of 867 shp on a high, strut-braced wing, cargo pod and fixed tricycle gear. Garmin G1000 NXi-style glass panel. Flight model and turboprop engine are our own, tuned to public Textron figures; 3D model, cockpit and sounds are original (made by scripts in tools/).",
-	"model_credit": "3D model, cockpit and sounds: libresim (original, GPL-3.0-or-later)",
+	"model_credit": "3D model, cockpit and sounds: libresim (original, GPL-2.0-or-later)",
 	"performance": {
 		"_doc": "Landing numbers for challenge eligibility (training/challenge_fit.gd) and aircraft-relative challenge bands. landing_distance_m: from 50 ft to a full stop at weight_kg, sea level, ISA, dry paved level runway, no wind, flaps FULL, power idle, maximum braking, no reverse. safety_factor multiplies it, the result is divided by the density ratio at the threshold. vso_kias: stall, landing configuration; vref_kias: approach speed, flaps FULL. min_runway_width_m: narrowest runway the aircraft is offered.",
 		"weight_kg": 3856.0,
