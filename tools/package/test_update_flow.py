@@ -82,10 +82,10 @@ class Flow(unittest.TestCase):
         cls.key, cls.gd = cls.d / "key.pem", cls.d / "update_key.gd"
         cls.gd.write_text((ROOT / "game/core/update/update_key.gd").read_text())
         env = dict(os.environ, UPDATE_KEY=str(cls.key), UPDATE_KEY_GD=str(cls.gd), UPDATE_KEY_PASS="only for this test")
-        cls.keygen = [subprocess.run([str(ROOT / "tools/package/make_update_key.sh")], env=env, capture_output=True, text=True) for _ in range(2)]
+        cls.keygen = [subprocess.run([str(ROOT / "tools/package/make_update_key.sh")], env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True) for _ in range(2)]
         # the same key without its passphrase, so openssl does not ask
         cls.plain = cls.d / "plain.pem"
-        subprocess.run(["openssl", "pkey", "-in", str(cls.key), "-passin", "env:UPDATE_KEY_PASS", "-out", str(cls.plain)], env=env, check=True)
+        subprocess.run(["openssl", "pkey", "-in", str(cls.key), "-passin", "env:UPDATE_KEY_PASS", "-out", str(cls.plain)], env=env, stdin=subprocess.DEVNULL, check=True)
         (cls.d / "pub.pem").write_text(mm.game_key(cls.gd))
         cls.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         threading.Thread(target=cls.server.serve_forever, daemon=True).start()
@@ -153,9 +153,13 @@ class Flow(unittest.TestCase):
         self.assertEqual(code, 0, out)
 
     def wait_state(self, want):
+        """Also until swap.sh is through: it reads the state for another moment, and a test that went on and deleted the
+        file made it say "It did not start." and take the new version out again (2026-12-17)."""
+        log = self.dl / "swap.log"
         for _ in range(100):
             if self.state.is_file() and self.state.read_text().strip() == want:
-                return
+                if not want.startswith("started ") or log.read_text().rstrip().endswith(f"done: {want.split()[1]} started"):
+                    return
             time.sleep(0.2)
         self.fail(f"state is {self.state.read_text() if self.state.is_file() else 'missing'}, not {want}")
 
@@ -245,6 +249,7 @@ class Flow(unittest.TestCase):
                 self.assertEqual(code, 0, out)
                 self.wait_state(f"started {V}")
                 self.assertIn(V, self.program(kind, t))
+                self.assertNotIn("failed", (self.dl / "swap.log").read_text())
                 self.assertEqual(self.downloaded(), set(), "the same scenery must not be downloaded again")
                 self.assertTrue(all(s[2] == "libresim" for s in Handler.seen), "nothing about the player in the requests")
 

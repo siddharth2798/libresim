@@ -64,7 +64,9 @@ def test_c172_byte_identical():
     spec = conv.SPECS["c172"]
     root = ET.parse(src / "aircraft" / "c172p" / "c172p.xml").getroot()
     dst = c.ROOT / "game" / "aircraft" / "c172"
-    assert json.dumps(conv.aero(root), indent=1) == (dst / "aero.json").read_text(), "c172 aero.json changed"
+    aero = conv.aero(root)
+    conv.fix_ground_effect(aero)  # as main() does
+    assert json.dumps(aero, indent=1) == (dst / "aero.json").read_text(), "c172 aero.json changed"
     assert json.dumps(conv.config(root, spec), indent=1) == (dst / "config.json").read_text(), "c172 config.json changed"
 
 
