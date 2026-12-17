@@ -950,6 +950,13 @@ Every challenge is checked when the game loads. One with an error is left out, a
 
 **Scripted pilot.** `landing_probe.tscn` flies a lesson (`--lesson=ID`) or a challenge (`--challenge=ID`) and prints the score. `--pilot=` takes `good`, `fast`, `short`, `late_flaps`, `noflaps` or `nobrake`, and for `dials`, `level` and `turns` `good`, `clumsy` or `idle`. Choose another aircraft with `--aircraft=`.
 
+The pilot reads where to land from the lesson's own data (`tests/landing_aids.gd`), never from a lesson id:
+- **Aim point.** The 3° path aims 30 % into the good band of the touchdown distance recorded when the wheels touch, less a 15 m float. A stopping point recorded later in the roll-out is not a touchdown.
+- **Flare.** Below 8 ft it times the sink to reach the ground at that point, rather than touching early. Past the middle of the band it lowers the nose to 2° and puts the aircraft down, rather than holding 5° and floating. Below 1.15 Vso it does neither.
+- **Short fields.** When the lesson grades where the aircraft stops, the pilot raises the flaps once it is on the runway and brakes after 1 s, as the POH short-field landing does.
+
+Scores on the default gust seeds (Cessna, December 2026): Juhu 874, crosswind Pune 884, Short Konkan 857, Aamby 928. Before this flare they were 333, 846, 716 and 918.
+
 ### Start screen code
 
 The start screen is in `ui/menu/`. Every page writes to the same dictionary, `Session.setup`, and saved flights store that. The main pieces:

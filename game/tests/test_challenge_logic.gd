@@ -154,14 +154,44 @@ func test_gear_failure_reason_is_the_failure_itself() -> String:
 
 
 ## The probe pilot (tests/landing_aids.gd) aims where each lesson grades the touchdown, read from its data: the spot
-## landing at its bar, the short field near the start, an ILS on its glideslope (not one fixed 286 m path for all).
+## landing at its bar, the short field near the start, an ILS on its glideslope (not one fixed 286 m path for all). On
+## the short fields the stopping point (stop_along, graded first) is not a touchdown: the wheels go in td_along's band.
 func test_probe_pilot_aims_where_the_lesson_grades_touchdown() -> String:
 	var path := TrainingMarkers.TCH / tan(deg_to_rad(3.0))
 	var f := LandingAids.FLOAT_M
-	var want := {"spot_juhu": [120.0, 150.0], "short_konkan": [20.0, 100.0], ILS: [path + f - 1.0, path + f + 1.0]}
+	var want := {"spot_juhu": [120.0, 150.0], "short_konkan": [20.0, 60.0], "strip_aamby": [80.0, 160.0],
+		ILS: [path + f - 1.0, path + f + 1.0]}
 	for id in want:
 		var a := LandingAids.aim(ChallengeCatalog.find(id)) + LandingAids.FLOAT_M  # where the wheels should touch
 		if a < float(want[id][0]) or a > float(want[id][1]):
 			return "%s: the pilot would touch down at %.0f m, want %s" % [id, a, want[id]]
 	var a := LandingAids.aim(TrainingLogic.find("landing")) + LandingAids.FLOAT_M
 	return "" if a >= 150.0 and a <= 700.0 else "landing lesson: touchdown at %.0f m, outside its good band" % a
+
+
+## The probe pilot's flare times the touchdown to the lesson's point: short of it the sink is no faster than reaches the
+## ground there (it used to touch 12.6 m short of the Juhu bar); past the middle of the band it is put down at a mains-
+## first attitude (with full flaps the 5° hold-off floated a Cessna 120 m at Konkan); near the stall neither. Short
+## fields (a graded stop) get the POH roll-out; the late point is the middle of the touchdown band.
+func test_probe_flare_times_the_touchdown_to_the_lesson_point() -> String:
+	var normal := 60.0 + 25.0 * 4.0  # fpm at 4 ft
+	var short_of := LandingAids.flare_sink(4.0, 60.0, false, 28.0, 56.0, 40.0)  # 60 m to go at 28 m/s: about 112 fpm
+	if short_of >= normal or absf(short_of - 4.0 * 60.0 * 28.0 / 60.0) > 1.0:
+		return "short of the point the flare should sink to reach the ground there: %.0f fpm (normal %.0f)" % [short_of, normal]
+	if LandingAids.flare_sink(4.0, 600.0, false, 28.0, 56.0, 40.0) != 30.0:
+		return "far short of the point the sink should not drop below 30 fpm"
+	if LandingAids.flare_sink(1.0, -20.0, true, 28.0, 56.0, 40.0) < LandingAids.LATE_SINK:
+		return "past the late point the flare should sink at least %.0f fpm" % LandingAids.LATE_SINK
+	if LandingAids.flare_sink(4.0, 60.0, false, 28.0, 44.0, 40.0) != normal or LandingAids.late_hold(true, 44.0, 40.0):
+		return "near the stall (below 1.15 Vso) the flare should neither float nor push it on"
+	if LandingAids.flare_sink(12.0, 60.0, false, 28.0, 56.0, 40.0) != 60.0 + 25.0 * 12.0:
+		return "above TIME_FT the round-out is unchanged"
+	if not LandingAids.late_hold(true, 56.0, 40.0) or LandingAids.late_hold(false, 56.0, 40.0):
+		return "only a late, fast flare should stop the hold-off at LATE_PITCH"
+	var want := {"spot_juhu": [false, 151.0, 152.0], "short_konkan": [true, 59.0, 61.0], "strip_aamby": [true, 164.0, 166.0]}
+	for id in want:
+		var ch := ChallengeCatalog.find(id)
+		var late := LandingAids.late_point(ch)
+		if LandingAids.grades_stop(ch) != want[id][0] or late < float(want[id][1]) or late > float(want[id][2]):
+			return "%s: stop graded %s, late point %.0f m; want %s" % [id, LandingAids.grades_stop(ch), late, want[id]]
+	return "" if LandingAids.late_point(ChallengeCatalog.find(ILS)) > 1e8 else "an ILS has no late point"
