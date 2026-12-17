@@ -3,9 +3,11 @@ models/interior_pivots.json.
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup --python tools/blender/c208_interior.py
 
-Parts: c208_panel.py (panel, screens, standby, glareshield), c208_controls.py (levers, switches, yokes, pedals),
-c208_afcs.py (GFC 700 mode controller, its knobs, panel-light dimmer, AP DISC and GA buttons), c208_cabin.py (inner
-skin, floor, seats). Same frame as the exterior (c208_shape.py). Prints the triangle count and
+Parts: c208_panel.py (panel, screens, standby, glareshield, audio, switch and breaker panels, labels, compass),
+c208_bezel.py (G1000 bezels and their NAV / COM / BARO / CRS / RANGE knobs), c208_controls.py (pedestal, levers,
+switches, trim, overhead), c208_yoke.py (yokes, pedals and toe brakes), c208_afcs.py (GFC 700 mode controller, its
+knobs, panel-light dimmer, AP DISC and GA buttons), c208_cabin.py (inner skin, floor, door linings, visors) and
+c208_seats.py; labels and rounded boxes: c208_text.py. Same frame as the exterior (c208_shape.py). Prints the triangle count and
 the aircraft.json cockpit.screens / spots for the three displays.
 """
 import json
@@ -17,34 +19,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bpy  # noqa: E402
 
 import c208_afcs  # noqa: E402
+import c208_bezel  # noqa: E402
 import c208_cabin  # noqa: E402
 import c208_controls  # noqa: E402
 import c208_lib as L  # noqa: E402
 import c208_panel  # noqa: E402
 import c208_shape as S  # noqa: E402
+import c208_yoke  # noqa: E402
 
 
 def materials():
     m = L.material
     return {
-        "panel": m("c208_ck_panel", (0.10, 0.105, 0.11), rough=0.6),
-        "glare": m("c208_ck_glareshield", (0.035, 0.035, 0.037), rough=0.85),
-        "bezel": m("c208_ck_bezel", (0.06, 0.062, 0.066), rough=0.45),
-        "key": m("c208_ck_keys", (0.16, 0.165, 0.17), rough=0.5),
+        "panel": m("c208_ck_panel", (0.075, 0.078, 0.082), rough=0.7),        # matte charcoal panel paint
+        "panel_edge": m("c208_ck_panel_edge", (0.05, 0.052, 0.055), rough=0.7),
+        "glare": m("c208_ck_glareshield", (0.022, 0.022, 0.024), rough=0.95),   # black anti-glare vinyl
+        "bezel": m("c208_ck_bezel", (0.028, 0.029, 0.031), rough=0.4),
+        "key": m("c208_ck_keys", (0.11, 0.113, 0.118), rough=0.45),
+        "label": m("c208_ck_label", (0.82, 0.82, 0.8), rough=0.6),
         "screen": m("c208_ck_screen", (0.01, 0.012, 0.015), rough=0.15),
-        "pedestal": m("c208_ck_pedestal", (0.09, 0.093, 0.1), rough=0.55),
-        "black": m("c208_ck_black", (0.03, 0.03, 0.03), rough=0.5),
-        "metal": m("c208_ck_metal", (0.62, 0.63, 0.65), rough=0.3, metal=0.9),
-        "lever": m("c208_ck_lever", (0.04, 0.04, 0.042), rough=0.35),
-        "knob_blue": m("c208_ck_knob_blue", (0.08, 0.2, 0.55), rough=0.35),
-        "knob_red": m("c208_ck_knob_red", (0.62, 0.06, 0.05), rough=0.35),
+        "pedestal": m("c208_ck_pedestal", (0.06, 0.062, 0.066), rough=0.6),
+        "black": m("c208_ck_black", (0.02, 0.02, 0.02), rough=0.6),
+        "metal": m("c208_ck_metal", (0.62, 0.63, 0.65), rough=0.25, metal=0.9),
+        "lever": m("c208_ck_lever", (0.035, 0.035, 0.037), rough=0.35),
+        "knob_blue": m("c208_ck_knob_blue", (0.06, 0.16, 0.48), rough=0.35),
+        "knob_red": m("c208_ck_knob_red", (0.55, 0.05, 0.04), rough=0.35),
         "knob_white": m("c208_ck_knob_white", (0.85, 0.85, 0.83), rough=0.35),
-        "yoke": m("c208_ck_yoke", (0.07, 0.07, 0.075), rough=0.45),
-        "pedal": m("c208_ck_pedal", (0.2, 0.2, 0.21), rough=0.5, metal=0.6),
-        "wall": m("c208_ck_wall", (0.58, 0.57, 0.54), rough=0.8),
-        "trim": m("c208_ck_trim", (0.22, 0.22, 0.23), rough=0.7),
-        "carpet": m("c208_ck_carpet", (0.12, 0.12, 0.13), rough=0.95),
-        "seat": m("c208_ck_seat", (0.16, 0.18, 0.24), rough=0.9),
+        "yoke": m("c208_ck_yoke", (0.04, 0.04, 0.043), rough=0.5),
+        "pedal": m("c208_ck_pedal", (0.3, 0.3, 0.31), rough=0.4, metal=0.7),
+        "wall": m("c208_ck_wall", (0.52, 0.51, 0.48), rough=0.85),             # light grey-beige headliner and walls
+        "trim": m("c208_ck_trim", (0.28, 0.28, 0.28), rough=0.7),
+        "carpet": m("c208_ck_carpet", (0.09, 0.09, 0.10), rough=0.95),
+        "seat": m("c208_ck_seat", (0.30, 0.27, 0.23), rough=0.65),            # tan leather
+        "seat_insert": m("c208_ck_seat_insert", (0.17, 0.155, 0.14), rough=0.75),
     }
 
 
@@ -53,8 +60,8 @@ def main():
     mats = materials()
     obs = c208_panel.panel(mats) + c208_cabin.build(mats)
     ctl, piv = c208_controls.build(mats)
-    obs += ctl + c208_afcs.build(mats)
-    piv = dict(c208_controls.PIVOTS)  # with the AFCS keys, knobs, dimmer and the yoke / power-lever buttons
+    obs += ctl + c208_yoke.build(mats) + c208_bezel.build(mats) + c208_afcs.build(mats)
+    piv = dict(c208_controls.PIVOTS)  # with the yokes, pedals, bezel knobs, AFCS keys and the yoke / power-lever buttons
     bpy.context.view_layer.update()
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     print("TRIS TOTAL", L.triangles(meshes), "objects", len(meshes))

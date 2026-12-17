@@ -21,6 +21,7 @@ add a line when a milestone lands (docs/USAGE.md stays the place for how things 
 (Only what was checked in the 2026-12 sessions; docs/USAGE.md and the plans below have the detail.)
 
 - Cessna 208 Caravan: FDM data, G1000 and GFC 700 autopilot, failures, cockpit (docs/C208-PLAN.md, docs/C208-DATA.md, docs/C208-AUTOPILOT.md; tests/test_c208_*.gd).
+- Caravan cockpit rework: labelled G1000 panel, padded glareshield, bezels with working NAV/COM/BARO/CRS/RANGE knobs and transfer keys, new yokes, pedals with toe brakes, trim pointer, seats and trim (tools/blender/c208_*.py; tests/test_c208_cockpit_g1000.gd).
 - Clouds: cumulonimbus towers (docs/CLOUD-PLAN.md, world/cloud_tower.gd).
 - Challenges, pilot profiles, logbook and leaderboard (game/training/challenges.json; tests/test_challenge_*.gd, test_logbook*.gd, test_leaderboard*.gd), and the per-flight log in user://flightlogs/ (tools/flightlog.py reads it).
 - A320 overhead: pushbuttons move 2.3 mm, EXT PWR has working AVAIL and ON lights, ground power follows the ramp crew (`ground/gpu_connected`), the EWD N1 command ring (`engines/<n>/n1_cmd`); handbook sections "Electrical power" and "The engine and warning display".

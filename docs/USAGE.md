@@ -1325,6 +1325,14 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - At idle in flight the propeller causes a lot of drag. Land at HIGH IDLE, as the handbook says.
 - The inertial separator (BYPASS) protects the engine from ice, and costs about 3 % power.
 
+**3D cockpit.** A charcoal G1000 panel under a padded glareshield, with printed labels on every switch, key and circuit breaker. Besides the levers, switches and GFC 700 keys, these work by hand:
+
+- On each PFD bezel, the NAV (left) and COM (right) dual knobs tune NAV 1 and COM 1 standby: the outer knob whole MHz, the inner knob kHz. Each wraps on its own, as the real ones do (COM 118.975 up gives 118.000). The key above each swaps active and standby.
+- The CRS/BARO knob: the outer ring sets the altimeter (0.01 inHg a notch, click for 29.92), the inner knob turns the course. RANGE on each PFD and the MFD steps the map range.
+- The toe brakes tip the pedal plates forward, and a pointer beside the trim wheel shows the trim.
+
+The MFD's own NAV and COM knobs, the volume, HDG, ALT and FMS knobs on the bezels and the softkeys do not work. The model is built by `tools/blender/c208_interior.py` from `c208_panel.py` (panel, glareshield, audio and lower panels), `c208_bezel.py` (G1000 bezels), `c208_controls.py` (pedestal, quadrant, overhead), `c208_yoke.py` (yokes and pedals), `c208_afcs.py`, `c208_cabin.py`, `c208_seats.py` and `c208_text.py` (labels and rounded boxes). It has about 75,000 triangles; the C172 cockpit has 58,000 and the A320 96,000.
+
 **Rebuild the data:**
 
 ```bash
@@ -1336,7 +1344,7 @@ tools/.venv/bin/python tools/32_c208_sounds.py       # sounds
 
 `run.sh` does not track these steps, so run them by hand after changing a script.
 
-**Not modelled:** opening doors, rudder trim, de-icing boots, vertical navigation (VNV), WAAS approaches, switch labels. CWS has a key but no button in the 3D cockpit.
+**Not modelled:** opening doors, rudder trim, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
 
 ## 7. World and graphics
 
