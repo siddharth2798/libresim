@@ -167,7 +167,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 03 | `03_imagery_tiles.py` | Imagery tiles. Skips tiles that exist: delete `terrain/img/` to rebuild |
 | 06 | `06_jsbsim_to_json.py [aircraft]` | `aero.json` and `config.json` of an aircraft (committed) |
 | 09 | `09_runways.py` | Runways and taxiways |
-| 11 | `11_landclass.py` | Water and tree masks |
+| 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`) |
 | 12 | `12_outer.py` | The outer terrain ring |
 | 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
 | 13 | `13_airport_ops.py` | Stands, gates, jet bridges and the taxi network |

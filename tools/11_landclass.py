@@ -1,7 +1,7 @@
 """Land-class masks aligned with the imagery tiles (same L/tx/ty, IMG_N px, row 0 = north).
 
 Output data/processed/terrain/lc/<L>/<tx>_<ty>.r8.gz (gzip of raw uint8, IMG_N x IMG_N):
-  255     water (sea from the DEM ~0 m + blue imagery, OSM water polygons)
+  255     water (sea from the DEM ~0 m + blue imagery, OSM water polygons minus their islands, water_polys.py)
   1..200  tree density (vegetation index of the imagery, minus buildings/roads/aeroways)
   0       other
 Level 0 is classified; higher levels are 2x2-downsampled (majority water, mean density).
@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 from building import tags as BT
 import common as c
 import regions as R
+import water_polys as WP
 
 gdal.UseExceptions()
 N = c.IMG_N
@@ -33,7 +34,7 @@ OUT = c.OUT / "terrain" / "lc"
 def load_vectors():
     osm = c.OUT / "osm"
     roads = json.loads((osm / "roads.json").read_text())
-    water = json.loads((osm / "water.json").read_text())
+    water = WP.load(osm / "water.json")
     aero = json.loads((osm / "aeroways.json").read_text())
     return roads, water, aero
 
@@ -67,9 +68,7 @@ def classify(job):
     d = ImageDraw.Draw(canvas)
     tp = lambda pts: [((x - x0) / PX, (y0 + S - y) / PX) for x, y in pts]
     inside = lambda bb: not (bb[2] < x0 or bb[0] > x0 + S or bb[3] < y0 or bb[1] > y0 + S)
-    for w in water:
-        if inside(_bbox(w)):
-            d.polygon(tp(w), fill=2)
+    WP.draw(d, [w for w in water if inside(WP.bbox(w))], tp, fill=2)  # first: islands cut back to 0
     for rd in roads:
         if inside(_bbox(rd["pts"])):
             wid = {"motorway": 3, "trunk": 3, "primary": 2}.get(rd["cls"], 1)
@@ -142,8 +141,7 @@ def classify_corridor(job):
     canvas = Image.new("L", (N, N), 0)  # 1 = no trees, 2 = water
     d = ImageDraw.Draw(canvas)
     tp = lambda pts: [((x - x0) / px, (y0 + size - y) / px) for x, y in pts]
-    for w in water:
-        d.polygon(tp(w), fill=2)
+    WP.draw(d, water, tp, fill=2)  # first: islands cut back to 0
     for a in areas:
         d.polygon(tp(a), fill=1)
     for pts, rwy in lines:
@@ -166,12 +164,13 @@ def main_corridor(region, workers):
     meta = R.load_meta(region)
     img_level = c.REGISTRY[region].img_level
     osm =c.OUT / "osm"
-    water = json.loads((osm / "water.json").read_text()) if (osm / "water.json").exists() else []
-    aero = json.loads((osm / "aeroways.json").read_text()) if (osm / "aeroways.json").exists() else {"lines": [], "areas": []}
+    water = WP.load(osm / "water.json")
+    aero =json.loads((osm / "aeroways.json").read_text()) if (osm / "aeroways.json").exists() else {"lines": [], "areas": []}
     areas = [a["pts"] for a in aero["areas"]]
     lines = [(l["pts"], l["kind"] == "runway") for l in aero["lines"]]
     bb = lambda lst: np.array([_bbox(p) for p in lst]).reshape(-1, 4)
-    wbb, abb, lbb = bb(water), bb(areas), bb([p for p, _ in lines])
+    wbb = np.array([WP.bbox(w) for w in water]).reshape(-1, 4)
+    abb, lbb = bb(areas), bb([p for p, _ in lines])
     print(f"{region}: {len(water)} water polygons, {len(areas)} aeroway areas")
     jobs = []
     for L in meta["levels"]:
