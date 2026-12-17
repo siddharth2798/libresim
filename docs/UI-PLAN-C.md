@@ -109,7 +109,7 @@ Type scale (UI units at 100 % UI scale, 1080p reference):
 Layout, left to right: scrim, wordmark top-left, three large menu words, a row of small links, the Continue card bottom-right, text links top-right.
 
 - **Menu words:** Free flight, Training, Challenges. The selected one is full white with a 6 px accent bar to its left and a one-line description beside it ("Anywhere from Mumbai to Kochi", "2 of 3 lessons · next: Landing", "Best 742 of 1000"). The others are 45 % white.
-- **Small links:** Saved flights, Controls, Options, in a row under the menu words.
+- **Buttons under the words:** Saved flights, Controls, Options, in a row under the menu words. Since 2026-12-18 they are outlined pills (as "Next lesson") and, with the key hint, start where the words' text starts; as plain text links they did not look clickable.
 - **Top right:** Handbook, Credits, Quit as plain text. Quit asks for a second press, as Pause does.
 - **Continue card:** "Fly again" (filled, key R) with the last flight in one line, and "Next lesson" (key C) when a lesson has been flown. Hidden when there is no history, so a first-time player sees only the menu.
 - **Backdrop:** the existing `menu_bg.jpg`, still, with the scrim (D4). No pan and no new image assets.

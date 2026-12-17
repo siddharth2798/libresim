@@ -77,6 +77,35 @@ func test_description_keeps_its_width_so_nothing_moves() -> String:
 	return "" if is_equal_approx(before, after) else "the word's width follows its line: %.0f -> %.0f" % [before, after]
 
 
+## Saved flights, Controls and Options look like buttons (a fill, an outline and room around the text) without taking the one
+## filled button's place, and they and the key hint start where the big words start, at every scale of the screen.
+func test_the_buttons_under_the_words_look_like_buttons_and_line_up() -> String:
+	var h: Control = Home.new()
+	add_child(h)
+	_nodes.append(h)
+	for b in h._links:
+		var s := b.get_theme_stylebox("normal") as StyleBoxFlat
+		if s == null or s.bg_color.a < 0.05 or s.border_width_left < 1 or s.border_color.a < 0.1:
+			return "%s needs a visible fill and outline" % b.text
+		if s.get_margin(SIDE_LEFT) < 12.0 or s.get_margin(SIDE_RIGHT) < 12.0:
+			return "%s needs room between its text and its edge" % b.text
+		if ScenicTheme.is_filled(b):
+			return "%s must stay quieter than the filled Fly again" % b.text
+	for k in [Home.MIN_K, 0.67, 1.0, Home.MAX_K]:
+		h._set_k(k)
+		h.size = Vector2(1180, 620)
+		h.propagate_notification(Container.NOTIFICATION_SORT_CHILDREN)  # lay out now, parents first
+		var x: float = h._words[0]._title.global_position.x
+		for c in [h._links[0], h._hint]:
+			if absf(c.global_position.x - x) > 1.0:
+				return "scale %.2f: '%s' starts at %.0f, the words at %.0f" % [k, c.text, c.global_position.x, x]
+		for i in range(1, h._links.size()):
+			var gap: float = h._links[i].get_global_rect().position.x - h._links[i - 1].get_global_rect().end.x
+			if gap < 6.0:
+				return "scale %.2f: only %.0f units between the buttons" % [k, gap]
+	return ""
+
+
 func _screen() -> Control:
 	_was_skip = Session.skip_menu
 	Session.skip_menu = false

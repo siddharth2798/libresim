@@ -9,6 +9,7 @@ const TITLE := 56  # UI units at scale 1.0 (ScenicTheme.SIZE_MENU_HOME)
 const DESC := 17
 const DESC_W := 340.0  # the description column, so the layout never depends on its text
 const BAR_W := 6.0
+const BAR_GAP := 18.0  # between the bar, the word and its line
 const DIM_ALPHA := 0.55  # an unselected word (large text: at least 3:1 on the home scrim, test_home_screen)
 
 var id := ""
@@ -99,9 +100,15 @@ func set_scale_k(k: float) -> void:
 	_desc.add_theme_font_size_override("font_size", int(DESC * k))
 	_desc.custom_minimum_size.x = DESC_W * k
 	_bar.custom_minimum_size = Vector2(BAR_W * k, TITLE * 0.78 * k)
-	_row.add_theme_constant_override("separation", int(18 * k))
+	_row.add_theme_constant_override("separation", int(BAR_GAP * k))
 	_restyle()
 	_fit()
+
+
+## How far right of the button's edge the word itself starts (the bar and the gap after it): what sits under the words on
+## the home screen lines up with this.
+static func text_indent(k: float) -> int:
+	return int(BAR_W * k) + int(BAR_GAP * k)
 
 
 ## A Button is not a Container: its size is what the row needs.

@@ -1,7 +1,7 @@
 extends VBoxContainer
 ## Start screen, first page (UI plan C, 4.1; docs/UI-PLAN-C.md): three large words on the left over the scenery, Free
 ## flight, Training and Challenges, the selected one lit with a line about it (progress, best score); Saved flights,
-## Controls and Options as quiet links under them; and, bottom right, the Continue card with "Fly again" (the last
+## Controls and Options as outlined pill buttons under them; and, bottom right, the Continue card with "Fly again" (the last
 ## Free-flight setup) and "Next lesson" (data and rules in home_shortcuts.gd), hidden when there is nothing to continue.
 ## Up / Down or 1 / 2 / 3 pick a word, Enter opens it, R and C use the shortcuts; the last choice is remembered
 ## (UserOptions start_mode) and focused next time. A pilot who is new to flying (PilotFlown) finds Training focused and "Start
@@ -34,6 +34,7 @@ var _links: Array[Button] = []
 var _card: PanelContainer  # home_continue.gd
 var _hint: Label
 var _pad: Control
+var _under: MarginContainer  # the buttons and the key hint, indented to where the words' text starts
 var _gap_links: Control
 var _gap_hint: Control
 ## Controls outside the home screen that belong to its Tab ring (the top bar's Handbook / Credits / Quit, set by start_screen.gd):
@@ -62,13 +63,21 @@ func _ready() -> void:
 		w.pressed.connect(func(): choose.emit(m[0]))
 		left.add_child(w)
 		_words.append(w)
+	_under = MarginContainer.new()
+	left.add_child(_under)
+	var under := VBoxContainer.new()
+	under.add_theme_constant_override("separation", 0)
+	_under.add_child(under)
 	_gap_links = Control.new()
-	left.add_child(_gap_links)
+	under.add_child(_gap_links)
 	var links := HBoxContainer.new()
-	links.add_theme_constant_override("separation", 8)
-	left.add_child(links)
+	links.add_theme_constant_override("separation", 10)
+	under.add_child(links)
 	for item in LINKS:
-		var b := _link(item[0])
+		var b := Button.new()
+		b.text = item[0]
+		b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		ScenicTheme.style_pill(b, false)  # outlined, as "Next lesson" on the Continue card
 		b.pressed.connect(func(): open_page.emit(item[1]))
 		links.add_child(b)
 		_links.append(b)
@@ -80,34 +89,14 @@ func _ready() -> void:
 	_card.fly_btn.pressed.connect(_on_fly_again)
 	_card.next_btn.pressed.connect(_on_continue)
 	_gap_hint = Control.new()
-	left.add_child(_gap_hint)
-	_hint = Label.new()  # under the links, aligned with the words; the bottom edge stays free for the credit line
+	under.add_child(_gap_hint)
+	_hint = Label.new()  # under the buttons, aligned with the words; the bottom edge stays free for the credit line
 	_hint.text = HINT
 	_hint.add_theme_color_override("font_color", Color(ScenicTheme.TEXT, 0.7))
-	left.add_child(_hint)
+	under.add_child(_hint)
 	get_viewport().size_changed.connect(_apply_scale)
 	refresh()
 	_apply_scale()
-
-
-## A quiet text link: dim text, a light fill under the mouse, the scenic focus ring.
-func _link(text: String) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color(1, 1, 1, 0.12)
-	hover.set_corner_radius_all(ScenicTheme.RADIUS_ROW)
-	for s in ["normal", "pressed", "disabled"]:
-		var e := StyleBoxEmpty.new()
-		b.add_theme_stylebox_override(s, e)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("focus", ScenicTheme.focus_ring())
-	b.add_theme_font_override("font", ScenicTheme.font("medium"))
-	b.add_theme_color_override("font_color", ScenicTheme.DIM)
-	for k in ["font_hover_color", "font_focus_color", "font_pressed_color"]:
-		b.add_theme_color_override(k, ScenicTheme.TEXT)
-	return b
 
 
 ## Read the history again: the lines beside the words and the Continue card (on every visit: a flight or lesson changes them).
@@ -177,15 +166,19 @@ func _link_focus() -> void:
 ## The home screen follows the room it has, in UI units (the window divided by the UI scale): 1.0 at 1280x720, up to
 ## 1.4 in a bigger window, down to 0.5 when a large UI scale or a small window leaves less than the design size.
 func _apply_scale() -> void:
-	var k := scale_for(get_viewport_rect().size)
+	_set_k(scale_for(get_viewport_rect().size))
+
+
+func _set_k(k: float) -> void:
 	_pad.custom_minimum_size.x = PAD_LEFT * k
+	_under.add_theme_constant_override("margin_left", Word.text_indent(k))
 	_gap_links.custom_minimum_size.y = 28.0 * k
 	_gap_hint.custom_minimum_size.y = 18.0 * k
 	for w in _words:
 		w.set_scale_k(k)
 	for b in _links:
-		b.add_theme_font_size_override("font_size", int(18 * k))
-		b.custom_minimum_size = Vector2(0, 40.0 * k)
+		b.add_theme_font_size_override("font_size", int(16 * k))
+		b.custom_minimum_size = Vector2(0, 42.0 * k)
 	_card.set_scale_k(k)
 	_hint.add_theme_font_size_override("font_size", int(14 * k))
 
@@ -196,7 +189,7 @@ static func scale_for(units: Vector2) -> float:
 	return clampf(minf(units.y / 720.0, (units.x - MARGIN_X) / DESIGN_W), MIN_K, MAX_K)
 
 
-## The big word of `mode` ("flight" | "training" | "challenges") and the quiet links, for the welcome tour.
+## The big word of `mode` ("flight" | "training" | "challenges") and the buttons under the words, for the welcome tour.
 func word(mode: String) -> Button:
 	return _words[maxi(MODES.map(func(m): return m[0]).find(mode), 0)]
 

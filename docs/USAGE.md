@@ -260,7 +260,7 @@ This section is a summary. The [handbook](site/index.html) explains each screen 
 
 The game first asks **who is flying**. Add a pilot, or pick one and press Enter. Each pilot has their own keys, scores, saved flights and logbook (see [Pilots](#pilots)). A new pilot is asked "Have you flown before?", which only sets where things start, and gets a short tour. Options → Training aids → First steps plays the opening and the tour again.
 
-**Home** offers Free flight, Training and Challenges. Click one, or press 1, 2 or 3. Below them are Saved flights, Controls and Options; the top bar has Handbook, Credits and Quit (press Quit twice). When there is something to continue, a card lets you fly your last setup again (R) or start the next lesson (C).
+**Home** offers Free flight, Training and Challenges. Click one, or press 1, 2 or 3. Below them are the Saved flights, Controls and Options buttons; the top bar has Handbook, Credits and Quit (press Quit twice). When there is something to continue, a card lets you fly your last setup again (R) or start the next lesson (C).
 
 **Free flight** opens on a map with a side panel of four numbered steps. **Next** at the bottom of the panel goes to the next step and **Back** to the one before; on the last step Next becomes **Fly**. A step you have been past gets a tick. Every step starts at a sensible value, so you can click any step, or press **Fly** (bottom left) at any time. You can also pick an airport, runway or stand on the map itself.
 
