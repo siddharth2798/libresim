@@ -143,7 +143,7 @@ func test_the_card_fits_the_install() -> String:
 			["idle", "macos", true, "9.9.8", "rolled_back"]]:
 		if UpdateCard.view_for(c[0], c[1], c[2], c[3]) != c[4]:
 			return "%s" % [c]
-	if UpdateCard.left_text(10, 100, 1.0) != "less than a minute left" or UpdateCard.left_text(1, 600, 1.0) != "about 10 min left" or UpdateCard.left_text(0, 5, 9.0) != "":
+	if UpdateCard.left_text(100_000, 1e4) != "less than a minute left" or UpdateCard.left_text(6_000_000, 1e4) != "about 10 min left" or UpdateCard.left_text(5, 0.0) != "":
 		return "time left"
 	return ""
 

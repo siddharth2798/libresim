@@ -10,8 +10,6 @@ signal closed
 const COMMANDS := "git pull\n./run.sh"
 
 var view := ""
-var _t0 := 0
-var _from := -1
 
 
 func _ready() -> void:
@@ -122,7 +120,6 @@ func _why_by_hand() -> String:
 func _progress(v: VBoxContainer, ver: String) -> void:
 	head(v, "download", "Downloading %s" % ver, "Paused while you fly." if view == "held" else "")
 	bar(v)
-	_from = -1
 	_on_progress(Updates.done, int(Updates.plan.get("bytes", 1)))
 	add(v, "Keep downloading in the background", false, _close, true)
 	add(v, "Cancel download", false, func():
@@ -133,11 +130,9 @@ func _progress(v: VBoxContainer, ver: String) -> void:
 func _on_progress(done: int, total: int) -> void:
 	if not view in ["downloading", "held"]:
 		return
-	if _from < 0:
-		_from = done
-		_t0 = Time.get_ticks_msec()
-	set_bar(done / maxf(total, 1.0), UpdateFeed.part_text(done, total),
-		left_text(done - _from, total - done, (Time.get_ticks_msec() - _t0) / 1000.0))
+	var runs := view == "downloading"
+	set_bar(done / maxf(total, 1.0), flow_text(done, total, Updates.speed) if runs else UpdateFeed.part_text(done, total),
+		left_text(total - done, Updates.speed) if runs else "")
 
 
 func _notes(v: VBoxContainer) -> void:

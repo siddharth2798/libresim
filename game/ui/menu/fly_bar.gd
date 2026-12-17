@@ -18,7 +18,7 @@ var _lacks := ""  # the departure's missing region
 
 
 func _ready() -> void:
-	Scenery.progressed.connect(func():
+	Scenery.stepped.connect(func():
 		if _lacks != "":
 			fly_btn.text = "↓  " + RegionMark.button_text(_lacks))
 

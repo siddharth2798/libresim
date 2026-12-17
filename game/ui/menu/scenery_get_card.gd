@@ -11,8 +11,6 @@ var wanted: Array = []
 var continues := false  # something goes on when they are in (a saved flight): the button says so
 var reason := ""
 var back_text := "Back"
-var _t0 := 0
-var _from := -1
 
 
 static func make(list: Array, why: String, back: String, what: SceneryInstall = null) -> SceneryGetCard:
@@ -67,7 +65,6 @@ func _build() -> void:
 	else:
 		head(v, "download", "Getting %s" % names, "Waiting while you fly." if loader.state == "held" else "")
 		bar(v)
-		_from = -1
 		_show_progress()
 		add(v, "Keep going in the background", false, func(): closed.emit(), true)
 		if loader.state == "paused":
@@ -101,9 +98,7 @@ func _show_progress() -> void:
 	if loader.state in ["checking", "unpacking"]:
 		set_bar(loader.part(r), "Checked. Unpacking." if loader.state == "unpacking" else "Checking the download.", "%d %%" % int(100.0 * loader.part(r)))
 		return
-	if _from < 0:
-		_from = loader.done
-		_t0 = Time.get_ticks_msec()
-	var where := UpdateFeed.part_text(loader.done, total)
+	var runs := loader.state == "downloading"
+	var where := flow_text(loader.done, total, loader.speed) if runs else UpdateFeed.part_text(loader.done, total)
 	set_bar(loader.part(r), where if r in wanted else "%s first: %s" % [SceneryRegions.label(r), where],
-		left_text(loader.done - _from, total - loader.done, (Time.get_ticks_msec() - _t0) / 1000.0))
+		left_text(total - loader.done, loader.speed) if runs else "")

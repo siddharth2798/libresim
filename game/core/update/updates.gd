@@ -19,6 +19,7 @@ var state := "idle"
 var release := {}  # UpdateFeed.read of the newest version, {} = none newer
 var plan := {}
 var done := 0  # bytes of the plan on disk
+var speed := 0.0  # bytes/s, 0 = nothing comes in
 var error := ""
 var note := ""  # what the last check found, for Options
 var rolled_back := ""  # the version that did not start, told once
@@ -200,6 +201,7 @@ func download() -> void:
 	_dl.hold = in_flight
 	_dl.progressed.connect(func(n):
 		done = n
+		speed = _dl.rate.per_s()
 		progressed.emit(n, int(plan.bytes)))
 	_dl.held.connect(func(on): _set_state("held" if on else "downloading"))
 	_dl.finished.connect(_downloaded)

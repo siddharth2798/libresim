@@ -7,7 +7,8 @@ extends Node
 ##   state: idle | downloading | paused | held (a flight is on) | checking | unpacking | failed | full | wrong (a brought file)
 
 signal changed  # state, queue or what is installed
-signal progressed
+signal progressed  # ten times a second while something comes in
+signal stepped  # the same, once for every whole percent: for what is dear to draw
 signal arrived(region: String)
 signal removed(region: String)
 
@@ -18,7 +19,9 @@ var state := "idle"
 var error := ""
 var queue: Array = []  # regions still to come; the first is being worked on
 var done := 0  # bytes of the first region's download on disk
+var speed := 0.0  # bytes/s, 0 = nothing comes in
 var unpacked := 0.0  # 0..1
+var _percent := -1
 var _dl: UpdateDownload
 var _task := -1
 var _timer: Timer
@@ -191,7 +194,8 @@ func _next() -> void:
 	_dl.hold = in_flight
 	_dl.progressed.connect(func(n):
 		done = n
-		progressed.emit())
+		speed = _dl.rate.per_s()
+		_tell())
 	_dl.held.connect(func(on): _set_state("held" if on else "downloading"))
 	_dl.checking.connect(func(): _set_state("checking"))
 	_dl.finished.connect(_downloaded)
@@ -200,7 +204,16 @@ func _next() -> void:
 	_dl.start(SceneryStore.pack(queue[0]).files, _dir(queue[0]))
 
 
+func _tell() -> void:
+	progressed.emit()
+	var p := int(100.0 * part(queue[0])) if not queue.is_empty() else -1
+	if p != _percent:
+		_percent = p
+		stepped.emit()
+
+
 func _stop() -> void:
+	speed = 0.0
 	if _dl != null:
 		_dl.stop()
 		_dl.queue_free()
@@ -254,7 +267,7 @@ func _unpack(region: String, files: Array, brought: Dictionary) -> void:
 func _look() -> void:
 	if not queue.is_empty():
 		unpacked = clampf(SceneryFiles.count_lines(_list()) / maxf(float(SceneryStore.pack(queue[0]).get("count", 1)), 1.0), 0.0, 1.0)
-		progressed.emit()
+		_tell()
 
 
 func _unpacked(out: Array, region: String, brought: Dictionary) -> void:

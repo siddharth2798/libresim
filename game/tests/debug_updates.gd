@@ -57,6 +57,7 @@ func _state(st: String) -> void:
 	Updates.release = {"version": "0.2.0", "notes": NOTES, "page": UpdateFeed.REPO + "/releases"}
 	Updates.plan = {"files": [], "bytes": 410_000_000, "packs": []}
 	Updates.done = 254_000_000 if st == "downloading" else 0
+	Updates.speed = 12.4e6
 	Updates.error = UpdateDownload.DAMAGED if st == "failed" else ""
 	Updates.note = "Version 0.2.0 is out."
 	Updates.state = st
@@ -65,6 +66,6 @@ func _state(st: String) -> void:
 
 func _shot(name_: String) -> void:
 	await get_tree().create_timer(0.5).timeout
-	await RenderingServer.frame_post_draw
+	RenderingServer.force_draw(false)  # frame_post_draw never comes while another window covers this one
 	get_viewport().get_texture().get_image().save_png(_out.path_join(name_ + ".png"))
 	print("saved ", name_)

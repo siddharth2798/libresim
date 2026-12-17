@@ -1609,6 +1609,8 @@ A packaged game comes without scenery and installs it by region. A source folder
 **How it works:**
 
 - **Download.** Each region has its own GitHub release, `scenery-<region>-<id>`. A download waits during a flight and goes on after a pause, a lost connection or a restart. It never starts by itself, and with the internet switched off an unfinished one stays paused.
+- **Progress.** The line under a region reads `214 of 682 MB · 12.4 MB/s · less than a minute left` and moves up to ten times a second. The speed is the average of the last 5 seconds. "Connecting…" means that nothing is coming in right now.
+- **One connection.** A file comes over one connection that stays open (`core/update/download_stream.gd`, on its own thread) and is written as it arrives. A server address that does not answer is given up after 5 seconds (`network/limits/tcp/connect_timeout_seconds` in `project.godot`; Godot's own limit is 30). After 20 seconds without data the game connects again. On 2026-12-17 one of the four addresses of GitHub's file server did not answer from Mumbai; the old downloader connected again for every 16 MB and waited about 30 seconds each time.
 - **Brought files.** "I have the file" takes the same files from another computer, several at once if you like.
 - **Checks.** Every file must match its size and SHA-256. A region counts as installed only when its last file is in place. A move that was interrupted is finished at the next start.
 - **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder while nothing is installed and the disk is full (`user://scenery.cfg`).
@@ -1622,11 +1624,11 @@ The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` t
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
-- **Download.** It continues after a lost connection or a restart, and waits while you fly. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
+- **Download.** It shows the speed and the time left, continues after a lost connection or a restart, and waits while you fly. It uses the same downloader as the scenery. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
 - **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.
 
-The code is in `core/update/`. Test it with `python3 tools/package/test_update_swap.py` and `python3 tools/package/test_update_flow.py`. Not yet tried: updating an app that was downloaded with a browser and then allowed in System Settings.
+The code is in `core/update/`. Test it with `test_updates.gd`, `test_update_download.gd` (the downloader against a server on this computer, `tests/download_server.gd`), `python3 tools/package/test_update_swap.py` and `python3 tools/package/test_update_flow.py`. Not yet tried: updating an app that was downloaded with a browser and then allowed in System Settings.
 
 ## 9. Models and licences
 

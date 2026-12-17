@@ -47,7 +47,7 @@ func _init() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	custom_minimum_size = Vector2(320, 240)
 	resized.connect(func(): view.size = size)
-	for s in [Scenery.changed, Scenery.progressed]:  # the download symbol, and new land when a region comes in
+	for s in [Scenery.changed, Scenery.stepped]:  # the download symbol, and new land when a region comes in
 		s.connect(_on_scenery)
 
 

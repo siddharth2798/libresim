@@ -38,8 +38,11 @@ func _first_start() -> void:
 	s.card.rows.kerala.set_mark("on")
 	s.card.rows.kerala.toggled.emit(true)
 	await _shot("1_pick")
-	s.loader.done = 300_000_000
+	s.loader.done = 214_000_000
 	s.loader.get_regions(["mumbai_pune", "kerala"])
+	await _shot("2_connecting")
+	s.loader.speed = 12.4e6
+	s.loader._tell()
 	await _shot("2_downloading")
 	_fx.put("mumbai_pune")
 	s.loader._next()
@@ -83,7 +86,24 @@ func _menus() -> void:
 	Scenery.changed.emit()
 	start._fly()
 	await _shot("6_get")
+	Scenery.queue = ["konkan_goa", "kerala"]  # the longest line: another region comes first
+	Scenery.done = 300_000_000
+	Scenery.speed = 0.2e6
+	Scenery.state = "downloading"
+	Scenery.changed.emit()
+	await _shot("6_getting_first")
+	Scenery.queue = ["kerala"]
+	Scenery.speed = 12.4e6
+	Scenery.changed.emit()
+	await _shot("6_getting")
 	start.scenery_gate._close_card()
+	start.go("options")
+	start.screen("options").pages[0].tabs.select("scenery")
+	await _shot("6_options")
+	start.go("flight")
+	Scenery.queue = []
+	Scenery.speed = 0.0
+	Scenery.state = "idle"
 	_fx.put("kerala")
 	Scenery.changed.emit()
 	Session.setup.route = {"dest": "VABB", "wps": []}

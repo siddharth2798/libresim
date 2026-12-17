@@ -16,6 +16,7 @@ var _how := OS.get_environment("UPDATE_HOW")
 var _regions := Array(OS.get_environment("SCENERY_REGIONS").split(",", false))
 var _install: SceneryInstall
 var _paused := false
+var _steps := {}  # the different numbers the screens were told while downloading
 
 
 func _ready() -> void:
@@ -46,6 +47,8 @@ func _scenery() -> void:
 	_install.arrived.connect(func(r): print("FLOW arrived %s" % r))
 	_install.changed.connect(_scenery_moved)
 	_install.progressed.connect(func():
+		if _install.state == "downloading":
+			_steps[_install.done] = true
 		if _how == "pause" and not _paused and _install.state == "downloading" and _install.done > 0:
 			_paused = true
 			_install.pause.call_deferred())
@@ -93,6 +96,7 @@ func _moved() -> void:
 
 
 func _end(code: int) -> void:
+	print("FLOW steps %d" % _steps.size())
 	get_tree().quit(code)
 
 

@@ -29,6 +29,9 @@ window/vsync/vsync_mode=1
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
+[network]
+limits/tcp/connect_timeout_seconds=5
+
 [physics]
 common/physics_ticks_per_second=120
 

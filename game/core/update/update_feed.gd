@@ -91,6 +91,13 @@ static func part_text(done: int, total: int) -> String:
 	return "%.1f of %s" % [done / 1e9, size_text(total)] if total >= 1_000_000_000 else "%d of %s" % [roundi(done / 1e6), size_text(total)]
 
 
+## "12.4 MB/s", "640 KB/s"; "" when next to nothing comes in.
+static func speed_text(per_s: float) -> String:
+	if per_s < 1000.0:
+		return ""
+	return "%.1f MB/s" % (per_s / 1e6) if per_s >= 999_500.0 else "%d KB/s" % roundi(per_s / 1e3)
+
+
 static func size_text(bytes: int) -> String:
 	if bytes >= 1_000_000_000:
 		return "%.1f GB" % (bytes / 1e9)

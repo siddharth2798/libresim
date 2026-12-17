@@ -60,7 +60,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	Scenery.changed.connect(_on_scenery)
-	Scenery.progressed.connect(_on_scenery)
+	Scenery.stepped.connect(_on_scenery)
 
 
 func _on_scenery() -> void:

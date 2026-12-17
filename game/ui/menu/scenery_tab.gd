@@ -119,9 +119,13 @@ func _progress() -> void:
 			"installed": row.set_texts(UpdateFeed.size_text(int(SceneryStore.pack(r).bytes)), "on disk", "Installed · always included" if r == SceneryRegions.starter() else "Installed")
 			"missing": row.set_texts(size_, "to download", about)
 			"waiting": row.set_texts(size_, "comes next", about)
-			"loading": row.set_texts("%d %%" % int(100.0 * Scenery.part(r)), "", UpdateFeed.part_text(Scenery.done, SceneryStore.download_bytes(r)))
+			"loading": row.set_texts("%d %%" % int(100.0 * Scenery.part(r)), "", _coming(SceneryStore.download_bytes(r)))
 			"unpacking": row.set_texts("%d %%" % int(100.0 * Scenery.part(r)), "", "Unpacking" if Scenery.state == "unpacking" else "Checking")
 	map.states = states
+
+
+func _coming(total: int) -> String:
+	return StepCard.flow_line(Scenery.done, total, Scenery.speed) if Scenery.state == "downloading" else UpdateFeed.part_text(Scenery.done, total)
 
 
 func _ask_for(r: String) -> void:

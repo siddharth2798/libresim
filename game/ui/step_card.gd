@@ -106,11 +106,23 @@ func set_bar(part: float, left: String, right: String) -> void:
 		_right_l.text = right
 
 
-## "about 3 min left" from `got` bytes in the last `s` seconds; "" before there is anything to go by (pure, tested).
-static func left_text(got: int, rest: int, s: float) -> String:
-	if got <= 0 or s < 1.0:
+## "214 of 682 MB · 12.4 MB/s" of a running download; "Connecting…" while nothing comes in (pure, tested).
+static func flow_text(done: int, total: int, per_s: float) -> String:
+	var speed := UpdateFeed.speed_text(per_s)
+	return UpdateFeed.part_text(done, total) + " · " + (speed if speed != "" else "Connecting…")
+
+
+## The same with the time left, for a line of its own (pure, tested).
+static func flow_line(done: int, total: int, per_s: float) -> String:
+	var left := left_text(total - done, per_s)
+	return flow_text(done, total, per_s) + (" · " + left if left != "" else "")
+
+
+## "about 3 min left" for `rest` bytes; "" while nothing comes in (pure, tested).
+static func left_text(rest: int, per_s: float) -> String:
+	if per_s < 1000.0:
 		return ""
-	var t := rest / (got / s)
+	var t := rest / per_s
 	return "less than a minute left" if t < 60.0 else "about %d min left" % roundi(t / 60.0)
 
 

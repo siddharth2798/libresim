@@ -13,9 +13,6 @@ var picked: Array = []  # the ticked regions, the starter first
 var rows := {}  # region -> RegionRow, of the step shown
 var map: CoastMap
 var sum: Label
-var _t0 := 0
-var _from := -1
-var _of := ""  # the region the speed is measured on
 
 
 func _ready() -> void:
@@ -156,23 +153,18 @@ func _show_progress() -> void:
 		var first: bool = not loader.queue.is_empty() and loader.queue[0] == r
 		row.set_mark("dl" if first else "")
 		row.set_part(loader.part(r) if first else -1.0)
-		row.set_texts("%d %%" % int(100.0 * loader.part(r)) if first else UpdateFeed.size_text(total), "", _doing(r, first, total))
+		row.set_texts("%d %%" % int(100.0 * loader.part(r)) if first else UpdateFeed.size_text(total), "", _doing(first, total))
 	map.states = states
 
 
-func _doing(region: String, first: bool, total: int) -> String:
+func _doing(first: bool, total: int) -> String:
 	if not first:
 		return "Comes next"
 	match loader.state:
 		"paused": return "Paused at %s" % UpdateFeed.part_text(loader.done, total)
 		"checking": return "Checking the download"
 		"unpacking": return "Unpacking"
-	if _of != region:
-		_of = region
-		_from = loader.done
-		_t0 = Time.get_ticks_msec()
-	var left := left_text(loader.done - _from, total - loader.done, (Time.get_ticks_msec() - _t0) / 1000.0)
-	return UpdateFeed.part_text(loader.done, total) + (" · " + left if left != "" else "")
+	return flow_line(loader.done, total, loader.speed) if loader.state == "downloading" else UpdateFeed.part_text(loader.done, total)
 
 
 ## A row with the small map at the left; returns the column for the region rows.

@@ -1,6 +1,6 @@
 extends Node
 ## Updates without a network (core/update/, core/internet.gd): versions, the signed release list, what an install downloads,
-## how an install is recognised, resuming a download, and what the game does after a swap. The swap itself is
+## how an install is recognised, and what the game does after a swap. The download is tests/test_update_download.gd, the swap
 ## tools/package/test_update_swap.py. Scratch folder only: never the player's user://updates.
 
 const DIR := "user://updates_test"
@@ -161,28 +161,6 @@ func test_install_kinds() -> String:
 			return "%s must never be replaced" % d.kind
 	var moved := UpdateInstall.detect(false, "macOS", "/private/var/folders/x/AppTranslocation/Y/d/libresim.app/Contents/MacOS/libresim", "", "")
 	return "" if moved.moved and not UpdateInstall.replaceable(moved) else "a translocated Mac app cannot replace itself"
-
-
-func test_download_goes_on_where_it_stopped() -> String:
-	if UpdateDownload.piece(0, 250, 100) != [0, 99] or UpdateDownload.piece(200, 250, 100) != [200, 249] or UpdateDownload.piece(250, 250, 100) != []:
-		return "pieces: %s %s" % [UpdateDownload.piece(0, 250, 100), UpdateDownload.piece(200, 250, 100)]
-	for c in [[206, 100, true], [200, 100, false], [206, 99, false], [416, 0, false]]:
-		if UpdateDownload.reply_ok(c[0], c[1], [0, 99], 250) != c[2]:
-			return "reply %s" % [c]
-	if not UpdateDownload.reply_ok(200, 250, [0, 249], 250):
-		return "a small file may come whole"
-	_begin()
-	var body := "0123456789".to_utf8_buffer()
-	var path := DIR.path_join("f.bin")
-	UpdateDownload._append(path + ".part", body.slice(0, 6))
-	UpdateDownload._append(path + ".part", body.slice(6))
-	if UpdateDownload._verify(path, "0123456789".sha256_text()) != "" or FileAccess.get_file_as_bytes(path) != body:
-		return "two pieces should make the file"
-	UpdateDownload._append(path + "2.part", body)
-	var why := UpdateDownload._verify(path + "2", SHA)
-	if why != UpdateDownload.DAMAGED or FileAccess.file_exists(path + "2") or FileAccess.file_exists(path + "2.part"):
-		return "a file with another SHA-256 must be deleted (%s)" % why
-	return ""
 
 
 func test_a_newer_version_shows_until_skipped() -> String:

@@ -33,13 +33,16 @@ GODOT = Path(os.environ.get("GODOT", Path.home() / ".local/bin/godot"))
 V = "99.0.0"
 NEW = '#!/bin/sh\necho "{v} $*" >> "{log}"\n[ "$(cat "{state}")" = "trying {v}" ] && echo "started {v}" > "{state}"\nsleep 1\n'
 PROGRAM = {"macos": "Contents/MacOS/libresim", "tar": "libresim.sh"}
-BIG = 20_000_000  # more than one 16 MB piece
+BIG = 20_000_000
+STEP = 1_000_000  # bytes between two pauses of a slow server
 BASE, SOUTH = "mumbai_pune", "kerala"
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
     folder: Path
-    drops = 0  # answer this many piece requests with an error first
+    drops = 0  # answer this many requests that go on in a file with an error first
+    cut = 0  # hang up after this many bytes of a file, once
+    pace = 0.0  # s of pause after every STEP
     seen: list = []
 
     def do_GET(self):
@@ -61,7 +64,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_response(200)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
-        self.wfile.write(raw)
+        if rng and 0 < Handler.cut < len(raw):
+            raw, Handler.cut = raw[:Handler.cut], 0
+        try:
+            for i in range(0, len(raw), STEP):
+                self.wfile.write(raw[i:i + STEP])
+                time.sleep(Handler.pace)
+        except OSError:
+            pass  # the game paused
 
     def log_message(self, *_a):
         pass
@@ -103,7 +113,7 @@ class Flow(unittest.TestCase):
         self.log, self.dl, self.store = self.w / "runs.txt", self.w / "down loads", self.w / "game data" / "scenery"
         self.state = self.dl / "state"
         self.need = self.rel / "scenery-need.json"
-        Handler.folder, Handler.drops, Handler.seen = self.rel, 0, []
+        Handler.folder, Handler.drops, Handler.cut, Handler.pace, Handler.seen = self.rel, 0, 0, 0.0, []
 
     def install(self, kind):
         t = self.w / "installed" / ("libresim.app" if kind == "macos" else "libresim.AppImage" if kind == "appimage" else "libresim")
@@ -202,13 +212,22 @@ class Flow(unittest.TestCase):
 
     def test_download_goes_on_after_pause_and_lost_connection(self):
         self.scenery(big=2 * BIG)
-        Handler.drops = 1
+        Handler.drops, Handler.pace = 1, 0.04  # 40 MB in 1.6 s
         code, out = self.run_game("pause", regions=[SOUTH])
         self.assertEqual(code, 0, out)
         self.assertIn("FLOW paused", out)
         self.assertEqual(self.tile(SOUTH), "kerala")
         first = [s for s in Handler.seen if s[1] and s[1].startswith("bytes=0-")]
         self.assertEqual(len(first), 1, "nothing is downloaded twice")
+
+    def test_the_numbers_move_all_the_time_over_one_connection(self):
+        self.scenery(big=2 * BIG)
+        Handler.pace = 0.04
+        code, out = self.run_game("scenery", regions=[SOUTH])
+        self.assertEqual(code, 0, out)
+        steps = int(out.split("FLOW steps ")[1].split()[0])
+        self.assertGreaterEqual(steps, 8, "the player sees it move, not a jump every 16 MB")
+        self.assertEqual(len([s for s in Handler.seen if s[1]]), 1, f"one request for the whole file: {Handler.seen}")
 
     def test_brought_files_in_any_order_and_the_wrong_one(self):
         n = self.scenery(big=BIG, limit=8_000_000)
@@ -284,17 +303,17 @@ class Flow(unittest.TestCase):
         self.assertIn(f"FLOW installed {BASE}", out)
         self.assertEqual((self.tile(BASE), self.ids()), ("old", {BASE: old[BASE]["id"]}))
 
-    def test_lost_connection_goes_on_with_the_next_piece(self):
+    def test_lost_connection_goes_on_where_it_stopped(self):
         self.scenery()
         self.get(BASE)
         self.release()
-        Handler.drops, Handler.seen = 2, []
+        Handler.cut, Handler.drops, Handler.seen = BIG // 2, 2, []
         code, out = self.run_game("restart", "tar", self.install("tar"))
         self.assertEqual(code, 0, out)
         self.wait_state(f"started {V}")
         ranges = [s[1] for s in Handler.seen if s[1]]
-        self.assertEqual(sum(r.startswith("bytes=0-") for r in ranges), 1, f"the first piece is fetched once: {ranges}")
-        self.assertEqual(len(ranges), 4, f"two errors, then the rest: {ranges}")
+        self.assertEqual(sum(r.startswith("bytes=0-") for r in ranges), 1, f"the first half is fetched once: {ranges}")
+        self.assertEqual(len(ranges), 4, f"half of it, two errors, then the rest: {ranges}")
 
     def test_when_i_quit_swaps_and_starts_nothing(self):
         self.scenery()
