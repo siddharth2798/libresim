@@ -5,6 +5,7 @@ Output data/processed/terrain/lc/<L>/<tx>_<ty>.r8.gz (gzip of raw uint8, IMG_N x
   1..200  tree density (vegetation index of the imagery, minus buildings/roads/aeroways)
   0       other
 Level 0 is classified; higher levels are 2x2-downsampled (majority water, mean density).
+Heights are read as step 02 made them, before the airport fixes of step 17 (raw_heights.py).
 Run after 02, 03 (needs s2.tif), 04. Flags: --region mumbai_pune | konkan_kerala | all (default
 all), --workers N (default 10).
 konkan_kerala: levels >= CORRIDOR_IMG_LEVEL are classified from the 20 m corridor imagery (over
@@ -22,6 +23,7 @@ from PIL import Image, ImageDraw
 
 from building import tags as BT
 import common as c
+import raw_heights
 import regions as R
 import water_polys as WP
 
@@ -57,8 +59,7 @@ def classify(job):
     # heights at pixel centres from the level-0 DEM tile
     meta = json.loads((c.OUT / "terrain" / "meta.json").read_text())
     n = meta["tile_n"]
-    hp = c.OUT / "terrain" / "h" / "0" / f"{tx}_{ty}.r16"
-    h = np.fromfile(hp, "<u2").reshape(n + 1, n + 1) * meta["h_scale"] + meta["h_offset"]
+    h = np.fromfile(raw_heights.path(0, tx, ty), "<u2").reshape(n + 1, n + 1) * meta["h_scale"] + meta["h_offset"]
     jj = (N - 1 - np.arange(N) + 0.5) * PX / c.DEM_RES  # row 0 = north
     ii = (np.arange(N) + 0.5) * PX / c.DEM_RES
     hgrid = h[np.clip(np.round(jj).astype(int), 0, n)][:, np.clip(np.round(ii).astype(int), 0, n)]
@@ -134,7 +135,7 @@ def classify_corridor(job):
                    resampleAlg="average", srcNodata=0, dstNodata=0)
     rgb = np.dstack([ds.GetRasterBand(b).ReadAsArray() for b in (1, 2, 3)]).astype(np.float32) / 255.0
     n = c.TILE_N
-    h = np.fromfile(R.T / "h" / str(level) / f"{tx}_{ty}.r16", "<u2").reshape(n + 1, n + 1) * c.H_SCALE + c.H_OFFSET
+    h = np.fromfile(raw_heights.path(level, tx, ty), "<u2").reshape(n + 1, n + 1) * c.H_SCALE + c.H_OFFSET
     jj = np.clip(np.round((N - 1 - np.arange(N) + 0.5) * n / N).astype(int), 0, n)  # row 0 = north
     ii = np.clip(np.round((np.arange(N) + 0.5) * n / N).astype(int), 0, n)
     sea = h[jj][:, ii] <= 0.3

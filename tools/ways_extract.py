@@ -5,7 +5,8 @@ roads, tracks and river / stream / canal centrelines. One pass over both Geofabr
 (osm_regions.iter_osm de-duplicates them) writes the cache
   data/processed/osm/ways.npz  pts float32 (N, 2) world metres, off int64 (W+1), kind uint8 (W), bridge uint8 (W)
 kind codes are WAY_KINDS indices. Tunnels, culverts and underground ways are dropped; bridges are
-kept (flag) so roads can cross water. The cache is reused unless --refresh-osm.
+kept (flag) so roads can cross water. The cache is reused while the OSM files, the regions and this code are the same
+(made_from.py); --refresh-osm reads them again.
 """
 import time
 
@@ -13,6 +14,7 @@ import numpy as np
 import osmium
 
 import common as c
+import made_from as MF
 import osm_regions as R
 
 CACHE = c.OUT / "osm" / "ways.npz"
@@ -72,8 +74,10 @@ def extract():
 
 
 def load(refresh=False):
-    """-> dict of arrays (pts, off, kind, bridge); extracts first when the cache is missing."""
-    if refresh or not CACHE.exists():
+    """-> dict of arrays (pts, off, kind, bridge); extracts first when the OSM files, the regions or this code changed."""
+    current, done = MF.extract_is_current("ways_extract", __file__, CACHE, R.PBFS + MF.REGION_FILES)
+    if refresh or not current:
         extract()
+        done()
     with np.load(CACHE) as z:
         return {k: z[k] for k in z.files}

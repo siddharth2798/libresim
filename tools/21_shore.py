@@ -9,7 +9,8 @@ For every land-class tile with water (terrain/lc/<L>/<tx>_<ty>.r8.gz, 255 = wate
        100-130, narrow river ~20)
 The mask is first mosaicked with the 8 neighbouring tiles of the same level (edge-replicated where
 missing), so there is no seam at tile borders. Tiles without water get no file (the game falls back
-to "deep, open"). Run after 11 / 12 / 17 (final lc masks). Flags: --workers N, --force.
+to "deep, open"). Run after 11 / 12 / 17 (final lc masks). A tile is made again when the water in or around it
+changed, or this script (made_from.py). Flags: --workers N, --force (all of them).
 """
 import argparse
 import gzip
@@ -20,6 +21,7 @@ import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter, zoom
 
 import common as c
+import made_from as MF
 
 N = c.IMG_N
 LC = c.OUT / "terrain" / "lc"
@@ -87,15 +89,17 @@ def runs(w, step_m):
 
 
 def make_tile(job):
-    level, tx, ty, force = job
-    dst = SD / str(level) / f"{tx}_{ty}.rg8.gz"
-    if dst.exists() and not force:
-        return level, tx, ty, -1
+    level, tx, ty, before = job
+    dst = path_of(f"{level}:{tx}_{ty}")
     px = c.TILE_SIZE * 2 ** level / N
     pad = int(min(N, FETCH_M / px + 2)) // 4 * 4  # a multiple of the coarse factor (<= 4)
     A = mosaic(level, tx, ty, pad)
+    now = MF.fingerprint(A.shape, np.packbits(A))  # the water here and around it is all a tile is made from
+    if MF.unchanged(before, now, dst):
+        return level, tx, ty, -1, now, dst.exists()
     if not A.any():
-        return level, tx, ty, 0
+        dst.unlink(missing_ok=True)
+        return level, tx, ty, 0, now, False
     sp = min(pad, int(160 / px) + 4)  # the signed distance only reaches +-128 m
     S = A[pad - sp:pad + N + sp, pad - sp:pad + N + sp]
     if S.all():
@@ -119,7 +123,12 @@ def make_tile(job):
     tmp = dst.with_name(dst.name + ".part")
     tmp.write_bytes(gzip.compress(out.tobytes(), 6))
     tmp.replace(dst)
-    return level, tx, ty, dst.stat().st_size
+    return level, tx, ty, dst.stat().st_size, now, True
+
+
+def path_of(key):
+    level, tile = key.split(":")
+    return SD / level / f"{tile}.rg8.gz"
 
 
 def main():
@@ -129,17 +138,19 @@ def main():
     ap.add_argument("--only", help="comma list of level:tx_ty (testing)")
     args = ap.parse_args()
     t0 = time.time()
+    made = MF.Made("21_shore", __file__, args.force)
     jobs = []
     for d in sorted(LC.iterdir(), key=lambda p: int(p.name)):
         (SD / d.name).mkdir(parents=True, exist_ok=True)
         for f in d.glob("*.r8.gz"):
             tx, ty = map(int, f.name[:-6].split("_"))
-            jobs.append((int(d.name), tx, ty, args.force))
+            jobs.append((int(d.name), tx, ty, made.before(f"{d.name}:{tx}_{ty}")))
     if args.only:
         want = set(args.only.split(","))
         jobs = [j for j in jobs if f"{j[0]}:{j[1]}_{j[2]}" in want]
     with ProcessPoolExecutor(args.workers) as ex:
         res = list(ex.map(make_tile, jobs, chunksize=2))
+    made.done({f"{r[0]}:{r[1]}_{r[2]}": r[4:] for r in res}, every=not args.only, path_of=path_of)
     written = [r for r in res if r[3] > 0]
     print(f"shore tiles: {len(jobs)} lc tiles, {len(written)} written, {sum(1 for r in res if r[3] == -1)} kept, "
           f"{sum(1 for r in res if r[3] == 0)} without water [{time.time() - t0:.0f} s]")

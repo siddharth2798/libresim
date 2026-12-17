@@ -8,7 +8,7 @@ Inputs: OSM aeroway=apron / runway / taxiway areas (osm/aeroways.json from 04, p
 tag from one osmium pass over the extracts, cached in osm/aeroway_areas.json; --refresh-osm
 re-reads), runways.json (09: centrelines; ribbons get asphalt shoulders), airport_ops.json (13 / 17:
 stands, each also gets a paved pad).
-Tiles are only re-written with --force. --only tx_ty,...
+run.sh always passes --force (all tiles take under a minute); without it existing tiles are kept. --only tx_ty,...
 """
 import argparse
 import json
@@ -21,6 +21,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import grey_dilation
 
 import common as c
+import made_from as MF
 import pavement_raster as pr
 
 OUT = c.OUT / "terrain" / "pv" / "0"
@@ -35,10 +36,11 @@ CLOSE_M, FILL_ZONE_M = 38.0, 170.0  # apron fill: closing radius, reach from a s
 def osm_areas(refresh=False):
     """[{"pts", "surface"}] every OSM aeroway apron / taxiway / runway area (multipolygons too;
     osm/aeroways.json misses some), from one osmium pass over the extracts, cached."""
-    if SURF_CACHE.exists() and not refresh:
+    import osm_regions as R
+    current, done = MF.extract_is_current("27_aeroway_areas", __file__, SURF_CACHE, R.PBFS + MF.REGION_FILES)
+    if current and not refresh:
         return json.loads(SURF_CACHE.read_text())
     import osmium
-    import osm_regions as R
     fwd = c.transformer()
     out = []
     proc = lambda path: (osmium.FileProcessor(str(path)).with_locations().with_areas()
@@ -52,6 +54,7 @@ def osm_areas(refresh=False):
             if len(xy) >= 4:
                 out.append({"pts": [[round(x, 1), round(y, 1)] for x, y in xy], "surface": o.tags.get("surface", "")})
     SURF_CACHE.write_text(json.dumps(out))
+    done()
     return out
 
 

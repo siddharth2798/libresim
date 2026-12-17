@@ -60,9 +60,20 @@ run_in_work() { ( cd "$W"; STAMPS=data/.stamps HASHPY=python3
   declare -A OUT=([x]="data/out.json") IN=([x]="tools/x.py data/raw/in.csv") DEP=() FORCE=()
   note() { echo "note: $*"; }; dry() { return 1; }
   source "$REPO/tools/run_stale.sh"; "$@" ); }
-check "stamp without hash record: scripts count as unchanged" test -z "$(run_in_work why_run x)"
-run_in_work migrate_hashes x | sed 's/^/    /'
-check "hash file exists after migration" test -f "$W/data/.stamps/x.hashes"
+r=$(run_in_work why_run x); check "nothing recorded: stale, it cannot be known to be current ($r)" test -n "$r"
+H=$W/data/.stamps/x.hashes
+{ python3 tools/code_hash.py --legacy-tag; (cd "$W" && python3 tools/code_hash.py --legacy tools/x.py); } >"$H"
+check "a record from before 2026-12-17 by this Python: compared, current" test -z "$(run_in_work why_run x)"
+(cd "$W" && sed -i.bak 's/a + 1/a + 5/' tools/x.py)
+r=$(run_in_work why_run x); check "the same record, changed code: stale ($r)" test -n "$r"
+run_in_work migrate_hashes x; check "and it is not written over (the bug of 2026-12-17)" has "^# python" "$H"
+(cd "$W" && mv tools/x.py.bak tools/x.py); touch -t 202001010000 "$W/tools/x.py"
+cp "$H" "$T/legacy"; sed -i.bak '1s/.*/# python 2.7 layout 2/' "$H"; rm -f "$H.bak"
+r=$(run_in_work why_run x); check "a record by another Python: stale, not trusted ($r)" test -n "$r"
+run_in_work migrate_hashes x; check "and it is not written over either" has "^# python 2.7" "$H"
+cp "$T/legacy" "$H"; run_in_work migrate_hashes x | sed 's/^/    /'
+check "a current step's old record is written in today's form" test "$(sed -n 1p "$H")" = "$(python3 tools/code_hash.py --tag)"
+check "with its data files too" has "data/raw/in.csv" "$H"
 check "second migration is silent" test -z "$(run_in_work migrate_hashes x)"
 cat >"$W/tools/x.py" <<'EOF'
 """Step x: does a different thing, described at length."""
@@ -80,10 +91,45 @@ r=$(run_in_work why_run x); check "code edit: stale ($r)" test -n "$r"
 sed -i.bak 's/a+2/a+1/' "$W/tools/x.py"; rm -f "$W/tools/x.py.bak"; touch -t 202201030000 "$W/tools/x.py"
 check "code edit reverted: not stale again" test -z "$(run_in_work why_run x)"
 touch -t 202301010000 "$W/data/raw/in.csv"
-r=$(run_in_work why_run x); check "newer raw input still uses mtime ($r)" test -n "$r"
+check "data file with a newer time and the same content: not stale" test -z "$(run_in_work why_run x)"
+echo 'a,c' >"$W/data/raw/in.csv"; touch -t 201901010000 "$W/data/raw/in.csv"
+r=$(run_in_work why_run x); check "data file with other content: stale, however old its time ($r)" test -n "$r"
+echo 'a,b' >"$W/data/raw/in.csv"; check "and back: not stale" test -z "$(run_in_work why_run x)"
+rm "$W/data/raw/in.csv"; r=$(run_in_work why_run x); check "data file gone: stale ($r)" test -n "$r"
+echo 'a,b' >"$W/data/raw/in.csv"
 mkdir -p "$W/data/d"; touch -t 202001010000 "$W/data/d/a"; touch -t 202005010000 "$W/data/d/b"
 r=$(run_in_work newest_file data/d); check "newest_file is portable and right ($r)" test "$r" = "data/d/b"
 python3 tools/code_hash.py tools/code_hash.py | sed 's/^/    /'
+
+echo "== (iii b) a chain a -> b -> c: later steps run only when the results before them really changed"
+K=$T/chain; mkdir -p "$K/tools" "$K/data/processed"; cp tools/code_hash.py tools/what_changed.py "$K/tools/"
+for s in a b c; do echo "x = 1" >"$K/tools/$s.py"; done
+echo 1 >"$K/src"; echo 1 >"$K/note"
+chain() { ( cd "$K"; STAMPS=data/.stamps HASHPY=python3   # runs every stale step as run.sh does; prints those that ran
+  declare -A OUT=([a]="data/processed/a" [b]="data/processed/b" [c]="data/processed/c") FORCE=() DEP=([b]="a" [c]="b")
+  declare -A IN=([a]="tools/a.py src note" [b]="tools/b.py" [c]="tools/c.py")
+  note() { :; }; dry() { return 1; }
+  source "$REPO/tools/run_stale.sh"; ran=""
+  make_a() { cp src data/processed/a; }                        # does not use `note`
+  make_b() { tr 1-9 2-9 <data/processed/a | gzip >data/processed/b; }   # gzip writes the time into its header
+  make_c() { gunzip -c <data/processed/b >data/processed/c; }
+  for s in a b c; do
+    [[ -n $(why_run $s) ]] || continue
+    watch_results; step_starts $s; [[ ${CUT:-} != "$s" ]] || { "make_$s"; echo "$ran cut"; exit 0; }
+    "make_$s"; step_ended $s; ran="$ran$s"
+  done; echo "$ran" ); }
+pause() { sleep 1.1; }   # file times in whole seconds on some systems
+check "first run builds all" test "$(chain)" = "abc"; pause
+check "second run builds nothing" test -z "$(chain)"; pause
+echo 2 >"$K/note"; check "an input changed but the results did not: only that step runs" test "$(chain)" = "a"; pause
+check "and it stays settled" test -z "$(chain)"; pause
+echo 5 >"$K/src"; check "the results changed: the steps after it follow" test "$(chain)" = "abc"; pause
+echo "x = 2  # only b" >"$K/tools/b.py"; check "a script in the middle, same results: c is left alone" test "$(chain)" = "b"; pause
+echo 7 >"$K/src"; check "a run cut off after a wrote its file" test "$(CUT=a chain)" = " cut"; pause
+check "the next run repeats a, and b and c follow" test "$(chain)" = "abc"; pause
+echo 8 >"$K/src"; CUT=b chain >/dev/null; pause
+check "cut off in b: b and c still follow the next time" test "$(chain)" = "bc"
+check "c holds the right result" test "$(cat "$K/data/processed/c")" = 9
 
 echo "== (iv) heartbeat (RUN_HEARTBEAT=1, fake 3 s step)"
 hb_env() {  # run a snippet with run_progress.sh loaded; fd 3 = $T/term.txt

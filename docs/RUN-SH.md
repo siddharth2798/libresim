@@ -70,12 +70,23 @@ Ordering in one line: 17 patches what 02, 11 and 12 wrote, so it follows them (a
 
 A step is stale when any of these hold (logic in `tools/run_stale.sh`):
 
-- an output is missing (its stamp, `data/.stamps/<step>.done`, is the sentinel);
-- an upstream step it depends on ran this session, or is newer than its stamp;
-- an input changed. Python scripts are compared by **code hash** (`tools/code_hash.py`, recorded in `data/.stamps/<step>.hashes`), so editing a comment, docstring or formatting rebuilds nothing. Raw data and json inputs are compared by file time;
+- an output is missing, or the step was cut off last time;
+- the content of an input changed, compared with the record of what the step was built from (`data/.stamps/<step>.hashes`);
+- a step it depends on gave new results;
+- there is nothing to compare with, so it cannot be known to be current;
 - you passed `--force-step=NN`.
 
-Stamps from before the hash records are migrated without rebuilding. The first line of a record is a tag, `# python X.Y layout N` (`tools/code_hash.py`): when it differs, run.sh records the current hashes and rebuilds nothing. `N` is the layout of `tools/`; it is raised only by a commit that moves helper modules and rewrites their imports (2 on 2026-12-11, for the `building/`, `terminal/` and `airport/` packages), so a move never re-runs a 20 min step. Step 27 (pavement) always rebuilds (about 1.5 min).
+**Content decides, nothing else.** `tools/code_hash.py` takes a fingerprint of every input. A script counts by its code, so comments, docstrings and formatting rebuild nothing; other files count by their bytes. File times and the Python version do not matter, so a git checkout or a Python upgrade rebuilds nothing, and cannot hide a change either. `data/.stamps/file_hashes.json` remembers the fingerprints of big files to save time; you can delete it.
+
+**New results or the same?** After a step ran, `tools/what_changed.py` compares the finished maps with those before. If nothing differs, the steps after it are skipped. That is why the plan says "if step 04 gives new results" and gives its time as "at most".
+
+**Tiles.** Steps 03, 19, 20 and 21 keep finished tiles. `tools/made_from.py` records what each tile was made from (`data/.stamps/made_from/`), and only tiles whose own inputs changed are made again. The two extracts of the OSM files (`osm/ways.npz`, `osm/aeroway_areas.json`) are kept the same way. Before 2026-12-17 a tile was kept because its file existed, and old shorelines stayed. A step that keeps files must use `made_from.py`. Step 27 (pavement) always makes all its tiles (under a minute).
+
+**The same maps, whichever steps ran.** Step 17 changes height tiles in place, after steps 03 and 11 have read them. Run again by themselves, those two would read the raised ground and find less water next to airports. They read the heights through `tools/raw_heights.py`, which gives the originals that step 17 keeps (`terrain/fixups_orig/`). A new step that comes before 17 and reads heights must do the same (`tools/test_raw_heights.py`).
+
+**Older records.** A record written before 2026-12-17 is compared the old way if this Python wrote it. If another Python wrote it, nothing can be compared and the step runs again, once.
+
+**Moving helper modules.** The first line of a record ends in `layout N`. Raise `LAYOUT` in `code_hash.py` only in a commit that moves modules and rewrites their imports: the records are then written again without rebuilding.
 
 **Keep the `IN[..]` lists exact.** A helper a step imports but `IN` leaves out never rebuilds it; one `IN` lists but the step does not import rebuilds it for nothing. A glob such as `tools/building/*.py` stands for a whole package that only that step uses; modules shared with other steps (`building/tags.py`, `terminal/ref.py`) are listed by name in each of them. `tools/test_run_inputs.py` checks every step against its real imports (it also guards the layout-tag re-record), and fails with the step and module when they differ. `common`, `regions`, `osm_regions` and `region_defs` are shared by nearly every step and left out on purpose.
 
@@ -84,7 +95,9 @@ Stamps from before the hash records are migrated without rebuilding. The first l
 | File | Role |
 |---|---|
 | `run.sh` | the script; pipeline table (`OUT`, `IN`, `DEP`) and step functions |
-| `tools/run_stale.sh` | staleness decisions and hash records |
+| `tools/run_stale.sh` | decides which steps run |
+| `tools/code_hash.py`, `tools/what_changed.py`, `tools/made_from.py` | fingerprints of inputs, of a step's results, and of single tiles (`tools/test_made_from.py`) |
+| `tools/raw_heights.py` | the heights before the airport fixes, for steps 03 and 11 |
 | `tools/run_raw.sh` | raw download list, sizes and fetch |
 | `tools/run_progress.sh` | plan printing, progress lines, 15 s heartbeat (`RUN_HEARTBEAT=secs`) |
 | `launch.sh` | double-click launcher: starts the game if ready, else opens a terminal running `./run.sh` |

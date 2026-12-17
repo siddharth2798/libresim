@@ -21,7 +21,8 @@ HERE = Path(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(HERE))
 import check_requirements as cr  # noqa: E402
 
-INFRA = {"common.py", "regions.py", "osm_regions.py", "region_defs.py"}
+INFRA = {"common.py", "regions.py", "osm_regions.py", "region_defs.py",
+         "made_from.py", "code_hash.py", "check_requirements.py"}  # made_from.SHARED: they decide what is redone, not how
 SKIP_STEPS = {"06", "06a"}
 
 
@@ -86,8 +87,8 @@ class RunInputs(unittest.TestCase):
             (w / "tools/x.py").write_text("def f(a):\n    return a + 1\n")
             (w / "data/out.json").write_text("{}")
             (w / "data/.stamps/x.done").write_text("")
-            # a record written before the move: other tag, the script under its old path
-            (w / "data/.stamps/x.hashes").write_text("# python 3.9 layout 1\n0123456789abcdef0123456789abcdef01234567  tools/old_x.py\n")
+            # a record written before the move: another layout, the script under its old path
+            (w / "data/.stamps/x.hashes").write_text("# code 2 layout 1\n0123456789abcdef0123456789abcdef01234567  tools/old_x.py\n")
             script = (
                 'cd "$1"; STAMPS=data/.stamps; HASHPY=python3; declare -A OUT=([x]="data/out.json") IN=([x]="tools/x.py") DEP=() FORCE=()\n'
                 'note() { echo "note: $*"; }; dry() { return 1; }\n'
@@ -96,8 +97,8 @@ class RunInputs(unittest.TestCase):
             out = subprocess.run([bash, "-c", script, "bash", str(w)], capture_output=True, text=True, check=True).stdout.splitlines()
             tag = subprocess.run([sys.executable, "-I", str(HERE / "code_hash.py"), "--tag"], capture_output=True, text=True).stdout.strip()
             self.assertIn("layout", tag)
-            self.assertTrue(out[0].startswith("before: ") and "changed" in out[0], out)  # the old record would rebuild the step
-            self.assertIn("note: recorded script hashes for step x", out)
+            self.assertEqual("before: ", out[0], out)  # only moved: not stale
+            self.assertIn("note: recorded what step x was built from", out)
             self.assertEqual("after: ", out[-2], out)  # the same step, up to date after the re-record
             self.assertEqual(tag, out[-1])
 

@@ -15,7 +15,8 @@ with a compact class code (0 = unknown / no data):
 Where a tile has lc a wc tile exists (all zero without data), so the runtime borrows both from
 the same ancestor. Resampling: nearest where a tile pixel is ~10 m, else mode. Levels <= 2 read
 the 10 m cells over the 80 m underlay, coarser levels the 80 m mosaic only.
-Run after 11 (needs the lc tiles). Flags: --workers N, --force (rebuild tiles), --download-only.
+Run after 11 (needs the lc tiles). Tiles are made again when a source file or this code changed (made_from.py).
+Flags: --workers N, --force (all tiles), --download-only.
 """
 import argparse
 import gzip
@@ -29,6 +30,7 @@ import numpy as np
 from osgeo import gdal
 
 import common as c
+import made_from as MF
 import regions as R
 
 gdal.UseExceptions()
@@ -147,9 +149,9 @@ def build_vrts():
 
 
 def make_tile(job):
-    level, tx, ty, force = job
-    dst = WC / str(level) / f"{tx}_{ty}.r8.gz"
-    if dst.exists() and not force:
+    level, tx, ty, keep = job
+    dst = path_of(f"{level}:{tx}_{ty}")
+    if keep:
         return level, tx, ty, None
     s = c.TILE_SIZE * 2 ** level
     px = s / N
@@ -163,6 +165,11 @@ def make_tile(job):
     tmp.write_bytes(gzip.compress(out.tobytes(), 6))
     os.replace(tmp, dst)
     return level, tx, ty, np.bincount(out.ravel(), minlength=12)
+
+
+def path_of(key):
+    level, tile = key.split(":")
+    return WC / level / f"{tile}.r8.gz"
 
 
 def report(res, groups):
@@ -182,7 +189,6 @@ def main():
     ap.add_argument("--force", action="store_true", help="rebuild existing wc tiles")
     ap.add_argument("--download-only", action="store_true")
     args = ap.parse_args()
-    force = args.force
     t0 = time.time()
     inv = R.inverse_transformer()
     tiles = [t for t in lc_tiles()]
@@ -204,8 +210,12 @@ def main():
         return
     for level in {t[0] for t in tiles}:
         (WC / str(level)).mkdir(parents=True, exist_ok=True)
+    made = MF.Made("19_worldcover", __file__, args.force)
+    now = MF.fingerprint(MF.files(sorted([*(RAW / "coarse").glob("*.tif"), *(RAW / "cells").glob("*.tif")])))
+    keys = [f"{t[0]}:{t[1]}_{t[2]}" for t in tiles]
     with ProcessPoolExecutor(args.workers) as ex:
-        res = list(ex.map(make_tile, [(*t, force) for t in tiles], chunksize=4))
+        res = list(ex.map(make_tile, [(*t, MF.unchanged(made.before(k), now, path_of(k))) for t, k in zip(tiles, keys)], chunksize=4))
+    made.done({k: (now, True) for k in keys}, every=True, path_of=path_of)
     groups = {f"{r.id} L{r.img_level}": {(r.img_level, *t) for t in c.region_tiles(r.id, r.img_level)}
               for r in c.REGISTRY.regions}  # each region at its first imagery level
     groups["outer L3"] = {t for t in tiles if t[0] == 3}

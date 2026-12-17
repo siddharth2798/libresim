@@ -9,7 +9,8 @@ edge plus the ribbon class, filtered bilinearly by the game so 3-8 m ribbons sta
 Roads never cross water (OSM water polygons + the land-class water mask) except on bridges, never
 cross airport aprons / runways / taxiways; minor roads and all waterways stop at aerodrome fences.
 Run after 11 / 12 / 17 (final land-class water mask) and 04 (aeroways, water).
-Tiles are only re-written with --force. Flags: --workers N (default 10), --refresh-osm, --only tx_ty,...
+A tile is made again when its ways, its water, the airports on it or this code changed (made_from.py). Flags:
+--workers N (default 10), --force (all tiles), --refresh-osm, --only tx_ty,...
 """
 import argparse
 import gzip
@@ -22,6 +23,7 @@ from PIL import Image, ImageDraw
 from scipy.ndimage import zoom
 
 import common as c
+import made_from as MF
 import regions as R
 import road_raster as rr
 import water_polys as WP
@@ -118,17 +120,19 @@ def raster_mask(tx, ty, polys, lines=(), areas=()):
 
 
 def make_tile(job):
-    tx, ty, (p, kind, bridge), vec, force = job
-    dst = OUT / f"{tx}_{ty}.png"
-    if dst.exists() and not force:
-        return tx, ty, -1
+    tx, ty, (p, kind, bridge), vec, before = job
+    dst = path_of(f"{tx}_{ty}")
+    sea = lc_water(tx, ty)
+    now = MF.fingerprint(p, kind, bridge, vec, np.packbits(sea))  # everything the tile is made from
+    if MF.unchanged(before, now, dst):
+        return tx, ty, -1, now, dst.exists()
     brg = (bridge == 1) & (kind < rr.N_ROAD)
     sel = {"major": (kind < 5) & ~brg, "minor": (kind >= 5) & (kind < rr.N_ROAD) & ~brg,
            "bridge": brg, "river": kind >= rr.N_ROAD}
     F = {n: rr.field(p[m], kind[m], tx, ty) if m.any() else (np.full((rr.RN, rr.RN), rr.E_MAX, np.float32),
                                                              np.zeros((rr.RN, rr.RN), np.uint8))
          for n, m in sel.items()}
-    water = lc_water(tx, ty) | raster_mask(tx, ty, (), areas=vec["water"])
+    water = sea | raster_mask(tx, ty, (), areas=vec["water"])
     hard = raster_mask(tx, ty, vec["aero_areas"], vec["aero_lines"])
     fence = raster_mask(tx, ty, vec["aerodromes"]) if vec["aerodromes"] else None
     nowater = water | hard
@@ -142,9 +146,14 @@ def make_tile(job):
     E, C = rr.merge([major, minor, bridge_l, (river_e, F["river"][1])])
     arr = rr.encode(E, C)
     if not (arr[..., 1] > 0).any():
-        return tx, ty, 0
+        dst.unlink(missing_ok=True)
+        return tx, ty, 0, now, False
     Image.fromarray(arr, "LA").save(dst, optimize=True, compress_level=9)
-    return tx, ty, dst.stat().st_size
+    return tx, ty, dst.stat().st_size, now, True
+
+
+def path_of(key):
+    return OUT / f"{key}.png"
 
 
 def _boxes(lists):
@@ -194,9 +203,12 @@ def main():
     print(f"{len(z['kind'])} ways -> {len(groups)} of {len(tiles)} tiles have ways [{time.time() - t0:.0f} s]")
     OUT.mkdir(parents=True, exist_ok=True)
     vec = vectors()
-    jobs = [(tx, ty, g, near(vec, tx, ty), args.force) for (tx, ty), g in sorted(groups.items(), key=lambda kv: -len(kv[1][1]))]
+    made = MF.Made("20_roads_rivers", __file__, args.force)
+    jobs = [(tx, ty, g, near(vec, tx, ty), made.before(f"{tx}_{ty}"))
+            for (tx, ty), g in sorted(groups.items(), key=lambda kv: -len(kv[1][1]))]
     with ProcessPoolExecutor(args.workers) as ex:
         res = list(ex.map(make_tile, jobs, chunksize=1))
+    made.done({f"{r[0]}_{r[1]}": r[3:] for r in res}, every=not args.only, path_of=path_of)
     done = [r for r in res if r[2] > 0]
     print(f"road/river tiles: {len(done)} written, {sum(1 for r in res if r[2] == -1)} kept, "
           f"{sum(1 for r in res if r[2] == 0)} empty [{time.time() - t0:.0f} s]")

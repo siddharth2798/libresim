@@ -50,7 +50,7 @@ brew install bash gdal python
 
 It first prints a plan: what it will download, which steps will run and why, and how long they should take. It then asks before continuing, and asks again before any `sudo` install. Everything is logged to `data/run.log`.
 
-A step runs again only when its output is missing, an earlier step ran, or its input changed. Editing a comment in a Python script does not trigger a rebuild.
+A step runs again only when its output is missing or the content of something it reads changed: a script's code, a data file, or the results of an earlier step. File times, comments and the Python version do not count. Steps that make many tiles redo only the tiles that are affected. Details: [RUN-SH.md](RUN-SH.md#when-does-a-pipeline-step-re-run).
 
 | Option | Effect |
 |---|---|
@@ -164,10 +164,10 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 31 | `31_procedures.py` | Published SIDs and STARs. Needs pdftotext, and the network the first time |
 | 04 | `04_osm_extract.py` | Runways, roads, water, buildings and land use from OpenStreetMap |
 | 02 | `02_dem_tiles.py` | Height tiles, with runways flattened |
-| 03 | `03_imagery_tiles.py` | Imagery tiles. Skips tiles that exist: delete `terrain/img/` to rebuild |
+| 03 | `03_imagery_tiles.py` | Imagery tiles. Redoes those whose imagery changed |
 | 06 | `06_jsbsim_to_json.py [aircraft]` | `aero.json` and `config.json` of an aircraft (committed) |
 | 09 | `09_runways.py` | Runways and taxiways |
-| 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`) |
+| 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`). Takes the heights from before step 17 (`raw_heights.py`) |
 | 12 | `12_outer.py` | The outer terrain ring |
 | 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
 | 13 | `13_airport_ops.py` | Stands, gates, jet bridges and the taxi network |

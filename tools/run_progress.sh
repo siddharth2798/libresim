@@ -164,12 +164,13 @@ build_raw_plan() {  # which raw items are missing, with size and expected time
 build_step_plan() {  # which pipeline steps will run and why (simulates the run: a step that runs makes its dependants stale)
   local s i k secs; local -A saved=()
   for k in "${!FORCE[@]}"; do saved[$k]=1; done
-  PS_ID=(); PS_WHY=(); RAN=()
+  PS_ID=(); PS_WHY=(); RAN=(); PLANNING=1
   for s in "${PIPELINE[@]}" $( ((A320)) && echo 06a ); do
     k=$(why_run "$s")
     if [[ -n $k ]]; then PS_ID+=("$s"); PS_WHY+=("$k"); RAN[$s]=1; fi
     unset "FORCE[$s]"
   done
+  dry || PLANNING=""   # a dry run stays a plan to the end
   RAN=(); FORCE=(); for k in "${!saved[@]}"; do FORCE[$k]=1; done
   if [[ ${#PS_ID[@]} -gt 0 && " ${PS_ID[*]} " == *" 19 "* && -z $(ls -A data/raw/worldcover 2>/dev/null) ]]; then
     WC_PLANNED=1; DL_TOTAL=$((DL_TOTAL + WC_BYTES))
@@ -200,14 +201,14 @@ print_plan() {
     [[ ${RUN_OFFLINE:-0} != 1 ]] || note "(RUN_OFFLINE=1: sizes are built-in estimates, no HTTP HEAD requests were made)"
   else note "Raw data: all present, nothing to download."; fi
   if ((${#PS_ID[@]} > 0 || NEED_IMPORT)); then
-    note "Steps that will run (expected time from the log of earlier runs, else typical):"
+    note "Steps that will run, or may (expected time from the log of earlier runs, else typical):"
     for i in "${!PS_ID[@]}"; do
       s=${PS_ID[$i]}
       printf '      %-4s %-26s %-14s %s\n' "$s" "${NAME[$s]:-}" "$(usual_text "$(exp_secs "$s")")" "${PS_WHY[$i]}"
     done
     if ((NEED_IMPORT)); then printf '      %-4s %-26s %-14s %s\n' "-" "Godot first-run import" "about 2 min" "game/.godot missing"; fi
     mins=$(((PLAN_TOTAL_S + 30) / 60))
-    note "Expected total: about $mins min$( ((mins >= 120)) && echo " ($((mins / 60)) h $((mins % 60)) min)") (downloads depend on your connection)"
+    note "Expected total: about $mins min$( ((mins >= 120)) && echo " ($((mins / 60)) h $((mins % 60)) min)") at most (downloads depend on your connection)"
   else note "Pipeline: up to date."; fi
   return 0
 }

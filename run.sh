@@ -48,7 +48,7 @@ IN[04]="tools/04_osm_extract.py tools/building/tags.py tools/building/structure_
 OUT[02]="data/processed/terrain/h/0 data/processed/terrain/meta.json"
 IN[02]="tools/02_dem_tiles.py tools/flatten.py data/raw/dem/*.tif data/raw/dem90/*.tif";  DEP[02]="04 05"
 OUT[03]="data/processed/terrain/img/0"
-IN[03]="tools/03_imagery_tiles.py tools/bc1.py data/raw/imagery/s2.tif data/raw/imagery/s2_outer.tif";  DEP[03]="02"
+IN[03]="tools/03_imagery_tiles.py tools/bc1.py tools/raw_heights.py data/raw/imagery/s2.tif data/raw/imagery/s2_outer.tif";  DEP[03]="02"
 OUT[06]="game/aircraft/c172/aero.json game/aircraft/c172/config.json"   # committed; only if missing
 # 06a (only with --a320): A320 aero/config json from the A320-family clone (tools/22_a320_fetch.sh); outputs are committed
 OUT[06a]="game/aircraft/a320/aero.json game/aircraft/a320/config.json"
@@ -58,7 +58,7 @@ IN[09]="tools/09_runways.py tools/flatten.py";  DEP[09]="02 04 05 17"
 OUT[10]="data/processed/buildings"
 IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17 19"
 OUT[11]="data/processed/terrain/lc/0"
-IN[11]="tools/11_landclass.py tools/building/tags.py tools/water_polys.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
+IN[11]="tools/11_landclass.py tools/building/tags.py tools/water_polys.py tools/raw_heights.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"
 IN[12]="tools/12_outer.py tools/bc1.py data/raw/imagery/s2_outer.tif";  DEP[12]="02 03 11"
 OUT[19]="data/processed/terrain/wc/0"
@@ -132,8 +132,11 @@ What you see:
     step, and a "... still running" line every 15 s (RUN_HEARTBEAT=secs).
   - A true first run takes hours (about 2.5 GB, imagery alone 30-60 min, the
     pipeline 1.5 h or more). Later runs start in seconds.
-  - Python scripts are compared by code, not by file time: editing a comment or
-    docstring never rebuilds anything (hashes in data/.stamps/<step>.hashes).
+  - A step is redone when the content of something it reads changed: a script's
+    code (not its comments), a data file, or the results of a step before it.
+    File times and the Python version decide nothing. When a redone step gives the
+    same results as before, the steps after it are skipped, so the plan's time is
+    the longest it can take.
 
 Options:
   --setup-only        do everything but don't launch the game
@@ -312,13 +315,13 @@ run_step() {
   local s=$1 reason
   reason=$(why_run "$s")
   if [[ -z $reason ]]; then note "skip  $s (up to date)"; return; fi
-  RAN[$s]=1
-  if dry; then note "WOULD run $s: $reason"; return; fi
+  if dry; then RAN[$s]=1; note "WOULD run $s: $reason"; return; fi
   CUR="pipeline step $s"; note "run   $s: $reason"
   local exp; exp=$(exp_secs "$s")
   step_line "step $s" "${NAME[$s]:-}" "$exp"
+  watch_results; step_starts "$s"
   with_heartbeat "step $s" "${exp:-0}" "" timed "step $s" "step_$s"
-  mkdir -p $STAMPS; touch "$STAMPS/$s.done"; record_hashes "$s"
+  step_ended "$s"
   DONE_S=$((DONE_S + ${exp:-0}))
   if [[ $s == 19 && $WC_PLANNED == 1 ]]; then dl_credit "$WC_BYTES"; WC_PLANNED=0; fi   # step 19 fetched the WorldCover tiles
   unset "FORCE[$s]"   # --force-step forces it once (09 appears twice)
@@ -335,7 +338,7 @@ header 2 "Plan"
 if ((SKIP_DATA)); then note "skipped (--skip-data)"
 else
   load_log_secs
-  for s in "${PIPELINE[@]}" 06a; do migrate_hashes "$s"; done   # stamps from before the hash records: record, do not rebuild
+  for s in "${PIPELINE[@]}" 06a; do migrate_hashes "$s"; done   # older records of steps that are current: write them in today's form
   build_raw_plan; build_step_plan; print_plan
   if ! plan_has_work; then note "Everything is up to date."
   elif dry; then note "(dry run: nothing is downloaded or built; the lists below show what each part would do)"
