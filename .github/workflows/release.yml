@@ -41,7 +41,7 @@ jobs:
     outputs:
       sha: ${{ steps.commit.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - name: Can this version be released?
@@ -79,7 +79,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.sha }}
       - name: System packages
@@ -102,7 +102,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/try" && tar -xzf "build/libresim-$V-linux-x86_64.tar.gz" -C "$RUNNER_TEMP/try"
           tools/package/try_package.sh "$RUNNER_TEMP/try/libresim/libresim.sh"
           APPIMAGE_EXTRACT_AND_RUN=1 tools/package/try_package.sh "$PWD/build/libresim-$V-x86_64.AppImage"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: packages
           path: build/libresim-*
@@ -116,10 +116,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.sha }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: packages
           path: build
@@ -140,11 +140,11 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ needs.prepare.outputs.sha }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           fetch-depth: 0
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: packages
           path: build
