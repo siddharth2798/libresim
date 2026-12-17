@@ -3,7 +3,10 @@
 # GDAL (osgeo) is not here: it comes from the system package (run.sh preflight), the venv sees it
 # through --system-site-packages. tools/check_requirements.py fails when a pipeline script imports
 # a third-party module that is missing from this file.
-numpy
+# NumPy 1 where the system's GDAL was built for it (Ubuntu 22.04 and 24.04, Pop!_OS, Debian 12: Python 3.12 and older).
+# With NumPy 2 such a GDAL cannot hand over any picture ("numpy.core.multiarray failed to import").
+numpy<2; python_version < "3.13"
+numpy; python_version >= "3.13"
 scipy
 shapely
 matplotlib

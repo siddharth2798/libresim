@@ -75,7 +75,7 @@ Tested on Pop!_OS / Ubuntu 24.04 and macOS.
 | Godot 4.7.2, standard build | See below | `run.sh` offers to download it |
 | GDAL with Python bindings | `sudo apt install gdal-bin python3-gdal` | |
 | pdftotext | `sudo apt install poppler-utils` (`poppler` on Arch and macOS) | Reads the published departure and arrival procedures. Without it, step 31 keeps its old output |
-| Python venv | `python3 -m venv --system-site-packages tools/.venv`, then `tools/.venv/bin/pip install -r tools/requirements.txt` | The system packages flag is needed for GDAL. `run.sh` creates it, and repairs it if Python moved |
+| Python venv | `python3 -m venv --system-site-packages tools/.venv`, then `tools/.venv/bin/pip install -r tools/requirements.txt` | The system packages flag is needed for GDAL. `run.sh` creates it, and repairs it if Python moved. Python 3.12 and older get NumPy 1, because the GDAL of those systems needs it; if an older `tools/.venv` says "numpy.core.multiarray failed to import", delete it and run `./run.sh` again |
 | Blender | `sudo apt install blender` | Only to regenerate aircraft models |
 | QGIS | `sudo apt install qgis` | Optional, for looking at the data |
 | Disk | About 3 GB | |
