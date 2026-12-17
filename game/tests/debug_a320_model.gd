@@ -39,7 +39,7 @@ func _ready() -> void:
 	ext.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3.ZERO)
 	add_child(ext)
 	AircraftModel.fix_glass(ext, false)
-	AircraftModel.lift_tyres(ext)
+	AircraftModel.matte_tyres(ext)
 	var il := ResourceLoader.exists("res://aircraft/a320/models/interior.glb")
 	if il:
 		inter = (load("res://aircraft/a320/models/interior.glb") as PackedScene).instantiate()

@@ -1,5 +1,6 @@
-"""c208 seats: two crew seats (leather cushions with side bolsters, headrest, inboard armrest, seat rails) and four
-rows of cabin seats (cushion, back, headrest). Rounded boxes, two materials (leather, a darker insert) plus the frame.
+"""c208 seats: two crew seats (black leather cushions with side bolsters, stitched charcoal inserts, headrest, inboard
+armrest, seat rails) and four rows of cabin seats (cushion, back, headrest). Rounded boxes, two materials (leather, the
+insert) plus the frame.
 
 build(mats) -> objects.
 """
@@ -30,6 +31,10 @@ def crew_seat(md, x_back, y, side):
     b = np.array((x_back + 0.07, y, 1.80))
     T.roundbox(md, b, (0.11, 0.50, 0.66), 0.045, LE, ex=ex, ez=ez)                      # back
     P.box(md, b - ex * 0.053, (0.01, 0.30, 0.5), IN, ex=ex, ez=ez)
+    for k in range(5):                                                                      # stitched channels
+        P.box(md, b - ex * 0.0585 + ez * (-0.2 + k * 0.1), (0.002, 0.30, 0.006), LE, ex=ex, ez=ez)
+    for k in range(3):
+        P.box(md, (x_back - 0.37 + k * 0.1, y, 1.4875), (0.006, 0.30, 0.002), LE)
     for s in (-1, 1):
         T.roundbox(md, b - ex * 0.04 + np.array((0, s * 0.22, 0)), (0.08, 0.07, 0.58), 0.03, LE, ex=ex, ez=ez)
     T.roundbox(md, b + ez * 0.43 + ex * 0.02, (0.10, 0.30, 0.18), 0.045, LE, ex=ex, ez=ez)  # headrest
@@ -58,7 +63,7 @@ def cabin_seat(md, x_back, y):
 def build(m):
     md = L.MeshData()
     for y, side in ((-0.43, -1), (0.43, 1)):
-        crew_seat(md, 4.50, y, side)
+        crew_seat(md, 4.38, y, side)  # moved forward with the eye (aircraft.json cockpit.eye x 4.17): head on the rest
     for x in (5.55, 6.35, 7.15, 7.95):
         for y in (-0.42, 0.42):
             cabin_seat(md, x, y)

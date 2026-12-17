@@ -21,6 +21,12 @@ add a line when a milestone lands (docs/USAGE.md stays the place for how things 
 (Only what was checked in the 2026-12 sessions; docs/USAGE.md and the plans below have the detail.)
 
 - Cessna 208 Caravan: FDM data, G1000 and GFC 700 autopilot, failures, cockpit (docs/C208-PLAN.md, docs/C208-DATA.md, docs/C208-AUTOPILOT.md; tests/test_c208_*.gd).
+- Caravan realism (2026-12-18):
+  - G1000 Caravan cockpit layout: one PFD, the MFD, the audio panel, the standbys and switches on the overhead.
+  - GDU 1040A-sized bezels, eye 0.73 m from the PFD, surface detail maps with grime and wear, and sun bounce in the cabin.
+  - Exterior AO, the ground shadow on Low and the fallback renderer, and a propeller disc (C172 and C208).
+  - Matte tyres at night on all aircraft.
+  - Handling: symmetric roll, less adverse yaw, no flap balloon, and little trim change with power (tests/test_c208_cockpit_look.gd, test_c208_exterior.gd, test_prop_disc.gd, test_c208_handling.gd).
 - Caravan cockpit rework: labelled G1000 panel, padded glareshield, bezels with working NAV/COM/BARO/CRS/RANGE knobs and transfer keys, new yokes, pedals with toe brakes, trim pointer, seats and trim (tools/blender/c208_*.py; tests/test_c208_cockpit_g1000.gd).
 - Clouds: cumulonimbus towers (docs/CLOUD-PLAN.md, world/cloud_tower.gd).
 - Challenges, pilot profiles, logbook and leaderboard (game/training/challenges.json; tests/test_challenge_*.gd, test_logbook*.gd, test_leaderboard*.gd), and the per-flight log in user://flightlogs/ (tools/flightlog.py reads it).

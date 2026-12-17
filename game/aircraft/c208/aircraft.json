@@ -153,25 +153,47 @@
 			"RIGHT_MAIN": ["pivot_wheel_main_R", "brake_R", "main_leg_R"]
 		},
 		"wheel_radius_m": {"wheel_nose_rad": 0.26, "wheel_main_l_rad": 0.33, "wheel_main_r_rad": 0.33},
-		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13}]
+		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13,
+			"disc": {"_doc": "aircraft/common/prop_disc.gd: the faint disc of the turning four-blade prop, black with white tips (c208_prop / c208_prop_tip, the outer 0.11 m), hub = the spinner (0.27 m)", "color": [0.04, 0.04, 0.04], "tip": [0.92, 0.92, 0.92], "tip_from": 0.913, "blades": 4, "hub_m": 0.27}}]
 	},
 	"cockpit": {
-		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l, screen_mfd, screen_pfd_r meshes in interior.glb; the co-pilot PFD repeats pfd_l. Levers and pivots: tools/blender/c208_controls.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Starter OFF / START (up) / MOTOR (down): the bat follows both props, hotspots above and below it toggle them. Switch row left to right: starter, ignition, battery, generator, avionics, standby alternator, beacon, landing, taxi, nav, strobe, pitot heat; the PANEL lights dimmer below it is a knob (drag or wheel). GFC 700 mode controller (tools/blender/c208_afcs.py, right of the MFD, where the glareshield lip does not hide it): afcs_<key> are momentary keys of kind pulse, a click adds 1 to controls/afcs/<key> as the 2D strip (ui/gauges/g1000_afcs_keys.gd), the keyboard and the joystick do; no lamps (the real keys have none; the PFD shows the modes). Its knobs turn with a drag or the wheel: HDG the heading bug (click = HDG sync, push_pulse controls/afcs/hdg_sync), CRS the CDI source's course (controls/afcs/crs_turn), ALT SEL the preselect in 100 ft. AP DISC (red, top of each yoke's left horn) and GA (left end of the power lever handle) bump controls/afcs/disc and ga. Not in 3D: CWS (held; key or button only), circuit breakers (no system behind them), rudder trim (the flight model has no rudder trim tab: controls/rudder_trim moves nothing, so no wheel is modelled). No \"switches\" spot: every c208_switch_row item is a 3D control here. G1000 bezels (tools/blender/c208_bezel.py), on each PFD: the NAV (left column) and COM (right) dual knobs tune NAV 1 / COM 1 standby, outer whole MHz and inner kHz, each wrapping on its own as the real knobs do (CockpitKnob digit); the <-> key above each swaps active and standby (kind swap); CRS/BARO: outer ring BARO (instruments/altimeter/kollsman_inhg, 0.01 inHg a detent, a click sets 29.92), inner CRS as the GFC 700 CRS knob; RANGE steps the map range, as does the MFD's RANGE knob. The MFD's own NAV / COM knobs, the volume, HDG, ALT and FMS knobs and the softkeys are static. Toe brakes tip the pedal plates forward (pedal_*_brake, controls/brake_left / right); trim_pos is the pointer beside the trim wheel on the pedestal's left face (up = nose down).",
-		"eye": [4.30, -0.42, 2.28],
+		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l (left of centre) and screen_mfd (right of it) in interior.glb, the audio panel's key strip between them (the radios spot). Levers and pivots: tools/blender/c208_controls.py, c208_overhead.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Switches on the overhead console above the windscreen (c208_overhead.py), left to right in groups: ENGINE starter, ignition; MASTER battery, generator, standby alternator; AVIONICS; FUEL PUMP (a static boost switch at NORM, no system behind it); LIGHTS beacon, landing, taxi, nav, strobe; ANTI ICE pitot heat. A bat tipped aft, toward its label, is ON. Starter OFF / START (aft) / MOTOR (forward): the bat follows both props, hotspots aft and forward of it toggle them. The PANEL lights dimmer is the left knob on the strip under the console's front edge (drag or wheel); FLOOD, OVHD and CABIN there are static. GFC 700 mode controller (tools/blender/c208_afcs.py, across the centre under the displays): afcs_<key> are momentary keys of kind pulse, a click adds 1 to controls/afcs/<key> as the 2D strip (ui/gauges/g1000_afcs_keys.gd), the keyboard and the joystick do; no lamps (the real keys have none; the PFD shows the modes). Its knobs turn with a drag or the wheel: HDG the heading bug (click = HDG sync, push_pulse controls/afcs/hdg_sync), CRS the CDI source's course (controls/afcs/crs_turn), ALT SEL the preselect in 100 ft. AP DISC (red, top of each yoke's left horn) and GA (left end of the power lever handle) bump controls/afcs/disc and ga. Not in 3D: CWS (held; key or button only), circuit breakers (on the pilot's side wall; no system behind them), rudder trim (the flight model has no rudder trim tab: controls/rudder_trim moves nothing, so no wheel is modelled). No \"switches\" spot: every c208_switch_row item is a 3D control here. G1000 bezels (tools/blender/c208_bezel.py), on the PFD: the NAV (left column) and COM (right) dual knobs tune NAV 1 / COM 1 standby, outer whole MHz and inner kHz, each wrapping on its own as the real knobs do (CockpitKnob digit); the <-> key above each swaps active and standby (kind swap); CRS/BARO: outer ring BARO (instruments/altimeter/kollsman_inhg, 0.01 inHg a detent, a click sets 29.92), inner CRS as the GFC 700 CRS knob; RANGE steps the map range, as does the MFD's RANGE knob. The MFD's own NAV / COM knobs, the volume, HDG, ALT and FMS knobs and the softkeys are static. Toe brakes tip the pedal plates forward (pedal_*_brake, controls/brake_left / right); trim_pos is the pointer beside the trim wheel on the pedestal's left face (up = nose down).",
+		"eye": [4.17, -0.42, 2.27],
 		"panel_mesh": "panel",
+		"surface_detail": {
+			"_doc": "aircraft/common/cockpit_precision.gd + cockpit_surface.gd (CKPT_DETAIL): per interior material a tiling detail map (models/detail_*.png from tools/blender/c208_detail_maps.py: RG normal, B albedo, A roughness variation) on UV2 in metres, `tiles` a metre; normal = map depth, albedo / rough = how much of the map's variation shows; grime and wear scale the masks baked into the AO atlas (G, B; tools/blender/c208_interior_masks.py); a worn spot takes wear_color and wear_rough.",
+			"c208_ck_panel": {"map": "models/detail_paint.png", "tiles": 6.0, "normal": 0.4, "albedo": 0.18, "rough": 0.35, "grime": 0.75, "wear": 0.35, "wear_color": [0.44, 0.45, 0.46], "wear_rough": 0.45},
+			"c208_ck_panel_edge": {"map": "models/detail_paint.png", "tiles": 6.0, "normal": 0.35, "albedo": 0.12, "rough": 0.35, "grime": 0.5, "wear": 0.4, "wear_color": [0.4, 0.41, 0.42], "wear_rough": 0.45},
+			"c208_ck_pedestal": {"map": "models/detail_paint.png", "tiles": 6.0, "normal": 0.35, "albedo": 0.12, "rough": 0.35, "grime": 0.55, "wear": 0.45, "wear_color": [0.44, 0.45, 0.46], "wear_rough": 0.4},
+			"c208_ck_glareshield": {"map": "models/detail_leather.png", "tiles": 12.0, "normal": 0.6, "albedo": 0.3, "rough": 0.3, "grime": 0.25, "wear": 0.3, "wear_color": [0.065, 0.065, 0.07], "wear_rough": 0.6},
+			"c208_ck_bezel": {"map": "models/detail_plastic.png", "tiles": 10.0, "normal": 0.25, "albedo": 0.2, "rough": 0.3, "grime": 0.4, "wear": 0.4, "wear_color": [0.09, 0.09, 0.095], "wear_rough": 0.3},
+			"c208_ck_keys": {"map": "models/detail_plastic.png", "tiles": 10.0, "normal": 0.2, "albedo": 0.15, "rough": 0.3, "grime": 0.35, "wear": 0.5, "wear_color": [0.16, 0.16, 0.17], "wear_rough": 0.25},
+			"c208_ck_black": {"map": "models/detail_plastic.png", "tiles": 10.0, "normal": 0.25, "albedo": 0.2, "rough": 0.3, "grime": 0.35, "wear": 0.4, "wear_color": [0.08, 0.08, 0.085], "wear_rough": 0.35},
+			"c208_ck_lever": {"map": "models/detail_plastic.png", "tiles": 10.0, "normal": 0.2, "albedo": 0.15, "rough": 0.3, "grime": 0.3, "wear": 0.55, "wear_color": [0.12, 0.12, 0.125], "wear_rough": 0.22},
+			"c208_ck_yoke": {"map": "models/detail_plastic.png", "tiles": 12.0, "normal": 0.35, "albedo": 0.2, "rough": 0.3, "grime": 0.3, "wear": 0.6, "wear_color": [0.1, 0.1, 0.105], "wear_rough": 0.28},
+			"c208_ck_knob_blue": {"map": "models/detail_plastic.png", "tiles": 12.0, "normal": 0.2, "albedo": 0.1, "rough": 0.3, "grime": 0.2, "wear": 0.4, "wear_color": [0.12, 0.22, 0.52], "wear_rough": 0.22},
+			"c208_ck_knob_red": {"map": "models/detail_plastic.png", "tiles": 12.0, "normal": 0.2, "albedo": 0.1, "rough": 0.3, "grime": 0.2, "wear": 0.4, "wear_color": [0.62, 0.12, 0.1], "wear_rough": 0.22},
+			"c208_ck_knob_white": {"map": "models/detail_plastic.png", "tiles": 12.0, "normal": 0.2, "albedo": 0.06, "rough": 0.3, "grime": 0.45, "wear": 0.2, "wear_color": [0.9, 0.9, 0.88], "wear_rough": 0.25},
+			"c208_ck_label": {"map": "models/detail_paint.png", "tiles": 12.0, "normal": 0.1, "albedo": 0.06, "rough": 0.3, "grime": 0.35, "wear": 0.2, "wear_color": [0.6, 0.6, 0.6], "wear_rough": 0.5},
+			"c208_ck_metal": {"map": "models/detail_metal.png", "tiles": 3.0, "normal": 0.15, "albedo": 0.1, "rough": 0.6, "grime": 0.35, "wear": 0.3, "wear_color": [0.68, 0.68, 0.7], "wear_rough": 0.2},
+			"c208_ck_pedal": {"map": "models/detail_metal.png", "tiles": 4.0, "normal": 0.25, "albedo": 0.15, "rough": 0.6, "grime": 0.5, "wear": 0.7, "wear_color": [0.55, 0.55, 0.57], "wear_rough": 0.22},
+			"c208_ck_wall": {"map": "models/detail_fabric.png", "tiles": 10.0, "normal": 0.45, "albedo": 0.1, "rough": 0.2, "grime": 0.3, "wear": 0.2, "wear_color": [0.78, 0.7, 0.52], "wear_rough": 0.8},
+			"c208_ck_trim": {"map": "models/detail_plastic.png", "tiles": 6.0, "normal": 0.4, "albedo": 0.08, "rough": 0.3, "grime": 0.3, "wear": 0.3, "wear_color": [0.68, 0.62, 0.47], "wear_rough": 0.5},
+			"c208_ck_carpet": {"map": "models/detail_carpet.png", "tiles": 6.0, "normal": 0.9, "albedo": 0.35, "rough": 0.1, "grime": 0.5, "wear": 0.3, "wear_color": [0.1, 0.095, 0.09], "wear_rough": 0.9},
+			"c208_ck_seat": {"map": "models/detail_leather.png", "tiles": 14.0, "normal": 0.55, "albedo": 0.3, "rough": 0.45, "grime": 0.3, "wear": 0.6, "wear_color": [0.08, 0.075, 0.075], "wear_rough": 0.3},
+			"c208_ck_seat_insert": {"map": "models/detail_leather.png", "tiles": 18.0, "normal": 0.5, "albedo": 0.25, "rough": 0.3, "grime": 0.3, "wear": 0.3, "wear_color": [0.1, 0.1, 0.105], "wear_rough": 0.4}
+		},
 		"screens": {
-			"pfd_l": {"centre": [3.553, -0.43, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
-			"mfd": {"centre": [3.553, 0.0, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
-			"pfd_r": {"centre": [3.553, 0.43, 1.8628], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]}
+			"pfd_l": {"centre": [3.5451, -0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
+			"mfd": {"centre": [3.5451, 0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]}
 		},
 		"spots": {
-			"pfd_l": {"pos": [3.553, -0.43, 1.8628], "size": 0.208, "screen": "pfd_l"},
-			"mfd": {"pos": [3.553, 0.0, 1.8628], "size": 0.208, "screen": "mfd"},
-			"pfd_r": {"pos": [3.553, 0.43, 1.8628], "size": 0.208, "screen": "pfd_r", "item": "pfd_l"},
-			"sby_asi": {"pos": [3.5317, -0.215, 1.9516], "size": 0.072, "round": true},
-			"sby_ai": {"pos": [3.5406, -0.215, 1.8616], "size": 0.072, "round": true},
-			"sby_alt": {"pos": [3.5494, -0.215, 1.7716], "size": 0.072, "round": true},
-			"radios": {"pos": [3.5647, 0.0, 1.6671], "size": 0.28}
+			"pfd_l": {"pos": [3.5451, -0.215, 1.9428], "size": 0.208, "screen": "pfd_l"},
+			"mfd": {"pos": [3.5451, 0.215, 1.9428], "size": 0.208, "screen": "mfd"},
+			"sby_asi": {"pos": [3.5207, -0.425, 2.0181], "size": 0.064},
+			"sby_ai": {"pos": [3.5282, -0.425, 1.9411], "size": 0.064},
+			"sby_alt": {"pos": [3.5358, -0.425, 1.8641], "size": 0.064},
+			"radios": {"pos": [3.5377, 0.0, 1.9421], "size": 0.06}
 		},
 		"levers": {
 			"yoke_L_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
@@ -198,8 +220,8 @@
 			"ignition": {"drive": "controls/ignition", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"standby_alt": {"drive": "controls/electrical/standby_alt", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"starter": {"drive": "controls/starter - controls/starter_motor", "map": [[-1.0, 18.0], [0.0, 0.0], [1.0, -18.0]], "rate": 400.0, "pick": false},
-			"starter_start": {"at": [3.585, -0.62, 1.645], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
-			"starter_motor": {"at": [3.585, -0.62, 1.597], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
+			"starter_start": {"at": [3.967, -0.4, 2.5192], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
+			"starter_motor": {"at": [3.9246, -0.4, 2.5073], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
 			"beacon": {"drive": "controls/lights/beacon", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"landing_light": {"drive": "controls/lights/landing", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"taxi_light": {"drive": "controls/lights/taxi", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
@@ -241,15 +263,6 @@
 			"g1000_baro_L": {"drive": "instruments/altimeter/kollsman_inhg", "kind": "knob", "step": 0.01, "step_px": 5.0, "range": [27.5, 31.5], "default": 29.92, "push": {"instruments/altimeter/kollsman_inhg": 29.92}, "map": [[27.5, 0.0], [31.5, 1440.0]], "rate": 720.0},
 			"g1000_crs_L": {"drive": "controls/afcs/crs_turn", "kind": "knob", "step": 1.0, "step_px": 4.0, "map": [[-100000.0, -400000.0], [100000.0, 400000.0]], "rate": 720.0},
 			"g1000_range_L": {"drive": "controls/g1000/map_range_nm", "kind": "knob", "values": [1.0, 2.0, 5.0, 10.0, 20.0, 40.0, 80.0, 150.0], "default": 10.0, "step_px": 14.0, "map": [[1.0, 0.0], [2.0, 30.0], [5.0, 60.0], [10.0, 90.0], [20.0, 120.0], [40.0, 150.0], [80.0, 180.0], [150.0, 210.0]], "rate": 360.0},
-			"g1000_nav_outer_R": {"drive": "controls/nav1/standby_mhz", "kind": "knob", "digit": "mhz", "range": [108.0, 117.0], "default": 113.9, "step_px": 8.0, "map": [[108.0, 0.0], [118.0, 200.0]], "rate": 720.0},
-			"g1000_nav_inner_R": {"drive": "controls/nav1/standby_mhz", "kind": "knob", "digit": "khz", "step": 0.05, "range": [108.0, 117.0], "default": 113.9, "step_px": 5.0, "map": [[108.0, 0.0], [118.0, 3600.0]], "rate": 720.0},
-			"g1000_nav_swap_R": {"drive": "controls/nav1/freq_mhz", "with": "controls/nav1/standby_mhz", "kind": "swap", "default": 113.9, "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
-			"g1000_com_outer_R": {"drive": "controls/com1/standby_mhz", "kind": "knob", "digit": "mhz", "range": [118.0, 136.0], "default": 121.9, "step_px": 8.0, "map": [[118.0, 0.0], [137.0, 380.0]], "rate": 720.0},
-			"g1000_com_inner_R": {"drive": "controls/com1/standby_mhz", "kind": "knob", "digit": "khz", "step": 0.025, "range": [118.0, 136.0], "default": 121.9, "step_px": 5.0, "map": [[118.0, 0.0], [137.0, 6840.0]], "rate": 720.0},
-			"g1000_com_swap_R": {"drive": "controls/com1/freq_mhz", "with": "controls/com1/standby_mhz", "kind": "swap", "default": 121.9, "momentary": true, "map": [[0.0, 0.0], [1.0, 0.003]], "move": "translate", "rate": 0.05},
-			"g1000_baro_R": {"drive": "instruments/altimeter/kollsman_inhg", "kind": "knob", "step": 0.01, "step_px": 5.0, "range": [27.5, 31.5], "default": 29.92, "push": {"instruments/altimeter/kollsman_inhg": 29.92}, "map": [[27.5, 0.0], [31.5, 1440.0]], "rate": 720.0},
-			"g1000_crs_R": {"drive": "controls/afcs/crs_turn", "kind": "knob", "step": 1.0, "step_px": 4.0, "map": [[-100000.0, -400000.0], [100000.0, 400000.0]], "rate": 720.0},
-			"g1000_range_R": {"drive": "controls/g1000/map_range_nm", "kind": "knob", "values": [1.0, 2.0, 5.0, 10.0, 20.0, 40.0, 80.0, 150.0], "default": 10.0, "step_px": 14.0, "map": [[1.0, 0.0], [2.0, 30.0], [5.0, 60.0], [10.0, 90.0], [20.0, 120.0], [40.0, 150.0], [80.0, 180.0], [150.0, 210.0]], "rate": 360.0},
 			"g1000_range_mfd": {"drive": "controls/g1000/map_range_nm", "kind": "knob", "values": [1.0, 2.0, 5.0, 10.0, 20.0, 40.0, 80.0, 150.0], "default": 10.0, "step_px": 14.0, "map": [[1.0, 0.0], [2.0, 30.0], [5.0, 60.0], [10.0, 90.0], [20.0, 120.0], [40.0, 150.0], [80.0, 180.0], [150.0, 210.0]], "rate": 360.0}
 		}
 	},

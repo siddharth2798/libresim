@@ -90,8 +90,9 @@ func _build_glb(path: String) -> void:
 		var pv := inst.find_child("pivot_" + str(p.pivot), true, false) as Node3D
 		if pv:
 			_props.append([pv, int(p.get("engine", 0)), float(p.get("sign", -1.0)), float(p.get("visual_rate", 0.13))])
+	_prop_disc(inst)
 	fix_glass(inst, true)
-	lift_tyres(inst)
+	matte_tyres(inst)
 	_tyres = TyreContact.build(inst, self, fdm_node.fdm, _model)
 	PaintPipeline.apply(self, inst, def)  # livery colours + tail number from the call sign, one pass per atlas (async the first time, then cached)
 	if def.id == "a320":
@@ -105,6 +106,21 @@ func _build_glb(path: String) -> void:
 		var blur := FanBlur.new()
 		add_child(blur)
 		blur.follow(inst)  # static fan discs; opacity follows engines/1/n1 and engines/2/n1
+
+
+## The faint disc of each turning propeller whose entry has "disc" data (aircraft/common/prop_disc.gd).
+func _prop_disc(inst: Node3D) -> void:
+	var rows := []
+	for p in _model.propellers:
+		var pv := inst.find_child("pivot_" + str(p.pivot), true, false) as Node3D
+		if pv and p is Dictionary and p.has("disc"):
+			rows.append([pv, int(p.get("engine", 0)), p])
+	if rows.is_empty():
+		return
+	var disc := PropDisc.new()
+	disc.name = "PropDisc"
+	add_child(disc)
+	disc.build(fdm_node, rows)
 
 
 ## The exterior model (glb, or the placeholder airframe) for things that measure the skin, such as a jetway canopy.
@@ -121,10 +137,12 @@ func repaint() -> void:
 
 
 ## FlightGear glass uses an effect shader; make it a clear, slightly reflective pane. rain: draw drops / streaks on
-## it (windshield_rain.gdshader, outer skin only). Tyres get a faint constant glow so they stay visible at night.
-## Brake discs are skipped by name: the c172p source gives RightWheelBrake the tyre material (wheel_mat) and
-## LeftWheelBrake exterior-parts, so only one brake would glow.
-static func lift_tyres(root: Node) -> void:
+## it (windshield_rain.gdshader, outer skin only).
+## Tyres (wheel_mat, every aircraft) are matte rubber that gives off no light: at night only the landing and taxi lights,
+## apron lights and the moon show them. They used to get a constant grey glow (emission 0.2), which night auto exposure
+## raised until the wheels looked white. Brake discs are skipped by name: the c172p source gives RightWheelBrake the
+## tyre material (wheel_mat) and LeftWheelBrake exterior-parts, so the two brakes would differ.
+static func matte_tyres(root: Node) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
 		var m := mi as MeshInstance3D
 		if m.mesh == null or String(m.name).to_lower().contains("brake"):
@@ -133,10 +151,10 @@ static func lift_tyres(root: Node) -> void:
 			var mat := m.mesh.surface_get_material(i)
 			if mat is BaseMaterial3D and mat.resource_name == "wheel_mat":
 				var d := (mat as BaseMaterial3D).duplicate() as BaseMaterial3D
-				d.emission_enabled = true
-				d.emission = Color(0.2, 0.2, 0.215)
-				d.emission_energy_multiplier = 1.0
-				d.roughness = 0.55
+				d.emission_enabled = false
+				d.roughness = 0.9
+				d.metallic = 0.0
+				d.metallic_specular = 0.3  # rubber reflects less than the 0.5 default: no bright sheen under a landing light
 				m.set_surface_override_material(i, d)
 
 

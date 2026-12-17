@@ -81,7 +81,8 @@
 			"RIGHT_MAIN": ["pivot_wheel_main_R", "RightWheelBrake", "RightWheelStrut", "fairing3"]
 		},
 		"wheel_radius_m": {"wheel_nose_rad": 0.179, "wheel_main_l_rad": 0.179, "wheel_main_r_rad": 0.179},
-		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13}]
+		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13,
+			"disc": {"_doc": "aircraft/common/prop_disc.gd: the faint disc of the turning two-blade prop (dark blade backs); hub = the Spinner mesh", "color": [0.06, 0.06, 0.06], "blades": 2}}]
 	},
 	"cockpit": {
 		"eye": [0.33, -0.22, 0.31],

@@ -1,6 +1,8 @@
-"""c208 cockpit: the three G1000-style display bezels (GDU 10.4 in): rounded frame, twelve softkeys, and the side
-columns of knobs. Working parts (pivots, aircraft.json cockpit.levers g1000_*) on both PFDs: NAV and COM dual knobs
-(outer MHz, inner kHz) with their transfer keys, BARO (outer) and CRS (inner), map RANGE; on the MFD the RANGE knob.
+"""c208 cockpit: the two G1000-style display bezels (GDU 1040A size, 0.300 x 0.196 m round a 10.4 in screen; PFD left
+of centre, MFD right of it): rounded frame,
+twelve softkeys, and the side columns of knobs. Working parts (pivots, aircraft.json cockpit.levers g1000_*) on the PFD:
+NAV and COM dual knobs (outer MHz, inner kHz) with their transfer keys, BARO (outer) and CRS (inner), map RANGE; on the
+MFD the RANGE knob.
 The other knobs (volume, HDG, ALT, FMS) and the softkeys are static, in the bezel mesh.
 
 build(mats) -> objects. Run after c208_controls.build (its PIVOTS dict collects these pivots too).
@@ -13,11 +15,14 @@ import c208_text as T
 from c208_controls import _pivot
 from c208_gear import lathe
 
-BEZEL_W, BEZEL_H, BEZEL_D = 0.27, 0.215, 0.028
-COL_DY = 0.1195          # side column centre from the screen centre
-SWAP_DZ, VOL_DZ, DUAL_DZ, MID_DZ, LOW_DZ, FMS_DZ = 0.088, 0.062, 0.030, -0.012, -0.050, -0.082
+BEZEL_W, BEZEL_H, BEZEL_D = 0.300, 0.196, 0.028   # GDU 1040A housing 11.8 x 7.7 in; its 10.4 in glass is P.SCREEN_W/H
+BEZEL_DZ = -0.009        # bezel centre below the screen centre: 1 cm of frame over the glass, the softkey row under it
+COL_DY = 0.128           # side column centre from the screen centre (in the 4.5 cm of frame beside the glass)
+# Column heights from the screen centre, top to bottom: VOL, the <-> key, NAV / COM dual knob, HDG or CRS/BARO,
+# ALT or RANGE, FMS (as on the real unit)
+VOL_DZ, SWAP_DZ, DUAL_DZ, MID_DZ, LOW_DZ, FMS_DZ = 0.0765, 0.058, 0.022, -0.016, -0.052, -0.088
 OUTER_R, INNER_R, OUTER_H, INNER_H = 0.0115, 0.0072, 0.009, 0.017
-SIDE = {"pfd_l": "L", "pfd_r": "R", "mfd": "mfd"}
+SIDE = {"pfd_l": "L", "mfd": "mfd"}
 
 
 def _ring(c, mat):
@@ -51,7 +56,7 @@ def bezel(m, k):
     y0, z0 = P.SCREENS[k]
     md = L.MeshData()
     BZ, KY, LB, MK = 0, 1, 2, 3
-    P.on_face_round(md, y0, z0, BEZEL_W, BEZEL_H, BEZEL_D, 0.007, BZ)
+    P.on_face_round(md, y0, z0 + BEZEL_DZ, BEZEL_W, BEZEL_H, BEZEL_D, 0.007, BZ)
     P.on_face(md, y0, z0 - 0.003, P.SCREEN_W + 0.008, P.SCREEN_H + 0.008, 0.002, MK, BEZEL_D - 0.0015)  # screen surround
     for i in range(12):                                                         # softkeys
         P.on_face(md, y0 - 0.0935 + i * 0.017, z0 - 0.0935, 0.013, 0.0085, 0.005, KY, BEZEL_D)

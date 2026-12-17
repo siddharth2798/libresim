@@ -179,7 +179,7 @@ func _render_all(composed: Dictionary) -> void:
 	model.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3.ZERO)
 	root.add_child(model)
 	AircraftModel.fix_glass(model, false)
-	AircraftModel.lift_tyres(model)
+	AircraftModel.matte_tyres(model)
 	var box := _bounds(model)
 	var centre := box.get_center()
 	var radius := box.size.length() * 0.5

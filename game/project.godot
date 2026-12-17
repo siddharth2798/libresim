@@ -58,6 +58,10 @@ ckpt_on={
 "type": "float",
 "value": 0.0
 }
+ckpt_bounce={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
 canopy_detail={
 "type": "float",
 "value": 1.0
