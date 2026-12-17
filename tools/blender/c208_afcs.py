@@ -13,7 +13,9 @@ import numpy as np
 
 import c208_lib as L
 import c208_panel as P
-from c208_controls import _pivot
+import c208_text as T
+import c208_yoke as Y
+from c208_controls import GA_AT, _pivot
 from c208_gear import lathe
 
 BLOCK_Y, BLOCK_Z, BLOCK_W, BLOCK_H, BLOCK_D = 0.215, 1.87, 0.14, 0.19, 0.012
@@ -33,26 +35,7 @@ DIMMER = (-0.25, 1.555)
 
 def _labels(items, mat):
     """[(text, centre, size)] on the panel face, as one MeshData (Blender's built-in font, filled)."""
-    md = L.MeshData()
-    dg = None
-    for text, c, size in items:
-        cu = bpy.data.curves.new("lbl", "FONT")
-        cu.body, cu.size, cu.align_x, cu.align_y = text, size, "CENTER", "CENTER"
-        ob = bpy.data.objects.new("lbl", cu)
-        bpy.context.scene.collection.objects.link(ob)
-        dg = bpy.context.evaluated_depsgraph_get()
-        ev = ob.evaluated_get(dg)
-        me = ev.to_mesh()
-        ex, ey, ez = np.array((0, 1.0, 0)), P.UP, P.NRM
-        base = len(md.v)
-        for v in me.vertices:
-            md.v.append(tuple(float(k) for k in (c + ex * v.co.x + ey * v.co.y + ez * v.co.z)))
-        for poly in me.polygons:
-            md.face([base + i for i in poly.vertices], None, mat)
-        ev.to_mesh_clear()
-        bpy.data.objects.remove(ob)
-        bpy.data.curves.remove(cu)
-    return md
+    return T.labels(items, mat, (0, 1.0, 0), P.UP, P.NRM)
 
 
 def _knob_mesh(c, r, h, mat_body, mat_mark):
@@ -110,10 +93,10 @@ def yoke_and_lever(m):
     """AP DISC (red) on top of each yoke's left horn; GA on the left end of the power lever's T handle."""
     obs = []
     for sn, y in (("L", -0.43), ("R", 0.43)):
-        hub = np.array((3.93, y, 1.70))
-        obs.append(_button(m, "afcs_disc_" + sn, hub + (0.015, -0.175, 0.058), (0, 0, -1), 0.011, 0.008, "knob_red",
+        hub = np.array((Y.HUB_X, y, Y.HUB_Z))
+        obs.append(_button(m, "afcs_disc_" + sn, hub + np.array(Y.DISC), (0, 0, -1), 0.0085, 0.006, "knob_red",
                            "pivot_yoke_" + sn))
-    obs.append(_button(m, "afcs_ga", (3.66, -0.1025, 1.615), (0, 1, 0), 0.007, 0.005, "key", "pivot_power"))
+    obs.append(_button(m, "afcs_ga", GA_AT, (0, 1, 0), 0.007, 0.005, "key", "pivot_power"))
     return obs
 
 

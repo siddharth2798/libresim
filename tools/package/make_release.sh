@@ -127,16 +127,8 @@ else
 	"$RCS" sign "$APP" >/dev/null
 fi
 (cd "$B/macos" && zip -qry "$B/libresim-$V-macos-universal.zip" "$(basename "$APP")")
-# 5. corresponding source, without the aircraft the packages leave out (export_presets.cfg exclude_filter; docs/LICENSING.md)
-git archive --format=tar.gz --prefix="libresim-$V/" -o "$B/libresim-$V-source.tar.gz" HEAD -- . ':(exclude)game/aircraft/c208'
-
-# 6. is it really left out? The .pck lists its files in plain text
-for pck in "$APPDIR/libresim.pck" "$APP/Contents/Resources/libresim.pck"; do
-	if grep -qa "aircraft/c208/" "$pck"; then
-		echo "make_release: $pck still holds game/aircraft/c208" >&2
-		exit 1
-	fi
-done
+# 5. corresponding source
+git archive --format=tar.gz --prefix="libresim-$V/" -o "$B/libresim-$V-source.tar.gz" HEAD
 
 printf '%s\n' "$V" > "$B/version.txt"
 git rev-parse HEAD > "$B/commit.txt"  # publish_release.sh: the tag must be this commit

@@ -1325,6 +1325,14 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - At idle in flight the propeller causes a lot of drag. Land at HIGH IDLE, as the handbook says.
 - The inertial separator (BYPASS) protects the engine from ice, and costs about 3 % power.
 
+**3D cockpit.** A charcoal G1000 panel under a padded glareshield, with printed labels on every switch, key and circuit breaker. Besides the levers, switches and GFC 700 keys, these work by hand:
+
+- On each PFD bezel, the NAV (left) and COM (right) dual knobs tune NAV 1 and COM 1 standby: the outer knob whole MHz, the inner knob kHz. Each wraps on its own, as the real ones do (COM 118.975 up gives 118.000). The key above each swaps active and standby.
+- The CRS/BARO knob: the outer ring sets the altimeter (0.01 inHg a notch, click for 29.92), the inner knob turns the course. RANGE on each PFD and the MFD steps the map range.
+- The toe brakes tip the pedal plates forward, and a pointer beside the trim wheel shows the trim.
+
+The MFD's own NAV and COM knobs, the volume, HDG, ALT and FMS knobs on the bezels and the softkeys do not work. The model is built by `tools/blender/c208_interior.py` from `c208_panel.py` (panel, glareshield, audio and lower panels), `c208_bezel.py` (G1000 bezels), `c208_controls.py` (pedestal, quadrant, overhead), `c208_yoke.py` (yokes and pedals), `c208_afcs.py`, `c208_cabin.py`, `c208_seats.py` and `c208_text.py` (labels and rounded boxes). It has about 75,000 triangles; the C172 cockpit has 58,000 and the A320 96,000.
+
 **Rebuild the data:**
 
 ```bash
@@ -1336,7 +1344,7 @@ tools/.venv/bin/python tools/32_c208_sounds.py       # sounds
 
 `run.sh` does not track these steps, so run them by hand after changing a script.
 
-**Not modelled:** opening doors, rudder trim, de-icing boots, vertical navigation (VNV), WAAS approaches, switch labels. CWS has a key but no button in the 3D cockpit.
+**Not modelled:** opening doors, rudder trim, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
 
 ## 7. World and graphics
 
@@ -1542,9 +1550,9 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 | File | Size | For |
 |---|---|---|
-| `libresim-<v>-linux-x86_64.tar.gz` | 200 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
-| `libresim-<v>-x86_64.AppImage` | 195 MB | Any Linux: `chmod +x`, then run |
-| `libresim-<v>-macos-universal.zip` | 225 MB | macOS 14 or later: unzip, move to Applications |
+| `libresim-<v>-linux-x86_64.tar.gz` | 247 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
+| `libresim-<v>-x86_64.AppImage` | 243 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-macos-universal.zip` | 273 MB | macOS 14 or later: unzip, move to Applications |
 | `libresim-scenery-<region>-<id>.tar.gz` | 250 to 750 MB each | The scenery, one file per region. The game installs them |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
 | `libresim-<v>-source.tar.gz` | 150 MB | Source code, required by the GPL |
@@ -1552,7 +1560,7 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 The same files serve a first install and an update. The build stops if a file is over 2 GiB, GitHub's limit. Scenery over that is split into parts by itself.
 
-**Leaving an aircraft out.** Add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`. The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`). Version 0.1.0 leaves the Caravan out; the reason is in [LICENSING.md](LICENSING.md).
+**Leaving an aircraft out.** The packages hold every aircraft. To leave one out, add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`, and leave its folder out of the source archive in `make_release.sh` (step 5). The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`, where one test expects every aircraft to be in). Version 0.1.0 left the Caravan out.
 
 **Shader baking.** The Linux export compiles the shaders in advance, so the first start is smoother.
 
@@ -1626,7 +1634,7 @@ The code is in `core/update/`. Test it with `python3 tools/package/test_update_s
 |---|---|
 | Cessna 172 model and cockpit | FlightGear c172p, GPL-2.0-or-later (`third_party/c172p/`) |
 | A320 model and flight data | FlightGear A320-family, GPL-2.0-only (`third_party/a320-family/`) |
-| Caravan | Original, marked GPL-3.0-or-later. Not in the 0.1.0 packages, because that does not go with the A320's licence |
+| Caravan | Original, GPL-2.0-or-later. In the packages from version 0.2.0 on |
 | Satellite imagery | EOX Sentinel-2 cloudless, CC BY-NC-SA: **non-commercial use only** |
 | Buildings, roads, airports | OpenStreetMap, OurAirports |
 

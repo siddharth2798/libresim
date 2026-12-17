@@ -8,6 +8,9 @@ extends RefCounted
 ##   range      [lo, hi]: clamped, or with "wrap": true wrapped (heading 0..359)
 ##   values     [a, b, ...]: detents are these values instead (ND range and mode)
 ##   fallback   property read while the drive was never set (BARO: the weather QNH)
+##   default    value read while neither the drive nor the fallback is set (a G1000 standby frequency: what the bar shows)
+##   digit      "mhz" or "khz": a radio's dual knob (C208 G1000 bezel). Outer "mhz" steps whole MHz within "range" [lo, hi]
+##              and keeps the kHz; inner "khz" steps `step` and wraps inside the MHz (as the real knob, no carry)
 ##   when_on    {"prop": bool property, "set": {fields}}: while the property is set the knob works on these fields instead (the FCU
 ##              SPD knob turns the Mach window, drive controls/fcu/mach_sel, while SPD/MACH is on); see active()
 ##   push       {prop: value, ...} written on a click; pull: the same on Shift+click (FCU managed / selected,
@@ -71,6 +74,8 @@ static func current(item: Dictionary) -> float:
 	var fb := str(item.get("fallback", ""))
 	if fb != "" and Props.has(fb):
 		return Props.get_f(fb)
+	if item.has("default"):
+		return float(item.default)
 	var vals: Variant = item.get("values")
 	if vals is Array and not (vals as Array).is_empty():
 		return float(vals[0])
@@ -89,6 +94,8 @@ static func value_after(item: Dictionary, v: float, n: int, cycle := false) -> f
 				i = k
 		i = posmod(i + n, list.size()) if cycle else clampi(i + n, 0, list.size() - 1)
 		return float(list[i])
+	if item.has("digit"):
+		return digit_after(item, v, n)
 	var st := step_of(item)
 	var out := v
 	var off_grid := absf(v / st - roundf(v / st)) > 1.0e-4
@@ -104,6 +111,22 @@ static func value_after(item: Dictionary, v: float, n: int, cycle := false) -> f
 			return wrapf(out, lo, hi + float(item.get("step", 1.0)))
 		return clampf(out, lo, hi)
 	return out
+
+
+## A radio frequency `n` detents of the outer (whole MHz, wraps within "range") or inner (kHz, wraps inside the MHz) knob.
+static func digit_after(item: Dictionary, v: float, n: int) -> float:
+	var r: Array = item.get("range", [0.0, 0.0])
+	var lo := float(r[0])
+	var hi := floorf(float(r[1]))
+	var mhz := floorf(v + 1.0e-6)
+	var khz := v - mhz
+	if str(item.digit) == "mhz":
+		mhz = wrapf(mhz + n, lo, hi + 1.0)
+	else:
+		var st := float(item.get("step", 0.025))
+		khz = posmod(roundi(khz / st) + n, roundi(1.0 / st)) * st  # whole channels: no float creep into the next MHz
+		mhz = clampf(mhz, lo, hi)
+	return snappedf(mhz + khz, 0.001)
 
 
 static func step_of(item: Dictionary) -> float:

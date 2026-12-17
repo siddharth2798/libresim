@@ -1,5 +1,6 @@
 """c208 cockpit and cabin room: inner skin (inside the exterior skin, faces inward, holes at every window with trim
-rings), floor, front and rear bulkheads, crew seats and four rows of cabin seats.
+rings), floor, front and rear bulkheads, crew trim (armrests, door linings and handles, map pockets, sun visors, kick
+panels); the seats come from c208_seats.py.
 
 build(mats) -> objects.
 """
@@ -9,7 +10,9 @@ import numpy as np
 
 import c208_lib as L
 import c208_panel as P
+import c208_seats
 import c208_shape as S
+import c208_text as T
 import c208_windows as W
 
 X0, X1 = 3.00, 9.20      # room from the firewall side of the footwell to the aft bulkhead
@@ -54,29 +57,29 @@ def floor(md, mat):
     md.grid(rows, None, mat)
 
 
-def seat(md, x_back, y, mat, mat_frame, w=0.46):
-    """Cushion, reclined back and headrest; x_back = the back's foot."""
-    P.box(md, (x_back - 0.23, y, 1.44), (0.46, w, 0.10), mat)
-    rec = math.radians(12)
-    ex, ez = (math.cos(rec), 0, math.sin(rec)), (-math.sin(rec), 0, math.cos(rec))
-    P.box(md, (x_back + 0.06, y, 1.80), (0.10, w, 0.66), mat, ex=ex, ez=ez)
-    P.box(md, (x_back + 0.14, y, 2.21), (0.09, w * 0.6, 0.17), mat, ex=ex, ez=ez)
-    for dy in (-0.4 * w, 0.4 * w):
-        P.box(md, (x_back - 0.2, y + dy, 1.22), (0.04, 0.03, 0.34), mat_frame)
+def crew_trim(md, TR, LE, MT):
+    """Crew door linings: armrest, map pocket, door handle; sun visors under the roof; kick panels by the pedals."""
+    for s in (-1, 1):
+        def wall(x, z, off):
+            t = S.theta_for_z(np.array(x), np.array(z))
+            return float(S.fuse_point(np.array(x), t, 1.0, INSET + off)[1]) * s
+        T.roundbox(md, (4.30, wall(4.30, 1.74, 0.04), 1.74), (0.62, 0.07, 0.055), 0.025, LE)      # armrest
+        T.roundbox(md, (4.30, wall(4.30, 1.40, 0.02), 1.40), (0.56, 0.035, 0.16), 0.012, TR)      # map pocket
+        T.roundbox(md, (4.30, wall(4.30, 1.58, 0.008), 1.58), (0.74, 0.016, 0.30), 0.008, TR)     # door lining
+        h = np.array((3.93, wall(3.93, 1.82, 0.025), 1.82))
+        T.roundbox(md, h, (0.10, 0.016, 0.022), 0.008, MT)                                         # door handle
+        T.roundbox(md, h + (0.04, -s * 0.004, 0), (0.035, 0.02, 0.03), 0.008, MT)
+        T.roundbox(md, (3.80, s * 0.40, 2.545), (0.17, 0.32, 0.008), 0.004, TR)                   # sun visor
+        P.box(md, (3.72, s * 0.40, 2.556), (0.012, 0.30, 0.012), MT)
+        T.roundbox(md, (3.30, wall(3.3, 1.25, 0.02), 1.25), (0.40, 0.03, 0.30), 0.01, TR)         # kick panel
 
 
 def build(m):
     md = L.MeshData()
     shell(md, 0, 1)
-    obs = [L.make_object("cabin_shell", md, [m["wall"], m["trim"]], 40.0)]
+    crew_trim(md, 1, 2, 3)
+    obs = [L.make_object("cabin_shell", md, [m["wall"], m["trim"], m["seat"], m["metal"]], 40.0)]
     md = L.MeshData()
     floor(md, 0)
     obs.append(L.make_object("cabin_floor", md, [m["carpet"]], 40.0))
-    md = L.MeshData()
-    for y in (-0.43, 0.43):
-        seat(md, 4.50, y, 0, 1)
-    for x in (5.55, 6.35, 7.15, 7.95):
-        for y in (-0.42, 0.42):
-            seat(md, x, y, 0, 1, w=0.44)
-    obs.append(L.make_object("seats", md, [m["seat"], m["metal"]], 40.0))
-    return obs
+    return obs + c208_seats.build(m)
