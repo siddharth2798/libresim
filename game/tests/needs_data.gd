@@ -70,4 +70,5 @@ const TESTS := {
 	"res://tests/test_sky_site.gd": ["test_noon_sun_at_an_equinox_differs_by_the_latitude_gap", "test_sunrise_at_kochi_is_earlier_than_at_mumbai_in_february", "test_the_airport_sites_are_where_the_airports_are", "test_the_moon_follows_the_site", "test_the_start_screen_presets_use_the_chosen_airport"],
 	"res://tests/test_systems.gd": ["test_sys_wind_and_ridge_lift"],
 	"res://tests/test_terrain_helper_maps.gd": ["test_cpu_copies_only_where_lookups_read", "test_helper_map_bytes_per_tile", "test_shore_distance_error_is_small", "test_shrunk_classes_are_never_blended", "test_trees_and_ground_cover_read_the_same_classes"],
+	"res://tests/test_terrain_one_ground.gd": ["test_height_uses_the_drawn_tile_where_level_0_is_missing", "test_trees_stand_on_the_flight_model_ground"],
 }

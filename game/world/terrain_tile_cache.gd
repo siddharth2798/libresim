@@ -27,7 +27,7 @@ var _tiles := {}  # Vector3i -> composite {htex, itex, lctex, wctex, img_src, lc
 var _tasks := {}  # Vector4i(kind, level, tx, ty) -> WorkerThreadPool task id
 var _done: Array = []  # [kind, key, Image a, Image b]
 var _mutex := Mutex.new()
-var _cpu_heights := {}  # Vector2i(tx,ty) of level 0 -> PackedByteArray
+var _cpu_heights := {}  # Vector2i(tx,ty) of level 0 -> [source tile size m, source Vector3i, r16 PackedByteArray]
 var _frame := 0
 var _now := 0  # ms, stamped once per process(); entry 'used' times use it
 var _fallback_img: ImageTexture
@@ -214,41 +214,30 @@ static func _cap(d: Dictionary) -> void:
 		d.erase(d.keys()[0])  # oldest inserted
 
 
-## Terrain height (m) at world ENU (east, north) on level-0 samples, interpolated as the finest terrain mesh draws it: two
-## triangles per cell split along the (i+1, j)-(i, j+1) diagonal (TerrainMesh), so the FDM ground, pavement ribbons
-## (GroundDrape) and drawn terrain are one surface (docs/TYRE-CONTACT-PLAN.md).
+## Terrain height (m) at world ENU (east, north) from the tile the terrain draws there: level 0, or where level 0 has no
+## tile, its nearest existing ancestor (TerrainMeta.height_source, as TerrainQuadtree picks it; never 0 m), interpolated
+## as the mesh draws it (HeightGrid). So the FDM ground, pavement ribbons (GroundDrape) and drawn terrain are one surface
+## (docs/TYRE-CONTACT-PLAN.md). 0 m only where no tile at any level covers the point.
 func height_at(east: float, north: float) -> float:
 	var size: float = tmeta.tile_size_m
-	var tx := floori(east / size)
-	var ty := floori(north / size)
-	var tk := Vector2i(tx, ty)
-	var b: PackedByteArray = _cpu_heights.get(tk, PackedByteArray())
-	if b.is_empty():
-		if not has_tile(0, tx, ty):
+	var tk := Vector2i(floori(east / size), floori(north / size))
+	var e: Array = _cpu_heights.get(tk, [])
+	if e.is_empty():
+		var s := tmeta.height_source(0, tk.x, tk.y)
+		if s == NONE:
 			return 0.0
-		b = FileAccess.get_file_as_bytes(Paths.data("terrain/h/0/%d_%d.r16" % [tx, ty]))
+		var b := FileAccess.get_file_as_bytes(Paths.data("terrain/h/%d/%d_%d.r16" % [s.x, s.y, s.z]))
 		if b.size() != (tile_n + 1) * (tile_n + 1) * 2:
 			return 0.0
 		_cap(_cpu_heights)
-		_cpu_heights[tk] = b
-	var res := size / tile_n
-	var fx := (east - tx * size) / res
-	var fy := (north - ty * size) / res
-	var i := clampi(floori(fx), 0, tile_n - 1)
-	var j := clampi(floori(fy), 0, tile_n - 1)
-	var u := fx - i
-	var v := fy - j
-	var w := tile_n + 1
-	var h00 := b.decode_u16((j * w + i) * 2)
-	var h10 := b.decode_u16((j * w + i + 1) * 2)
-	var h01 := b.decode_u16(((j + 1) * w + i) * 2)
-	var h11 := b.decode_u16(((j + 1) * w + i + 1) * 2)
-	var hv: float
-	if u + v <= 1.0:
-		hv = h00 + (h10 - h00) * u + (h01 - h00) * v
-	else:
-		hv = h11 + (h01 - h11) * (1.0 - u) + (h10 - h11) * (1.0 - v)
-	return hv * h_scale + h_offset
+		e = [tmeta.level_size(s.x), s, b]
+		_cpu_heights[tk] = e
+	var ssize: float = e[0]
+	var src: Vector3i = e[1]
+	var res := ssize / tile_n
+	var fx := (east - src.y * ssize) / res
+	var fy := (north - src.z * ssize) / res
+	return HeightGrid.sample(e[2], tile_n, fx, fy) * h_scale + h_offset
 
 
 static func key_level(k: Vector3i) -> int:

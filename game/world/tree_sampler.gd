@@ -3,8 +3,8 @@ extends RefCounted
 ## Worker-thread side of Trees: generates one chunk's MultiMesh buffer straight from the
 ## land-class (.r8.gz) and level-0 height (.r16) files, so no per-tree script work runs on
 ## the main thread (it used to: 2 chunks x 2304 landclass_at + height_at calls per frame,
-## 20-90 ms hitches). Placement is cell_tree(), also used by Trees.near for collisions (same
-## bilinear heights as TerrainTileCache.height_at). File caches are mutex-guarded.
+## 20-90 ms hitches). Placement is cell_tree(), also used by Trees.near for collisions (heights as
+## the terrain mesh draws them, HeightGrid, like TerrainTileCache.height_at). File caches are mutex-guarded.
 
 const MAX_CACHED := 24
 
@@ -79,7 +79,8 @@ func build(x0: float, y0: float, chunk: float, px: float, src: Vector3i, src_siz
 	return out
 
 
-## Same bilinear interpolation of level-0 samples as TerrainTileCache.height_at.
+## Level-0 height as the terrain mesh draws it (HeightGrid, the same as TerrainTileCache.height_at, which trees.gd
+## uses for collisions): a tree stands on the drawn ground, not on a smoother bilinear surface beside it.
 func height_at(east: float, north: float) -> float:
 	var tx := floori(east / _tile_size)
 	var ty := floori(north / _tile_size)
@@ -87,18 +88,7 @@ func height_at(east: float, north: float) -> float:
 	if b.is_empty():
 		return 0.0
 	var res := _tile_size / _tile_n
-	var fx := (east - tx * _tile_size) / res
-	var fy := (north - ty * _tile_size) / res
-	var i := clampi(floori(fx), 0, _tile_n - 1)
-	var j := clampi(floori(fy), 0, _tile_n - 1)
-	var u := fx - i
-	var v := fy - j
-	var w := _tile_n + 1
-	var h00 := b.decode_u16((j * w + i) * 2)
-	var h10 := b.decode_u16((j * w + i + 1) * 2)
-	var h01 := b.decode_u16(((j + 1) * w + i) * 2)
-	var h11 := b.decode_u16(((j + 1) * w + i + 1) * 2)
-	return lerpf(lerpf(h00, h10, u), lerpf(h01, h11, u), v) * _h_scale + _h_offset
+	return HeightGrid.sample(b, _tile_n, (east - tx * _tile_size) / res, (north - ty * _tile_size) / res) * _h_scale + _h_offset
 
 
 ## Land-class (dir "lc") or WorldCover (dir "wc") bytes of source tile src, cached in d.

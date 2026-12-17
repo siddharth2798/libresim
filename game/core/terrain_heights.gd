@@ -2,8 +2,8 @@ class_name TerrainHeights
 extends RefCounted
 ## Terrain height (m) anywhere in the world without a flight scene (the start screen's route profile and checks). Reads
 ## the heightmap tiles (terrain/h/<level>/<tx>_<ty>.r16, layout in tools/02_dem_tiles.py) synchronously from the finest
-## level that covers the point (level 0 near the airports, the coarse outer ring further out), interpolated bilinearly,
-## rows from the south edge as TerrainTileCache.height_at reads them. Keeps at most MAX_TILES tiles. 0 m (sea level)
+## level that covers the point (level 0 near the airports, the coarse outer ring further out), interpolated as the mesh
+## draws it (HeightGrid), the same answer as TerrainTileCache.height_at in flight. Keeps at most MAX_TILES tiles. 0 m (sea level)
 ## where no tile covers the point; covers() tells the two apart. shared() is the one instance the menu uses.
 
 const MAX_TILES := 48
@@ -51,15 +51,4 @@ func height_at(east: float, north: float) -> float:
 		_tiles[k] = b
 	var size := meta.level_size(k.x)
 	var res := size / meta.tile_n
-	var fx := (east - k.y * size) / res
-	var fy := (north - k.z * size) / res
-	var i := clampi(floori(fx), 0, meta.tile_n - 1)
-	var j := clampi(floori(fy), 0, meta.tile_n - 1)
-	var u := clampf(fx - i, 0.0, 1.0)
-	var v := clampf(fy - j, 0.0, 1.0)
-	var h00 := b.decode_u16((j * w + i) * 2)
-	var h10 := b.decode_u16((j * w + i + 1) * 2)
-	var h01 := b.decode_u16(((j + 1) * w + i) * 2)
-	var h11 := b.decode_u16(((j + 1) * w + i + 1) * 2)
-	var hv := lerpf(lerpf(h00, h10, u), lerpf(h01, h11, u), v)
-	return hv * meta.h_scale + meta.h_offset
+	return HeightGrid.sample(b, meta.tile_n, (east - k.y * size) / res, (north - k.z * size) / res) * meta.h_scale + meta.h_offset
