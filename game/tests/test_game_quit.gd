@@ -28,6 +28,24 @@ func test_game_quit_finishes_recorders_first() -> String:
 	return "" if none == [0] else "nothing to wait for: quit at once (%s)" % [none]
 
 
+## Godot's shutdown never ends while low-priority jobs are queued, and a few workers leave most of 64 in the queue.
+func test_quitting_lets_the_queued_jobs_run_out() -> String:
+	if not get_tree().root.tree_exiting.is_connected(GameQuit._last):
+		return "every way out must go through GameQuit.guard"
+	var ids := []
+	for i in 64:
+		ids.append(WorkerThreadPool.add_task(OS.delay_msec.bind(5)))
+	var early := GameQuit.drain(0)
+	var done := GameQuit.drain(60000)
+	var left := ids.filter(func(id): return not WorkerThreadPool.is_task_completed(id)).size()
+	for id in ids:
+		WorkerThreadPool.wait_for_task_completion(id)
+	if early or not done:
+		return "drain says whether the queue ran out in time (at once %s, later %s)" % [early, done]
+	# the last ones may still be running: they have left the queue
+	return "" if left <= OS.get_processor_count() else "%d of 64 jobs are still queued" % left
+
+
 func test_recorder_waits_for_readbacks() -> String:
 	if not SessionRecorder.should_wait(2, 0) or not SessionRecorder.should_wait(1, SessionRecorder.FINISH_FRAMES - 1):
 		return "read-backs out: keep waiting"

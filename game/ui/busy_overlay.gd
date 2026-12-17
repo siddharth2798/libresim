@@ -8,6 +8,7 @@ extends Control
 const GROUP := &"busy_overlay"
 const _FRAMES := "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 const _Credits := preload("res://ui/credits_screen.gd")
+const DOWNLOADS := ["downloading", "held"]  # states of Scenery and Updates
 const CREDIT_MIN_W := 480.0  # narrower (the first frames, a window still settling) the line wraps into a column at the left
 const BACKDROP := Color(0.01, 0.02, 0.04, 1.0)
 
@@ -152,6 +153,7 @@ func _brief(on: bool) -> void:
 		briefing.visible = on
 		if on:
 			briefing.show_setup(Session.setup)
+			briefing.tell(ShaderWarm.first_time(), Scenery.state in DOWNLOADS or Updates.state in DOWNLOADS)
 			briefing.place(size)
 	if _center != null:
 		_center.visible = not on
@@ -161,6 +163,12 @@ func _brief(on: bool) -> void:
 func set_status(text: String) -> void:
 	if _label != null:
 		_label.text = text
+
+
+## The flight scene is still loading (0..1). With no shaders kept yet the card says that this takes long, and why.
+func set_preparing(p: float) -> void:
+	if briefing != null and briefing.visible:
+		briefing.set_preparing(p)
 
 
 ## The flight scene is in and the airfield is loading: the briefing's stages (ground and airport, 0..1 each).

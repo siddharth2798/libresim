@@ -45,6 +45,7 @@ var pilot_flow: PilotFlow  # which screen a launch opens on, the pilot tiles pag
 
 
 func _ready() -> void:
+	_warm_shaders.call_deferred()
 	if SceneryScreen.detour(get_tree()) or _resume_after_restart():  # a packaged game gets its scenery first
 		return
 	if Session.skip_menu and RegionMark.lacks(str(Session.setup.get("airport", ""))) == "":  # else the menu: it offers the scenery
@@ -87,6 +88,13 @@ func _ready() -> void:
 	add_child(captain_watch)
 	if DisplayServer.get_name() != "headless" and FileAccess.file_exists(Paths.data("terrain/meta.json")):
 		map_tiles = MapTiles.acquire()  # the setup map's imagery starts loading (worker threads) while Home is open
+
+
+## The flight's shaders compile while the menu (or the first start's scenery screen) is open. Not for a renderer that is
+## about to change: the restart needs the other set.
+func _warm_shaders() -> void:
+	if not Graphics.restart_needed():
+		ShaderWarm.start()
 
 
 ## Hand the shared imagery cache back (the setup and route maps hold their own share while they exist).

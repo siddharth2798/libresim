@@ -535,7 +535,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span><strong>Free flight.</strong> On the home screen press <kbd>1</kbd> or click <strong>Free flight</strong>.</span></li>
   <li><span><strong>Aircraft.</strong> <span class="only-c172">Leave it on the Cessna 172S.</span><span class="only-a320">Choose the A320-family.</span> Leave fuel and payload as they are.</span></li>
   <li><span><strong>Airport and start.</strong> <span class="only-c172">Search <code>VAJJ</code> (Juhu), click a runway end, and under Start at choose <strong>Runway</strong>.</span><span class="only-a320">Search <code>VABB</code> (Mumbai), click runway 27, and under Start at choose <strong>Runway</strong>.</span> A runway start has the engine running.</span></li>
-  <li><span><strong>Fly.</strong> Press <strong>Fly</strong> in the bar at the bottom (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> from any tab). A short film plays while the world loads, with a briefing card on the right: where you start, the aircraft, time, wind, sky, fuel and how far the loading has got.</span></li>
+  <li><span><strong>Fly.</strong> Press <strong>Fly</strong> in the bar at the bottom (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> from any tab). A short film plays while the world loads, with a briefing card on the right: where you start, the aircraft, time, wind, sky, fuel and how far the loading has got. The first flight after an install, an update or a change of renderer takes longer, up to a few minutes on a slow computer: the card then says <em>Preparing graphics for the first flight</em>. Time you spend in the menu shortens it.</span></li>
 </ol>
 
 <h3 id="qs-c172" class="only-c172"><span class="badge c172">C172</span>Take off, fly a circuit, land</h3>
@@ -682,7 +682,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ul>
   <li>Tick what you want and press <strong>Download</strong>. It comes from github.com, which sees your IP address. You can pause or quit; it carries on from there next time. While it installs you need room for the download as well.</li>
   <li>Each region shows how much is in, the speed of your connection and the time left. <strong>Connecting…</strong> means nothing is coming in right now; the game keeps trying by itself.</li>
-  <li>As soon as Mumbai–Pune is ready you can press <strong>Start</strong>. The other regions carry on while you are in the menus, and wait while you fly.</li>
+  <li>As soon as Mumbai–Pune is ready you can press <strong>Start</strong>. The other regions carry on while you are in the menus. They pause when you press <strong>Fly</strong> and go on when you are back in the menu.</li>
   <li><strong>I have the files</strong> is for a computer without internet. The card names them. Download them from the libresim releases page on another computer, bring them over and choose them.</li>
 </ul>
 <p>You can add a region later, when you need it:</p>
@@ -2021,7 +2021,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
 <ul>
   <li>When there is a new version, a small pill shows in the top bar of the home screen. It never shows in flight. Press it to read what is new.</li>
-  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. The card shows the speed and the time left. If the connection drops or you quit, it goes on from where it stopped. Of the scenery, only regions you have and that changed are downloaded again.</li>
+  <li><strong>Download update</strong> works in the background while you use the menus and pauses from the moment you press <strong>Fly</strong> until you are back. The card shows the speed and the time left. If the connection drops or you quit, it goes on from where it stopped. Of the scenery, only regions you have and that changed are downloaded again.</li>
   <li><strong>Restart and update</strong> closes the game, puts the new version in and opens it. <strong>When I quit</strong> does it the next time you leave. Pilots, saved flights, settings and recordings stay. If the new version does not start after a restart, the old one is put back.</li>
   <li><strong>Skip this version</strong> hides the pill until the next one. <strong>Check now</strong> in Options brings it back.</li>
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>
@@ -2045,7 +2045,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <section id="graphics">
 <h2><span class="no">SET 2</span>Graphics</h2>
-<p>The default is High. Change it on Options, with <kbd>F10</kbd>, or with <code>--quality=</code>. Low and Medium use the Mobile renderer; High, Ultra and Max use Forward+. The renderer can only change when the game starts, so switching to or from it asks "Restart now?". If you say yes, libresim closes and opens again by itself, saving and resuming a flight in progress. A one-off <code>--quality</code> does not change the saved renderer.</p>
+<p>The default is High. Change it on Options, with <kbd>F10</kbd>, or with <code>--quality=</code>. Low and Medium use the Mobile renderer; High, Ultra and Max use Forward+. The renderer can only change when the game starts, so switching to or from it asks "Restart now?". If you say yes, libresim closes and opens again by itself, saving and resuming a flight in progress. A one-off <code>--quality</code> does not change the saved renderer. A fresh copy of libresim may close and open again once at its first start, to get onto the renderer your preset needs.</p>
 <div class="tbl"><table>
   <caption>What the presets spend</caption>
   <thead><tr><th>Preset</th><th>Picture</th><th>Shadows</th><th>Buildings / trees</th><th>Cloud steps</th></tr></thead>

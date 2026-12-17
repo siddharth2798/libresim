@@ -9,7 +9,6 @@ signal changed  # state or release
 signal progressed(done: int, total: int)
 
 const DAY_S := 20 * 3600  # "once a day": 20 h, so a player who starts at the same hour every day is always checked
-const FLIGHT := "res://world/flight.tscn"
 
 var dir := "user://updates"  # tests point it at a scratch folder
 var pem := UpdateKey.PEM
@@ -211,8 +210,7 @@ func download() -> void:
 
 
 func in_flight() -> bool:
-	var s := get_tree().current_scene
-	return s != null and s.scene_file_path == FLIGHT
+	return SceneGate.flying(get_tree())
 
 
 func cancel() -> void:

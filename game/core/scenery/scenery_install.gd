@@ -13,7 +13,6 @@ signal arrived(region: String)
 signal removed(region: String)
 
 const LIST_S := 0.5  # s between looks at the list of unpacked files
-const FLIGHT := "res://world/flight.tscn"
 
 var state := "idle"
 var error := ""
@@ -177,8 +176,7 @@ func _set_state(s: String, why := "") -> void:
 
 
 func in_flight() -> bool:
-	var s := get_tree().current_scene
-	return s != null and s.scene_file_path == FLIGHT
+	return SceneGate.flying(get_tree())
 
 
 func _next() -> void:

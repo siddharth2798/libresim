@@ -249,13 +249,16 @@ func _override_path() -> String:
 
 
 ## First start after the default became Forward+: if no renderer was ever chosen (no override.cfg), save the
-## preset's own so a Low / Medium player on integrated GPU is not moved to Forward+; the menus then say "restart to apply".
+## preset's own so a Low / Medium player on integrated GPU is not moved to Forward+, and start again on it at once
+## (RendererRestart.match_now). Where the file cannot be written nothing restarts; the menus then say "restart to apply".
 ## Not for a --quality= run (a one-off must not change the next start).
 func _match_renderer_once() -> void:
 	if _quality_cli or not _may_write() or FileAccess.file_exists(_override_path()):
 		return
 	if preset_renderer(preset) != renderer() and renderer() in ["mobile", "forward_plus"]:
 		set_renderer(preset_renderer(preset))
+		if FileAccess.file_exists(_override_path()) and override_dir == "":
+			RendererRestart.match_now(get_tree())
 
 
 func apply_to_scene(root: Node) -> void:

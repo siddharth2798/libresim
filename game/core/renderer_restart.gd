@@ -9,6 +9,7 @@ extends RefCounted
 const RESUME := "_renderer_restart"
 const RESUME_ARG := "--resume-flight="
 const FLIGHT := "res://world/flight.tscn"
+const MATCHED_ARG := "--renderer-matched"  # this start is the relaunch for the preset's renderer: never a second one
 
 
 ## Save the flight if there is one, then quit and come back with the same arguments (minus an old renderer override).
@@ -20,6 +21,28 @@ static func restart(tree: SceneTree) -> void:
 			resume = SituationStore.file_name(RESUME)
 	OS.set_restart_on_exit(true, arguments(OS.get_cmdline_args(), OS.get_cmdline_user_args(), resume))
 	GameQuit.quit(tree)  # a running recording finishes first
+
+
+## A copy of the game with no saved renderer (a new install: override.cfg lives beside the executable, the preset in the
+## player's folder) starts on the project's default. Start again at once on the preset's, before anything is loaded: a
+## flight on the wrong one is slower, and its shaders would be compiled for nothing.
+static func match_now(tree: SceneTree) -> void:
+	var user := OS.get_cmdline_user_args()
+	if not may_match(OS.get_cmdline_args(), user):
+		return
+	user.append(MATCHED_ARG)
+	OS.set_restart_on_exit(true, arguments(OS.get_cmdline_args(), user, resume_file(user)))
+	GameQuit.quit(tree)
+
+
+## Not twice (the saved file may not be read, or not be writable), and not against --rendering-method (pure, tested).
+static func may_match(engine: PackedStringArray, user: PackedStringArray) -> bool:
+	if user.has(MATCHED_ARG):
+		return false
+	for a in engine:
+		if a.begins_with("--rendering-method"):
+			return false
+	return true
 
 
 ## The relaunch command line: engine arguments without --rendering-method (it would override override.cfg), the user

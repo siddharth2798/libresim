@@ -1413,7 +1413,7 @@ Choose a preset in Options, with F10, or with `--quality=`. The values are in `c
 | Cloud steps | 10 | 16 | 24 | 40 | 64 |
 | Also | | Bloom, auto exposure | SSAO, 3D cloud shape, fog | SSR | SSIL |
 
-**Changing the renderer needs a restart**, because Godot picks it at start. Moving between Medium and High therefore asks "Restart now?", and continues your flight afterwards. The choice is written to `game/override.cfg`, which git ignores. Delete that file to return to the default. `--quality=` never writes it; add `--rendering-method mobile` or `forward_plus` for a single run.
+**Changing the renderer needs a restart**, because Godot picks it at start. Moving between Medium and High therefore asks "Restart now?", and continues your flight afterwards. The choice is written to `game/override.cfg`, which git ignores. Delete that file to return to the default. A copy of the game without that file (a new install) whose saved preset wants the other renderer restarts itself once at launch, before the menu (`RendererRestart.match_now`). `--quality=` never writes it; add `--rendering-method mobile` or `forward_plus` for a single run.
 
 **Render resolution** applies only to the 3D world. Menus and instruments stay sharp.
 
@@ -1422,6 +1422,17 @@ Choose a preset in Options, with F10, or with `--quality=`. The values are in `c
 - Below 100 %, Forward+ upscales with FSR2. Mobile uses simple scaling.
 
 **Edge smoothing** is one filter at a time. SMAA runs unless TAA or FSR2 already does the job.
+
+### Shaders at the first flight
+
+A graphics driver compiles each shader when it is first used and keeps the result. After a new install, a new version, a change of renderer or a new driver nothing is kept, and the flight's shaders take from half a minute to several minutes.
+
+- `core/shader_warm.gd` compiles them one by one on a thread while the menu is open. The loading screen waits for the rest with the film playing, and says "Preparing graphics for the first flight". `user://shader_warm.cfg` remembers for which version, renderer and driver this was done.
+- On Forward+, `core/shader_view.gd` first draws a tiny, empty, unseen 3D view that asks for motion vectors. The engine compiles the variants for motion blur, TAA and reflections only when a view first needs them, and then for every shader at once. Before, that was the flight's first frame.
+- On such a first flight `ui/pipeline_hold.gd` keeps the 3D view off behind the film until the driver has built what the scene needs, then draws a few frames under the film before it lifts.
+- The Compatibility renderer cannot do this off the main thread, so nothing is compiled early there.
+- Quitting while shaders compile ends the process at once, because the engine's own shutdown would wait for the driver. `GameQuit.guard` does this on every way out, after the queued background jobs have finished (Godot hangs on those).
+- To measure a load: `tests/debug_load_stall.tscn` prints every stop of the picture and the total. `FREESIM_NO_WARM=1` gives the old load. Its header says how to start with empty shader caches.
 
 ### Compatibility renderer
 
@@ -1611,7 +1622,7 @@ The same files serve a first install and an update. The build stops if a file is
 
 - It needs a graphics card and opens a window for a moment. Without one, use `HEADLESS=1`; the packages still work.
 - Only Forward+ shaders are included. Low and Medium compile theirs on the first start.
-- It is off for macOS. Godot 4.7.2 could not read one of the baked Metal shaders back, and the packaged app crashed when a flight began. The first flight on a Mac takes longer to load instead. Try again with a newer Godot, and start a flight in the built app before you release it.
+- It is off for macOS. Godot 4.7.2 could not read one of the baked Metal shaders back, and the packaged app crashed when a flight began. The first flight on a Mac takes longer to load instead (see "Shaders at the first flight"). Try again with a newer Godot, and start a flight in the built app before you release it.
 - After exporting by hand from a window, check `git diff game/project.godot`: the editor rewrites that file. The script restores it for you, and also moves `game/override.cfg` out of the way.
 
 **Installing on macOS.** The app is not notarised, so macOS blocks it the first time. Open it once, then go to System Settings → Privacy & Security → **Open Anyway**. Or run:
@@ -1669,7 +1680,7 @@ The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` t
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
-- **Download.** It shows the speed and the time left, continues after a lost connection or a restart, and waits while you fly. It uses the same downloader as the scenery. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
+- **Download.** It shows the speed and the time left, continues after a lost connection or a restart, and waits from the moment you press Fly until you are back in the menu. The loading screen says so (`SceneGate.flying`). It uses the same downloader as the scenery. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
 - **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.
 

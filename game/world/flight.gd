@@ -275,8 +275,11 @@ func _airfield_wait(dt: float) -> void:
 	_air_t += dt
 	var blocked := _shot != "" or Session.clean or DisplayServer.get_name() == "headless"
 	if not loader_holds(terrain.visible_nodes, terrain.pending_tiles, airports.busy(), _air_t, blocked):
+		if PipelineHold.waits(get_tree()):  # a first flight: the driver is still building what this view needs
+			return
 		BusyOverlay.dismiss(get_tree())
 		_air_wait = false
+		ShaderWarm.mark_warm()
 		return
 	var veil := BusyOverlay.root_veil(get_tree())
 	if veil == null:

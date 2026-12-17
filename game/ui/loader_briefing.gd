@@ -21,6 +21,10 @@ const TIPS := [  # two lines at most: with three the card reaches the top bar in
 	"K turns the training callouts on or off.",
 ]
 
+const FIRST := "Preparing graphics for the first flight"
+const FIRST_NOTE := "Up to a few minutes, only this once. The picture may stand still."
+const PAUSED_NOTE := "Downloads wait."
+
 var title: Label
 var where: Label
 var values := {}  # caption -> Label
@@ -28,6 +32,8 @@ var stage_labels: Array[Label] = []
 var bar: ProgressBar
 var status: Label
 var tip_label: Label
+var tip_tag: Label
+var _first := false  # no shaders kept yet: the load is long
 
 
 func _init() -> void:
@@ -66,6 +72,7 @@ func _init() -> void:
 	tag.add_theme_color_override("font_color", ScenicTheme.ACCENT)
 	tag.size_flags_vertical = SIZE_SHRINK_BEGIN
 	tip.add_child(tag)
+	tip_tag = tag
 	tip_label = _text(tip, TIPS[randi() % TIPS.size()], ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
 	tip_label.size_flags_horizontal = SIZE_EXPAND_FILL
 	tip_label.custom_minimum_size.x = W - 48.0 - 40.0  # measured at its real width: at 120 it wrapped into a tall column
@@ -127,6 +134,25 @@ func set_progress(scene_in: bool, ground: float, airport: float) -> void:
 	var pct: float = 0.5 * (states[1] + states[2]) if scene_in else 0.0
 	bar.value = pct
 	CoachSubtitle.put_text(status, "Loading %s…" % STAGES[current].to_lower() + ("  %d %%" % roundi(pct * 100.0) if scene_in else ""))
+
+
+## Before the scene is in: `p` 0..1 of the shaders and the files. Only a first flight shows it; others take a second or two.
+func set_preparing(p: float) -> void:
+	if not _first:
+		return
+	bar.value = clampf(p, 0.0, 1.0)
+	CoachSubtitle.put_text(status, "%s  %d %%" % [FIRST, floori(p * 100.0)] if p < 1.0 else FIRST + "…")  # then the driver works unseen
+
+
+## What the pilot should know about this load, in the place of the tip (the card keeps its height): `first`, no shaders
+## are kept yet (ShaderWarm.first_time); `paused`, a download has stopped for the flight.
+func tell(first: bool, paused: bool) -> void:
+	_first = first
+	var notes := ([FIRST_NOTE] if first else []) + ([PAUSED_NOTE] if paused else [])
+	if notes.is_empty():
+		return
+	tip_tag.text = "NOTE"
+	tip_label.text = " ".join(notes)
 
 
 ## Right of the film, the full height less the margins (and the attribution line under it).

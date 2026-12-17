@@ -59,6 +59,7 @@ var clean := false  # hide all UI (for promo shots)
 
 
 func _ready() -> void:
+	GameQuit.guard(get_tree())
 	LegacyMigrate.run()  # settings and saves from the free-sim days
 	setup = DEFAULT.duplicate(true)
 	_load()
@@ -197,7 +198,7 @@ func _parse_args(args: PackedStringArray) -> void:
 	for a in args:
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		cmd[kv[0]] = kv[1] if kv.size() > 1 else ""
-	if cmd.keys().all(func(k): return k in ["quality", "menu", "flightlog", "no-flightlog", "gust-seed"]):  # the flight log switches start no flight (core/flight_logger.gd)
+	if cmd.keys().all(func(k): return k in ["quality", "menu", "flightlog", "no-flightlog", "gust-seed", "renderer-matched"]):  # the flight log switches start no flight (core/flight_logger.gd), nor does RendererRestart.MATCHED_ARG
 		return  # no flight options: start screen with the last setup
 	# a command-line flight starts from the defaults, not from the last saved setup
 	setup = DEFAULT.duplicate(true)
