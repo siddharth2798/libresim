@@ -70,7 +70,7 @@ IN[21]="tools/21_shore.py";  DEP[21]="11 12 17"
 OUT[27]="data/processed/terrain/pv/0"
 IN[27]="tools/27_pavement.py tools/pavement_raster.py tools/road_raster.py";  DEP[27]="04 09 13 17"
 OUT[17]="data/processed/terrain/fixups.json"   # airport fixups: levelled sites, apron + stand ground, taxiway ground, no water/trees on airfields
-IN[17]="tools/17_airport_fixups.py tools/airport_fixups_io.py tools/apron_flatten.py tools/building/tags.py";  DEP[17]="02 04 05 11 12 13 15"  # not 09: it re-runs after 17
+IN[17]="tools/17_airport_fixups.py tools/airport_fixups_io.py tools/apron_flatten.py tools/terrain_relief.py tools/building/tags.py";  DEP[17]="02 04 05 11 12 13 15"  # not 09: it re-runs after 17
 OUT[13]="data/processed/airport_ops.json"
 IN[13]="tools/13_airport_ops.py tools/airport/*.py tools/building/tags.py";  DEP[13]="04 05"
 OUT[14]="data/processed/ils.json"

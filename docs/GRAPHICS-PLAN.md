@@ -86,6 +86,7 @@ Limits:
 ### G9. Terrain geometry (1–2 weeks, high risk)
 - 128×128 cells per node on Max and fractal height detail within ~2 km.
 - Risk: the visible ground no longer matches the FDM terrain (wheels sinking or floating, trees and buildings at the wrong height). The detail must be zero on runways, aprons and roads and stay within a few metres. `tests/test_landing.gd` and the e2e sweep must pass.
+- Done, then moved into the data (2026-12-17). The first version was a vertex offset in the terrain shader (up to 2 m, by preset and camera distance) that the flight model never saw: a Caravan landing in a field sank into it before it touched the ground. The relief is now baked into the height tiles by step 17 (`tools/terrain_relief.py`): value noise of 160 m and 80 m, at most 2 m, zero on water and within 160 m of airfields. The aircraft, trees, grass, vehicles and the drawn terrain stand on one ground on every preset, and the terrain vertex shader is cheaper (no 49-sample pavement check per vertex). Rule: nothing may move a terrain vertex off its height sample (`tests/test_terrain_one_ground.gd`).
 
 ### G10. Art (ongoing, the owner's Blender work)
 Higher-resolution cockpit and exterior textures, separate AO / roughness / metal maps, baked AO for the cockpit interior (`tools/blender`). Optional: lens flare, a colour-grading LUT per weather.

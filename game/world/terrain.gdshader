@@ -127,7 +127,6 @@ vec3 ground_detail(vec3 col, vec3 wn, vec4 amp, float streak, float k) {
 #include "res://world/terrain_night.gdshaderinc"
 #include "res://world/terrain_detail.gdshaderinc"
 #include "res://world/terrain_pavement.gdshaderinc"
-#include "res://world/terrain_bump.gdshaderinc"
 #include "res://world/terrain_canopy.gdshaderinc"
 
 void vertex() {
@@ -145,9 +144,10 @@ void vertex() {
 	float sp = tile_size / (64.0 * float(texel_step));
 	float dx = (h_at(t + ivec2(1, 0)) - h_at(t - ivec2(1, 0))) / (2.0 * sp);
 	float dn = (h_at(t + ivec2(0, 1)) - h_at(t - ivec2(0, 1))) / (2.0 * sp);
-	vec3 bump = terrain_bump(UV, UV2.x, wp0);
-	NORMAL = normalize(vec3(-dx - bump.y, 1.0, dn + bump.z));
-	VERTEX = vec3(UV.x * tile_size, h - UV2.x * skirt_depth, -UV.y * tile_size) + curve_local(MODEL_MATRIX, -bump.x);
+	// The heights are the ground itself: nothing may move a vertex off them (field relief is baked into the
+	// height tiles, tools/terrain_relief.py), or the aircraft, trees and grass stand on a different ground.
+	NORMAL = normalize(vec3(-dx, 1.0, dn));
+	VERTEX = vec3(UV.x * tile_size, h - UV2.x * skirt_depth, -UV.y * tile_size);
 	v_dist = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	vec3 wr = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	v_en = vec2(wr.x + pattern_origin.x, -wr.z + pattern_origin.y);

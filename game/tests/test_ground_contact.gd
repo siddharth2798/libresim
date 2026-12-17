@@ -42,9 +42,10 @@ static func tri_height(cache: TerrainTileCache, e: float, n: float) -> float:
 	var tx := floori(e / size)
 	var ty := floori(n / size)
 	cache.height_at(e, n)  # loads the CPU tile
-	var b: PackedByteArray = cache._cpu_heights.get(Vector2i(tx, ty), PackedByteArray())
-	if b.is_empty():
+	var ent: Array = cache._cpu_heights.get(Vector2i(tx, ty), [])
+	if ent.is_empty() or ent[1] != Vector3i(0, tx, ty):
 		return 0.0
+	var b: PackedByteArray = ent[2]
 	var res := size / cache.tile_n
 	var fx := (e - tx * size) / res
 	var fy := (n - ty * size) / res

@@ -172,7 +172,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
 | 13 | `13_airport_ops.py` | Stands, gates, jet bridges and the taxi network |
 | 15 | `15_terminals.py` | Terminal footprints |
-| 17 | `17_airport_fixups.py` | Levels airport ground; removes water and trees from airfields |
+| 17 | `17_airport_fixups.py` | Levels airport ground; removes water and trees from airfields. Last, adds field relief to the heights (`terrain_relief.py`): gentle swells of up to 2 m, none on water or airfields |
 | 20 | `20_roads_rivers.py` | Road and river tiles |
 | 21 | `21_shore.py` | Shore distance, for foam and shallow water |
 | 27 | `27_pavement.py --force` | Apron and shoulder pavement |

@@ -12,6 +12,8 @@ Fixes:
    terminals/hangars are levelled to a ground model without buildings and aircraft.
    Applied before the taxiway pass.
 4. Land class: water (255) -> 0 on paved surfaces; no trees (1..200 -> 0) inside aerodrome outlines.
+5. Field relief (terrain_relief.py), last, over every height tile at levels 0-2: a gentle swell of at most 2 m,
+   zero on water and airfields. One ground for the flight model and the drawn terrain.
 Originals are kept (airport_fixups_io), so a re-run starts from them. Tiles are replaced
 atomically. min/max in the owning meta are updated.
 
@@ -28,6 +30,7 @@ from scipy.ndimage import median_filter, uniform_filter1d
 
 import apron_flatten
 import common as c
+import terrain_relief
 from airport_fixups_io import N, LCN, Tiles, downsample
 
 AERO_CACHE = c.OUT / "osm" / "aerodromes.json"
@@ -235,6 +238,7 @@ def main():
             ha = fix_landclass(tiles, ad, rw)
             if ha > 0:
                 print(f"{name}: land class fixed on {ha:.1f} ha")
+        print(f"field relief: {terrain_relief.apply(tiles, aerodromes(), rw)} height tiles patched (levels 0-2)")
     finally:
         tiles.save()  # also after an error: state and tiles stay consistent
     print(f"{len(tiles.files)} tiles written; now re-run 09_runways.py, 14_ils.py, 16_terminal_models.py and 10_buildings.py")
