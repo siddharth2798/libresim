@@ -6,6 +6,7 @@ extends RefCounted
 const Row = preload("res://ui/gauges/switch_row.gd")
 const Fcu = preload("res://ui/cockpit_tip_fcu.gd")
 const Afcs = preload("res://ui/cockpit_tip_afcs.gd")
+const G1000 = preload("res://ui/cockpit_tip_g1000.gd")
 
 const NAMES := {
 	"thr_l": "Thrust lever 1", "thr_r": "Thrust lever 2", "rev_l": "Reverser 1", "rev_r": "Reverser 2",
@@ -134,7 +135,7 @@ static func title(id: String) -> String:
 		var side := "left" if "_l_" in id else "right"
 		var part := "brake" if id.ends_with("_brake") else "pedal"
 		return "%s %s %s" % [_who(id), side, part]
-	var glare: String = Fcu.title(id) + Afcs.title(id)
+	var glare: String = Fcu.title(id) + Afcs.title(id) + G1000.title(id)
 	return glare if glare != "" else str(NAMES.get(id, id.replace("_", " ").capitalize()))
 
 
@@ -152,7 +153,7 @@ static func control_line(drive: String, bindings: Dictionary) -> String:
 				continue
 			seen[label] = true
 			bits.append(label)
-	var how: String = Fcu.hint(drive) + Afcs.hint(drive)
+	var how: String = Fcu.hint(drive) + Afcs.hint(drive) + G1000.hint(drive)
 	if how != "":
 		bits.append(how)
 	if not bits.is_empty():
@@ -188,6 +189,8 @@ static func _one(path: String, value: Variant) -> String:
 		return glare
 	if Afcs.owns(path):
 		return Afcs.state(path, value)
+	if G1000.owns(path):
+		return G1000.state(path, value)
 	match path:
 		"controls/parking_brake":
 			return "Set" if _on(value) else "Off"
