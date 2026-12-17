@@ -1552,7 +1552,7 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 The same files serve a first install and an update. The build stops if a file is over 2 GiB, GitHub's limit. Scenery over that is split into parts by itself.
 
-**Leaving an aircraft out.** The packages hold every aircraft. To leave one out, add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`, and leave its folder out of the source archive in `make_release.sh` (step 5). The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`, where one test expects every aircraft to be in). Version 0.1.0 left the Caravan out; the reason is in [LICENSING.md](LICENSING.md).
+**Leaving an aircraft out.** The packages hold every aircraft. To leave one out, add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`, and leave its folder out of the source archive in `make_release.sh` (step 5). The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`, where one test expects every aircraft to be in). Version 0.1.0 left the Caravan out.
 
 **Shader baking.** The Linux export compiles the shaders in advance, so the first start is smoother.
 

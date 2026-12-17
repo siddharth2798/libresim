@@ -1,5 +1,5 @@
 extends RefCounted
-## A release can leave an aircraft out (0.1.0 had no Caravan: docs/LICENSING.md). The game must then not offer its lessons,
+## A release can leave an aircraft out (0.1.0 had no Caravan). The game must then not offer its lessons,
 ## its name in the challenges or its loading films, and a setup saved with it must still start. AircraftDef.left_out stands
 ## in for the missing folder.
 
