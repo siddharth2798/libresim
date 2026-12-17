@@ -1,0 +1,60 @@
+{
+ "packs": [
+  {
+   "region": "mumbai_pune",
+   "id": "567670be93e27adb",
+   "count": 5356,
+   "bytes": 915203289,
+   "files": [
+    {
+     "name": "libresim-scenery-mumbai_pune-567670be93e27adb.tar.gz",
+     "size": 681362982,
+     "sha256": "5b4edcc04b2751efea2a75a17c8877b71a46998ab9ed38c53ed2a47edf190b40",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-mumbai_pune-567670be93e27adb/libresim-scenery-mumbai_pune-567670be93e27adb.tar.gz"
+    }
+   ]
+  },
+  {
+   "region": "konkan_goa",
+   "id": "3cdc9a201f09e74b",
+   "count": 5079,
+   "bytes": 490840418,
+   "files": [
+    {
+     "name": "libresim-scenery-konkan_goa-3cdc9a201f09e74b.tar.gz",
+     "size": 358766642,
+     "sha256": "59bc5d98a36ea165dac2f9137f2daa34bf686156f09961875748733186082c5b",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-konkan_goa-3cdc9a201f09e74b/libresim-scenery-konkan_goa-3cdc9a201f09e74b.tar.gz"
+    }
+   ]
+  },
+  {
+   "region": "karnataka",
+   "id": "ccd698cabe200cf6",
+   "count": 3173,
+   "bytes": 341012773,
+   "files": [
+    {
+     "name": "libresim-scenery-karnataka-ccd698cabe200cf6.tar.gz",
+     "size": 252945559,
+     "sha256": "47ae0358e1c2f959409af062287ba50e1fa3cfd6137d4a363cbf7e1b33273cf9",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-karnataka-ccd698cabe200cf6/libresim-scenery-karnataka-ccd698cabe200cf6.tar.gz"
+    }
+   ]
+  },
+  {
+   "region": "kerala",
+   "id": "39cc3ee554731151",
+   "count": 4745,
+   "bytes": 887667844,
+   "files": [
+    {
+     "name": "libresim-scenery-kerala-39cc3ee554731151.tar.gz",
+     "size": 749742064,
+     "sha256": "f9fb2ad5354f65f2457f5985b2b4a08250efe9f58d20e27f19968e4f2f0974c6",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-kerala-39cc3ee554731151/libresim-scenery-kerala-39cc3ee554731151.tar.gz"
+    }
+   ]
+  }
+ ]
+}

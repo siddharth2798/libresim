@@ -71,6 +71,14 @@ static func draw(ci: Control, view: MapView, tiles: MapTiles, db: NavDatabase, b
 	ci.draw_rect(Rect2(Vector2.ZERO, size), ScenicTheme.ACCENT if ci.has_focus() else ScenicTheme.LINE, false, 2.0 if ci.has_focus() else 1.0)
 
 
+## The download symbol by the selected airport when its scenery is not installed: above it, or under it where a pin stands.
+static func draw_mark(ci: Control, view: MapView, db: NavDatabase, selected: String, pinned: bool) -> void:
+	var lacks := RegionMark.lacks(selected)
+	var at = db.position_of(selected) if lacks != "" and db != null else null
+	if at != null and Rect2(Vector2.ZERO, ci.size).has_point(view.to_px(at)):
+		RegionMark.draw_on_map(ci, view.to_px(at) + Vector2(0.0, 64.0 if pinned else -26.0), lacks)
+
+
 ## Training and Challenges (lesson_map_page.gd): a pin over each airport something starts from, with how many start
 ## there; the selected airport's pin in the accent colour. Hidden at close zoom, where the airport itself is drawn.
 static func draw_pins(ci: Control, view: MapView, db: NavDatabase, pins: Dictionary, selected: String) -> void:

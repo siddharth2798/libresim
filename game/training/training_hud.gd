@@ -30,40 +30,9 @@ var _wrap: Control  # what _clear_result() frees: the band, or the dock
 var coach := true  # false in a challenge: no card, no subtitle while flying
 var coaching := "Subtitles"  # UserOptions coaching_style, read in setup()
 var _sub: CoachSubtitle
+var _held := false  # a New idea card or a dial check is open (lesson_guide.gd): the step's own coaching waits
 var _card_open := false  # F4
 var _tick := TickRate.new(30.0)
-
-
-## One horizontal target gauge: the marker's position within [min, max], the tolerance band
-## around the target in green, the marker green inside the band and amber outside.
-class BarGauge extends Control:
-	var g: Dictionary
-	var v := 0.0
-
-	func _init(def: Dictionary) -> void:
-		g = def
-		custom_minimum_size = Vector2(330, 38)
-
-	func _draw() -> void:
-		var f := ThemeDB.fallback_font
-		var lo := float(g.min)
-		var hi := float(g.max)
-		var w := size.x
-		var x := func(val: float) -> float: return clampf((val - lo) / (hi - lo), 0.0, 1.0) * w
-		draw_string(f, Vector2(0, 14), str(g.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.85, 0.88, 0.92))
-		var unit: String = g.get("unit", "")
-		var txt := ("%.1f" % v if absf(float(g.max) - float(g.min)) <= 12.0 else "%.0f" % v) + (" " + unit if unit != "" else "")
-		draw_string(f, Vector2(0, 14), txt, HORIZONTAL_ALIGNMENT_RIGHT, w, 14, Color(1, 1, 1))
-		var y := 24.0
-		draw_rect(Rect2(0, y, w, 8), Color(1, 1, 1, 0.12))
-		var t := float(g.target)
-		var tol := float(g.tol)
-		draw_rect(Rect2(x.call(t - tol), y, x.call(t + tol) - x.call(t - tol), 8), Color(GOOD, 0.45))
-		draw_line(Vector2(x.call(t), y - 3), Vector2(x.call(t), y + 11), Color(1, 1, 1, 0.8), 2.0)
-		var ok := absf(v - t) <= tol
-		var col := GOOD if ok else (WARN if absf(v - t) <= tol * 2.5 else Color(1.0, 0.35, 0.3))
-		var mx: float = x.call(v)
-		draw_colored_polygon(PackedVector2Array([Vector2(mx, y + 9), Vector2(mx - 6, y + 20), Vector2(mx + 6, y + 20)]), col)
 
 
 func setup(lesson: Dictionary, assist: String) -> void:
@@ -104,8 +73,34 @@ func setup(lesson: Dictionary, assist: String) -> void:
 ## Card or subtitle, as coaching and F4 say; neither while a result card shows or in a challenge.
 func apply_coaching() -> void:
 	var card := coach and (coaching == "Card" or _card_open) and _result == null
-	_card.visible = card
-	_sub.visible = coach and not card and _result == null
+	_card.visible = card and not _held
+	_sub.visible = coach and not card and _result == null and not _held
+
+
+func set_held(on: bool) -> void:
+	_held = on
+	apply_coaching()
+
+
+## The live copy of a dial beside the subtitle (lesson_guide.gd).
+func set_dial(d: DialView) -> void:
+	_sub.set_dial(d)
+
+
+func show_look(item: String) -> void:
+	_sub.show_look(item)
+
+
+## A call of the coach, or a step done, inside the subtitle; false when that is not on screen (then it is a notification).
+func say(text: String, caution: bool) -> bool:
+	if _sub == null or not _sub.visible:
+		return false
+	_sub.say(text, caution, 5.0 if caution else 2.5)
+	return true
+
+
+func show_hint(step: int) -> void:
+	_sub.show_hint(str(_lesson.steps[step].get("hint", "")) if _assist != "off" else "")
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
@@ -116,8 +111,10 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 ## The side cues and the subtitle's place, at 30 Hz.
 func _process(dt: float) -> void:
-	if _sub == null or not _sub.visible or _tick.step(dt) <= 0.0:
+	var h := _tick.step(dt) if _sub != null and _sub.visible else 0.0
+	if h <= 0.0:
 		return
+	_sub.pass_time(h)
 	_sub.set_cues(_gauges.map(func(bg): return [bg.g, bg.v]))
 	_sub.place(get_viewport_rect().size, panel_rects())
 
@@ -149,16 +146,16 @@ func show_step(idx: int) -> void:
 	_title.text = "%s  ·  STEP %d OF %d" % [str(_lesson.title).to_upper(), idx + 1, steps.size()]
 	_fill_list(idx, false)
 	_instr.text = str(steps[idx].text)
-	_sub.show_step(idx, steps)
+	_sub.show_step(idx, steps, _assist != "off")
 	_tick.due_now()
-	_hint.text = str(steps[idx].get("hint", "")) if _assist != "off" else ""
+	_hint.text = (str(steps[idx].get("why", "")) + "\n" + str(steps[idx].get("hint", ""))).strip_edges() if _assist != "off" else ""
 	_hint.visible = _hint.text != ""
 	for c in _gauges_box.get_children():
 		c.queue_free()
 	_gauges.clear()
 	if _assist == "full":
 		for g in steps[idx].get("gauges", []):
-			var bg := BarGauge.new(g)
+			var bg := TargetGauge.new(g)
 			_gauges_box.add_child(bg)
 			_gauges.append(bg)
 

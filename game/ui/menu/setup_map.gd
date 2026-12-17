@@ -47,6 +47,14 @@ func _init() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	custom_minimum_size = Vector2(320, 240)
 	resized.connect(func(): view.size = size)
+	for s in [Scenery.changed, Scenery.progressed]:  # the download symbol, and new land when a region comes in
+		s.connect(_on_scenery)
+
+
+func _on_scenery() -> void:
+	if is_visible_in_tree():
+		set_process(true)
+		queue_redraw()
 
 
 ## Data to show: the nav database for positions and the airports that can be picked.
@@ -259,5 +267,6 @@ func _draw() -> void:
 	view.size = size
 	SetupMapDraw.draw(self, view, _imagery(), db, _by_icao, selected, stands, sel, start,
 		scale_bar_pos if scale_bar_pos != Vector2.INF else Vector2(18.0, size.y - 22.0), route_legs)
+	SetupMapDraw.draw_mark(self, view, db, selected, not pins.is_empty())
 	if not pins.is_empty():
 		SetupMapDraw.draw_pins(self, view, db, pins, selected)

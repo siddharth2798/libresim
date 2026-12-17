@@ -6,16 +6,22 @@ name: Tests
 # Tests that need data/processed (runways, airports, navaids, challenges) are left out through
 # game/tests/needs_data.gd; the summary says how many. They still run in a local `tools/test_all.sh`,
 # which stays the gate before a commit (CLAUDE.md "Tests"). Details: docs/USAGE.md "Automated tests".
-# Manual only for now (Actions tab -> Tests -> Run workflow). Add `push:` / `pull_request:` here once it is
-# green on this repository's runners.
+# Manual (Actions tab -> Tests -> Run workflow), and part of every release (release.yml calls it with the commit it builds).
+# Add `push:` / `pull_request:` here once it is green on this repository's runners.
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: "The commit to test; empty = the one the workflow runs on"
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -28,6 +34,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: System packages (GDAL bindings come from apt, as in README.md)
         run: |
           sudo apt-get update
@@ -52,6 +60,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
       - name: System libraries for the headless editor binary
         run: |
           sudo apt-get update
@@ -79,7 +89,9 @@ jobs:
         env:
           TEST_SKIP_DATA: "1"
         run: tools/test_all.sh
-      - name: A whole in-game update on Linux, against a local server (tools/package/test_update_flow.py)
+      - name: Packing the scenery regions (tools/package/test_scenery_pack.py)
+        run: python3 tools/package/test_scenery_pack.py
+      - name: Scenery downloads and a whole in-game update on Linux, against a local server (tools/package/test_update_flow.py)
         run: python3 tools/package/test_update_flow.py
       - name: Say what was left out
         if: always()

@@ -9,6 +9,7 @@ extends RefCounted
 ## td_sink: sink rate at the latest first wheel contact (fpm, + down), from the damage model at the FDM rate
 ##   (damage/last_touchdown): the 30 Hz "vs" sampled after contact already reads the gear absorbing the descent.
 ## ap: 1 while AP1 or AP2 is engaged (ap/ap1, ap/ap2; 0 on an aircraft without an autopilot).
+## quiz: 1 once the step's dial check is done (lesson_guide.gd).
 ## Radio: loc / gs_dots (NAV1 localizer / glideslope deviation in dots, 2 dots = full scale as on the PFD, unclamped;
 ##   + = needle right / up, fly that way; 0 without a signal), ils_ok (1 while NAV1 receives a localizer and its
 ##   glideslope). Track them with "when": [["ils_ok", "==", 1]] so that a lost signal is not counted as centred.
@@ -17,6 +18,7 @@ const DOTS_PER_SCALE := 2.0  # avionics/nav1/cdi_raw, gs_raw: 1 = full scale = 2
 
 var rw := {}  # {thr: Vector2, hdg: deg true, elev: m, length: m, width: m (find_runway only)}; {} when the runway is unknown
 var mark_m := 0.0
+var quiz := 0.0
 var _u := Vector2.ZERO  # runway direction (east, north)
 var _r := Vector2.ZERO  # to the right of the runway direction
 
@@ -76,7 +78,7 @@ func take(pos: Vector3) -> Dictionary:
 		"bank": rad_to_deg(p.get_f("fdm/roll_rad")), "pitch": rad_to_deg(p.get_f("fdm/pitch_rad")),
 		"throttle": p.get_f("controls/throttle"), "rpm": p.get_f("engine/rpm"), "flaps": float(p.get_v("controls/flaps", 0)),
 		"wow": 1.0 if p.get_b("fdm/wow") else 0.0, "brake": maxf(p.get_f("controls/brake_left"), p.get_f("controls/brake_right")),
-		"pitch_in": p.get_f("controls/pitch"), "pos": pos, "td_sink": touchdown_sink(),
+		"quiz": quiz, "pitch_in": p.get_f("controls/pitch"), "pos": pos, "td_sink": touchdown_sink(),
 		"ap": 1.0 if p.get_b("ap/ap1") or p.get_b("ap/ap2") else 0.0})  # an autopilot is engaged (an airliner challenge is hand-flown)
 	s.merge(radio_metrics())
 	s.merge(engine_metrics())

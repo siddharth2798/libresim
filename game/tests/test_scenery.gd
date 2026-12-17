@@ -1,23 +1,19 @@
 extends Node
-## A packaged game's scenery (core/scenery/) and its first-start card (ui/menu/scenery_card.gd, scenery_screen.gd), without a
-## network. Downloading, pausing and unpacking for real: tools/package/test_update_flow.py. Scratch folders only.
+## A packaged game's scenery regions (core/scenery/): which region a place or a route needs, what counts as installed, how a
+## pack goes in and out, and what the loader does with its queue. No network: downloading and unpacking for real is
+## tools/package/test_update_flow.py. The cards and screens: test_scenery_ui.gd. Scratch folders only.
 
 const DIR := "user://scenery_test"
-const ID := "0123456789abcdef"
-const OTHER := "fedcba9876543210"
+const ALL := ["mumbai_pune", "konkan_goa", "karnataka", "kerala"]
 
-var _keep := {}
+var _fx: SceneryFixture
 var _nodes: Array[Node] = []
 
 
-func _begin() -> void:
-	if _keep.is_empty():
-		_keep = {"cfg": SceneryStore.cfg_path, "need": SceneryStore.need_path, "root": SceneryStore._root}
-	_wipe()
-	DirAccess.make_dir_recursive_absolute(_path("scenery"))
-	SceneryStore.cfg_path = DIR + "/scenery.cfg"
-	SceneryStore.need_path = DIR + "/need.json"
-	SceneryStore._root = _path("scenery")
+func _begin(installed: Array = []) -> void:
+	if _fx != null:
+		_fx.end()
+	_fx = SceneryFixture.new(DIR, installed)
 
 
 func teardown() -> void:
@@ -25,208 +21,225 @@ func teardown() -> void:
 		if is_instance_valid(n):
 			n.free()
 	_nodes.clear()
-	if _keep.is_empty():
-		return
-	SceneryStore.cfg_path = _keep.cfg
-	SceneryStore.need_path = _keep.need
-	SceneryStore._root = _keep.root
-	_keep = {}
-	_wipe()
+	if _fx != null:
+		_fx.end()
+		_fx = null
 
 
-func _wipe() -> void:
-	if not DirAccess.dir_exists_absolute(DIR):
-		return
-	for d in ["scenery", "elsewhere"]:
-		var at := _path(d)
-		if DirAccess.dir_exists_absolute(at):
-			for sub in DirAccess.get_directories_at(at):
-				SceneryStore.remove_tree(at.path_join(sub) + "/" if d == "elsewhere" else at.path_join(sub))
-			for f in DirAccess.get_files_at(at):
-				DirAccess.remove_absolute(at.path_join(f))
-			DirAccess.remove_absolute(at)
-	for f in DirAccess.get_files_at(DIR):
-		DirAccess.remove_absolute(DIR.path_join(f))
-	DirAccess.remove_absolute(_path("").trim_suffix("/"))
+func _loader() -> SceneryInstall:
+	var l := SceneryFixture.Loader.new()
+	add_child(l)
+	_nodes.append(l)
+	return l
 
 
-func _path(sub: String) -> String:
-	return ProjectSettings.globalize_path(DIR).path_join(sub)
+func test_regions_are_four_from_north_to_south() -> String:
+	if SceneryRegions.ids() != ALL or SceneryRegions.starter() != "mumbai_pune":
+		return "regions: %s, starter %s" % [SceneryRegions.ids(), SceneryRegions.starter()]
+	var last := INF
+	for r in SceneryRegions.all():
+		var s := float(r.south_m)
+		if s >= last or (s > -1e8 and fmod(s, 30720.0) != 0.0 and fmod(s, 7680.0) != 0.0):
+			return "%s ends at %s: below the one before, on a tile border" % [r.id, s]
+		last = s
+	for c in [[0.0, "mumbai_pune"], [-53760.0, "mumbai_pune"], [-53761.0, "konkan_goa"], [-430081.0, "karnataka"], [-675841.0, "kerala"], [-2e6, "kerala"]]:
+		if SceneryRegions.at(0.0, c[0]) != c[1]:
+			return "%s m north is in %s, not %s" % [c[0], SceneryRegions.at(0.0, c[0]), c[1]]
+	return "" if SceneryRegions.labels(["konkan_goa", "kerala"]) == "Konkan and Goa, Kerala" else SceneryRegions.labels(["konkan_goa", "kerala"])
 
 
-func _write(path: String, text: String) -> void:
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	var f := FileAccess.open(path, FileAccess.WRITE)
-	f.store_string(text)
+func test_a_line_names_every_region_it_crosses_once() -> String:
+	var down := SceneryRegions.along([Vector2(0, 0), Vector2(250000, -950000)])
+	if down != ALL:
+		return "Mumbai to Kochi: %s" % [down]
+	if SceneryRegions.along([Vector2(0, 0), Vector2(0, -60000), Vector2(0, 0)]) != ["mumbai_pune", "konkan_goa"]:
+		return "there and back names each region once"
+	return "" if SceneryRegions.along([Vector2(0, -900000)]) == ["kerala"] else "one point, one region"
 
 
-func _put_scenery(id: String) -> void:
-	_write(SceneryStore.data_of(id).path_join("terrain/tile.bin"), "x")
-	_write(SceneryStore.data_of(id).path_join("scenery.json"), JSON.stringify({"id": id}))
+func test_every_airport_is_in_the_region_a_player_expects() -> String:
+	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"]]:
+		if SceneryRegions.of_airport(c[0]) != c[1]:
+			return "%s is in '%s', not %s" % [c[0], SceneryRegions.of_airport(c[0]), c[1]]
+	return "" if SceneryRegions.of_airport("XXXX") == "" else "an unknown airport has no region"
 
 
-static func _need() -> Dictionary:
-	return {"id": ID, "count": 4, "bytes": 2_700_000_000, "files": [{"name": "libresim-scenery-%s.tar.gz" % ID, "size": 2_100_000_000,
-		"sha256": "0123456789".sha256_text(), "url": UpdateFeed.REPO + "/releases/download/scenery-%s/x.tar.gz" % ID}]}
+## The first start installs only the starter: the lessons and most challenges must be there.
+func test_lessons_start_in_the_starter_region() -> String:
+	for l in TrainingLogic.load_lessons():
+		var a := str(l.setup.get("airport", ""))
+		if a != "" and SceneryRegions.of_airport(a) != SceneryRegions.starter():
+			return "lesson %s starts at %s in %s" % [l.id, a, SceneryRegions.of_airport(a)]
+	return ""
 
 
-func _card(state := "offer") -> SceneryCard:
-	var i := SceneryInstall.new(_need())
-	i.state = state
-	add_child(i)
-	_nodes.append(i)
-	var c := SceneryCard.new(i)
-	add_child(c)
-	_nodes.append(c)
-	return c
-
-
-func _esc() -> InputEventKey:
-	var e := InputEventKey.new()
-	e.keycode = KEY_ESCAPE
-	e.pressed = true
-	return e
-
-
-func test_a_source_checkout_never_asks_for_scenery() -> String:
-	_begin()
-	_write(SceneryStore.need_path, JSON.stringify(_need()))
-	if SceneryStore.missing():
-		return "a source checkout reads data/processed"
-	return "" if Paths.data_dir().ends_with("data/processed") or OS.get_environment("FREESIM_DATA") != "" else "data_dir is %s" % Paths.data_dir()
+func test_route_of_a_setup_starts_with_the_departure() -> String:
+	var r := SceneryRegions.of_setup({"airport": "VOCI", "route": {"dest": "VABB", "wps": []}})
+	if r.is_empty() or r[0] != "kerala" or r.size() != 4:
+		return "Kochi to Mumbai: %s" % [r]
+	return "" if SceneryRegions.of_setup({"airport": "VABB", "route": {}}) == ["mumbai_pune"] else "no route: the start only"
 
 
 func test_need_file_is_read_and_bad_ones_are_not() -> String:
 	_begin()
-	if not SceneryStore.need().is_empty():
-		return "no file, no need"
-	_write(SceneryStore.need_path, JSON.stringify(_need()))
-	if SceneryStore.need().get("id") != ID:
+	if not SceneryStore.managed() or SceneryStore.download_bytes("kerala") != 750_000_000:
 		return "need: %s" % SceneryStore.need()
-	for bad in ["../../x", "", "ABCDEF0123456789", ID + "0"]:
-		var n := _need()
-		n.id = bad
-		_write(SceneryStore.need_path, JSON.stringify(n))
-		if not SceneryStore.need().is_empty():
-			return "id '%s' must be refused: it names a folder" % bad
+	for bad in [["id", "../../x"], ["id", ""], ["id", "ABCDEF0123456789"], ["region", "../x"], ["region", "atlantis"]]:
+		var n := SceneryFixture.need()
+		n.packs[1][bad[0]] = bad[1]
+		SceneryFixture.write(SceneryStore.need_path, JSON.stringify(n))
+		SceneryStore.forget()
+		if SceneryStore.managed():
+			return "%s '%s' must be refused: it names a folder" % bad
 	return ""
 
 
-func test_only_a_whole_scenery_counts_and_others_are_cleaned() -> String:
+func test_a_source_checkout_has_every_region_and_never_asks() -> String:
 	_begin()
-	_write(SceneryStore.data_of(ID).path_join("terrain/tile.bin"), "x")
-	if SceneryStore.installed(ID):
-		return "no scenery.json: not whole"
-	_put_scenery(OTHER)
-	SceneryStore.clean_others(ID)
-	if not SceneryStore.installed(OTHER):
-		return "the old scenery stays until the new one is there"
-	_put_scenery(ID)
-	_write(SceneryStore.root().path_join("my notes.txt"), "mine")
-	_write(SceneryStore.root().path_join("photos/a.txt"), "mine")
-	SceneryStore.clean_others(ID)
-	if SceneryStore.installed(OTHER) or not SceneryStore.installed(ID):
-		return "the other version's scenery should go, this one's stay"
-	if not FileAccess.file_exists(SceneryStore.root().path_join("my notes.txt")) or not DirAccess.dir_exists_absolute(SceneryStore.root().path_join("photos")):
-		return "nothing but sceneries may be deleted"
-	DirAccess.remove_absolute(SceneryStore.root().path_join("photos/a.txt"))
-	DirAccess.remove_absolute(SceneryStore.root().path_join("photos"))
-	return ""
+	if SceneryStore.missing():
+		return "a source checkout reads data/processed"
+	_fx.end()
+	_fx = null
+	if SceneryStore.managed() or not SceneryStore.lacking(ALL).is_empty() or RegionMark.lacks("VOCI") != "":
+		return "no need.json: everything is there"
+	return "" if Paths.data_dir().ends_with("data/processed") or OS.get_environment("FREESIM_DATA") != "" else "data_dir is %s" % Paths.data_dir()
 
 
-func test_delete_stays_inside_the_updaters_folders() -> String:
+func test_installed_means_this_versions_pack() -> String:
+	_begin(["mumbai_pune"])
+	_fx.put("kerala", {}, SceneryFixture.OTHER)
+	if SceneryStore.installed() != ["mumbai_pune"] or SceneryStore.lacking(ALL) != ["konkan_goa", "karnataka", "kerala"]:
+		return "installed %s" % [SceneryStore.installed()]
+	if SceneryStore.ids() != {"mumbai_pune": SceneryFixture.ID, "kerala": SceneryFixture.OTHER}:
+		return "the updater must hear of both: %s" % SceneryStore.ids()
+	return "" if SceneryStore.used_bytes() == 1_810_000_000 else "used %d" % SceneryStore.used_bytes()
+
+
+func test_a_pack_goes_in_beside_the_others_and_replaces_its_old_one() -> String:
 	_begin()
-	_write(_path("other/keep.txt"), "mine")
-	SceneryStore.remove_tree(_path("other"))
-	var ok := FileAccess.file_exists(_path("other/keep.txt"))
-	DirAccess.remove_absolute(_path("other/keep.txt"))
-	DirAccess.remove_absolute(_path("other"))
-	return "" if ok else "remove_tree deleted a folder that is not the updater's"
+	_fx.put("mumbai_pune", {"terrain/a.bin": "base"})
+	_fx.put("kerala", {"terrain/k1.bin": "old", "terrain/k2.bin": "old"}, SceneryFixture.OTHER)
+	_fx.put_staged("kerala", {"terrain/k1.bin": "new", "terrain/k3.bin": "new"})
+	var why := SceneryStore.merge("kerala")
+	if why != "":
+		return why
+	var d := SceneryStore.data_dir()
+	if FileAccess.get_file_as_string(d.path_join("terrain/k1.bin")) != "new" or not FileAccess.file_exists(d.path_join("terrain/k3.bin")):
+		return "the new files are not in"
+	if FileAccess.file_exists(d.path_join("terrain/k2.bin")):
+		return "a file only the old pack had must go"
+	if FileAccess.get_file_as_string(d.path_join("terrain/a.bin")) != "base" or not SceneryStore.has("kerala"):
+		return "the other region must stay, and this one count as installed"
+	return "" if not DirAccess.dir_exists_absolute(SceneryStore.root().path_join("staged/kerala")) else "the staged copy should be gone"
+
+
+func test_an_interrupted_move_is_finished_at_the_next_start() -> String:
+	_begin(["mumbai_pune"])
+	_fx.put_staged("kerala", {"terrain/k1.bin": "new", "terrain/k2.bin": "new"})
+	var staged := SceneryStore.root().path_join("staged/kerala/data/terrain/k1.bin")
+	DirAccess.make_dir_recursive_absolute(SceneryStore.data_dir().path_join("terrain"))
+	DirAccess.rename_absolute(staged, SceneryStore.data_dir().path_join("terrain/k1.bin"))  # the power went after one file
+	_fx.put_staged("karnataka", {"terrain/x.bin": "x"}, SceneryFixture.OTHER)  # of another version
+	if SceneryStore.has("kerala"):
+		return "half in is not installed"
+	SceneryStore.adopt()
+	if not SceneryStore.has("kerala") or not FileAccess.file_exists(SceneryStore.data_dir().path_join("terrain/k2.bin")):
+		return "the move should be finished"
+	return "" if not DirAccess.dir_exists_absolute(SceneryStore.root().path_join("staged/karnataka")) and not SceneryStore.has("karnataka") else "another version's pack is not used and goes"
+
+
+func test_removing_a_region_takes_only_its_files() -> String:
+	_begin()
+	_fx.put("mumbai_pune", {"terrain/a.bin": "base"})
+	_fx.put("kerala", {"terrain/k.bin": "k", "../../outside.txt": "never"})
+	SceneryStore.remove("kerala")
+	if SceneryStore.has("kerala") or FileAccess.file_exists(SceneryStore.data_dir().path_join("terrain/k.bin")):
+		return "Kerala should be gone"
+	if not FileAccess.file_exists(SceneryStore.data_dir().path_join("terrain/a.bin")):
+		return "the other region must stay"
+	var l := _loader()
+	l.remove("mumbai_pune")
+	return "" if SceneryStore.has("mumbai_pune") else "the starter cannot be removed: the game needs it"
+
+
+func test_delete_stays_inside_the_games_folders() -> String:
+	_begin()
+	SceneryFixture.write(_fx.path("other/keep.txt"), "mine")
+	SceneryStore.remove_tree(_fx.path("other"))
+	return "" if FileAccess.file_exists(_fx.path("other/keep.txt")) else "remove_tree deleted a folder that is not the game's"
 
 
 func test_another_folder_is_remembered() -> String:
 	_begin()
-	if not SceneryStore.choose_root(_path("elsewhere")):
+	if not SceneryStore.choose_root(_fx.path("elsewhere")):
 		return "the folder could not be made"
-	SceneryStore.forget_root()
-	var want := _path("elsewhere").path_join(SceneryStore.FOLDER)
-	var got := SceneryStore.root()
-	DirAccess.remove_absolute(want)
-	return "" if got == want else "root %s, not %s" % [got, want]
+	SceneryStore.forget()
+	var want := _fx.path("elsewhere").path_join(SceneryStore.FOLDER)
+	return "" if SceneryStore.root() == want else "root %s, not %s" % [SceneryStore.root(), want]
 
 
-func test_a_brought_file_must_be_the_right_one() -> String:
-	_begin()
-	var good := _path("good.bin")
-	_write(good, "0123456789")
-	_write(_path("same size.bin"), "012345678x")
-	var need := [{"name": "a", "size": 10, "sha256": "0123456789".sha256_text()}]
-	if SceneryInstall.match_files(need, [_path("same size.bin"), good]) != [good]:
-		return "the right file is found by its content, whatever its name"
-	return "" if SceneryInstall.match_files(need, [_path("same size.bin")]) == [] else "a file with other content must be refused"
+func test_the_queue_goes_in_order_and_takes_no_region_twice() -> String:
+	_begin(["mumbai_pune"])
+	var l := _loader()
+	l.get_regions(["kerala", "mumbai_pune"])
+	l.get_regions(["kerala", "karnataka"])
+	if l.queue != ["kerala", "karnataka"] or l.status("kerala") != "loading" or l.status("karnataka") != "waiting" or l.status("konkan_goa") != "missing":
+		return "queue %s: %s, %s, %s" % [l.queue, l.status("kerala"), l.status("karnataka"), l.status("konkan_goa")]
+	l.done = 375_000_000
+	if absf(l.part("kerala") - 0.5) > 0.001 or l.part("karnataka") != 0.0:
+		return "half of Kerala: %s" % l.part("kerala")
+	l.cancel("kerala")
+	if l.queue != ["karnataka"] or l.status("karnataka") != "loading":
+		return "cancelled: the next one goes on, %s %s" % [l.queue, l.state]
+	l.cancel("karnataka")
+	return "" if l.state == "idle" and l.queue.is_empty() else "nothing left: %s" % l.state
 
 
-func test_every_step_has_a_card_and_a_way_out() -> String:
-	_begin()
-	for c in [["offer", "Download scenery"], ["downloading", "Read the handbook while you wait"], ["paused", "Continue"], ["failed", "Try again"], ["full", "Check again"], ["wrong", "Choose another file"]]:
-		var card := _card(c[0])
-		if card.view != c[0] or card.buttons[0].text != c[1]:
-			return "%s: %s, first button '%s'" % [c[0], card.view, card.buttons[0].text]
-		var quits := []
-		card.quit_pressed.connect(func(): quits.append(1))
-		card._input(_esc())
-		if quits.is_empty() and c[0] != "wrong":
-			return "%s: Esc should quit (the download goes on next time)" % c[0]
-	for busy in ["checking", "unpacking"]:
-		if not _card(busy).buttons.is_empty():
-			return "%s runs by itself" % busy
-	return ""
+func test_a_failed_download_can_be_left_and_asked_for_again() -> String:
+	_begin(["mumbai_pune"])
+	var l := _loader()
+	l.queue = ["kerala"]
+	l._set_state("failed", "No connection.")
+	if l.status("kerala") != "missing":
+		return "a stopped download can be asked for again: %s" % l.status("kerala")
+	l.settle()
+	if l.state != "paused" or l.error != "":
+		return "left: %s" % l.state
+	l.get_regions(["kerala"])
+	return "" if l.state == "downloading" else "asked again: %s" % l.state
 
 
-func test_first_card_says_size_space_and_who_sees_what() -> String:
-	var t := SceneryCard.offer_text(2_100_000_000, 0, 2_700_000_000)
-	for want in ["2.1 GB, once", "2.7 GB (4.9 GB while installing)", "github.com, which sees your IP address"]:
-		if not t.contains(want):
-			return "missing '%s' in: %s" % [want, t]
-	if not SceneryCard.offer_text(2_100_000_000, 800_000_000, 1).contains("0.8 GB is here already"):
-		return "a started download should show"
-	return "" if SceneryCard.full_text(4_900_000_000, 2_700_000_000, 3_200_000_000).contains("You have 3.2 GB free") else "full: the numbers"
+func test_a_download_goes_on_next_time_unless_the_internet_is_off() -> String:
+	_begin(["mumbai_pune"])
+	SceneryStore.keep("wanted", ["kerala", "atlantis"])
+	var was = UserOptions.get_v("internet")
+	UserOptions._v["internet"] = Internet.OFF
+	var l := _loader()
+	l.resume()
+	var off := [l.state, l.queue]
+	UserOptions._v["internet"] = ""
+	l.resume()
+	UserOptions._v["internet"] = was
+	if off != ["paused", ["kerala"]]:
+		return "switched off: nothing starts by itself, %s" % [off]
+	return "" if l.state == "downloading" and l.queue == ["kerala"] else "else it goes on: %s %s" % [l.state, l.queue]
 
 
-func test_i_have_the_file_names_it_and_goes_back() -> String:
-	_begin()
-	var card := _card()
-	card.buttons[1].pressed.emit()
-	if card.view != "file" or not card.find_children("*", "Label", true, false).any(func(l): return l.text == "libresim-scenery-%s.tar.gz" % ID):
-		return "the card should name the file: %s" % card.view
-	card._input(_esc())
-	return "" if card.view == "offer" else "Back should return to the first card: %s" % card.view
-
-
-func test_screen_shows_the_credit_and_goes_on_when_done() -> String:
-	_begin()
-	var s: Control = load("res://ui/menu/scenery_screen.tscn").instantiate()
-	s.dry_run = true
-	s.install = SceneryInstall.new(_need())
-	add_child(s)
-	_nodes.append(s)
-	if s.get_node_or_null("Credits") == null:
-		return "the picture is licensed map imagery: its credit line must show"
-	s.card.quit_pressed.emit()
-	if s.quits != 1:
-		return "Quit should quit"
-	s.install._set_state("done")
-	return "" if s.went_on else "the first launch should go on by itself"
-
-
-func test_options_show_where_the_scenery_is() -> String:
-	_begin()
-	var plain := InternetTab.new()
-	add_child(plain)
-	_nodes.append(plain)
-	_write(SceneryStore.need_path, JSON.stringify(_need()))
-	var packaged := InternetTab.new()
-	add_child(packaged)
-	_nodes.append(packaged)
-	var has := func(t: Node): return t.find_children("*", "Button", true, false).any(func(b): return b.text == "Show folder")
-	return "" if has.call(packaged) and not has.call(plain) else "the Scenery row belongs to a packaged game"
+func test_brought_files_are_matched_by_content() -> String:
+	_begin(["mumbai_pune"])
+	var n := SceneryFixture.need()
+	var texts := ["0123456789", "abcdefghij"]
+	for p in n.packs:
+		if p.region == "kerala":
+			p.files = range(2).map(func(i): return {"name": "k.a%s" % "ab"[i], "size": 10, "sha256": texts[i].sha256_text(), "url": ""})
+	SceneryFixture.write(SceneryStore.need_path, JSON.stringify(n))
+	SceneryStore.forget()
+	SceneryStore._root = _fx.path("scenery")
+	for i in 2:
+		SceneryFixture.write(_fx.path("other/any name %d" % i), texts[i])
+	SceneryFixture.write(_fx.path("other/same size"), "012345678x")
+	var f := ["other/same size", "other/any name 1", "other/any name 0"].map(_fx.path)
+	var got := SceneryFiles.match_files(f)
+	if got != {"kerala": [f[2], f[1]]}:
+		return "both parts, in order, whatever their names: %s" % got
+	return "" if SceneryFiles.match_files([f[0], f[1]]).is_empty() else "one part missing: not enough"

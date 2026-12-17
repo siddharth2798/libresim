@@ -17,7 +17,7 @@ func _begin(internet := "") -> void:
 	Session.save_path = "user://_update_ui_test.json"
 	Updates.dir = DIR
 	Updates.pem = "a key"
-	Updates.install = {"kind": "source", "target": "", "moved": false, "scenery": ""}
+	Updates.install = {"kind": "source", "target": "", "moved": false, "scenery": {}}
 	UserOptions._v["internet"] = internet
 
 
@@ -61,7 +61,7 @@ func _screen() -> Control:
 
 func _new_version(state := "available") -> void:
 	Updates.release = {"version": "9.9.9", "notes": ["One", "Two"], "page": UpdateFeed.REPO + "/releases"}
-	Updates.plan = {"files": [], "bytes": 410_000_000, "scenery": "keep"}
+	Updates.plan = {"files": [], "bytes": 410_000_000, "packs": []}
 	Updates.state = state
 	Updates.changed.emit()
 
@@ -191,6 +191,8 @@ func test_stay_offline_blocks_live_weather() -> String:
 	bar._live.set_pressed(true)
 	if bar._live.button_pressed or bar._status.text != LiveWeatherBar.OFFLINE or get_node_or_null("LiveWeatherNotice") != null:
 		return "the switch stays off and says why: '%s'" % bar._status.text
+	if not bar._status.visible or bar._metar.visible:
+		return "only a note with text takes a line (an empty one left a gap under the switches)"
 	UserOptions._v["internet"] = ""
 	Session.setup.live_weather = true
 	return "" if LiveRun.wanted() or Situation.pending_load != "" else "unanswered: live weather keeps its own question"

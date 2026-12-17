@@ -102,7 +102,6 @@ func _after_swap() -> void:
 		if words[0] == "swapped":  # the old copy a swap on quit kept; after "trying" the script still runs and deletes it itself
 			UpdateStage.clean(install, _path(""))
 		_remove(words[1])
-		WorkerThreadPool.add_task(SceneryStore.clean_others.bind(str(SceneryStore.need().get("id", ""))))  # the version before has gone, and so may its scenery
 	elif words.size() >= 2 and words[0] == "failed":
 		rolled_back = words[1]
 		_put("skip", words[1])
@@ -165,11 +164,16 @@ func _take(text: String) -> void:
 		note = d.error
 	elif AppVersion.newer(str(d.version), AppVersion.current()):
 		release = d
-		plan = UpdateFeed.plan(d, str(install.kind), str(install.get("scenery", "")))
+		plan = _plan()
 		note = "Version %s is out." % d.version
 	else:
 		note = "Up to date."
 	_set_state("idle" if release.is_empty() else "available")
+
+
+## What to download for the release: the program, and the installed regions that changed (tests give `install.scenery`).
+func _plan() -> Dictionary:
+	return UpdateFeed.plan(release, str(install.kind), install.scenery if install.has("scenery") else SceneryStore.ids())
 
 
 func skip() -> void:
@@ -185,6 +189,7 @@ func automatic() -> bool:
 func download() -> void:
 	if not state in ["available", "failed"] or not Internet.allowed() or not automatic():
 		return
+	plan = _plan()  # a region may have come in since the check
 	var to := _path(version())
 	DirAccess.make_dir_recursive_absolute(to)
 	var d := DirAccess.open(to)

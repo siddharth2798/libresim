@@ -23,6 +23,11 @@ Tests: when a change affects behaviour, add or update a test that fails on the o
 CI: `.github/workflows/tests.yml` (manual trigger) runs the Python tool tests and the suite on Linux with `TEST_SKIP_DATA=1`, which leaves out the tests that need `data/` (it is gitignored); they are listed in `game/tests/needs_data.gd`, and a new test that needs data must be added there or CI fails. A local full `tools/test_all.sh` stays the gate before a commit (docs/USAGE.md "Automated tests").
 Godot 4.7.2 at ~/.local/bin/godot (not on PATH). After pulling commits that add `class_name` scripts, re-run `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` or the suite floods with parse errors (stale `game/.godot` class cache). Python: tools/.venv. Keep docs/USAGE.md updated each milestone.
 
+Releases: a push alone does not reach players. After every push to main, run `gh release list` and end the report with a reminder:
+- A `v*` draft, or a latest release without `update.json`: the user has to open `tools/package/Publish release.command` (step 4 of docs/USAGE.md "Making a release"), which signs it and makes it public. Say what to try in the draft first.
+- No draft: one line that players get the change only with the next release (the Release button, then step 4).
+- Only the user signs. Never ask for, read or type the passphrase or the private key, and never put a secret on GitHub.
+
 Shell commands (agents and main session): every unanalysable command makes Claude Code ask the user, so keep them plain.
 - Prefer Edit / Write / Read / Grep / Glob over shell. Never edit files with `python3 - <<EOF`, sed or awk.
 - One simple command per call. Absolute paths or `$HOME`, never `~` in an assignment; no globs in paths (`*.gd`); no loops, `$()` or long `;` / `&&` chains. Multi-step logic goes in a script file.

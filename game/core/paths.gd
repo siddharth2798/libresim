@@ -3,7 +3,7 @@ class_name Paths
 ## game keeps its scenery in the player's data folder, installed on the first start (core/scenery/scenery_store.gd); a
 ## data/ folder beside the program wins, for hand-made builds.
 
-static var _packaged := ""  # the packaged game's data folder, once it is there
+static var _packaged := ""  # the packaged game's data folder
 
 
 static func data_dir() -> String:
@@ -15,10 +15,13 @@ static func data_dir() -> String:
 	if _packaged != "":
 		return _packaged
 	var beside := docs_dir().path_join("data")
-	var found := beside if DirAccess.dir_exists_absolute(beside) else SceneryStore.data_of(str(SceneryStore.need().get("id", "none")))
-	if FileAccess.file_exists(found.path_join("scenery.json")):
-		_packaged = found
-	return found
+	_packaged = beside if DirAccess.dir_exists_absolute(beside) else SceneryStore.data_dir()
+	return _packaged
+
+
+## The player moved the scenery to another folder (only before any is installed).
+static func forget() -> void:
+	_packaged = ""
 
 
 ## Folder holding CREDITS.md / LICENSE in a release (repo root during development).

@@ -2,8 +2,9 @@ class_name UpdateStage
 extends RefCounted
 ## From checked downloads to a version that can take the installed one's place: unpack it beside the downloads, then hand
 ## over to core/update/swap.sh, which waits for the game to close and swaps (both macOS and Linux). `unpack` is slow: it
-## runs on a worker thread (core/update/updates.gd). Both scripts are copied out of the .pck first. A new scenery goes
-## straight into the scenery store beside the one in use (core/scenery/scenery_store.gd): the new version finds it there.
+## runs on a worker thread (core/update/updates.gd). Both scripts are copied out of the .pck first. Scenery packs that
+## changed are unpacked beside the ones in use (SceneryStore.stage); the new version moves them in when it starts (adopt), so
+## a version that is taken back still has its own.
 
 const DIR := "res://core/update/"
 const PROGRAM := {"macos": "Contents/MacOS/libresim", "tar": "libresim.sh"}
@@ -27,9 +28,8 @@ static func room_needed(bytes: int) -> int:
 
 ## Unpacks the plan's files (all in `dir`). {"new": <path of the new app, folder or file>} or {"error"}.
 static func unpack(plan: Dictionary, kind: String, dir: String) -> Dictionary:
-	if plan.scenery == "new":
-		var parts: Array = plan.files.slice(1).map(func(f): return dir.path_join(str(f.name)))
-		var why := SceneryStore.unpack(parts, str(plan.scenery_id))
+	for p in plan.packs:
+		var why := SceneryStore.stage(p.files.map(func(f): return dir.path_join(str(f.name))), str(p.region), str(p.id))
 		if why != "":
 			return {"error": why}
 	var program := dir.path_join(str(plan.files[0].name))

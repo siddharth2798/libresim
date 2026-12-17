@@ -117,6 +117,30 @@ func test_airport_search_enter_with_no_match_picks_nothing() -> String:
 	return "" if b.shown.is_empty() and got.is_empty() else "no match: shown %d, picks %s" % [b.shown.size(), got]
 
 
+## It reads as a drop-down: a bordered field showing the chosen airport (badge, name, city; the text under it hidden),
+## a click anywhere opens the whole list with the chosen row ticked and a hint line, the border turns accent and the
+## chevron over; a second click closes it.
+func test_airport_search_is_a_dropdown_field_opened_by_a_click() -> String:
+	var b := _box()
+	var sb := b.get_theme_stylebox("normal") as StyleBoxFlat
+	if b.custom_minimum_size.y < 50.0 or sb == null or sb.border_width_left < 1 or sb.content_margin_left < 70.0:
+		return "a tall bordered field with room for the ICAO badge"
+	if b.get_theme_color("font_color").a > 0.01 or AirportFieldLook.sub_line(b.items[0]) != "Mumbai":
+		return "the chosen airport is drawn (badge, name, city), not shown as raw text"
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	b.gui_input.emit(click)
+	if not b.is_open() or b.shown.size() != 5:
+		return "a click opens the whole list: open %s, %d rows" % [b.is_open(), b.shown.size()]
+	if not b._list.get_item_text(0).ends_with(AirportSearch.TICK) or b._list.get_item_text(1).ends_with(AirportSearch.TICK):
+		return "the chosen row (VABB) is ticked, only it"
+	if b.hint.text != "5 airports in the region." or (b.get_theme_stylebox("normal") as StyleBoxFlat).border_color != ScenicTheme.ACCENT:
+		return "open: hint '%s' and the accent border (the chevron turns with it)" % b.hint.text
+	b.gui_input.emit(click)
+	return "" if not b.is_open() and b.text == "VABB · Chhatrapati Shivaji Maharaj International" else "a second click closes the list"
+
+
 func test_airport_search_a_click_on_a_row_picks_it() -> String:
 	var b := _box()
 	var got := []

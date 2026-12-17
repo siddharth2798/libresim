@@ -11,9 +11,11 @@ const WARN_COOLDOWN := 5.0
 const ABORT_GRACE := 1.5  # s after a (re)start before the lesson can end early: Props still hold the last frame
 
 
+## The lessons somebody can fly here: one written only for aircraft this copy of the game does not have is left out.
 static func load_lessons() -> Array:
 	var j = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	return j.lessons if j is Dictionary else []
+	var all: Array = j.lessons if j is Dictionary else []
+	return all.filter(func(l): return (l.get("aircraft", []) as Array).is_empty() or (l.aircraft as Array).any(AircraftDef.installed))
 
 
 ## Does this lesson suit the aircraft? A lesson's optional "aircraft" list names the aircraft ids it is

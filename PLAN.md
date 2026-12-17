@@ -3,9 +3,9 @@
 ## Goal
 A realistic, lightweight desktop flight simulator in the style of MSFS and Real Flight Simulator, for the Mumbai–Pune region (later a corridor to Kochi).
 
-- Free tools only. Runs locally and offline. Two exceptions, both opt-in and asked first: live weather (`docs/LIVE-WEATHER-PLAN.md`) and the look for new versions (`docs/USAGE.md` "Updates").
+- Free tools only. Runs locally and offline. Three exceptions, all asked first: the scenery regions of a packaged game (`docs/USAGE.md` "Scenery in a package"; they can also be brought as files), live weather (`docs/LIVE-WEATHER-PLAN.md`) and the look for new versions (`docs/USAGE.md` "Updates").
 - Light: integrated GPU and keyboard first; dedicated GPU and joystick next.
-- Small map: Mumbai–Pune only (~140 × 110 km), install under 1 GB.
+- Small first install: the package is about 200 MB and the Mumbai–Pune region (~140 × 110 km) under 1 GB on disk; the coast down to Kochi comes in three more regions the player can add or remove.
 - Main aircraft: Cessna 172S, as realistic as possible.
 - Heavy data and art work runs as local scripts or in free GUI tools, not inside Claude chats.
 

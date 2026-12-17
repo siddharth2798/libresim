@@ -7,9 +7,12 @@
 #   libresim-<v>-x86_64.AppImage          single-file Linux app
 #   libresim-<v>-macos-universal.zip      the .app (ad-hoc signed; CODESIGN_ID=<identity> for another)
 #   libresim-<v>-source.tar.gz            exact source of this build (GPL corresponding source)
-#   libresim-scenery-<id>.tar.gz          data/: terrain, imagery, buildings, airports. The packages come without it (GitHub
-#                                         takes files up to 2 GiB); the game installs it on the first start and an update
-#                                         with the same <id>, a hash of its content, keeps it (scenery_pack.py)
+#   libresim-scenery-<region>-<id>.tar.gz data/ split by region: terrain, imagery, buildings, airports. The packages come
+#                                         without it: the game gets the first region on its first start and the others when
+#                                         the player asks; an update keeps a region with the same <id>, a hash of its
+#                                         content (scenery_pack.py; the regions: game/core/scenery/regions.json)
+# SCENERY=published packs no scenery and needs no data/: the packages ask for what is on GitHub already
+# (packaging/scenery.json). The Release button builds like this (.github/workflows/release.yml).
 # Then: tools/package/publish_release.sh. Flatpak: see packaging/flatpak/ (builds from the tar.gz).
 # Shader baker (export_presets.cfg shader_baker/enabled): the exports pre-compile the shaders into the .pck so the first
 # start does not compile them. Godot can only bake with a GPU, so the exports run windowed (a short editor window opens)
@@ -50,16 +53,25 @@ if [ -n "${HEADLESS:-}" ]; then
 fi
 
 # 1. the scenery: the runtime subset of data/ (no intermediate OSM files, no originals kept by tools/airport_fixups_io.py)
-S="$B/scenery/data"
-cp -r "$DATA/terrain" "$DATA/buildings" "$S/"
-rm -rf "$S/terrain/fixups_orig"
-cp "$DATA/airports.json" "$DATA/navaids.json" "$DATA/runways.json" "$DATA/airport_ops.json" "$DATA/ils.json" "$S/"
-if [ -f "$DATA/airways.json" ]; then cp "$DATA/airways.json" "$S/"; fi
-if [ -f "$DATA/procedures.json" ]; then cp "$DATA/procedures.json" "$S/"; fi  # SIDs and STARs (step 31; optional: the game runs without them)
-mkdir -p "$S/terminals"  # landmark terminal models (not the OSM extracts)
-cp "$DATA"/terminals/*.glb "$DATA"/terminals/*_model.json "$S/terminals/" 2>/dev/null || true
-cp "$ROOT/packaging/DATA-LICENSES.txt" "$S/"
-python3 "$ROOT/tools/package/scenery_pack.py" "$B/scenery" "$B" "$B/scenery-need.json"
+PUBLISHED="$ROOT/packaging/scenery.json"
+pack_scenery() {
+	local S="$B/scenery/data"
+	cp -r "$DATA/terrain" "$DATA/buildings" "$S/"
+	rm -rf "$S/terrain/fixups_orig"
+	cp "$DATA/airports.json" "$DATA/navaids.json" "$DATA/runways.json" "$DATA/airport_ops.json" "$DATA/ils.json" "$S/"
+	if [ -f "$DATA/airways.json" ]; then cp "$DATA/airways.json" "$S/"; fi
+	if [ -f "$DATA/procedures.json" ]; then cp "$DATA/procedures.json" "$S/"; fi  # SIDs and STARs (step 31; optional: the game runs without them)
+	mkdir -p "$S/terminals"  # landmark terminal models (not the OSM extracts)
+	cp "$DATA"/terminals/*.glb "$DATA"/terminals/*_model.json "$S/terminals/" 2>/dev/null || true
+	cp "$ROOT/packaging/DATA-LICENSES.txt" "$S/"
+	python3 "$ROOT/tools/package/scenery_pack.py" "$B/scenery" "$B" "$B/scenery-need.json"
+	cmp -s "$B/scenery-need.json" "$PUBLISHED" || echo "make_release: this scenery is not the published one (packaging/scenery.json): upload it with publish_release.sh scenery $V" >&2
+}
+if [ "${SCENERY:-}" = published ]; then
+	cp "$PUBLISHED" "$B/scenery-need.json"
+else
+	pack_scenery
+fi
 cp "$B/scenery-need.json" "$NEED"
 
 stage_docs() {  # $1 = destination folder
@@ -115,8 +127,16 @@ else
 	"$RCS" sign "$APP" >/dev/null
 fi
 (cd "$B/macos" && zip -qry "$B/libresim-$V-macos-universal.zip" "$(basename "$APP")")
-# 5. corresponding source
-git archive --format=tar.gz --prefix="libresim-$V/" -o "$B/libresim-$V-source.tar.gz" HEAD
+# 5. corresponding source, without the aircraft the packages leave out (export_presets.cfg exclude_filter; docs/LICENSING.md)
+git archive --format=tar.gz --prefix="libresim-$V/" -o "$B/libresim-$V-source.tar.gz" HEAD -- . ':(exclude)game/aircraft/c208'
+
+# 6. is it really left out? The .pck lists its files in plain text
+for pck in "$APPDIR/libresim.pck" "$APP/Contents/Resources/libresim.pck"; do
+	if grep -qa "aircraft/c208/" "$pck"; then
+		echo "make_release: $pck still holds game/aircraft/c208" >&2
+		exit 1
+	fi
+done
 
 printf '%s\n' "$V" > "$B/version.txt"
 git rev-parse HEAD > "$B/commit.txt"  # publish_release.sh: the tag must be this commit

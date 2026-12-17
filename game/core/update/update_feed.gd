@@ -2,7 +2,7 @@ class_name UpdateFeed
 extends RefCounted
 ## The list of the newest release, update.json on GitHub (written and signed by tools/package/make_manifest.py):
 ##   {"payload": "<JSON text>", "signature": "<base64 RSA-SHA256 of the payload>"}
-## and in the payload: version, date, notes [lines], page (the release's web page), scenery {id, files}, packages
+## and in the payload: version, date, notes [lines], page (the release's web page), scenery {packs: [{region, id, files}]}, packages
 ## {"macos" | "tar" | "appimage": the package of that install}. A file is {name, size, sha256, url}.
 ## The fixed address below always leads to the release GitHub marks "Latest", so only game releases may carry that mark
 ## (other releases, such as the loader films, are made with --latest=false). Pure: no network here.
@@ -51,9 +51,8 @@ static func _all_files(d: Dictionary) -> Array:
 	var out := []
 	for k in d.packages:
 		out.append(d.packages[k])
-	var sc = d.get("scenery", {})
-	if sc is Dictionary and sc.get("files", []) is Array:
-		out.append_array(sc.files)
+	for p in _packs(d):
+		out.append_array(p.files)
 	return out
 
 
@@ -67,20 +66,24 @@ static func file_ok(f) -> bool:
 	return name_ok and sha_ok and float(f.get("size", 0)) > 0.0 and url.begins_with(downloads) and not url.contains("..")
 
 
-## What this install has to download: {files, bytes, scenery: "keep" | "new", scenery_id}, or {} when the release has no
-## package for it. The scenery is most of the size and rarely changes: an install that has the same one keeps it.
-static func plan(d: Dictionary, kind: String, have_id: String) -> Dictionary:
+## What this install has to download: {files, bytes, packs}, or {} when the release has no package for it. The scenery is most
+## of the size and rarely changes: `have` is {region: id} of the installed regions, and `packs` are those of them that this
+## release has in another version. A region the player does not have is not brought.
+static func plan(d: Dictionary, kind: String, have: Dictionary) -> Dictionary:
 	if not d.get("packages", {}).has(kind):
 		return {}
 	var files := [d.packages[kind]]
-	var sc: Dictionary = d.get("scenery", {})
-	var id := str(sc.get("id", ""))
-	var new := id != have_id or have_id == ""
-	if new:
-		if (sc.get("files", []) as Array).is_empty():
-			return {}
-		files.append_array(sc.files)
-	return {"files": files, "bytes": files.reduce(func(a, f): return a + int(f.size), 0), "scenery": "new" if new else "keep", "scenery_id": id}
+	var packs := _packs(d).filter(func(p): return have.has(p.region) and have[p.region] != p.id)
+	for p in packs:
+		files.append_array(p.files)
+	return {"files": files, "bytes": files.reduce(func(a, f): return a + int(f.size), 0), "packs": packs}
+
+
+## The release's scenery packs, [{region, id, files}].
+static func _packs(d: Dictionary) -> Array:
+	var sc = d.get("scenery", {})
+	var l = sc.get("packs", []) if sc is Dictionary else []
+	return (l as Array).filter(func(p): return p is Dictionary and p.get("region") is String and p.get("files") is Array and SceneryStore.id_ok(str(p.get("id", "")))) if l is Array else []
 
 
 ## "254 of 410 MB", "0.8 of 2.1 GB".

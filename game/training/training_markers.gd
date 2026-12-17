@@ -23,6 +23,7 @@ var _items: Array = []       # [Node3D, Vector3 enu]
 var _beacon: Node3D
 var _mats := {}
 var _height: Callable
+var _last_along := -1.0e9  # where the aircraft was at the last look (m past the threshold)
 
 
 func setup(threshold: Vector2, heading_deg: float, elevation_m: float, runway_length: float, height_fn := Callable()) -> void:
@@ -116,6 +117,28 @@ func add_rings() -> void:
 		rings.append([m, along, h, "up"])
 		d -= RING_SPACING
 	_highlight_next(-1.0e9)
+
+
+## A new attempt: every ring ahead again.
+func reset_rings() -> void:
+	_last_along = -1.0e9
+	for r in rings:
+		r[3] = "up"
+		(r[0] as MeshInstance3D).material_override = _mats.cyan
+	_highlight_next(-1.0e9)
+
+
+## The rings the aircraft went through or past since the last snapshot (training_snapshot.gd).
+func fly(snap: Dictionary) -> void:
+	for i in rings.size():
+		var rg: Array = rings[i]
+		if rg[3] != "up":
+			continue
+		if _last_along < rg[1] and snap.along >= rg[1]:
+			ring_done(i, Vector2(snap.cross, snap.pos.z - rg[2]).length() <= RING_R * 1.15)
+		elif snap.along > rg[1] + 150.0:
+			ring_done(i, false)
+	_last_along = snap.along
 
 
 ## Mark a ring flown (hit) or missed, and light the next one.

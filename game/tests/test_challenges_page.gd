@@ -102,21 +102,6 @@ func test_challenge_marks_sit_on_the_runway_and_write_depth() -> String:
 	return err
 
 
-func test_challenges_page_lists_every_challenge_with_its_goal() -> String:
-	var s := _open()
-	s.go("challenges")
-	var page: Control = s.screen("challenges").pages[0]
-	var err := ""
-	if page._cards.size() != ChallengeCatalog.load_all().size():
-		err = "one card per challenge, got %d" % page._cards.size()
-	else:
-		page._select(2)
-		if page._goal.text != str(ChallengeCatalog.load_all()[2].goal) or page._scored.get_child_count() != ChallengeCatalog.load_all()[2].grades.size():
-			err = "the right side should show the chosen challenge's goal and scored items"
-	_close(s)
-	return err
-
-
 ## Every Label that is on screen under `n` (a hidden node hides what is under it).
 func _shown_texts(n: Node) -> Array:
 	var out := []

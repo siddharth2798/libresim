@@ -1,5 +1,5 @@
 {
- "_doc": "The controls lesson (training/control_lesson.gd): the aircraft held still in the sky, one control at a time, then a short check per control. controls [{id, name, short, axis (HeldAircraft.AXES), part (label of the moving part), does, use, tip, rest (value at rest), check_rest {dir: value before that part is asked}, not {other control: what to say when it is mixed up with this one}, parts [{dir, action (key_bindings.gd), say, chain (five links from key to aircraft), force (label of the arrow), why, ask, stick (what it is on a joystick)}], look}]. {action} in a text = the key bound now (key_text.gd). look: pivots (glb pivots coloured), from / at (camera seat and target: render metres from the CG, x right, y up, z aft, on the aircraft's heading but not its tilt), half (half height kept in view, m); label, label_off, flow.at and arrows are in the glb's frame, metres: [y right, x aft, z up] (flow.at: [right, up]; flow.x: from, to aft; hinge: where the air bends by deg x the control's value, split: the other way on the right wing); arrows: dir for a control value above 0, one_way: never turned round, drag: in the part's colour; level: long | wide, the fixed reference line. tilt: numbers of HeldAircraft.",
+ "_doc": "The controls lesson (training/control_lesson.gd): the aircraft held still in the sky, one control at a time; a direction is done when the pilot holds it for 2 s. controls [{id, name, short, axis (HeldAircraft.AXES), part (label of the moving part), does, use (shown once the control is done), tip, rest (value at rest), device {stick, captain: the part of that device's picture to light (training/control_device_picture.gd: stick pedals throttle buttons | stick twist levers flaps_lever hat trigger)}, parts [{dir, action (key_bindings.gd), say, chain (five links from key to aircraft), force (label of the arrow), stick (the move on a joystick or gamepad), captain (the move on the Thrustmaster Captain Pack, as core/input_profiles.gd binds it)}], look}]. {action} in a text = the key bound now (key_text.gd). look: pivots (glb pivots coloured), from / at (camera seat and target: render metres from the CG, x right, y up, z aft, on the aircraft's heading but not its tilt), half (half height kept in view, m); label, label_off, flow.at and arrows are in the glb's frame, metres: [y right, x aft, z up] (flow.at: [right, up]; flow.x: from, to aft; hinge: where the air bends by deg x the control's value, split: the other way on the right wing); arrows: dir for a control value above 0, one_way: never turned round, drag: in the part's colour; level: long | wide, the fixed reference line. tilt: numbers of HeldAircraft.",
  "tilt": {
   "rpm": [
    900.0,
@@ -29,9 +29,8 @@
       "Nose goes up"
      ],
      "force": "Air pushes the tail down",
-     "why": "You want to climb.",
-     "ask": "Make the nose go up",
-     "stick": "pull the stick back"
+     "stick": "pull the stick back",
+     "captain": "pull the sidestick back"
     },
     {
      "dir": -1,
@@ -45,13 +44,13 @@
       "Nose goes down"
      ],
      "force": "Air pushes the tail up",
-     "why": "You are getting slow and want to speed up.",
-     "ask": "Bring the nose down",
-     "stick": "push the stick forward"
+     "stick": "push the stick forward",
+     "captain": "push the sidestick forward"
     }
    ],
-   "not": {
-    "trim": "That is trim, which holds the nose for you. Use the yoke first."
+   "device": {
+    "stick": "stick",
+    "captain": "stick"
    },
    "look": {
     "pivots": [
@@ -164,7 +163,7 @@
    "part": "Ailerons",
    "does": "Moves the ailerons, one on each wing. As one goes up, the other goes down.",
    "use": "Turning in the air. Bank towards where you want to go and the wings pull you round.",
-   "tip": "The bank stays when you let go. Press the other way to level the wings.",
+   "tip": "In flight a small bank fades when you let go. A bigger one stays, so press the other way to level the wings.",
    "parts": [
     {
      "dir": 1,
@@ -178,9 +177,8 @@
       "Aircraft banks right"
      ],
      "force": "This wing lifts more",
-     "why": "The airfield is off to your right.",
-     "ask": "Bank to the right",
-     "stick": "move the stick right"
+     "stick": "move the stick right",
+     "captain": "move the sidestick right"
     },
     {
      "dir": -1,
@@ -194,11 +192,14 @@
       "Aircraft banks left"
      ],
      "force": "This wing lifts more",
-     "why": "Now you want to turn back the other way.",
-     "ask": "Bank to the left",
-     "stick": "move the stick left"
+     "stick": "move the stick left",
+     "captain": "move the sidestick left"
     }
    ],
+   "device": {
+    "stick": "stick",
+    "captain": "stick"
+   },
    "look": {
     "pivots": [
      "aileron_L",
@@ -342,9 +343,8 @@
       "Nose swings left"
      ],
      "force": "Air pushes the tail right",
-     "why": "You are on the runway, drifting right of the line.",
-     "ask": "Swing the nose to the left",
-     "stick": "press the left pedal"
+     "stick": "press the left pedal",
+     "captain": "twist the sidestick left"
     },
     {
      "dir": 1,
@@ -358,11 +358,14 @@
       "Nose swings right"
      ],
      "force": "Air pushes the tail left",
-     "why": "Now you are drifting left of the line.",
-     "ask": "Swing the nose to the right",
-     "stick": "press the right pedal"
+     "stick": "press the right pedal",
+     "captain": "twist the sidestick right"
     }
    ],
+   "device": {
+    "stick": "pedals",
+    "captain": "twist"
+   },
    "look": {
     "pivots": [
      "rudder"
@@ -472,9 +475,8 @@
       "You speed up or climb"
      ],
      "force": "Pull",
-     "why": "You want to climb away.",
-     "ask": "Make the propeller pull harder",
-     "stick": "move the throttle forward"
+     "stick": "move the throttle forward",
+     "captain": "push thrust lever 1 forward"
     },
     {
      "dir": -1,
@@ -488,11 +490,14 @@
       "You slow down or descend"
      ],
      "force": "Pull",
-     "why": "It is time to descend.",
-     "ask": "Make the propeller pull less",
-     "stick": "move the throttle back"
+     "stick": "move the throttle back",
+     "captain": "pull thrust lever 1 back"
     }
    ],
+   "device": {
+    "stick": "throttle",
+    "captain": "levers"
+   },
    "look": {
     "pivots": [
      "prop"
@@ -605,9 +610,8 @@
       "You can fly slowly"
      ],
      "force": "More lift",
-     "why": "You are slowing down to land.",
-     "ask": "Get the wings ready for slow flight",
-     "stick": "flaps down button"
+     "stick": "flaps down button",
+     "captain": "move the flaps lever down a notch"
     },
     {
      "dir": -1,
@@ -621,13 +625,13 @@
       "Ready to fly fast"
      ],
      "force": "More lift",
-     "why": "You have taken off and are speeding up.",
-     "ask": "Fold the flaps back in",
-     "stick": "flaps up button"
+     "stick": "flaps up button",
+     "captain": "move the flaps lever up"
     }
    ],
-   "check_rest": {
-    "-1": 2
+   "device": {
+    "stick": "buttons",
+    "captain": "flaps_lever"
    },
    "look": {
     "pivots": [
@@ -779,9 +783,8 @@
       "Nose stays up by itself"
      ],
      "force": "Holds the tail down",
-     "why": "You are tired of holding it there.",
-     "ask": "Make the nose stay up by itself",
-     "stick": "trim up button"
+     "stick": "trim up button",
+     "captain": "press the hat switch down"
     },
     {
      "dir": -1,
@@ -795,13 +798,13 @@
       "Nose stays down by itself"
      ],
      "force": "Holds the tail up",
-     "why": "You keep having to push.",
-     "ask": "Make the nose stay down by itself",
-     "stick": "trim down button"
+     "stick": "trim down button",
+     "captain": "press the hat switch up"
     }
    ],
-   "not": {
-    "nose": "That moves the nose only while you hold it. You want the control that stays put."
+   "device": {
+    "stick": "buttons",
+    "captain": "hat"
    },
    "look": {
     "pivots": [
@@ -903,11 +906,14 @@
       "Aircraft stops"
      ],
      "force": "Slows you down",
-     "why": "You have landed and all three wheels are down.",
-     "ask": "Stop the wheels",
-     "stick": "press the tops of the pedals"
+     "stick": "press the tops of the pedals",
+     "captain": "squeeze the trigger"
     }
    ],
+   "device": {
+    "stick": "pedals",
+    "captain": "trigger"
+   },
    "look": {
     "pivots": [
      "wheel_main_L",

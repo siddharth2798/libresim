@@ -21,13 +21,14 @@ static func of(action: String, table := {}) -> String:
 	return KeyBindings.describe(slots[0])
 
 
-## `text` with every {action} replaced by its key.
-static func fill(text: String, table := {}) -> String:
+## `text` with every {action} replaced by its key; a {word} that is no action stays.
+## `as_key`: how a key is written ("[%s]" in the lessons flown: "with = and −" does not read as two keys).
+static func fill(text: String, table := {}, as_key := "%s") -> String:
 	if not text.contains("{"):
 		return text
 	var t: Dictionary = table if not table.is_empty() else KeyBindings.load_from()
-	for a in actions(text):
-		text = text.replace("{%s}" % a, of(a, t))
+	for a in actions(text).filter(func(n): return t.has(n)):
+		text = text.replace("{%s}" % a, as_key % of(a, t))
 	return text
 
 

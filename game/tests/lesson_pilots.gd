@@ -7,6 +7,7 @@ extends RefCounted
 ## Pilot kinds (--pilot=): good, plus faults that should end a lesson gracefully. An A320 flight goes to lesson_pilots_a320.gd.
 
 const A320Crew := preload("res://tests/lesson_pilots_a320.gd")
+const FirstLessons := preload("res://tests/lesson_pilots_first.gd")
 const TurbopropCrew := preload("res://tests/lesson_pilots_c208.gd")
 
 
@@ -23,6 +24,7 @@ static func tick(p: Node, dt: float) -> void:
 		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
 		"takeoff": takeoff(p, dt)
 		"cruise": cruise(p, dt)
+		"dials", "level", "turns": FirstLessons.tick(p, dt)  # a beginner who presses keys
 
 
 ## Landing: pitch holds the speed, throttle holds the glide path (what the lesson teaches).
@@ -43,7 +45,10 @@ static func landing(p: Node, dt: float) -> void:
 		pl.pitch_tgt = clampf(4.0 - since * 1.5, 0.0, 4.0)  # let the nose down gently
 		pl.roll_tgt = 0.0
 		pl.hdg_tgt = rwy_hdg
-		var b := 1.0 if (since > 2.5 and pilot != "nobrake") else 0.0
+		var short_field := bool(LandingAids.targets(p).stop)  # graded on the stop: flaps up, brakes once the wheels are firm
+		if short_field and pilot != "nobrake" and s.wow > 0.5 and s.along > 0.0:  # on the runway, not a touch short of it
+			Props.set_v("controls/flaps", 0)
+		var b := 1.0 if (since > (1.0 if short_field else 2.5) and pilot != "nobrake") else 0.0
 		Props.set_v("controls/brake_left", b)
 		Props.set_v("controls/brake_right", b)
 		return

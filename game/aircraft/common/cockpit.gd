@@ -177,6 +177,20 @@ func _process(dt: float) -> void:
 			viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
+## The corners of panel item `item`'s face in the world (a lesson's ring, training/look_marker.gd); empty when it is not there.
+func item_corners(item: String) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var r: Rect2 = InstrumentPanel.rects().get(item, Rect2())
+	for q in _quads:
+		if q[1] == r and r.has_area():
+			var mi: MeshInstance3D = q[0]
+			var h := (mi.mesh as QuadMesh).size * 0.5
+			for c in [Vector3(-h.x, -h.y, 0), Vector3(h.x, -h.y, 0), Vector3(h.x, h.y, 0), Vector3(-h.x, h.y, 0)]:
+				out.append(mi.global_transform * c)
+			break
+	return out
+
+
 func hits_glass(cam: Camera3D, screen: Vector2) -> bool:
 	return _hit(cam, screen) != null
 

@@ -7,7 +7,8 @@ extends TextureRect
 
 
 const FPS := 24.0  # the clips are shot at this rate with game time locked to it (tools/shoot_loader_films.sh)
-const AIRCRAFT: Array[String] = ["a320", "c172", "c208"]
+const FILMED: Array[String] = ["a320", "c172", "c208"]
+static var AIRCRAFT: Array = FILMED.filter(AircraftDef.installed)  # a release may leave an aircraft out, and its films with it
 const DEFAULT_AIRCRAFT := "c172"  # an aircraft with no clips of its own plays the Cessna's
 const PLACES: Array[String] = ["ghats", "gate"]
 const TITLES := {"ghats": "The Western Ghats", "gate": "At the gate  ·  Kochi"}

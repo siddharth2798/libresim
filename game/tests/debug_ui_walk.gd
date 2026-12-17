@@ -1,8 +1,8 @@
 extends Node
 ## Debug: walk every start-screen page (home, the seven Free-flight steps, Training, Saved flights, each Options and Controls tab,
 ## credits, the controls overlay J and the pause screen) at one window size and UI scale, save a screenshot of each and print the
-## layout audit (tests/ui_audit.gd). Needs a display; scratch data only: nothing of the player's saves, options, bindings or
-## training stars is read or written (the UI scale is kept in memory).
+## layout audit (tests/ui_audit.gd). Needs a display; scratch data only: nothing of the player's saves, options, bindings,
+## training stars or pilots is read or written (the UI scale is kept in memory; a scratch pilot "Asha" flies).
 ##   FREESIM_SIZE=1280x720   window size in pixels (see the UI scale note below: the system scale is taken as 1)
 ##   FREESIM_UISCALE=125%    Auto | 100% | 125% | 150% | 200%
 ##   FREESIM_SHOTS=<dir>     where <tag><name>.png go;  FREESIM_TAG=<prefix>
@@ -11,6 +11,7 @@ extends Node
 
 const Audit := preload("res://tests/ui_audit.gd")
 const Pause := preload("res://ui/pause_menu.gd")
+const WALK_PILOTS := "user://_walk_pilots/"
 
 var _s: Control
 var _out := ""
@@ -54,6 +55,14 @@ func _ready() -> void:
 	_out = OS.get_environment("FREESIM_SHOTS")
 	if _out == "":
 		_out = OS.get_user_data_dir()
+	PilotLegacy._remove(WALK_PILOTS.trim_suffix("/"))  # a scratch pilot: the player's own name never shows in a shot
+	var st := PilotStore.new(WALK_PILOTS)
+	Pilots.use_store(st)
+	st.switch_to(str(st.create("Asha", "blue", PilotFlown.SIM).id))
+	Pilots.mark_toured()
+	Pilots.picked = true
+	Pilots.ask_override = 0
+	WelcomeFlow.force = 0
 	await get_tree().process_frame
 	_s = load("res://ui/menu/start_screen.tscn").instantiate()
 	add_child(_s)

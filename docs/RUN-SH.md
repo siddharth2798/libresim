@@ -2,6 +2,8 @@
 
 `./run.sh` is the one-shot setup and launch script. It is idempotent: every step runs only when it is needed, so the first run takes hours and later runs start the game in seconds. Option list: `./run.sh --help`. General usage: [USAGE.md](USAGE.md) section 1.
 
+It builds the whole coast on your computer. The scenery regions a player downloads belong to the packages only: `tools/package/make_release.sh` cuts them out of the finished `data/processed` ([USAGE.md](USAGE.md#scenery-in-a-package)). `--region` below chooses what to build and has nothing to do with them.
+
 ```
 ./run.sh [options] [--] [game args...]     e.g. ./run.sh --airport=VABB --stand
 ```

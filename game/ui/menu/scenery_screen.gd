@@ -1,15 +1,15 @@
 extends Control
-## Shown instead of the start screen while a packaged game has no scenery (SceneryStore.missing): the menu picture, the name,
-## Quit, and the card that gets it (scenery_card.gd). The start screen is built only afterwards, because its maps and airport
-## lists read the scenery; then the first launch goes on as usual (the opening story, "Who's flying?").
+## Shown instead of the start screen while a packaged game has no scenery (SceneryStore.missing): the menu picture, the name
+## and the card that gets it (scenery_first_card.gd). The start screen is built only afterwards, because its maps and airport
+## lists read the scenery; then the first launch goes on as usual (the opening story, "Who's flying?"), while further regions
+## keep coming in (the autoload Scenery).
 
 const START := "res://ui/menu/start_screen.tscn"
 const SCENE := "res://ui/menu/scenery_screen.tscn"
-const BG := "res://ui/menu/menu_bg.jpg"
 const TopBar := preload("res://ui/menu/start_top_bar.gd")
 
-var install: SceneryInstall
-var card: SceneryCard
+var loader: SceneryInstall  # the autoload; tests give their own
+var card: SceneryFirstCard
 var dry_run := false  # tests: note what would happen instead of leaving
 var went_on := false
 var quits := 0
@@ -28,16 +28,7 @@ func _ready() -> void:
 	AudioSettings.apply()
 	set_anchors_preset(PRESET_FULL_RECT)
 	theme = MenuTheme.make()
-	var bg := TextureRect.new()
-	bg.texture = load(BG)
-	bg.set_anchors_preset(PRESET_FULL_RECT)
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	add_child(bg)
-	var shade := ColorRect.new()
-	shade.color = HomeScrim.BASE
-	shade.set_anchors_preset(PRESET_FULL_RECT)
-	add_child(shade)
+	MenuBackdrop.add(self)
 	var m := MarginContainer.new()
 	m.set_anchors_preset(PRESET_TOP_WIDE)
 	for side in ["left", "right", "top"]:
@@ -48,24 +39,16 @@ func _ready() -> void:
 	top.set_home(false)
 	for b in top.buttons:
 		b.visible = false  # Quit is on the card; Handbook and Credits belong to the start screen
-	if install == null:
-		install = SceneryInstall.new()
-	install.changed.connect(_on_install)
-	add_child(install)
-	card = SceneryCard.new(install)
+	card = SceneryFirstCard.new(loader)
 	card.quit_pressed.connect(_quit)
 	card.handbook_pressed.connect(top._open_handbook)
+	card.go_on.connect(_go_on)
 	add_child(card)
-	var credits := Control.new()  # over the card's dim: the picture behind is licensed map imagery
-	credits.set_script(load("res://ui/credits_screen.gd"))
-	credits.name = "Credits"
-	credits.set("margin_left", 24.0)
-	credits.set("margin_right", 24.0)
-	add_child(credits)
+	MenuBackdrop.credits(self)  # over the card's dim: the picture behind is licensed map imagery
 
 
-func _on_install() -> void:
-	if install.state != "done":
+func _go_on() -> void:
+	if went_on:
 		return
 	went_on = true
 	if not dry_run:

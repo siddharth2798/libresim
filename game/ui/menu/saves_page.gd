@@ -207,6 +207,10 @@ func _fly_save() -> void:
 	if d.is_empty():
 		_info.text = "Cannot read this save."
 		return
+	var gate := SceneryGate.near(self)
+	var at = d.get("enu")
+	if gate != null and at is Array and at.size() > 1 and gate.stops_at(float(at[0]), float(at[1]), _fly_save):  # saved over a region that is not installed
+		return
 	var setup: Dictionary = Session.DEFAULT.duplicate(true)
 	setup.merge(d.get("setup", {}), true)
 	Session.setup = setup

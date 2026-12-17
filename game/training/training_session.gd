@@ -14,7 +14,7 @@ extends Node
 ## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
 ## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
 ## The snapshot (metrics) is training_snapshot.gd. A lesson of kind "controls" is run by control_lesson.gd instead (the aircraft
-## held still); `run`, `stars` and `result_kind` stay here, so the logbook and the flight log read every lesson the same way.
+## held still). Dials pointed out, New idea cards and the dial check of the first lessons: lesson_guide.gd. `run`, `stars` and `result_kind` stay here, so the logbook and the flight log read every lesson the same way.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
@@ -25,11 +25,11 @@ var run: Dictionary = {}
 var _lesson: Dictionary
 var _held: ControlLesson  # runs a lesson of kind "controls"
 var _hud: TrainingHud  # a ChallengeHud in a challenge
+var guide: LessonGuide  # null in a challenge
 var _markers: TrainingMarkers
 var _marks: ChallengeMarks  # a challenge's own ground marks (spot, stop line), at every assist level
 var _shot := TrainingSnapshot.new()
 var _rw := {}
-var _last_along := -1.0e9
 var challenge := false
 var _intro_shown := false  # a challenge's goal toast, shown on the first tick of each attempt
 var score := {}  # a finished challenge's ChallengeScore.score() plus best / new_best
@@ -57,6 +57,9 @@ func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
 		set_physics_process(false)
 		_held = ControlLesson.begin(self, f)
 		return
+	var raw := _lesson
+	if not challenge:
+		_lesson = LessonGuide.with_keys(raw)
 	_hud = ChallengeHud.new() if challenge else TrainingHud.new()
 	get_parent().get_node("UI").add_child(_hud)
 	_hud.setup(_lesson, Session.assist)
@@ -80,7 +83,17 @@ func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
 				"centreline": _markers.add_centreline()
 				"hoops": _markers.add_rings()
 				"aimpoint": _markers.add_aimpoint()
+	if not challenge:
+		guide = LessonGuide.attach(self, _hud, raw)
 	restart()
+
+
+## The same lesson with other texts (the pilot changed a key).
+func use_lesson(lesson: Dictionary) -> void:
+	_lesson = lesson
+	run.lesson = lesson
+	_hud._lesson = lesson
+	_hud.show_step(run.step)
 
 
 func _to_menu() -> void:
@@ -112,15 +125,11 @@ func restart() -> void:
 		_held.restart()
 		return
 	_intro_shown = false
-	_last_along = -1.0e9
 	_hud.reset()
 	_hud.show_step(0)
 	_enter_step(0)
 	if _markers:
-		for r in _markers.rings:
-			r[3] = "up"
-			(r[0] as MeshInstance3D).material_override = _markers._mats.cyan
-		_markers._highlight_next(-1.0e9)
+		_markers.reset_rings()
 
 
 ## A challenge's gusts and turbulence repeat in every attempt (Weather.seed_noise: the seed is the challenge and the aircraft, or
@@ -162,7 +171,8 @@ func update(dt: float) -> void:
 		_abort(TrainingLogic.abort(run, gear_failure_reason(fdm_node.fdm.damage), str(_lesson.get("crash_tip", ""))), false)
 		return
 	_snap = _snapshot()
-	_update_rings()
+	if _markers != null:
+		_markers.fly(_snap)
 	var ev := TrainingLogic.step(run, _snap, dt)
 	if Session.assist != "off" or challenge:  # a challenge keeps its warnings (stand-ins for real cues); no hints or gauges
 		for c in ev.say:
@@ -173,7 +183,9 @@ func update(dt: float) -> void:
 		if not challenge:  # a challenge shows no progress while flying; the report lists the steps
 			for k in ev.skipped:
 				_notify("✓  " + str(_lesson.steps[k].title), "", Notifications.INFO)
-			_notify("✓  " + str(_lesson.steps[ev.completed].title), "", Notifications.INFO)
+			var did := "✓  " + str(_lesson.steps[ev.completed].title)
+			if ev.finished or not _hud.say(did, false):
+				_notify(did, "", Notifications.INFO)
 		if ev.finished:
 			_finish()
 		else:
@@ -185,7 +197,6 @@ func update(dt: float) -> void:
 		_stopped_t = _stopped_t + dt if standing(_snap) else 0.0  # steps may never finish: short of the runway, off it)
 		if _stopped_t >= 2.0:
 			_abort(TrainingLogic.end_with(run, run.fault), false)
-	_last_along = _snap.along
 
 
 ## On the ground and (nearly) stopped.
@@ -202,7 +213,10 @@ static func gear_failure_reason(dm: Damage) -> String:
 
 func _enter_step(i: int) -> void:
 	var st: Dictionary = _lesson.steps[i]
-	_speak(str(st.text))
+	if guide != null:
+		guide.enter(i)
+	if guide == null or not guide.holding():
+		_speak(str(st.text))
 	if _markers == null:
 		return
 	if st.has("beacon_dhdg"):  # beacon in the direction of the target heading
@@ -210,20 +224,6 @@ func _enter_step(i: int) -> void:
 		_markers.set_beacon(fdm_node.position_enu(), hd + float(st.beacon_dhdg))
 	else:
 		_markers.clear_beacon()
-
-
-func _update_rings() -> void:
-	if _markers == null:
-		return
-	for i in _markers.rings.size():
-		var rg: Array = _markers.rings[i]
-		if rg[3] != "up":
-			continue
-		if _last_along < rg[1] and _snap.along >= rg[1]:
-			var d := Vector2(_snap.cross, _snap.pos.z - rg[2]).length()
-			_markers.ring_done(i, d <= TrainingMarkers.RING_R * 1.15)
-		elif _snap.along > rg[1] + 150.0:
-			_markers.ring_done(i, false)
 
 
 ## The lesson cannot be finished: tell the pilot why (coach line + result card, or the ended
@@ -273,7 +273,8 @@ func _next_lesson() -> void:
 
 
 func _coach(text: String, level: int) -> void:
-	_notify(text, "", Notifications.CAUTION if level >= 1 else Notifications.INFO)
+	if _hud == null or not _hud.say(text, level >= 1):
+		_notify(text, "", Notifications.CAUTION if level >= 1 else Notifications.INFO)
 	_speak(text)
 
 

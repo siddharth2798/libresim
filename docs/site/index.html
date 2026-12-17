@@ -482,7 +482,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
         <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart pilots logbook flight hours landings"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
-        <li><a href="#training" data-ac="c172" data-k="training lessons controls beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
+        <li><a href="#training" data-ac="c172" data-k="training lessons controls dials level turns climb descent beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
         <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids internet update new version offline privacy"><span class="no">SET 1</span><span>Options and sound</span></a></li>
@@ -669,12 +669,29 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <h4 id="install-scenery">The first start: the scenery</h4>
-<p>The download is small (about 250 to 275 MB) because the scenery comes separately. The first time you open the game, one card asks for it:</p>
+<p>The download is small (about 200 MB) because the scenery comes separately, in four regions. The first time you open the game it asks <strong>Where do you want to fly?</strong></p>
+<div class="tbl"><table>
+  <thead><tr><th>Region</th><th>Airports</th><th>Download</th><th>On disk</th></tr></thead>
+  <tbody>
+    <tr><td>Mumbai–Pune (always included)</td><td>Juhu, Mumbai, Pune, Aamby Valley; all lessons</td><td>0.7 GB</td><td>0.9 GB</td></tr>
+    <tr><td>Konkan and Goa</td><td>Ratnagiri, Sindhudurg, Kolhapur, Goa</td><td>0.4 GB</td><td>0.5 GB</td></tr>
+    <tr><td>Karnataka coast</td><td>Karwar to Mangaluru, Shivamogga</td><td>0.3 GB</td><td>0.3 GB</td></tr>
+    <tr><td>Kerala</td><td>Kannur, Kozhikode, Kochi</td><td>0.8 GB</td><td>0.9 GB</td></tr>
+  </tbody>
+</table></div>
 <ul>
-  <li><strong>Download scenery</strong> fetches about 2 GB from github.com, once. GitHub sees your IP address. You can pause or quit; it carries on from there next time. You need about 5 GB free while it installs, and 2.6 GB after that.</li>
-  <li><strong>I have the file</strong> is for a computer without internet. The card names the file. Download it from the libresim releases page on another computer, bring it over and choose it.</li>
+  <li>Tick what you want and press <strong>Download</strong>. It comes from github.com, which sees your IP address. You can pause or quit; it carries on from there next time. While it installs you need room for the download as well.</li>
+  <li>As soon as Mumbai–Pune is ready you can press <strong>Start</strong>. The other regions carry on while you are in the menus, and wait while you fly.</li>
+  <li><strong>I have the files</strong> is for a computer without internet. The card names them. Download them from the libresim releases page on another computer, bring them over and choose them.</li>
 </ul>
-<p>When it is ready, the game opens by itself. The scenery stays when the game is updated or deleted. To remove it, use <strong>Show folder</strong> in Options, Internet.</p>
+<p>You can add a region later, when you need it:</p>
+<ul>
+  <li>An airport whose scenery is not installed has a download symbol with the size at its right. Choose the airport and press <strong>Get Kerala</strong>, which stands where Fly was. Your flight setup is kept.</li>
+  <li>A challenge that needs a region says so, and its button gets the scenery. A saved flight asks for its region and then goes on.</li>
+  <li>If your planned route crosses a region you do not have, the game asks before takeoff. You can fly anyway: the land there is simple, without buildings.</li>
+  <li><strong>Options, Scenery</strong> shows every region with <strong>Download</strong> or <strong>Remove</strong>. Your saved flights and scores stay when you remove one.</li>
+</ul>
+<p>The scenery stays when the game is updated or deleted. To delete all of it, remove the folder that <strong>Show folder</strong> opens in Options, Scenery.</p>
 <p class="note"><span class="label">macOS</span>The app is not notarised. Open it once, then go to System Settings, Privacy &amp; Security, and choose Open Anyway. Or run <code>xattr -dr com.apple.quarantine /Applications/libresim.app</code>. On a Mac a joystick works only when the two variables <code>SDL_JOYSTICK_MFI=0</code> and <code>SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS=1</code> are set; the app, <code>run.sh</code> and <code>Start libresim.command</code> set them for you.</p>
 <p>There is no Windows build yet. Command-line options work in every package: <code>./libresim.sh -- --airport=VABB --stand</code>. The AppImage takes them directly.</p>
 
@@ -736,14 +753,14 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 
 <h3 id="ss-rail">Free flight</h3>
-<p>Free flight opens on the map of the region, centred on your departure. The panel on the right has four tabs, in any order; everything starts at a sensible value, so you can press Fly at once:</p>
+<p>Free flight opens on the map of the region, centred on your departure. The panel on the right walks you through four numbered steps. <strong>Next</strong> at the bottom of the panel goes to the next step and <strong>Back</strong> to the one before; on the last step Next becomes <strong>Fly</strong>. A step you have been past shows a tick. You can also click any step, and everything starts at a sensible value, so you can fly from any step:</p>
 <ol class="steps">
   <li><span><strong>Where.</strong> The airport and how you start (runway, stand or in the air). Under it, the Route row: <strong>Plan a route</strong> (optional, described in <a href="#route">OPS 8</a>).</span></li>
   <li><span><strong>Aircraft.</strong> Specifications, registration, fuel and payload. Under it, the Livery row: <strong>Paint</strong> (optional).</span></li>
   <li><span><strong>Conditions.</strong> Weather, time of day and wind.</span></li>
   <li><span><strong>Extras.</strong> Failures and recording, both optional.</span></li>
 </ol>
-<p>Each tab carries a mark: ● ready, ▲ needs a look or is a problem. Top left, the pill says <strong>Ready to fly</strong> or how many things to check; click it for the list, and each line opens the tab that fixes it. The bar at the bottom left says your setup in one sentence, and its bold parts open their tab. <strong>Fly</strong> is beside it from any tab. <kbd>1</kbd>–<kbd>4</kbd> open the tabs, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> or <kbd>Ctrl</kbd>+<kbd>Tab</kbd> step through them, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> flies and <kbd>Esc</kbd> goes back. On a small window the panel takes the screen and <strong>Map</strong> shows the map.</p>
+<p>A step that needs a look, or has a problem, carries a ▲. Top left, the pill says <strong>Ready to fly</strong> or how many things to check; click it for the list, and each line opens the tab that fixes it. The bar at the bottom left says your setup in one sentence, and its bold parts open their tab. <strong>Fly</strong> is beside it at every step: outlined until the last step, filled there. <kbd>1</kbd>–<kbd>4</kbd> open the tabs, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> or <kbd>Ctrl</kbd>+<kbd>Tab</kbd> step through them, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> flies and <kbd>Esc</kbd> goes back. On a small window the panel takes the screen and <strong>Map</strong> shows the map.</p>
 <p class="caution"><span class="label">Fly anyway</span>Fly turns amber and asks before it starts when the aircraft is over maximum takeoff weight, the centre of gravity is outside the envelope, the runway is shorter than the aircraft needs (runway starts), the tailwind is above 5 kt, or the crosswind is above the limit (C172 15 kt, A320 33 kt). Gusts do not count. Wind is checked for runway and air starts, not for a stand. Visibility under 1.6 km is only a warning. It never blocks you. The question lists the reasons; Fly anyway is the top button, Go back (or Esc) is under it. Lessons and saved flights skip the question.</p>
 
 <h3 id="ss-aircraft">Aircraft and call sign</h3>
@@ -763,7 +780,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="ss-airport">Airport and start</h3>
 <ul>
-  <li><strong>Search</strong> by ICAO code, name or city. Every word must match. Airports too short for the aircraft are dimmed.</li>
+  <li><strong>Departure airport</strong> is a drop-down: click it for the full list (your airport is ticked), or type an ICAO code, name or city to narrow it. Every word must match. Airports too short for the aircraft are dimmed. A download symbol with a size means the scenery there is not installed (<a href="#install-scenery">The scenery</a>).</li>
   <li>The map is north-up. Click an airport to start there (hover names it and its longest runway). Zoom in (wheel, <kbd>+</kbd>) and the airport's runways and stands appear: click a runway end or a stand. <kbd>Home</kbd> brings the map back to your airport; with the keyboard, <kbd>Enter</kbd> picks what is under the cross in the middle.</li>
   <li><strong>Runway.</strong> The engine is running (both engines on the airliner). One chip per end shows its length and the wind, and turns red when Fly would ask. Tick <em>cold and dark</em> to start with everything off.</li>
   <li><strong>Stand or gate.</strong> Always cold and dark, parking brake set. Stands keep their OpenStreetMap numbers; one without a number becomes Gate n or Bay n. Gates are listed first for the airliner, bays and tie-downs first for the Cessna.</li>
@@ -775,7 +792,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="ss-rest">Failures and recording</h3>
 <p><strong>Failures.</strong> Pick an area, arm a failure, and choose a trigger: at start, after a number of minutes, above an altitude, or above an airspeed. Random failures hide which ones are armed. <em>Tell me when something fails</em> is optional. The lists are in <a href="#systems-fail">OPS 4</a>.</p>
-<p><strong>Recording.</strong> Tick <em>Record this flight</em>, then choose the folder, 720p, 1080p or native resolution, and 24, 30 or 60 fps. <kbd>F8</kbd> records in flight even if you left the tick off. Files are <span class="mono">libresim_&lt;date&gt;_&lt;time&gt;.mkv</span>; with ffmpeg installed an MP4 is made when you stop.</p>
+<p><strong>Recording.</strong> Tick <em>Record this flight</em>, then choose the folder, 720p, 1080p or native resolution, and 24, 30 or 60 fps. <kbd>F8</kbd> records in flight even if you left the tick off. Files are <span class="mono">libresim_&lt;date&gt;_&lt;time&gt;.mkv</span> (MJPEG video, 16-bit PCM sound), written by the game itself, so no extra software is needed; with ffmpeg installed an MP4 is made when you stop. The file is written as a stream, so it stays playable even if the game is killed. Frames are encoded on worker threads, so the frame rate barely drops, though capturing costs most at 1080p and 60 fps. A read-only install saves to the game's user-data folder, in <span class="mono">recordings/</span>.</p>
 <p><strong>The wait.</strong> Opening a flight plays a short film: your aircraft at a gate in Kochi for a stand start, over the Western Ghats otherwise. The flight loads while you are still choosing, so the film holds until the ground and runway are in, at most 12 seconds. The film is a separate download that <code>./run.sh</code> fetches (118 MB); if it could not be downloaded, the wait shows a dark screen with the spinner instead.</p>
 
 <h3 id="ss-saved">Saved flights</h3>
@@ -960,6 +977,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#c208-panel">The glass panel</a>
   <a href="#c208-autopilot">The autopilot</a>
 </nav>
+<p class="note"><span class="label">Version 0.1.0</span>The downloaded packages of version 0.1.0 do not have the Caravan, its lessons or its challenges yet. A copy started from the project folder has them.</p>
 <p>A single-engine turboprop utility aircraft: a PT6A-140 of 867 shp, a four-blade reversing propeller, a high strut-braced wing with Fowler flaps, a cargo pod and fixed gear. Choose it on the start screen or with <code>--aircraft=c208</code>. The 3D model, cockpit and sounds are libresim's own, made from public figures; it is not a Textron or Garmin product. <kbd>F2</kbd> is the checklist; items the sim can read tick themselves.</p>
 
 <h3 id="c208-speeds">Speeds and limits</h3>
@@ -1886,14 +1904,17 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <section id="training" class="only-c172">
 <h2><span class="no">PRA 1</span><span class="badge c172">C172</span>Training</h2>
-<p>Four short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, start with The controls.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>takeoff</code>, <code>cruise</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
+<p>Seven short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, take the first four in order.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>dials</code>, <code>level</code>, <code>turns</code>, <code>cruise</code>, <code>takeoff</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
 <p>The Training screen is the region map with the lessons listed on the right. Choose one (click it, or walk the list with <kbd>↑</kbd> / <kbd>↓</kbd>) and the map shows where you start: on the runway, close in on the airport, or in the air with the dashed line to the runway. Pick how much help you want under the list, then press <strong>Start lesson</strong> in the bar at the bottom, <kbd>Enter</kbd> on the lesson, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <strong>◀ Main menu</strong> or <kbd>Esc</kbd> goes back.</p>
 <div class="tbl"><table>
   <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
   <tbody>
     <tr><td>The controls</td><td>What each control does and what it is for, with the aircraft held still, then a short check of each</td></tr>
+    <tr><td>The dials</td><td>The five dials that matter: make each one move, then find them in a short check</td></tr>
+    <tr><td>Straight and level</td><td>Holding a height, cruise power, and trim so that you can let go</td></tr>
+    <tr><td>Turns, climbs and descents</td><td>A quarter turn left, up 500 ft, down 500 ft, a quarter turn right</td></tr>
+    <tr><td>Cruise practice</td><td>The same in one flight with fewer words: level flight, cruise power, trim, a 90° turn, a 500 ft climb and descent</td></tr>
     <tr><td>Takeoff</td><td>Full power, the centreline, rotate at 55 kt, climb at 74 kt, reach 500 ft</td></tr>
-    <tr><td>Cruise</td><td>Level flight, cruise power, trim, a 90° turn, a 500 ft climb and descent</td></tr>
     <tr><td>Landing</td><td>Slowing, flaps, the 3° path, the threshold, the flare, the roll-out</td></tr>
   </tbody>
 </table></div>
@@ -1901,14 +1922,23 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The aircraft hangs still in the sky. It cannot stall, drift or crash, so try anything.</p>
 <ol>
   <li><span><strong>Pick a control</strong> on the left, or just move one. It shows itself once; <kbd>Space</kbd> or <strong>Show me</strong> shows it again.</span></li>
-  <li><span><strong>Move it both ways.</strong> The part that moves turns orange, white dashes show the air bending over it, and an arrow shows the push. The boxes along the bottom light up in order, from your key to what the aircraft does. Drag with the mouse to look round.</span></li>
-  <li><span><strong>Check yourself</strong> with <kbd>Enter</kbd> or the Check button. You are asked for one action at a time, such as "Make the nose go up", without being told the key. If you move the wrong control it tells you what that one does. <strong>Remind me of the key</strong> helps, but that action then does not count as right first time.</span></li>
-  <li><span><strong>Finish lesson</strong> shows how each action went. Select a control there to repeat only its check. You get three stars when four out of five actions were right first time, two when half were, once all seven checks are done.</span></li>
+  <li><span><strong>Hold it each way for 2 seconds.</strong> The part that moves turns orange, white dashes show the air bending over it, and an arrow shows the push. The boxes along the bottom light up in order, from your input to what the aircraft does. While you hold, the chip fills and counts up; at 2 seconds it shows <strong>✓ Held</strong> and that way is ticked off. Let go sooner and it starts again. Drag with the mouse to look round.</span></li>
+  <li><span><strong>Next control, when you are ready.</strong> Once every way is held, a green <strong>Done</strong> line says what the control is for, and <strong>Next control</strong> (or <kbd>Enter</kbd>) lights up. Nothing moves on by itself: keep practising as long as you like. The list on the left shows how many of the seven are done.</span></li>
+  <li><span><strong>Finish lesson</strong> (the button on the last control, or in the list) shows each control. Select one to practise it again. All seven held gives three stars.</span></li>
 </ol>
-<p>Keys, a joystick, a gamepad and the mouse on the key caps all work, and the keys shown are the ones you have set. Two things to remember from it: the bank stays when you let go, so press the other way to level the wings, and trim holds the nose so that you can let go.</p>
+<p><strong>Keyboard, joystick or Captain Pack.</strong> The lesson shows the moves of what is plugged in: keys with nothing connected, stick, throttle, buttons and pedals with a joystick or gamepad, and sidestick and quadrant with the Thrustmaster Captain Pack (once its profile is in your controls). A picture at the top right lights the part to use. When a device is found, a notice says so, with <strong>Use keyboard instead</strong>; <strong>Change</strong> by "Using" in the list picks Automatic, Keyboard, Joystick or Captain Pack. On a stick or lever, holding it more than half way (a lever: moved and left there) counts as holding. The mouse on a chip works too, and the keys shown are the ones you have set. Two things to remember from it: a small bank fades when you let go but a bigger one stays, so press the other way to level the wings, and trim holds the nose so that you can let go.</p>
+<h3 id="training-first">Lessons 2 to 4: the dials, level flight and turns</h3>
+<ul>
+  <li><strong>New idea.</strong> A card explains each new thing with the dial it is about, and the flight waits while you read. <kbd>Enter</kbd> or <strong>Got it</strong> goes on.</li>
+  <li><strong>Where to look.</strong> A ring marks the dial on the panel or in the cockpit, and a live copy of it sits beside the instruction, so you see it in every view. Under the instruction is the reason. If a step takes a while, a hint takes its place.</li>
+  <li><strong>Tap the keys.</strong> The controls are strong: a short tap moves the nose a few degrees, and holding the key throws it up. If the aircraft starts to swing, let go, count to three, then tap once.</li>
+  <li><strong>Banking.</strong> A small bank levels itself. A bank of 20 to 30° stays, and the aircraft keeps turning until you press the other way.</li>
+  <li><strong>The check</strong> at the end of The dials asks five questions. Click the dial that answers each one, or press its number. Four right the first time give three stars.</li>
+</ul>
+<p>The cards, the ring and the dial belong to Full guidance. Hints only keeps the instructions and reasons, and Minimal the instructions.</p>
 <p>The landing lesson starts 3 nm out at 1,000 ft and 80 kt, flaps up, on the path. Slow to about 1,700 RPM and 58 to 78 kt, take flaps 20 at about 65 kt, stay within 1.5° of the path and be stable by 0.8 nm, cross the threshold near 60 kt, flare, and brake to 10 kt or less.</p>
 <ul>
-  <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
+  <li>One instruction at a time shows as a subtitle at the top of the screen, under the flight data, with a dot for each step. On the left, short cues say how you are doing ("Airspeed on", "Airspeed 8 kt low") in colour and in words, and the coach's calls ("Too much bank") show under the instruction. Press <kbd>F4</kbd> for the full card with every step and the gauges, or choose <strong>Card</strong> in Options &gt; Training aids &gt; Coaching. Markers draw the centreline, glide-path rings, an aim box and, in the cruise lesson, a turn beacon.</li>
   <li><strong>Help level:</strong> Full guidance, Hints only, or Minimal (step list only). Callouts are on for the first two, whatever you set. Stars come from the graded numbers. The result appears in a band along the bottom of the screen, so the aircraft stays in view: each graded number as a tile, then try again, take the next lesson, keep flying or return to the menu.</li>
   <li>Steps are in order but not strict: if you already meet a later step, earlier ones tick for you.</li>
   <li>If a lesson can no longer be finished (you touched down too early, left the runway, flew into the ground, crashed) it ends with what happened and what to work on. <strong>Try again</strong> and <kbd>F5</kbd> put you back at the start.</li>
@@ -1919,7 +1949,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <section id="challenges">
 <h2><span class="no">PRA 2</span><span class="badge c172">C172</span><span class="badge a320">A320</span>Challenges</h2>
 <p>Hard situations with no help and a score out of 1,000 to beat. Start them from the Challenges card (<kbd>3</kbd> on the home screen) or with <code>--challenge=</code> and an id from the table. They do not change your free-flight setup and never use live weather.</p>
-<p>The Challenges screen works like Training: an amber pin with a number marks each airport challenges start from (click one to choose its first challenge), the list and the chosen challenge's goal, conditions and your best score are on the right, and the map shows where you start. Press <strong>Start challenge</strong>.</p>
+<p>The Challenges screen works like Training: an amber pin with a number marks each airport challenges start from (click one to choose its first challenge), the list is on the right, and the map shows where you start. Under the list, the chosen challenge is a briefing you can read at a glance: its length in minutes, the runway and time of day, the aircraft choice, a wind card, three tiles (sky, time, where you start), <strong>To score well</strong> with the goal and the scored items in order, and your best score. The wind card draws the runway and the wind on a compass and gives the crosswind (or headwind or tailwind) in large figures with the gusts; its bar shows the steady wind, the gusts, and a red mark at the chosen aircraft's crosswind limit. Press <strong>Start challenge</strong>.</p>
 <div class="tbl"><table>
   <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
   <tbody>
@@ -1979,6 +2009,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Flight controls</td><td>Yoke keys, smoothing, auto-coordination (<a href="#controls-feel">Control feel</a>)</td></tr>
     <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
     <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card; the opening story and tour again</td></tr>
+    <tr><td>Scenery</td><td>Download or remove the regions of a packaged game (<a href="#install-scenery">The scenery</a>)</td></tr>
     <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
   </tbody>
 </table></div>
@@ -1987,7 +2018,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The first time you reach the home screen, a packaged game asks "Let libresim use the internet?". <strong>Stay offline</strong> (or <kbd>Esc</kbd>) keeps everything on your computer. <strong>Allow internet</strong> lets the game ask github.com once a day, at start, whether there is a new version. GitHub sees your IP address; no name, flight or setting is sent. Change your answer at any time in Options, Internet.</p>
 <ul>
   <li>When there is a new version, a small pill shows in the top bar of the home screen. It never shows in flight. Press it to read what is new.</li>
-  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. The scenery is downloaded again only when it changed.</li>
+  <li><strong>Download update</strong> works in the background while you use the menus and waits while you fly. If the connection drops or you quit, it goes on from where it stopped. Of the scenery, only regions you have and that changed are downloaded again.</li>
   <li><strong>Restart and update</strong> closes the game, puts the new version in and opens it. <strong>When I quit</strong> does it the next time you leave. Pilots, saved flights, settings and recordings stay. If the new version does not start after a restart, the old one is put back.</li>
   <li><strong>Skip this version</strong> hides the pill until the next one. <strong>Check now</strong> in Options brings it back.</li>
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>

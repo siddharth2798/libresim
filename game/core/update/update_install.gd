@@ -7,9 +7,7 @@ extends RefCounted
 
 
 static func here() -> Dictionary:
-	var d := detect(OS.has_feature("editor"), OS.get_name(), OS.get_executable_path(), OS.get_environment("APPIMAGE"), OS.get_environment("FLATPAK_ID"))
-	d.scenery = scenery_id(Paths.data("scenery.json"))
-	return d
+	return detect(OS.has_feature("editor"), OS.get_name(), OS.get_executable_path(), OS.get_environment("APPIMAGE"), OS.get_environment("FLATPAK_ID"))
 
 
 ## {kind, target: the app, folder or file to replace ("" = none), moved: macOS runs a copy from a hidden folder}
@@ -47,14 +45,6 @@ static func _can_write(dir: String) -> bool:
 	f.close()
 	DirAccess.remove_absolute(probe)
 	return true
-
-
-## The id of the installed scenery (data/scenery.json, written by tools/package/scenery_id.py); "" = none or unreadable.
-static func scenery_id(path: String) -> String:
-	if not FileAccess.file_exists(path):
-		return ""
-	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
-	return str(d.get("id", "")) if d is Dictionary else ""
 
 
 static func label(kind: String) -> String:

@@ -17,11 +17,13 @@ This file covers setup, running, keys and options, followed by a reference for d
 - [5. Developer reference](#5-developer-reference): [tests](#automated-tests), [tick rates](#tick-rates), [flight log](#flight-log), [pilots](#pilots), [logbook](#logbook), [leaderboard](#leaderboard-and-result-card), [challenge data](#challenge-data), [debug scenes](#debug-scenes-and-probes)
 - [6. Aircraft data](#6-aircraft-data): [adding an aircraft](#adding-an-aircraft), [limits and payload](#limits-systems-and-payload), [model and cockpit](#model-cockpit-lights-and-audio), [livery](#aircraft-data-livery), [displays](#displays), [A320 autoflight](#a320-autoflight), [Cessna 208B](#cessna-208b-grand-caravan-ex)
 - [7. World and graphics](#7-world-and-graphics): [presets](#graphics-presets), [weather physics](#weather-physics), [clouds](#cloud-shape), [scenery](#scenery), [Godot quirks](#godot-quirks)
-- [8. Building and installing release packages](#8-building-and-installing-release-packages): [packaging](#packaging), [updates](#updates)
+- [8. Building and installing release packages](#8-building-and-installing-release-packages): [making a release](#making-a-release), [packaging by hand](#packaging), [scenery by region](#scenery-in-a-package), [updates](#updates)
 - [9. Models and licences](#9-models-and-licences)
 - [10. Troubleshooting](#10-troubleshooting)
 
 ## Quick start
+
+**With a package** (macOS or Linux): install it from the releases page, open it and choose your scenery. See [Installing on macOS](#packaging) and [Scenery in a package](#scenery-in-a-package). The rest of this section is for running from the project folder, which builds every region itself.
 
 From a terminal, in the project folder:
 
@@ -260,16 +262,16 @@ The game first asks **who is flying**. Add a pilot, or pick one and press Enter.
 
 **Home** offers Free flight, Training and Challenges. Click one, or press 1, 2 or 3. Below them are Saved flights, Controls and Options; the top bar has Handbook, Credits and Quit (press Quit twice). When there is something to continue, a card lets you fly your last setup again (R) or start the next lesson (C).
 
-**Free flight** opens on a map with a side panel of four tabs. You can also pick an airport, runway or stand on the map itself.
+**Free flight** opens on a map with a side panel of four numbered steps. **Next** at the bottom of the panel goes to the next step and **Back** to the one before; on the last step Next becomes **Fly**. A step you have been past gets a tick. Every step starts at a sensible value, so you can click any step, or press **Fly** (bottom left) at any time. You can also pick an airport, runway or stand on the map itself.
 
-| Tab | What you set |
+| Step | What you set |
 |---|---|
-| **Where** | Airport (search by code, name or city), runway, stand or a start in the air, and a route |
+| **Where** | Departure airport (a drop-down: click for the list, or type a code, name or city), runway, stand or a start in the air, and a route |
 | **Aircraft** | Aircraft, call sign, fuel and load, paint |
 | **Conditions** | Weather, time of day, wind |
 | **Extras** | Failures and recording |
 
-Keys: 1 to 4 open the tabs, Ctrl+Enter flies, Esc goes back.
+Keys: 1 to 4 open the steps, Page Up / Page Down step through them, Ctrl+Enter flies, Esc goes back. Longer explanations (loading limits, weather presets, turbulence, icing, recording cost) are in tooltips; hover over the short line.
 
 If something looks wrong, the button reads **Fly anyway** and the game asks before it starts. It asks about: too much weight, centre of gravity out of limits, a runway that is too short, more than 5 kt of tailwind, too much crosswind, a route below the ground, or too little fuel for the route. It never blocks you.
 
@@ -302,20 +304,24 @@ Home → Training, or `--lesson=<id>`. Lessons do not change your Free flight se
 
 | Aircraft | Lessons (id) |
 |---|---|
-| Cessna 172 | The controls (`controls`), Takeoff (`takeoff`), Cruise (`cruise`), Landing (`landing`) |
+| Cessna 172 | The controls (`controls`), The dials (`dials`), Straight and level (`level`), Turns, climbs and descents (`turns`), Cruise practice (`cruise`), Takeoff (`takeoff`), Landing (`landing`) |
 | Caravan | Turboprop start (`c208_start`), Taxi with beta (`c208_taxi`), Takeoff (`c208_takeoff`), Circuit (`c208_circuit`), Landing with reverse (`c208_landing`), Engine failure and glide (`c208_engine_failure`) |
 
-**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves, then answer a short check. You get three stars for 80 % right first time without a reminder, two for 50 %, and none until all seven checks are done.
+**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves. Holding it each way for 2 seconds ticks that way off; when every way is held, **Next control** (or Enter) moves on, and only when you press it. All seven held gives three stars. The lesson shows the moves of the device that is plugged in (keyboard, joystick or gamepad, or the Thrustmaster Captain Pack once its profile is applied), with a picture of it; **Change** in the list overrides the choice.
+
+**The dials**, **Straight and level** and **Turns, climbs and descents** follow on from it, in still air. At Full guidance a card explains each new idea while the flight waits (Enter goes on), a ring marks the dial to look at, and a live copy of that dial sits beside the instruction. The reason for each step is written under it, and after 25 seconds a hint takes its place. Keys are shown as you have set them. The dials ends with a check: point at the dial that answers each question.
 
 In the other lessons:
 
-- The current instruction shows as a subtitle with short cues such as "Airspeed 8 kt low". F4 shows the full lesson card. Options → Training aids makes the card the default.
+- The current instruction shows as a subtitle with short cues such as "Airspeed 8 kt low". The coach's calls ("Too much bank") show in the same box. F4 shows the full lesson card. Options → Training aids makes the card the default.
 - Help level is Full guidance, Hints only or Minimal. On the command line add `,full`, `,light` or `,off`.
 - You get one to three stars. If the lesson can no longer be finished, it ends and says why. F5 or **Try again** restarts it.
 
 ### Challenges
 
 Home → Challenges, or `--challenge=<id>`. These are difficult landings flown without help and scored out of 1000. 800 points is three stars and 550 is two. Every attempt has the same wind and gusts.
+
+The chosen challenge is shown as a briefing: its length, runway and time of day, the aircraft choice, a wind card (the runway and wind on a compass, the crosswind in large figures with its gusts, and a bar with a red mark at the aircraft's crosswind limit), tiles for sky, time and start, then **To score well**: the goal and the scored items in order, and your best score.
 
 | Challenge (id) | Aircraft | The problem |
 |---|---|---|
@@ -342,6 +348,7 @@ Home → Challenges, or `--challenge=<id>`. These are difficult landings flown w
 | Flight controls | Keyboard feel, smoothing, automatic rudder, flight log |
 | Radio / ATC | Call sign, radio assist, ILS auto-tune (C172), ATC voice |
 | Training aids | Callouts, coaching style, spoken callouts |
+| Scenery | Download or remove regions of a packaged game (see [Scenery in a package](#scenery-in-a-package)) |
 | Internet | Internet on or off, update checks |
 
 **Control feel:**
@@ -688,6 +695,7 @@ Godot keeps your files in a folder written as `user://` in this document:
 | `liveries/` | Paint presets and pictures |
 | `flightlogs/` | The last 10 flight logs |
 | `updates/` | Update downloads and their log |
+| `scenery/`, `scenery.cfg` | The installed scenery regions of a packaged game, and where they are ([Scenery in a package](#scenery-in-a-package)) |
 
 Recordings go to `recordings/` in the game folder, or to this folder when the game's own folder is read-only.
 
@@ -774,7 +782,7 @@ Two leaks come from Godot 4.7.2 itself and appear only outside the suite: one ob
 
 **Tests that need `data/`.** A clean checkout has no `data/`. `TEST_SKIP_DATA=1 tools/test_all.sh` skips the tests listed in `tests/needs_data.gd`. Add a new test there if it needs data, or CI fails. After pulling a change to `tools/`, run `./run.sh --setup-only` before the suite.
 
-**CI.** `.github/workflows/tests.yml` is started by hand. It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
+**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
 
 **Flight-model test cards** (`tests/test_fdm_cards.gd`): the Cessna 172 at 2,550 lb, sea level, standard day, against its handbook (POH).
 
@@ -919,6 +927,12 @@ Code: `core/leaderboard.gd`, `training/challenge_card*.gd`, `ui/menu/leaderboard
 
 Lessons are in `training/lessons.json`: steps, conditions, gauges, grades and `abort` rules. The format is described in the file's `_doc`. "The controls" has its own code (`training/control_*.gd`), and its steps are data in the same file.
 
+Five optional step keys are for beginners, run by `training/lesson_guide.gd`; a lesson without them is unchanged. `why` is the reason under the instruction. `look` is the panel item to ring (`look_marker.gd`) and copy live (`dial_view.gd`). `idea` is a card that holds the flight first (`idea_card.gd`). `quiz` is the dial check (`dial_quiz.gd`). `{pitch_up}` in a text becomes the pilot's key. `look` and `idea` need Full guidance, `why` is left out at Minimal, and `quiz` is always part of the lesson.
+
+Write "tap", not "hold", for the nose and the bank: 0.2 s on a pitch key moves the Cessna's nose about 4°, and one second about 37°. A bank under about 15° levels itself within seconds, and 20 to 30° stays.
+
+`tests/test_first_lessons_flown.gd` has a careful and a clumsy beginner fly these lessons with the real keyboard controls (`tests/lesson_pilots_first.gd`). Both must finish. Run it after changing a lesson's text, its limits or the Cessna's handling.
+
 ### Challenge data
 
 Challenges are in `training/challenges.json`. They use the lesson format plus the keys below. The file's `_doc` is the full reference, and the design is in [CHALLENGES-PLAN.md](CHALLENGES-PLAN.md).
@@ -934,7 +948,14 @@ Challenges are in `training/challenges.json`. They use the lesson format plus th
 
 Every challenge is checked when the game loads. One with an error is left out, and the reason is in the log and in `ChallengeCatalog.errors()`. `tests/test_challenge_golden.gd` compares the Cessna versions with a frozen copy, because a changed band would make old scores meaningless. List deliberate changes in its `DELIBERATE` table.
 
-**Scripted pilot.** `landing_probe.tscn` flies a lesson (`--lesson=ID`) or a challenge (`--challenge=ID`) and prints the score. `--pilot=` takes `good`, `fast`, `short`, `late_flaps`, `noflaps` or `nobrake`. Choose another aircraft with `--aircraft=`.
+**Scripted pilot.** `landing_probe.tscn` flies a lesson (`--lesson=ID`) or a challenge (`--challenge=ID`) and prints the score. `--pilot=` takes `good`, `fast`, `short`, `late_flaps`, `noflaps` or `nobrake`, and for `dials`, `level` and `turns` `good`, `clumsy` or `idle`. Choose another aircraft with `--aircraft=`.
+
+The pilot reads where to land from the lesson's own data (`tests/landing_aids.gd`), never from a lesson id:
+- **Aim point.** The 3° path aims 30 % into the good band of the touchdown distance recorded when the wheels touch, less a 15 m float. A stopping point recorded later in the roll-out is not a touchdown.
+- **Flare.** Below 8 ft it times the sink to reach the ground at that point, rather than touching early. Past the middle of the band it lowers the nose to 2° and puts the aircraft down, rather than holding 5° and floating. Below 1.15 Vso it does neither.
+- **Short fields.** When the lesson grades where the aircraft stops, the pilot raises the flaps once it is on the runway and brakes after 1 s, as the POH short-field landing does.
+
+Scores on the default gust seeds (Cessna, December 2026): Juhu 874, crosswind Pune 884, Short Konkan 857, Aamby 928. Before this flare they were 333, 846, 716 and 918.
 
 ### Start screen code
 
@@ -943,8 +964,11 @@ The start screen is in `ui/menu/`. Every page writes to the same dictionary, `Se
 | File | Job |
 |---|---|
 | `start_screen.gd`, `home_screen.gd` | The screen itself, Home |
-| `scenic_flow.gd`, `setup_panel.gd`, `setup_map.gd` | Free flight: the tabs and the map |
-| `airport_page.gd`, `aircraft_page.gd`, `conditions_page.gd`, `route_page.gd` | Contents of the tabs |
+| `scenic_flow.gd`, `setup_panel.gd`, `setup_map.gd` | Free flight: the steps, the Back / Next footer and the map |
+| `setup_step_tab.gd` | One numbered step tab (number, tick once passed, ▲ on a problem) |
+| `airport_page.gd`, `aircraft_page.gd`, `conditions_page.gd`, `route_page.gd` | Contents of the steps |
+| `airport_search.gd`, `airport_field_look.gd` | The departure airport drop-down (the list and how the closed field is drawn) |
+| `challenges_page.gd`, `challenge_brief.gd`, `challenge_wind_card.gd`, `challenge_score_list.gd` | The Challenges page and its briefing: texts, the wind card, the score list |
 | `core/setup_checks.gd`, `core/route_checks.gd`, `fly_confirm.gd` | The "Fly anyway" checks and question |
 | `core/route_setup.gd`, `core/route_live.gd` | The route into the flight, and changes in flight |
 | `options_page.gd`, `controls_page.gd`, `failures_page.gd`, `recording_page.gd`, `saves_page.gd` | The other pages |
@@ -996,6 +1020,7 @@ These start the game in a special way to answer one question. The options of eac
 | What does one spot look like? | `debug_view.tscn -- --eye=e,n,alt --at=e,n,alt --wait=12 --out=/tmp/v.png` |
 | Does something flicker? | `debug_flicker.tscn`, see [below](#flicker--scenery-check) |
 | Do crashes register? Does normal taxiing hit anything? | `obstacle_probe.tscn -- --only=mirror,forest,city,taxi,airport,corridor,fast,scan,ops` |
+| How do the first lessons look, step by step? | `debug_first_lessons.tscn -- --lesson=dials --shots=<dir> [--view=cockpit] [--scale=1.5]` |
 | Can a beginner still land? | `play_landing.tscn -- --lesson=landing,off` with `--fixed-fps 120` |
 | Can the A320 land from its air start? | `probe_a320_landing.tscn` with `--fixed-fps 120` |
 | Do the tyres touch the ground? | `debug_tyres.tscn -- --aircraft=a320 --airport=VABB --stand --clean --shots=<dir>` |
@@ -1008,7 +1033,7 @@ These start the game in a special way to answer one question. The options of eac
 
 | Topic | Scenes |
 |---|---|
-| Menus | `debug_menu`, `debug_home`, `debug_scenic_flow`, `debug_setup_map`, `debug_airport`, `debug_weather`, `debug_route`, `debug_tabs`, `debug_u7a` (failures, recording, training, saves), `debug_focus`, `debug_welcome`, `debug_updates` |
+| Menus | `debug_menu`, `debug_home`, `debug_scenic_flow`, `debug_setup_map`, `debug_airport`, `debug_weather`, `debug_route`, `debug_tabs`, `debug_u7a` (failures, recording, training, saves), `debug_focus`, `debug_welcome`, `debug_updates`, `debug_scenery` |
 | Pilots and scores | `debug_pilots`, `debug_logbook`, `debug_leaderboard`, `debug_challenge_picker`, `debug_challenge_report` |
 | A320 panel and autopilot | `debug_a320_fcu`, `debug_fcu_panel`, `debug_fcu_loop`, `debug_athr_loop`, `debug_ap_controls`, `debug_autoland`, `debug_autoland_rig`, `debug_gs_sweep` |
 | Aircraft | `debug_registration`, `debug_rigging` (hands-off balance; `--spin` flies a spin), `debug_air_start`, `debug_gear_bank`, `debug_overhead_shake` |
@@ -1468,20 +1493,39 @@ Found in Godot 4.7.2 while building this:
 
 ## 8. Building and installing release packages
 
+### Making a release
+
+GitHub builds the packages; you only sign them. No terminal is needed.
+
+1. **Notes:** on GitHub, add `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most.
+2. **Build:** open the repository's **Actions** tab, choose **Release**, press **Run workflow** and type the version. GitHub sets the version number, runs the tests, builds the Mac and Linux packages, checks that they start and makes a draft only you can see. Tick **Trial** to test and build without making a release.
+3. **Try it:** download the draft's packages from the releases page and fly.
+4. **Publish:** on the computer with your key, open `tools/package/Publish release.command` (macOS: double-click; Linux: right-click, Run as a Program). It asks for your passphrase, signs the draft and makes it public.
+
+Installed games offer the new version within a day.
+
+- **The key never goes to GitHub.** The workflow uses no secrets. Someone who took over the GitHub account could change the releases page, but installed games would refuse their update.
+- **Do not skip step 4.** If you press Publish on GitHub instead, new players can download the version, but installed games are not told about it. Open `Publish release.command` afterwards: it finds that release and signs it.
+- **You need**, on that computer: this project folder, the [GitHub CLI](https://cli.github.com) signed in once (`gh auth login`), Python 3, and the key in `~/.config/libresim/update_key.pem`.
+- **Changed map data** is the exception. GitHub has no `data/`, so it builds with the published scenery (`packaging/scenery.json`). Build on a computer with `data/`, upload the new regions with `tools/package/publish_release.sh scenery <version>`, commit `packaging/scenery.json`, then press the button.
+- **Differences from a build at home:** GitHub's computers have no graphics card, so the Linux package has no shaders baked in and its first flight loads longer. The tests that need `data/` are left out.
+
+The code: `.github/workflows/release.yml`, `tools/package/ci_setup.sh`, `set_version.py`, `try_package.sh`, `sign_release.sh`. Tests: `tools/package/test_release_tools.py`.
+
 ### Packaging
 
-Do this in the project folder, after the data is built. It works on macOS and Linux.
+This is how to build and publish by hand, in the project folder, after the data is built. It works on macOS and Linux.
 
 1. **Once ever:** `tools/package/make_update_key.sh` makes the key that signs updates. The private half stays in `~/.config/libresim/`. **Back it up with its passphrase.** Without it, no installed game can be updated again. Commit the public half, `game/core/update/update_key.gd`. Until it exists, updates are off.
-2. **Version:** raise it in `game/project.godot`, `game/export_presets.cfg` and `packaging/flatpak/`. `tests/test_updates.gd` checks that they agree.
+2. **Version:** `python3 tools/package/set_version.py <version>` raises it in `game/project.godot`, `game/export_presets.cfg` and `packaging/flatpak/`. `tests/test_updates.gd` checks that they agree.
 3. **Notes:** write `docs/releases/<version>.md`. The game shows its lines that start with "- ", six at most. Commit.
 4. **Build:** `tools/package/make_release.sh`. `ALLOW_DIRTY=1` allows a trial build. Start a flight in the built app: some faults only show in a package.
 5. **Tag:** `v<version>` on the commit you built, and push it.
-6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery as its own public release. It does nothing when that scenery is there already.
+6. **Scenery:** `tools/package/publish_release.sh scenery <version>` uploads the scenery, one public release per region. It skips the regions that are there already, and updates `packaging/scenery.json`; commit that.
 7. **Draft:** `tools/package/publish_release.sh draft <version>` signs the list and uploads a draft only you can see.
 8. **Publish:** `tools/package/publish_release.sh publish <version>` checks everything and makes it public.
 
-Installed games offer the new version within a day. The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
+The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
 
 **You need** the loader films (`run.sh` downloads them), `mksquashfs` (`brew install squashfs` or `sudo apt install squashfs-tools`) and the export templates (1.3 GB, once):
 
@@ -1498,15 +1542,17 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 | File | Size | For |
 |---|---|---|
-| `libresim-<v>-linux-x86_64.tar.gz` | 247 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
-| `libresim-<v>-x86_64.AppImage` | 243 MB | Any Linux: `chmod +x`, then run |
-| `libresim-<v>-macos-universal.zip` | 273 MB | macOS 14 or later: unzip, move to Applications |
-| `libresim-scenery-<id>.tar.gz` | 2.0 GB | The scenery. The game installs it on the first start |
+| `libresim-<v>-linux-x86_64.tar.gz` | 200 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
+| `libresim-<v>-x86_64.AppImage` | 195 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-macos-universal.zip` | 225 MB | macOS 14 or later: unzip, move to Applications |
+| `libresim-scenery-<region>-<id>.tar.gz` | 250 to 750 MB each | The scenery, one file per region. The game installs them |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
-| `libresim-<v>-source.tar.gz` | 155 MB | Source code, required by the GPL |
+| `libresim-<v>-source.tar.gz` | 150 MB | Source code, required by the GPL |
 | `libresim-a320-<v>.tar.gz` | 48 MB | The A320 on its own, from `tools/package/make_pack.sh` |
 
 The same files serve a first install and an update. The build stops if a file is over 2 GiB, GitHub's limit. Scenery over that is split into parts by itself.
+
+**Leaving an aircraft out.** Add its folder and its loading films to `exclude_filter` of both presets in `game/export_presets.cfg`. The game then does not offer its lessons, challenge entries or films, and a setup saved with it starts in the Cessna 172 (`AircraftDef.installed`, `tests/test_left_out_aircraft.gd`). Version 0.1.0 leaves the Caravan out; the reason is in [LICENSING.md](LICENSING.md).
 
 **Shader baking.** The Linux export compiles the shaders in advance, so the first start is smoother.
 
@@ -1531,26 +1577,44 @@ flatpak run org.flatpak.Builder --user --install --force-clean build/flatpak pac
 flatpak run org.freesim.FreeSim
 ```
 
-**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
+**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. An airport whose scenery is not installed opens the menu instead. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
 
 ### Scenery in a package
 
-A packaged game starts without scenery. The first start shows one card, before anything else, that installs it. A source folder never shows it, because it reads `data/processed`.
+A packaged game comes without scenery and installs it by region. A source folder has every region, because it reads `data/processed`, and shows none of this.
 
-- **Download.** It comes from its own GitHub release, `scenery-<id>`. You can pause, quit or lose the connection; it goes on from where it stopped.
-- **A brought file.** "I have the file" takes the same file from another computer. The game stays offline.
-- **Checks.** Every file must match its size and SHA-256. The scenery gets its real name only when it is complete.
-- **Place.** `user://scenery/<id>/data`, or a folder the player chose when the disk was full (`user://scenery.cfg`). Deleting the game does not delete it. Options → Internet → Show folder opens it.
-- **Space.** 2.6 GB, and 4.8 GB while it installs.
+| Region | Download | On disk |
+|---|---|---|
+| Mumbai–Pune, always installed | 0.68 GB | 0.92 GB |
+| Konkan and Goa | 0.36 GB | 0.49 GB |
+| Karnataka coast | 0.25 GB | 0.34 GB |
+| Kerala | 0.75 GB | 0.89 GB |
 
-`<id>` is a hash of the content, so versions with the same scenery share it. `tools/package/scenery_pack.py` packs it to the same bytes every time. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git. The code is in `core/scenery/`, `ui/menu/scenery_screen.gd` and `ui/menu/scenery_card.gd`. Screenshots: `tests/debug_scenery.tscn`.
+**What the player sees:**
+
+- **First start.** "Where do you want to fly?" lists the regions, before anything else. The game opens as soon as Mumbai–Pune is in; the rest follows in the background.
+- **An airport without its scenery** has a download symbol with the size at its right, in the list and in the field, and on the map. Fly becomes "Get Kerala". You cannot start there without the region, because the runway would sit in coarse land.
+- **A route over a missing region** asks before takeoff: download, fly anyway or go back. That land is shown from the coarse tiles, without buildings.
+- **Challenges, lessons and saved flights** ask for the region they start in.
+- **Options → Scenery** downloads and removes regions. Nothing can be removed during a flight.
+
+**How it works:**
+
+- **Download.** Each region has its own GitHub release, `scenery-<region>-<id>`. A download waits during a flight and goes on after a pause, a lost connection or a restart. It never starts by itself, and with the internet switched off an unfinished one stays paused.
+- **Brought files.** "I have the file" takes the same files from another computer, several at once if you like.
+- **Checks.** Every file must match its size and SHA-256. A region counts as installed only when its last file is in place. A move that was interrupted is finished at the next start.
+- **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder while nothing is installed and the disk is full (`user://scenery.cfg`).
+- **Splitting.** `core/scenery/regions.json` holds the borders, on 30,720 m tile lines, and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Mumbai–Pune, so no file is in two regions.
+- **Ids.** `<id>` is a hash of the content, so versions share the regions that did not change. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git.
+
+The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` the autoload `Scenery`, `scenery_regions.gd` places and routes) and `ui/menu/`: `scenery_first_card.gd`, `scenery_get_card.gd`, `scenery_gate.gd` (what is asked before a flight), `region_mark.gd` (the symbol), `scenery_tab.gd`. Tests: `test_scenery.gd`, `test_scenery_ui.gd`, `tools/package/test_scenery_pack.py`, `test_update_flow.py`. Screenshots: `tests/debug_scenery.tscn`.
 
 ### Updates
 
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
-- **Download.** It continues after a lost connection or a restart, and waits while you fly. If the scenery has not changed, only the program is downloaded. New scenery is unpacked beside the old one, which goes when the new version has started.
+- **Download.** It continues after a lost connection or a restart, and waits while you fly. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
 - **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.
 
@@ -1562,7 +1626,7 @@ The code is in `core/update/`. Test it with `python3 tools/package/test_update_s
 |---|---|
 | Cessna 172 model and cockpit | FlightGear c172p, GPL-2.0-or-later (`third_party/c172p/`) |
 | A320 model and flight data | FlightGear A320-family, GPL-2.0-only (`third_party/a320-family/`) |
-| Caravan | Original, GPL-3.0-or-later |
+| Caravan | Original, marked GPL-3.0-or-later. Not in the 0.1.0 packages, because that does not go with the A320's licence |
 | Satellite imagery | EOX Sentinel-2 cloudless, CC BY-NC-SA: **non-commercial use only** |
 | Buildings, roads, airports | OpenStreetMap, OurAirports |
 
@@ -1585,6 +1649,10 @@ If you distribute a package, you must follow the GPL and include the source. The
 | The imagery download stops with HTTP errors | Run it again. The server sometimes limits requests |
 | No runway, or the aircraft starts in the wrong place | Run step 09 again |
 | Many script errors after pulling changes | Import again: `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` |
+| A package: Fly says "Get Kerala" | That region's scenery is not installed. Press it, or choose an airport without a download symbol |
+| A package: plain land without buildings | You are over a region that is not installed. Add it in Options → Scenery |
+| A package: the scenery download stops | Press **Try again**: it goes on from where it stopped. Or bring the files from another computer ("I have the file") |
+| A package: the disk is full | Remove a region in Options → Scenery. On the first start you can choose another folder |
 | No joystick on macOS | See [Captain Pack](#thrustmaster-tca-captain-pack-x) |
 | A lever does nothing | Move it once. macOS reports nothing until then |
 | No sound | Check the system's output device, and Options → Sound |

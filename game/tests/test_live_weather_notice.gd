@@ -28,9 +28,15 @@ func test_live_weather_notice_is_a_menu_panel() -> String:
 		err = "the panel should cover the screen"
 	elif m.not_now_btn.text != "Not now" or m.use_btn.text != "Use live weather":
 		err = "buttons: %s / %s" % [m.not_now_btn.text, m.use_btn.text]
-	elif not LiveWeatherNotice.BODY.contains("aviationweather.gov"):
-		err = "the explanation is missing"
+	elif LiveWeatherNotice.BODY != "Gets this airport's weather from aviationweather.gov and open-meteo.com. They see your IP address. No account.":
+		err = "the short explanation: '%s'" % LiveWeatherNotice.BODY
+	elif m.details.visible or m.details_btn.tooltip_text != LiveWeatherNotice.DETAILS or not LiveWeatherNotice.DETAILS.contains("rounded"):
+		err = "what is sent sits behind Details (tooltip, hidden line)"
 	else:
+		m.details_btn.pressed.emit()
+		if not m.details.visible:
+			err = "Details shows what is sent"
+	if err == "":
 		var e := InputEventKey.new()
 		e.keycode = KEY_ESCAPE
 		e.pressed = true
@@ -45,10 +51,16 @@ func test_live_weather_notice_is_a_menu_panel() -> String:
 func test_live_weather_first_toggle_asks_on_the_screen() -> String:
 	if FileAccess.file_exists(SCRATCH):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(SCRATCH))
+	var had: Variant = UserOptions._v.get("internet", null)
+	UserOptions._v["internet"] = Internet.ON  # not the player's own answer: "off" there kept the panel shut
 	var bar := LiveWeatherBar.new()
 	bar.seen_path = SCRATCH
 	add_child(bar)
 	bar._live.set_pressed(true)
+	if had == null:
+		UserOptions._v.erase("internet")
+	else:
+		UserOptions._v["internet"] = had
 	var n := get_node_or_null("LiveWeatherNotice")
 	var err := ""
 	if n == null or not (n is Control):

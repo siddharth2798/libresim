@@ -46,6 +46,16 @@ func select(key: String) -> void:
 		(_btns[k] as Button).set_pressed_no_signal(k == key)
 
 
+## One hover line per preset ({key: text}); keys without one keep none.
+func set_tips(tips: Dictionary) -> void:
+	for k in _btns:
+		(_btns[k] as Button).tooltip_text = str(tips.get(k, ""))
+
+
+func button(key: String) -> Button:
+	return _btns.get(key)
+
+
 func set_locked(on: bool) -> void:
 	for k in _btns:
 		var b := _btns[k] as Button

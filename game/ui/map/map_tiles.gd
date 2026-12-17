@@ -40,6 +40,19 @@ static func release() -> void:
 		_shared = null
 
 
+## The tiles on disk changed (a scenery region came in or went): read the index again, in place for every map that shares
+## the cache. Nothing to do while no map is open.
+static func reload() -> void:
+	if _shared == null:
+		return
+	_shared.free_tasks()
+	_shared._tex.clear()
+	_shared._pending.clear()
+	_shared._done.clear()
+	_shared.cache = TerrainTileCache.new()
+	_shared.preload_coarse()
+
+
 static func users() -> int:
 	return _users
 

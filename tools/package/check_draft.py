@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Do the GitHub releases hold every file they must, complete?
-  check_draft.py <update.json> <version> <assets.json> <scenery assets.json>     the update list against both releases
-  check_draft.py --scenery <need.json> <scenery assets.json>                     the scenery release alone
-(an assets.json: gh release view <tag> --json assets; called by publish_release.sh)."""
+  check_draft.py <update.json> <version> <assets.json> <folder>     the update list against the version's release and every
+                                                                    scenery release (<folder>/scenery-<region>-<id>.json)
+  check_draft.py --scenery <need.json> <folder> <tag>               one scenery release alone
+  check_draft.py --tags <need.json>                                 the scenery releases' tags, with their region's name
+(an assets file: gh release view <tag> --json assets; called by publish_release.sh)."""
 import json
 import sys
+from pathlib import Path
+
+REGIONS = Path(__file__).resolve().parents[2] / "game/core/scenery/regions.json"
 
 
 def missing(files: list, assets: dict) -> list:
@@ -21,21 +26,42 @@ def missing(files: list, assets: dict) -> list:
     return out
 
 
-def problems(update: dict, version: str, assets: dict, scenery_assets: dict) -> list:
+def tag(p: dict) -> str:
+    return f"scenery-{p['region']}-{p['id']}"
+
+
+def problems(update: dict, version: str, assets: dict, scenery: dict) -> list:
+    """`scenery`: {tag: its assets}."""
     d = json.loads(update["payload"])
     out = [] if d["version"] == version else [f"the list is for {d['version']}, not {version}"]
-    return out + missing(list(d["packages"].values()), assets) + missing(d["scenery"]["files"], scenery_assets)
+    out += missing(list(d["packages"].values()), assets)
+    for p in d["scenery"]["packs"]:
+        out += missing(p["files"], scenery.get(tag(p), {"assets": []}))
+    return out
 
 
-def load(path: str) -> dict:
+def load(path) -> dict:
     with open(path) as f:
         return json.load(f)
 
 
-if __name__ == "__main__":
-    if sys.argv[1] == "--scenery":
-        bad = missing(load(sys.argv[2])["files"], load(sys.argv[3]))
+def main(argv) -> int:
+    if len(argv) == 2 and argv[0] == "--tags":
+        names = {r["id"]: r["label"] for r in load(REGIONS)["regions"]}
+        for p in load(argv[1])["packs"]:
+            print(tag(p), names[p["region"]])
+        return 0
+    if len(argv) != 4:
+        print(__doc__)
+        return 2
+    if argv[0] == "--scenery":
+        pack = next(p for p in load(argv[1])["packs"] if tag(p) == argv[3])
+        bad = missing(pack["files"], load(Path(argv[2]) / f"{argv[3]}.json"))
     else:
-        bad = problems(load(sys.argv[1]), sys.argv[2], load(sys.argv[3]), load(sys.argv[4]))
+        bad = problems(load(argv[0]), argv[1], load(argv[2]), {p.stem: load(p) for p in Path(argv[3]).glob("scenery-*.json")})
     print("\n".join(bad) if bad else "every file is on GitHub, complete")
-    sys.exit(1 if bad else 0)
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

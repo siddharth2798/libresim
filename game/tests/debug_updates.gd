@@ -24,7 +24,7 @@ func _ready() -> void:
 	Session.setup = Session.DEFAULT.duplicate(true)
 	Updates.pem = "a key"
 	Updates.dir = "user://_debug_updates"
-	Updates.install = {"kind": "macos", "target": _out, "moved": false, "scenery": "s"}
+	Updates.install = {"kind": "macos", "target": _out, "moved": false, "scenery": {}}
 	UserOptions.get_v("internet")
 	UserOptions._v["internet"] = ""
 	await get_tree().process_frame
@@ -55,7 +55,7 @@ func _ready() -> void:
 
 func _state(st: String) -> void:
 	Updates.release = {"version": "0.2.0", "notes": NOTES, "page": UpdateFeed.REPO + "/releases"}
-	Updates.plan = {"files": [], "bytes": 410_000_000, "scenery": "keep"}
+	Updates.plan = {"files": [], "bytes": 410_000_000, "packs": []}
 	Updates.done = 254_000_000 if st == "downloading" else 0
 	Updates.error = UpdateDownload.DAMAGED if st == "failed" else ""
 	Updates.note = "Version 0.2.0 is out."
