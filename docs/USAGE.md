@@ -1127,11 +1127,13 @@ Positions are in metres: x aft, y right, z up. Engine 1 uses `controls/throttle`
 | `failures` | `disabled`, `add` and `labels` change the list of failures |
 | `callouts` | Speeds and heights for the spoken callouts |
 
-After adding one, make its picture for the aircraft page:
+After adding one, make its picture for the Aircraft tab (the chip and the big picture):
 
 ```bash
 ~/.local/bin/godot --audio-driver Dummy --path game --resolution 1680x350 --windowed res://tests/render_aircraft_previews.tscn -- --ids=<id>
 ```
+
+Every aircraft's `preview.jpg` comes from this one tool, so all of them share the size (1680 x 350), the angle from the front left, the sky, the grey apron and the light. Do not use a picture made elsewhere: `tests/test_aircraft_previews.gd` fails on a picture of another size or without the tool's sky. Leave out `--ids` to render them all again after changing the look; `-- --out=<dir>` writes `<id>.jpg` files there instead, to compare first.
 
 ### Tuning
 

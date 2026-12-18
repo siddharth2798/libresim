@@ -6,6 +6,7 @@ extends Node
 ## flow_<tag>_where_route.png (that route on the setup map) and flow_<tag>_bad.png (an over-weight A320 with the pill's reasons open).
 ##   FREESIM_SIZE=1920x1080  window size (default 1280x720)
 ##   FREESIM_SHOTS=<dir>, FREESIM_TAG=<prefix>   where / how the files are named
+##   FREESIM_AIRCRAFT=c208   the aircraft chosen on the Aircraft tab (default: the game's default)
 
 
 func _ready() -> void:
@@ -18,6 +19,9 @@ func _ready() -> void:
 	Session.save_path = "user://_debug_scenic_flow_last_flight.json"
 	Session.setup = Session.DEFAULT.duplicate(true)
 	Session.setup.merge({"airport": "VABB", "start": "stand", "stand": "", "time_h": 18.0, "wind_dir_deg": 270.0, "wind_kt": 8.0}, true)
+	if OS.get_environment("FREESIM_AIRCRAFT") != "":
+		Session.setup.aircraft = OS.get_environment("FREESIM_AIRCRAFT")
+		Session.apply_payload_defaults(AircraftDef.load_def(Session.setup.aircraft))
 	var s: Control = load("res://ui/menu/start_screen.tscn").instantiate()
 	add_child(s)
 	s.dry_run = true

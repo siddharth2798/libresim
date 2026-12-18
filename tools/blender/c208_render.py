@@ -1,10 +1,11 @@
-"""Check renders of the c208 glbs with Blender's own renderer (EEVEE), and the start-screen preview.
+"""Check renders of the c208 glbs with Blender's own renderer (EEVEE).
 
-    Blender -b --factory-startup --python tools/blender/c208_render.py -- [--out DIR] [--views a,b] [--preview]
+    Blender -b --factory-startup --python tools/blender/c208_render.py -- [--out DIR] [--views a,b]
         [--interior] [--pose flaps=30,aileron=15,elevator=-15,rudder=20,steer=20]
 
-Views are model-frame camera positions (x aft, y right, z up) looking at a target. --preview writes
-game/aircraft/c208/preview.jpg (1680 x 350, side-on, transparent sky replaced by the start-screen grey).
+Views are model-frame camera positions (x aft, y right, z up) looking at a target. The start-screen picture
+(game/aircraft/c208/preview.jpg) is not made here: game/tests/render_aircraft_previews.tscn renders every aircraft's
+picture the same way in Godot (docs/USAGE.md, "Adding an aircraft").
 """
 import math
 import sys
@@ -39,9 +40,9 @@ POSE = {"flaps": "flap", "aileron": "aileron", "elevator": "elevator", "rudder":
 
 def args():
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    out = {"out": str(ROOT / "review_screenshots/c208"), "views": "front34,side,top", "preview": False, "interior": False, "pose": ""}
+    out = {"out": str(ROOT / "review_screenshots/c208"), "views": "front34,side,top", "interior": False, "pose": ""}
     for i, k in enumerate(a):
-        if k in ("--preview", "--interior"):
+        if k == "--interior":
             out[k[2:]] = True
         elif k.startswith("--") and i + 1 < len(a):
             out[k[2:]] = a[i + 1]
@@ -106,12 +107,6 @@ def main():
     pose(a["pose"])
     out = Path(a["out"])
     out.mkdir(parents=True, exist_ok=True)
-    if a["preview"]:  # 3/4 front view like the other aircraft's start-screen strips
-        sc.world.node_tree.nodes["Background"].inputs[0].default_value = (0.62, 0.72, 0.88, 1)
-        sc.render.image_settings.file_format = "JPEG"
-        sc.render.image_settings.quality = 88
-        shoot(sc, cam, "preview", (-7.0, 19.0, 6.8), (5.2, 0.0, 2.6), 68.0, AC / "preview.jpg", (1680, 350))
-        return
     for v in a["views"].split(","):
         eye, tgt, fov = VIEWS[v]
         shoot(sc, cam, v, eye, tgt, fov, out / ("%s.png" % v))

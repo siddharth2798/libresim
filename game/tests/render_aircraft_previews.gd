@@ -1,7 +1,9 @@
 extends Node
 ## Tool: renders the start-screen picture of every installed aircraft (or the ids given) from its own
 ## exterior model into res://aircraft/<id>/preview.jpg (AircraftDef "preview", ui/menu/aircraft_page.gd).
-##   godot --path game --resolution 1680x350 --windowed --audio-driver Dummy res://tests/render_aircraft_previews.tscn [-- --ids=c172,a320]
+##   godot --path game --resolution 1680x350 --windowed --audio-driver Dummy res://tests/render_aircraft_previews.tscn [-- --ids=c172,a320] [--out=<dir>]
+## --out writes <dir>/<id>.jpg instead (to compare a new look first). Every aircraft's picture comes from here, so they match
+## (tests/test_aircraft_previews.gd checks size and sky). Factory paint: the glb's own atlases, no livery pass.
 ## Frame of the glb: x aft, y right, z up (AircraftModel.fg_transform basis). Needs a window (the GPU renders it).
 
 const SIZE := Vector2i(1680, 350)
@@ -14,15 +16,18 @@ func _ready() -> void:
 	AudioServer.set_bus_mute(0, true)
 	get_window().size = SIZE
 	var ids: Array = AircraftDef.list_ids()
+	var out_dir := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ids="):
 			ids = a.substr(6).split(",")
+		elif a.begins_with("--out="):
+			out_dir = a.substr(6)
 	for id in ids:
-		await _render(AircraftDef.load_def(id))
+		await _render(AircraftDef.load_def(id), out_dir)
 	get_tree().quit()
 
 
-func _render(def: AircraftDef) -> void:
+func _render(def: AircraftDef, out_dir: String) -> void:
 	var root := Node3D.new()
 	add_child(root)
 	var model := (load(def.path("exterior")) as PackedScene).instantiate() as Node3D
@@ -81,7 +86,7 @@ func _render(def: AircraftDef) -> void:
 		await get_tree().process_frame
 	var img := get_viewport().get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
-	var out := ProjectSettings.globalize_path(def.dir + "/preview.jpg")
+	var out := ProjectSettings.globalize_path(def.dir + "/preview.jpg") if out_dir == "" else out_dir.path_join(def.id + ".jpg")
 	var err := img.save_jpg(out, 0.88)
 	print("PREVIEW %s -> %s (%s) %dx%d" % [def.id, out, error_string(err), img.get_width(), img.get_height()])
 	root.queue_free()
