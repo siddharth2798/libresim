@@ -13,6 +13,8 @@ var picked: Array = []  # the ticked regions, the starter first
 var rows := {}  # region -> RegionRow, of the step shown
 var map: CoastMap
 var sum: Label
+var folder: Label  # "Saves to <the whole path>" on the pick step
+var change: Button
 
 
 func _ready() -> void:
@@ -70,6 +72,7 @@ func _pick(v: VBoxContainer) -> void:
 		row.toggled.connect(_tick.bind(r))
 		col.add_child(row)
 		rows[r] = row
+	_folder_line(v)
 	var line := HBoxContainer.new()
 	v.add_child(line)
 	var from := ConfirmCard.body(line, "From github.com, which sees your IP address")
@@ -87,8 +90,45 @@ func _pick(v: VBoxContainer) -> void:
 	add(pair, "I have the files", false, to_file.bind(true)).size_flags_horizontal = SIZE_EXPAND_FILL
 	add(pair, "Quit", false, func(): quit_pressed.emit(), true).size_flags_horizontal = SIZE_EXPAND_FILL
 	_sum_up()
-	ring(rows.values().filter(func(r): return r.pickable) + buttons)
+	ring(rows.values().filter(func(r): return r.pickable) + [change] + buttons)
 	buttons[0].grab_focus.call_deferred()
+
+
+## Where the scenery goes, in full, and Change… to put it in a folder inside another one (SceneryStore.choose_root).
+func _folder_line(v: VBoxContainer) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 12)
+	v.add_child(h)
+	folder = ConfirmCard.body(h, folder_text(SceneryStore.root()))
+	folder.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	folder.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	folder.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	folder.add_theme_font_size_override("font_size", 14)
+	folder.custom_minimum_size.x = 0
+	folder.size_flags_horizontal = SIZE_EXPAND_FILL
+	change = Button.new()
+	change.text = "Change…"
+	ScenicTheme.style_pill(change, false)
+	change.custom_minimum_size = Vector2(0, 38)
+	change.size_flags_vertical = SIZE_SHRINK_CENTER
+	change.pressed.connect(_change_folder)
+	h.add_child(change)
+
+
+static func folder_text(path: String) -> String:
+	return "Saves to " + path
+
+
+func _change_folder() -> void:
+	var d := _dialog("Where should the scenery go?", FileDialog.FILE_MODE_OPEN_DIR)
+	d.dir_selected.connect(use_folder)
+	d.popup_centered_ratio(0.7)
+
+
+## The folder picked in the dialog: the scenery goes into a folder inside it, and the line and the free space follow.
+func use_folder(dir: String) -> void:
+	if SceneryStore.choose_root(dir):
+		_build()
 
 
 func _tick(on: bool, region: String) -> void:

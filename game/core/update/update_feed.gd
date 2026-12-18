@@ -11,6 +11,7 @@ const REPO := "https://github.com/siddharth2798/libresim"
 const URL := REPO + "/releases/latest/download/update.json"
 const MAX_BYTES := 262144
 const MAX_NOTES := 6
+const CHECK_S := 15.0  # the whole check, redirects included
 
 static var downloads := REPO + "/releases/download/"  # every file must come from here; tests and the rehearsal point it elsewhere
 
@@ -84,6 +85,21 @@ static func _packs(d: Dictionary) -> Array:
 	var sc = d.get("scenery", {})
 	var l = sc.get("packs", []) if sc is Dictionary else []
 	return (l as Array).filter(func(p): return p is Dictionary and p.get("region") is String and p.get("files") is Array and SceneryStore.id_ok(str(p.get("id", "")))) if l is Array else []
+
+
+## Why a check did not get the release list, for Options > Internet: `result` is HTTPRequest's (-1: the request did not start),
+## `code` the HTTP status. The words say where it stopped, so a player's report tells DNS, a dead address and TLS apart.
+static func check_failure(result: int, code: int) -> String:
+	match result:
+		-1: return "The check could not start."
+		HTTPRequest.RESULT_SUCCESS: return "GitHub answered with error %d." % code
+		HTTPRequest.RESULT_CANT_RESOLVE: return "No connection to GitHub: its address was not found (DNS)."
+		HTTPRequest.RESULT_CANT_CONNECT, HTTPRequest.RESULT_CONNECTION_ERROR: return "No connection to GitHub: it did not answer."
+		HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR: return "No secure connection to GitHub (TLS). Is the computer's clock right?"
+		HTTPRequest.RESULT_TIMEOUT: return "No connection to GitHub: no answer within %d s." % int(CHECK_S)
+		HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED: return "GitHub sent too many redirects."
+		HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED: return "GitHub's answer was too large to be the release list."
+	return "The answer from GitHub broke off (error %d)." % result
 
 
 ## "254 of 410 MB", "0.8 of 2.1 GB".

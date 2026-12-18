@@ -1656,7 +1656,7 @@ A packaged game comes without scenery and installs it by region. A source folder
 
 **What the player sees:**
 
-- **First start.** "Where do you want to fly?" lists the regions, before anything else. The game opens as soon as Mumbai–Pune is in; the rest follows in the background.
+- **First start.** "Where do you want to fly?" lists the regions, before anything else. Under them, "Saves to" shows the whole path of the scenery folder (`SceneryStore.root()`), and **Change…** picks a folder for it (`SceneryFirstCard.use_folder`, which calls `SceneryStore.choose_root`). The game opens as soon as Mumbai–Pune is in; the rest follows in the background.
 - **An airport without its scenery** has a download symbol with the size at its right, in the list and in the field, and on the map. Fly becomes "Get Kerala". You cannot start there without the region, because the runway would sit in coarse land.
 - **A route over a missing region** asks before takeoff: download, fly anyway or go back. That land is shown from the coarse tiles, without buildings.
 - **Challenges, lessons and saved flights** ask for the region they start in.
@@ -1669,7 +1669,7 @@ A packaged game comes without scenery and installs it by region. A source folder
 - **One connection.** A file comes over one connection that stays open (`core/update/download_stream.gd`, on its own thread) and is written as it arrives. A server address that does not answer is given up after 5 seconds (`network/limits/tcp/connect_timeout_seconds` in `project.godot`; Godot's own limit is 30). After 20 seconds without data the game connects again. On 2026-12-17 one of the four addresses of GitHub's file server did not answer from Mumbai; the old downloader connected again for every 16 MB and waited about 30 seconds each time.
 - **Brought files.** "I have the file" takes the same files from another computer, several at once if you like.
 - **Checks.** Every file must match its size and SHA-256. A region counts as installed only when its last file is in place. A move that was interrupted is finished at the next start.
-- **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder while nothing is installed and the disk is full (`user://scenery.cfg`).
+- **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder on the first start (Change… on "Where do you want to fly?") and while nothing is installed and the disk is full. The game makes `libresim-scenery` inside the folder picked and remembers it in `user://scenery.cfg`.
 - **Splitting.** `core/scenery/regions.json` holds the borders, on 30,720 m tile lines, and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Mumbai–Pune, so no file is in two regions.
 - **Ids.** `<id>` is a hash of the content, so versions share the regions that did not change. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git.
 
@@ -1680,6 +1680,7 @@ The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` t
 The game asks once whether it may use the internet. If you agree, it looks at GitHub at most every 20 hours. It sends nothing about you. Options → Internet changes the answer, and "Stay offline" also stops live weather.
 
 - **Safety.** The list of files must carry a valid signature, and every file must match its size and SHA-256.
+- **A failed check says why** in Options → Internet and in the game's log (`Update check: …`, from `UpdateFeed.check_failure`): the address was not found (DNS), GitHub did not answer, the secure connection failed (TLS, often a wrong clock), no answer within 15 seconds, too many redirects, or GitHub answered with an error number. Up to and including 0.2.1, every failure read "No connection to GitHub." A 0.1.0 game cannot get past the dead GitHub address described under "One connection" above when it tries that address first, because its connection wait (30 s) is longer than the check (15 s). Players on 0.1.0 have to download the new version by hand once.
 - **Download.** It shows the speed and the time left, continues after a lost connection or a restart, and waits from the moment you press Fly until you are back in the menu. The loading screen says so (`SceneGate.flying`). It uses the same downloader as the scenery. Of the scenery it brings only installed regions that changed. They are unpacked beside the old ones and moved in when the new version starts.
 - **Installing.** A script waits for the game to close, swaps the versions and starts the new one. Recordings and the renderer choice are kept. If the new version does not start, the old one comes back.
 - **Files.** `user://updates/` holds the state and `swap.log`.

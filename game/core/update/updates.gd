@@ -129,20 +129,22 @@ func check(by_hand := false) -> void:
 		_put("skip", "")
 	_set_state("checking")
 	var h := HTTPRequest.new()
-	h.timeout = 15.0
+	h.timeout = UpdateFeed.CHECK_S
 	h.body_size_limit = UpdateFeed.MAX_BYTES
 	add_child(h)
 	h.request_completed.connect(func(result, code, _headers, body: PackedByteArray):
 		h.queue_free()
-		_checked(result == HTTPRequest.RESULT_SUCCESS, code, body.get_string_from_utf8()))
+		_checked(result, code, body.get_string_from_utf8()))
 	if h.request(url, ["User-Agent: libresim"]) != OK:  # no version, no id: GitHub sees an address and a time
 		h.queue_free()
-		_checked(false, 0, "")
+		_checked(-1, 0, "")
 
 
-func _checked(reached: bool, code: int, text: String) -> void:
-	if not reached or (code != 200 and code != 404):
-		note = "No connection to GitHub."
+## `result`: HTTPRequest's, -1 when the request did not start. A failure keeps what was found before and says why.
+func _checked(result: int, code: int, text: String) -> void:
+	if result != HTTPRequest.RESULT_SUCCESS or (code != 200 and code != 404):
+		note = UpdateFeed.check_failure(result, code)
+		print("Update check: ", note)
 		_set_state("idle" if release.is_empty() else "available")
 		return
 	_put("last_check", int(Time.get_unix_time_from_system()))

@@ -7,6 +7,7 @@ const DIR := "user://updates_test"
 const ID := "0123456789abcdef"
 const OLD := "fedcba9876543210"
 const SHA := "a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5a3f5"
+const GOT := HTTPRequest.RESULT_SUCCESS
 
 static var _key: CryptoKey  # one key pair for the whole run (making one takes a moment)
 
@@ -165,20 +166,41 @@ func test_install_kinds() -> String:
 
 func test_a_newer_version_shows_until_skipped() -> String:
 	_begin()
-	Updates._checked(true, 200, _signed(_release()))
+	Updates._checked(GOT, 200, _signed(_release()))
 	if Updates.state != "available" or not Updates.notice() or Updates.plan.bytes != 300:
 		return "9.9.9 should be offered: %s %s" % [Updates.state, Updates.note]
 	Updates.skip()
 	if Updates.notice():
 		return "a skipped version must not show"
-	Updates._checked(true, 200, _signed(_release("9.9.10")))
+	Updates._checked(GOT, 200, _signed(_release("9.9.10")))
 	if not Updates.notice():
 		return "the version after the skipped one must show"
-	Updates._checked(true, 200, _signed(_release(AppVersion.current())))
+	Updates._checked(GOT, 200, _signed(_release(AppVersion.current())))
 	if Updates.notice() or Updates.note != "Up to date.":
 		return "the same version is up to date: %s" % Updates.note
-	Updates._checked(true, 404, "")
+	Updates._checked(GOT, 404, "")
 	return "" if Updates.note == "Up to date." and Updates.state == "idle" else "no game release yet is not an error: %s" % Updates.note
+
+
+## A failed check says where it stopped (a player on 0.1.0 saw only "No connection to GitHub." whatever went wrong), and
+## keeps a version found before.
+func test_a_failed_check_says_why() -> String:
+	_begin()
+	var cases := [[HTTPRequest.RESULT_CANT_RESOLVE, 0, "DNS"], [HTTPRequest.RESULT_CANT_CONNECT, 0, "did not answer"],
+		[HTTPRequest.RESULT_TLS_HANDSHAKE_ERROR, 0, "TLS"], [HTTPRequest.RESULT_TIMEOUT, 0, "within 15 s"],
+		[HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED, 0, "redirects"], [HTTPRequest.RESULT_BODY_SIZE_LIMIT_EXCEEDED, 0, "too large"],
+		[HTTPRequest.RESULT_NO_RESPONSE, 0, "broke off"], [GOT, 503, "error 503"], [-1, 0, "could not start"]]
+	var seen := {}
+	for c in cases:
+		Updates._checked(c[0], c[1], "")
+		if not Updates.note.contains(c[2]) or Updates.state != "idle":
+			return "result %d, code %d: '%s' (%s) should say '%s'" % [c[0], c[1], Updates.note, Updates.state, c[2]]
+		seen[Updates.note] = true
+	if seen.size() != cases.size():
+		return "every failure has its own words: %s" % seen.keys()
+	Updates._checked(GOT, 200, _signed(_release()))
+	Updates._checked(HTTPRequest.RESULT_TIMEOUT, 0, "")
+	return "" if Updates.state == "available" and Updates.version() == "9.9.9" else "a failed check keeps the version found before"
 
 
 func test_nothing_goes_online_without_a_yes() -> String:
@@ -187,7 +209,7 @@ func test_nothing_goes_online_without_a_yes() -> String:
 	for a in ["", "off"]:
 		UserOptions._v["internet"] = a
 		Updates.check(true)
-		Updates._checked(true, 200, _signed(_release()))
+		Updates._checked(GOT, 200, _signed(_release()))
 		Updates.download()
 		if Updates.get_child_count() != before or Updates.state != "available":
 			return "answer '%s': a request was made (%s)" % [a, Updates.state]

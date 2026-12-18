@@ -81,6 +81,21 @@ func test_first_start_takes_the_starter_and_what_is_ticked() -> String:
 	return "" if l.queue == ["mumbai_pune", "kerala"] and c.view == "loading" else "Download: %s, %s" % [l.queue, c.view]
 
 
+## The first start says where the scenery goes, the whole path, and Change… puts it in a folder inside the one picked.
+func test_first_start_names_the_folder_and_changes_it() -> String:
+	_begin()
+	var c: SceneryFirstCard = _add(SceneryFirstCard.new(_loader()))
+	if c.folder == null or c.folder.text != "Saves to " + SceneryStore.root() or c.change == null or c.change.text != "Change…":
+		return "the pick step names the folder in full and offers Change…: %s" % (c.folder.text if c.folder != null else "no line")
+	if c.buttons[0].text != "Download" or c.change.focus_next == NodePath():
+		return "Download keeps the focus and Change… is in the Tab ring"
+	c.use_folder(_fx.path("elsewhere"))
+	var want := _fx.path("elsewhere").path_join(SceneryStore.FOLDER)
+	if SceneryStore.root() != want or c.folder.text != "Saves to " + want or c.view != "pick":
+		return "after Change…: root %s, line '%s', step %s" % [SceneryStore.root(), c.folder.text, c.view]
+	return "" if DirAccess.dir_exists_absolute(want) else "the folder is made"
+
+
 func test_start_is_there_as_soon_as_the_starter_is_in() -> String:
 	_begin()
 	var l := _loader()
