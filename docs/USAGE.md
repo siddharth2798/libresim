@@ -331,8 +331,10 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 | Short field in the Konkan (`short_konkan`) | C172, Caravan | Stop before the red line on a 992 m strip |
 | Mountain strip at Aamby Valley (`strip_aamby`) | C172, Caravan, A320 | A hot, high 1,196 m runway in wind |
 
-- A crash, gear damage or a broken rule (an unstable approach, for example) gives no score.
-- The A320 versions are flown by hand. Engaging the autopilot ends the run. Autothrust and the flight director are allowed.
+- Only a crash or a gear failure gives no score. Every other flight that ends is scored: the part marks (0 to 1000, `training/challenge_score.gd`) times one factor per broken rule (`training/challenge_faults.gd`). A rule in `challenges.json` has a `"severity"`: `minor` ×0.95, `moderate` ×0.85 (the default), `major` ×0.70, `severe` ×0.50. The factors multiply, so two mistakes cost less than twice one and the score never reaches zero. A rule that fires is kept once in `run.faults` (the flight goes on); `ChallengeFaults.apply` turns the list into the final score and the deductions (reason, tip, severity, points; the points add up to the loss).
+- **A challenge ends when the aircraft stops.** The last step of every challenge is `"done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1` (on the ground, 2 kt or less, for a second); the card appears by itself and the chime plays (`training/challenge_sound.gd`, `training/sounds/challenge_complete.ogg`: a cymbal swell into a crash, 4.8 s, on the `UI` bus, loaded in the background at the start of the challenge; made by `tools/sound/make_challenge_chime.py`, no sample used). A challenge that stands still on the ground for 2 s with steps unflown also ends, and those parts score 0. `left_runway` counts only above 15 kt, so a taxiway turn-off at a walking pace is not a fault.
+- **Go-around.** Before the wheels touch (the roll-out step is not current, `wow` 0), climbing 300 ft above the lowest point of the approach (itself under 1000 ft AGL) at 300 ft/min or more for 3 s restarts the approach: step 0, no faults, no numbers, `run.go_arounds` + 1, a toast, the clock keeps running (`ChallengeFaults.go_around`, thresholds `GA_*`). A bounce after touchdown is not a go-around. The flight log has an `abort` event for each fault (with severity) and the result carries `base`, `deductions` and `go_arounds`.
+- The A320 versions are flown by hand. Engaging the autopilot is a `major` fault. Autothrust and the flight director are allowed.
 - An aircraft is offered only when the challenge was written for it and the runway is long and wide enough.
 
 ### Options and controls
@@ -911,7 +913,7 @@ The leaderboard ranks this computer's pilots on each challenge, separately for e
 
 - Scores are in each pilot's `challenges.json`, under `<id>` for the Cessna and `<id>@a320` for another aircraft. The last 30 attempts are kept, and always the best one.
 - Equal scores share a rank. The earlier one is listed first.
-- The result card has four endings: a new best, landed but not a best, not completed, and crashed.
+- The result card has three endings: a new best, landed but not a best, and no score (a crash, or a gear failure). A scored card is the score, the stars and a closed **Why this score?** dropdown (`training/challenge_card_why.gd`: the deductions with points and tip, then every part mark with the value flown and its target, from the `good` band in `grades`). A new best adds the last five attempts and the leaderboard. A score with deductions counts for the best and the leaderboard.
 
 **Gusts are the same on every attempt.** They come from a random stream seeded with the challenge and the aircraft. To choose another stream for an aircraft, add `"gust_seed": {"c172": 3}` to the challenge. Try seeds first with the scripted pilot:
 

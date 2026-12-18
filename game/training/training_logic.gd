@@ -61,7 +61,7 @@ static func current() -> Dictionary:
 
 static func new_run(lesson: Dictionary) -> Dictionary:
 	return {"lesson": lesson, "step": 0, "s0": {}, "started": false, "held": 0.0, "rec": {}, "trk": {},
-		"cool": {}, "t": 0.0, "step_t": 0.0, "done": false, "later": {}, "abort_t": {}, "aborted": {}, "defer": false, "fault": {}}
+		"cool": {}, "t": 0.0, "step_t": 0.0, "done": false, "later": {}, "abort_t": {}, "aborted": {}, "defer": false, "faults": [], "fired": {}, "ga": {}, "go_arounds": 0}
 
 
 ## Metric value: plain from the snapshot, or "d_<metric>" = change since the step began
@@ -104,8 +104,12 @@ static func all(conds: Array, snap: Dictionary, s0: Dictionary) -> bool:
 ## an earlier step is current (the earlier ones are ticked off). Lesson "abort" rules
 ## ({steps: [first, last], when, for s, reason, tip}) end a lesson the pilot can no longer finish.
 static func step(run: Dictionary, snap: Dictionary, dt: float) -> Dictionary:
-	var ev := {"say": [], "completed": -1, "skipped": [], "finished": false, "aborted": {}, "fault": {}}
+	var ev := {"say": [], "completed": -1, "skipped": [], "finished": false, "aborted": {}, "fault": {}, "go_around": false}
 	if run.done:
+		return ev
+	if run.defer and run.t >= ABORT_GRACE and ChallengeFaults.go_around(run, snap, dt):  # a challenge's approach starts again
+		ChallengeFaults.restart_approach(run)
+		ev.go_around = true
 		return ev
 	var steps: Array = run.lesson.steps
 	var st: Dictionary = steps[run.step]
@@ -170,13 +174,15 @@ static func _later_met(run: Dictionary, snap: Dictionary, dt: float) -> int:
 	return best
 
 
-## With run.defer (a challenge) the first rule that fires is only recorded (run.fault, ev.fault) and the flight goes on:
-## the result card waits for the end of the flight (training_session.gd).
+## With run.defer (a challenge) a rule that fires is only recorded, once, in run.faults (ev.fault is the newest) and the flight goes
+## on: the faults cost points at the end of the flight (challenge_faults.gd, training_session.gd). A lesson ends at once.
 static func _check_abort(run: Dictionary, ev: Dictionary, snap: Dictionary, dt: float) -> void:
-	if run.t < ABORT_GRACE or not run.fault.is_empty():
+	if run.t < ABORT_GRACE:
 		return
 	var rules: Array = run.lesson.get("abort", [])
 	for i in rules.size():
+		if run.defer and run.fired.has(i):
+			continue
 		var r: Dictionary = rules[i]
 		var rng: Array = r.get("steps", [0, 99])
 		if run.step < int(rng[0]) or run.step > int(rng[1]) or not all(r.when, snap, {}):
@@ -184,12 +190,14 @@ static func _check_abort(run: Dictionary, ev: Dictionary, snap: Dictionary, dt: 
 			continue
 		run.abort_t[i] = float(run.abort_t.get(i, 0.0)) + dt
 		if run.abort_t[i] >= float(r.get("for", 0.0)):
-			if run.defer:
-				run.fault = _info(run, str(r.reason), str(r.get("tip", "")))
-				ev.fault = run.fault
-			else:
+			if not run.defer:
 				ev.aborted = abort(run, str(r.reason), str(r.get("tip", "")))
-			return
+				return
+			run.fired[i] = true
+			var f := _info(run, str(r.reason), str(r.get("tip", "")))
+			f["severity"] = ChallengeFaults.severity_of(r)
+			run.faults.append(f)
+			ev.fault = f
 
 
 ## End the lesson early (a rule fired, or the aircraft crashed). {step} and {n} in `reason` become
@@ -199,13 +207,6 @@ static func abort(run: Dictionary, reason: String, tip := "") -> Dictionary:
 	run.done = true
 	run.aborted = _info(run, reason, tip)
 	return run.aborted
-
-
-## End `run` now with an info built earlier (a challenge's deferred fault, at the end of the flight).
-static func end_with(run: Dictionary, info: Dictionary) -> Dictionary:
-	run.done = true
-	run.aborted = info
-	return info
 
 
 static func _info(run: Dictionary, reason: String, tip: String) -> Dictionary:

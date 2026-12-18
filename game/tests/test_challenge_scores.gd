@@ -125,11 +125,93 @@ func test_a_crashed_or_not_completed_flight_is_never_recorded() -> String:
 	ts._abort(TrainingLogic.abort(ts.run, "Touched down short of the threshold during step {n}.", ""), false)
 	if FileAccess.file_exists(FILE) or not ts.score.is_empty():
 		return "not completed: no score, nothing written"
-	ts.run = TrainingLogic.new_run(ts._lesson)
+	return ""
+
+
+## The report of the Aamby Valley A320 run: a rule broke on the way (the 500 ft sink gate), the pilot landed and stopped. It used to
+## end as "No score"; now it is scored, lower by the fault's factor, and recorded like any other landing.
+func test_a_landing_with_a_broken_rule_is_scored_lower_and_recorded() -> String:
+	var ts := _session()
 	_fly_well(ts)
-	ts.run.fault = {"title": "x", "reason": "A rule was broken on the way.", "tip": "", "hint": "", "step": 0, "steps": []}
+	var clean := ChallengeScore.score(ts.run)
+	ts.run.faults = [{"title": "x", "reason": "A rule was broken on the way.", "tip": "Fly it again.", "hint": "", "step": 0, "steps": [], "severity": "moderate"}]
 	ts._finish()
-	return "" if not FileAccess.file_exists(FILE) and ts.result_kind == "incomplete" else "a finished run with a broken rule has no score and is not recorded"
+	if ts.result_kind != "complete" or ts.score.is_empty() or not FileAccess.file_exists(FILE):
+		return "a finished run with a broken rule is scored and recorded: %s %s" % [ts.result_kind, ts.score.keys()]
+	var want := roundi(float(clean.total) * 0.85)
+	if int(ts.score.total) != want or int(ts.score.base) != int(clean.total):
+		return "a moderate fault is 85 %% of %d = %d: %s" % [clean.total, want, ts.score.total]
+	var cut: Array = ts.score.deductions
+	if cut.size() != 1 or int(cut[0].points) != int(clean.total) - want or str(cut[0].reason) != "A rule was broken on the way.":
+		return "the deduction names the rule and the points it cost: %s" % [cut]
+	return "" if int(_file().get(J, {}).get("best", 0)) == want else "the lowered score is the one recorded: %s" % [_file()]
+
+
+func test_two_faults_cost_less_than_twice_one_and_a_severe_one_halves() -> String:
+	var one := ChallengeFaults.apply(1000, [{"reason": "a", "severity": "major"}])
+	var two := ChallengeFaults.apply(1000, [{"reason": "a", "severity": "major"}, {"reason": "b", "severity": "major"}])
+	var sev := ChallengeFaults.apply(800, [{"reason": "c", "severity": "severe"}])
+	var plain := ChallengeFaults.apply(900, [{"reason": "d"}])  # no severity: moderate
+	if one.total != 700 or two.total != 490 or sev.total != 400 or plain.total != 765:
+		return "major 700, two majors 490, severe of 800 is 400, moderate of 900 is 765: %d %d %d %d" % [one.total, two.total, sev.total, plain.total]
+	var sum := 0
+	for d in two.deductions:
+		sum += int(d.points)
+	return "" if sum == 1000 - int(two.total) and two.deductions.size() == 2 else "the deductions add up to what was lost: %s" % [two]
+
+
+func test_a_go_around_clears_the_faults_and_the_next_approach_is_scored_alone() -> String:
+	var run := TrainingLogic.new_run(ChallengeCatalog.find(J))
+	run.defer = true
+	run.faults = [{"reason": "Unstable", "severity": "major"}]
+	run.fired = {3: true}
+	run.step = 1
+	var snap := {"agl": 150.0, "vs": 0.0, "wow": 0.0}
+	ChallengeFaults.go_around(run, snap, 0.1)  # the low point of the approach
+	var gone := false
+	for i in 120:  # 800 ft a minute from 150 ft: 300 ft up after 3.8 s, and the climb must then hold for 3 s
+		snap.agl = 150.0 + float(i) * 8.0
+		snap.vs = 800.0
+		if ChallengeFaults.go_around(run, snap, 0.1):
+			gone = true
+			break
+	if not gone:
+		return "a 3 s climb of 300 ft or more from a low approach is a go-around"
+	ChallengeFaults.restart_approach(run)
+	if not run.faults.is_empty() or not run.fired.is_empty() or run.step != 0 or int(run.go_arounds) != 1:
+		return "after a go-around: no faults, back to step 0, one go-around counted: %s" % [run]
+	var wheels := {"agl": 2.0, "vs": 0.0, "wow": 1.0}  # a touch-and-go after the wheels touched is not a go-around
+	var run2 := TrainingLogic.new_run(ChallengeCatalog.find(J))
+	run2.step = (run2.lesson.steps as Array).size() - 1
+	for i in 80:
+		wheels.agl = float(i) * 6.0
+		wheels.vs = 800.0
+		wheels.wow = 1.0 if i == 0 else 0.0
+		if ChallengeFaults.go_around(run2, wheels, 0.1):
+			return "on the roll-out step a climb is the aircraft taking off again, a fault and not a go-around"
+	return ""
+
+
+## Every challenge ends on the roll-out step when the aircraft is on the ground at 2 kt or less for a second (it used to be 10 or 15
+## kt, a walking pace), and not in the air or while rolling: the card then comes up by itself.
+func test_every_challenge_ends_when_the_aircraft_stops_on_the_ground() -> String:
+	for aircraft in ["c172", "a320", "c208"]:
+		for ch in ChallengeCatalog.for_aircraft(aircraft):
+			var last: Dictionary = ch.steps[ch.steps.size() - 1]
+			var done: Array = last.done
+			if done.size() != 2 or str(done[0][0]) != "gs" or float(done[0][2]) != 2.0 or str(done[1][0]) != "wow" or float(last.get("hold", 0.0)) != 1.0:
+				return "%s (%s): the last step ends at a stop (gs <= 2 kt, wheels on the ground, 1 s): %s" % [ch.id, aircraft, last.done]
+	var run := TrainingLogic.new_run(ChallengeCatalog.find(J))
+	run.step = (run.lesson.steps as Array).size() - 1
+	var finished := false
+	for s in [[{"wow": 1.0, "gs": 12.0}, 3.0], [{"wow": 0.0, "gs": 1.0}, 3.0]]:  # walking pace, then slow in the air: not stopped
+		for i in int(s[1] * 10.0):
+			finished = finished or TrainingLogic.step(run, s[0], 0.1).finished
+	if finished:
+		return "12 kt on the ground, or 1 kt with the wheels up, is not a stop"
+	for i in 15:
+		finished = finished or TrainingLogic.step(run, {"wow": 1.0, "gs": 1.0}, 0.1).finished
+	return "" if finished else "1 kt on the ground for 1.5 s ends the challenge"
 
 
 func test_a_completed_challenge_is_recorded_and_its_card_shows_the_pilot() -> String:

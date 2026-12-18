@@ -11,8 +11,10 @@ extends Node
 ## flying (no clock, no step card, no step-done toasts; a goal toast at the start): its own ground marks (challenge_marks.gd),
 ## and at the end one report card (challenge_hud.gd) with the goal, steps, time and a score out of 1000 with a saved best
 ## (challenge_score.gd).
-## A challenge's broken abort rule does not stop it mid-flight: the first one is kept (run.fault) and shown, with no score,
-## when the flight ends (its last step, or standing still on the ground); a crash or a gear failure still ends it at once.
+## A challenge's broken abort rule does not stop it: every one is kept once (run.faults) and costs points when the flight ends
+## (challenge_faults.gd); a go-around before touchdown restarts the approach and clears them. The flight ends when the aircraft has
+## stopped (the last step: ground speed 2 kt or less for 1 s, or standing still 2 s) with a score and a chime. Only a crash or a gear
+## failure ends it at once, with no score.
 ## The snapshot (metrics) is training_snapshot.gd. A lesson of kind "controls" is run by control_lesson.gd instead (the aircraft
 ## held still). Dials pointed out, New idea cards and the dial check of the first lessons: lesson_guide.gd. `run`, `stars` and `result_kind` stay here, so the logbook and the flight log read every lesson the same way.
 
@@ -60,6 +62,8 @@ func setup(f: FdmNode, ab: AirportBuilder, t: TerrainQuadtree) -> void:
 	var raw := _lesson
 	if not challenge:
 		_lesson = LessonGuide.with_keys(raw)
+	if challenge:
+		ChallengeSound.preload_async()  # the completion chime, loaded in the background (nothing reads a file at the end)
 	_hud = ChallengeHud.new() if challenge else TrainingHud.new()
 	get_parent().get_node("UI").add_child(_hud)
 	_hud.setup(_lesson, Session.assist)
@@ -118,6 +122,7 @@ func restart() -> void:
 	if challenge:
 		_seed_weather()
 	_stopped_t = 0.0
+	ChallengeSound.stop(self)
 	result_kind = ""
 	stars = 0
 	score = {}
@@ -174,6 +179,10 @@ func update(dt: float) -> void:
 	if _markers != null:
 		_markers.fly(_snap)
 	var ev := TrainingLogic.step(run, _snap, dt)
+	if ev.go_around:  # the faults and the numbers so far are gone; the approach counts again from here
+		_notify("Go-around: your score restarts on the next approach", "", Notifications.INFO)
+		_stopped_t = 0.0
+		return
 	if Session.assist != "off" or challenge:  # a challenge keeps its warnings (stand-ins for real cues); no hints or gauges
 		for c in ev.say:
 			_coach(str(c[0]), int(c[1]))
@@ -193,10 +202,10 @@ func update(dt: float) -> void:
 			_enter_step(run.step)
 	elif not ev.aborted.is_empty():
 		_abort(ev.aborted, false)
-	elif not run.done and not run.fault.is_empty():  # a challenge with a fault ends once it stands still for 2 s (its
-		_stopped_t = _stopped_t + dt if standing(_snap) else 0.0  # steps may never finish: short of the runway, off it)
+	elif challenge and not run.done:  # a challenge ends once it stands still for 2 s (its steps may never finish: short of the
+		_stopped_t = _stopped_t + dt if standing(_snap) else 0.0  # runway, off it): the parts not flown score 0
 		if _stopped_t >= 2.0:
-			_abort(TrainingLogic.end_with(run, run.fault), false)
+			_finish()
 
 
 ## On the ground and (nearly) stopped.
@@ -242,15 +251,14 @@ func _abort(info: Dictionary, crashed: bool) -> void:
 
 
 func _finish() -> void:
-	if challenge and not run.fault.is_empty():  # the steps were flown, but a rule was broken on the way: no score
-		_abort(TrainingLogic.end_with(run, run.fault), false)
-		return
 	result_kind = "complete"
 	if challenge:
+		run.done = true
 		score = ChallengeScore.score(run)
 		score.merge(ChallengeScore.save_best(str(_lesson.id), int(score.total), int(score.stars), str(Session.setup.get("aircraft", AircraftDef.DEFAULT_ID))))
 		score["same_weather"] = same_weather()
 		(_hud as ChallengeHud).show_score(score)
+		ChallengeSound.play(self)
 		if _markers:
 			_markers.clear_beacon()
 		return

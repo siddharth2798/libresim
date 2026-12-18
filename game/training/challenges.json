@@ -1,18 +1,18 @@
 {
-  "_doc": "Challenges: the lesson schema (lessons.json _doc) flown with no coaching, scored out of 1000 (training/challenge_catalog.gd, challenge_score.gd). The data says the scenario in real terms; training/challenge_resolve.gd works out the rest from the sim's own sources and hands the game the plain lesson schema. Extra keys: goal (goal card line), setup.radios ({nav1: {ils: [airport, runway]}}, core/setup_radios.gd), marks (spot at mark_m, stop_line at stop_m: m past the threshold), mark_m (the mark metric is along - mark_m), stop_m, grades[].weight (default 1). Metrics beyond lessons.json: hat (ft above the threshold), td_sink (fpm at first wheel contact, + down), ap (1 while an autopilot is engaged: an airliner challenge flown by hand ends on it); loc / gs_dots are 0 without a signal, so ILS tracks carry \"when\": [[\"ils_ok\", \"==\", 1]]. DERIVED: setup.wind {head_kt, cross_kt, side left|right} gives wind_dir_deg (from the runway's true heading) and wind_kt; setup.da_ft (a density altitude at the threshold) gives temp_c, which is the SEA-LEVEL temperature (the air at the threshold is cooler by 6.5 K per km); wind_dir_deg / wind_kt / temp_c still work written out, but not beside their derived form; temp_c and qnh_hpa are always resolved (a challenge states them, or gets the game default, never the pilot's own). NAMES: vars {name: number or expression}, in order, over the aircraft's vso vref roll ld (aircraft.json performance: stall, approach speed, landing roll and distance), ld_here / roll_here (those in this runway's air), the setup's numbers (wind_kt gust_kt temp_c qnh_hpa air_ft ...) and facts (headwind_kt xwind_kt gust_xwind_kt da_ft elev_ft runway_m runway_hdg sigma tas_pct), and the shared vars. A number anywhere (condition values, grade bands, mark_m, stop_m, a rule's for) may be such an expression (\"vref*0.94\", \"vapp-2\", \"snappedf(ld_here*1.02, 10)\"): speeds and lengths are written against the aircraft, so another aircraft gets its own. TEXTS: {name} or {name:step} in any text is filled from the same names, rounded to step with thousands commas ({da_ft:100} is 5,100), plus text names airport runway wind_side lee_side; {n} and {step} stay for the run time. SHARED: shared.vars (defaults), shared.abort_rules {id: rule}, shared.abort_sets {id: [rule ids]}, shared.grades {id: grade}; a challenge's abort holds {rule: id, ...keys changed}, {set: id, with: {rule id: keys changed}} or a full rule; its grades hold {use: id, ...keys changed} or a full grade. A rule's steps are indices or names: a step id, or a step role (approach, touchdown, rollout: first step with it at the start of the range, last at the end). PER AIRCRAFT (the A320 on xwind_pune and ils_mumbai_night is written this way: its own weather, weight, air start, rules and bands): per_aircraft {aircraft id: patch}: top-level keys replace; setup and vars merge key by key (null removes); abort, grades and steps are a list (replaces) or {rule id | grade name | step id: keys changed, or null to remove}. Every challenge is checked at load (training/challenge_validate.gd; errors in ChallengeCatalog.errors(), tests/test_challenge_resolve.gd). Grade bands are first estimates: tune them by flying (docs/CHALLENGES-PLAN.md step 4); saved bests compare only while the bands and weights stand (tests/golden/challenges_c172_v1.json freezes them). GUST SEED: gust_seed {aircraft id: whole number from 0} picks the gust and turbulence stream of that aircraft in this challenge (every attempt flies the same gusts); without it the stream is seeded from the challenge id and the aircraft (training/challenge_gust.gd; try seeds with the probe's --gust-seed=N).",
+  "_doc": "Challenges: the lesson schema (lessons.json _doc) flown with no coaching, scored out of 1000 (training/challenge_catalog.gd, challenge_score.gd). The data says the scenario in real terms; training/challenge_resolve.gd works out the rest from the sim's own sources and hands the game the plain lesson schema. Extra keys: goal (goal card line), setup.radios ({nav1: {ils: [airport, runway]}}, core/setup_radios.gd), marks (spot at mark_m, stop_line at stop_m: m past the threshold), mark_m (the mark metric is along - mark_m), stop_m, grades[].weight (default 1). Metrics beyond lessons.json: hat (ft above the threshold), td_sink (fpm at first wheel contact, + down), ap (1 while an autopilot is engaged: an airliner challenge flown by hand loses points for it); loc / gs_dots are 0 without a signal, so ILS tracks carry \"when\": [[\"ils_ok\", \"==\", 1]]. DERIVED: setup.wind {head_kt, cross_kt, side left|right} gives wind_dir_deg (from the runway's true heading) and wind_kt; setup.da_ft (a density altitude at the threshold) gives temp_c, which is the SEA-LEVEL temperature (the air at the threshold is cooler by 6.5 K per km); wind_dir_deg / wind_kt / temp_c still work written out, but not beside their derived form; temp_c and qnh_hpa are always resolved (a challenge states them, or gets the game default, never the pilot's own). NAMES: vars {name: number or expression}, in order, over the aircraft's vso vref roll ld (aircraft.json performance: stall, approach speed, landing roll and distance), ld_here / roll_here (those in this runway's air), the setup's numbers (wind_kt gust_kt temp_c qnh_hpa air_ft ...) and facts (headwind_kt xwind_kt gust_xwind_kt da_ft elev_ft runway_m runway_hdg sigma tas_pct), and the shared vars. A number anywhere (condition values, grade bands, mark_m, stop_m, a rule's for) may be such an expression (\"vref*0.94\", \"vapp-2\", \"snappedf(ld_here*1.02, 10)\"): speeds and lengths are written against the aircraft, so another aircraft gets its own. TEXTS: {name} or {name:step} in any text is filled from the same names, rounded to step with thousands commas ({da_ft:100} is 5,100), plus text names airport runway wind_side lee_side; {n} and {step} stay for the run time. SHARED: shared.vars (defaults), shared.abort_rules {id: rule}, shared.abort_sets {id: [rule ids]}, shared.grades {id: grade}; a challenge's abort holds {rule: id, ...keys changed}, {set: id, with: {rule id: keys changed}} or a full rule; its grades hold {use: id, ...keys changed} or a full grade. A rule never ends a challenge: it is kept as a fault and costs points at the end; its \"severity\" (minor 0.95, moderate 0.85 = the default, major 0.70, severe 0.50, multiplied; training/challenge_faults.gd) says how many. A challenge ends when the last step is done: \"done\": [[\"gs\", \"<=\", 2], [\"wow\", \"==\", 1]], \"hold\": 1 (stopped on the ground). A rule's steps are indices or names: a step id, or a step role (approach, touchdown, rollout: first step with it at the start of the range, last at the end). PER AIRCRAFT (the A320 on xwind_pune and ils_mumbai_night is written this way: its own weather, weight, air start, rules and bands): per_aircraft {aircraft id: patch}: top-level keys replace; setup and vars merge key by key (null removes); abort, grades and steps are a list (replaces) or {rule id | grade name | step id: keys changed, or null to remove}. Every challenge is checked at load (training/challenge_validate.gd; errors in ChallengeCatalog.errors(), tests/test_challenge_resolve.gd). Grade bands are first estimates: tune them by flying (docs/CHALLENGES-PLAN.md step 4); saved bests compare only while the bands and weights stand (tests/golden/challenges_c172_v1.json freezes them). GUST SEED: gust_seed {aircraft id: whole number from 0} picks the gust and turbulence stream of that aircraft in this challenge (every attempt flies the same gusts); without it the stream is seeded from the challenge id and the aircraft (training/challenge_gust.gd; try seeds with the probe's --gust-seed=N).",
   "shared": {
     "vars": {
       "too_low_agl_ft": 100, "too_low_dist_m": 900, "float_rem_m": 100, "short_along_m": -5,
       "airborne_agl_ft": 40, "left_cross_m": 30, "off_end_rem_m": -20
     },
     "abort_rules": {
-      "before_runway": {"steps": ["approach", "approach"], "when": [["wow", "==", 1]], "for": 0.3, "reason": "You touched down before the runway.", "tip": "Hold the approach path down to the threshold."},
-      "too_low": {"steps": ["approach", "approach"], "when": [["agl", "<", "too_low_agl_ft"], ["dist", ">", "too_low_dist_m"]], "for": 2.0, "reason": "You got too low, too far from the runway.", "tip": "Stay on the 3° path; add power if you are low."},
+      "before_runway": {"steps": ["approach", "approach"], "when": [["wow", "==", 1]], "for": 0.3, "severity": "severe", "reason": "You touched down before the runway.", "tip": "Hold the approach path down to the threshold."},
+      "too_low": {"steps": ["approach", "approach"], "when": [["agl", "<", "too_low_agl_ft"], ["dist", ">", "too_low_dist_m"]], "for": 2.0, "severity": "major", "reason": "You got too low, too far from the runway.", "tip": "Stay on the 3° path; add power if you are low."},
       "float": {"steps": ["touchdown", "touchdown"], "when": [["rem", "<", "float_rem_m"], ["wow", "==", 0]], "for": 1.0, "reason": "You floated almost to the end of the runway.", "tip": "Close the throttle over the threshold."},
-      "landed_short": {"steps": ["rollout", "rollout"], "when": [["along", "<", "short_along_m"]], "for": 0.3, "reason": "You landed short of the runway.", "tip": "Aim at the start of the runway."},
+      "landed_short": {"steps": ["rollout", "rollout"], "when": [["along", "<", "short_along_m"]], "for": 0.3, "severity": "major", "reason": "You landed short of the runway.", "tip": "Aim at the start of the runway."},
       "airborne_again": {"steps": ["rollout", "rollout"], "when": [["wow", "==", 0], ["agl", ">", "airborne_agl_ft"]], "for": 2.0, "reason": "The aircraft took off again during the roll-out.", "tip": "Close the throttle after touchdown."},
-      "left_runway": {"steps": ["rollout", "rollout"], "when": [["cross", "abs>", "left_cross_m"]], "for": 1.0, "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder."},
-      "off_end": {"steps": ["rollout", "rollout"], "when": [["rem", "<", "off_end_rem_m"]], "for": 0.5, "reason": "You ran off the end of the runway.", "tip": "Brake once the nose wheel is down."}
+      "left_runway": {"steps": ["rollout", "rollout"], "when": [["cross", "abs>", "left_cross_m"], ["gs", ">", 15]], "for": 1.0, "severity": "major", "reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder."},
+      "off_end": {"steps": ["rollout", "rollout"], "when": [["rem", "<", "off_end_rem_m"]], "for": 0.5, "severity": "severe", "reason": "You ran off the end of the runway.", "tip": "Brake once the nose wheel is down."}
     },
     "abort_sets": {
       "approach_basic": ["before_runway", "too_low"],
@@ -45,8 +45,8 @@
       "abort": [
         {"rule": "before_runway", "tip": "Hold the approach path down to the threshold; add a little power if you are sinking short."},
         {"rule": "too_low", "tip": "Stay on the 3° path: two red and two white lights on the PAPI."},
-        {"steps": ["approach", "approach"], "when": [["cross", "abs>", 60], ["dist", "<", 1000], ["dist", ">", 0]], "for": 4.0, "reason": "The wind blew you off the approach.", "tip": "Point the nose a little into the wind (to the {wind_side}) so the aircraft tracks along the extended centreline."},
-        {"steps": ["approach", "touchdown"], "when": [["cross", "abs>", 400], ["dist", ">", 500]], "for": 8.0, "reason": "You are far off the runway centreline.", "tip": "Turn toward the runway early and hold a crab angle into the wind."},
+        {"steps": ["approach", "approach"], "when": [["cross", "abs>", 60], ["dist", "<", 1000], ["dist", ">", 0]], "for": 4.0, "severity": "major", "reason": "The wind blew you off the approach.", "tip": "Point the nose a little into the wind (to the {wind_side}) so the aircraft tracks along the extended centreline."},
+        {"steps": ["approach", "touchdown"], "when": [["cross", "abs>", 400], ["dist", ">", 500]], "for": 8.0, "severity": "major", "reason": "You are far off the runway centreline.", "tip": "Turn toward the runway early and hold a crab angle into the wind."},
         {"rule": "float", "tip": "Close the throttle over the threshold and let the aircraft settle."},
         {"set": "rollout", "with": {
           "landed_short": {"tip": "Aim at the numbers, not at the threshold edge."},
@@ -60,8 +60,8 @@
         {"role": "touchdown", "title": "Touch down", "text": "Lower the {wind_side} wing, line the nose up with the {lee_side} rudder and touch down on the {wind_side} main wheel first.",
          "done": [["wow", "==", 1]],
          "record": [{"name": "td_cross", "metric": "cross"}, {"name": "td_crab", "metric": "crab"}, {"name": "td_drift", "metric": "drift"}, {"name": "td_sink", "metric": "td_sink"}]},
-        {"role": "rollout", "title": "Roll out", "text": "Keep straight with the rudder, aileron into the wind, and slow to walking pace.",
-         "done": [["gs", "<=", 10]],
+        {"role": "rollout", "title": "Roll out", "text": "Keep straight with the rudder, aileron into the wind, and come to a stop.",
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1,
          "track": [{"name": "roll_cl", "metric": "cross", "reduce": "absmax"}]}
       ],
       "grades": [
@@ -88,13 +88,13 @@
         "abort": [
           {"rule": "before_runway", "tip": "Hold the 3° path down to the threshold (two red and two white on the PAPI); add thrust if you sink below it."},
           {"rule": "too_low", "tip": "Stay on the 3° path: two red and two white lights on the PAPI."},
-          {"steps": ["approach", "touchdown"], "when": [["ap", "==", 1]], "for": 2.0, "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot (the sidestick takeover button) and fly the approach yourself. The autothrust may stay on."},
+          {"steps": ["approach", "touchdown"], "when": [["ap", "==", 1]], "for": 2.0, "severity": "major", "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot (the sidestick takeover button) and fly the approach yourself. The autothrust may stay on."},
           {"steps": ["approach", "approach"], "when": [["hat", "<", "stable_ft"], ["flaps", "<", 5]], "for": 1.0, "reason": "Not stable by {stable_ft} ft: the flaps are not at FULL. This is a go-around.", "tip": "Select CONF FULL by about 1,500 ft and check the speed is Vapp ({vapp} kt) well before {stable_ft} ft."},
           {"steps": ["approach", "approach"], "when": [["hat", "<", "stable_ft"], ["ias", ">", "vapp+15"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 15 kt above Vapp ({vapp} kt). This is a go-around.", "tip": "Reduce thrust early on final; Vapp is Vls plus a third of the headwind (at least 5 kt, here {vapp} kt)."},
           {"steps": ["approach", "approach"], "when": [["hat", "<", "stable_ft"], ["ias", "<", "vapp-8"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 8 kt below Vapp ({vapp} kt). This is a go-around.", "tip": "Add thrust before the speed falls below Vapp; in gusts keep Vapp and let the gust lift you."},
           {"steps": ["approach", "approach"], "when": [["hat", "<", "stable_ft"], ["vs", "<", -1000]], "for": 2.0, "reason": "Not stable by {stable_ft} ft: sinking faster than 1,000 ft a minute. This is a go-around.", "tip": "About 700 ft a minute holds the 3° path at this speed; add thrust and ease the sidestick back."},
-          {"steps": ["approach", "approach"], "when": [["cross", "abs>", 60], ["dist", "<", 1000], ["dist", ">", 0]], "for": 4.0, "reason": "The wind blew you off the approach.", "tip": "Point the nose a little into the wind (to the {wind_side}) so the aircraft tracks along the extended centreline."},
-          {"steps": ["approach", "touchdown"], "when": [["cross", "abs>", 400], ["dist", ">", 500]], "for": 8.0, "reason": "You are far off the runway centreline.", "tip": "Turn toward the runway early and hold a crab angle into the wind."},
+          {"steps": ["approach", "approach"], "when": [["cross", "abs>", 60], ["dist", "<", 1000], ["dist", ">", 0]], "for": 4.0, "severity": "major", "reason": "The wind blew you off the approach.", "tip": "Point the nose a little into the wind (to the {wind_side}) so the aircraft tracks along the extended centreline."},
+          {"steps": ["approach", "touchdown"], "when": [["cross", "abs>", 400], ["dist", ">", 500]], "for": 8.0, "severity": "major", "reason": "You are far off the runway centreline.", "tip": "Turn toward the runway early and hold a crab angle into the wind."},
           {"rule": "float", "tip": "Thrust to idle at 20 ft (RETARD) and let the aircraft settle; the runway is long, but the touchdown zone is the first 600 m."},
           {"set": "rollout", "with": {
             "landed_short": {"tip": "Aim at the touchdown zone, not at the threshold edge."},
@@ -109,8 +109,8 @@
           {"role": "touchdown", "title": "Touch down", "text": "At about 30 ft flare, de-crab with {lee_side} rudder, hold the {wind_side} sidestick against the drift, thrust to idle at 20 ft and touch down in the touchdown zone.",
            "done": [["wow", "==", 1]],
            "record": [{"name": "td_cross", "metric": "cross"}, {"name": "td_crab", "metric": "crab"}, {"name": "td_drift", "metric": "drift"}, {"name": "td_sink", "metric": "td_sink"}, {"name": "td_along", "metric": "along"}]},
-          {"role": "rollout", "title": "Roll out", "text": "Nose down, spoilers and reversers out, keep straight with the pedals and the {wind_side} sidestick, and slow to walking pace.",
-           "done": [["gs", "<=", 10]],
+          {"role": "rollout", "title": "Roll out", "text": "Nose down, spoilers and reversers out, keep straight with the pedals and the {wind_side} sidestick, and come to a stop.",
+           "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1,
            "track": [{"name": "roll_cl", "metric": "cross", "reduce": "absmax"}]}
         ],
         "grades": [
@@ -142,11 +142,11 @@
       "incomplete": "ILS approach not completed",
       "crash_tip": "Fly the needles, not the window: small corrections, and do not go below {dh_ft} ft until you see the runway lights.",
       "abort": [
-        {"steps": ["intercept", "intercept"], "when": [["ils_ok", "==", 0]], "for": 60.0, "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway {runway} ILS. Turn toward the localizer needle and hold your height until the glideslope needle comes down."},
-        {"steps": ["intercept", "intercept"], "when": [["hat", "<", "gate_ft"]], "for": 1.0, "reason": "You were not established on the ILS by {gate_ft} ft above the runway. This is a go-around.", "tip": "Get both needles within one dot while you are still high: hold your height on the localizer until the glideslope needle comes down to the centre, then start down."},
+        {"steps": ["intercept", "intercept"], "when": [["ils_ok", "==", 0]], "for": 60.0, "severity": "major", "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway {runway} ILS. Turn toward the localizer needle and hold your height until the glideslope needle comes down."},
+        {"steps": ["intercept", "intercept"], "when": [["hat", "<", "gate_ft"]], "for": 1.0, "severity": "major", "reason": "You were not established on the ILS by {gate_ft} ft above the runway. This is a go-around.", "tip": "Get both needles within one dot while you are still high: hold your height on the localizer until the glideslope needle comes down to the centre, then start down."},
         {"rule": "before_runway", "reason": "You touched the ground during the approach (step {n}, {step}).", "tip": "Keep the glideslope needle centred; never descend below it."},
         {"rule": "too_low", "when": [["agl", "<", 300], ["dist", ">", 2000]], "reason": "Too low, too far out (step {n}, {step}).", "tip": "If the glideslope needle goes up, add power and stop the descent."},
-        {"steps": ["fly_ils", "fly_ils"], "when": [["ils_ok", "==", 0]], "for": 5.0, "reason": "You lost the ILS signal: too far off the localizer for the glideslope (more than 8°). This is a go-around.", "tip": "Keep the localizer needle within the scale; turn toward it with 2 to 5 degree heading changes."},
+        {"steps": ["fly_ils", "fly_ils"], "when": [["ils_ok", "==", 0]], "for": 5.0, "severity": "major", "reason": "You lost the ILS signal: too far off the localizer for the glideslope (more than 8°). This is a go-around.", "tip": "Keep the localizer needle within the scale; turn toward it with 2 to 5 degree heading changes."},
         {"steps": ["fly_ils", "fly_ils"], "when": [["hat", "<", "gate_ft"], ["loc", "abs>", 2]], "for": 4.0, "reason": "Unstable approach: localizer at full scale below {gate_ft} ft. This is a go-around.", "tip": "Small heading changes of 2 to 5 degrees; a needle moving off centre needs a correction early, not late."},
         {"steps": ["fly_ils", "fly_ils"], "when": [["hat", "<", "gate_ft"], ["gs_dots", "abs>", 2]], "for": 4.0, "reason": "Unstable approach: glideslope at full scale below {gate_ft} ft. This is a go-around.", "tip": "Set about 1,900 RPM and {vapp} knots on the glideslope; adjust with small power changes."},
         {"rule": "float"},
@@ -165,8 +165,8 @@
         {"role": "touchdown", "title": "Land", "text": "Lights in sight: continue visually and land in the touchdown zone.",
          "done": [["wow", "==", 1]],
          "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
-        {"role": "rollout", "title": "Roll out", "text": "Keep straight and slow down.",
-         "done": [["gs", "<=", 15]]}
+        {"role": "rollout", "title": "Roll out", "text": "Keep straight and come to a stop.",
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1}
       ],
       "grades": [
         {"label": "Localizer, average", "source": "trk", "name": "loc_avg", "good": [0, 0.5], "ok": [0, 1.2], "unit": "dots", "weight": 2},
@@ -188,12 +188,12 @@
                   "fuel_gal": 5500.0, "cabin_kg": 12000.0, "cargo_kg": 2000.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
         "crash_tip": "Fly the needles, not the window: small corrections, CONF FULL and Vapp {vapp} kt by {gate_ft} ft, and do not go below {dh_ft} ft until you see the runway lights.",
         "abort": [
-          {"steps": ["intercept", "intercept"], "when": [["ils_ok", "==", 0]], "for": 60.0, "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway {runway} ILS. Turn toward the localizer needle and hold 2,500 ft until the glideslope needle comes down."},
-          {"steps": ["intercept", "intercept"], "when": [["hat", "<", "gate_ft"]], "for": 1.0, "reason": "You were not established on the ILS by {gate_ft} ft above the runway. This is a go-around.", "tip": "Get both needles within one dot while you are still high: hold 2,500 ft until the glideslope needle comes down to the centre, then start down."},
-          {"steps": ["intercept", "fly_ils"], "when": [["ap", "==", 1]], "for": 2.0, "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot and fly the needles yourself. The autothrust and the flight director may stay on."},
+          {"steps": ["intercept", "intercept"], "when": [["ils_ok", "==", 0]], "for": 60.0, "severity": "major", "reason": "You never captured the ILS.", "tip": "NAV1 is tuned to the runway {runway} ILS. Turn toward the localizer needle and hold 2,500 ft until the glideslope needle comes down."},
+          {"steps": ["intercept", "intercept"], "when": [["hat", "<", "gate_ft"]], "for": 1.0, "severity": "major", "reason": "You were not established on the ILS by {gate_ft} ft above the runway. This is a go-around.", "tip": "Get both needles within one dot while you are still high: hold 2,500 ft until the glideslope needle comes down to the centre, then start down."},
+          {"steps": ["intercept", "fly_ils"], "when": [["ap", "==", 1]], "for": 2.0, "severity": "major", "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot and fly the needles yourself. The autothrust and the flight director may stay on."},
           {"rule": "before_runway", "reason": "You touched the ground during the approach (step {n}, {step}).", "tip": "Keep the glideslope needle centred; never descend below it."},
           {"rule": "too_low", "when": [["agl", "<", 300], ["dist", ">", 2000]], "reason": "Too low, too far out (step {n}, {step}).", "tip": "If the glideslope needle goes up, add thrust and stop the descent."},
-          {"steps": ["fly_ils", "fly_ils"], "when": [["ils_ok", "==", 0]], "for": 5.0, "reason": "You lost the ILS signal: too far off the localizer for the glideslope (more than 8°). This is a go-around.", "tip": "Keep the localizer needle within the scale; turn toward it with 2 to 5 degree heading changes."},
+          {"steps": ["fly_ils", "fly_ils"], "when": [["ils_ok", "==", 0]], "for": 5.0, "severity": "major", "reason": "You lost the ILS signal: too far off the localizer for the glideslope (more than 8°). This is a go-around.", "tip": "Keep the localizer needle within the scale; turn toward it with 2 to 5 degree heading changes."},
           {"steps": ["fly_ils", "fly_ils"], "when": [["hat", "<", "gate_ft"], ["flaps", "<", 5]], "for": 1.0, "reason": "Not stable by {gate_ft} ft: the flaps are not at FULL. This is a go-around.", "tip": "Select CONF FULL by about 1,900 ft, once the speed is below 156 kt, and Vapp {vapp} kt by {gate_ft} ft."},
           {"steps": ["fly_ils", "fly_ils"], "when": [["hat", "<", "gate_ft"], ["ias", ">", "vapp+15"]], "for": 4.0, "reason": "Not stable by {gate_ft} ft: more than 15 kt above Vapp ({vapp} kt). This is a go-around.", "tip": "Thrust to idle early and slow down on the glideslope; Vapp is Vls plus a third of the headwind (here {vapp} kt)."},
           {"steps": ["fly_ils", "fly_ils"], "when": [["hat", "<", "gate_ft"], ["ias", "<", "vapp-8"]], "for": 4.0, "reason": "Not stable by {gate_ft} ft: more than 8 kt below Vapp ({vapp} kt). This is a go-around.", "tip": "Add thrust before the speed falls below Vapp; in gusts keep Vapp and let the gust lift you."},
@@ -219,8 +219,8 @@
           {"role": "touchdown", "title": "Land", "text": "Lights in sight: continue visually, flare at 30 ft, thrust to idle at 20 ft and land in the touchdown zone.",
            "done": [["wow", "==", 1]],
            "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
-          {"role": "rollout", "title": "Roll out", "text": "Nose down, spoilers and reversers out, keep straight and slow down.",
-           "done": [["gs", "<=", 15]]}
+          {"role": "rollout", "title": "Roll out", "text": "Nose down, spoilers and reversers out, keep straight and come to a stop.",
+           "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1}
         ],
         "grades": [
           {"label": "Localizer, average", "source": "trk", "name": "loc_avg", "good": [0, 0.5], "ok": [0, 1.2], "unit": "dots", "weight": 2},
@@ -267,8 +267,8 @@
         {"role": "touchdown", "title": "Touch down on the bar", "text": "Flare and put the main wheels on the white bar.",
          "done": [["wow", "==", 1]],
          "record": [{"name": "td_mark", "metric": "mark"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
-        {"role": "rollout", "title": "Roll out", "text": "Keep straight and slow down.",
-         "done": [["gs", "<=", 10]]}
+        {"role": "rollout", "title": "Roll out", "text": "Keep straight and come to a stop.",
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1}
       ],
       "grades": [
         {"label": "Distance from the bar", "source": "rec", "name": "td_mark", "good": [-3, 6], "ok": [-12, 30], "unit": "m", "weight": 4},
@@ -300,7 +300,7 @@
       "incomplete": "Short-field landing not completed",
       "crash_tip": "Full flaps and {vapp} knots on final; close the throttle at the threshold, touch down at the slowest speed and brake hard once the nose wheel is down.",
       "abort": [
-        {"steps": ["configure", "configure"], "when": [["dist", "<", "setup_dist_m"]], "for": 1.0, "reason": "You were not set up for a short-field landing by {setup_dist_m} m out.", "tip": "Set full flaps (30°) and slow to {vapp} knots well before short final."},
+        {"steps": ["configure", "configure"], "when": [["dist", "<", "setup_dist_m"]], "for": 1.0, "severity": "minor", "reason": "You were not set up for a short-field landing by {setup_dist_m} m out.", "tip": "Set full flaps (30°) and slow to {vapp} knots well before short final."},
         {"rule": "before_runway", "tip": "Aim at the start of the runway, not before it."},
         {"rule": "too_low", "reason": "You got too low, too far from the runway: the hills are close."},
         {"rule": "float", "reason": "You floated down the runway.", "tip": "Close the throttle at the threshold; do not hold the aircraft off."},
@@ -318,7 +318,7 @@
          "done": [["wow", "==", 1]],
          "record": [{"name": "td_along", "metric": "along"}, {"name": "td_ias", "metric": "ias"}]},
         {"role": "rollout", "title": "Stop", "text": "Brake hard (B) and stop before the red line.",
-         "done": [["gs", "<=", 2]],
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1,
          "record": [{"name": "stop_along", "metric": "along"}]}
       ],
       "grades": [
@@ -347,7 +347,7 @@
       "incomplete": "Mountain landing not completed",
       "crash_tip": "Thin air: the same indicated speed is faster through the air and the engine has less in reserve, so be set up early. Flaps 20°, {vref} knots plus half the gust, a steady 3° path, close the throttle over the threshold and brake hard once the nose wheel is down.",
       "abort": [
-        {"steps": ["configure", "configure"], "when": [["dist", "<", "setup_dist_m"]], "for": 1.0, "reason": "You were not set up by {setup_dist_m} m out.", "tip": "Set flaps 20° and about {vapp} knots ({vref} plus half the {gust_spread_kt} knot gust) well before short final."},
+        {"steps": ["configure", "configure"], "when": [["dist", "<", "setup_dist_m"]], "for": 1.0, "severity": "minor", "reason": "You were not set up by {setup_dist_m} m out.", "tip": "Set flaps 20° and about {vapp} knots ({vref} plus half the {gust_spread_kt} knot gust) well before short final."},
         {"rule": "before_runway", "tip": "Aim at the start of the runway. In thin air you need more power to hold the path than you expect."},
         {"rule": "too_low", "tip": "Stay on the 3° path; sink in the lee of the ridge needs power early, not late."},
         {"steps": ["final", "final"], "when": [["agl", "<", 300], ["vs", "<", "-max_sink_fpm"]], "for": 3.0, "reason": "Unstable approach: sinking faster than {max_sink_fpm} ft a minute low over the plateau.", "tip": "Add power and hold the speed; thin air and sink in the lee leave little in reserve to arrest a high sink rate."},
@@ -367,7 +367,7 @@
          "done": [["wow", "==", 1]],
          "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}, {"name": "td_ias", "metric": "ias"}]},
         {"role": "rollout", "title": "Stop", "text": "Brake hard (B) and stop before the red line.",
-         "done": [["gs", "<=", 2]],
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1,
          "record": [{"name": "stop_along", "metric": "along"}]}
       ],
       "grades": [
@@ -396,7 +396,7 @@
         "abort": [
           {"rule": "before_runway", "tip": "Aim at the first 150 m of the runway. In thin air you need more thrust to hold the path than you expect."},
           {"rule": "too_low", "tip": "Stay on the 3° path; sink in the lee of the ridge needs thrust early, not late."},
-          {"steps": ["final", "touchdown"], "when": [["ap", "==", 1]], "for": 2.0, "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot (the sidestick takeover button) and fly the approach yourself. The autothrust may stay on."},
+          {"steps": ["final", "touchdown"], "when": [["ap", "==", 1]], "for": 2.0, "severity": "major", "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot (the sidestick takeover button) and fly the approach yourself. The autothrust may stay on."},
           {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["flaps", "<", 5]], "for": 1.0, "reason": "Not stable by {stable_ft} ft: the flaps are not at FULL. This is a go-around.", "tip": "Select CONF FULL by about 1,500 ft and Vapp ({vapp} kt) before {stable_ft} ft."},
           {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["ias", ">", "vapp+15"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 15 kt above Vapp ({vapp} kt). This is a go-around.", "tip": "Reduce thrust early on final: every extra knot is metres of runway you do not have. Vapp here is {vapp} kt (the light weight, plus a third of the headwind)."},
           {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["ias", "<", "vapp-8"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 8 kt below Vapp ({vapp} kt). This is a go-around.", "tip": "Add thrust before the speed falls below Vapp; in gusts keep Vapp and let the gust lift you."},
@@ -415,7 +415,7 @@
            "done": [["wow", "==", 1]],
            "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}, {"name": "td_ias", "metric": "ias"}]},
           {"role": "rollout", "title": "Stop", "text": "Spoilers out, full reverse, autobrake MAX: stop before the red line.",
-           "done": [["gs", "<=", 2]],
+           "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1,
            "record": [{"name": "stop_along", "metric": "along"}]}
         ],
         "grades": [

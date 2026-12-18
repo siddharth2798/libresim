@@ -14,7 +14,7 @@ const TOP_KEYS := ["id", "aircraft", "title", "summary", "goal", "learn", "minut
 	"incomplete", "crash_tip", "abort", "steps", "grades", "vars", "per_aircraft", "fit", "gust_seed"]
 const REQUIRED := ["id", "aircraft", "title", "summary", "goal", "setup", "steps", "grades"]
 const STEP_KEYS := ["id", "role", "title", "text", "hint", "done", "hold", "any_order", "warn", "track", "record", "gauges"]
-const RULE_KEYS := ["steps", "when", "for", "reason", "tip"]
+const RULE_KEYS := ["steps", "when", "for", "reason", "tip", "severity"]
 const GRADE_KEYS := ["label", "source", "name", "good", "ok", "unit", "weight"]
 const SETUP_EXTRA := ["radios", "wind", "da_ft"]
 
@@ -160,6 +160,8 @@ static func _abort(c: Dictionary, id: String, errs: Array) -> void:
 			errs.append("%s: no reason" % at)
 		if float(r.get("for", 0.0)) < 0.0:
 			errs.append("%s: 'for' is negative" % at)
+		if r.has("severity") and not ChallengeFaults.SEVERITIES.has(str(r.severity)):
+			errs.append("%s: severity '%s' is not one of %s (none = %s)" % [at, r.severity, ", ".join(ChallengeFaults.SEVERITIES.keys()), ChallengeFaults.DEFAULT])
 
 
 static func _grades(c: Dictionary, names: Array, id: String, errs: Array) -> void:

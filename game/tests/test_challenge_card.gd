@@ -56,8 +56,9 @@ func _texts(n: Node) -> Array:
 	return n.find_children("*", "Label", true, false).map(func(l): return (l as Label).text)
 
 
+## The buttons of the card (not the "Why this score?" header of the dropdown, which has its own test).
 func _buttons(n: Node) -> Array:
-	return n.find_children("*", "Button", true, false).map(func(b): return (b as Button).text)
+	return n.find_children("*", "Button", true, false).map(func(b): return (b as Button).text).filter(func(t): return t != "Why this score?")
 
 
 # ---- the data --------------------------------------------------------------------------------------
@@ -73,16 +74,26 @@ func test_a_new_best_reads_new_personal_best_with_the_gap_to_the_last_best() -> 
 	return "" if ChallengeCardData.new_best_text(700, 0) == "New personal best: your first score on this challenge." else "a first score has no last best to beat"
 
 
-func test_a_landing_that_is_not_a_best_says_how_far_below_and_the_weakest_part() -> String:
-	var items := [ITEMS[1], {"label": "Distance from the bar", "value": 31.0, "unit": "m past the bar", "frac": 0.41}, ITEMS[2]]
-	var d := _data(701, false, {"items": items})
-	if d.kind != "landed" or d.note != "211 points below your best (912). Weakest part: distance from the bar, 31 m.":
-		return "kind %s, note '%s'" % [d.kind, d.note]
-	if d.standing_text != "1st of 4" or d.stars != 2:
-		return "the rank stays 1st of 4 and 701 is two stars: '%s' %d" % [d.standing_text, d.stars]
-	var level := ChallengeCardData.below_text(912, 912, {})
-	var one := ChallengeCardData.below_text(911, 912, {})
-	return "" if level == "Level with your best (912)." and one == "1 point below your best (912)." else "equal and one point: '%s' '%s'" % [level, one]
+const CUTS := [{"reason": "Not stable by 500 ft: sinking faster than 1,000 ft a minute. This is a go-around.", "tip": "Hold 700 ft a minute.", "severity": "moderate", "points": 150},
+	{"reason": "You left the runway during the roll-out.", "tip": "Keep straight with the rudder.", "severity": "major", "points": 240}]
+
+
+func test_a_landing_that_is_not_a_best_has_only_the_score_and_the_why_data() -> String:
+	var items := [ITEMS[1], {"label": "Distance from the bar", "value": 31.0, "unit": "m past the bar", "frac": 0.41, "good": [-3.0, 6.0]},
+		{"label": "Touchdown sink rate", "value": NAN, "unit": "fpm", "frac": 0.0, "good": [0.0, 250.0]}]
+	var d := _data(701, false, {"items": items, "deductions": CUTS, "go_arounds": 1})
+	if d.kind != "landed" or d.note != "" or d.has("weakest"):
+		return "kind %s, note '%s': no 'points below your best' and no weakest part any more" % [d.kind, d.note]
+	if d.standing_text != "1st of 4" or d.stars != 2 or d.deductions.size() != 2 or d.go_arounds != 1:
+		return "701 is two stars and the deductions come along: '%s' %d %s" % [d.standing_text, d.stars, d.deductions]
+	var parts: Array = d["items"]
+	if parts[1].value_text != "31 m" or parts[1].target != "aim -3 to 6 m" or not parts[1].reached:
+		return "a part says the value flown and what to aim for: %s" % [parts[1]]
+	if parts[2].reached or ChallengeCardWhy.detail(parts[2]) != "not reached" or parts[2].value_text != "-":
+		return "a part that never happened says so: %s" % [parts[2]]
+	var t := ChallengeCardData.target_text
+	return "" if t.call([-2.5, 2.5], "m") == "aim within 2.5 m" and t.call([0.0, 250.0], "fpm") == "aim up to 250 fpm" and t.call([150.0, 400.0], "m") == "aim 150 to 400 m" \
+			else "target texts: %s %s %s" % [t.call([-2.5, 2.5], "m"), t.call([0.0, 250.0], "fpm"), t.call([150.0, 400.0], "m")]
 
 
 func test_the_leaderboard_on_the_card_shows_the_top_five_and_the_viewer() -> String:
@@ -106,7 +117,7 @@ func test_the_leaderboard_on_the_card_shows_the_top_five_and_the_viewer() -> Str
 func test_a_new_best_card_has_the_score_the_bars_the_chart_and_the_leaderboard() -> String:
 	var c := _card(_data())
 	var t := _texts(c)
-	for w in ["CHALLENGE COMPLETE", "Spot landing at Juhu", "912", "/ 1000", "Distance from the bar", "4.2 m  ·  92 %", "Your attempts on this challenge", "640", "848",
+	for w in ["CHALLENGE COMPLETE", "Spot landing at Juhu", "912", "/ 1000", "Distance from the bar", "92 %", "4.2 m", "Your attempts on this challenge", "640", "848",
 			"Leaderboard", "Cessna 172S  ·  best per pilot", "Rohan", "Kiran", "this run", "You are 51 points ahead of Rohan."]:
 		if not w in t:
 			return "'%s' missing from the card: %s" % [w, t]
@@ -140,14 +151,44 @@ func test_the_buttons_are_try_again_full_leaderboard_and_menu_and_nothing_saves_
 	return ""
 
 
-func test_a_landing_that_is_not_a_best_card_has_no_leaderboard() -> String:
+func test_a_landing_that_is_not_a_best_card_is_the_score_the_stars_and_the_closed_dropdown() -> String:
 	var items := [ITEMS[1], {"label": "Distance from the bar", "value": 31.0, "unit": "m past the bar", "frac": 0.41}]
-	var c := _card(_data(701, false, {"items": items}))
+	var c := _card(_data(701, false, {"items": items, "deductions": CUTS}))
 	var t := _texts(c)
-	for w in ["LANDED, NOT A BEST", "701", "Rank stays 1st of 4.", "211 points below your best (912). Weakest part: distance from the bar, 31 m."]:
+	for w in ["Spot landing at Juhu", "701", "/ 1000"]:
 		if not w in t:
 			return "'%s' missing: %s" % [w, t]
+	if c.why == null or c.why.header.text != "Why this score?":
+		return "the dropdown header says 'Why this score?'"
+	for gone in ["LANDED, NOT A BEST", "Rank stays 1st of 4."]:
+		if gone in t:
+			return "'%s' is not on the card any more" % gone
+	if t.any(func(x): return str(x).contains("points below your best") or str(x).contains("Weakest part") or str(x).contains("Part marks") or str(x).contains("deductions")):
+		return "no 'points below', weakest part or part marks summary line under the score: %s" % [t]
 	return "" if c.state == "landed" and c.right == null and not "Leaderboard" in t else "a card for a landing that is not a best has no leaderboard column"
+
+
+## The dropdown is closed when the card appears, opens on a press, and lists each deduction (points and tip) before the part marks.
+func test_the_why_dropdown_is_closed_opens_and_lists_deductions_then_part_marks() -> String:
+	for d in [_data(701, false, {"deductions": CUTS}), _data(912, true, {"deductions": CUTS})]:
+		var c := _card(d)
+		var w := c.why as ChallengeCardWhy
+		if w == null or w.open or w.body.get_parent().visible:
+			return "%s card: the dropdown starts closed" % c.state
+		w.header.pressed.emit()
+		if not w.open or not w.body.get_parent().visible:
+			return "%s card: a press opens it" % c.state
+		var t := _texts(w)
+		for s in ["DEDUCTIONS", "−150", "−240", "Hold 700 ft a minute.", "You left the runway during the roll-out.", "PART MARKS", "Distance from the bar", "92 %"]:
+			if not s in t:
+				return "'%s' missing from the dropdown: %s" % [s, t]
+		if t.find("−150") > t.find("PART MARKS"):
+			return "the deductions come before the part marks"
+		w.header.pressed.emit()
+		if w.open or w.body.get_parent().visible:
+			return "a second press closes it"
+	var clean := _card(_data(912, true))
+	return "" if "None: nothing was broken on the way." in _texts(clean.why) else "a clean landing says there were no deductions"
 
 
 func test_not_completed_has_no_score_the_steps_and_the_reason() -> String:

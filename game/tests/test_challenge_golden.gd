@@ -74,6 +74,28 @@ func _set_path(d: Dictionary, path: String, v: Variant) -> void:
 	cur[parts[parts.size() - 1]] = v
 
 
+## The change of 2026-12-18 (docs/USAGE.md "Challenges"), made to every challenge on purpose and checked here, not listed per path: a
+## broken rule costs points (a "severity" on each abort rule, which changes no band or weight), the roll-out ends at a stop (the last
+## step's done is gs <= 2 kt with the wheels down, held 1 s, and its text says so) and "left the runway" counts only above 15 kt
+## (a taxiway turn-off at a walking pace is not leaving the runway). Takes those out of `got` and brings `want` up to them, so
+## everything else (setup, bands, weights, the other rules and steps) is still compared; "" or what is wrong with `got`.
+func _accept_scoring_rules(got: Dictionary, want: Dictionary) -> String:
+	for r in got.abort:
+		r.erase("severity")
+		var when: Array = r.when
+		if when.size() > 1 and _diff(when[when.size() - 1], ["gs", ">", 15], "") == "":
+			when.pop_back()
+	var last: Dictionary = got.steps[got.steps.size() - 1]
+	var wlast: Dictionary = want.steps[want.steps.size() - 1]
+	var stop := [["gs", "<=", 2], ["wow", "==", 1]]
+	if _diff(last.done, stop, "done") != "" or float(last.get("hold", 0.0)) != 1.0:
+		return "the last step should end at a stop (gs <= 2 kt, wheels down, held 1 s): %s" % [last]
+	wlast.done = last.done
+	wlast.hold = last.hold
+	wlast.text = last.text
+	return ""
+
+
 func test_resolved_challenges_match_the_frozen_copy() -> String:
 	var frozen := _frozen()
 	if frozen.size() != 5:
@@ -95,6 +117,10 @@ func test_resolved_challenges_match_the_frozen_copy() -> String:
 			got = res.entry
 		if got.is_empty():
 			return "%s is missing" % id
+		got = got.duplicate(true)  # the catalog's own copy is not touched
+		var bad := _accept_scoring_rules(got, want)
+		if bad != "":
+			return "%s: %s" % [id, bad]
 		var d := _diff(got, want, id)
 		if d != "":
 			return d

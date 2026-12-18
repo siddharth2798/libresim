@@ -22,7 +22,7 @@ func _approach(extra: Dictionary) -> Dictionary:
 	return s
 
 
-## A challenge (run.defer) keeps flying after a broken rule: the first fault is kept for the end of the flight.
+## A challenge (run.defer) keeps flying after a broken rule: every fault is kept, once, and costs points at the end of the flight.
 func test_challenge_fault_waits_for_the_end_of_the_flight() -> String:
 	var run := TrainingLogic.new_run(ChallengeCatalog.find("spot_juhu"))
 	run.defer = true
@@ -30,7 +30,7 @@ func test_challenge_fault_waits_for_the_end_of_the_flight() -> String:
 		"cross": 0.0, "mark": -1650.0, "td_sink": 200.0}
 	var finished := false
 	for s in [[{}, 2.0], [{"along": -10.0, "dist": 10.0, "agl": 60.0}, 0.2], [{"wow": 1.0, "agl": 0.0, "along": -30.0, "dist": 30.0}, 0.2],
-			[{"wow": 1.0, "agl": 0.0, "along": -25.0, "dist": 25.0, "cross": 40.0}, 2.0], [{"wow": 1.0, "agl": 0.0, "gs": 5.0, "along": 300.0}, 0.2]]:
+			[{"wow": 1.0, "agl": 0.0, "along": -25.0, "dist": 25.0, "cross": 40.0}, 2.0], [{"wow": 1.0, "agl": 0.0, "gs": 1.0, "along": 300.0}, 1.5]]:
 		var snap := base.duplicate()
 		snap.merge(s[0], true)
 		for i in int(roundf(float(s[1]) * 10.0)):
@@ -38,10 +38,15 @@ func test_challenge_fault_waits_for_the_end_of_the_flight() -> String:
 			if not ev.aborted.is_empty():
 				return "a challenge must not end mid-flight on a broken rule: %s" % ev.aborted.reason
 			finished = finished or ev.finished
-	if not str(run.fault.get("reason", "")).contains("short"):
-		return "the first fault (landing short) should be kept, not a later one: %s" % run.fault
+	if run.faults.is_empty() or not str(run.faults[0].reason).contains("short"):
+		return "landing short is the first fault kept: %s" % [run.faults]
+	var reasons: Array = run.faults.map(func(f): return str(f.reason))
+	if reasons.size() != reasons.filter(func(r): return reasons.count(r) == 1).size():
+		return "each broken rule is kept once, not every frame: %s" % [reasons]
+	if str(run.faults[0].get("severity", "")) != "major":
+		return "landing short is a major fault: %s" % [run.faults[0]]
 	if not finished:
-		return "the flight goes on to its last step after a fault (step %d)" % run.step
+		return "the flight goes on to its last step after a fault, and ends at a stop (step %d)" % run.step
 	if not TrainingSession.standing({"wow": 1.0, "gs": 1.0}) or TrainingSession.standing({"wow": 0.0, "gs": 1.0}):
 		return "standing: on the ground and stopped"
 	var lesson := TrainingLogic.new_run(ChallengeCatalog.find("spot_juhu"))  # no defer (a lesson): stops at once

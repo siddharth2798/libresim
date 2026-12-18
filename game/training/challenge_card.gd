@@ -2,10 +2,12 @@ class_name ChallengeCard
 extends Control
 ## The result card of a challenge (docs/USAGE.md "Leaderboard and result card"): one centred glass card over the dimmed flight,
 ## drawn by challenge_hud.gd. Three states:
-##   show_complete(d)    a new personal best (ChallengeCardData kind "best"): the score, stars, each scored part as a bar, the last
-##                       five attempts as bars, and the leaderboard top five with the gap to the next pilot; or landed, not a
-##                       best (kind "landed"): the points below the best, the weakest part and the rank that stays
-##   show_incomplete(i)  not completed: no score, the steps with check / cross, why it ended (TrainingLogic.abort())
+##   show_complete(d)    a new personal best (ChallengeCardData kind "best"): the score, stars, the "Why this score?" dropdown (closed;
+##                       challenge_card_why.gd: the deductions and each scored part), the last five attempts as bars, and the
+##                       leaderboard top five with the gap to the next pilot; or landed, not a best (kind "landed"): the score,
+##                       the stars and the dropdown
+##   show_incomplete(i)  not completed (a gear failure: a crash has its own report): no score, the steps with check / cross, why it
+##                       ended (TrainingLogic.abort())
 ## A crash is not a card of this class: the crash screen owns the bottom and the buttons (challenge_hud.gd docks a small report).
 ## Buttons: Try again, Full leaderboard (a new best only) and Menu; they emit retry, leaderboard and to_menu. There is no way to save or
 ## share the card: it stays on the screen. Two columns from ResultBand.WIDE_W; narrower, one column and the card scrolls.
@@ -24,6 +26,7 @@ var window_units := Vector2.ZERO  # tests and screenshots: pretend the window is
 var buttons: Array[Button] = []
 var body: BoxContainer
 var right: Control  # the leaderboard column of a new best
+var why: ChallengeCardWhy  # the "Why this score?" dropdown (closed), on both scored cards
 var _scroll: ScrollContainer
 var _panel: PanelContainer
 var _width := SMALL_CARD_W
@@ -157,11 +160,8 @@ func show_complete(d: Dictionary) -> void:
 	_text(head, str(d.sub), 14, ScenicTheme.DIM)
 	_score_row(left, d, 88 if is_wide() else 64, 34)
 	_text(left, str(d.note), 14, ScenicTheme.OK)
-	var bars := VBoxContainer.new()
-	bars.add_theme_constant_override("separation", 12)
-	left.add_child(bars)
-	for it in d.items:
-		bars.add_child(ChallengeCardParts.bar_row(str(it.label), "%s  ·  %d %%" % [it.value_text, it.pct], float(it.frac), ChallengeCardParts.bar_colour(float(it.frac))))
+	why = ChallengeCardWhy.new().setup(d)
+	left.add_child(why)
 	if (d.chart as Array).size() >= 2:
 		var sec := VBoxContainer.new()
 		sec.add_theme_constant_override("separation", 8)
@@ -169,8 +169,6 @@ func show_complete(d: Dictionary) -> void:
 		sec.add_child(HSeparator.new())
 		_text(sec, "Your attempts on this challenge", 13, ScenicTheme.FAINT)
 		sec.add_child(ChallengeCardParts.chart(d.chart))
-	if bool(d.same_weather):
-		_text(left, "Same wind and gusts every attempt.", 12, ScenicTheme.FAINT)
 	right = VBoxContainer.new()
 	(right as VBoxContainer).add_theme_constant_override("separation", 14)
 	body.add_child(right)
@@ -194,23 +192,17 @@ func show_complete(d: Dictionary) -> void:
 	_finish()
 
 
-## Landed, not a best.
+## Landed, not a best: the title, the score and stars, the closed dropdown and the buttons, nothing else.
 func _landed(d: Dictionary) -> void:
 	_frame(Color(1, 1, 1, 0.15), SMALL_CARD_W)
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 14)
 	_panel.add_child(body)
-	_text(body, "LANDED, NOT A BEST", 12, ScenicTheme.FAINT)
 	_text(body, str(d.title), 20, ScenicTheme.TEXT, "semibold")
 	_text(body, str(d.sub), 13, ScenicTheme.FAINT)
 	_score_row(body, d, 60, 26)
-	_text(body, str(d.note), 14, ScenicTheme.DIM)
-	if not (d.weakest as Dictionary).is_empty():
-		body.add_child(ChallengeCardParts.track(float(d.weakest.frac), ScenicTheme.WARN))
-	if str(d.standing_text) != "":
-		_text(body, "Rank stays %s." % d.standing_text, 13, ScenicTheme.DIM)
-	if bool(d.same_weather):
-		_text(body, "Same wind and gusts every attempt.", 12, ScenicTheme.FAINT)
+	why = ChallengeCardWhy.new().setup(d)
+	body.add_child(why)
 	_buttons(body, [["Try again", retry.emit, "primary"], ["Menu", to_menu.emit, "quiet"]])
 	_finish()
 

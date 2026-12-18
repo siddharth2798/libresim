@@ -48,7 +48,7 @@ const TESTS := {
 	"res://tests/test_challenge_golden.gd": ["test_resolved_challenges_match_the_frozen_copy"],
 	"res://tests/test_challenge_gust.gd": ["test_the_shipped_challenges_state_their_seeds"],
 	"res://tests/test_challenge_resolve.gd": ["test_a_target_density_altitude_round_trips", "test_card_numbers_are_the_sims_numbers", "test_per_aircraft_variants_patch_the_challenge", "test_shared_rules_and_grades_are_expanded_with_overrides", "test_speeds_and_lengths_scale_to_the_aircraft", "test_the_catalog_loads_clean_and_once", "test_the_validator_rejects_each_class_of_bad_input", "test_wind_direction_comes_from_the_runway_heading"],
-	"res://tests/test_challenge_scores.gd": ["test_a_completed_challenge_is_recorded_and_its_card_shows_the_pilot", "test_a_crashed_or_not_completed_flight_is_never_recorded"],
+	"res://tests/test_challenge_scores.gd": ["test_a_completed_challenge_is_recorded_and_its_card_shows_the_pilot", "test_a_crashed_or_not_completed_flight_is_never_recorded", "test_a_go_around_clears_the_faults_and_the_next_approach_is_scored_alone", "test_a_landing_with_a_broken_rule_is_scored_lower_and_recorded", "test_every_challenge_ends_when_the_aircraft_stops_on_the_ground"],
 	"res://tests/test_challenge_weather.gd": ["test_the_training_session_seeds_a_challenge_and_leaves_a_lesson_random"],
 	"res://tests/test_core.gd": ["test_terrain_heights"],
 	"res://tests/test_flight.gd": ["test_m4_takeoff_juhu"],

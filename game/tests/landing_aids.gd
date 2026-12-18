@@ -106,10 +106,12 @@ static func grades_stop(lesson: Dictionary) -> bool:
 
 
 static func _at_touchdown(stp: Dictionary) -> bool:
+	var wheels := false
 	for c in stp.get("done", []):
-		if str(c[0]) == "wow" and float(c[2]) >= 0.5:
-			return true
-	return false
+		if str(c[0]) == "gs":  # the roll-out step (stopped, wheels down) is not the touchdown
+			return false
+		wheels = wheels or (str(c[0]) == "wow" and float(c[2]) >= 0.5)
+	return wheels
 
 
 ## Height (m above the threshold) the path needs here to clear the ground ahead, between the aircraft and the threshold:

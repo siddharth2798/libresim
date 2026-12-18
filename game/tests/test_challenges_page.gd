@@ -115,7 +115,7 @@ func _shown_texts(n: Node) -> Array:
 
 
 func _buttons_under(n: Node) -> int:
-	var k := 1 if n is Button else 0
+	var k := 1 if n is Button and (n as Button).text != "Why this score?" else 0  # the dropdown's header is not one of the card's buttons
 	for c in n.get_children():
 		k += _buttons_under(c)
 	return k

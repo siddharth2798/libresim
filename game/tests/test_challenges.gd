@@ -243,7 +243,7 @@ func test_challenge_run_scores_and_short_landing_aborts() -> String:
 	var seq := [
 		[{}, 2.0], [{"along": -10.0, "dist": 10.0, "agl": 60.0, "mark": -160.0}, 0.2],  # final done
 		[{"wow": 1.0, "agl": 0.0, "vs": -150.0, "along": 152.0, "dist": 0.0, "mark": 2.0, "cross": 1.0}, 0.2],  # on the bar
-		[{"wow": 1.0, "agl": 0.0, "gs": 8.0, "along": 400.0, "dist": 0.0, "mark": 250.0}, 0.2]]
+		[{"wow": 1.0, "agl": 0.0, "gs": 1.0, "along": 400.0, "dist": 0.0, "mark": 250.0}, 1.2]]  # stopped for a second
 	var finished := false
 	for s in seq:
 		var snap := base.duplicate()

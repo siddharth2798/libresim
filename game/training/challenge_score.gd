@@ -38,7 +38,9 @@ static func stars_for(total: int) -> int:
 	return 3 if total >= STAR3 else (2 if total >= STAR2 else 1)
 
 
-## Score a finished run (TrainingLogic.new_run / step): {total, stars, time (s flown), items: [{label, value, unit, frac, weight}]}.
+## Score a finished run (TrainingLogic.new_run / step): {total, base (the part marks before the faults), deductions [{reason, tip,
+## severity, points}], go_arounds, stars, time (s flown), items: [{label, value, unit, frac, weight, good}]}. total = base after every
+## fault the run kept (ChallengeFaults.apply); a part that never happened (value NaN) scores 0.
 static func score(run: Dictionary) -> Dictionary:
 	var items := []
 	var sum := 0.0
@@ -47,11 +49,13 @@ static func score(run: Dictionary) -> Dictionary:
 		var v := TrainingLogic.result(run, g.source, g.name)
 		var w := float(g.get("weight", 1.0))
 		var f := item(v, g.good, g.ok)
-		items.append({"label": g.label, "value": v, "unit": g.get("unit", ""), "frac": f, "weight": w})
+		items.append({"label": g.label, "value": v, "unit": g.get("unit", ""), "frac": f, "weight": w, "good": g.good})
 		sum += w * f
 		wsum += w
-	var total := roundi(1000.0 * sum / wsum) if wsum > 0.0 else 0
-	return {"total": total, "stars": stars_for(total), "time": float(run.get("t", 0.0)), "items": items}
+	var base := roundi(1000.0 * sum / wsum) if wsum > 0.0 else 0
+	var cut := ChallengeFaults.apply(base, run.get("faults", []))
+	return {"total": cut.total, "base": base, "deductions": cut.deductions, "go_arounds": int(run.get("go_arounds", 0)),
+		"stars": stars_for(cut.total), "time": float(run.get("t", 0.0)), "items": items}
 
 
 static func bests_path() -> String:

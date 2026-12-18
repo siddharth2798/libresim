@@ -1,14 +1,14 @@
 class_name FlightLogTraining
 extends RefCounted
-## The lesson / challenge side of the flight log: step changes, the abort rule that fired (a challenge keeps the first one as a
-## fault and ends with it later), and the result with its score items. Polled at the logger's rate from the TrainingSession node;
-## it only reads. Events: step {n, title, rec}, abort {reason, step, deferred}, result {kind, score, stars, time_s, items [{label,
-## value, unit, pct}], rec, trk}.
+## The lesson / challenge side of the flight log: step changes, every abort rule that fired (a challenge keeps each as a fault that
+## costs points at the end), and the result with its score items. Polled at the logger's rate from the TrainingSession node;
+## it only reads. Events: step {n, title, rec}, abort {reason, step, deferred, severity}, result {kind, score, stars, base,
+## deductions [{reason, points}], go_arounds, time_s, items [{label, value, unit, pct}], rec, trk}.
 
 var emit: Callable
 var ts: TrainingSession
 var _step := 0
-var _fault := ""
+var _faults := 0  # how many of run.faults were logged
 var _abort := ""
 var _kind := ""
 
@@ -24,7 +24,7 @@ func active() -> bool:
 
 func restart() -> void:
 	_step = 0
-	_fault = ""
+	_faults = 0
 	_abort = ""
 	_kind = ""
 
@@ -37,9 +37,13 @@ func poll() -> void:
 		var done := mini(int(run.step), run.lesson.steps.size()) - 1
 		_step = int(run.step)
 		emit.call("step", {"n": done + 1, "title": str(run.lesson.steps[maxi(done, 0)].get("title", "")), "rec": _snap(run.rec)})
-	if not (run.fault as Dictionary).is_empty() and str(run.fault.reason) != _fault:
-		_fault = str(run.fault.reason)
-		emit.call("abort", {"reason": _fault, "step": int(run.fault.step) + 1, "deferred": 1})
+	var faults: Array = run.faults
+	if faults.size() < _faults:  # a go-around cleared them
+		_faults = 0
+	while _faults < faults.size():
+		var f: Dictionary = faults[_faults]
+		emit.call("abort", {"reason": str(f.reason), "step": int(f.step) + 1, "deferred": 1, "severity": str(f.get("severity", ""))})
+		_faults += 1
 	if not (run.aborted as Dictionary).is_empty() and str(run.aborted.reason) != _abort:
 		_abort = str(run.aborted.reason)
 		emit.call("abort", {"reason": _abort, "step": int(run.aborted.step) + 1, "deferred": 0})
@@ -67,6 +71,9 @@ static func result_fields(session: TrainingSession) -> Dictionary:
 	if session.challenge:
 		out.score = int(session.score.get("total", 0))
 		out.stars = int(session.score.get("stars", 0))
+		out.base = int(session.score.get("base", 0))  # the part marks, before the deductions
+		out.deductions = (session.score.get("deductions", []) as Array).map(func(c): return {"reason": str(c.reason), "points": int(c.points)})
+		out.go_arounds = int(session.score.get("go_arounds", 0))
 		for it in session.score.get("items", []):
 			items.append({"label": str(it.label), "value": null if is_nan(float(it.value)) else snappedf(float(it.value), 0.1), "unit": str(it.unit), "pct": roundi(float(it.frac) * 100.0)})
 	else:
