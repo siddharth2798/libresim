@@ -66,6 +66,12 @@ func read(t: float) -> Dictionary:
 	var vs: float = Props.get_f("fdm/vs_mps")
 	var law: Object = fn.fdm.fcs.law
 	var ra := float(law.s.ra_ft) if law != null else Props.get_f("fdm/agl_m") / FT
+	# the ground ahead along the track, 100 to 400 m (a runway's own slope as the crew sees it: Leh 07 climbs about 3 %)
+	var fd = fn.fdm
+	var trk := Props.get_f("fdm/track_rad")
+	var gh: Callable = fd.ground_height
+	var slope := (float(gh.call(fd.pos_n + cos(trk) * 400.0, fd.pos_e + sin(trk) * 400.0))
+		- float(gh.call(fd.pos_n + cos(trk) * 100.0, fd.pos_e + sin(trk) * 100.0))) / 300.0
 	var hw := (p.z - _gear_h() - field_m) / FT  # wheel height above the field, ft
 	var thr_lever := 0.0
 	var n1 := 0.0
@@ -84,7 +90,7 @@ func read(t: float) -> Dictionary:
 	_gs_hist.append([t, gs])
 	while _gs_hist.size() > 1 and float(_gs_hist[0][0]) < t - 1.0:
 		_gs_hist.pop_front()
-	s = {"t": t, "dt": t - _prev_t, "ias": Props.get_f("fdm/cas_mps") / KT, "gs": gs / KT, "gs_mps": gs, "ra": ra, "hw": hw,
+	s = {"t": t, "dt": t - _prev_t, "ias": Props.get_f("fdm/cas_mps") / KT, "gs": gs / KT, "gs_mps": gs, "ra": ra, "hw": hw, "rise_fpm": gs * slope / FT * 60.0,
 		"vs": vs / FT * 60.0, "gamma": rad_to_deg(atan2(vs, maxf(gs, 0.1))),
 		"pitch": rad_to_deg(Props.get_f("fdm/pitch_rad")), "bank": rad_to_deg(Props.get_f("fdm/roll_rad")),
 		"hdg": rad_to_deg(Props.get_f("fdm/heading_rad")), "trk": rad_to_deg(Props.get_f("fdm/track_rad")),

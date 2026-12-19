@@ -198,7 +198,7 @@ What each step reads, and when it runs again, is in [RUN-SH.md](RUN-SH.md).
 Things to know when changing the pipeline:
 
 - **World frame.** Positions are metres east and north of 18.75° N, 73.40° E. Map metres and game metres are the same. Mumbai (VABB) is at about (-55997, 37576) and Pune (VAPO) at (54856, -18505).
-- **Script numbers are unique.** A new script takes the next free number, now 39. `tools/test_script_numbers.py` checks it.
+- **Script numbers are unique.** A new script takes the next free number, now 41. `tools/test_script_numbers.py` checks it.
 - **Helper packages.** `tools/building/`, `tools/terminal/` and `tools/airport/` hold shared modules. Run one with `PYTHONPATH=tools python3 -m building.stats`. `tools/test_run_inputs.py` fails if `run.sh` does not track a module that a step imports.
 - **Corridor.** Steps 02, 03 and 11 take `--region` and `--workers N`. After running 09 again, run 02, 03 and 11 again for the corridor, because they flatten ground using its runways.
 - **Jet bridges.** After changing them, check with `godot --headless --audio-driver Dummy --path game res://tests/debug_jetway_audit.tscn`.
@@ -212,7 +212,21 @@ A region is one file, `tools/regions/<id>.json`. The keys are documented at the 
 3. If it lies beyond the outer ring, widen `OUTER_TOTAL` or `OUTER_SOUTH` in `tools/common.py`.
 4. Run the pipeline. The game finds the new terrain by itself.
 
-The look of its buildings is a style card in `tools/ref/building_styles.json`. Real ILS and airways exist for India only; elsewhere airports get a simulated ILS. Test with `tools/.venv/bin/python tools/test_regions.py`.
+**A far region** (Ladakh, `tools/regions/leh.json`) lies outside the outer ring and the Geofabrik extracts, so it brings its own raw data and coarse ring. It names `raw_dir` (its files under `data/raw/<raw_dir>/`, so the main steps' cached inputs do not change), `osm` (its own extract) and `outer` (a box of coarse tiles at levels 3 and 4 around it). Build it with:
+
+```bash
+tools/.venv/bin/python tools/39_fetch_region.py leh            # DEM, imagery, OSM (Overpass): about 30 min
+tools/.venv/bin/python tools/04_osm_extract.py                 # reads the region's extract too
+tools/.venv/bin/python tools/02_dem_tiles.py --region leh
+tools/.venv/bin/python tools/09_runways.py
+tools/.venv/bin/python tools/40_region_outer.py leh            # the coarse ring, levels 3 and 4
+tools/.venv/bin/python tools/03_imagery_tiles.py --region leh
+tools/.venv/bin/python tools/11_landclass.py --region leh
+```
+
+then 13, 17, 09, 14, 16, 19, 10, 20, 21 and 27 as usual (19, WorldCover, before 10: the buildings read its classes). Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
+
+The look of its buildings is a style card in `tools/ref/building_styles.json`. Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
 
 ### A320 data
 
@@ -330,6 +344,9 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 | Spot landing at Juhu (`spot_juhu`) | C172, Caravan | Touch down on a white bar 150 m past the threshold |
 | Short field in the Konkan (`short_konkan`) | C172, Caravan | Stop before the red line on a 992 m strip |
 | Mountain strip at Aamby Valley (`strip_aamby`) | C172, Caravan, A320 | A hot, high 1,196 m runway in wind |
+| Down the Indus valley into Leh (`valley_leh`) | A320, Caravan, C172 | 10,700 ft among snow-capped peaks, no straight-in final: down the valley and a late turn onto runway 07R. Needs the Ladakh add-on |
+
+**Leh.** The start is 8 nm out, 25° off the extended centreline over the Indus valley floor (`setup.air_offset`, `core/air_offset.gd`), heading for a point on final 2 nm out; a straight-in 3° path hits the hills from 3 nm. It is a clear February morning at 9:30, 80 km visibility, -14 °C at the field and a density altitude of about 9,300 ft. Snow lies above 11,800 ft (`setup.snow_line_ft`; without it the season's line, `world/snow_line.gd`): the ridges are white over a bare valley floor. Leh has no ILS and the game makes none (a 3° path from the west meets the hills). Runway 07R climbs about 3 % (the elevation model; no official figure found), so the ground rises to meet the wheels: flare a little earlier. The probe pilots allow for it from the ground ahead (the Cessna's lean mixture and slope-aware pitch, the A320 crew's flare height and sink target, `tests/a320_challenge_crew.gd closure_factor`). Probe scores (2026-12-20, one run each): Cessna 1000, Caravan 997, A320 922, all three stars.
 
 - Only a crash or a gear failure gives no score. Every other flight that ends is scored: the part marks (0 to 1000, `training/challenge_score.gd`) times one factor per broken rule (`training/challenge_faults.gd`). A rule in `challenges.json` has a `"severity"`: `minor` ×0.95, `moderate` ×0.85 (the default), `major` ×0.70, `severe` ×0.50. The factors multiply, so two mistakes cost less than twice one and the score never reaches zero. A rule that fires is kept once in `run.faults` (the flight goes on); `ChallengeFaults.apply` turns the list into the final score and the deductions (reason, tip, severity, points; the points add up to the loss).
 - **A challenge ends when the aircraft stops.** The last step of every challenge is `"done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1` (on the ground, 2 kt or less, for a second); the card appears by itself and the chime plays (`training/challenge_sound.gd`, `training/sounds/challenge_complete.ogg`: a cymbal swell into a crash, 4.8 s, on the `UI` bus, loaded in the background at the start of the challenge; made by `tools/sound/make_challenge_chime.py`, no sample used). A challenge that stands still on the ground for 2 s with steps unflown also ends, and those parts score 0. `left_runway` counts only above 15 kt, so a taxiway turn-off at a walking pace is not a fault.
@@ -1144,6 +1161,7 @@ Every aircraft's `preview.jpg` comes from this one tool, so all of them share th
 - Running `tools/06_jsbsim_to_json.py` again overwrites both, so put lasting changes in its `SPECS`.
 - Static friction must not be lower than dynamic friction, and neither may exceed 1.
 - A hard landing on the A320 is softened by `damping_quad_n_s2_per_m2`, which grows with the square of the sink speed, like a real oil strut.
+- A strut's damper works on the wheel's speed into the ground's surface, not its vertical speed (`fdm/gear_ground.gd` `ground_rate`). On a sloping runway the wheels rise or fall with the ground; before 2026-12-20 the dampers took that for the strut extending, and rolling up Leh's 3 % runway the Cessna sank 0.4 m and struck its propeller. Test: `tests/test_gear_slope.gd`.
 - After a change, run the test cards and `tools/18_compare_fdm.py`.
 
 Two behaviours of the Cessna are intended. It turns left on takeoff, because of engine torque and slipstream. Its fixed rudder and aileron tabs balance that at about 100 KIAS; slower it rolls gently left, and faster slightly right. It can also spin: full back stick and full rudder at idle starts one, and opposite rudder with the stick forward stops it. The comparison with JSBSim is in [FDM-VS-FLIGHTGEAR.md](FDM-VS-FLIGHTGEAR.md).
@@ -1676,6 +1694,7 @@ A packaged game comes without scenery and installs it by region. A source folder
 - **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder on the first start (Change… on "Where do you want to fly?") and while nothing is installed and the disk is full. The game makes `libresim-scenery` inside the folder picked and remembers it in `user://scenery.cfg`.
 - **Splitting.** `core/scenery/regions.json` holds the borders, on 30,720 m tile lines, and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Mumbai–Pune, so no file is in two regions.
 - **Ids.** `<id>` is a hash of the content, so versions share the regions that did not change. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git.
+- **Not out yet.** A region in `regions.json` with no pack in the version's `need.json` (an add-on added after the version's published scenery, as Ladakh is until `publish_release.sh scenery` uploads it) is never queued: asking for it says it comes with a later version, and Options shows it without a size (`SceneryStore.out()`, test `test_scenery_later.gd`).
 
 The code is in `core/scenery/` (`scenery_store.gd` files, `scenery_install.gd` the autoload `Scenery`, `scenery_regions.gd` places and routes) and `ui/menu/`: `scenery_first_card.gd`, `scenery_get_card.gd`, `scenery_gate.gd` (what is asked before a flight), `region_mark.gd` (the symbol), `scenery_tab.gd`. Tests: `test_scenery.gd`, `test_scenery_ui.gd`, `tools/package/test_scenery_pack.py`, `test_update_flow.py`. Screenshots: `tests/debug_scenery.tscn`.
 

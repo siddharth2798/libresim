@@ -100,6 +100,9 @@ static func _setup(s: Dictionary, rw: Dictionary, id: String, errs: Array) -> vo
 	for k in ["temp_c", "qnh_hpa"]:
 		if not s.has(k):
 			errs.append("%s setup: %s is not stated (a challenge must not inherit the pilot's)" % [id, k])
+	var off := AirOffset.error(s.get("air_offset", {}))
+	if off != "":
+		errs.append("%s setup: %s" % [id, off])
 	if float(s.get("gust_kt", 0.0)) > 0.0 and float(s.get("gust_kt", 0.0)) < float(s.get("wind_kt", 0.0)):
 		errs.append("%s setup: gust_kt (%s) is below wind_kt (%s)" % [id, s.gust_kt, s.get("wind_kt", 0)])
 

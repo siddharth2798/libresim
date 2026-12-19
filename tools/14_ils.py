@@ -20,6 +20,9 @@ MIN_LENGTH = 2000.0
 ICAO_PREFIXES = c.REGISTRY.icao_prefixes()  # ("VA", "VO"): union of the regions' airports.icao_prefixes
 FREQS = [108.1 + 0.2 * k for k in range(20)]  # ILS channels: odd tenths 108.10 ... 111.90
 SIM_WHERE_AIP_HAS_NONE = True  # airports whose AIP page lists no ILS (VOSH, VOSR) still get a simulated one
+# Airports that must never get a simulated ILS: a straight-in 3 degree path there runs into terrain (Leh: the hills from
+# 3 nm out on final 07; real approaches come down the Indus valley and turn in late, docs/USAGE.md "Challenges").
+NO_SIMULATED = {"VILH"}
 
 
 def record(r, i, ident, freq, gs_deg, simulated, category=None, source=None):
@@ -70,7 +73,7 @@ def build(rw, airports, corr, recs, pages, fwd):
                                   rec.get("category"), rec.get("source")))
         if r["length"] < MIN_LENGTH or not ap[:2] in ICAO_PREFIXES:
             continue
-        sim_ok = ap not in real_ap and (ap not in pages or SIM_WHERE_AIP_HAS_NONE)
+        sim_ok = ap not in real_ap and (ap not in pages or SIM_WHERE_AIP_HAS_NONE) and ap not in NO_SIMULATED
         for i in (0, 1):
             if sim_ok:
                 f = pick_channel(k, ils_real.blocked_freqs(real, airports, ap), taken.setdefault(ap, set()))

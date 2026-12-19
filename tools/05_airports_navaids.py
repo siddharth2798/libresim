@@ -8,6 +8,7 @@ import osm_regions as R
 
 FT = 0.3048
 NAVAID_PAD_DEG = 1.0  # keep VORs/NDBs a little beyond the map (radio range)
+STUB_M, LONG_M = 200.0, 1000.0  # beside a runway over LONG_M, an entry under STUB_M is a pad or a data error: left out
 
 
 def read(name):
@@ -61,6 +62,8 @@ def main():
                 "surface": r["surface"], "lighted": r["lighted"] == "1",
                 "le": le, "he": he,
             })
+        if any(r["length_m"] > LONG_M for r in runways):  # VILH lists two 152 m "runways" beside its 2,755 m one
+            runways = [r for r in runways if r["length_m"] >= STUB_M]
         airports.append({
             "ident": a["ident"], "icao": a["icao_code"] or a["gps_code"], "name": a["name"],
             "type": a["type"], "lat": lat, "lon": lon, "x": round(x, 2), "y": round(y, 2),

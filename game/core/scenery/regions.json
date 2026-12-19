@@ -1,5 +1,5 @@
 {
- "_doc": "The scenery regions a packaged game installs one by one (core/scenery/scenery_regions.gd, tools/package/scenery_pack.py). A terrain tile listed in terrain/meta.json, every coarse tile and every shared file belong to the starter; the others go to the region whose south_m (metres north of the origin) they are above. The cuts lie on 30,720 m tile borders, so no file is in two regions.",
+ "_doc": "The scenery regions a packaged game installs one by one (core/scenery/scenery_regions.gd, tools/package/scenery_pack.py). A terrain tile listed in terrain/meta.json, every coarse tile and every shared file belong to the starter; the others go to the region whose south_m (metres north of the origin) they are above. The cuts lie on 30,720 m tile borders, so no file is in two regions. Regions are listed from north to south. \"addon\": true (Ladakh) is never offered on the first start: it is fetched when a flight that needs it is chosen (the Leh challenge) or from Options > Scenery. \"inset\": [x, y, w, h] draws a region far off the coast map in a small box at that place on it (ui/menu/coast_map.gd).",
  "grid": [
   -69120.0,
   -53760.0,
@@ -7,6 +7,32 @@
   61440.0
  ],
  "regions": [
+  {
+   "id": "leh",
+   "label": "Ladakh",
+   "about": "Leh and the Indus valley, for the Leh challenge.",
+   "addon": true,
+   "south_m": 983040.0,
+   "inset": [128.0, 8.0, 54.0, 44.0],
+   "outline": [
+    [
+     77.04,
+     34.5
+    ],
+    [
+     78.08,
+     34.5
+    ],
+    [
+     78.08,
+     33.64
+    ],
+    [
+     77.04,
+     33.64
+    ]
+   ]
+  },
   {
    "id": "mumbai_pune",
    "label": "Mumbai–Pune",

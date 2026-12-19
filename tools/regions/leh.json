@@ -1,0 +1,15 @@
+{
+  "id": "leh",
+  "label": "Ladakh",
+  "order": 2,
+  "kind": "grid",
+  "bbox": [77.04, 33.64, 78.08, 34.50],
+  "tiles": {"x": [44, 56], "y": [216, 228]},
+  "raw_dir": "leh",
+  "dem": {"source": "copernicus-glo30", "res_m": 30.0},
+  "imagery": {"source": "leh/s2_leh.tif", "res_m": 10.0, "level": 0},
+  "outer": {"level": 4, "tiles": {"x": [1, 6], "y": [12, 17]}, "levels": [3, 4], "imagery": "leh/s2_leh_outer.tif", "res_m": 80.0},
+  "osm": "leh/leh.osm.pbf",
+  "airports": {"icao_prefixes": ["VI"]},
+  "buildings": {}
+}

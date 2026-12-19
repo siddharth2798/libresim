@@ -9,7 +9,8 @@ extends Node
 ## global shader params precip, wetness, rain_airspeed (windshield drops, wet terrain), and the sea state of the wind
 ## (environment/sea_state and the global `sea_state`, world/sea_state.gd): it builds and eases over about a minute and is
 ## written only when it moved a step (about half a level of the wave scales), never every frame. It also publishes the
-## global `season_shift` (world/terrain_season.gd: the ground greens in the monsoon, goes straw when dry, same curve as the trees).
+## global `season_shift` (world/terrain_season.gd: the ground greens in the monsoon, goes straw when dry, same curve as the trees)
+## and the global `snow_line` (world/snow_line.gd: lying snow on high ground, the season's line or weather/snow_line_ft).
 
 const CLOUD_THICK := 900.0  # m, as volumetric_clouds.gdshader
 const WET_UP := 1.0 / 90.0  # wetness per second while it rains hard
@@ -21,6 +22,7 @@ var sea_writes := 0  # times the sea state was written (tests)
 var _sea := -1.0  # slewed sea state, -1 = not yet taken
 var _sea_pub := -1.0  # the value last written
 var season := TerrainSeason.new()  # the ground's seasonal colour (global season_shift), written only on change
+var snow := SnowLine.new()  # lying snow on high ground (global snow_line), written only on change
 var _rain: RainParticles
 var _wet := -1.0
 var _flash := 0.0
@@ -73,6 +75,7 @@ func _process(dt: float) -> void:
 	_lightning(dt, precip, CloudCycle.cover_now(), cam_w)
 	_sea_step(dt)
 	season.step(Props.get_f("weather/day_of_year", TerrainSeason.IMAGERY_DAY))
+	snow.step(Props.get_f("weather/day_of_year", TerrainSeason.IMAGERY_DAY), Props.get_f("weather/snow_line_ft"))
 	if cam == null:
 		return
 	# rain velocity relative to the camera, render frame (x east, y up, z south)

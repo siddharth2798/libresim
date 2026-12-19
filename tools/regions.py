@@ -27,6 +27,9 @@ def parse_args(doc, default_workers=8):
     p.add_argument("--workers", type=int, default=default_workers)
     a = p.parse_args()
     a.regions = list(c.REGIONS) if a.region == "all" else [a.region]
+    for r in [r for r in a.regions if not has_raw(r)]:
+        print(f"{r}: no raw data in data/raw/{c.REGISTRY[r].raw_dir} (tools/39_fetch_region.py {r}), skipped")
+        a.regions.remove(r)
     return a
 
 
@@ -35,8 +38,16 @@ def meta_path(region):
 
 
 def is_grid(region):
-    """True for the base grid region (own pyramid, terrain/meta.json); corridors build per level-2 block."""
-    return c.REGISTRY[region].kind == "grid"
+    """True for the base grid region (own pyramid, terrain/meta.json); corridors and later grids (leh)
+    build per level-2 block into their own meta_<id>.json."""
+    return c.REGISTRY[region] is c.REGISTRY.first_grid
+
+
+def has_raw(region):
+    """False when a region with its own raw_dir has not been fetched (39_fetch_region.py): its steps are
+    skipped rather than built as sea-level ground."""
+    r = c.REGISTRY[region]
+    return not r.raw_dir or any((c.RAW / r.raw_dir / "dem").glob("*.tif"))
 
 
 def region_img_path(region):
@@ -85,7 +96,9 @@ _TILE_RE = re.compile(r"_([NS])(\d+)_00_([EW])(\d+)_00_")
 def dem_sources(bounds=None, pad_deg=0.05):
     """Copernicus GLO-90 then GLO-30 file paths (30 m wins where both exist), optionally only
     the 1-degree tiles touching a world-metre box (x0, y0, x1, y1)."""
-    files = sorted((c.RAW / "dem90").glob("*.tif")) + sorted((c.RAW / "dem").glob("*.tif"))
+    extra = [c.RAW / r.raw_dir for r in c.REGISTRY.regions if r.raw_dir]
+    files = sorted((c.RAW / "dem90").glob("*.tif")) + [p for d in extra for p in sorted((d / "dem90").glob("*.tif"))] \
+        + sorted((c.RAW / "dem").glob("*.tif")) + [p for d in extra for p in sorted((d / "dem").glob("*.tif"))]
     if bounds is None:
         return [str(p) for p in files]
     inv = inverse_transformer()
@@ -106,5 +119,8 @@ def dem_sources(bounds=None, pad_deg=0.05):
 
 
 def corridor_img_sources(region):
-    """80 m underlay first, the region's corridor mosaic on top (warp with srcNodata=0)."""
-    return [str(p) for p in (*OUTER_IMG, region_img_path(region)) if p.exists()]
+    """80 m underlay first (the base outer rings, or the region's own outer imagery), the region's mosaic on top
+    (warp with srcNodata=0)."""
+    r = c.REGISTRY[region]
+    own = [c.RAW / r.outer["imagery"]] if r.outer else []
+    return [str(p) for p in (*OUTER_IMG, *own, region_img_path(region)) if p.exists()]

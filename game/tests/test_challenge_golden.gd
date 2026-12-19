@@ -30,6 +30,10 @@ const DELIBERATE := {
 }
 
 
+## Challenges added after the copy was frozen: id -> why. They have no saved bests from before the data became derived.
+const ADDED := {"valley_leh": "Leh, 2026-12-20: written for the derived data, with the Ladakh add-on scenery"}
+
+
 ## Challenges flown in the A320 only: their base entry (still the Cessna's text and numbers, resolved with no variant) is compared.
 const A320_ONLY := ["ils_mumbai_night"]
 
@@ -103,8 +107,12 @@ func test_resolved_challenges_match_the_frozen_copy() -> String:
 	var errs := ChallengeCatalog.errors()
 	if not errs.is_empty():
 		return "the challenges do not resolve: %s" % errs[0]
-	if ChallengeCatalog.load_all().size() != frozen.size():
-		return "%d challenges now, %d frozen" % [ChallengeCatalog.load_all().size(), frozen.size()]
+	var frozen_ids: Array = frozen.map(func(c): return str(c.id))
+	for c in ChallengeCatalog.load_all():  # a challenge added later has no frozen copy: it is listed in ADDED instead
+		if not str(c.id) in frozen_ids and not ADDED.has(str(c.id)):
+			return "%s is neither frozen nor listed in ADDED" % c.id
+	if ChallengeCatalog.load_all().size() != frozen.size() + ADDED.size():
+		return "%d challenges now, %d frozen and %d added" % [ChallengeCatalog.load_all().size(), frozen.size(), ADDED.size()]
 	for want in frozen:
 		var id: String = want.id
 		for ch in DELIBERATE.get(id, []):

@@ -67,7 +67,7 @@ func _names(p: LeaderboardPage) -> Array:
 func test_the_challenges_come_from_the_catalog_with_their_score_counts() -> String:
 	var p := _page(_store())
 	var ids := ChallengeCatalog.load_all().map(func(c): return str(c.id))
-	if p.challenge_btns.keys() != ids or ids.size() != 5:
+	if p.challenge_btns.keys() != ids or ids.size() != 6:  # the five coast challenges and Leh
 		return "one button per catalog challenge, in order: %s" % [p.challenge_btns.keys()]
 	var sub := func(id: String) -> String: return (p.challenge_btns[id].get_meta("sub") as Label).text
 	if sub.call("spot_juhu") != "4 scores" or sub.call("xwind_pune") != "4 scores" or sub.call("ils_mumbai_night") != "No scores yet":
@@ -268,7 +268,7 @@ func test_the_tiles_show_the_pilots_best_stars_and_rank() -> String:
 	var chips := {}
 	for i in page._cards.size():
 		chips[str(page._list[i].id)] = (page._cards[i] as LessonCard).chip_text
-	if chips != {"xwind_pune": "1st of 2", "ils_mumbai_night": "No scores yet", "spot_juhu": "1st of 4", "short_konkan": "No scores yet", "strip_aamby": "No scores yet"}:
+	if chips != {"xwind_pune": "1st of 2", "ils_mumbai_night": "No scores yet", "spot_juhu": "1st of 4", "short_konkan": "No scores yet", "strip_aamby": "No scores yet", "valley_leh": "No scores yet"}:
 		return "rank chips: %s" % [chips]
 	var juhu := -1
 	for i in page._list.size():

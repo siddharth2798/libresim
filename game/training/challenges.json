@@ -428,6 +428,100 @@
           {"use": "td_sink", "good": [-20, 300], "ok": [-50, 500]}
         ]
       }}
+    },
+    {
+      "id": "valley_leh",
+      "aircraft": ["c172", "a320", "c208"],
+      "title": "Down the Indus valley into Leh",
+      "summary": "Leh's runway {runway} lies at {elev_ft:10} ft among snow-capped peaks of 18,000 to 20,000 ft. Hills block a straight-in final, so every landing comes down the Indus valley from the west and turns onto a short final. A clear, freezing February morning; landings stop by midday, when the valley wind gets up. Density altitude is about {da_ft:100} ft: true airspeed is {tas_pct} % above indicated.",
+      "goal": "Fly down the valley, turn onto final for runway {runway} by {join_nm} nm, and touch down 100 to 400 m past the threshold.",
+      "learn": ["A curved valley approach: no straight-in final", "Thin air: {tas_pct} % more true airspeed, a longer float and roll", "Lined up on the 3° path by {join_nm} nm", "Touchdown point, centreline and sink rate"],
+      "minutes": 8,
+      "vars": {"join_nm": 2.0, "valley_low_ft": 250, "valley_dist_m": 3000},
+      "setup": {"airport": "VILH", "runway": "07R", "start": "air", "air_ft": 2650.0, "air_nm": 8.0, "air_kt": 75.0, "cold": false,
+                "air_offset": {"deg": 25.0, "side": "left", "join_nm": 2.0},
+                "time_h": 9.5, "day_of_year": 40.0, "weather": "Clear", "cloud_cover": 0.1, "cloud_base_ft": 20000.0, "visibility_m": 80000.0, "snow_line_ft": 11800.0,
+                "wind": {"head_kt": 6.0, "cross_kt": 2.0, "side": "right"}, "gust_kt": 12.0, "turbulence": 0.25, "convection": 0.0, "storms": 0.0, "temp_c": 7.0, "qnh_hpa": 1026.0,
+                "fuel_gal": 30.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+      "markers": [],
+      "incomplete": "Leh landing not completed",
+      "crash_tip": "Stay over the valley floor, not the slopes; descend on the 3° path, turn left onto final by {join_nm} nm and hold the approach speed. The air is thin: the aircraft floats, so close the throttle over the threshold.",
+      "abort": [
+        {"steps": ["valley", "valley"], "when": [["agl", "<", "valley_low_ft"], ["dist", ">", "valley_dist_m"]], "for": 2.0, "severity": "major", "reason": "You got too low over the valley.", "tip": "Keep {valley_low_ft} ft or more above the ground until final: the valley floor rises toward Leh."},
+        {"rule": "before_runway", "tip": "Hold the 3° path down to the threshold; the ground climbs to meet you short of the runway."},
+        {"rule": "too_low", "tip": "Stay on the 3° path; add power early, the engine has less to give up here."},
+        {"steps": ["final", "final"], "when": [["hat", "<", 300], ["cross", "abs>", 60]], "for": 3.0, "reason": "Not lined up by 300 ft above the runway.", "tip": "Start the turn onto final early, about {join_nm} nm out, so you are straight before you are low."},
+        {"rule": "float", "tip": "Close the throttle over the threshold: the true airspeed is high, so the aircraft floats a long way."},
+        {"set": "rollout", "with": {
+          "left_runway": {"tip": "Keep straight with the rudder while braking."},
+          "off_end": {"tip": "Brake once the nose wheel is down; the roll is longer in thin air."}}}
+      ],
+      "steps": [
+        {"id": "valley", "role": "approach", "title": "Down the valley", "text": "Follow the Indus valley east toward Leh, descending on about 3°. Runway {runway} lies ahead, a little left: turn left onto final by {join_nm} nm.",
+         "done": [["cross", "abs<", 60], ["dist", "<", 6000]], "hold": 2},
+        {"id": "final", "role": "approach", "title": "Short final", "text": "Hold the approach speed and the 3° path to the first 300 m of the runway. The ground rises under you short of the threshold.",
+         "done": [["along", ">=", -15], ["agl", "<", 100]],
+         "track": [{"name": "app_ias", "metric": "ias", "reduce": "avg"}, {"name": "path_dev", "metric": "gp_dev", "reduce": "absavg"}]},
+        {"role": "touchdown", "title": "Touch down", "text": "Close the throttle and touch down on the main wheels, on the centreline, 100 to 400 m past the threshold. The runway slopes up: flare a little earlier.",
+         "done": [["wow", "==", 1]],
+         "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
+        {"role": "rollout", "title": "Roll out", "text": "Keep straight, brake and come to a stop.",
+         "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1}
+      ],
+      "grades": [
+        {"use": "td_along", "good": [100, 400], "ok": [30, 550], "weight": 2},
+        {"label": "Path control on final", "source": "trk", "name": "path_dev", "good": [0, 0.5], "ok": [0, 1.3], "unit": "° off the 3° path", "weight": 1.5},
+        {"use": "app_ias", "good": ["vref-3", "vref+5"], "ok": ["vref-8", "vref+12"]},
+        {"use": "td_cross", "good": [-3, 3], "ok": [-8, 8]},
+        {"use": "td_sink"}
+      ],
+      "per_aircraft": {"c208": {
+        "crash_tip": "Stay over the valley floor; flaps 20° then FULL on final, {vref} knots, a steady 3° path, turn onto final by {join_nm} nm. Power lever IDLE over the threshold, then REVERSE (hold Ctrl+X) and the brakes once the nose wheel is down.",
+        "setup": {"air_ft": 2650.0, "air_nm": 8.0, "air_kt": 100.0, "fuel_gal": 100.0, "rear_kg": null, "baggage_kg": null}
+      }, "a320": {
+        "summary": "Leh's runway {runway} lies at {elev_ft:10} ft among snow-capped peaks of 18,000 to 20,000 ft. Hills block a straight-in final, so airliners come down the Indus valley from the west and turn onto final low, with no ILS: crews need a special clearance to fly it. A clear, freezing February morning (landings stop by midday, when the valley wind gets up). Density altitude about {da_ft:100} ft: the A320 flies its normal indicated speeds {tas_pct} % faster over the ground.",
+        "goal": "Hand-fly the A320 down the valley, lined up on final for runway {runway} by {join_nm} nm, stable at Vapp {vapp} kt by {stable_ft} ft, and land in the touchdown zone.",
+        "learn": ["A curved valley approach with no ILS", "Thin air: true airspeed {tas_pct} % above indicated", "Stable by {stable_ft} ft: CONF FULL, Vapp, lined up", "Touchdown zone, centreline and sink rate"],
+        "minutes": 7,
+        "vars": {"vapp": "round(vref*0.963+clampf(headwind_kt/3.0,5.0,15.0))", "stable_ft": 500},
+        "setup": {"air_ft": 2650.0, "air_nm": 8.0, "air_kt": 170.0, "fuel_gal": 4500.0, "cabin_kg": 10500.0, "cargo_kg": 800.0, "copilot_kg": 0.0, "rear_kg": 0.0, "baggage_kg": 0.0},
+        "crash_tip": "Keep {valley_low_ft} ft or more over the valley floor, CONF 3 on the descent and CONF FULL by 1,500 ft, Vapp {vapp} kt. Turn onto final by {join_nm} nm, wings level and stable by {stable_ft} ft; thrust to idle at 20 ft, then reverse and the autobrake.",
+        "abort": [
+          {"steps": ["valley", "valley"], "when": [["agl", "<", "valley_low_ft"], ["dist", ">", "valley_dist_m"]], "for": 2.0, "severity": "major", "reason": "You got too low over the valley.", "tip": "Keep {valley_low_ft} ft or more above the ground until final: the valley floor rises toward Leh, and the GPWS is right."},
+          {"steps": ["valley", "touchdown"], "when": [["ap", "==", 1]], "for": 2.0, "severity": "major", "reason": "The autopilot was engaged: this challenge is flown by hand.", "tip": "Disconnect the autopilot (the sidestick takeover button) and fly it yourself. The autothrust may stay on."},
+          {"rule": "before_runway", "tip": "Hold the 3° path down to the threshold; the ground climbs to meet you short of the runway."},
+          {"rule": "too_low", "tip": "Stay on the 3° path; in thin air the engines take longer to give you the thrust back."},
+          {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["cross", "abs>", 60]], "for": 3.0, "reason": "Not lined up by {stable_ft} ft. This is a go-around.", "tip": "Start the turn onto final at about {join_nm} nm so the wings are level before {stable_ft} ft."},
+          {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["flaps", "<", 5]], "for": 1.0, "reason": "Not stable by {stable_ft} ft: the flaps are not at FULL. This is a go-around.", "tip": "Select CONF FULL by about 1,500 ft above the runway."},
+          {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["ias", ">", "vapp+15"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 15 kt above Vapp ({vapp} kt). This is a go-around.", "tip": "Slow down early in the valley: every extra knot is {tas_pct} % more over the ground here."},
+          {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["ias", "<", "vapp-8"]], "for": 3.0, "reason": "Not stable by {stable_ft} ft: more than 8 kt below Vapp ({vapp} kt). This is a go-around.", "tip": "Add thrust before the speed falls below Vapp."},
+          {"steps": ["final", "final"], "when": [["hat", "<", "stable_ft"], ["vs", "<", -1100]], "for": 2.0, "reason": "Not stable by {stable_ft} ft: sinking faster than 1,100 ft a minute. This is a go-around.", "tip": "The 3° path needs about 850 ft a minute here: the ground speed is high in thin air."},
+          {"rule": "float", "tip": "Thrust to idle at 20 ft (RETARD) and let it settle; the true airspeed is high, so it floats."},
+          {"set": "rollout", "with": {
+            "airborne_again": {"tip": "After touchdown bring the nose down; do not pull back."},
+            "left_runway": {"tip": "Keep straight with the rudder pedals while the autobrake and the reversers slow you down."},
+            "off_end": {"tip": "Autobrake MED and reverse; the roll is longer in thin air."}}}
+        ],
+        "steps": [
+          {"id": "valley", "role": "approach", "title": "Down the valley", "text": "Follow the Indus valley east, descending on the 3° path at Vapp {vapp} kt once configured. Runway {runway} lies ahead, a little left: turn left onto final by {join_nm} nm.",
+           "done": [["cross", "abs<", 60], ["dist", "<", 6000]], "hold": 2},
+          {"id": "final", "role": "approach", "title": "Short final", "text": "Wings level, CONF FULL, Vapp {vapp} kt on the 3° path, stable by {stable_ft} ft.",
+           "done": [["along", ">=", -15], ["agl", "<", 150]],
+           "track": [{"name": "app_ias", "metric": "ias", "reduce": "avg", "when": [["hat", "<", "stable_ft"], ["agl", ">", 60]]}, {"name": "path_dev", "metric": "gp_dev", "reduce": "absavg"}]},
+          {"role": "touchdown", "title": "Touch down", "text": "Flare at 30 ft, thrust to idle at 20 ft and touch down in the touchdown zone, on the centreline.",
+           "done": [["wow", "==", 1]],
+           "record": [{"name": "td_along", "metric": "along"}, {"name": "td_cross", "metric": "cross"}, {"name": "td_sink", "metric": "td_sink"}]},
+          {"role": "rollout", "title": "Roll out", "text": "Nose down, spoilers and reversers out, keep straight and come to a stop.",
+           "done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1}
+        ],
+        "grades": [
+          {"use": "td_along", "good": [250, 600], "ok": [100, 900], "weight": 2},
+          {"label": "Path control on final", "source": "trk", "name": "path_dev", "good": [0, 0.5], "ok": [0, 1.3], "unit": "° off the 3° path", "weight": 1.5},
+          {"use": "app_ias", "good": ["vapp-2", "vapp+8"], "ok": ["vapp-8", "vapp+15"]},
+          {"use": "td_cross", "good": [-4, 4], "ok": [-10, 10]},
+          {"use": "td_sink", "good": [-20, 300], "ok": [-50, 500]}
+        ]
+      }}
     }
   ]
 }

@@ -87,9 +87,12 @@ class Version(unittest.TestCase):
 
 class Scenery(unittest.TestCase):
     def test_published_list_names_every_region_on_our_releases(self):
-        regions = [r["id"] for r in json.loads((ROOT / "game/core/scenery/regions.json").read_text())["regions"]]
+        all_regions = json.loads((ROOT / "game/core/scenery/regions.json").read_text())["regions"]
         packs = json.loads((ROOT / "packaging/scenery.json").read_text())["packs"]
-        self.assertEqual([p["region"] for p in packs], regions)
+        published = [p["region"] for p in packs]
+        # every region in order; an add-on (Ladakh) may wait for its first upload: the game calls it "not out yet"
+        self.assertEqual(published, [r["id"] for r in all_regions if r["id"] in published])
+        self.assertEqual([r["id"] for r in all_regions if r["id"] not in published and not r.get("addon")], [])
         for p in packs:
             self.assertRegex(p["id"], r"^[0-9a-f]{16}$")
             for f in p["files"]:

@@ -22,7 +22,7 @@ func _ready() -> void:
 	picked = [SceneryRegions.starter()]
 	var kept = SceneryStore.kept("wanted", [])
 	for r in (kept if kept is Array else []):
-		if r in SceneryRegions.ids() and not r in picked:
+		if r in SceneryRegions.offered() and not r in picked:
 			picked.append(r)
 	super()
 
@@ -64,7 +64,7 @@ func _pick(v: VBoxContainer) -> void:
 	ConfirmCard.heading(v, "Where do you want to fly?")
 	body(v, "Choose your scenery. You can add or remove regions at any time.").custom_minimum_size.x = WIDTH - 80.0
 	var col := _beside_map(v)
-	for r in SceneryRegions.ids():
+	for r in SceneryRegions.offered():  # not the add-ons (Ladakh): they come with the flight that needs them
 		var lock: bool = r == SceneryRegions.starter()
 		var row := RegionRow.new(r, not lock)
 		row.set_mark("on" if r in picked else "")

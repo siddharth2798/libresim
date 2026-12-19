@@ -93,7 +93,7 @@ def test_loaded_values():
     import region_defs
     reg = region_defs.default()
     mp, kk = reg["mumbai_pune"], reg["konkan_kerala"]
-    check("kinds/order", [(r.id, r.kind, r.order) for r in reg.regions] == [("mumbai_pune", "grid", 0), ("konkan_kerala", "corridor", 1)])
+    check("kinds/order", [(r.id, r.kind, r.order) for r in reg.regions] == [("mumbai_pune", "grid", 0), ("konkan_kerala", "corridor", 1), ("leh", "grid", 2)])
     check("dem 30 m", mp.dem_res_m == kk.dem_res_m == c.DEM_RES == 30.0)
     check("imagery", (mp.img_source, mp.img_res_m, mp.img_level) == ("imagery/s2.tif", 10.0, 0)
           and (kk.img_source, kk.img_res_m, kk.img_level) == ("imagery/corridor/s2_corridor.vrt", 20.0, 1))
@@ -104,11 +104,13 @@ def test_loaded_values():
     check("density", mp.density is None and kk.density == {
         "zone_airport_m": 8000.0, "zone_city_m": 6000.0, "zone_town_m": 3000.0, "small_m2": 60.0, "thin_every": 4,
         "airport_types": ["small_airport", "medium_airport", "large_airport"]})
-    check("icao prefixes", reg.icao_prefixes() == ("VA", "VO"))
+    check("icao prefixes", reg.icao_prefixes() == ("VA", "VO", "VI"))  # VI: Leh (VILH), the Ladakh add-on
     check("airport region tag", R.BASE_REGION == "mumbai_pune" and reg.fallback.id == "konkan_kerala")
     check("owners", R.tile_region(0, 0) == "mumbai_pune" and R.tile_region(55, -126) == "konkan_kerala")
     check("tile_region = old GRID test (10_buildings, building_density)",
-          all(R.tile_region(*t) == "mumbai_pune" for t in R.grid_tiles())
+          all(R.tile_region(*t) == "mumbai_pune" for t in c.region_tiles("mumbai_pune", 0))
+          and all(R.tile_region(*t) == "leh" for t in c.region_tiles("leh", 0))
+          and R.grid_tiles() == set(c.region_tiles("mumbai_pune", 0)) | set(c.region_tiles("leh", 0))
           and all(R.tile_region(*t) == "konkan_kerala" for t in R.corridor_tiles()))
     import building_density
     check("thinned regions", [r.id for r in building_density.thinned_regions()] == ["konkan_kerala"])
@@ -137,9 +139,9 @@ def common_fields(rid, order, **kw):
     return d
 
 
-THROWAWAY = [common_fields("test_gulf", 2, kind="corridor", sea_deg=0.3, land_deg=0.8,
+THROWAWAY = [common_fields("test_gulf", 3, kind="corridor", sea_deg=0.3, land_deg=0.8,
                            coast=[[72.60, 22.30], [72.50, 21.00], [72.70, 20.20]]),
-             common_fields("test_chennai", 3, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
+             common_fields("test_chennai", 4, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
                            tiles={"x": [88, 95], "y": [-82, -78]})]
 
 
@@ -161,7 +163,7 @@ def test_third_region():
     import region_defs
     with tempfile.TemporaryDirectory() as t:
         reg = region_defs.load(write_dir(Path(t), extra=THROWAWAY))
-        check("four regions in order", reg.ids == ("mumbai_pune", "konkan_kerala", "test_gulf", "test_chennai"))
+        check("five regions in order", reg.ids == ("mumbai_pune", "konkan_kerala", "leh", "test_gulf", "test_chennai"))
         for lv in range(3):  # earlier regions are untouched by later ones
             for rid in c.REGIONS:
                 check(f"{rid} L{lv} unchanged", c.region_tiles(rid, lv, reg) == c.region_tiles(rid, lv))
@@ -183,9 +185,9 @@ def test_third_region():
               ((72.87, 19.09), (76.27, 9.93), (72.6, 21.5), (79.8, 13.2))] ==
               ["mumbai_pune", "konkan_kerala", "test_gulf", "test_chennai"])
         check("region_of outside everything = fallback (first corridor)", reg.region_of(0.0, 0.0) == "konkan_kerala")
-        check("icao prefixes union", reg.icao_prefixes() == ("VA", "VO", "EG"))
+        check("icao prefixes union", reg.icao_prefixes() == ("VA", "VO", "VI", "EG"))
         check("only test_gulf is a new corridor", [r.id for r in reg.corridors] == ["konkan_kerala", "test_gulf"])
-        check("default registry untouched", c.REGISTRY.ids == ("mumbai_pune", "konkan_kerala"))
+        check("default registry untouched", c.REGISTRY.ids == ("mumbai_pune", "konkan_kerala", "leh"))
 
 
 def test_validation():

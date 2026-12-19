@@ -3,6 +3,7 @@ extends RefCounted
 ## heading, descent, the engine-out glide and the approach to a landing. Targets come from the lesson step and the aircraft
 ## (see lesson_pilots_c208.gd); `p` is the probe (pl = tests/e2e/e2e_pilot.gd attitude loops, ts, st, t).
 
+const OffsetLeg := preload("res://tests/offset_leg.gd")
 const LEVEL_KT := 115.0  # level legs without a speed gauge
 const SPEED_WINDOW_KT := 6.0  # approach: the speed integral runs only below this much above the target
 const THR_PATH := 0.35  # approach: power lever a 3° path at vref, flaps FULL, starts from (flown 0.3-0.45; the integral learns it)
@@ -146,6 +147,9 @@ static func approach(p: Node, s: Dictionary, st: Dictionary, dt: float) -> void:
 	if absf(cross) < 50.0:  # lined up: a steady offset (a crosswind the track loop leaves) is trimmed out
 		st.ci = clampf(float(st.get("ci", 0.0)) + 0.01 * cross * dt, -4.0, 4.0)
 	pl.roll_tgt = pl.bank_for_track(rwy - clampf(cross * 0.12 + float(st.get("ci", 0.0)), -lim, lim), 20.0)
+	var leg := OffsetLeg.track(Session.setup.get("air_offset", {}), rwy, float(s.along), cross, Props.get_f("fdm/groundspeed_mps"))
+	if not is_nan(leg):  # an offset start (the valley into Leh): the leg to the join point, then the turn onto the line
+		pl.roll_tgt = pl.bank_for_track(leg, 25.0)
 	pl.air_rudder = s.agl < DECRAB_FT and s.along > -300.0  # crab down final, kick it out just before the touchdown
 	if pl.air_rudder:
 		pl.hdg_tgt = rwy

@@ -369,7 +369,8 @@ class Flow(unittest.TestCase):
             return {"assets": [{"name": f["name"], "size": f["size"], "digest": "sha256:" + f["sha256"]} for f in fs]}
         game, land = assets(files["packages"].values()), {check_draft.tag(p): assets(p["files"]) for p in packs.values()}
         self.assertEqual(check_draft.problems(d, V, game, land), [])
-        self.assertEqual(len(check_draft.problems(d, "1.0.0", assets([]), {})), 1 + 3 + 4)
+        scenery_files = sum(len(p["files"]) for p in json.loads(d["payload"])["scenery"]["packs"])  # every region's files
+        self.assertEqual(len(check_draft.problems(d, "1.0.0", assets([]), {})), 1 + 3 + scenery_files)
         land[check_draft.tag(packs[SOUTH])]["assets"][0]["digest"] = "sha256:0"
         self.assertEqual(len(check_draft.problems(d, V, game, land)), 1)
 
