@@ -228,7 +228,7 @@ def build(spec, src: Path):
         "unusable_fuel_kg": round(sum(t["unusable_l"] * t["density_kg_per_l"] for t in tk), 3),
         "engines": eng, "apu": apu_cfg,
         "controls": {"surfaces": surfaces(fcs), "flaps": flaps(fcs, base / spec["set"]),
-                     "gear_transit": gear_transit(fcs), "spoilers": spoilers(spo)},
+                     "gear_transit": gear_transit(fcs), "spoilers": {**spoilers(spo), **spec.get("spoilers_extra", {})}},
         "fadec_limits": jt.fadec_limits(fad, unc),
     }
     cfg["unconverted"] = unc

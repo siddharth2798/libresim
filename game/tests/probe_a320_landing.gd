@@ -122,4 +122,5 @@ func _end(s: Dictionary) -> void:
 	for l in pilot.log:
 		print(l)
 	var code := Report.print_all(self, s)
+	await ProbeQuit.after_recording(get_tree())
 	get_tree().quit(code)

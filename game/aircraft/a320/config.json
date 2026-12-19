@@ -1318,6 +1318,17 @@
     "note": "FCOM F/CTL speedbrake inhibition: CONF FULL (flap detent 5), a thrust lever above MCT (detent 0.778), alpha protection or alpha floor. The panels retract and stay in until the condition has gone and the lever is back at RET. Ground and roll spoilers are not affected."
    },
    "max_deg": 50.0,
+   "speedbrake_max_deg": [
+    20.0,
+    40.0,
+    40.0
+   ],
+   "speedbrake_ap_max_deg": [
+    12.5,
+    25.0,
+    25.0
+   ],
+   "speedbrake_note": "speedbrake panels 2, 3, 4 at full lever, and with the autopilot engaged (about half). UNVERIFIED against the FCOM: pilots' figures (PPRuNe tech log threads 244887, 345542). Ground spoilers: max_deg on all 5 panels.",
    "panels_per_wing": 5,
    "rate_deg_s": 35.0,
    "lag_rad_s": 26.5,

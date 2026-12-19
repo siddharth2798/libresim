@@ -296,7 +296,7 @@ If something looks wrong, the button reads **Fly anyway** and the game asks befo
 
 **Failures.** Choose a system and when it should fail: at the start, after some minutes, at an altitude or at a speed. Or ask for random failures without being told which.
 
-**Recording.** Records picture and sound to `.mkv` in `recordings/` (about 5 MB/s at 720p). F8 starts and stops it in flight. If `ffmpeg` is installed you also get an MP4.
+**Recording.** Records picture and sound to `.mkv` in `recordings/` (about 5 MB/s at 720p). F8 starts and stops it in flight. If `ffmpeg` is installed you also get an MP4; if it is missing or does not run, the line shown at the stop says the file stays MKV.
 
 ### Training mode
 
@@ -1249,7 +1249,7 @@ When `config.json` has flap detents, retractable gear or thrust tables, the airc
 
 - **Surfaces:** each with its own speed and limit, slats, spoilers and speedbrake.
 - **Ground spoilers** deploy when armed, or with reverse selected, and stay out through a bounce.
-- **Speedbrake** retracts at full flaps, at high thrust and in the high angle-of-attack protection. It stays in until the lever has been put back to zero.
+- **Speedbrake** retracts at full flaps, at high thrust and in the high angle-of-attack protection. It stays in until the lever has been put back to zero. Full lever: panels 3 and 4 at 40°, panel 2 at 20°; with an autopilot engaged 25° and 12.5° (`speedbrake_max_deg`, `speedbrake_ap_max_deg` in `config.json`, from pilots' accounts, not the FCOM). Ground spoilers: all panels at 50°.
 - **Autobrake** starts 4 seconds (LO) or 2 seconds (MED) after the ground spoilers.
 - **Nose wheel:** the tiller fades out by 70 kt, and the pedals by 130 kt.
 - **Engines:** N1, N2, EGT, start sequence, reverse and APU.
@@ -1314,7 +1314,7 @@ The player guide is in the [handbook](site/index.html#a320-ap); change it whenev
 
 On an Apple M4 in calm air, it touched down 552 m past the threshold, 0.1 m from the centreline, at 165 ft/min.
 
-**An ILS from 20 nm and 10,000 ft.** `tests/probe_a320_ils.tscn` flies the procedure from the [handbook](site/index.html#ils-a320-high) and checks each step (about 7 minutes). `--kt=own` starts from the normal "In the air" speed. `--managed` shows the common mistake of slowing too early, and how to recover.
+**An ILS from 10,000 ft.** `tests/probe_a320_ils.tscn` flies the procedure from the [handbook](site/index.html#ils-a320-high) and checks each step (about 7 minutes): clean at 250 kt from 30 nm, slowing to 210 kt by 15 nm, the gear early while high, flaps one step at a time and FULL inside 5 nm. `--kt=own` starts from the normal "In the air" start (160 kt, gear down, CONF 2, 20 nm). `--managed --nm=20` shows the common mistake of slowing too early, and the recovery (V/S worked out from the height above the path). A crew that is not stable at 1,000 ft goes around and the run fails with "went around" (the clean start from 20 nm does, as it should: 3,600 ft high). Headless: `--fixed-fps 120` runs as fast as it goes; `--fps=50` without it steps real time as a window does. In a window never pass `--fixed-fps` (it plays in slow motion). `--record` films the flight; the probe finishes the recording before it quits (`tests/probe_quit.gd`), as the game does.
 
 `tests/debug_autoland_sweep.tscn` flies 24 autolands in different winds and weights.
 

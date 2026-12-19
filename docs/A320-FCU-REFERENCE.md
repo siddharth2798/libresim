@@ -85,6 +85,22 @@ captured, G/S once the aircraft is within 8 m of the path [FE][FMA][AL]. libresi
   exact capture criteria of the FMGC are not public; the 1 dot window is the sim's own].
 - The localizer course gain was raised from 0.0004 to 0.0007 rad per metre (the old value took 35 s to remove an offset; in a 14 kt crosswind the
   aircraft arrived at the threshold 12 m off; now 3 m).
+- **Localizer capture along the course (2026-12-20).** The capture point is the turn lead for the intercept angle (`AfLateral._capture_point`).
+  Flying almost along the course, that lead is a few metres, so an aircraft 150 m off at 12 nm drifting 0.5 deg away never captured; with G/S
+  armed behind LOC it descended on V/S into the ground. Now a track within 10 deg of the course inside 1 deg of the beam (about one dot) captures
+  too [UNVERIFIED: the sim's own criterion].
+- **The glide slope behind the antenna (2026-12-20).** The glide slope signal is valid only in front of its antenna (`NavRadios.gs_ahead`); the
+  sim used to compute a "path" past it, which near the runway end pointed down. Below 100 ft RA with APPR, LOC and the ILS, a G/S loss keeps G/S
+  (as the 100 ft rule of [AL] says) rather than falling back to V/S.
+
+## After landing, and the PFD speed target (2026-12-20)
+
+- After a touchdown the takeoff modes are no longer armed (the FMA showed SRS / RWY on the runway after an autoland): they arm only on the ground
+  before the aircraft has flown, and again when a takeoff starts (levers at FLX or TOGA). `AfLogic._flown`, saved with the flight.
+- The PFD speed-tape triangle shows the speed the aircraft is flying to: managed, the FMGC target (`ap/spd_target_kt`), magenta; selected, the
+  FCU speed, cyan. Before it showed the FCU window, so a pink 250 sat on the tape while the aircraft flew green dot. Its figure is drawn only
+  when the target is off the tape (FBW speed tape page, https://docs.flybywiresim.com/pilots-corner/a32nx/a32nx-briefing/pfd/speed-tape/;
+  not checked against the FCOM).
 
 ## Autoland (LAND, FLARE, ROLL OUT)
 

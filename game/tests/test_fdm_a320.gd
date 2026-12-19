@@ -168,9 +168,9 @@ func test_a320_flaps_slats_spoilers_stabilizer() -> String:
 	f.fcs.speedbrake_cmd = 1.0  # CONF 0: the speedbrake is not inhibited
 	_run(f, 3.0, 1.0 / 60.0)
 	var c: AirlinerControls = f.fcs
-	var sp: float = c.spoiler[1]
-	if sp < 45.0 or c.spoiler[0] > 0.1 or c.spoiler[4] > 0.1 or absf(c.spoiler[6] - sp) > 0.5:
-		return "speedbrake: panels 2-4 of both wings at 50 deg, 1 and 5 retracted: %s" % [c.spoiler]
+	var sp: float = c.spoiler[2]
+	if sp < 38.0 or c.spoiler[1] < 18.0 or c.spoiler[0] > 0.1 or c.spoiler[4] > 0.1 or absf(c.spoiler[7] - sp) > 0.5:
+		return "speedbrake: panels 2-4 of both wings at 20, 40, 40 deg, 1 and 5 retracted: %s" % [c.spoiler]
 	f.fcs.flap_cmd = 5  # FULL: slats 27, flaps 35; inhibits the speedbrake
 	f.fcs.pitch_trim = 1.0  # full nose-up trim
 	_run(f, 3.0, 1.0 / 60.0)

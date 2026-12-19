@@ -110,7 +110,7 @@ func test_speedbrake_inhibition() -> String:
 	c.thrust_idle = true
 	c.speedbrake_cmd = 1.0
 	c._direct()
-	if c.spoiler_cmd[2] < 49.0:
+	if c.spoiler_cmd[2] < 39.0:  # panel 3 at full lever: 40 deg
 		return "lever full out, CONF 0: speedbrake panel at %.1f" % c.spoiler_cmd[2]
 	for cause in ["flaps", "thrust", "alpha"]:
 		c.flap_cmd = 5 if cause == "flaps" else 3
@@ -129,11 +129,11 @@ func test_speedbrake_inhibition() -> String:
 		c._direct()
 		c.speedbrake_cmd = 1.0
 		c._direct()
-		if c.speedbrake_inhibited or c.spoiler_cmd[2] < 49.0:
+		if c.speedbrake_inhibited or c.spoiler_cmd[2] < 39.0:
 			return "%s: lever reset did not release the inhibition (panel %.1f)" % [cause, c.spoiler_cmd[2]]
 	c.thrust_lever.fill(0.778)
 	c._direct()
-	if c.spoiler_cmd[2] < 49.0:
+	if c.spoiler_cmd[2] < 39.0:
 		return "levers at MCT must not inhibit"
 	c.flap_cmd = 5
 	c._direct()
@@ -151,6 +151,26 @@ func test_speedbrake_inhibition() -> String:
 	c._direct()
 	if not c.ground_spoilers or c.spoiler_cmd[2] < 49.0 or c.spoiler_cmd[0] < 49.0:
 		return "CONF FULL must not inhibit the ground spoilers: %s" % [c.spoiler_cmd]
+	return ""
+
+
+## The speedbrake panels (2, 3, 4) at full lever: 20, 40, 40 deg by hand, no more than 12.5, 25, 25 with the autopilot engaged;
+## half lever 10, 20, 20 either way. Before: 50 deg on all three, autopilot or not (the ground spoiler angle).
+func test_speedbrake_angles_by_hand_and_under_the_autopilot() -> String:
+	var c := _controls()
+	c.airborne = true
+	c.thrust_idle = true
+	var got := {}
+	for case in [["full", 1.0, false], ["full AP", 1.0, true], ["half AP", 0.5, true]]:
+		c.speedbrake_cmd = case[1]
+		c.ap_engaged = case[2]
+		c._direct()
+		got[case[0]] = [c.spoiler_cmd[1], c.spoiler_cmd[2], c.spoiler_cmd[3], c.spoiler_cmd[0], c.spoiler_cmd[4]]
+	var want := {"full": [20.0, 40.0, 40.0, 0.0, 0.0], "full AP": [12.5, 25.0, 25.0, 0.0, 0.0], "half AP": [10.0, 20.0, 20.0, 0.0, 0.0]}
+	for k in want:
+		for j in 5:
+			if absf(float(got[k][j]) - want[k][j]) > 0.01:
+				return "%s: panels 2, 3, 4, 1, 5 at %s deg, want %s" % [k, got[k], want[k]]
 	return ""
 
 

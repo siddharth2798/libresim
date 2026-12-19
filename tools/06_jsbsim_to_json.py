@@ -104,6 +104,17 @@ SPECS = {
                 "FULL": {"slat": 27.0, "flap": 35.0, "shift_deg": 3.5, "clmax_k": 1.263},
             },
         },
+        # Not in the upstream FDM (its speedbrake panels reach the 50 deg ground spoiler angle at full lever), merged into
+        # controls.spoilers: the FCOM speedbrake inhibition (fdm/flight_controls_airliner.gd speedbrake_inhibit_cause) and the
+        # speedbrake panel angles at full lever (panels 2, 3, 4: 20, 40, 40 deg), no more than 12.5 / 25 / 25 deg with the
+        # autopilot engaged. UNVERIFIED against the FCOM: pilots' figures (PPRuNe tech log threads 244887 and 345542).
+        "spoilers_extra": {
+            "inhibit": {"flap_lever_min": 5, "thrust_lever_above": 0.8, "reset_lever_below": 0.1, "alpha_prot": True,
+                        "note": "FCOM F/CTL speedbrake inhibition: CONF FULL (flap detent 5), a thrust lever above MCT (detent 0.778), alpha protection or alpha floor. The panels retract and stay in until the condition has gone and the lever is back at RET. Ground and roll spoilers are not affected."},
+            "speedbrake_max_deg": [20.0, 40.0, 40.0],
+            "speedbrake_ap_max_deg": [12.5, 25.0, 25.0],
+            "speedbrake_note": "speedbrake panels 2, 3, 4 at full lever, and with the autopilot engaged (about half). UNVERIFIED against the FCOM: pilots' figures (PPRuNe tech log threads 244887, 345542). Ground spoilers: max_deg on all 5 panels.",
+        },
         "derived_from": {
             "upstream": "https://github.com/legoboyvdlp/A320-family", "commit": "fec1ecba767c8fffd145337b27012e89c01e3ade",
             "files": ["FDE/A320-200-CFM.xml", "FDE/Config/*.xml", "Engines/cfm56-5b4_*.xml", "Engines/APS3200.xml",

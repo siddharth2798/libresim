@@ -138,7 +138,7 @@ What is off: touchdown pitch is now 1 to 2 deg below the real 5 to 6. Approach a
 - Approach, CONF FULL, 64 t, 3 deg glide: 135 KCAS, alpha 7.0 deg, pitch 4.1 deg, N1 52.8 %, 2,247 kg/h per engine. FMGC table at 64 t: Vs1g 155.4 clean / 109.2 FULL, Vls 123.5 and Vsw 120.1 FULL.
 - Cruise fuel flow M0.78 FL350 64 t: 1,188 kg/h per engine (public 1,200-1,300). Initial climb 70 t, TOGA, CONF 1: 3,207 fpm; one engine out 584 fpm (3.67 %).
 - Rejected takeoff from 140 kt, brakes only, no reversers: 923 m after the reject.
-- Flaps (slat / flap deg): 0 0/0, 1 18/0, 1+F 18/10, 2 22/15, 3 22/20, FULL 27/35. Stabiliser clip -13.5..+4 deg at 0.25 deg/s; spoilers 50 deg.
+- Flaps (slat / flap deg): 0 0/0, 1 18/0, 1+F 18/10, 2 22/15, 3 22/20, FULL 27/35. Stabiliser clip -13.5..+4 deg at 0.25 deg/s; ground spoilers 50 deg; speedbrake (panels 2-4) 20/40/40 deg by hand, 12.5/25/25 deg under the autopilot (pilots' accounts, PPRuNe; not verified against the FCOM).
 - FBW tuning (`tests/test_fbw_a320*.gd`): roll rate 7.4 / 15.3 deg/s for half / full stick (reference 7.35 / 15.0); alpha limits from `fdm/fbw_params.gd` (JSBSim values moved up with the CLmax change: alpha-prot 9.8, alpha-max 13.56 clean; JSBSim 8.6 / 11.56); pitch loop faster than the reference.
 - Ground values (`aircraft.json` `ground`): `cg_to_door_m` 11.3 (door L1 centre x -13.78, y -1.95, sill z -0.58 vs CG x -2.5), `door_height_m` 3.65, `nose_gear_m` 11.1, `tow_ahead_m` 16.3, `taxi_half_m` 22, `min_runway_m` 1,800. Static gear deflection 0.30 m mains / 0.13 m nose at 64 t; tyre radii 0.40 / 0.57 m; the glb wheels are at y ±3.87 m, the FDE gear contacts at ±4.326 m (upstream data, kept).
 

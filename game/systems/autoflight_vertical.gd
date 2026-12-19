@@ -185,6 +185,8 @@ func _gs_logic(i: AfInputs, loc_ok: bool) -> void:
 	var on := mode == "G/S*" or mode == "G/S"
 	var ok: bool = i.f.appr and loc_ok and not i.ils.is_empty() and i.ils.gs_valid
 	if on and not ok:
+		if i.ra_m <= AfLand.GS_LOST_RA_M and i.f.appr and loc_ok and not i.ils.is_empty():
+			return  # below 100 ft a lost glide slope is ignored (the flare passes the antenna, whose beam points the other way)
 		set_mode("V/S")  # lost: hold the current vertical speed
 		return
 	if on:

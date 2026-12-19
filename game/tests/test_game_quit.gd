@@ -73,3 +73,24 @@ func test_quit_paths_use_game_quit() -> String:
 		if not src.contains("GameQuit.quit("):
 			return "%s should quit through GameQuit.quit" % p
 	return ""
+
+
+## The A320 probes take --record: each finishes the recording before it quits (tests/probe_quit.gd). Before: quit() at once,
+## and Godot aborted on exit two runs in three.
+func test_recording_probes_finish_the_recording_first() -> String:
+	for p in ["res://tests/probe_a320_ils.gd", "res://tests/probe_a320_landing.gd"]:
+		var src := FileAccess.get_file_as_string(p)
+		var q := src.rfind("get_tree().quit(")
+		if q < 0 or src.rfind("await ProbeQuit.after_recording(") < 0 or src.rfind("await ProbeQuit.after_recording(") > q:
+			return "%s: its last quit() must come after await ProbeQuit.after_recording()" % p
+	return ""
+
+
+## A recording that wanted an MP4 but has no working ffmpeg says it stays MKV, and why.
+func test_recorder_says_when_no_mp4_is_made() -> String:
+	var no_ffmpeg := SessionRecorder.saved_text("/r/a.mkv", true, false)
+	var mp4 := SessionRecorder.saved_text("/r/a.mkv", true, true)
+	var off := SessionRecorder.saved_text("/r/a.mkv", false, false)
+	if not no_ffmpeg.contains("kept as MKV") or not no_ffmpeg.contains("ffmpeg") or not mp4.contains("a.mp4") or off != "saved /r/a.mkv":
+		return "texts: %s | %s | %s" % [no_ffmpeg, mp4, off]
+	return ""

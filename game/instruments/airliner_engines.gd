@@ -1,7 +1,7 @@
 class_name AirlinerEngines
 extends Node
 ## Engine indications of a turbofan airliner in display units, per engine n (1-based):
-## instruments/engines/<n>/{n1_pct, n2_pct, egt_c, ff_kgh, oil_psi, running, n1_cmd_pct} and engines/count.
+## instruments/engines/<n>/{n1_pct, n2_pct, egt_c, ff_kgh, oil_psi, running, n1_cmd_pct, reverser} and engines/count.
 ## In (from the FDM): engines/<n>/{n1, n1_cmd, n2 (percent, as fdm_airliner_props publishes them), egt_k, ff (kg/s; falls
 ## back to fuel_flow_kgs), oil_press_pa, running}; to_display() itself takes fractions. Needle lag so the digits do not jump.
 
@@ -43,3 +43,4 @@ func publish(dt: float) -> void:
 			Props.set_v("instruments/engines/" + key, cur)
 		Props.set_v("instruments/engines/%d/running" % n, Props.get_b(b + "running"))
 		Props.set_v("instruments/engines/%d/n1_cmd_pct" % n, Props.get_f(b + "n1_cmd"))  # the command moves with the lever: no needle lag
+		Props.set_v("instruments/engines/%d/reverser" % n, Props.get_f(b + "reverser"))  # 0 stowed .. 1 deployed: the E/WD REV

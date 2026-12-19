@@ -33,6 +33,7 @@ var cmd := {}  # surface name -> commanded deg
 var ground_speed := 0.0  # set by FDM
 var thrust_idle := true  # set by FDM: every thrust lever at idle or reverse
 var spoilers_armed := true  # set by FDM from controls/spoilers_armed (the speedbrake lever at ARM); true = standalone tests
+var ap_engaged := false  # set by FDM from ap/ap1, ap/ap2: the speedbrake panels stop at config spoilers.speedbrake_ap_max_deg
 var reverse_selected := false  # set by FDM: every thrust lever in reverse; deploys the ground spoilers without ARM (FCOM)
 var ground_spoilers := false  # latched full deployment; cleared only by a thrust lever off idle
 var speedbrake_inhibited := false  # latched: speedbrake panels held in until the cause has gone and the lever is reset
@@ -153,8 +154,24 @@ func _direct() -> void:
 	var max_deg: float = _sp.get("max_deg", 50.0)
 	for i in _panels.size():
 		var local := i % _n_panels
-		var v := 1.0 if ground_spoilers else (sb if local in _sb_panels else 0.0)
-		spoiler_cmd[i] = v * max_deg
+		if ground_spoilers:
+			spoiler_cmd[i] = max_deg
+		elif local in _sb_panels:
+			spoiler_cmd[i] = speedbrake_deg(_sp, _sb_panels.find(local), sb, ap_engaged)
+		else:
+			spoiler_cmd[i] = 0.0
+
+
+## A speedbrake panel's angle (deg) for the lever's extension `sb` (0..1): config spoilers.speedbrake_max_deg (per speedbrake panel,
+## the angle at full lever; absent: max_deg, the ground spoiler angle) and, with the autopilot engaged, no more than
+## speedbrake_ap_max_deg (the A320 gives about half the speedbrake under the AP).
+static func speedbrake_deg(sp: Dictionary, k: int, sb: float, ap: bool) -> float:
+	var full: Array = sp.get("speedbrake_max_deg", [])
+	var deg := sb * (float(full[k]) if k >= 0 and k < full.size() else float(sp.get("max_deg", 50.0)))
+	var cap: Array = sp.get("speedbrake_ap_max_deg", [])
+	if ap and k >= 0 and k < cap.size():
+		deg = minf(deg, float(cap[k]))
+	return deg
 
 
 ## Why the speedbrake is inhibited now ("" = it is not), from config spoilers.inhibit {flap_lever_min (flap detent

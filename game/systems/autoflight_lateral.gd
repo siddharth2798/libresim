@@ -21,6 +21,8 @@ const K_ROLL := 0.8
 const ROLL_RATE_MAX := deg_to_rad(8.0)
 const BANK_RATE := deg_to_rad(5.0)  # bank command slew, rad/s
 const CAPTURE_BANK := deg_to_rad(22.0)  # bank assumed for the capture lead
+const PARALLEL_TRACK := deg_to_rad(10.0)  # a track this close to the course captures anywhere within PARALLEL_DEG of the beam
+const PARALLEL_DEG := deg_to_rad(1.0)  # about 1 dot of the localizer
 const AIRBORNE_RA_M := 9.0  # RWY ends (30 ft)
 
 var mode := ""  # "", RWY, HDG, NAV, LOC*, LOC
@@ -91,7 +93,12 @@ func _capture_point(i: AfInputs) -> bool:
 		return false
 	var v := maxf(i.gs_mps, 30.0)
 	var lead := v * v / (AfInputs.G * tan(CAPTURE_BANK)) * (1.0 - cos(th)) * 1.3 + 20.0
-	return absf(y) < 60.0 or (y * th < 0.0 and absf(y) <= lead)
+	if absf(y) < 60.0 or (y * th < 0.0 and absf(y) <= lead):
+		return true
+	# Nearly along the course and well inside the beam (under PARALLEL_DEG off it, seen from the antenna): capture too. Before,
+	# an aircraft flying parallel to the course or drifting slowly away from it 150 m off at 10 nm never captured.
+	var dist := maxf((Vector2(i.pos.x, i.pos.y) - (i.ils.loc as Vector2)).length(), 1.0)
+	return absf(th) < PARALLEL_TRACK and absf(y) < dist * tan(PARALLEL_DEG)
 
 
 ## Track to fly towards the active GPS waypoint: the leg course corrected by the cross-track error.

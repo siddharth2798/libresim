@@ -60,7 +60,7 @@ const TESTS := {
 	"res://tests/test_leaderboard.gd": ["test_scores_in_an_aircraft_the_challenge_dropped_are_ignored_not_deleted"],
 	"res://tests/test_loader_film.gd": ["test_credit_line_waits_for_a_wide_veil", "test_every_clip_is_shot", "test_loader_film_decodes_a_frame", "test_loader_film_decodes_the_next_frame_on_a_worker", "test_scenic_loader_names_the_place"],  # the loader films: a release asset run.sh downloads, not in git
 	"res://tests/test_menu_order.gd": ["test_airport_page_refreshes_its_lists_for_a_new_aircraft"],
-	"res://tests/test_nav.gd": ["test_nav_ils_on_path", "test_nav_terrain_blocks_vor", "test_nav_vor_radial_and_cdi_sense"],
+	"res://tests/test_nav.gd": ["test_nav_ils_on_path", "test_nav_no_glide_slope_past_the_antenna", "test_nav_terrain_blocks_vor", "test_nav_vor_radial_and_cdi_sense"],
 	"res://tests/test_route_edit.gd": ["test_route_rail_and_chip_texts", "test_route_warnings_in_the_setup_checks"],
 	"res://tests/test_route_page.gd": ["test_airport_page_follows_a_departure_set_by_a_plan", "test_route_page_auto_direct_sets_destination_without_waypoints", "test_route_page_click_adds_named_point_and_empty_map_adds_free_waypoint", "test_route_page_plans_save_load_and_a_new_departure", "test_route_page_pln_export_then_import", "test_route_page_remove_insert_on_leg_and_drag", "test_route_page_shows_the_profile_and_the_fuel_line", "test_route_page_start_on_leg_only_for_air_starts", "test_route_page_typed_route_and_altitude"],
 	"res://tests/test_scenery.gd": ["test_every_airport_is_in_the_region_a_player_expects", "test_lessons_start_in_the_starter_region", "test_route_of_a_setup_starts_with_the_departure"],
