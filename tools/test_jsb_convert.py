@@ -78,6 +78,8 @@ def test_a320():
     import jsb_a320
     a, cfg = jsb_a320.build(conv.SPECS["a320"], src)
     assert len(cfg["engines"]) == 2 and cfg["apu"]["model"] == "APS3200"
+    shipped = json.loads((c.ROOT / "game" / "aircraft" / "a320" / "config.json").read_text())
+    assert cfg["controls"]["spoilers"] == shipped["controls"]["spoilers"], "the converter makes the shipped spoilers block (inhibits, angles)"
     e = cfg["engines"][0]
     assert abs(e["thrust_n"] - 120102.0) < 5 and e["type"] == "turbine" and e["thrust_table"]["cols"][0] == -10000
     assert e["pos_m"] == [-5.34904, -5.62977, -2.26943], "thrust at the model's left fan (spec thrust_pos_m)"

@@ -113,3 +113,40 @@ func test_nav_terrain_blocks_vor() -> String:
 	if low or not high:
 		return "line-of-sight: expected blocked low and received high"
 	return ""
+
+
+## The glide slope transmitter radiates toward the approach: ahead of the antenna along the inbound course only. Old behaviour:
+## valid on both sides, a mirror path past the runway that the autopilot captured.
+func test_nav_glide_slope_side_of_the_antenna() -> String:
+	var g := {"x": 1000.0, "y": 2000.0}
+	var bad := []
+	for case in [[Vector3(1000.0, 1000.0, 50.0), 0.0, true], [Vector3(1000.0, 3000.0, 50.0), 0.0, false],
+			[Vector3(0.0, 2000.0, 50.0), 90.0, true], [Vector3(2500.0, 2050.0, 50.0), 90.0, false]]:
+		if NavRadios.gs_ahead(case[0], g, case[1]) != case[2]:
+			bad.append("%s course %.0f: ahead %s, want %s" % [case[0], case[1], not case[2], case[2]])
+	return "" if bad.is_empty() else "\n".join(bad)
+
+
+## Kochi 09 (the flight that captured the mirror path 0.8 nm past the threshold): valid 2 nm out, none 1 nm past the threshold.
+func test_nav_no_glide_slope_past_the_antenna() -> String:
+	var n := _radios()
+	var s: Dictionary = {}
+	for i in n.db.ils:
+		if i.airport == "VOCI" and RunwayWaypoints.normalize(str(i.runway)) == "09":
+			s = i
+	if s.is_empty():
+		return "VOCI 09 ILS missing (run tools/14_ils.py)"
+	Props.set_v("controls/nav2/freq_mhz", s.mhz)
+	var th := Vector2(s.threshold.x, s.threshold.y)
+	var fwd := Vector2(sin(deg_to_rad(s.course_true)), cos(deg_to_rad(s.course_true)))
+	var p := th - fwd * 2.0 * NM
+	_fly(n, Vector3(p.x, p.y, s.gs.h + tan(deg_to_rad(3.0)) * p.distance_to(Vector2(s.gs.x, s.gs.y))), s.course_true)
+	var before := Props.get_b("avionics/nav2/gs_valid")
+	p = th + fwd * 1.0 * NM
+	_fly(n, Vector3(p.x, p.y, s.gs.h + 80.0), s.course_true)
+	var after := Props.get_b("avionics/nav2/gs_valid")
+	var loc := Props.get_b("avionics/nav2/valid")
+	if not before or after or not loc:
+		return "glide slope valid 2 nm out %s (want true), 1 nm past the threshold %s (want false); localizer there %s (want true)" % [
+			before, after, loc]
+	return ""

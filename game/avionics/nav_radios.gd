@@ -117,7 +117,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 				out.kind = "ILS"
 				var g: Dictionary = s.gs
 				var gd := Vector2(p.x, p.y).distance_to(Vector2(g.x, g.y))
-				if gd < 10.0 * NM and absf(err2) < 8.0:
+				if gd < 10.0 * NM and absf(err2) < 8.0 and gs_ahead(p, g, s.course_true):
 					var ang := rad_to_deg(atan2(p.z - g.h, gd))
 					out.gs_raw = clampf((s.gs_deg - ang) / 0.7, -RAW_MAX, RAW_MAX)  # + = needle up (fly up)
 					out.gs = clampf(out.gs_raw, -1.0, 1.0)
@@ -127,6 +127,14 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 		out.dme_nm = -1.0
 	for k in out:
 		Props.set_v(pre + k, out[k])
+
+
+## Is `p` on the approach side of the glide slope antenna `g` (ahead of it along the inbound course)? The transmitter radiates
+## toward the approach only: past the antenna there is no glide path (before, the distance to it had no sign, so a mirror path rose
+## again beyond the runway and the autopilot could capture it there).
+static func gs_ahead(p: Vector3, g: Dictionary, course_true_deg: float) -> bool:
+	var c := deg_to_rad(course_true_deg)
+	return (Vector2(p.x, p.y) - Vector2(g.x, g.y)).dot(Vector2(sin(c), cos(c))) < 0.0
 
 
 func _adf(p: Vector3, powered: bool, refresh: bool) -> void:

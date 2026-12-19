@@ -106,3 +106,42 @@ func test_glide_slope_capture_window_is_in_angle() -> String:
 		if captured != case[2]:
 			bad.append("%.0f nm out, %.0f m above the path: captured %s, want %s" % [nm, dev, captured, case[2]])
 	return "" if bad.is_empty() else "\n".join(bad)
+
+
+## A glide slope lost below 100 ft (the flare passes the antenna, whose beam points the other way) keeps G/S; above 100 ft it still
+## falls back to V/S. Old behaviour: V/S at any height.
+func test_glide_slope_lost_below_100_ft_keeps_gs() -> String:
+	var bad := []
+	for case in [[20.0, "G/S"], [60.0, "V/S"]]:  # radio altitude m, the mode wanted after the loss
+		var v := AfVertical.new()
+		var i := AfInputs.new()
+		_ils(i)
+		i.f.appr = true
+		i.gs_mps = 70.0
+		i.tas = 72.0
+		i.ra_m = case[0]
+		i.pos = Vector3(0.0, 300.0 - 600.0, case[0])
+		v.set_mode("G/S")
+		i.ils.gs_valid = false
+		v.update(i, 0.0, true)
+		if v.mode != case[1]:
+			bad.append("glide slope lost at %.0f ft: %s, want %s" % [case[0] / 0.3048, v.mode, case[1]])
+	return "" if bad.is_empty() else "\n".join(bad)
+
+
+## The localizer captures an aircraft flying nearly along the course inside the beam, also when it drifts slowly away from it.
+## Before: 150 m off at 12 nm with the track 0.5 deg away from the centreline it stayed armed (the turn lead of a capture is a
+## few metres at that angle), so an A320 descended on V/S with LOC armed into the ground (probe_a320_ils from 25 nm).
+func test_localizer_captures_along_the_course_inside_the_beam() -> String:
+	var i := AfInputs.new()
+	_ils(i)  # course 0 (north), localizer antenna at (0, 4000)
+	i.gs_mps = 108.0
+	var lat := AfLateral.new()
+	var bad := []
+	for case in [[150.0, -18500.0, 0.5, true], [-300.0, -18500.0, -2.0, true], [1000.0, -18500.0, 0.5, false],
+			[150.0, -18500.0, 30.0, false]]:
+		i.pos = Vector3(case[0], case[1], 900.0)
+		i.track = deg_to_rad(case[2])
+		if lat._capture_point(i) != case[3]:
+			bad.append("%.0f m off, track %.1f deg: capture %s, want %s" % [case[0], case[2], not case[3], case[3]])
+	return "" if bad.is_empty() else "\n".join(bad)

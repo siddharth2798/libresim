@@ -42,6 +42,17 @@ static func _vfe_marks(d: Display, ias: float) -> void:
 		d.txt(Vector2(SPD_R.position.x + 14, y - 1), str(m[1]), 11, Display.RED, -1)
 
 
+## The speed the target triangle marks (kt CAS, 0 = none). Managed: the speed the autoflight flies (ap/spd_target_kt; before, the
+## last value dialled into the FCU window, so a magenta 250 stayed on the PFD down the final at 139 kt). Selected Mach: its CAS.
+## Selected: the FCU window.
+static func speed_target() -> float:
+	if Props.get_b("controls/fcu/spd_managed") and Props.has("ap/spd_target_kt"):
+		return Props.get_f("ap/spd_target_kt", 0.0)
+	if Props.get_b("controls/fcu/spd_mach") and Props.has("ap/spd_sel_kt"):
+		return Props.get_f("ap/spd_sel_kt", 0.0)
+	return Props.get_f("controls/fcu/spd_kt", 0.0)
+
+
 static func speed(d: Display) -> void:
 	var ias := Props.get_f("instruments/pfd/ias_kt")
 	var ok := Props.get_b("instruments/pfd/valid", true)
@@ -69,12 +80,15 @@ static func speed(d: Display) -> void:
 		d.line(Vector2(SPD_R.end.x - 22, yn - 3), Vector2(SPD_R.end.x - 12, yn - 3), Display.AMBER, 3.0)
 		d.line(Vector2(SPD_R.end.x - 22, yn + 3), Vector2(SPD_R.end.x - 12, yn + 3), Display.AMBER, 3.0)
 	var mach_sel := Props.get_b("controls/fcu/spd_mach") and not Props.get_b("controls/fcu/spd_managed")  # selected Mach: bug at its CAS
-	var sel := Props.get_f("ap/spd_sel_kt", 0.0) if mach_sel and Props.has("ap/spd_sel_kt") else Props.get_f("controls/fcu/spd_kt", 0.0)
+	var sel := speed_target()
 	if sel > 0.0:
 		var col := Display.MAGENTA if Props.get_b("controls/fcu/spd_managed") else Display.CYAN
-		var y := clampf(DispMath.tape_y(sel, ias, PX_KT, CY), SPD_R.position.y + 6, SPD_R.end.y - 6)
+		var raw := DispMath.tape_y(sel, ias, PX_KT, CY)
+		var y := clampf(raw, SPD_R.position.y + 6, SPD_R.end.y - 6)
 		d.poly(PackedVector2Array([Vector2(94, y), Vector2(106, y - 7), Vector2(106, y + 7)]), col)
-		d.txt(Vector2(50, 71), (".%02d" % roundi(Props.get_f("controls/fcu/mach_sel", 0.78) * 100.0)) if mach_sel else "%d" % sel, 20, col, 0)
+		if raw < SPD_R.position.y + 6 or raw > SPD_R.end.y - 6:  # off the scale: the value at that end of the tape
+			var ty := 71.0 if raw < SPD_R.position.y else SPD_R.end.y - 12.0
+			d.txt(Vector2(50, ty), (".%02d" % roundi(Props.get_f("controls/fcu/mach_sel", 0.78) * 100.0)) if mach_sel else "%d" % sel, 20, col, 0)
 	var trend := Props.get_f("instruments/pfd/trend_kt")
 	if absf(trend) > 2.0:
 		var ty := DispMath.tape_y(ias + trend, ias, PX_KT, CY)

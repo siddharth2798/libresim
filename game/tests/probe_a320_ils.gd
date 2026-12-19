@@ -1,12 +1,17 @@
 extends Node
 ## Probe: an A320 ILS approach from high and far out, flown step by step as the handbook tells a player (docs/site/index.html
-## "An ILS approach from 10,000 ft"): an air start 20 nm out at 10,000 ft and 250 kt, clean, on the VABB 27 extended centreline;
+## "An ILS approach from 10,000 ft"): an air start 30 nm out at 10,000 ft and 250 kt, clean, on the VABB 27 extended centreline;
 ## AP1 and A/THR, the FMGC's auto-tuned ILS, an open descent to 3,000 ft with the speedbrake, APPR and AP2, flaps and gear by the
 ## speeds, autoland, RETARD, roll out and autobrake to a stop. The crew is probe_a320_ils_steps.gd; every step prints OK or FAIL
-## for what the player should see. Never writes the player's files. About 6 min of sim time, real time.
-##   godot --audio-driver Dummy --fixed-fps 120 --path game res://tests/probe_a320_ils.tscn -- [options]   (windowed; or --headless)
-## Options: --to=VABB --arr=27 --ft=10000 --nm=20 --kt=250 --wind=DIR/KT (0/0) --view=cockpit|chase (cockpit)
+## for what the player should see. A crew that is not stable at 1,000 ft goes around (FAIL, "went around"). Never writes the
+## player's files. About 6 min of sim time.
+##   godot --headless --audio-driver Dummy --fixed-fps 120 --path game res://tests/probe_a320_ils.tscn -- [options]   (as fast as it goes)
+##   godot --audio-driver Dummy --path game res://tests/probe_a320_ils.tscn -- [options]   (windowed, real time: never --fixed-fps
+##   in a window, it steps 1/120 s a drawn frame, so a window that draws 50 frames a second plays the flight in slow motion)
+## Options: --to=VABB --arr=27 --ft=10000 --nm=30 (20 with --kt=own) --kt=250 --wind=DIR/KT (0/0) --view=cockpit|chase (cockpit)
 ##   --shots=DIR (windowed: a PNG at each step and every 30 s, for a look; never into the repository) --max=sim s (900).
+##   --record (windowed: film the flight with the session recorder into recordings/, gitignored). --fps=N: frames a second (0 =
+##   unlimited); headless at real time with --fps=50 steps the flight as a window does.
 ##   --kt=own: the start screen's In the air start (it has no speed slider): the A320's own 160 kt, gear down, CONF 2.
 ##   --managed: the trap (managed speed and flaps early, levels above the glide slope) and the recovery (V/S through the beam).
 ## Last line: ILS RESULT PASS|FAIL reason=..; exit code 0 = PASS.
@@ -40,18 +45,23 @@ func _ready() -> void:
 	Session.save_path = "user://_probe_a320_ils_last_flight.json"
 	TrainingLogic.save_path = "user://_probe_a320_ils_training.json"
 	SituationStore.dir = "user://_probe_a320_ils_saves/"
+	# the clean 250 kt start from 30 nm (3 nm a 1,000 ft); 20 nm is 3,600 ft high, which the speedbrake under the autopilot
+	# cannot take off (it goes around). The start screen's own start (160 kt, gear down, CONF 2) from 20 nm.
+	var nm := a_("nm", "20" if a_("kt", "250") == "own" else "30")
 	var cli := ["--aircraft=a320", "--airport=%s" % a_("to", "VABB"), "--runway=%s" % a_("arr", "27"), "--air=%s" % a_("ft", "10000"),
-		"--air-nm=%s" % a_("nm", "20"), "--weather=clear", "--wind=%s" % a_("wind", "0/0")]
+		"--air-nm=%s" % nm, "--weather=clear", "--wind=%s" % a_("wind", "0/0")]
 	if a_("kt", "250") != "own":  # own: the start screen's In the air (no speed slider): 160 kt, gear down, CONF 2
 		cli.append("--air-kt=%s" % a_("kt", "250"))
+	if args.has("record"):  # windowed: the session recorder films the flight (recordings/, as F8 would)
+		cli.append("--record")
 	Session._parse_args(PackedStringArray(cli))
 	Session.setup.route = {}
 	Session.view = a_("view", "cockpit")
 	crew.managed = args.has("managed")
 	crew.own_start = a_("kt", "250") == "own"
 	dest_pos = NavDatabase.new().position_of(a_("to", "VABB"))
-	print("ILS air start %s %s, %s nm, %s ft, %s kt" % [a_("to", "VABB"), a_("arr", "27"), a_("nm", "20"), a_("ft", "10000"), a_("kt", "250")])
-	Engine.max_fps = 0
+	print("ILS air start %s %s, %s nm, %s ft, %s kt" % [a_("to", "VABB"), a_("arr", "27"), nm, a_("ft", "10000"), a_("kt", "250")])
+	Engine.max_fps = int(a_("fps", "0"))  # --fps=50 without --fixed-fps: real time at 2 to 3 physics steps a frame, as a window draws
 	f = load("res://world/flight.tscn").instantiate()
 	add_child(f)
 
@@ -98,6 +108,8 @@ func _physics_process(dt: float) -> void:
 		_finish(false, "crashed")
 	elif crew.step == "stopped":
 		_finish(true, "")
+	elif crew.step == "went_around":
+		_finish(false, "went around: not stable at 1,000 ft")
 	elif t > float(a_("max", "900")):
 		_finish(false, "timeout in step %s" % crew.step)
 	elif s.disc_count > _disc0 and crew.step != "rollout":
@@ -109,6 +121,7 @@ func _read(tt: float) -> Dictionary:
 	var p := st.fn.position_enu()
 	s["alt_ft"] = AfInputs.indicated_alt_m() / 0.3048
 	s["path_ft"] = State.path_ft(s.along) + st.field_m / 0.3048  # the 3 degree path, ft above sea level
+	s["field_ft"] = st.field_m / 0.3048
 	var cols := {"thr_fma": "thrust", "vert_fma": "vertical", "lat_fma": "lateral", "appr_fma": "approach", "misc_fma": "misc"}
 	for k in cols:
 		s[k] = str(Props.get_v("ap/fma/" + cols[k], ""))
@@ -154,6 +167,9 @@ func _finish(ok: bool, why: String) -> void:
 	if ok and (_td.is_empty() or _td.along < 0.0 or _td.along > 1200.0 or absf(_td.cross) > 10.0):
 		ok = false
 		reason = "touchdown off the zone"
+	if ok and float(st.s.get("along", 0.0)) > st.length:
+		ok = false
+		reason = "stopped past the runway end"
 	if not _td.is_empty():
 		print("ILS touchdown %.0f m past the threshold, %.1f m off the axis, %.0f fpm, %.0f kt, pitch %.1f; stopped %.0f m past the threshold" % [
 			_td.along, _td.cross, _td.vs, _td.ias, _td.pitch, st.s.get("along", 0.0)])
@@ -161,4 +177,5 @@ func _finish(ok: bool, why: String) -> void:
 	for c in bad:
 		print("ILS FAILED [%s] %s" % [c[0], c[2]])
 	print("ILS RESULT %s%s (sim %.0f s)" % ["PASS" if ok else "FAIL", "" if ok else " reason=" + reason, t])
+	await ProbeQuit.after_recording(get_tree())
 	get_tree().quit(0 if ok else 1)

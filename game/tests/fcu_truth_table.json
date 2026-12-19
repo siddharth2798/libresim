@@ -75,7 +75,7 @@
   {"id": "Autoland: APPR pressed off below 400 ft does not cancel LAND", "base": {"ils": true, "ra_ft": 600, "flap_lever": 5, "ap2": true, "appr": true},
    "steps": [{"n": 20, "expect": {"vert": "G/S"}}, {"f": {"ra_ft": 300}, "n": 3, "expect": {"land": "LAND"}}, {"f": {"appr": false}, "n": 3, "expect": {"land": "LAND", "fma_vert": "LAND", "ap1": true}}]},
   {"id": "Autoland: touchdown with one AP: it drops quietly as before, no ROLL OUT", "base": {"ils": true, "ra_ft": 600, "flap_lever": 5, "appr": true},
-   "steps": [{"n": 20, "expect": {"vert": "G/S"}}, {"f": {"ra_ft": 60}, "n": 2, "expect": {"ap1": true}}, {"f": {"wow": true, "ra_ft": 0}, "n": 3, "expect": {"land": "", "ap1": false, "fma_lat": "\nRWY"}}]}
+   "steps": [{"n": 20, "expect": {"vert": "G/S"}}, {"f": {"ra_ft": 60}, "n": 2, "expect": {"ap1": true}}, {"f": {"wow": true, "ra_ft": 0}, "n": 3, "expect": {"land": "", "ap1": false, "fma_lat": "", "fma_vert": ""}}]}
  ],
  "colors": [
   {"col": "vertical", "text": "OP CLB\nALT", "line": 0, "expect": "green"},

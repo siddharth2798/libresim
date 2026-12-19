@@ -66,6 +66,7 @@ var _pulse := 0.0
 var _warn_t := 0.0
 var _last := {}  # FCU values of the previous tick
 var _srs_end_alt := 0.0
+var _flown := false  # airborne since the last takeoff began: on the ground after a landing the takeoff modes are not armed
 
 
 func _init(limits := {}) -> void:
@@ -195,9 +196,12 @@ func _disconnect(involuntary: bool) -> void:
 # --- takeoff, go-around, mode defaults ----------------------------------------
 
 func _takeoff(i: AfInputs, guidance: bool) -> void:
+	if not i.wow:
+		_flown = true
 	if i.wow:
 		if guidance and not takeoff and i.lever >= 0.7:
 			takeoff = true
+			_flown = false
 			thr.reduction_pending = true
 			_srs_end_alt = i.alt_m + Units.ft_to_m(speeds.cfg.accel_agl_ft)
 			lat.takeoff(i.heading)
@@ -250,7 +254,7 @@ func _outputs(i: AfInputs, guidance: bool) -> void:
 		fd_pitch = FD_TAKEOFF_PITCH
 	else:
 		fd_pitch = i.pitch + clampf(vert.gamma_cmd - i.gamma(), -0.15, 0.15)
-	var armed_ground: bool = fd and i.wow and not takeoff and not land.rolling()
+	var armed_ground: bool = fd and i.wow and not takeoff and not land.rolling() and not _flown  # SRS / RWY before a takeoff only
 	var above: bool = (_srs_end_alt > 0.0 and i.alt_m >= _srs_end_alt) or Units.m_to_ft(i.ra_m) > speeds.cfg.accel_agl_ft
 	fma = {"thrust": thr.fma(i, above), "vertical": AfFma.vertical(vert, armed_ground, land),
 		"lateral": AfFma.lateral(lat, armed_ground, land), "approach": AfFma.approach(lat, i.f.appr, land, AfLand.capable(i, ap1, ap2, lat)),
@@ -262,7 +266,7 @@ func _outputs(i: AfInputs, guidance: bool) -> void:
 
 func save_state() -> Dictionary:
 	return {"ap1": ap1, "ap2": ap2, "athr": thr.armed, "lat": lat.mode, "vert": vert.save_state(), "takeoff": takeoff,
-		"srs_end_alt": _srs_end_alt, "warning": warning, "count": disconnect_count}
+		"srs_end_alt": _srs_end_alt, "warning": warning, "count": disconnect_count, "flown": _flown}
 
 
 func load_state(d: Dictionary) -> void:
@@ -273,6 +277,7 @@ func load_state(d: Dictionary) -> void:
 	vert.load_state(d.get("vert", {}))
 	takeoff = bool(d.get("takeoff", false))
 	_srs_end_alt = float(d.get("srs_end_alt", 0.0))
+	_flown = bool(d.get("flown", false))
 	warning = bool(d.get("warning", false))
 	disconnect_count = int(d.get("count", 0))
 	_last = {}

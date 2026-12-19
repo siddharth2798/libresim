@@ -99,12 +99,23 @@ func stop() -> void:
 	AudioServer.remove_bus_effect(0, _cap_idx)
 	if is_inside_tree():
 		get_tree().auto_accept_quit = true
-	text = "saved %s" % path
-	if Session.setup.get("record_mp4", true) and ffmpeg_available():
+	var want_mp4: bool = Session.setup.get("record_mp4", true)
+	var can_mp4 := want_mp4 and ffmpeg_available()
+	text = saved_text(path, want_mp4, can_mp4)
+	if can_mp4:
 		var mp4 := path.get_basename() + ".mp4"
 		var cmd := "ffmpeg -loglevel error -y -i '%s' -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k '%s' && rm '%s'" % [path, mp4, path]
 		OS.create_process("sh", ["-c", cmd])
-		text = "saved %s (converting to MP4…)" % mp4
+
+
+## The line shown when a recording stops (pure). MP4 wanted but ffmpeg missing or broken: say the file stays MKV and why
+## (before: "saved …mkv" only, and the player waited for an MP4 that never came).
+static func saved_text(mkv: String, want_mp4: bool, can_mp4: bool) -> String:
+	if can_mp4:
+		return "saved %s (converting to MP4…)" % (mkv.get_basename() + ".mp4")
+	if want_mp4:
+		return "saved %s (kept as MKV: ffmpeg is missing or does not run, so no MP4)" % mkv
+	return "saved %s" % mkv
 
 
 func _unhandled_key_input(e: InputEvent) -> void:
