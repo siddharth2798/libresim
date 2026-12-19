@@ -55,7 +55,12 @@ func _build() -> void:
 		finish()
 		return
 	var names := SceneryRegions.labels(lacking)
-	if view == "ask":
+	var later := lacking.filter(func(r): return not SceneryStore.out(str(r)))
+	if not later.is_empty():  # no pack in this version (an add-on published after it): nothing to download
+		head(v, "land", "The %s scenery is not out yet" % SceneryRegions.labels(later), reason)
+		box(v, "It comes with a later version of libresim. The game offers the update when it is out.")
+		add(v, back_text, true, func(): closed.emit(), true)
+	elif view == "ask":
 		var bytes := bytes_of(lacking)
 		head(v, "land", "Get the %s scenery?" % names, reason)
 		box(v, ask_text(lacking, bytes - loader.on_disk(lacking), SceneryStore.room_needed(lacking, 0, false), SceneryStore.room_left()))

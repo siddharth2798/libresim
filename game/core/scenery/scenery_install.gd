@@ -81,7 +81,7 @@ func room_needed(with_download := true) -> int:
 ## Download these regions (those that are missing), after the ones already asked for.
 func get_regions(regions: Array) -> void:
 	for r in SceneryStore.lacking(regions):
-		if not r in queue:
+		if not r in queue and SceneryStore.out(str(r)):
 			queue.append(r)
 	_keep_queue()
 	if busy():

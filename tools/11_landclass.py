@@ -175,7 +175,7 @@ def main_corridor(region, workers):
     print(f"{region}: {len(water)} water polygons, {len(areas)} aeroway areas")
     jobs = []
     for L in meta["levels"]:
-        if L["level"] < img_level:
+        if L["level"] < img_level or L["level"] >= 3:  # levels 3+ of a far region are 40_region_outer.py's
             continue
         S = L["size_m"]
         (OUT / str(L["level"])).mkdir(parents=True, exist_ok=True)

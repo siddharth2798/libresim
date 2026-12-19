@@ -40,6 +40,12 @@ static func pack(region: String) -> Dictionary:
 	return {}
 
 
+## Is there a pack of this region for this version? An add-on region newer than the version's published scenery (Ladakh in
+## a package built before its pack went up) has none: it is "not out yet", never downloaded.
+static func out(region: String) -> bool:
+	return not pack(region).is_empty()
+
+
 static func download_bytes(region: String) -> int:
 	return (pack(region).get("files", []) as Array).reduce(func(a, f): return a + int(f.size), 0)
 

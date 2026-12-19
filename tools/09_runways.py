@@ -46,6 +46,19 @@ def ident(hdg):
     return f"{n or 36:02d}"
 
 
+def on_segment(pts, p0, p1, tol=40.0):
+    """True when the OSM way pts lies along the merged runway p0-p1 (every point within tol m of its line and
+    between its ends): its ref names this runway. Nearness alone is not enough: at VILH the 07L/25R strip lies 90 m
+    beside 07R/25L, and both took 07R/25L (the first ref found near their middles)."""
+    L = float(np.hypot(*(p1 - p0)))
+    u = (p1 - p0) / L
+    for x, y in pts:
+        d = np.array([x, y]) - p0
+        if abs(float(d[0] * u[1] - d[1] * u[0])) > tol or not -tol <= float(d @ u) <= L + tol:
+            return False
+    return True
+
+
 def drop_shadow_runways(merged, max_offset=300.0, max_angle_deg=5.0):
     """OSM sometimes tags a parallel taxiway or an old strip as aeroway=runway (e.g. VOGO: an
     unnamed 1289 m "08/26" 145 m south of the real runway). Drop a runway that has no published
@@ -99,8 +112,7 @@ def main():
     merged = []
     for p0, p1, w in flatten.merge_runways(rwy_lines):
         mid = (p0 + p1) / 2
-        refs = [l["ref"] for l in rwy_lines if "/" in l["ref"] and
-                min(math.hypot(x - mid[0], y - mid[1]) for x, y in l["pts"]) < np.hypot(*(p1 - p0)) / 2 + 50]
+        refs = [l["ref"] for l in rwy_lines if "/" in l["ref"] and on_segment(l["pts"], p0, p1)]
         merged.append((p0, p1, w, refs))
     merged, shadows = drop_shadow_runways(merged)
     for p0, p1, w, refs in merged:

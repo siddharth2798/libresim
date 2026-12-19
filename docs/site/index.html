@@ -679,6 +679,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Kerala</td><td>Kannur, Kozhikode, Kochi</td><td>0.8 GB</td><td>0.9 GB</td></tr>
   </tbody>
 </table></div>
+<p><strong>Ladakh</strong> (Leh and the Indus valley) is an add-on: it is not offered here, nor by Download everything. It comes when you pick the Leh challenge (its button reads <strong>Get Ladakh</strong>) or from its own row in Options, Scenery. If your version came out before the Ladakh scenery did, it says <strong>not out yet</strong> and the next update brings it.</p>
 <ul>
   <li><strong>Saves to</strong> shows the whole path of the folder the scenery goes into. To keep it somewhere else, such as a second drive, press <strong>Change…</strong> and pick a folder; the game makes a <code>libresim-scenery</code> folder inside it.</li>
   <li>Tick what you want and press <strong>Download</strong>. It comes from github.com, which sees your IP address. You can pause or quit; it carries on from there next time. While it installs you need room for the download as well.</li>
@@ -1972,6 +1973,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Spot landing at Juhu <code>spot_juhu</code></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
     <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. You start at 75 kt with flaps up: set full flaps and 61 kt, then stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
     <tr><td>Mountain strip at Aamby Valley <code>strip_aamby</code></td><td>Runway 32 of VAAV, 1,200 m long at 2,260 ft on the Sahyadri plateau. Late afternoon, 14 kt gusting 22 from the north-west, 34 °C at the strip. Density altitude is about 5,100 ft: the engine gives less, true airspeed is about 8 % above indicated, and the last two kilometres sink down the plateau's lee slope with thermals and gusts. The red line is 650 m in</td><td>Stopping point, touchdown point (first 250 m), staying on the 3° path, approach and touchdown speed, centreline, sink rate</td></tr>
+    <tr><td>Down the Indus valley into Leh <code>valley_leh</code><br><small>A320, Caravan and Cessna; needs the Ladakh scenery</small></td><td>Runway 07R of Leh (VILH) at 10,700 ft, among snow-capped peaks of 18,000 to 20,000 ft. Hills block a straight-in final, so you start 8 nm out over the Indus valley, west of the field and north of the runway line, about 2,650 ft above the runway. Follow the valley floor east, descend on about 3° and turn left onto final by 2 nm. A clear February morning at 9:30, -14 °C at the field, a light easterly breeze: density altitude about 9,300 ft, so true airspeed is about 17 % above indicated. Leh has no ILS: fly it by eye. The runway climbs about 3 %, so the ground comes up to meet you: flare a little earlier than at home. Below 250 ft over the valley floor before final, or not lined up by 300 ft (500 ft in the A320), costs points</td><td>Touchdown point, staying on the 3° path on final, approach speed, centreline, sink rate</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><strong>Aamby Valley tip:</strong> set flaps 20° and 65 kt plus half the gust (about 69) before 600 m out, add power early when the sink starts, close the throttle over the threshold and brake hard once the nose wheel is down.</p>
@@ -2228,7 +2230,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><code>--fail=ID[,ID]</code> <code>--fail=ID@min</code></td><td>Failures at start, or after N minutes</td></tr>
     <tr><td><code>--random-failures</code></td><td>One random failure between 2 and 30 minutes</td></tr>
     <tr><td><code>--lesson=</code></td><td>takeoff, cruise or landing, then optional ,full ,light or ,off</td></tr>
-    <tr><td><code>--challenge=ID</code></td><td>xwind_pune, ils_mumbai_night, spot_juhu, short_konkan or strip_aamby. With <code>--aircraft=</code> the aircraft must be one the challenge offers; if not, the reason is printed and nothing starts</td></tr>
+    <tr><td><code>--challenge=ID</code></td><td>xwind_pune, ils_mumbai_night, spot_juhu, short_konkan, strip_aamby or valley_leh. With <code>--aircraft=</code> the aircraft must be one the challenge offers; if not, the reason is printed and nothing starts</td></tr>
     <tr><td><code>--menu</code></td><td>Open the start screen filled with these options</td></tr>
     <tr><td><code>--view=</code></td><td>cockpit, chase, orbit, free, tower, wing, tail, flyby</td></tr>
     <tr><td><code>--quality=</code></td><td>low, medium, high, ultra, max</td></tr>

@@ -7,7 +7,7 @@ extends Node
 const SAVE_FILE := "last_flight.json"  # in the current pilot's folder (Pilots.path)
 const DEFAULT := {
 	"airport": "VAJJ", "runway": "", "start": "runway",  # runway | stand | air
-	"stand": "", "air_ft": 1500.0, "air_nm": 5.0, "air_kt": 90.0, "cold": false,
+	"stand": "", "air_ft": 1500.0, "air_nm": 5.0, "air_kt": 90.0, "cold": false, "air_offset": {},  # air_offset: core/air_offset.gd ({} = on the extended centreline)
 	"air_custom": false,  # false: air_ft / air_nm follow the aircraft (apply_air_defaults); true: the pilot, a lesson or --air* chose them
 	"air_kt_given": false,  # true only for --air-kt and lesson speeds; otherwise air_kt is the aircraft's own
 	"aircraft": "c172", "callsign": "",  # "" = untouched: the aircraft's own registration (core/callsign.gd), else what the pilot typed
@@ -16,7 +16,7 @@ const DEFAULT := {
 	"weather": "Fair", "time_h": 10.0, "time_rate": 1.0, "day_of_year": 45.0,
 	"wind_dir_deg": 270.0, "wind_kt": 8.0, "gust_kt": 0.0, "turbulence": 0.15,
 	"visibility_m": 20000.0, "cloud_cover": 0.3, "cloud_base_ft": 4500.0,
-	"qnh_hpa": 1012.0, "temp_c": 30.0, "precip": 0.0, "icing": 0.0,
+	"qnh_hpa": 1012.0, "temp_c": 30.0, "precip": 0.0, "icing": 0.0, "snow_line_ft": 0.0,  # 0 = the season's (world/snow_line.gd)
 	"convection": 0.5, "storms": 0.0,  # thermals / microburst cells (0 in setups saved before the cloud physics)
 	"live_weather": false, "live_update": false, "live_pack": {},  # opt-in real weather (world/live/); lessons force it off
 	"failures": {},  # id -> [mode index (FailureCatalog.MODES), value]
@@ -39,7 +39,7 @@ const WEATHER := {
 	"Monsoon": {"cloud_cover": 1.0, "cloud_base_ft": 1200.0, "visibility_m": 5000.0, "turbulence": 0.55, "precip": 0.9, "icing": 0.7, "convection": 0.5, "storms": 0.7},
 }
 const WEATHER_KEYS := ["wind_dir_deg", "wind_kt", "gust_kt", "turbulence", "visibility_m",
-	"cloud_cover", "cloud_base_ft", "qnh_hpa", "temp_c", "time_h", "time_rate", "day_of_year", "precip", "icing", "convection", "storms"]
+	"cloud_cover", "cloud_base_ft", "qnh_hpa", "temp_c", "time_h", "time_rate", "day_of_year", "precip", "icing", "convection", "storms", "snow_line_ft"]
 
 var setup := {}
 var save_path := ""  # tests redirect it; "" = the current pilot's last_flight.json (last_flight_path())
@@ -136,7 +136,7 @@ func begin_lesson(id: String, lesson_setup: Dictionary, assist_level: String, ki
 	mode = kind
 	if _lesson_backup.is_empty():
 		_lesson_backup = setup.duplicate(true)
-	setup.erase("radios")  # only the lesson's own (core/setup_radios.gd), never a previous one's
+	setup.erase("radios"); setup.air_offset = {}; setup.snow_line_ft = 0.0  # only the lesson's own radios, leg and snow, never a previous one's
 	if lesson_setup.has("weather"):
 		apply_weather_preset(lesson_setup.weather)
 	for k in lesson_setup:

@@ -102,7 +102,7 @@ def main_corridor(region, workers):
     img_level = c.REGISTRY[region].img_level
     jobs = []
     for L in meta["levels"]:
-        if L["level"] < img_level:
+        if L["level"] < img_level or L["level"] >= 3:  # levels 3+ of a far region are 40_region_outer.py's
             continue
         (R.T / "img" / str(L["level"])).mkdir(parents=True, exist_ok=True)
         jobs += [(region, L["level"], *map(int, k.split("_")), L["size_m"]) for k in L["tiles"]]

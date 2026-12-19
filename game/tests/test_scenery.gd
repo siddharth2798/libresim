@@ -4,7 +4,8 @@ extends Node
 ## tools/package/test_update_flow.py. The cards and screens: test_scenery_ui.gd. Scratch folders only.
 
 const DIR := "user://scenery_test"
-const ALL := ["mumbai_pune", "konkan_goa", "karnataka", "kerala"]
+const ALL := ["leh", "mumbai_pune", "konkan_goa", "karnataka", "kerala"]
+const COAST := ["mumbai_pune", "konkan_goa", "karnataka", "kerala"]
 
 var _fx: SceneryFixture
 var _nodes: Array[Node] = []
@@ -33,7 +34,7 @@ func _loader() -> SceneryInstall:
 	return l
 
 
-func test_regions_are_four_from_north_to_south() -> String:
+func test_regions_run_from_north_to_south() -> String:
 	if SceneryRegions.ids() != ALL or SceneryRegions.starter() != "mumbai_pune":
 		return "regions: %s, starter %s" % [SceneryRegions.ids(), SceneryRegions.starter()]
 	var last := INF
@@ -42,15 +43,22 @@ func test_regions_are_four_from_north_to_south() -> String:
 		if s >= last or (s > -1e8 and fmod(s, 30720.0) != 0.0 and fmod(s, 7680.0) != 0.0):
 			return "%s ends at %s: below the one before, on a tile border" % [r.id, s]
 		last = s
-	for c in [[0.0, "mumbai_pune"], [-53760.0, "mumbai_pune"], [-53761.0, "konkan_goa"], [-430081.0, "karnataka"], [-675841.0, "kerala"], [-2e6, "kerala"]]:
+	for c in [[1.7e6, "leh"], [983040.0, "leh"], [983039.0, "mumbai_pune"], [0.0, "mumbai_pune"], [-53760.0, "mumbai_pune"], [-53761.0, "konkan_goa"], [-430081.0, "karnataka"], [-675841.0, "kerala"], [-2e6, "kerala"]]:
 		if SceneryRegions.at(0.0, c[0]) != c[1]:
 			return "%s m north is in %s, not %s" % [c[0], SceneryRegions.at(0.0, c[0]), c[1]]
 	return "" if SceneryRegions.labels(["konkan_goa", "kerala"]) == "Konkan and Goa, Kerala" else SceneryRegions.labels(["konkan_goa", "kerala"])
 
 
+## Ladakh is an add-on: the first start never offers it, only a flight that needs it asks for it.
+func test_an_add_on_is_never_offered_at_the_first_start() -> String:
+	if not SceneryRegions.addon("leh") or SceneryRegions.addon(SceneryRegions.starter()):
+		return "leh must be an add-on and the starter must not"
+	return "" if SceneryRegions.offered() == COAST else "first start offers %s" % [SceneryRegions.offered()]
+
+
 func test_a_line_names_every_region_it_crosses_once() -> String:
 	var down := SceneryRegions.along([Vector2(0, 0), Vector2(250000, -950000)])
-	if down != ALL:
+	if down != COAST:
 		return "Mumbai to Kochi: %s" % [down]
 	if SceneryRegions.along([Vector2(0, 0), Vector2(0, -60000), Vector2(0, 0)]) != ["mumbai_pune", "konkan_goa"]:
 		return "there and back names each region once"
@@ -58,7 +66,7 @@ func test_a_line_names_every_region_it_crosses_once() -> String:
 
 
 func test_every_airport_is_in_the_region_a_player_expects() -> String:
-	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"]]:
+	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"], ["VILH", "leh"]]:
 		if SceneryRegions.of_airport(c[0]) != c[1]:
 			return "%s is in '%s', not %s" % [c[0], SceneryRegions.of_airport(c[0]), c[1]]
 	return "" if SceneryRegions.of_airport("XXXX") == "" else "an unknown airport has no region"
@@ -108,7 +116,7 @@ func test_a_source_checkout_has_every_region_and_never_asks() -> String:
 func test_installed_means_this_versions_pack() -> String:
 	_begin(["mumbai_pune"])
 	_fx.put("kerala", {}, SceneryFixture.OTHER)
-	if SceneryStore.installed() != ["mumbai_pune"] or SceneryStore.lacking(ALL) != ["konkan_goa", "karnataka", "kerala"]:
+	if SceneryStore.installed() != ["mumbai_pune"] or SceneryStore.lacking(ALL) != ["leh", "konkan_goa", "karnataka", "kerala"]:
 		return "installed %s" % [SceneryStore.installed()]
 	if SceneryStore.ids() != {"mumbai_pune": SceneryFixture.ID, "kerala": SceneryFixture.OTHER}:
 		return "the updater must hear of both: %s" % SceneryStore.ids()

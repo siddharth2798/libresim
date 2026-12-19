@@ -128,6 +128,7 @@ vec3 ground_detail(vec3 col, vec3 wn, vec4 amp, float streak, float k) {
 #include "res://world/terrain_detail.gdshaderinc"
 #include "res://world/terrain_pavement.gdshaderinc"
 #include "res://world/terrain_canopy.gdshaderinc"
+#include "res://world/terrain_snow.gdshaderinc"
 
 void vertex() {
 	ivec2 g = ivec2(round(UV * 64.0));
@@ -221,6 +222,7 @@ void fragment() {
 	float spec = 0.1;
 	rough = clamp(rough + det_r, 0.3, 1.0);
 	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(det_n, 0.0)).xyz);
+	col = terrain_snow(col, rough, wn, v_alt, v_en, land);  // high ground above the season's snow line (world/snow_line.gd)
 	if (road > 0.0) {
 		col = mix(col, road_surface(ro_cls, ro_e + RO_HW[ro_cls], ro_aa, v_dist, v_en), road);
 		rough = mix(rough, 0.72, road);

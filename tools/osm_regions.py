@@ -10,6 +10,7 @@ import common as c
 
 PBFS = [c.RAW / "osm" / "western-zone-latest.osm.pbf",   # Maharashtra, Goa
         c.RAW / "osm" / "southern-zone-latest.osm.pbf"]  # Karnataka, Kerala
+REGION_PBFS = [c.RAW / r.osm for r in c.REGISTRY.regions if r.osm]  # a far region's own extract (leh: 39_fetch_region.py osm)
 DEDUP_LAT = 18.6  # only objects south of this can be in both extracts (border overlap)
 
 _REGIONS = c.REGISTRY.regions
@@ -39,7 +40,7 @@ def pbf_paths():
     for p in PBFS:
         if not p.exists():
             print(f"WARNING: {p.name} missing; corridor coverage will be incomplete")
-    return out
+    return out + [p for p in REGION_PBFS if p.exists()]  # an unfetched far region is simply left out
 
 
 def iter_osm(make_processor, inside_of):
@@ -49,7 +50,7 @@ def iter_osm(make_processor, inside_of):
     seen = set()
     paths = pbf_paths()
     for k, path in enumerate(paths):
-        last = k == len(paths) - 1
+        last = k >= len([p for p in paths if p in PBFS]) - 1  # a region extract lies far from the others: no overlap to remember
         for obj in make_processor(path):
             ll = inside_of(obj)
             if ll is None:

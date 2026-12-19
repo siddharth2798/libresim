@@ -18,6 +18,12 @@ Keys of a region file (docs/USAGE.md "Adding a region"):
                                          small_m2, thin_every, airport_types; absent = never thinned.
                                          The region's building look (roofs, palette, towers) is its style
                                          card in tools/ref/building_styles.json (building/styles.py).
+Optional, for a region far from the others (leh):
+  raw_dir   folder under data/raw holding the region's own dem/ (GLO-30) and dem90/ (GLO-90), so its
+            downloads are not inputs of the base steps in run.sh
+  outer     {level, tiles {"x", "y"}, levels [..], imagery, res_m}: the region's own coarse ring, the
+            level-`level` tile range, built at `levels` (39_region_outer.py) from GLO-90 and 80 m imagery
+  osm       an OSM extract (relative to data/raw) read beside the Geofabrik ones (osm_regions.PBFS)
 No import of common here (common imports this)."""
 import json
 from dataclasses import dataclass, field
@@ -50,6 +56,9 @@ class Region:
     coast: tuple = ()
     sea_deg: float = 0.0
     land_deg: float = 0.0
+    raw_dir: str = ""
+    outer: dict | None = None
+    osm: str = ""
     _cache: dict = field(default_factory=dict, repr=False)
 
     def lonlat_polygon(self):
@@ -165,7 +174,7 @@ def _region(d, where):
                   img_source=im["source"], img_res_m=float(im["res_m"]), img_level=int(im["level"]),
                   terrain_meta=d.get("terrain_meta") or f"meta_{d['id']}.json",
                   icao_prefixes=tuple(d["airports"]["icao_prefixes"]),
-                  density=dens, **kw)
+                  density=dens, raw_dir=d.get("raw_dir", ""), outer=d.get("outer"), osm=d.get("osm", ""), **kw)
 
 
 def load(source=REGION_DIR):

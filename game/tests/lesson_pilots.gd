@@ -9,6 +9,7 @@ extends RefCounted
 const A320Crew := preload("res://tests/lesson_pilots_a320.gd")
 const FirstLessons := preload("res://tests/lesson_pilots_first.gd")
 const TurbopropCrew := preload("res://tests/lesson_pilots_c208.gd")
+const OffsetLeg := preload("res://tests/offset_leg.gd")
 
 
 static func tick(p: Node, dt: float) -> void:
@@ -20,11 +21,36 @@ static func tick(p: Node, dt: float) -> void:
 	if AircraftDef.current().engine_type() == "turboprop":  # the Caravan's lessons and challenges: tests/lesson_pilots_c208.gd
 		TurbopropCrew.tick(p, dt)
 		return
+	if p.ts.challenge or Session.training == "landing":  # every challenge is a landing: the same approach, no challenge ids
+		landing(p, dt)
+		return
 	match Session.training:
-		"landing", "xwind_pune", "spot_juhu", "short_konkan", "strip_aamby", "ils_mumbai_night": landing(p, dt)  # challenges: the same approach
 		"takeoff": takeoff(p, dt)
 		"cruise": cruise(p, dt)
 		"dials", "level", "turns": FirstLessons.tick(p, dt)  # a beginner who presses keys
+
+
+## The mixture a pilot leans to for best power at a high field (the POH: lean above about 3,000 ft density altitude).
+## Full rich is phi 1.25 at sea level and richer as the pressure falls (fdm/engine_piston.gd); best power is phi 1.18.
+## Near sea level it stays full rich. Physics only: the same for every lesson and challenge.
+static func best_power_mixture() -> float:
+	var atm := AtmosphereISA.new()
+	atm.qnh_pa = Props.get_f("environment/qnh_pa", AtmosphereISA.P0)
+	atm.update(Props.get_f("fdm/alt_m"))
+	var rich_phi := 1.25 * sqrt(AtmosphereISA.P0 / maxf(atm.pressure, 1.0))
+	return clampf(1.18 / rich_phi, 0.6, 1.0) if rich_phi > 1.32 else 1.0
+
+
+## Density ratio at the runway in the flight's air (temp_c is the sea-level temperature, as fdm_node uses it).
+const THIN_SIGMA := 0.875
+
+
+static func field_sigma(p: Node) -> float:
+	var atm := AtmosphereISA.new()
+	atm.qnh_pa = Props.get_f("environment/qnh_pa", AtmosphereISA.P0)
+	atm.delta_t = float(Session.setup.get("temp_c", 15.0)) - 15.0
+	atm.update(float(p.ts._rw.elev))
+	return atm.density / 1.225
 
 
 ## Landing: pitch holds the speed, throttle holds the glide path (what the lesson teaches).
@@ -35,14 +61,17 @@ static func landing(p: Node, dt: float) -> void:
 	var pl: Node = p.pl
 	var pilot := str(p.args.get("pilot", "good"))
 	var rwy_hdg: float = float(p.ts._rw.hdg)
-	Props.set_v("controls/mixture", 1.0)
+	Props.set_v("controls/mixture", best_power_mixture())
 	pl.active = true
 	if s.wow > 0.5 or st.get("td_t", -1.0) >= 0.0:
 		if st.get("td_t", -1.0) < 0.0:
 			st.td_t = p.t
 		var since: float = p.t - st.td_t
 		Props.set_v("controls/throttle", 0.0)
-		pl.pitch_tgt = clampf(4.0 - since * 1.5, 0.0, 4.0)  # let the nose down gently
+		# let the nose down gently, to the runway's own slope (Leh 07 climbs about 3 %: level would push the nose wheel in)
+		var slope := rad_to_deg(atan2(Props.get_f("fdm/vs_mps"), maxf(Props.get_f("fdm/groundspeed_mps"), 5.0))) if s.wow > 0.5 else 0.0
+		var up := maxf(slope, 0.0)
+		pl.pitch_tgt = clampf(4.0 - since * 1.5, up * 2.0, 4.0 + up)  # uphill: the nose wheel stays light (the POH's back pressure)
 		pl.roll_tgt = 0.0
 		pl.hdg_tgt = rwy_hdg
 		var short_field := bool(LandingAids.targets(p).stop)  # graded on the stop: flaps up, brakes once the wheels are firm
@@ -53,6 +82,9 @@ static func landing(p: Node, dt: float) -> void:
 		Props.set_v("controls/brake_right", b)
 		return
 	pl.roll_tgt = pl.bank_for_track(rwy_hdg - clampf(s.cross * 0.15, -25.0, 25.0), 15.0)
+	var leg := OffsetLeg.track(Session.setup.get("air_offset", {}), rwy_hdg, s.along, s.cross, Props.get_f("fdm/groundspeed_mps"))
+	if not is_nan(leg):  # an offset start (the valley into Leh): the leg to the join point, then the turn onto the line
+		pl.roll_tgt = pl.bank_for_track(leg, 20.0)
 	# crosswind: crab down final, then from 60 ft wing low: rudder lines the nose up with the runway, bank into the wind
 	# stops the sideways drift (drift + = to the right -> bank left) and walks back to the centreline
 	pl.air_rudder = s.agl < 80.0 and s.along > -300.0  # over the runway environment, not over trees short of it
@@ -118,7 +150,7 @@ static func landing(p: Node, dt: float) -> void:
 		h_err -= clampf(Units.ft_to_m(float(s.get("hat", 0.0)) - float(s.agl)), 0.0, 20.0) * 0.5 * fade
 	# thin air needs more power than the sea-level 0.28 holds: an integral on the height error (--ti=<gain>, default on for the mountain strip)
 	# (and, in the sink and gusts of the strip, a stronger answer to the height and sink-rate errors: --hk, --vk)
-	var strip := Session.training == "strip_aamby"
+	var strip := field_sigma(p) < THIN_SIGMA  # thin air at the field (Aamby Valley 0.86, Leh 0.74; Pune's hot afternoon 0.89)
 	var ti_gain := float(p.args.get("ti", 0.0008 if strip else 0.0))
 	var k_h := float(p.args.get("hk", 0.006 if strip else (0.008 if dist < 1000.0 else 0.004)))  # the path loop stiffens in close, where the gusts' nose-down hurts most
 	var vk := float(p.args.get("vk", 0.15 if strip else 0.06))

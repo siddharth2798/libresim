@@ -211,6 +211,9 @@ def main_corridor(region, workers):
             "proj": c.WORLD_PROJ, "tile_n": c.TILE_N, "tile_size_m": c.TILE_SIZE,
             "dem_res_m": c.DEM_RES, "h_scale": c.H_SCALE, "h_offset": c.H_OFFSET,
             "img_n": c.IMG_N, "img_min_level": img_level, "levels": levels}
+    if R.meta_path(region).exists():  # a far region's own coarse ring (40_region_outer.py) stays
+        meta["levels"] += [L for L in R.load_meta(region)["levels"] if L["level"] >= 3]
+        meta.update({k: v for k, v in R.load_meta(region).items() if k == "outer_box"})
     for bit, d, ext in ((R.F_IMG, "img", "dds"), (R.F_LC, "lc", "r8.gz")):  # keep 03/11 output flagged
         R.set_flag(meta, bit, lambda lv, tx, ty: lv >= img_level and
                    (R.T / d / str(lv) / f"{tx}_{ty}.{ext}").exists())

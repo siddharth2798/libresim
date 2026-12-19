@@ -37,6 +37,22 @@ static func normal_force(wheel: bool, k: float, c: float, depth: float, vz: floa
 	return maxf(spring + (c * vz + cq * vz * absf(vz)) * clampf(depth / DAMP_RAMP, 0.0, 1.0), 0.0)
 
 
+## How fast the ground's "down" coordinate changes under a contact moving at v_h (m/s, NED): rolling up a slope the surface
+## rises to meet the wheel. The strut's damper must see the speed into the surface, not the vertical speed: Leh's runway
+## climbs 3 %, and at 55 kt the wheels rise 0.9 m/s; read as a strut extending, the damper pulled the Cessna down until its
+## propeller struck. The sample is GROUND_RATE_M ahead (exact: added in 64 bits to the contact's own position).
+const GROUND_RATE_M := 2.0
+
+
+static func ground_rate(ground_h: Callable, p: Vector3, gd: float, v_h: Vector2) -> float:
+	var sp := v_h.length()
+	if sp < 0.5:
+		return 0.0
+	var d := v_h / sp * GROUND_RATE_M
+	var gd2: float = -ground_h.call(float(p.x) + d.x, float(p.y) + d.y)
+	return (gd2 - gd) / GROUND_RATE_M * sp
+
+
 ## Braking friction in rain. Heavy rain (precip 1) stretches a stop to about 1.8 times the dry distance.
 static func brake_mu(dry: float, precip: float) -> float:
 	return dry / lerpf(1.0, 1.8, clampf(precip, 0.0, 1.0))
@@ -187,8 +203,9 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 		if c.wheel:
 			wow = true
 		var v_c := r_bn * (v_b + w_b.cross(r_b))  # contact point velocity, NED
-		var n := normal_force(c.wheel, c.k, c.c, depth, v_c.z, c.cq)
-		info[c.name] = {"depth": depth, "vz": v_c.z, "force": n, "n": p.x, "e": p.y}
+		var vz := v_c.z - ground_rate(ground_h, p, gd, Vector2(v_c.x, v_c.y))  # into the surface, not into the level
+		var n := normal_force(c.wheel, c.k, c.c, depth, vz, c.cq)
+		info[c.name] = {"depth": depth, "vz": vz, "force": n, "n": p.x, "e": p.y}
 		# wheel heading in the horizontal plane
 		var fwd := r_bn * Vector3(1, 0, 0)
 		if c.wheel and c.steer > 0.0:

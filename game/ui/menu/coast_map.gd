@@ -26,10 +26,24 @@ static func px(lon: float, lat: float) -> Vector2:
 	return Vector2((lon - LON_0) * 0.966 * K + 6.0, (LAT_0 - lat) * K)
 
 
+## A region's outline in map pixels; a region with "inset": [x, y, w, h] (Ladakh, 1,700 km north) fills that box instead.
+static func outline_px(r: Dictionary) -> PackedVector2Array:
+	var ll: Array = r.outline
+	if not r.has("inset"):
+		return PackedVector2Array(ll.map(func(p): return px(float(p[0]), float(p[1]))))
+	var lons: Array = ll.map(func(p): return float(p[0]))
+	var lats: Array = ll.map(func(p): return float(p[1]))
+	var lo := Vector2(lons.min(), lats.min())
+	var span := Vector2(maxf(lons.max() - lo.x, 1e-6), maxf(lats.max() - lo.y, 1e-6))
+	var b: Array = r.inset
+	return PackedVector2Array(ll.map(func(p): return Vector2(float(b[0]) + (float(p[0]) - lo.x) / span.x * float(b[2]),
+		float(b[1]) + (lo.y + span.y - float(p[1])) / span.y * float(b[3]))))
+
+
 func _draw() -> void:
 	draw_style_box(MenuTheme.box(ScenicTheme.MAP_SEA, 12, ScenicTheme.LINE, 0.0), Rect2(Vector2.ZERO, SIZE))
 	for r in SceneryRegions.all():
-		var pts := PackedVector2Array((r.outline as Array).map(func(p): return px(float(p[0]), float(p[1]))))
+		var pts := outline_px(r)
 		var st := str(states.get(r.id, ""))
 		var tone: Color = {"on": ScenicTheme.ACCENT, "ok": ScenicTheme.OK, "half": ScenicTheme.ACCENT}.get(st, Color.WHITE)
 		draw_colored_polygon(pts, Color(tone, {"on": 0.75, "ok": 0.6, "half": 0.32}.get(st, 0.10)))
@@ -41,6 +55,9 @@ func _draw() -> void:
 			else:
 				draw_line(a, b, Color(tone, 0.9), 1.2, true)
 	var font := ScenicTheme.font("regular")
+	for r in SceneryRegions.all().filter(func(q): return q.has("inset")):  # far off the coast: its name under its box
+		var b: Array = r.inset
+		draw_string(font, Vector2(float(b[0]), float(b[1]) + float(b[3]) + 13.0), str(r.label), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, ScenicTheme.TEXT)
 	for t in SceneryRegions.data().towns:
 		var p := px(float(t[1]), float(t[2]))
 		var w := font.get_string_size(str(t[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x

@@ -129,7 +129,8 @@ func _pitch(s: Dictionary, dt: float) -> void:
 		if s.ra < 400.0:  # nearer the ground the path error counts less
 			g_tgt = -State.PATH_DEG - clampf(s.dev_ft * P.dev_k * 0.5, -1.0, 1.0)
 	else:
-		var vs_tgt := -maxf(P.fl_min, P.fl_tau * s.ra)  # fpm: the ground comes up, the sink goes down
+		# fpm: the ground comes up, the sink goes down; the sink is into the runway's surface (an uphill runway: Leh 07 rises 3 %)
+		var vs_tgt := -maxf(P.fl_min, P.fl_tau * s.ra) + float(s.get("rise_fpm", 0.0))
 		g_tgt = rad_to_deg(atan2(vs_tgt * 0.3048 / 60.0, maxf(s.gs * 0.514444, 1.0)))
 		kp = P.f_kp
 		ki = P.f_ki

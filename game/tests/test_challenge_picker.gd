@@ -126,8 +126,8 @@ func test_the_a320_is_offered_on_exactly_pune_mumbai_and_the_light_aamby_strip()
 		if "a320" in ChallengeFit.eligible(c):
 			ids.append(str(c.id))
 	ids.sort()
-	if ids != ["ils_mumbai_night", "strip_aamby", "xwind_pune"]:
-		return "the A320 may fly exactly xwind_pune, ils_mumbai_night and strip_aamby, the fit check says %s" % [ids]
+	if ids != ["ils_mumbai_night", "strip_aamby", "valley_leh", "xwind_pune"]:
+		return "the A320 may fly exactly xwind_pune, ils_mumbai_night, strip_aamby and valley_leh, the fit check says %s" % [ids]
 	var via_catalog: Array = ChallengeCatalog.for_aircraft("a320").map(func(c): return str(c.id))
 	via_catalog.sort()
 	if via_catalog != ids:
@@ -145,8 +145,8 @@ func test_the_caravan_is_offered_on_the_strips_the_crosswind_and_the_spot_landin
 		if "c208" in ChallengeFit.eligible(c):
 			ids.append(str(c.id))
 	ids.sort()
-	if ids != ["short_konkan", "spot_juhu", "strip_aamby", "xwind_pune"]:
-		return "the Caravan flies the short strips, the crosswind and the spot landing (not the A320's night ILS): %s" % [ids]
+	if ids != ["short_konkan", "spot_juhu", "strip_aamby", "valley_leh", "xwind_pune"]:
+		return "the Caravan flies the short strips, the crosswind, the spot landing and Leh (not the A320's night ILS): %s" % [ids]
 	for id in ids:  # its own numbers: the stop line and the approach speed come from its performance block, not the Cessna's
 		var mine := ChallengeCatalog.find(id, "c208")
 		var cessna := ChallengeCatalog.find(id, "c172")

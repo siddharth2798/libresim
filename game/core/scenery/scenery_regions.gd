@@ -23,6 +23,16 @@ static func ids() -> Array:
 	return all().map(func(r): return str(r.id))
 
 
+## An add-on region (Ladakh) is not offered on the first start: it comes when a flight that needs it is chosen.
+static func addon(id: String) -> bool:
+	return bool(region(id).get("addon", false))
+
+
+## The regions the first start offers, north to south: all but the add-ons.
+static func offered() -> Array:
+	return ids().filter(func(id): return not addon(id))
+
+
 static func starter() -> String:
 	return str(all().filter(func(r): return r.get("starter", false))[0].id)
 

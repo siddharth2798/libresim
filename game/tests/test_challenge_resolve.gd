@@ -42,8 +42,8 @@ func test_the_catalog_loads_clean_and_once() -> String:
 	var errs := ChallengeCatalog.errors()
 	if not errs.is_empty():
 		return "challenges.json does not validate: %s" % errs[0]
-	if ChallengeCatalog.load_all().size() != 5 or not is_same(ChallengeCatalog.load_all(), ChallengeCatalog.load_all()):
-		return "five challenges, the same list every time (parsed once)"
+	if ChallengeCatalog.load_all().size() != 6 or not is_same(ChallengeCatalog.load_all(), ChallengeCatalog.load_all()):
+		return "six challenges, the same list every time (parsed once)"
 	if not is_same(ChallengeCatalog.find("spot_juhu"), ChallengeCatalog.find("spot_juhu", "c172")):
 		return "find(id, the aircraft it was written for) is the cached challenge"
 	return ""

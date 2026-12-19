@@ -16,7 +16,7 @@ import check_draft  # noqa: E402
 import scenery_pack as sp  # noqa: E402
 
 # a level-0 tile in the middle of each region (7,680 m tiles; south_m in regions.json)
-ROWS = {"mumbai_pune": -3, "konkan_goa": -20, "karnataka": -70, "kerala": -100}
+ROWS = {"leh": 222, "mumbai_pune": -3, "konkan_goa": -20, "karnataka": -70, "kerala": -100}
 
 
 def make_data(d: Path, text="scenery", big=0) -> Path:
@@ -62,6 +62,13 @@ class Pack(unittest.TestCase):
         for region, y in ROWS.items():
             self.assertIn(f"terrain/h/0/0_{y}.r16", s[region])
             self.assertIn(f"buildings/0_{y}.json", s[region])
+
+    def test_ladakh_is_an_add_on_and_never_in_the_starter(self):
+        (self.data / "terrain/h/4").mkdir(parents=True)
+        (self.data / "terrain/h/4/3_14.r16").write_text("coarse tile over Ladakh")
+        s = sp.split(self.data, sp.regions())
+        self.assertEqual(sorted(s["leh"]), sorted(["buildings/0_222.json", "terrain/h/0/0_222.r16", "terrain/h/4/3_14.r16"]))
+        self.assertFalse([f for f in s["mumbai_pune"] if "_222." in f or "3_14" in f])
 
     def test_pack_holds_its_list_licences_and_files_and_nothing_else(self):
         out = self.out("out")

@@ -62,6 +62,11 @@ def test_short_or_non_indian_runway_stays_without_ils_but_real_one_is_kept():
     assert [o["runway"] for o in out] == ["27"], "a real ILS needs no minimum length"
 
 
+def test_no_simulated_ils_where_terrain_blocks_a_straight_in():
+    out, _ = build([runway("VILH", "07", "25", 0.0, 0.0), runway("VAAA", "09", "27", 0.0, 50000.0)], [])
+    assert [o["airport"] for o in out] == ["VAAA", "VAAA"], "Leh gets no invented ILS: its 3 degree path meets the hills"
+
+
 def test_page_without_ils_keeps_simulated():
     out, _ = build([runway("VAAA", "09", "27", 0.0, 0.0)], [], ["VAAA"])
     assert len(out) == 2 and all(o["simulated"] for o in out)

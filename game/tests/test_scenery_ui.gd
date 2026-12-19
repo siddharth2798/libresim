@@ -258,6 +258,9 @@ func test_a_challenge_says_what_it_needs_and_keeps_the_setup() -> String:
 			at = i
 			if chip != "Needs Konkan and Goa":
 				return "chip: %s" % chip
+		elif list[i].id == "valley_leh":
+			if chip != "Needs Ladakh":
+				return "Leh chip: %s" % chip
 		elif chip.begins_with("Needs"):
 			return "%s is in the starter region: %s" % [list[i].id, chip]
 	lm.page._select(at)
@@ -286,8 +289,9 @@ func test_options_list_every_region_with_its_button() -> String:
 	_begin(["mumbai_pune", "kerala"])
 	var t: SceneryTab = _add(SceneryTab.new())
 	var of := func(r: String): return t.rows[r].find_children("*", "Button", true, false).map(func(b): return b.text)
-	if of.call("mumbai_pune") != [] or of.call("kerala") != ["Remove"] or of.call("karnataka") != ["Download"]:
-		return "%s %s %s" % [of.call("mumbai_pune"), of.call("kerala"), of.call("karnataka")]
+	if of.call("mumbai_pune") != [] or of.call("kerala") != ["Remove"] or of.call("karnataka") != ["Download"] or of.call("leh") != ["Download"]:
+		return "%s %s %s %s" % [of.call("mumbai_pune"), of.call("kerala"), of.call("karnataka"), of.call("leh")]
+	# the Ladakh add-on has its own Download, but "everything" is the coast: 250 + 360 MB, not Ladakh's 120 MB too
 	if t.all_btn.text != "Download everything, 610 MB" or t.map.states != {"mumbai_pune": "ok", "kerala": "ok"}:
 		return "%s %s" % [t.all_btn.text, t.map.states]
 	Scenery.queue = ["karnataka", "konkan_goa"]

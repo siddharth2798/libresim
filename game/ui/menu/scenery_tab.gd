@@ -38,7 +38,7 @@ func _ready() -> void:
 	foot.add_theme_constant_override("h_separation", 10)
 	foot.add_theme_constant_override("v_separation", 8)
 	add_child(foot)
-	all_btn = _pill(foot, "", func(): Scenery.get_regions(SceneryRegions.ids()))
+	all_btn = _pill(foot, "", func(): Scenery.get_regions(SceneryRegions.offered()))
 	_pill(foot, "I have the files", _choose_files)
 	_pill(foot, "Show folder", func(): OS.shell_show_in_file_manager(SceneryStore.root()))
 	add_child(MenuTheme.note("Downloads come from github.com, which sees your IP address, and start only when you press a button. Deleting the game does not delete the scenery."))
@@ -85,7 +85,7 @@ func _build() -> void:
 		for b in _col.find_children("*", "Button", true, false):
 			b.grab_focus.call_deferred()
 			break
-	var lacking := SceneryStore.lacking(SceneryRegions.ids()).filter(func(r): return not r in Scenery.queue)
+	var lacking := SceneryStore.lacking(SceneryRegions.offered()).filter(func(r): return not r in Scenery.queue)  # add-ons by their own row only
 	all_btn.visible = lacking.size() > 1
 	all_btn.text = "Download everything, %s" % UpdateFeed.size_text(SceneryStep.bytes_of(lacking))
 	_line.text = line(SceneryStore.used_bytes(), SceneryStore.room_left(), Scenery.state, Scenery.error, _asked_files)
@@ -117,7 +117,11 @@ func _progress() -> void:
 		var about := str(SceneryRegions.region(r).about)
 		match st:
 			"installed": row.set_texts(UpdateFeed.size_text(int(SceneryStore.pack(r).bytes)), "on disk", "Installed · always included" if r == SceneryRegions.starter() else "Installed")
-			"missing": row.set_texts(size_, "to download", about)
+			"missing":
+				if SceneryStore.out(r):
+					row.set_texts(size_, "to download", about)
+				else:
+					row.set_texts("", "", "Not out yet: comes with a later version")
 			"waiting": row.set_texts(size_, "comes next", about)
 			"loading": row.set_texts("%d %%" % int(100.0 * Scenery.part(r)), "", _coming(SceneryStore.download_bytes(r)))
 			"unpacking": row.set_texts("%d %%" % int(100.0 * Scenery.part(r)), "", "Unpacking" if Scenery.state == "unpacking" else "Checking")
