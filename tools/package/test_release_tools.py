@@ -152,7 +152,8 @@ class Sign(unittest.TestCase):
         d = json.loads(json.loads((self.gh / "update.json").read_text())["payload"])
         self.assertEqual((d["version"], d["notes"]), (V, ["Softer touchdowns"]))
         self.assertEqual({p["name"]: p["sha256"] for p in d["packages"].values()}, {p["name"]: SHA for p in self.packages})
-        self.assertEqual(len(d["scenery"]["packs"]), 4)
+        published = json.loads((ROOT / "packaging/scenery.json").read_text())["packs"]  # every pack this version uses
+        self.assertEqual(len(d["scenery"]["packs"]), len(published))
         self.assertEqual([c.split()[1] for c in changes], ["upload", "edit"])
         self.assertIn("--draft=false --latest", changes[1])
 
