@@ -5,6 +5,7 @@ extends Node
 
 
 const TIMEOUT := 10.0
+const MAX_BYTES := 2_097_152  # one station's METAR or one forecast point is a few KB; a bigger answer is not one of them
 const AGENT := "libresim/1 (https://github.com/siddharth2798/libresim)"
 
 signal finished(result: Dictionary)
@@ -34,6 +35,7 @@ func start(place: Dictionary, last_dir: float, day: bool, preset: String) -> voi
 func _ask(url: String, key: String, ticket: int) -> void:
 	var http := HTTPRequest.new()
 	http.timeout = TIMEOUT
+	http.body_size_limit = MAX_BYTES
 	add_child(http)
 	http.request_completed.connect(func(result, code, _headers, body):
 		if ticket != _ticket:
