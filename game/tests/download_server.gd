@@ -11,7 +11,9 @@ var pace_ms := 0  # pause after every STEP
 var cut := 0  # hang up after this many bytes, once
 var silent := 0  # say nothing to this many requests
 var code := 0  # answer every request with this instead
+var reply := ""  # answer the file with this text (200, no Range needed), as the release list is
 var asked: Array[String] = []  # the Range of every request for the file
+var hosts: Array[String] = []  # the Host header of every request
 var port := 0
 var _tcp := TCPServer.new()
 var _thread := Thread.new()
@@ -50,8 +52,12 @@ func _serve(c: StreamPeerTCP) -> void:
 			return
 		text += c.get_utf8_string(c.get_available_bytes()) if c.get_available_bytes() > 0 else ""
 		OS.delay_msec(1)
+	hosts.append(text.get_slice("Host: ", 1).get_slice("\r\n", 0))
 	if text.begins_with("GET /moved"):
 		_say(c, "HTTP/1.1 302 Found\r\nLocation: /file\r\nContent-Length: 0\r\n\r\n")
+		return
+	if reply != "":
+		_say(c, "HTTP/1.1 %d OK\r\nContent-Length: %d\r\n\r\n%s" % [code if code > 0 else 200, reply.to_utf8_buffer().size(), reply])
 		return
 	var span := text.get_slice("bytes=", 1).get_slice("\r\n", 0)
 	asked.append(span)

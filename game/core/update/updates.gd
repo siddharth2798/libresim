@@ -24,6 +24,7 @@ var note := ""  # what the last check found, for Options
 var rolled_back := ""  # the version that did not start, told once
 var on_quit := false  # "When I quit"
 var _dl: UpdateDownload
+var _check: FeedFetch
 var _new := ""
 var _handed := false
 var _task := -1
@@ -128,16 +129,14 @@ func check(by_hand := false) -> void:
 	if by_hand:
 		_put("skip", "")
 	_set_state("checking")
-	var h := HTTPRequest.new()
-	h.timeout = UpdateFeed.CHECK_S
-	h.body_size_limit = UpdateFeed.MAX_BYTES
-	add_child(h)
-	h.request_completed.connect(func(result, code, _headers, body: PackedByteArray):
-		h.queue_free()
-		_checked(result, code, body.get_string_from_utf8()))
-	if h.request(url, ["User-Agent: libresim"]) != OK:  # no version, no id: GitHub sees an address and a time
-		h.queue_free()
-		_checked(-1, 0, "")
+	_check = FeedFetch.new()  # no version, no id: GitHub sees an address and a time. Every address of its server is tried.
+	_check.start(url, _check_done)
+
+
+func _check_done(out: Dictionary) -> void:
+	_check.stop()
+	_check = null
+	_checked(int(out.result), int(out.code), str(out.body))
 
 
 ## `result`: HTTPRequest's, -1 when the request did not start. A failure keeps what was found before and says why.
@@ -294,5 +293,7 @@ func _notification(what: int) -> void:
 
 
 func _exit_tree() -> void:
+	if _check != null:
+		_check.stop()
 	if _task >= 0:
 		WorkerThreadPool.wait_for_task_completion(_task)

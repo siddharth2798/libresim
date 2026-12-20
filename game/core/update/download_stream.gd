@@ -1,8 +1,8 @@
 class_name DownloadStream
 extends RefCounted
 ## One file of a download, from the byte it stopped at to its end, then its SHA-256, on a thread of its own. It is one
-## request over one connection that stays open: a server address that does not answer (project setting
-## network/limits/tcp/connect_timeout_seconds) is then waited for once, not again for every few megabytes. What arrives is
+## request over one connection that stays open: a server address that does not answer (HostConnect gives it EACH_S, then
+## tries the server's next address) is then waited for once, not again for every few megabytes. What arrives is
 ## written to <path>.part at once, so stopping loses nothing. UpdateDownload owns it and looks at `done` and `checking`
 ## while it runs (written by the thread, only read outside it); it never makes a second one before this one has ended.
 
@@ -107,17 +107,13 @@ func _fetch() -> String:
 	var url := _url
 	for _hop in HOPS:
 		var at := split(url)
-		var http := HTTPClient.new()
-		http.read_chunk_size = CHUNK
-		if http.connect_to_host(at.host, at.port, TLSOptions.client() if at.tls else null) != OK \
-				or not _wait(http, [HTTPClient.STATUS_RESOLVING, HTTPClient.STATUS_CONNECTING], CONNECT_S) \
-				or http.get_status() != HTTPClient.STATUS_CONNECTED \
-				or http.request(HTTPClient.METHOD_GET, at.path, ["User-Agent: libresim", "Range: bytes=%d-%d" % [done, _size - 1]]) != OK \
-				or not _wait(http, [HTTPClient.STATUS_REQUESTING], _stall) or not http.has_response():
+		var http := HostConnect.get_reply(at, ["User-Agent: libresim", "Range: bytes=%d-%d" % [done, _size - 1]], func(): return _stop, CONNECT_S, _stall)
+		if http == null:  # no address of the server answered
 			return LOST
+		http.read_chunk_size = CHUNK
 		var code := http.get_response_code()
 		if code in [301, 302, 303, 307, 308]:
-			url = follow(url, _location(http))
+			url = follow(url, location(http))
 			if url == "":
 				return LOST
 			continue
@@ -127,18 +123,7 @@ func _fetch() -> String:
 	return LOST
 
 
-## Until the client has left these states; false when that takes too long or it was stopped.
-func _wait(http: HTTPClient, states: Array, limit: float) -> bool:
-	var end := Time.get_ticks_msec() + int(1000.0 * limit)
-	while http.get_status() in states:
-		if _stop or Time.get_ticks_msec() > end:
-			return false
-		http.poll()
-		OS.delay_msec(NAP_MS)
-	return true
-
-
-static func _location(http: HTTPClient) -> String:
+static func location(http: HTTPClient) -> String:
 	for h in http.get_response_headers():  # read once: Godot forgets them after that
 		if h.to_lower().begins_with("location:"):
 			return h.substr(9).strip_edges()
