@@ -13,6 +13,7 @@
   <launchable type="desktop-id">org.freesim.FreeSim.desktop</launchable>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.4.0" date="2026-12-20"/>
     <release version="0.2.2" date="2026-12-18"/>
     <release version="0.2.1" date="2026-12-17"/>
     <release version="0.2.0" date="2026-12-17"/>
