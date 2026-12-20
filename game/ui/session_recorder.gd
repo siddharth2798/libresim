@@ -103,9 +103,14 @@ func stop() -> void:
 	var can_mp4 := want_mp4 and ffmpeg_available()
 	text = saved_text(path, want_mp4, can_mp4)
 	if can_mp4:
-		var mp4 := path.get_basename() + ".mp4"
-		var cmd := "ffmpeg -loglevel error -y -i '%s' -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k '%s' && rm '%s'" % [path, mp4, path]
-		OS.create_process("sh", ["-c", cmd])
+		OS.create_process("/bin/sh", convert_args(path, path.get_basename() + ".mp4"))
+
+
+## Arguments of /bin/sh for the MKV-to-MP4 conversion (pure, tested). The paths go in as the script's $1 and $2, never
+## into its text: a folder name with a quote in it cannot end the string and run as a command.
+static func convert_args(mkv: String, mp4: String) -> PackedStringArray:
+	var script := "ffmpeg -nostdin -loglevel error -y -i \"$1\" -c:v libx264 -preset veryfast -crf 22 -pix_fmt yuv420p -c:a aac -b:a 160k \"$2\" && rm -f -- \"$1\""
+	return PackedStringArray(["-c", script, "libresim-mp4", mkv, mp4])
 
 
 ## The line shown when a recording stops (pure). MP4 wanted but ffmpeg missing or broken: say the file stays MKV and why

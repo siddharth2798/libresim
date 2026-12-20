@@ -718,6 +718,14 @@ Godot keeps your files in a folder written as `user://` in this document:
 
 Recordings go to `recordings/` in the game folder, or to this folder when the game's own folder is read-only.
 
+**Files from other people.** A save, a plan or a livery preset may come from someone else, so none of them can run anything or reach outside its folder (`tests/test_security.gd`):
+- Loading a save keeps this computer's recording settings (`Situation.LOCAL_KEYS`: record, its folder, size, rate, MP4). The save's own are ignored.
+- Saved property values are plain data: text that would make an object or load a file (`Situation.UNSAFE_VAR`) is dropped, not parsed.
+- Save names are files of the saves folder only (`SituationStore.plain`).
+- The MP4 conversion passes the paths to the shell as `$1` and `$2` (`SessionRecorder.convert_args`). A quote in a folder name can no longer run a command.
+- Scenery pack lists may only name paths below `data/` (`SceneryStore.rel_ok`). The update list's packs must name a region the game knows.
+- Updates take only a release list signed with the release key, and every file must match its SHA-256 ([Making a release](#making-a-release)). Live-weather answers are capped at 2 MB.
+
 ## 5. Developer reference
 
 Paths in this section are inside `game/` unless they start with `tools/`, `docs/`, `data/` or `third_party/`. `godot` stands for `~/.local/bin/godot`. Pass `--audio-driver Dummy` on every command that starts Godot for a test or a probe; it keeps the game silent.

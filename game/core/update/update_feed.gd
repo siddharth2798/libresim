@@ -84,7 +84,7 @@ static func plan(d: Dictionary, kind: String, have: Dictionary) -> Dictionary:
 static func _packs(d: Dictionary) -> Array:
 	var sc = d.get("scenery", {})
 	var l = sc.get("packs", []) if sc is Dictionary else []
-	return (l as Array).filter(func(p): return p is Dictionary and p.get("region") is String and p.get("files") is Array and SceneryStore.id_ok(str(p.get("id", "")))) if l is Array else []
+	return (l as Array).filter(func(p): return p is Dictionary and str(p.get("region", "")) in SceneryRegions.ids() and p.get("files") is Array and SceneryStore.id_ok(str(p.get("id", "")))) if l is Array else []
 
 
 ## Why a check did not get the release list, for Options > Internet: `result` is HTTPRequest's (-1: the request did not start),

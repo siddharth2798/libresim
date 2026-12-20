@@ -210,6 +210,8 @@ static func merge(region: String) -> String:
 	_infos = {}
 	var wanted := {}
 	var made := {}
+	if not new.files.all(rel_ok):
+		return "The scenery is not complete."
 	for rel in new.files:
 		wanted[rel] = true
 		var src := from.path_join("data").path_join(rel)
@@ -224,7 +226,7 @@ static func merge(region: String) -> String:
 		if DirAccess.rename_absolute(src, dst) != OK:
 			return "The scenery could not be saved."
 	for rel in old.get("files", []):
-		if not wanted.has(rel):
+		if not wanted.has(rel) and rel_ok(rel):
 			DirAccess.remove_absolute(data_dir().path_join(str(rel)))
 	DirAccess.make_dir_recursive_absolute(root().path_join("packs"))
 	if DirAccess.rename_absolute(from.path_join("packs/%s.json" % region), _list_path(region)) != OK:
@@ -251,8 +253,15 @@ static func remove(region: String) -> void:
 	DirAccess.remove_absolute(_list_path(region))
 	_infos = {}
 	for rel in d.get("files", []):
-		if not str(rel).contains(".."):
+		if rel_ok(rel):
 			DirAccess.remove_absolute(data_dir().path_join(str(rel)))
+
+
+## A path a pack list may name: below data/, written with "/", never absolute and never climbing out of it.
+static func rel_ok(rel: Variant) -> bool:
+	if not rel is String or rel == "" or rel.begins_with("/") or rel.contains("\\") or rel.contains(":"):
+		return false
+	return not rel.split("/").has("..")
 
 
 ## Deletes a folder with everything in it. Only ever below user://updates or a scenery folder.

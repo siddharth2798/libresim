@@ -32,7 +32,7 @@ static func write(d: Dictionary, name: String, thumb: Image = null) -> String:
 
 static func read(file: String) -> Dictionary:
 	var path := folder() + file + ".json"
-	if not FileAccess.file_exists(path):
+	if not plain(file) or not FileAccess.file_exists(path):
 		return {}
 	var d = JSON.parse_string(FileAccess.get_file_as_string(path))
 	return d if d is Dictionary else {}
@@ -61,9 +61,16 @@ static func list() -> Array:
 
 
 static func delete(file: String) -> void:
+	if not plain(file):
+		return
 	for ext in [".json", ".png"]:
 		if FileAccess.file_exists(folder() + file + ext):
 			DirAccess.remove_absolute(folder() + file + ext)
+
+
+## A file of the saves folder itself: no folder part, nothing that climbs out of it (a name can come from the command line).
+static func plain(file: String) -> bool:
+	return file != "" and not file.contains("/") and not file.contains("\\") and not file.contains("..") and not file.contains(":")
 
 
 static func file_name(name: String) -> String:

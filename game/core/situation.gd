@@ -11,6 +11,10 @@ const QUICK := "quicksave"
 ## Props saved with a situation (everything else is recomputed by the modules each tick).
 const PROP_PREFIXES := ["controls/", "failures/", "weather/", "instruments/", "systems/", "fuel/",
 	"engine/", "fdm/", "atmosphere/", "environment/", "atc/", "engines/", "ap/", "apu/", "fcu/", "hyd/"]
+## Setup keys that belong to this computer, not to a flight: loading a save keeps the current ones.
+const LOCAL_KEYS := ["record", "record_dir", "record_height", "record_fps", "record_mp4"]
+## Words of var_to_str's text that make objects or load files (core/situation.gd _dec refuses them).
+const UNSAFE_VAR := ["Object(", "Resource(", "ExtResource(", "SubResource(", "Callable(", "Signal("]
 
 ## Set by the start screen's saves page; world/flight.gd loads it at the end of _ready.
 static var pending_load := ""
@@ -101,7 +105,9 @@ static func apply(root: Node, d: Dictionary) -> String:
 	FailureCatalog.clear_all()
 	var props := {}
 	for k in d.props:
-		props[k] = _dec(d.props[k])
+		var v: Variant = _dec(d.props[k])
+		if typeof(v) != TYPE_NIL:
+			props[k] = v
 	FuelSystem.migrate_props(props)  # a save with the old fuel selector OFF
 	Props.restore(props)
 	for k in ["weather/convection", "weather/storms"]:  # saved before the cloud physics: none
@@ -165,9 +171,13 @@ static func _settle_on_terrain(f: FDM, d: Dictionary) -> void:
 
 
 ## The saved flight's setup, including livery, over the current defaults. A save from before `air_custom` is marked.
+## Keys of this computer (LOCAL_KEYS) stay as they are: a save may come from someone else, and its folder must not become
+## the one recordings are written to, opened or converted in.
 static func apply_setup(saved: Dictionary) -> void:
 	var setup: Dictionary = Session.DEFAULT.duplicate(true)
 	setup.merge(saved, true)
+	for k in LOCAL_KEYS:
+		setup[k] = Session.setup.get(k, Session.DEFAULT.get(k))
 	if not saved.has("air_custom"):
 		Session.legacy_air_custom(setup)
 	setup.route = RouteSetup.repair(setup.route)
@@ -250,7 +260,13 @@ static func _enc(v: Variant) -> Variant:
 	return {"$var": var_to_str(v)}
 
 
+## str_to_var makes objects and loads resources when the text names them; a save holds plain values only, so such a
+## value is dropped (null) before it is parsed.
 static func _dec(v: Variant) -> Variant:
 	if v is Dictionary and v.has("$var"):
-		return str_to_var(v["$var"])
+		var s := str(v["$var"])
+		for word in UNSAFE_VAR:
+			if s.contains(word):
+				return null
+		return str_to_var(s)
 	return v
