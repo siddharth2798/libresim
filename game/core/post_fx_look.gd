@@ -62,11 +62,23 @@ static func exhaust_heat(running: bool, egt_k: float, kind_k: float) -> float:
 	return clampf(smoothstep(450.0, 900.0, egt_k) * kind_k, 0.0, 1.0)
 
 
-## Lens rain target 0..1 (drops build up and dry off around it, see the driver). Outside views only.
+## How much exhaust shimmer shows through the weather, 0..1: none in rain or murk, where hot gas barely distorts a
+## low-contrast background. It also keeps the shimmer off where the volumetric fog is thick: the shimmer redraws the
+## screen copy taken before VfogComposite adds that fog, so in a monsoon it painted bright fog-free puffs behind the engines.
+static func exhaust_clear(rain: float, visibility_m: float) -> float:
+	return (1.0 - smoothstep(0.05, 0.3, rain)) * smoothstep(3000.0, 8000.0, visibility_m)
+
+
+## Lens rain target 0..LENS_MAX (drops build up and dry off around it, see the driver). Outside views only, and only
+## with the opt-in "lens_drops" option: a chase camera on a real aircraft sees rain as faint streaks, not a wet lens.
+## Capped at LENS_MAX (it used to reach 1.0, a screen full of drops).
+const LENS_MAX := 0.55
+
+
 static func lens_rain(view: int, rain: float, in_cloud: bool) -> float:
 	if not PostFxRules.lens_rain_wanted(view):
 		return 0.0
-	return clampf(rain * 1.2 + (0.25 if in_cloud else 0.0), 0.0, 1.0)
+	return clampf(rain * 0.7 + (0.15 if in_cloud else 0.0), 0.0, LENS_MAX)
 
 
 ## Depth of field around the aircraft at `focus_m` (camera distance): {near_end, near_len, far_start, far_len, amount}.

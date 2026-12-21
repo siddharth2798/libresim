@@ -15,12 +15,17 @@ const DAMP_RAMP := 0.03  # m: damping builds up over the first 3 cm of compressi
 const OLEO_GIVE := 0.82  # share of the spring a wheel does not return while the leg is extending
 const OLEO_V := 0.35  # m/s of extension at which that give is complete; a slow rise (takeoff) keeps the spring
 const BRAKE_MU := 0.45  # effective max braking friction, dry asphalt (tyre + anti-skid-free brakes)
-# Static hold of a braked wheel that has stopped (the V_SAT ramp alone gives no force at zero speed, so a parked
-# aircraft crept under slope, idle thrust or wind): the tyre is pinned by a spring-damper to where it stopped, up to
-# the static limit mu * N (the spring reaches it after HOLD_D of displacement); beyond that, or with the brake off, it slips.
-const HOLD_BRAKE := 0.5  # brake demand above which a stopped wheel is held (the pushback tug stalls above it too)
-const HOLD_V := 0.05  # m/s: contact speed below which a braked wheel latches
+# Static hold of a wheel that has stopped (the V_SAT ramp alone gives no force at zero speed, so a parked aircraft crept
+# under slope, idle thrust or wind): the tyre is pinned by a spring-damper to where it stopped, up to the static limit
+# mu * N (the spring reaches it after HOLD_D of displacement); beyond that it slips. Along the wheel mu is its braked
+# friction, for an unbraked wheel its rolling resistance (mu_roll). A wheel latches once it is inside both friction ramps
+# (|v_long| < V_SAT_LONG, |v_lat| < V_SAT_LAT): there the hold's damper gives the ramp's own force, so the switch is
+# seamless, and a force below the limit then stops it dead (Coulomb friction). Before, an unbraked wheel never latched and
+# a braked one only below 0.05 m/s, so a force a little under the limit balanced the ramp at a steady creep: an airliner at
+# idle thrust rolled on at 0.2-0.4 m/s for minutes after stopping, its ground speed flickering between 0 and 1 kt.
+const HOLD_BRAKE := 0.5  # brake demand above which the pushback tug stalls
 const HOLD_D := 0.02  # m of tyre displacement at which the hold reaches the friction limit
+const HOLD_C_MIN := 0.4  # least damping of a held tyre along the wheel, N per N of load per m/s (an unbraked one)
 
 
 ## Upward force of one contact. Compression is the published spring and damper (the damper eases in over
@@ -62,8 +67,10 @@ static func brake_mu(dry: float, precip: float) -> float:
 ## "brake_group" LEFT / RIGHT / BOTH picks which brake pedal slows a wheel.
 var contacts: Array = []  # {name, wheel, role, pos, k, c, mu_s, mu_d, mu_roll, steer, brake}
 var steer_cmd := 0.0  # -1..1 (right pedal positive)
-var brake_left := 0.0
+var brake_left := 0.0  # toe brakes (pedals) 0..1
 var brake_right := 0.0
+var park_left := 0.0  # parking brake 0..1 on the left / right brake group: brakes the wheels, not the pedals
+var park_right := 0.0
 var wow := false  # weight on wheels
 var compression := {}  # name -> m
 var info := {}  # name -> {depth, vz (NED, + down), force, n, e} for the damage model
@@ -162,13 +169,27 @@ func _castor_angle(c: Dictionary, ang: float, v_body: Vector3, n: float) -> floa
 	return clampf(travel - off, -c.castor, c.castor)
 
 
-## Brake demand 0..1 of a wheel's brake group (1 = left pedal, 2 = right, 3 = either).
+## The pilot's brakes (FdmNode): toe brakes and the parking brake are separate inputs; a failed brake (failures/brake_*)
+## gives nothing from either.
+func set_brakes(pedal_l: float, pedal_r: float, park: float, fail_l := false, fail_r := false) -> void:
+	brake_left = 0.0 if fail_l else pedal_l
+	brake_right = 0.0 if fail_r else pedal_r
+	park_left = 0.0 if fail_l else park
+	park_right = 0.0 if fail_r else park
+
+
+## Brake demand 0..1 of a wheel's brake group (1 = left, 2 = right, 3 = either): the pedal or the parking brake.
 func _brake_input(group: int) -> float:
 	match group:
-		1: return brake_left
-		2: return brake_right
-		3: return maxf(brake_left, brake_right)
+		1: return maxf(brake_left, park_left)
+		2: return maxf(brake_right, park_right)
+		3: return maxf(maxf(brake_left, park_left), maxf(brake_right, park_right))
 	return 0.0
+
+
+## Brake demand of the left / right wheels whatever moves it (pedals, parking brake): the pushback tug stalls on it.
+func brake_demand() -> float:
+	return maxf(_brake_input(1), _brake_input(2))
 
 
 ## Braking friction coefficient of a wheel at demand b.
@@ -231,7 +252,7 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 			mu_lat = c.mu_d
 		var fl := -clampf(v_long / V_SAT_LONG, -1.0, 1.0) * mu_long * n
 		var fs := -clampf(v_lat / V_SAT_LAT, -1.0, 1.0) * mu_lat * n
-		var hold := _hold(c, b, Vector2(v_c.x, v_c.y), f_h, s_h, v_long, v_lat, mu_long * n, mu_lat * n)
+		var hold := _hold(c, Vector2(v_c.x, v_c.y), f_h, s_h, v_long, v_lat, mu_long * n, mu_lat * n, n)
 		if not hold.is_empty():
 			fl = hold[0]
 			fs = hold[1]
@@ -242,27 +263,35 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 	return [f_total, m_total]
 
 
-## Static hold of a braked, stopped wheel: [long, lat] friction (N) from a spring-damper on the tyre's displacement since it
-## latched, or [] when it is not held (brake off, rolling, or the force needed is beyond static friction: it slips).
+## Static hold of a slow wheel, braked or not: [long, lat] friction (N) from a spring-damper on the tyre's displacement
+## since it latched, or [] when it is not held (outside the friction ramps: rolling or sliding). Each force is capped at its
+## limit (lim_long braked friction or rolling resistance, lim_lat side grip: what the ramp gives at full slip); beyond it the
+## tyre slips and its anchor slides along, so a push above the limit moves it against that friction and out of the ramp.
+## A castoring wheel (the C172's nose wheel) is held along its heading only: sideways it swivels, so it keeps the ramp
+## (pinned sideways, it stopped the pivot turn on one brake).
 ## The displacement is integrated from the contact velocity (64-bit-safe, unaffected by teleports or the floating origin).
-## Stiffness mu N / HOLD_D and damping mu N / V_SAT: about 15 rad/s with damping ratio 0.6, whatever the aircraft's weight,
-## far inside the stability limit of the 240 Hz sub-step.
-func _hold(c: Dictionary, b: float, v_h: Vector2, f_h: Vector2, s_h: Vector2, v_long: float, v_lat: float,
-		lim_long: float, lim_lat: float) -> Array:
-	if not c.wheel or c.brake == 0 or b <= HOLD_BRAKE or step_dt <= 0.0:
+## Stiffness mu N / HOLD_D; damping mu N / V_SAT, at least HOLD_C_MIN x N along the wheel: braked about 15 rad/s with
+## damping ratio 0.6, rolling (mu 0.02) about 3 rad/s, ratio 0.6; whatever the aircraft's weight, inside the stability
+## limit of the 240 Hz sub-step. `n`: the wheel's load (N).
+func _hold(c: Dictionary, v_h: Vector2, f_h: Vector2, s_h: Vector2, v_long: float, v_lat: float,
+		lim_long: float, lim_lat: float, n: float) -> Array:
+	if not c.wheel or step_dt <= 0.0 or absf(v_long) >= V_SAT_LONG or absf(v_lat) >= V_SAT_LAT:
 		_held.erase(c.name)
 		return []
-	if not _held.has(c.name):
-		if v_h.length() >= HOLD_V:
-			return []
-		_held[c.name] = Vector2.ZERO
-	var d: Vector2 = _held[c.name] + v_h * step_dt
+	var d: Vector2 = _held.get(c.name, -v_h * step_dt) + v_h * step_dt  # latching: no spring yet, the damper is the ramp
+	var k_long := lim_long / HOLD_D
+	var k_lat := lim_lat / HOLD_D
+	var c_long := maxf(lim_long / V_SAT_LONG, HOLD_C_MIN * n)
+	var c_lat := lim_lat / V_SAT_LAT
 	var dl := d.dot(f_h)
-	var ds := d.dot(s_h)
-	var fl := -(lim_long / HOLD_D * dl + lim_long / V_SAT_LONG * v_long)
-	var fs := -(lim_lat / HOLD_D * ds + lim_lat / V_SAT_LAT * v_lat)
-	if absf(fl) > lim_long or absf(fs) > lim_lat:  # more than static friction: the tyre breaks away
-		_held.erase(c.name)
-		return []
-	_held[c.name] = d
+	var ds := d.dot(s_h) if c.get("castor", 0.0) <= 0.0 else 0.0  # a castoring wheel swivels: no side anchor, the ramp
+	var fl := -(k_long * dl + c_long * v_long)
+	var fs := -(k_lat * ds + c_lat * v_lat)
+	if absf(fl) > lim_long:  # slipping along the wheel: the limit, the anchor follows
+		fl = signf(fl) * lim_long
+		dl = (-fl - c_long * v_long) / k_long if k_long > 0.0 else 0.0
+	if absf(fs) > lim_lat:
+		fs = signf(fs) * lim_lat
+		ds = (-fs - c_lat * v_lat) / k_lat if k_lat > 0.0 else 0.0
+	_held[c.name] = f_h * dl + s_h * ds
 	return [fl, fs]

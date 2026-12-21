@@ -81,14 +81,13 @@ func _process(dt: float) -> void:
 	# rain velocity relative to the camera, render frame (x east, y up, z south)
 	var w: Vector3 = Props.get_v("environment/wind_ned", Vector3.ZERO)
 	var v := Vector3.ZERO
-	if cam is CameraRig and (cam as CameraRig).mode != CameraRig.Mode.FREE and (cam as CameraRig).aircraft:
+	if cam is CameraRig and (cam as CameraRig).rides_aircraft() and (cam as CameraRig).aircraft:  # a tower / fly-by camera stands still
 		v = (cam as CameraRig).aircraft.fdm_node.fdm.velocity_ned()
 	var rel_ned := Vector3(w.x - v.x, w.y - v.y, RainParticles.FALL * lerpf(0.75, 1.0, rain) - v.z)
 	var rel := Vector3(rel_ned.y, -rel_ned.z, -rel_ned.x)
 	var amb := Color(0.85, 0.87, 0.9) * clampf(Props.get_f("environment/light_level", 1.0) * 1.2, 0.05, 1.2)
-	_rain.update_rain(rain, rel, amb, cam)
 	var cockpit := cam is CameraRig and (cam as CameraRig).mode == CameraRig.Mode.COCKPIT
-	(_rain.draw_pass_1.surface_get_material(0) as ShaderMaterial).set_shader_parameter("near_fade", 2.2 if cockpit else 1.2)
+	_rain.update_rain(rain, rel, amb, cam, not cockpit)  # outside: faint thin streaks, none at the lens (RainParticles.look)
 
 
 ## The sea follows the wind (mean and gust setting): slewed so a wind change builds the sea over about a minute, written

@@ -53,10 +53,14 @@ static func muted() -> bool:
 	return AudioServer.get_driver_name() == "Dummy"
 
 
+## OS speech volume 0..100 for the next say(): SpeechService sets it from the Sound options (AudioSettings.speech_volume).
+var volume := AudioSettings.SPEECH_FULL
+
+
 func say(text: String, voice: String, pitch: float, rate: float, interrupt: bool) -> void:
-	if muted():
+	if muted() or volume <= 0:
 		return
-	DisplayServer.tts_speak(text, voice, 70, pitch, rate, 0, interrupt)
+	DisplayServer.tts_speak(text, voice, clampi(volume, 0, 100), pitch, rate, 0, interrupt)
 
 
 func stop() -> void:

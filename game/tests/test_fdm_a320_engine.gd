@@ -106,12 +106,19 @@ func test_a320_engine_reverse_only_on_the_ground() -> String:
 	e.warm_start(0.2)
 	e.master = true
 	e.on_ground = true
+	e.ground_v = 31.0  # 60 kt over the ground: the whole reverse thrust (reverse_speed_table)
 	e.reverse = 1.0
 	_spin(e, 22.0, 0.0, 30.0)
 	var rev := e.thrust_n
-	print("    reverse (lever -1) on the ground at 30 m/s: %.0f N, deploy %.2f, N1 %.1f %%" % [rev, e.reverser_pos, e.n1 * 100.0])
+	e.ground_v = 0.0  # stopped: the reversed flow is re-ingested, a little push is left
+	_spin(e, DT, 0.0, 0.0)
+	var still := e.thrust_n
+	e.ground_v = 31.0
+	print("    reverse (lever -1) on the ground at 30 m/s: %.0f N, deploy %.2f, N1 %.1f %%; stopped %.0f N" % [rev, e.reverser_pos, e.n1 * 100.0, still])
 	if rev > -15000.0 or rev < -60000.0 or e.reverser_pos < 0.99:
 		return "reverse thrust should be -x, 15-60 kN (got %.0f)" % rev
+	if still > 0.0 or still < 0.2 * rev:
+		return "stopped, full reverse should push back only a little: %.0f N (%.0f N at 60 kt)" % [still, rev]
 	e.reverse = 0.0
 	_spin(e, 12.0, 0.0, 30.0)
 	if e.thrust_n < 0.0 or e.reverser_pos > 0.0:

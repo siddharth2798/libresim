@@ -89,7 +89,7 @@ func _process(dt: float) -> void:
 	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment
 	grade.apply(we.environment if we else null, bool(flags.get("color_grading", false)), PostFxLook.grade(w.el, w.cover, w.rain))
 	_update_shimmer(cam, model, w, near_cut)
-	var target := PostFxLook.lens_rain(view, w.rain, w.in_cloud) if flags.get("lens_rain", false) else 0.0
+	var target := PostFxLook.lens_rain(view, w.rain, w.in_cloud) if flags.get("lens_drops", false) else 0.0  # opt-in
 	_lens_rain = move_toward(_lens_rain, target, dt * (RAIN_WET if target > _lens_rain else RAIN_DRY))
 	if target == 0.0 and not PostFxRules.lens_rain_wanted(view):
 		_lens_rain = 0.0  # cockpit: the outside lens is not in the picture at all

@@ -10,9 +10,11 @@ extends EngineTurbine
 ##   fuel flow = tsfc * |thrust| * sqrt(T / 288.15) (* tsfc_table(mach, density altitude) if given).
 ## Start: the starter (engine_mode IGN/START with master on, or CRANK) spools N2 at jsbsim.n2startrate; above LIGHT_N2 with
 ## fuel it lights and accelerates to idle N2; the starter cuts out at CUTOUT_N2. Reverse: ground only, the reverser takes
-## REVERSER_S to deploy, then N1 goes to the reverse target and thrust is -x. Not running: windmill drag.
+## REVERSER_S to deploy, then N1 goes to the reverse target and thrust is -x, less as the aircraft slows below about 60 kt
+## (reverse_speed_table, Powerplant.reverse_share): it stops the aircraft, it does not drive it backwards. Not running:
+## windmill drag.
 ## Config keys read: thrust_n idle_n1 max_n1 idle_n2 max_n2 rated_n2 tsfc_kg_per_n_s tsfc_table thrust_table
-## idle_thrust_table reverser_loss_table n1_spool_up_rate_table n1_spool_down_rate_table fadec_limits (merged in by
+## idle_thrust_table reverser_loss_table reverse_speed_table n1_spool_up_rate_table n1_spool_down_rate_table fadec_limits (merged in by
 ## PowerUnit) jsbsim{n2startrate} windmill_drag_n.
 
 const LIGHT_N2 := 0.22
@@ -38,6 +40,7 @@ var idle_n2 := 0.594
 var rated_n2 := 0.98
 var crank_rate := 0.0113  # N2 per s
 var _cfg: Dictionary
+var _rev_speed: Dictionary  # reverse_speed_table (Powerplant.reverse_share), {} = none
 var _env := {}  # table context
 var _target_pct := 0.0  # N1 the FADEC commands (percent)
 
@@ -45,6 +48,7 @@ var _target_pct := 0.0  # N1 the FADEC commands (percent)
 func _init(cfg: Dictionary) -> void:
 	super(cfg)
 	_cfg = cfg
+	_rev_speed = cfg.get("reverse_speed_table", {})
 	max_n1 = cfg.get("max_n1", 1.04)
 	idle_n2 = cfg.get("idle_n2", 0.594)
 	rated_n2 = cfg.get("rated_n2", minf(0.98, cfg.get("max_n2", 1.05)))
@@ -97,7 +101,9 @@ func update(dt: float, _rpm: float, p_amb: float, t_amb: float, airspeed: float)
 		var mil: float = (thrust_sl - idle_t) * Table.lookup(_cfg.thrust_table, _env) * loss
 		var spooled := clampf(n2 / idle_n2, 0.0, 1.0)
 		t = idle_t * spooled * spooled + mil * f * f
-		thrust_n = t * power_scale * (1.0 - 2.0 * reverser_pos)  # power_scale: inlet ice / bleed air (environment effects)
+		# deployed reverser: -t at speed (1 - 2 x deploy); the reversed share fades as the aircraft slows (reverse_speed_table)
+		var rev := reverser_pos * (1.0 + reverse_share(_rev_speed, on_ground, ground_v))
+		thrust_n = t * power_scale * (1.0 - rev)  # power_scale: inlet ice / bleed air (environment effects)
 		var k: float = Table.lookup(_cfg.tsfc_table, _env) if _cfg.has("tsfc_table") else 1.0
 		fuel_flow_kgs = tsfc * k * t * sqrt(t_amb / 288.15)
 	else:

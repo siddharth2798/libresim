@@ -116,6 +116,49 @@ func test_audio_a320_aircraft_uses_layers() -> String:
 	return err
 
 
+# --- the Sound options reach every player ------------------------------------------------
+
+## Every engine layer of every aircraft plays on the Engine bus (or a panned child bus that sends to it), so the Engine
+## slider and Mute reach it; and a slider change lands on that bus at once. Routing checked through the real nodes.
+func test_audio_engine_layers_follow_the_engine_slider() -> String:
+	var err := ""
+	AudioSettings.ensure_buses()
+	for id in ["c172", "c208", "a320"]:
+		var node := AudioLayers.new()
+		add_child(node)
+		node.setup("res://aircraft/%s/sounds/" % id, layers_of(id), 2 if id == "a320" else 1)
+		for l in node.layers:
+			var bus: String = node._players[l.id].bus
+			var root := bus
+			while root.begins_with("AL_"):
+				root = AudioServer.get_bus_send(AudioServer.get_bus_index(root))
+			if AudioServer.get_bus_index(bus) < 0:
+				err = "%s %s: bus %s does not exist (the player would fall back to Master)" % [id, l.id, bus]
+			elif l.get("bus", "Cockpit") == "Engine" and root != "Engine":
+				err = "%s %s: an engine sound on %s, which does not reach the Engine slider" % [id, l.id, bus]
+			elif root != l.get("bus", "Cockpit"):
+				err = "%s %s: on %s, not its %s bus" % [id, l.id, bus, l.get("bus", "Cockpit")]
+			if err != "":
+				break
+		_dispose(node)
+		if err != "":
+			return err
+	AudioSettings.volume("Engine")
+	var saved := [AudioSettings._vol.duplicate(), AudioSettings._mute.duplicate()]
+	var e := AudioServer.get_bus_index("Engine")
+	AudioSettings.set_muted("Engine", false)
+	AudioSettings.set_volume("Engine", 0.25)
+	if absf(AudioServer.get_bus_volume_db(e) - AudioSettings.bus_db(0.25)) > 0.01 or AudioSettings.bus_db(0.25) > -23.9:
+		err = "Engine at 25 %% should be about -24 dB on the bus: %.1f" % AudioServer.get_bus_volume_db(e)
+	AudioSettings.set_muted("Engine", true)
+	if err == "" and not AudioServer.is_bus_mute(e):
+		err = "Mute should mute the Engine bus"
+	AudioSettings._vol = saved[0]
+	AudioSettings._mute = saved[1]
+	AudioSettings.apply()
+	return err
+
+
 # --- both aircraft's sections and their credits ----------------------------------------
 
 func test_audio_sections_files_exist_and_are_credited() -> String:

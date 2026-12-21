@@ -162,8 +162,8 @@ func _read_controls(dt: float) -> void:
 		if to != c.flap_cmd:
 			c.flap_cmd = to
 			Props.set_v("controls/flaps", to)
-	fdm.gear.brake_left = 0.0 if Props.get_b("failures/brake_left") else Props.get_f("controls/brake_left")
-	fdm.gear.brake_right = 0.0 if Props.get_b("failures/brake_right") else Props.get_f("controls/brake_right")
+	fdm.gear.set_brakes(Props.get_f("controls/brake_left"), Props.get_f("controls/brake_right"), 1.0 if Props.get_b("controls/parking_brake")
+		else 0.0, Props.get_b("failures/brake_left"), Props.get_b("failures/brake_right"))  # toe brakes and parking brake apart
 	var mags: int = Props.get_v("controls/magnetos", 3)  # bit 1 = L, bit 2 = R
 	if Props.get_b("failures/mag_left"):
 		mags &= ~1

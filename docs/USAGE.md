@@ -172,7 +172,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
 | 13 | `13_airport_ops.py` | Stands, gates, jet bridges and the taxi network |
 | 15 | `15_terminals.py` | Terminal footprints |
-| 17 | `17_airport_fixups.py` | Levels airport ground; removes water and trees from airfields. Last, adds field relief to the heights (`terrain_relief.py`): gentle swells of up to 2 m, none on water or airfields |
+| 17 | `17_airport_fixups.py` | Levels airport ground; removes water and trees from airfields. At airports built on cut ground (`LEVELLED`: VANM, VOKN, VOSR) it also cuts a hill from the older DEM that pierces a runway strip or the transitional surface down to the platform (only ever lower, blended over 200 m, no trees on it; `tools/test_hill_cut.py`), which removes Navi Mumbai's Ulwe hill. Last, adds field relief to the heights (`terrain_relief.py`): gentle swells of up to 2 m, none on water or airfields |
 | 20 | `20_roads_rivers.py` | Road and river tiles |
 | 21 | `21_shore.py` | Shore distance, for foam and shallow water |
 | 27 | `27_pavement.py --force` | Apron and shoulder pavement |
@@ -360,7 +360,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 
 | Tab | Contents |
 |---|---|
-| Sound | Volume and mute for each group |
+| Sound | Volume and mute for each group. The sliders follow loudness (50 % is −12 dB, 25 % is −24 dB). Changed while paused in flight, a group plays for 2.5 s so you can hear it. Master, Radio (ATC) and Cockpit (callouts) also set the spoken voices |
 | Graphics | Preset, renderer, render resolution, edge smoothing, effects |
 | Display & units | UI size, units |
 | Screen layout | Your own arrangement of instruments for the outside views |
@@ -462,7 +462,7 @@ The number pad also works: 8 2 4 6 for pitch and roll, 0 and Enter for rudder, 7
 | Key | Action |
 |---|---|
 | C, or 1 to 8 | Camera: cockpit, chase, orbit, free, tower, wing, tail, fly-by |
-| Right-drag, wheel, V | Look around, zoom, re-centre |
+| Drag (left or right), wheel, V | Cockpit: look around, zoom, re-centre. Chase and orbit: drag circles the aircraft, the wheel sets the distance, double-click or V resets. Wing, tail, free: drag looks around (`ui/camera_orbit.gd`) |
 | Ctrl+click in the cockpit | Zoom in on an instrument |
 | Tab | Instrument layout in the outside views |
 | H | Flight data: small, full or off |
@@ -586,7 +586,7 @@ Flying too fast, after two seconds above the limit:
 
 Going beyond the load limit (C172 +3.8 / −1.52 g, A320 +2.5 / −1 g) damages the airframe, and 1.5 times that breaks it. The damage speeds are estimates from certification rules, not published figures.
 
-On the A320, OVERSPEED warns 4 kt above the limit shown on the PFD. Above 210 kt, CONF 1+F retracts to CONF 1 by itself.
+On the A320, OVERSPEED warns 4 kt above the limit shown on the PFD. Above 210 kt, CONF 1+F retracts to CONF 1 by itself. The PFD's amber VLS band and red low-speed strip are hidden on the ground: they appear 10 s (VLS) and 1 s (strip) after lift-off and go 1 s after touchdown, so a bounce keeps them (`instruments/pfd/vls_shown`, `alpha_shown`). VMAX always shows.
 
 After each landing a card grades the touchdown: BUTTER (under 120 ft/min), SMOOTH (300), FIRM (600), HARD (900), DAMAGED.
 
@@ -660,6 +660,8 @@ Ice forms in cloud between about +2 and −20 °C. In this climate that is usual
 - Leave the icing conditions and the ice melts or sublimates.
 
 Not modelled: the weight of the ice, ice on the tail, de-icing boots, ground ice.
+
+**Rain you see.** Outside views draw faint, thin streaks stretched by the speed past the camera, none within about 4 m, at 60 % of the preset's particle count (`world/rain_particles.gd`, `look`). A streak is never drawn thinner than 1.5 pixels; one that would be thinner fades instead (`world/rain_streak.gdshader`, `MIN_PX`), so distant rain is not drawn as rows of dots. Tower and fly-by rain falls nearly straight down. The cockpit keeps its bolder streaks. Raindrops on the camera lens are an option in Graphics, off by default.
 
 ### Thrustmaster TCA Captain Pack X
 
@@ -1115,7 +1117,7 @@ game/aircraft/<id>/
 
 **Flight model.** For an aircraft that exists in JSBSim, add an entry to `SPECS` in `tools/06_jsbsim_to_json.py` and run it with the id. Otherwise write `config.json` and `aero.json` by hand. `tests/test_generic_aircraft.gd` builds a twin, a taildragger and a twin jet from the Cessna's data, and is a good example to copy.
 
-**Engines.** `engines` is a list. `type` is `piston`, `turbine` or `turboprop`. An engine with a `thrust_table` gets the detailed airliner engine model.
+**Engines.** `engines` is a list. `type` is `piston`, `turbine` or `turboprop`. An engine with a `thrust_table` gets the detailed airliner engine model. An optional `reverse_speed_table` (`{"rows": [ground speed m/s], "cols": null, "data": [[share]]}`) fades reverse thrust as the aircraft slows on the ground; the A320 generator takes it from `SPECS["a320"]["engine_extra"]`.
 
 ```json
 "engines": [
@@ -1204,6 +1206,7 @@ This is the section other documents call "Aircraft data: model, cockpit, lights,
 **Model.** The `.glb` uses x aft, y right, z up. Each moving part is a node called `pivot_<name>`.
 
 - `model.surfaces` connects a pivot to a control: `{"drive": "elevator", "sign": 1}`. Airliners also have `slat_deg`, `gear_pos`, `reverser`, `nose_steer_deg` and others (`aircraft/model_drives.gd`).
+- A surface entry may also have `slide`: a table of metres moved along the pivot's own axis against the drive, so a Fowler flap slides aft and down while it turns. The A320 flaps do this, and their flap track fairings (`fairing_*`) swing down with them, as in the FlightGear original (`tools/blender/a320_hinges.py`; a fresh `convert_a320.py` splits the fairings out, `tools/blender/a320_flap_fairings.py` fixes an existing glb in place; `tests/test_aileron_model.gd` checks no flap passes through a fairing).
 - `model.propellers` lists the parts that spin.
 - **Propeller disc.** A `disc` entry on a propeller (`color`, `tip`, `tip_from`, `blades`, `hub_m`) adds a faint disc (`aircraft/common/prop_disc.gd`).
   - It fades in between 250 and 1,500 prop rpm and is sized from the blade meshes.
@@ -1276,7 +1279,10 @@ When `config.json` has flap detents, retractable gear or thrust tables, the airc
 - **Surfaces:** each with its own speed and limit, slats, spoilers and speedbrake.
 - **Ground spoilers** deploy when armed, or with reverse selected, and stay out through a bounce.
 - **Speedbrake** retracts at full flaps, at high thrust and in the high angle-of-attack protection. It stays in until the lever has been put back to zero. Full lever: panels 3 and 4 at 40°, panel 2 at 20°; with an autopilot engaged 25° and 12.5° (`speedbrake_max_deg`, `speedbrake_ap_max_deg` in `config.json`, from pilots' accounts, not the FCOM). Ground spoilers: all panels at 50°.
-- **Autobrake** starts 4 seconds (LO) or 2 seconds (MED) after the ground spoilers.
+- **Autobrake** starts 4 seconds (LO) or 2 seconds (MED) after the ground spoilers, and brakes to a full stop. Pedal pressure disarms it.
+- **Reverse** fades as the aircraft slows, from the engine's `reverse_speed_table` (share of reverse thrust against forward ground speed in m/s, ground only; without it reverse keeps its full share). A320: full from 60 kt, 0.12 standing still, none rolling backwards. C208: full from about 30 kt. Standing still, full reverse gives at most a slow powerback of about 2 kt.
+- **Parking brake** brakes the wheels as its own input (`GearGround.set_brakes`). It is not written into the toe-brake props, so the pedals do not move with it. The A320 handle turns clockwise (to the right) to ON.
+- **Standstill:** every wheel has sticking friction below walking pace, so a stopped aircraft at idle with the brakes off stays put and reads a steady 0 kt.
 - **Nose wheel:** the tiller fades out by 70 kt, and the pedals by 130 kt.
 - **Engines:** N1, N2, EGT, start sequence, reverse and APU.
 
@@ -1481,8 +1487,8 @@ Each effect runs only when its option is on, the preset is high enough and the r
 | Sun shafts | On | Medium | Forward+ |
 | Sharpening | On | Medium | All |
 | Colour grading | On | Low | All |
-| Heat shimmer | On | High | Forward+ |
-| Rain on the lens (outside views) | On | Medium | All |
+| Heat shimmer (none behind the engines in rain or below about 8 km visibility, `PostFxLook.exhaust_clear`) | On | High | Forward+ |
+| Raindrops on the camera lens (outside views; key `lens_drops`, an old saved `lens_rain` no longer applies; strength capped at 0.55) | Off | Medium | All |
 | Volumetric fog | On | High | Forward+ |
 | Lens effects (vignette, grain) | Off | Low | All |
 | Depth of field (replay, free camera) | Off | Low | Mobile, Forward+ |
@@ -1548,7 +1554,7 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 
 More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 
-**Trees.** Placed from satellite data, but never on runways, roads, water or buildings. They are hidden above 1,500 m.
+**Trees.** Placed from satellite data, but never on runways, roads, water or buildings. They are hidden above 1,500 m. No tree stands in a runway's strip, end safety area or approach surface at any airport, and none whose top pierces the approach surface (Annex 14 sizes, smaller for runways under 1,200 m; `world/tree_clear.gd`). Ground cover keeps only the narrow runway ribbon.
 
 - The species depends on region, height and land type: forest, coconut palm, acacia scrub, casuarina, village trees.
 - Near trees are 3D models. Far ones are flat pictures made at startup (`world/tree_atlas.gd`).

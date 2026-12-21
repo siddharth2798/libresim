@@ -40,7 +40,7 @@ def main():
             print("WARN", name, "missing", [n for n in h["objs"] if n not in objs])
         pivots[name] = S.add_pivot(name, found, h["p1"], h["p2"], pivots.get(h.get("parent")))
         table[name] = {k: h[k] for k in ("drive", "sign", "p1", "p2") if k in h}
-        table[name].update({k: h[k] for k in ("map", "parent") if k in h})
+        table[name].update({k: h[k] for k in ("map", "parent", "slide") if k in h})
     body = S.join_static(list(bpy.data.objects), "body")
     S.smooth_by_angle(40.0)
     tris = S.triangles()

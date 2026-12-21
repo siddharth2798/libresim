@@ -1,6 +1,31 @@
 class_name CameraMotion
 extends RefCounted
-## Chase-camera lag and the cockpit seat dip. Kept off CameraRig so that script stays under 300 lines.
+## Chase-camera lag, the cockpit seat dip, the free camera's step and the tower spot. Kept off CameraRig so that script
+## stays under 300 lines.
+
+
+## One step of the free camera (ENU, keys WASD / Q E, Shift x5), kept 1.5 m above the terrain. `b`: its look basis.
+static func free_step(enu: Vector3, b: Basis, speed: float, dt: float, tq: TerrainQuadtree) -> Vector3:
+	var mv := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
+		float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q)),
+		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
+	var d := b * mv.limit_length(1.0) * speed * dt * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
+	enu += Vector3(d.x, -d.z, d.y)
+	if tq:
+		enu.z = maxf(enu.z, tq.height_at(enu.x, enu.y) + 1.5)
+	return enu
+
+
+## The tower camera spot (ENU) of the airport nearest `w`: ~200 m off its reference point, 30 m up.
+static func nearest_tower(airports: Array, w: Vector3) -> Vector3:
+	var best := Vector3(w.x + 300.0, w.y, w.z)
+	var bd := INF
+	for a in airports:
+		var d: float = Vector2(a.enu.x, a.enu.y).distance_to(Vector2(w.x, w.y))
+		if d < bd:
+			bd = d
+			best = a.enu + Vector3(150.0, 150.0, 30.0)
+	return best
 
 
 ## One chase-camera step. `back` is the aircraft's horizontal aft direction; the smoothed copy eases toward it at

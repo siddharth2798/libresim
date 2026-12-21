@@ -6,7 +6,7 @@ extends RefCounted
 ## root (world/postfx/post_fx_driver.gd), which owns the effects:
 ##   motion_blur     CompositorEffect, compute (High+, Forward+)          world/postfx/motion_blur_effect.gd
 ##   sun_shafts      CompositorEffect, compute (Medium+, Forward+)        world/postfx/sun_shafts_effect.gd
-##   sharpen, lens_effects, lens_rain   one canvas pass after TAA         world/postfx/screen_post.gd
+##   sharpen, lens_effects, lens_drops  one canvas pass after TAA         world/postfx/screen_post.gd
 ##   heat_shimmer    full-screen quad on the camera (High+, Forward+)     world/postfx/heat_shimmer.gd
 ##   color_grading   Environment adjustments + generated LUT              world/postfx/color_grade.gd
 ##   depth_of_field  CameraAttributesPractical on the camera              (post_fx_driver.gd)

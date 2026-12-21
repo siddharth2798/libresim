@@ -19,6 +19,21 @@ def _s(drive, sign=1.0, **kw):
 
 GEAR_NOSE_DOOR = [[0.0, 0.0], [0.1, 73.0], [0.9, 73.0], [1.0, 0.0]]
 GEAR_MAIN_DOOR = [[0.0, 0.0], [0.1, 90.0], [0.9, 90.0], [1.0, 0.0]]
+# Flaps are Fowler flaps: upstream fuselage.xml also translates them aft and down along their tracks as they turn
+# (axis x=1, z=-0.5; table on the flap position 0..1 = 0..40 deg). "slide" (extension of model.surfaces): dir in this
+# frame (normalised by the game), map [[flap deg, metres]].
+FLAP_SLIDE_1 = dict(dir=[1.0, 0.0, -0.5], map=[[0.0, 0.0], [20.0, 0.20], [40.0, 0.30]])
+
+
+def _slide2(side):
+    return dict(dir=[1.0, 0.2 * side, -0.5], map=[[0.0, 0.0], [20.0, 0.16], [40.0, 0.27]])
+
+
+# Flap track fairings ("canoes") and the pylon's aft fairing: their aft part drops with the flap (upstream fuselage.xml /
+# a320.cfm.xml rotate tables on the flap position, here keyed by flap deg = 40 * position). Before, they were merged into
+# the static body and the extended flaps passed through them. a320_flap_fairings.py splits them out of an existing glb.
+FAIRING_MAP_1 = [[0.0, 0.0], [10.0, 7.0], [15.0, 9.5], [20.0, 13.5], [40.0, 22.5]]
+FAIRING_MAP_2 = [[0.0, 0.0], [8.0, 5.75], [20.0, 11.75], [30.0, 15.25], [40.0, 19.0]]
 
 HINGES = {
     "aileron_L": dict(objs=["AileronL"], p1=(2.53379, -16.2917, 0.293572), p2=(1.44774, -13.2833, -0.005817), **_s("aileron", 1)),
@@ -27,10 +42,10 @@ HINGES = {
     "elevator_L": dict(objs=["ElevatorL"], p1=(15.5724, -0.909268, 0.658597), p2=(17.3985, -6.1085, 1.48068), parent="stabilizer", **_s("elevator", -1)),
     "elevator_R": dict(objs=["ElevatorR"], p1=(17.3985, 6.1085, 1.48068), p2=(15.5724, 0.909268, 0.658597), parent="stabilizer", **_s("elevator", -1)),
     "rudder": dict(objs=["Rudder"], p1=(15.6479, 0.001397, 3.88092), p2=(16.4401, -0.000603, 5.71732), **_s("rudder", -1)),
-    "flap_L1": dict(objs=["FlapL1"], p1=(-0.40885, -6.33455, -0.802401), p2=(-0.40897, -1.96981, -1.4725), **_s("flap_deg", 1)),
-    "flap_L2": dict(objs=["FlapL2"], p1=(1.92808, -13.1844, -0.065162), p2=(-0.40519, -6.44122, -0.788081), **_s("flap_deg", 1)),
-    "flap_R1": dict(objs=["FlapR1"], p1=(-0.40897, 1.96981, -1.4725), p2=(-0.40885, 6.33455, -0.802401), **_s("flap_deg", 1)),
-    "flap_R2": dict(objs=["FlapR2"], p1=(-0.40519, 6.44122, -0.788081), p2=(1.92808, 13.1844, -0.065162), **_s("flap_deg", 1)),
+    "flap_L1": dict(objs=["FlapL1"], p1=(-0.40885, -6.33455, -0.802401), p2=(-0.40897, -1.96981, -1.4725), **_s("flap_deg", 1, slide=FLAP_SLIDE_1)),
+    "flap_L2": dict(objs=["FlapL2"], p1=(1.92808, -13.1844, -0.065162), p2=(-0.40519, -6.44122, -0.788081), **_s("flap_deg", 1, slide=_slide2(1))),
+    "flap_R1": dict(objs=["FlapR1"], p1=(-0.40897, 1.96981, -1.4725), p2=(-0.40885, 6.33455, -0.802401), **_s("flap_deg", 1, slide=FLAP_SLIDE_1)),
+    "flap_R2": dict(objs=["FlapR2"], p1=(-0.40519, 6.44122, -0.788081), p2=(1.92808, 13.1844, -0.065162), **_s("flap_deg", 1, slide=_slide2(-1))),
     "slat_L1": dict(objs=["SlatL1"], p1=(-3.79913, -5.19121, -1.27821), p2=(-5.30738, -2.12168, -1.49252), **_s("slat_deg", -1)),
     "slat_L2": dict(objs=["SlatL2"], p1=(1.76797, -16.34866, -0.00821), p2=(-3.54786, -5.99527, -1.06999), **_s("slat_deg", -1)),
     "slat_R1": dict(objs=["SlatR1"], p1=(-5.30738, 2.11957, -1.49252), p2=(-3.79913, 5.1891, -1.27821), **_s("slat_deg", -1)),
@@ -70,6 +85,14 @@ HINGES = {
     "door_nose_aft_L": dict(objs=["NLGAftDoorL"], p1=(-13.4018, -0.51956, -2.17508), p2=(-14.4018, -0.51956, -2.17508), **_s("gear_pos", 1, map=[[0.0, 0.0], [0.2, 55.0], [1.0, 55.0]])),
     "door_nose_aft_R": dict(objs=["NLGAftDoorR"], p1=(-13.4018, 0.51686, -2.17508), p2=(-12.4018, 0.51686, -2.17508), **_s("gear_pos", 1, map=[[0.0, 0.0], [0.2, 55.0], [1.0, 55.0]])),
 }
+for _side, _k in (("L", 1.0), ("R", -1.0)):
+    for _n, _obj, _x, _y, _z, _mp in (("1", "Fairing%s1", (-1.35375, -1.35375), (-5.04032, -4.6714), (-1.19595, -1.24688), FAIRING_MAP_1),
+                                      ("2", "Fairing%s2", (-0.75735, -0.75735), (-8.46311, -8.09297), (-0.789946, -0.831006), FAIRING_MAP_2),
+                                      ("3", "Fairing%s3", (0.60609, 0.60609), (-12.0651, -11.7946), (-0.344492, -0.374512), FAIRING_MAP_2),
+                                      ("_pylon", "EngineFairing%s", (-1.05276, -1.05297), (-5.72562, -5.53733), (-1.06509, -1.07666), FAIRING_MAP_1)):
+        HINGES["fairing_%s%s" % (_side, _n)] = dict(
+            objs=[_obj % _side], p1=(_x[0], _y[0] * _k, _z[0]), p2=(_x[1], _y[1] * _k, _z[1]),
+            **_s("flap_deg", 1, map=[[d, a * _k] for d, a in _mp]))
 
 # engines (a320.cfm.xml): fan spin (+X = -x_model, forward), thrust reverser doors (angle = 70 deg * reverser 0..1)
 ENGINE_HINGES = {

@@ -14,6 +14,7 @@ var fuel_ok := true
 var failed := false  # catastrophic engine failure
 var partial := false  # partial power loss: rough running at ~55 % power
 var on_ground := false  # weight on wheels (set by FDM.step; turbofan FADEC idle / reverser)
+var ground_v := 0.0  # m/s over the ground along the body x axis, + forward (set by FDM.step; reverse_share)
 # environment effects (fdm/environment_effects.gd: inlet ice, bleed air, rain); neutral = 1 / 0 and changes nothing
 var power_scale := 1.0  # power (piston) or thrust (turbine) multiplier
 var n1_scale := 1.0  # turbine: scales the N1 the FADEC commands
@@ -53,6 +54,15 @@ func cold_stop() -> void:
 ## Jump to the steady state of the current levers (Trim): turbofans with spool tables settle at once.
 func snap(_pressure: float, _temperature: float, _airspeed: float) -> void:
 	pass
+
+
+## Share 0..1 of the reverse thrust that still pushes the aircraft back on the ground at forward ground speed v_fwd (m/s),
+## from the engine config's reverse_speed_table (a 1-D Table over ground speed; 1 without one, and in the air). A reverser
+## or a reversed propeller loses its push as the aircraft slows: the reversed flow is blown forward along the ground into
+## the inlet (re-ingestion), and once it rolls backwards it is the propeller's own inflow; so reverse stops an aircraft but
+## does not drive it backwards beyond a slow walking pace (a 2 kt powerback at most).
+static func reverse_share(table: Dictionary, on_gnd: bool, v_fwd: float) -> float:
+	return clampf(Table.eval2(table, v_fwd), 0.0, 1.0) if on_gnd and not table.is_empty() else 1.0
 
 
 ## Extra state keys a saved situation must carry for this engine (core/situation_fdm.gd).

@@ -16,7 +16,7 @@ const FX := {
 	"sharpen": {"min": "medium", "renderers": ["forward_plus", "mobile", "gl_compatibility"]},
 	"color_grading": {"min": "low", "renderers": ["forward_plus", "mobile", "gl_compatibility"]},
 	"heat_shimmer": {"min": "high", "renderers": ["forward_plus"]},  # Mobile stores colour at half range: an unverified copy
-	"lens_rain": {"min": "medium", "renderers": ["forward_plus", "mobile", "gl_compatibility"]},
+	"lens_drops": {"min": "medium", "renderers": ["forward_plus", "mobile", "gl_compatibility"]},  # opt-in (UserOptions)
 	"lens_effects": {"min": "low", "renderers": ["forward_plus", "mobile", "gl_compatibility"]},
 	"depth_of_field": {"min": "low", "renderers": ["forward_plus", "mobile"]},
 	"volumetric_fog": {"min": "high", "renderers": ["forward_plus"]},  # env: froxel fog + FogVolumes (world/volumetric_fog.gd)

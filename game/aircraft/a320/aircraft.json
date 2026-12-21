@@ -271,22 +271,18 @@
     "drive": "rudder",
     "sign": -1
    },
-   "flap_L1": {
-    "drive": "flap_deg",
-    "sign": 1
-   },
-   "flap_L2": {
-    "drive": "flap_deg",
-    "sign": 1
-   },
-   "flap_R1": {
-    "drive": "flap_deg",
-    "sign": 1
-   },
-   "flap_R2": {
-    "drive": "flap_deg",
-    "sign": 1
-   },
+   "flap_L1": {"drive": "flap_deg", "sign": 1, "slide": {"dir": [1.0, 0.0, -0.5], "map": [[0.0, 0.0], [20.0, 0.2], [40.0, 0.3]]}},
+   "flap_L2": {"drive": "flap_deg", "sign": 1, "slide": {"dir": [1.0, 0.2, -0.5], "map": [[0.0, 0.0], [20.0, 0.16], [40.0, 0.27]]}},
+   "flap_R1": {"drive": "flap_deg", "sign": 1, "slide": {"dir": [1.0, 0.0, -0.5], "map": [[0.0, 0.0], [20.0, 0.2], [40.0, 0.3]]}},
+   "flap_R2": {"drive": "flap_deg", "sign": 1, "slide": {"dir": [1.0, -0.2, -0.5], "map": [[0.0, 0.0], [20.0, 0.16], [40.0, 0.27]]}},
+   "fairing_L1": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [10.0, 7.0], [15.0, 9.5], [20.0, 13.5], [40.0, 22.5]]},
+   "fairing_L2": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [8.0, 5.75], [20.0, 11.75], [30.0, 15.25], [40.0, 19.0]]},
+   "fairing_L3": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [8.0, 5.75], [20.0, 11.75], [30.0, 15.25], [40.0, 19.0]]},
+   "fairing_L_pylon": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [10.0, 7.0], [15.0, 9.5], [20.0, 13.5], [40.0, 22.5]]},
+   "fairing_R1": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [10.0, -7.0], [15.0, -9.5], [20.0, -13.5], [40.0, -22.5]]},
+   "fairing_R2": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [8.0, -5.75], [20.0, -11.75], [30.0, -15.25], [40.0, -19.0]]},
+   "fairing_R3": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [8.0, -5.75], [20.0, -11.75], [30.0, -15.25], [40.0, -19.0]]},
+   "fairing_R_pylon": {"drive": "flap_deg", "sign": 1, "map": [[0.0, 0.0], [10.0, -7.0], [15.0, -9.5], [20.0, -13.5], [40.0, -22.5]]},
    "slat_L1": {
     "drive": "slat_deg",
     "sign": -1
@@ -718,7 +714,7 @@
    "speedbrake": {"drive": "controls/speedbrake - controls/spoilers_armed", "kind": "drag", "drag_sign": -1.0, "map": [[-0.12, -5.4], [1.0, 45.0]], "rate": 70.0},
    "flaps_lever": {"drive": "controls/flaps", "map": [[0.0, 0.0], [1.0, 14.0], [2.0, 14.0], [3.0, 28.0], [4.0, 42.0], [5.0, 56.0]], "rate": 80.0},
    "gear_lever": {"drive": "controls/gear", "map": [[0.0, 0.0], [1.0, 50.0]], "rate": 150.0},
-   "parking_brake": {"drive": "controls/parking_brake", "map": [[0.0, 0.0], [1.0, 90.0]], "rate": 240.0},
+   "parking_brake": {"drive": "controls/parking_brake", "map": [[0.0, 0.0], [1.0, -90.0]], "rate": 240.0},
    "engine_master_1": {"drive": "controls/engine_master_1", "map": [[0.0, 35.0], [1.0, -20.0]], "rate": 400.0},
    "engine_master_2": {"drive": "controls/engine_master_2", "map": [[0.0, 35.0], [1.0, -20.0]], "rate": 400.0},
    "engine_mode": {"drive": "controls/engine_mode", "map": [[0.0, 0.0], [1.0, 53.0], [2.0, -53.0]], "rate": 300.0},

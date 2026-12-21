@@ -13,7 +13,8 @@ extends RefCounted
 ##   wheel_nose_rad | wheel_main_l_rad | wheel_main_r_rad   rolling angle (integrated from ground speed; tyre radii
 ##                                      from model.wheel_radius_m {drive: m}, else the A320's below)
 ## "map": [[value, degrees], ...] (piecewise linear, clamped) converts a drive value to degrees, e.g. a gear door that opens at
-## 0.1 and shuts at 0.9. "sign" multiplies the result. A reverser pivot belongs to engine "engine" (0-based; default: _L -> 0,
+## 0.1 and shuts at 0.9; a degree drive (DEGREE_DRIVES) is keyed in degrees (the A320's flap track fairings drop by
+## their own table on flap_deg). "sign" multiplies the result. "slide" (slide_m) also translates the pivot. A reverser pivot belongs to engine "engine" (0-based; default: _L -> 0,
 ## _R -> 1) and reads Props engines/<n>/reverser.
 
 const NOSE_WHEEL_RADIUS_M := 0.40  # measured on the A320 glb (NLGWheels mesh: 0.80 m tall)
@@ -42,8 +43,19 @@ static func angle(name: String, s: Dictionary, f: FDM, wheels: Dictionary) -> fl
 			elif drive.begins_with("wheel_"):
 				v = float(wheels.get(drive, 0.0))
 	if s.get("map") is Array:
-		return deg_to_rad(table(s.map, v))
+		return deg_to_rad(table(s.map, rad_to_deg(v) if drive in DEGREE_DRIVES else v))
 	return v
+
+
+## Metres the pivot `s` slides along its "slide" dir (FlightGear model frame, normalised by the caller): the flap
+## tracks of a Fowler flap carry it aft and down as it turns. "slide": {"dir": [x, y, z], "map": [[drive value, m]]};
+## a degree drive's map is keyed in degrees. 0 without a slide.
+static func slide_m(name: String, s: Dictionary, f: FDM) -> float:
+	var sl: Variant = s.get("slide")
+	if not sl is Dictionary or not sl.get("map") is Array:
+		return 0.0
+	var v := angle(name, {"drive": s.drive}, f, {})
+	return table(sl.map, rad_to_deg(v) if str(s.drive) in DEGREE_DRIVES else v)
 
 
 static func table(rows: Array, x: float) -> float:

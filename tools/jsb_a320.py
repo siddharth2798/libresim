@@ -214,6 +214,7 @@ def build(spec, src: Path):
             continue
         t = jt.turbine(er, e.find("thruster"), unc, er.get("name"))
         t["feed_tanks"] = [feed]
+        t.update(spec.get("engine_extra", {}))  # additions to every engine (SPECS entry of tools/06)
         eng.append(t)
     for t, pos in zip(eng, spec.get("thrust_pos_m", [])):  # thrust line at the model's engines (spec comment)
         t["pos_m"] = pos

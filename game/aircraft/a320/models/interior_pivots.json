@@ -524,9 +524,9 @@
     "ParkBrk"
    ],
    "children": [],
-   "min": 0.0,
-   "max": 90.0,
-   "note": "handle turned 90 deg"
+   "min": -90.0,
+   "max": 0.0,
+   "note": "handle turned 90 deg clockwise from above to ON (FCOM)"
   },
   "engine_master_1": {
    "at": [
@@ -2416,7 +2416,7 @@
     ],
     [
      1.0,
-     90.0
+     -90.0
     ]
    ],
    "rate": 240.0

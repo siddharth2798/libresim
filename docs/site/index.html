@@ -593,7 +593,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd></td><td>Autopilot disconnect</td></tr>
     <tr class="group"><td colspan="2">Views and panels</td></tr>
     <tr><td><kbd>C</kbd> · <kbd>1</kbd>–<kbd>8</kbd></td><td>Next camera · cockpit, chase, orbit, free, tower, wing, tail, fly-by</td></tr>
-    <tr><td>Right-drag · wheel</td><td>Look around · zoom</td></tr>
+    <tr><td>Drag · wheel</td><td>Look around (cockpit) or orbit the aircraft (chase, orbit) · zoom or distance. Double-click or <kbd>V</kbd> resets</td></tr>
     <tr><td><kbd>Tab</kbd></td><td>2D panel layout in outside views</td></tr>
     <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Moving map · flight data (small pill, full strip, off) · callouts</td></tr>
     <tr class="group"><td colspan="2">Ground and radio</td></tr>
@@ -821,7 +821,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><kbd>↓</kbd> pulls the nose up, <kbd>↑</kbd> pushes it down. <kbd>←</kbd> <kbd>→</kbd> roll. <kbd>Z</kbd> <kbd>X</kbd> yaw and steer the nosewheel.</li>
   <li><kbd>Page Up</kbd> and <kbd>Page Down</kbd> move the throttle. <kbd>Home</kbd> and <kbd>End</kbd> trim nose down and nose up; on a keyboard without them use <kbd>Shift</kbd>+<kbd>↑</kbd> and <kbd>Shift</kbd>+<kbd>↓</kbd>.</li>
   <li><kbd>]</kbd> or <kbd>F7</kbd> extends one flap notch, <kbd>[</kbd> or <kbd>F6</kbd> retracts one. On the airliner the notches are 0, 1, 1+F, 2, 3 and FULL, and the slats move first.</li>
-  <li><kbd>B</kbd> holds both brakes, <kbd>,</kbd> and <kbd>.</kbd> are the left and right toe brakes, <kbd>Shift</kbd>+<kbd>B</kbd> is the parking brake. <kbd>Y</kbd> toggles the mouse yoke.</li>
+  <li><kbd>B</kbd> holds both brakes, <kbd>,</kbd> and <kbd>.</kbd> are the left and right toe brakes, <kbd>Shift</kbd>+<kbd>B</kbd> is the parking brake. The parking brake holds the wheels on its own: the pedals do not move with it. A stopped aircraft at idle stays put and reads a steady 0 kt. <kbd>Y</kbd> toggles the mouse yoke.</li>
   <li>To rebind, open <strong>Controls, Keyboard</strong>: click a slot and press the new key. Each action takes up to three keys. Keys match by physical position. <kbd>Esc</kbd> cancels, <kbd>Delete</kbd> clears, and conflicts show in orange.</li>
 </ul>
 
@@ -848,7 +848,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 
 <h3 id="controls-views">Cameras</h3>
-<p><kbd>C</kbd> cycles forward and <kbd>Shift</kbd>+<kbd>C</kbd> back. <kbd>1</kbd> to <kbd>8</kbd> pick cockpit, chase, orbit, free, tower, wing, tail and fly-by. Right-drag looks around, and in the cockpit so does a left-drag on empty space. The wheel, a trackpad scroll or a pinch zooms the cockpit, except over an airliner knob, where the wheel turns the knob. The same wheel sets orbit distance and free-camera speed. <kbd>V</kbd> re-centres. <kbd>Ctrl</kbd>+click zooms to the instrument under the cursor. Point at a lever or switch to see its name and key.</p>
+<p><kbd>C</kbd> cycles forward and <kbd>Shift</kbd>+<kbd>C</kbd> back. <kbd>1</kbd> to <kbd>8</kbd> pick cockpit, chase, orbit, free, tower, wing, tail and fly-by. Right-drag looks around, and in the cockpit so does a left-drag on empty space. The wheel, a trackpad scroll or a pinch zooms the cockpit, except over an airliner knob, where the wheel turns the knob. The same wheel sets orbit distance and free-camera speed. In the chase and orbit views a left- or right-drag circles the aircraft and the wheel or a pinch moves the camera nearer or further; in the wing, tail and free views a drag looks around. Double-click or <kbd>V</kbd> brings the camera back. <kbd>V</kbd> re-centres. <kbd>Ctrl</kbd>+click zooms to the instrument under the cursor. Point at a lever or switch to see its name and key.</p>
 <p>Outside views can show a 2D panel. <kbd>Tab</kbd> cycles Full, Split, Compact, Minimal, Custom and Off, and the choice is remembered. Split shows a round <a href="#nav-map">mini-map</a>. Custom is your own layout (<a href="#settings">SET 1</a>).</p>
 
 <h3 id="controls-pause">Pause, messages and the crash card</h3>
@@ -1155,7 +1155,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ol class="steps">
   <li><span><kbd>Ctrl</kbd>+<kbd>L</kbd> landing lights, <kbd>Ctrl</kbd>+<kbd>G</kbd> gear down, <kbd>Ctrl</kbd>+<kbd>A</kbd> autobrake LO or MED.</span></li>
   <li><span>Flaps from clean: <kbd>]</kbd> four times is CONF 3, five times FULL. The checklist allows CONF 3. Be stable near the approach speed on the tape.</span></li>
-  <li><span>Arm the ground spoilers on final: press <kbd>/</kbd> with the speedbrake already in (the E/WD shows GND SPLRS ARMED). They then come out above about 30 kt with both levers at idle or in reverse, and stay out through a bounce. Without ARM they come out only if you select reverse on both engines. For reverse, hold <kbd>Ctrl</kbd>+<kbd>X</kbd> from idle; release and the levers return to idle.</span></li>
+  <li><span>Arm the ground spoilers on final: press <kbd>/</kbd> with the speedbrake already in (the E/WD shows GND SPLRS ARMED). They then come out above about 30 kt with both levers at idle or in reverse, and stay out through a bounce. Without ARM they come out only if you select reverse on both engines. For reverse, hold <kbd>Ctrl</kbd>+<kbd>X</kbd> from idle; release and the levers return to idle. Reverse is strongest at speed and fades below about 60 kt, so it cannot drive the aircraft backwards; the autobrake brakes to a full stop.</span></li>
   <li><span>Vacate: speedbrake in, flaps up, landing lights and strobes off.</span></li>
   <li><span>Parked: <kbd>Shift</kbd>+<kbd>B</kbd> brake set, <kbd>Ctrl</kbd>+<kbd>E</kbd> and <kbd>Ctrl</kbd>+<kbd>D</kbd> masters off, beacon off, fuel pumps and seat belt sign off. The Parking and Securing lists cover the rest.</span></li>
 </ol>
@@ -1163,7 +1163,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="a320-deck">The flight deck</h3>
 <ul>
-  <li><strong>PFD.</strong> Attitude, speed tape with the flap limit, altitude, heading and the mode display (FMA). With LS on it also shows the ILS ident, frequency and DME at the bottom left. The triangle on the speed tape is the speed the aircraft is flying to: magenta for a managed speed (the one the flight computer is flying now, not the FCU window), cyan for a selected speed. Its figure shows only when the target is off the tape, above or below it.</li>
+  <li><strong>PFD.</strong> Attitude, speed tape with the flap limit, altitude, heading and the mode display (FMA). With LS on it also shows the ILS ident, frequency and DME at the bottom left. The triangle on the speed tape is the speed the aircraft is flying to: magenta for a managed speed (the one the flight computer is flying now, not the FCU window), cyan for a selected speed. Its figure shows only when the target is off the tape, above or below it. On the ground the amber VLS band and the red low-speed strip are hidden; they appear after lift-off and go a second after touchdown.</li>
   <li><strong>ND.</strong> Five modes, set with the mode knob on the EFIS panel (LS, VOR, NAV, ARC, PLAN) or by clicking or scrolling the mode name. ARC and ROSE NAV show the route and map. ROSE VOR shows VOR 1 with its course pointer and TO/FROM arrow. ROSE LS shows the ILS in magenta with the glide slope scale. PLAN is north-up and centred on the next waypoint. Weather radar paints in every mode except PLAN and is marked WX.</li>
   <li><strong>MCDU.</strong> On the pedestal and on the Full and Split cards outside. F-PLN scrolls six lines at a time with the wheel or the UP / DN keys.</li>
   <li><strong>E/WD and SD.</strong> Engine, fuel, wheel and flight-control pages. ICE DETECTED and ANTI ICE show on the memo line. A red warning sounds a continuous chime and an amber one a single chime. <kbd>Ctrl</kbd>+<kbd>M</kbd> (MASTER WARN / CAUT) silences them while the lines stay on screen. OVERSPEED also covers the flap and gear limits.</li>
@@ -1455,7 +1455,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Turbulence</strong> reads None, Light, Moderate and Severe. Near the ground it is the gustiness of a 15, 30 or 45 kt wind. Gusts along and across your path are stronger than the up-and-down ones, and bumps up or down fade over the last 10 m so the flare stays smooth. Gusts also roll and yaw the aircraft; the Cessna feels it more than the airliner. Cumulus and storm cloud are rough even at None.</li>
   <li><strong>Thermals and storm cells</strong> are their own sliders. Thermals run about 1 to 3 m/s under cumulus by day, and none over a cold sea or under a thick deck. The air between them sinks as much as thermals lift. Storm cells, in monsoon cloud, put a downdraft of about 10 m/s in the core with shear near the ground, and an updraft up to 18 m/s beside it. A card says wind shear. Monsoon storm tops reach about 11 km.</li>
   <li><strong>Cloud.</strong> Cumulus grow in a layer up to 2.5 km deep that drifts with the wind aloft and leans downwind. On a convective day they follow the sun: fewer in the morning and at night, the most in the afternoon, with bases rising a few hundred metres as the day warms, and each cloud grows and dies away over about 40 minutes. Your cloud cover setting is the most the day reaches. Far away the clouds keep their pattern to the horizon instead of fading into a flat sheet, and broken skies often carry a thin layer of small puffs higher up, around 4.5 km. In a storm, lightning flickers inside the cloud that makes it; the nearer the strike, the brighter the flash around you and the sooner and louder the thunder. Inside cloud, cockpit visibility falls to about 100 m in the dense parts. Cloud never draws over the cockpit, and no card announces entering or leaving it: the view and the instruments show it.</li>
-  <li><strong>Rain</strong> falls below the cloud tops, beads on the windshield and darkens the ground. Wheels throw spray from a wet runway, and heavy rain lengthens a braked stop to about 1.8 times the dry distance. Below a rain setting of 0.3 it falls only as showers under the biggest clouds.</li>
+  <li><strong>Rain</strong> falls below the cloud tops, beads on the windshield and darkens the ground. Wheels throw spray from a wet runway, and heavy rain lengthens a braked stop to about 1.8 times the dry distance. Below a rain setting of 0.3 it falls only as showers under the biggest clouds. Outside views show light, thin streaks, and no heat shimmer behind the engines while it rains; raindrops on the camera lens are an option in Graphics, off by default.</li>
   <li><strong>Sea.</strong> Glassy in calm air, rougher with more whitecaps as the wind and gusts rise, building and easing over about a minute. Sheltered backwaters and rivers stay calmer.</li>
   <li>QNH and temperature change the density altitude. The altimeter starts at the QNH you chose.</li>
 </ul>
@@ -2021,7 +2021,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <div class="tbl"><table>
   <thead><tr><th>Tab</th><th>What it sets</th></tr></thead>
   <tbody>
-    <tr><td>Sound</td><td>Volume and mute for Master, Engine, Wind and environment, Cockpit, Radio and Menus</td></tr>
+    <tr><td>Sound</td><td>Volume and mute for Master, Engine, Wind and environment, Cockpit, Radio and Menus. The sliders follow loudness, so half is clearly quieter. Changed from the pause menu in flight, the sound plays for a moment so you can hear it. Master, Radio and Cockpit also set the spoken voices</td></tr>
     <tr><td>Graphics</td><td>Preset (Low to Max), renderer, render resolution, edge smoothing and individual effects (<a href="#graphics">SET 2</a>)</td></tr>
     <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution. <strong>Reduce motion</strong> makes menus appear at once, without fades</td></tr>
     <tr><td>Screen layout</td><td>Your own arrangement for outside views (below), and <strong>Flight data</strong>: a small pill (the default), the full strip, or off (<kbd>H</kbd> cycles them in flight)</td></tr>
@@ -2183,7 +2183,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="group"><td colspan="2">Views and panels</td></tr>
     <tr><td><kbd>C</kbd> · <kbd>Shift</kbd>+<kbd>C</kbd> · <kbd>1</kbd>–<kbd>8</kbd></td><td>Next camera, previous camera. Cockpit, chase, orbit, free, tower, wing, tail, fly-by</td></tr>
     <tr><td><kbd>Tab</kbd></td><td>2D panel layout, outside views</td></tr>
-    <tr><td><kbd>V</kbd> · right-drag · scroll</td><td>Re-centre · look · zoom the cockpit</td></tr>
+    <tr><td><kbd>V</kbd> · drag · scroll</td><td>Re-centre · look or orbit · zoom</td></tr>
     <tr><td><kbd>L</kbd> <kbd>Shift</kbd>+<kbd>L</kbd></td><td>Panel lights brighter / dimmer</td></tr>
     <tr><td><kbd>N</kbd> · <kbd>H</kbd> · <kbd>K</kbd></td><td>Map · flight data (pill, strip, off) · callouts</td></tr>
     <tr><td><kbd>F4</kbd></td><td>The full lesson card, in a lesson</td></tr>

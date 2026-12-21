@@ -269,11 +269,12 @@ func _tree_cell(ci: int, cj: int) -> Variant:
 		return false  # land-class mask still loading: ask again next step
 	var t := TreeSampler.cell_tree(ci, cj, lc, PX, density_scale)
 	rec = false
-	if not t.is_empty() and not TreeClear.blocked(t[0], t[1]):
+	if not t.is_empty() and not TreeClear.tree_blocked(t[0], t[1]):
 		var g := terrain.cache.height_at(t[0], t[1])
 		var sh := TreeSpecies.shape(ci, cj, t[1], g, maxi(terrain.cache.worldcover_at((ci + 0.5) * PX, (cj + 0.5) * PX), 0))
 		var sp := int(sh[0])
-		rec = ObstacleShapes.disc(Vector2(t[0], t[1]), TreeSpecies.hit_radius(sp, sh[3]), g - 0.3, g + TreeSpecies.hit_top(sp, sh[2]), "trees", true)
+		if not TreeClear.tree_blocked(t[0], t[1], g + sh[2]):  # through a runway's approach surface: no tree drawn there
+			rec = ObstacleShapes.disc(Vector2(t[0], t[1]), TreeSpecies.hit_radius(sp, sh[3]), g - 0.3, g + TreeSpecies.hit_top(sp, sh[2]), "trees", true)
 	if _col.size() > COL_CACHE:
 		_col.clear()
 	_col[k] = rec

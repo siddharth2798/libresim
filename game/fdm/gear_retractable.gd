@@ -11,7 +11,9 @@ extends GearGround
 ##   brakes: gear[].brake_mu per wheel (base class), anti-skid (`antiskid`: off = hard braking at speed skids, mu x SKID_MU) and
 ##     autobrake `autobrake_mode` 0 off / 1 LO / 2 MED / 3 MAX: after touchdown (WOW, ground spoilers out, levers idle) it
 ##     waits AB_DELAY_S (4 s LO, 2 s MED, none for MAX) and then brakes for AUTOBRAKE_DECEL m/s^2 (MAX: full pressure);
-##     pedal pressure above PEDAL_DISARM switches it off until reselected.
+##     pedal pressure above PEDAL_DISARM switches it off until reselected; it lets go once the aircraft has stopped
+##     (AB_STOP_MPS), where the tyres' static hold (GearGround._hold) keeps it standing. The parking brake (park_*) is
+##     not pedal pressure.
 ## State saved with a situation: gear_pos gear_cmd gear_state door_pos.
 
 const AUTOBRAKE_DECEL := [0.0, 1.7, 3.0, 99.0]
@@ -19,6 +21,7 @@ const AB_DELAY_S := [0.0, 4.0, 2.0, 0.0]  # after the ground spoilers are out: L
 const PEDAL_DISARM := 0.3
 const AB_GAIN := 0.3  # brake demand per (m/s^2 of deceleration error) per second
 const SKID_MU := 0.6  # braking friction factor of a skidding tyre (anti-skid off)
+const AB_STOP_MPS := 0.01  # the autobrake brakes to a full stop (it let go at 1 m/s and idle thrust rolled the aircraft on)
 
 var gear_pos := 1.0
 var gear_cmd := 1
@@ -109,7 +112,7 @@ func _autobrake(dt: float, fcs: FlightControls) -> void:
 	var pedal := maxf(brake_left, brake_right)
 	if pedal > PEDAL_DISARM and autobrake_mode > 0:
 		_ab_off = true
-	if autobrake_mode == 0 or _ab_off or not wow or ground_speed < 1.0:
+	if autobrake_mode == 0 or _ab_off or not wow or ground_speed < AB_STOP_MPS:
 		autobrake_on = false
 		_ab_cmd = 0.0
 		_ab_arm = -1.0
