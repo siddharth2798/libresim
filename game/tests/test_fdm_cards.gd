@@ -56,17 +56,22 @@ func test_fdm_takeoff_roll() -> String:
 	f.engine.throttle = 1.0
 	h.run(1.0)  # settle on the gear
 	var n0 := f.pos_n
-	var roll := [0.0]
+	var roll := [0.0, 0.0]
+	# Rotate so the wheels leave at the book's lift-off speed, 51 KIAS = 57.6 KCAS flaps 10 (IM Fig 5-4, Fig 5-1).
+	# Rotating at 51 KCAS lifted off about 6 kt early and hid a ground roll 10 % long (FINDINGS.md C172-9).
 	h.run(60.0, func():
 		f.fcs.yaw = clampf(-3.0 * f.euler().z if f.euler().z < PI else 3.0 * (TAU - f.euler().z), -1, 1)
-		f.fcs.pitch = 0.6 if h.kcas() > 51.0 else 0.0
+		f.fcs.pitch = 0.6 if h.kcas() > 57.0 else 0.0
 		if not f.gear.wow:
 			roll[0] = f.pos_n - n0
+			roll[1] = h.kcas()
 			return true
 		return false)
 	if roll[0] <= 0.0:
 		return "never lifted off"
-	return _check("ground roll ft", roll[0] / FT, 960.0, 0.15)
+	if absf(roll[1] - 57.6) > 1.5:
+		return "lift-off at %.1f KCAS, book 57.6" % roll[1]
+	return _check("ground roll ft", roll[0] / FT, 960.0, 0.10)
 
 
 func test_fdm_climb_vy() -> String:
@@ -82,6 +87,50 @@ func test_fdm_climb_vy() -> String:
 	var roc := (h.f.altitude() - alt0) / FT
 	print("    at %.0f KCAS, %.0f RPM" % [h.kcas(), h.f.prop.rpm])
 	return _check("climb fpm", roc, 730.0, 0.12)
+
+
+## Full-power climb rate (fpm) and gradient (climb / TAS) holding this KCAS near sea level, flaps up.
+static func _climb_at(kcas: float) -> Vector2:
+	var h := FdmHarness.new()
+	h.f.set_airborne(0, 0, 300, 0, kcas * KT, 0.12)
+	h.f.prop.rpm = 2400.0
+	h.f.engine.throttle = 1.0
+	h.mode = "speed"
+	h.target_cas = kcas * KT
+	h.run(40.0)
+	var alt0 := h.f.altitude()
+	h.run(30.0)
+	var vz := (h.f.altitude() - alt0) / 30.0
+	return Vector2(vz / FT * 60.0, vz / h.f.vt)
+
+
+## The shape of the climb: the book's best angle is 62 KIAS (62 KCAS) and best rate 74 KIAS (73 KCAS) (IM Sec 4, Fig 5-1).
+## So the gradient at 62 must be at least the one at 74, and 86 KCAS must climb slower than 74. Before, too much
+## induced drag and too flat a thrust curve put Vy near 92 KCAS and Vx near 83 (FINDINGS.md C172-1).
+func test_fdm_climb_vx_vy_speeds() -> String:
+	var c62 := _climb_at(62.0)
+	var c74 := _climb_at(74.0)
+	var c86 := _climb_at(86.0)
+	print("    62 KCAS %.0f fpm %.1f %%, 74 KCAS %.0f fpm %.1f %%, 86 KCAS %.0f fpm %.1f %%" % [
+		c62.x, c62.y * 100.0, c74.x, c74.y * 100.0, c86.x, c86.y * 100.0])
+	if c62.y < c74.y:
+		return "gradient at 62 KCAS %.1f %% below the one at 74 (%.1f %%): Vx too fast" % [c62.y * 100.0, c74.y * 100.0]
+	if c86.x >= c74.x:
+		return "climbs faster at 86 KCAS (%.0f fpm) than at 74 (%.0f): Vy too fast" % [c86.x, c74.x]
+	return ""
+
+
+## Full throttle, level at sea level: the book's maximum speed is 126 KTAS (IM Sec 1); before, 134 (FINDINGS.md C172-4).
+func test_fdm_max_speed() -> String:
+	var h := FdmHarness.new()
+	h.f.set_airborne(0, 0, 100, 0, 60.0, 0.03)
+	h.f.prop.rpm = 2600.0
+	h.f.engine.throttle = 1.0
+	h.mode = "alt"
+	h.target_alt = 100.0
+	h.run(150.0)
+	print("    %.0f RPM" % h.f.prop.rpm)
+	return _check("max KTAS", h.ktas(), 126.0, 0.025)
 
 
 func test_fdm_cruise_75() -> String:

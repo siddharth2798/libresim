@@ -203,8 +203,13 @@
 	},
 	"systems": {
 		"pitot_static": {
-			"pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 100.0, 120.0, 140.0, 160.0],
-			"pos_err_dkt": [-6.0, -3.0, -1.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+			"_doc": "KIAS - KCAS by KCAS, normal static source: IM Fig 5-1 sheet 1, with the Fig 5-3 power-off stall readings (2,550 lb) as the lowest point of each table, where the two figures disagree below the stall. The tables are the whole installed error, angle of attack included. Flaps up 48 KIAS = 53 KCAS, 50 = 56, 60 = 62, 70 = 70, 80 = 78, 90 = 87, 160 = 157; flaps 10 stall 42-43 = 50-51, 50 = 57, 60 = 63, 70 = 71, 80 = 80, 90 = 89, 110 = 109; flaps FULL stall 40 = 48, 40 = 50, 50 = 56, 60 = 63, 70 = 72, 80 = 81, 85 = 86.",
+			"pos_err_kcas": [53.0, 56.0, 62.0, 70.0, 78.0, 87.0, 157.0],
+			"pos_err_dkt": [-5.0, -6.0, -2.0, 0.0, 2.0, 3.0, 3.0],
+			"pos_err_flaps": [
+				{"deg": 10.0, "kcas": [50.5, 57.0, 63.0, 71.0, 80.0, 89.0, 109.0], "dkt": [-8.0, -7.0, -3.0, -1.0, 0.0, 1.0, 1.0]},
+				{"deg": 30.0, "kcas": [48.0, 50.0, 56.0, 63.0, 72.0, 81.0, 86.0], "dkt": [-8.0, -10.0, -6.0, -3.0, -2.0, -1.0, -1.0]}
+			]
 		},
 		"electrical": {
 			"battery_ah": 35.0, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,

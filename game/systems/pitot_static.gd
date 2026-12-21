@@ -10,13 +10,17 @@ extends Node
 
 const ALT_STATIC_DP := -0.1 * 3386.389  # cabin pressure slightly below ambient
 
-## Airspeed calibration (flaps up): KCAS -> KIAS correction (kt), by KCAS. Comes from the aircraft's
-## aircraft.json "systems.pitot_static": {"pos_err_kcas": [...], "pos_err_dkt": [...]} (C172S POH);
-## without it there is no position error.
+## Airspeed calibration: KIAS - KCAS (kt) by KCAS, from the aircraft's aircraft.json "systems.pitot_static":
+##   "pos_err_kcas": [...], "pos_err_dkt": [...]  flaps up (or all flap settings)
+##   "pos_err_flaps": [{"deg": 10, "kcas": [...], "dkt": [...]}, ...]  optional tables for flaps down, blended by fdm/flap_deg
+## The book table is the whole installed error, angle of attack included, so nothing is added on top of it.
+## Without a table there is no position error.
 var _err_kcas: Array = []
 var _err_dkt: Array = []
+var _flap_tables: Array = []  # [{deg, kcas, dkt}] sorted by deg, flaps-up table first at 0
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
+var def: AircraftDef = null  # the aircraft; null = AircraftDef.current() (tests set it)
 var _loaded := false
 var _tick := TickRate.new(TICK_HZ)
 
@@ -30,9 +34,34 @@ func _ready() -> void:
 
 func _load_def() -> void:
 	_loaded = true
-	var ps: Dictionary = AircraftDef.current().section("systems").get("pitot_static", {})
+	var ps: Dictionary = (def if def else AircraftDef.current()).section("systems").get("pitot_static", {})
 	_err_kcas = ps.get("pos_err_kcas", [])
 	_err_dkt = ps.get("pos_err_dkt", [])
+	_flap_tables = []
+	if not _err_kcas.is_empty():
+		_flap_tables.append({"deg": 0.0, "kcas": _err_kcas, "dkt": _err_dkt})
+		for t in ps.get("pos_err_flaps", []):
+			_flap_tables.append({"deg": float(t["deg"]), "kcas": t["kcas"], "dkt": t["dkt"]})
+		_flap_tables.sort_custom(func(a, b): return a["deg"] < b["deg"])
+
+
+## KIAS - KCAS (kt) at this KCAS and flap angle: the flap tables either side, blended linearly.
+func position_error_kt(kcas: float, flap_deg: float) -> float:
+	if _flap_tables.is_empty() or kcas <= 20.0:
+		return 0.0
+	var lo: Dictionary = _flap_tables[0]
+	var hi: Dictionary = lo
+	for t in _flap_tables:
+		if t["deg"] <= flap_deg:
+			lo = t
+		if t["deg"] >= flap_deg:
+			hi = t
+			break
+	var e_lo := _interp(kcas, lo["kcas"], lo["dkt"])
+	if hi["deg"] <= lo["deg"]:
+		return e_lo
+	var f := clampf((flap_deg - lo["deg"]) / (hi["deg"] - lo["deg"]), 0.0, 1.0)
+	return lerpf(e_lo, _interp(kcas, hi["kcas"], hi["dkt"]), f)
 
 
 ## Saved with a flight situation (core/situation_systems.gd).
@@ -61,13 +90,9 @@ func update() -> void:
 	var p := Props.get_f("atmosphere/pressure_pa", 101325.0)
 	var cas := Props.get_f("fdm/cas_mps")
 	var tas := Props.get_f("fdm/tas_mps")
-	var alpha := absf(Props.get_f("fdm/alpha_rad"))
 	# Indicated (instrument) airspeed incl. position error, converted back to impact pressure.
-	var kcas := cas / Units.KT
-	var dkt := _interp(kcas, _err_kcas, _err_dkt) if kcas > 20.0 and not _err_kcas.is_empty() else 0.0
+	var dkt := position_error_kt(cas / Units.KT, Props.get_f("fdm/flap_deg"))
 	var ias := maxf(cas + dkt * Units.KT, 0.0)
-	# pitot loses pressure at large angles of attack / sideslip (cos^2 law, crude)
-	ias *= clampf(cos(alpha) ** 2, 0.0, 1.0)
 	var qc := _qc_from_cas(ias)
 	var stat := p + (ALT_STATIC_DP if Props.get_b("systems/alternate_static") else 0.0)
 	if Props.get_b("failures/static_blocked") or (Props.get_b("icing/static_blocked") and not Props.get_b("systems/alternate_static")):

@@ -599,7 +599,7 @@ The Cessna 172 has the classic round gauges. Scroll or click the left or right h
 - The **heading indicator** drifts about 4° in 15 minutes. Middle-click it to match the compass.
 - The **attitude indicator** is vacuum driven. If the vacuum pump fails, it slowly topples.
 - The **compass** shows real turning and acceleration errors.
-- The **airspeed indicator** reads about 6 kt low near the stall.
+- The **airspeed indicator** follows the handbook's calibration table for each flap setting: it reads 48 KIAS at the clean stall (53 KCAS), 40 KIAS at the flaps-30 stall (48 KCAS), and 3 kt high in cruise (120 KIAS at 117 KCAS).
 
 ### Navigation and radios
 
@@ -1169,6 +1169,7 @@ Every aircraft's `preview.jpg` comes from this one tool, so all of them share th
 - `config.json` holds mass, gear springs, friction, surface limits, engine and propeller. `propeller.ct_factor_vs_j` and `cp_factor` affect performance most.
 - `aero.json` holds the aerodynamic tables.
 - Running `tools/06_jsbsim_to_json.py` again overwrites both, so put lasting changes in its `SPECS`.
+- The Cessna's `drag_retune` there replaces JSBSim's c172p drag polar (CDo 0.031, the alpha-drag table × 0.70). The `ct_factor_vs_j` curve makes thrust fall with speed as a fixed-pitch propeller's does. Together they give the book's best-angle and best-rate speeds (62 and 74 KIAS), 730 fpm, 126 KTAS and a ground roll of about 1,000 ft (book 960); `tests/test_fdm_cards.gd` checks each. Static thrust (advance ratio 0) is left as it was: more widens the braked pivot turn while the nose wheel castors too little. The fixed aileron and rudder tabs (`aileron_rigging`, `rudder_rigging`) depend on thrust and drag: solve them again with `tests/debug_rigging.tscn` after a change like this one. `tests/debug_c172_polar.tscn` prints climb rate, thrust, propeller efficiency and every drag term against speed, and `-- --cd0= --kscale= --ctf=` tries values without editing the data.
 - Static friction must not be lower than dynamic friction, and neither may exceed 1.
 - A hard landing on the A320 is softened by `damping_quad_n_s2_per_m2`, which grows with the square of the sink speed, like a real oil strut.
 - A strut's damper works on the wheel's speed into the ground's surface, not its vertical speed (`fdm/gear_ground.gd` `ground_rate`). On a sloping runway the wheels rise or fall with the ground; before 2026-12-20 the dampers took that for the strut extending, and rolling up Leh's 3 % runway the Cessna sank 0.4 m and struck its propeller. Test: `tests/test_gear_slope.gd`.
@@ -1182,7 +1183,7 @@ Two behaviours of the Cessna are intended. It turns left on takeoff, because of 
 |---|---|
 | `limits` | `vne_kias`, `vd_kias`, `vfe_kias` (flap angle and speed pairs), `g_pos`, `g_neg`, stall speeds, `vr_kias`, gauge ranges, `max_crosswind_kt` |
 | `damage` | `hard_landing_ms`, `collapse_ms`, `nose_collapse_ms`, `side_damage_deg`, `side_collapse_deg`, `prop_hubs_m` |
-| `systems` | Battery, alternator, electrical loads, fuel feed, airspeed position error |
+| `systems` | Battery, alternator, electrical loads, fuel feed, airspeed position error (`pitot_static`: `pos_err_kcas` / `pos_err_dkt` flaps up, optional `pos_err_flaps` tables per flap angle, blended between them; the book table is the whole error, angle of attack included) |
 | `performance` | Reference weight, stall and approach speed, landing distance and roll, minimum runway width, safety factor, `source`. Used by challenges |
 | `payload` | Fuel slider, load `stations` and the point masses they fill. `fuel_unit: "kg"` makes the slider total fuel |
 | `cg_envelope` | Weight and balance limits. The A320's is approximate; say so wherever it is shown |

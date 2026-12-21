@@ -46,7 +46,8 @@ SPECS = {
         # Solved for a neutral 60 s hands-off at 100 KCAS by game/tests/debug_rigging.tscn; see docs/FDM-VS-FLIGHTGEAR.md.
         # (Without the slipstream term it was 0.033 / 0.004: JSBSim has no such term, so compare hands-off with
         # tools/18_compare_fdm.py --rig=0.033,0.004 against our FDM with aero_extra.json "slipstream" removed.)
-        "aileron_rigging": 0.0277, "rudder_rigging": 0.0701,
+        # Solved again 2026-12-21 after the drag and thrust retune below (was 0.0277 / 0.0701).
+        "aileron_rigging": 0.0283, "rudder_rigging": 0.0768,
         # weak wings-level pull, aileron per rad of bank (flight_controls.gd; the real c172p holds bank by itself)
         "roll_stability": 1.0,
         # actuator rate limits: full -1..1 travel time, FlightGear c172p FCS <kinematic>
@@ -54,10 +55,19 @@ SPECS = {
         # rpm of a trimmed airborne start / of a running engine at a ground start
         "cruise_rpm": 2300.0, "start_rpm": 800.0,
         # Tuning: JSBSim's 75in2f is only ~59 % efficient at Vy (J~0.5), hidden by its over-powered
-        # c172p engine (218 hp). A real C172S prop is ~67 %, so thrust is boosted at low advance
-        # ratio, fading out before cruise.
+        # c172p engine (218 hp), and its thrust barely falls with speed (zero thrust near J 1.2, a P/D ~1.1 propeller;
+        # the C172S's 76 x 60 in has P/D 0.8). The factor raises thrust towards J 0.42 (climb at Vx) and lowers it from
+        # J 0.48, so efficiency rises smoothly from 0.58 (56 KCAS) through 0.69 (Vy) to a peak of ~0.81 (110 KCAS)
+        # instead of 0.89. Static thrust (J 0) stays at 1.17: 1.30 there widens the braked pivot turn past 10 m while the
+        # nose wheel castors too little (FINDINGS.md C172-5). With drag_retune below it gives the book's Vx 62 / Vy 74
+        # KIAS, 730 fpm, 126 KTAS and a 1,000 ft ground roll (book 960; FINDINGS.md C172-1, -4, -9; tests/test_fdm_cards.gd).
         "cp_factor": 1.0,
-        "ct_factor_vs_j": {"rows": [0.0, 0.55, 0.85], "data": [[1.17], [1.17], [1.0]]},
+        "ct_factor_vs_j": {"rows": [0.0, 0.42, 0.48, 0.52, 0.55, 0.7, 0.85],
+                           "data": [[1.17], [1.30], [1.15], [1.07], [1.04], [1.0], [0.93]]},
+        # c172p's drag polar is about CD = 0.027 + 0.082 CL^2 (Oswald e ~0.52 on AR 7.45): far too much induced drag
+        # at low speed and too little parasite drag at high speed. CDo becomes 0.031 and every value of the
+        # alpha-drag table CDwbh is scaled by 0.70 (e ~0.73): glide 9.6 (book 9.1, propeller windmilling).
+        "drag_retune": {"cdo": 0.031, "cdwbh_scale": 0.70},
         "vspeeds_kias": {"vs0": 40, "vs1": 48, "vr": 55, "vx": 62, "vy": 74, "vg": 68,
                          "vfe10": 110, "vfe_full": 85, "vno": 129, "vne": 163, "va": 105},
     },
@@ -220,6 +230,19 @@ def fix_ground_effect(a):
                 t["data"][i] = [1.028]
 
 
+def retune_drag(a, spec):
+    """The spec's drag_retune: CDo replaced, the alpha-drag table CDwbh scaled (see SPECS["c172"])."""
+    r = spec.get("drag_retune")
+    if not r:
+        return
+    for term in a["axes"]["DRAG"]:
+        if term["name"] == "aero/coefficient/CDo":
+            term["f"]["args"][2] = r["cdo"]
+        if term["name"] == "aero/coefficient/CDwbh":
+            t = term["f"]["args"][3]["table"]
+            t["data"] = [[round(v * r["cdwbh_scale"], 4) for v in row] for row in t["data"]]
+
+
 def main():
     aid = sys.argv[1] if len(sys.argv) > 1 else "c172"
     if aid not in SPECS:
@@ -239,6 +262,7 @@ def main():
     dst.mkdir(parents=True, exist_ok=True)
     a = aero(root)
     fix_ground_effect(a)
+    retune_drag(a, spec)
     (dst / "aero.json").write_text(json.dumps(a, indent=1))
     (dst / "config.json").write_text(json.dumps(config(root, spec), indent=1))
     print(aid, "aero functions:", len(a["functions"]), {k: len(v) for k, v in a["axes"].items()})
