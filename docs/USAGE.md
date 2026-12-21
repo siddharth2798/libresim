@@ -475,7 +475,7 @@ The number pad also works: 8 2 4 6 for pitch and roll, 0 and Enter for rudder, 7
 | Key | Action |
 |---|---|
 | C, or 1 to 8 | Camera: cockpit, chase, orbit, free, tower, wing, tail, fly-by |
-| Drag (left or right), wheel, V | Cockpit: look around, zoom, re-centre. Chase and orbit: drag circles the aircraft, the wheel sets the distance, double-click or V resets. Wing, tail, free: drag looks around (`ui/camera_orbit.gd`) |
+| Drag (left or right), wheel, V | Cockpit: look around, zoom, re-centre. Chase and orbit: drag circles the aircraft (chase: left button), the wheel sets the distance, double-click or V resets. Chase: a right drag looks around from where the camera is, while it keeps following the aircraft. Wing, tail, free: drag looks around (`ui/camera_orbit.gd`) |
 | Ctrl+click in the cockpit | Zoom in on an instrument |
 | Tab | Instrument layout in the outside views |
 | H | Flight data: small, full or off |

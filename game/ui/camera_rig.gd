@@ -2,8 +2,8 @@ class_name CameraRig
 extends Camera3D
 ## All flight cameras. C / Shift+C cycle, or 1-8 jump directly:
 ##  1 cockpit (pilot eye; drag to look, scroll or pinch to zoom, or turn the knob under the pointer: CockpitWheel; V re-centre)
-##  2 chase   3 orbit (outside views: left- or right-drag orbits the aircraft, wheel / pinch distance,
-##            double-click or V back to the start; CameraOrbit)
+##  2 chase   3 orbit (outside views: drag orbits the aircraft, wheel / pinch distance, double-click or V back to
+##            the start; in chase a right drag looks around instead; CameraOrbit)
 ##  4 free    (detached: WASD move, Q/E down/up, drag look, Shift fast, wheel speed)
 ##  5 tower   (nearest airport, auto zoom)   6 wing   7 tail (drag looks around)   8 fly-by
 
@@ -38,6 +38,7 @@ var cockpit_local := Transform3D.IDENTITY  # cockpit eye in the aircraft frame t
 var _grab := ""  # cockpit left button: "look", "glass", "lever", or ""
 var _grab_item := {}  # lever item while _grab == "lever"
 var _chase_zoom := 1.0  # chase distance factor (wheel; CameraOrbit)
+var _chase_head := Vector2.ZERO  # chase look-around (yaw, pitch) away from the aircraft (right drag; CameraOrbit)
 var _drag_out := false  # an outside view is being dragged (the press reached the 3D view)
 
 
@@ -89,6 +90,7 @@ func set_mode(m: int) -> void:
 	_chase_back = Vector3.ZERO  # a view change snaps the chase camera behind the aircraft
 	_chase_trail = 0.0
 	_chase_zoom = 1.0
+	_chase_head = Vector2.ZERO
 	_drag_out = false
 	_focus_back = []
 	_grab = ""
@@ -99,7 +101,7 @@ func set_mode(m: int) -> void:
 	if mode == Mode.COCKPIT:
 		_label.text += "\nDrag to look · scroll to zoom · hover a control · V recentre"
 	elif mode in [Mode.CHASE, Mode.ORBIT]:
-		_label.text += "\nDrag to orbit · scroll to zoom · double-click or V resets"
+		_label.text += "\n%s · scroll to zoom · double-click or V resets" % ("Drag to orbit · right-drag to look around" if mode == Mode.CHASE else "Drag to orbit")
 	_label_t = 2.5
 
 
@@ -201,6 +203,7 @@ func _process(dt: float) -> void:
 			_chase_pos = CameraOrbit.place(t.origin, _chase_back, atan2(r.y, r.x), r.length(), _look)
 			_chase_pos = CameraOrbit.above_ground(_chase_pos, aircraft.fdm_node._terrain)
 			look_at_from_position(_chase_pos, t.origin + Vector3.UP)
+			global_basis = CameraOrbit.turn_head(global_basis, _chase_head)  # right drag: look around from here
 		Mode.ORBIT:
 			fov = 55.0  # world-fixed: starts north of the aircraft, 0.25 rad up (showcase shots rely on it)
 			var op := CameraOrbit.place(t.origin, Vector3.FORWARD, 0.25, _dist, _look)
