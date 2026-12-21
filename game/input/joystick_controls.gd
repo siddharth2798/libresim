@@ -192,15 +192,14 @@ func _notched(action: String, v: Variant) -> Variant:
 
 
 func _brakes() -> void:
-	var held := button_down("brakes")
-	var pb := 1.0 if Props.get_b("controls/parking_brake") else 0.0
+	var held := button_down("brakes")  # toe brakes only: the parking brake is not the pedals (FdmNode)
 	for side in ["brake_left", "brake_right"]:
 		var v = axis_value(side)
 		if v == null and not held:
 			_write(side, null)
 			continue
 		var x: float = 0.0 if v == null else v
-		_write(side, maxf(pb, 1.0 if held else x))
+		_write(side, 1.0 if held else x)
 
 
 func _buttons(ctl: AircraftControls) -> void:

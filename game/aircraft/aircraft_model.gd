@@ -9,7 +9,8 @@ extends Node3D
 ##   origin_m    [x, y, z] structural position of the glb origin (default metrics.vrp_m)
 ##   surfaces    {pivot name: {"drive": fcs field, "sign": 1 | -1}}; glb nodes are "pivot_<name>" (hinge on +X,
 ##               positive moves the trailing edge down). drive = elevator | aileron | rudder (rad) or flap_deg.
-##               Airliner drives are in aircraft/model_drives.gd. A leg pivot with "compress": <gear contact name>
+##               Airliner drives are in aircraft/model_drives.gd; "slide" {dir, map} also moves the pivot along dir
+##               (the A320's Fowler flaps, ModelDrives.slide_m). A leg pivot with "compress": <gear contact name>
 ##               (and "lift_m": metres its wheels hang below the contact point when extended, else measured) is
 ##               raised by the contact's compression so tyres rest on the ground; fixed gear moves its wheel parts
 ##               the same way (TyreContact)
@@ -43,6 +44,7 @@ var _cg := Vector3.ZERO
 var _model := {}  # "model" section over DEFAULTS
 var _airframe: PlaceholderAirframe
 var _pivots := {}  # glb mode: surface name -> [Node3D, base Basis]
+var _slides := {}  # glb mode: surface name -> [base origin, unit slide dir in the pivot's parent space] (model.surfaces "slide")
 var _props: Array = []  # glb mode: [Node3D, engine index, sign, visual rate]
 var _wheels := {}  # wheel pivot drive -> rolling angle (ModelDrives.roll_wheels)
 var _wheel_drives := false
@@ -86,6 +88,9 @@ func _build_glb(path: String) -> void:
 		if pv:
 			_pivots[n] = [pv, pv.transform.basis]
 			_wheel_drives = _wheel_drives or str(_model.surfaces[n].drive).begins_with("wheel_")
+			var sl: Variant = _model.surfaces[n].get("slide")
+			if sl is Dictionary:
+				_slides[n] = [pv.transform.origin, slide_dir(inst, pv, sl.dir)]
 	for p in _model.propellers:
 		var pv := inst.find_child("pivot_" + str(p.pivot), true, false) as Node3D
 		if pv:
@@ -237,6 +242,18 @@ func spin_wheels(rate: float) -> void:
 		_wheels[k + "_rate"] = rate
 
 
+## Unit vector, in the parent space of the glb pivot `pv`, of a "slide" dir given in the FlightGear model frame (x aft, y
+## right, z up; the glb is that frame exported Y-up: glTF (x, z, -y)).
+static func slide_dir(inst: Node3D, pv: Node3D, dir: Array) -> Vector3:
+	var d := Vector3(float(dir[0]), float(dir[2]), -float(dir[1])).normalized()
+	var b := Basis.IDENTITY
+	var p := pv.get_parent()
+	while p != null and p != inst and p is Node3D:
+		b = (p as Node3D).transform.basis * b
+		p = p.get_parent()
+	return (b.inverse() * d).normalized()
+
+
 ## Signs come from each hinge axis (see convert_c172p.py HINGES): +angle about the pivot's +X moves the trailing edge
 ## down (ailerons, flaps), up (elevators, axis reversed), right (rudder); model.surfaces carries them.
 func _animate_glb(f: FDM, dt: float) -> void:
@@ -246,6 +263,8 @@ func _animate_glb(f: FDM, dt: float) -> void:
 		var s: Dictionary = _model.surfaces[k]
 		var v := ModelDrives.angle(k, s, f, _wheels)  # drives and "map": aircraft/model_drives.gd
 		_pivots[k][0].transform.basis = _pivots[k][1] * Basis(Vector3.RIGHT, v * float(s.get("sign", 1.0)))
+		if _slides.has(k):  # a Fowler flap also runs aft and down its tracks
+			_pivots[k][0].transform.origin = _slides[k][0] + _slides[k][1] * ModelDrives.slide_m(k, s, f)
 	for p in _props:
 		if p[1] < f.units.size():
 			(p[0] as Node3D).rotate_object_local(Vector3.RIGHT, p[2] * f.units[p[1]].thruster.rpm / 60.0 * TAU * dt * p[3])

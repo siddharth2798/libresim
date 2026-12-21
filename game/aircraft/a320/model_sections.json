@@ -477,7 +477,7 @@
    "speedbrake": {"drive": "controls/speedbrake", "map": [[0.0, 0.0], [1.0, 45.0]], "rate": 70.0},
    "flaps_lever": {"drive": "controls/flaps", "map": [[0.0, 0.0], [1.0, 14.0], [2.0, 14.0], [3.0, 28.0], [4.0, 42.0], [5.0, 56.0]], "rate": 80.0},
    "gear_lever": {"drive": "controls/gear", "map": [[0.0, 0.0], [1.0, 50.0]], "rate": 150.0},
-   "parking_brake": {"drive": "controls/parking_brake", "map": [[0.0, 0.0], [1.0, 90.0]], "rate": 240.0},
+   "parking_brake": {"drive": "controls/parking_brake", "map": [[0.0, 0.0], [1.0, -90.0]], "rate": 240.0},
    "engine_master_1": {"drive": "controls/engine_master_1", "map": [[0.0, 35.0], [1.0, -20.0]], "rate": 400.0},
    "engine_master_2": {"drive": "controls/engine_master_2", "map": [[0.0, 35.0], [1.0, -20.0]], "rate": 400.0},
    "engine_mode": {"drive": "controls/engine_mode", "map": [[0.0, 0.0], [1.0, 53.0], [2.0, -53.0]], "rate": 300.0},

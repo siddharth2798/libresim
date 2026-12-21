@@ -7,7 +7,8 @@ extends Thruster
 ##   governor (prop lever 0.1..1 = 1,600..1,900 rpm): the blade moves at a rate PD-controlled on the rpm error, between the
 ##     low-pitch stop (flight idle) and feather; with too little power it rests on the low-pitch stop (underspeed);
 ##   beta / reverse (the engine's reverse 0..1): the beta valve sets the blade directly, low pitch -> beta zero at 0.5 ->
-##     full reverse at 1 (the engine's fuel-topping governor keeps the rpm down);
+##     full reverse at 1 (the engine's fuel-topping governor keeps the rpm down); on the ground the reverse thrust fades as
+##     the aircraft slows (engine config reverse_speed_table, Powerplant.reverse_share): no reversing at speed;
 ##   feather (prop lever < 0.05), or no governor oil (propeller below gov_min_rpm: the governor pump is driven by the
 ##     propeller): the feathering spring and counterweights take the blade to feather.
 ## Failures (engine.faults, fdm/turboprop_faults.gd): oil gone or governor failed coarse drive the blades toward feather;
@@ -42,6 +43,7 @@ var _cp_mach: Dictionary
 var _ct_factor := 1.0
 var _ct_vs_j: Dictionary = {"rows": [0.0], "cols": null, "data": [[1.0]]}  # losses the strip model leaves out at low J
 var _cp_factor := 1.0
+var _rev_speed: Dictionary  # engine config reverse_speed_table (Powerplant.reverse_share), {} = none
 var _rpm_prev := 0.0
 var _rpm_dot := 0.0
 
@@ -52,6 +54,7 @@ func _init(cfg: Dictionary, engine_cfg: Dictionary, eng: EngineTurboprop) -> voi
 	inertia = cfg.ixx_kgm2
 	sense = engine_cfg.get("sense", 1.0)
 	p_factor = engine_cfg.get("p_factor", 0.0)
+	_rev_speed = engine_cfg.get("reverse_speed_table", {})
 	var b: Dictionary = cfg.blade_deg
 	low_pitch_deg = b.low_pitch
 	beta_zero_deg = b.beta_zero
@@ -116,6 +119,8 @@ func update(dt: float, engine_torque: float, v_axial: float, rho: float, sound_s
 			* Table.eval2(_ct_vs_j, advance_ratio)
 		var cp := Table.eval2(_cp, advance_ratio, blade_deg) * Table.eval2(_cp_mach, tip_mach) * _cp_factor
 		thrust = ct * rho * n * n * pow(d, 4.0)
+		if thrust < 0.0 and in_beta():  # reverse fades as the aircraft slows (rolling back, J reads 0: full static thrust)
+			thrust *= Powerplant.reverse_share(_rev_speed, engine.on_ground, engine.ground_v)
 		torque = cp * rho * n * n * pow(d, 5.0) / TAU
 	else:
 		advance_ratio = J_MAX

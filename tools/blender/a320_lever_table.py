@@ -63,7 +63,7 @@ def rows():
         dict(name="gear_lever", objs=["gear_lever"], at=(-17.0247, 0.1434, 0.0045), axis=RIGHT, kind="rotate", drive="controls/gear",
              map=[[0.0, 0.0], [1.0, 50.0]], rate=150.0, note="controls/gear 1 = down"),
         dict(name="parking_brake", objs=["ParkBrk"], at=(-16.2535, 0.0149, -0.2459), axis=UP, kind="rotate", drive="controls/parking_brake",
-             map=[[0.0, 0.0], [1.0, 90.0]], rate=240.0, note="handle turned 90 deg"),
+             map=[[0.0, 0.0], [1.0, -90.0]], rate=240.0, note="handle turned 90 deg clockwise from above to ON (FCOM)"),
         dict(name="engine_master_1", objs=["Lcutoff"], at=(-16.4905, -0.0248, -0.2272), axis=RIGHT, kind="rotate", drive="controls/engine_master_1",
              map=MASTER, rate=400.0, note="engine master switch: ON = forward (the panel's ON mark is at the front)"),
         dict(name="engine_master_2", objs=["Rcutoff"], at=(-16.4905, 0.0245, -0.2272), axis=RIGHT, kind="rotate", drive="controls/engine_master_2",

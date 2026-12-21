@@ -134,10 +134,12 @@ func _build_cell(k: Vector2i) -> bool:
 			if lc < 0:
 				return false  # land-class mask still loading
 			var t := TreeSampler.cell_tree(ci, cj, lc, PX, density_scale)
-			if t.is_empty() or TreeClear.blocked(t[0], t[1]):
+			if t.is_empty() or TreeClear.tree_blocked(t[0], t[1]):
 				continue
 			var g := terrain.cache.height_at(t[0], t[1])
 			var sh := TreeSpecies.shape(ci, cj, t[1], g, maxi(terrain.cache.worldcover_at((ci + 0.5) * PX, (cj + 0.5) * PX), 0))
+			if TreeClear.tree_blocked(t[0], t[1], g + sh[2]):  # through a runway's approach surface
+				continue
 			var b := Basis(Vector3.UP, TreeSampler.hash3(ci, cj, 6) * TAU).scaled(Vector3(sh[3], sh[2], sh[3]))
 			bufs[int(sh[0])].append_array([b.x.x, b.y.x, b.z.x, t[0] - k.x * CELL,
 				b.x.y, b.y.y, b.z.y, g - 0.3,

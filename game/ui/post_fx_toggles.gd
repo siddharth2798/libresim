@@ -14,7 +14,7 @@ const ROWS := [
 	["sharpen", "Sharpening (after TAA / scaling)"],
 	["color_grading", "Colour grading (time of day, weather)"],
 	["heat_shimmer", "Heat shimmer (hot ground, exhausts)"],
-	["lens_rain", "Rain on the lens (outside views)"],
+	["lens_drops", "Raindrops on the camera lens (outside views)"],
 	["lens_effects", "Lens effects (vignette, fringing, grain)"],
 	["depth_of_field", "Depth of field (replay / free camera)"],
 	["volumetric_fog", "Volumetric fog (light shafts, rain curtains, mist)"],

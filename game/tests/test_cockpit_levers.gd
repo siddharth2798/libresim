@@ -122,6 +122,40 @@ func _check_pivots(glb: Node, lv: Dictionary) -> String:
 	return ""
 
 
+## Turn about the vertical of the interior glb (deg; + = counterclockwise seen from above, the pivot turns about its +X)
+## when `name`'s drive is at `value`.
+func _turn_from_above(glb: Node, name: String, value: Variant) -> float:
+	var pv := glb.find_child("pivot_" + name, true, false) as Node3D
+	var axis := pv.transform.basis.x
+	var up := pv.get_parent() as Node
+	while up != glb and up is Node3D:
+		axis = (up as Node3D).transform.basis * axis
+		up = up.get_parent()
+	var spec: Dictionary = _levers()[name]
+	var path := str(spec.drive)
+	var had := Props._p.has(path)
+	var was = Props.get_v(path)
+	Props.set_v(path, value)
+	var a := _target(spec)
+	if had:
+		Props.set_v(path, was)
+	else:
+		Props.erase(path)  # restore to unset, not to null (a null breaks every later Props.get_b of it)
+	return a * axis.normalized().dot(Vector3.UP)
+
+
+## The parking brake handle turns clockwise seen from above (to the right) from OFF to ON, as the real one; it turned left.
+## The nose-wheel tiller (+1 = right, clockwise) is the reference for the sense.
+func test_levers_parking_brake_turns_right() -> String:
+	var glb := _interior()
+	var park := _turn_from_above(glb, "parking_brake", true)
+	var tiller := _turn_from_above(glb, "tiller_cpt", 1.0)
+	glb.free()
+	if tiller >= -10.0:
+		return "the tiller at full right should turn clockwise from above: %.1f deg" % tiller
+	return "" if park < -80.0 else "parking brake ON turns %.1f deg about the vertical, want about -90 (clockwise, to the right)" % park
+
+
 func test_levers_build_counts_and_applies() -> String:
 	var glb := _interior()
 	var c := CockpitLevers.new()

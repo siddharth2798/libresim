@@ -71,4 +71,5 @@ const TESTS := {
 	"res://tests/test_systems.gd": ["test_sys_wind_and_ridge_lift"],
 	"res://tests/test_terrain_helper_maps.gd": ["test_cpu_copies_only_where_lookups_read", "test_helper_map_bytes_per_tile", "test_shore_distance_error_is_small", "test_shrunk_classes_are_never_blended", "test_trees_and_ground_cover_read_the_same_classes"],
 	"res://tests/test_terrain_one_ground.gd": ["test_height_uses_the_drawn_tile_where_level_0_is_missing", "test_trees_stand_on_the_flight_model_ground"],
+	"res://tests/test_tree_clear.gd": ["test_no_tree_beside_the_mumbai_runways"],
 }

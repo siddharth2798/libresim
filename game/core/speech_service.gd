@@ -88,7 +88,16 @@ static func speak(text: String, kind := Kind.CALLOUT, interrupt := false, rate :
 	if not available():
 		return
 	var pitch := 0.88 if kind == Kind.PILOT and _voices.size() < 2 else 1.0  # same voice: pilot a little lower
-	_be().say(text, voice_for(kind), pitch, rate, interrupt)
+	var be := _be()
+	be.volume = AudioSettings.speech_volume(bus_for(kind))  # the OS voice bypasses the audio buses: follow the sliders here
+	if be.volume <= 0:
+		return  # muted or turned right down
+	be.say(text, voice_for(kind), pitch, rate, interrupt)
+
+
+## The Sound options slider a kind of speaker follows: the controller and the pilot are the radio, callouts the cockpit.
+static func bus_for(kind: Kind) -> String:
+	return "Cockpit" if kind == Kind.CALLOUT else "Radio"
 
 
 ## The pause screen: stop a line already speaking, and ignore new ones until it lifts.

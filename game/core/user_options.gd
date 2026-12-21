@@ -37,7 +37,7 @@ const DEFAULTS := {
 	"sharpen": true,  # High+, only with TAA or a render scale != 1
 	"color_grading": true,  # time-of-day / weather grade, all presets
 	"heat_shimmer": true,  # High+
-	"lens_rain": true,  # Medium+, outside views only
+	"lens_drops": false,  # Medium+, outside views only: raindrops on the camera lens. Opt-in (was "lens_rain", on: too distracting)
 	"lens_effects": false,  # vignette + chromatic aberration + film grain
 	"depth_of_field": false,  # replay and free camera only
 	"captain_pack": "",  # offer of the Thrustmaster Captain Pack profile (core/captain_detect.gd): "" ask | "applied" | "declined"

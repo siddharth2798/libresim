@@ -4,7 +4,7 @@ extends Node
 ## every installed aircraft, and that applying the effects headless (dummy renderer: no compute) raises no error.
 
 const FX_DEFAULTS := {"bloom": true, "motion_blur": true, "sun_shafts": true, "sharpen": true, "color_grading": true,
-	"heat_shimmer": true, "lens_rain": true, "lens_effects": false, "depth_of_field": false, "volumetric_fog": true}
+	"heat_shimmer": true, "lens_drops": false, "lens_effects": false, "depth_of_field": false, "volumetric_fog": true}
 
 var _scene: Node3D
 
@@ -40,8 +40,8 @@ func test_post_fx_gating_by_preset_and_renderer() -> String:
 		["motion_blur", "high", "mobile", true, false], ["motion_blur", "high", "forward_plus", false, false],
 		["motion_blur", "nonsense", "forward_plus", true, false], ["sun_shafts", "medium", "mobile", true, false],
 		["sun_shafts", "low", "forward_plus", true, false], ["heat_shimmer", "high", "mobile", true, false],
-		["heat_shimmer", "high", "forward_plus", true, true], ["lens_rain", "medium", "mobile", true, true],
-		["lens_rain", "low", "mobile", true, false], ["color_grading", "low", "mobile", true, true],
+		["heat_shimmer", "high", "forward_plus", true, true], ["lens_drops", "medium", "mobile", true, true],
+		["lens_drops", "low", "mobile", true, false], ["color_grading", "low", "mobile", true, true],
 		["lens_effects", "low", "gl_compatibility", true, true], ["depth_of_field", "low", "gl_compatibility", true, false],
 		["volumetric_fog", "high", "forward_plus", true, true], ["volumetric_fog", "medium", "forward_plus", true, false],
 		["volumetric_fog", "max", "mobile", true, false], ["volumetric_fog", "ultra", "forward_plus", false, false],
@@ -58,7 +58,7 @@ func test_post_fx_gating_by_preset_and_renderer() -> String:
 	if not f.motion_blur or f.sharpen or f.lens_effects or f.depth_of_field or not f.bloom or not f.sun_shafts:
 		return "ultra defaults without TAA: %s" % f
 	var m := R.flags_for("medium", "mobile", FX_DEFAULTS, false, 0.85)
-	if m.motion_blur or m.heat_shimmer or m.sun_shafts or not m.lens_rain or not m.sharpen:
+	if m.motion_blur or m.heat_shimmer or m.sun_shafts or m.lens_drops or not m.sharpen:
 		return "medium on Mobile (sharpened: 0.85 bilinear upscale): %s" % m
 	if R.flags_for("medium", "mobile", FX_DEFAULTS, false, 1.0).sharpen:
 		return "medium at a full render scale has nothing to sharpen"

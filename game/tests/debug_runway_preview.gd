@@ -201,7 +201,7 @@ func _clean_lens() -> void:
 	var fx := f.get_node_or_null("PostFxDriver")
 	if fx:
 		fx.flags["depth_of_field"] = false
-		fx.flags["lens_rain"] = false
+		fx.flags["lens_drops"] = false
 
 
 func _shot(name: String) -> void:

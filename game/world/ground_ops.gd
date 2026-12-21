@@ -276,7 +276,7 @@ func _physics_process(dt: float) -> void:
 	if f.damage.crashed:
 		_end_push("Pushback stopped: collision")
 		return
-	if f.gear.brake_left > 0.5 or f.gear.brake_right > 0.5:
+	if f.gear.brake_demand() > GearGround.HOLD_BRAKE:
 		return  # brakes on: tug stalls
 	_push.s = minf(_push.s + float(_pb.speed_mps) * dt, float(_push.limit))
 	var s: float = _push.s

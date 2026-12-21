@@ -71,6 +71,7 @@ const FIXED := [
 	["R · F8", "replay · record"], ["F11", "quick-save"], ["J", "controls"], ["H", "flight-data bar"],
 	["Esc", "pause menu"], ["L · Shift+L", "panel lights + / −"], ["F1", "this help"],
 	["Ctrl+click", "zoom on cockpit item"], ["wheel", "zoom to cursor (turns a cockpit knob under it)"], ["K", "training callouts on / off"],
+	["drag · wheel", "outside views: orbit · distance (double-click or V resets)"],
 	["Backspace", "dismiss taxi message"],
 ]
 

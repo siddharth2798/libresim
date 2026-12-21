@@ -5,7 +5,9 @@ goes to levels 1-2 with 02's [1 2 1] decimation filter. Levels >= 3 (12_outer) a
 Fixes:
 1. Levelled airports (LEVELLED: VANM, VOKN, VOSR): the Copernicus DEM predates their cut-and-fill
    (Navi Mumbai: 40 m hill, mudflats, creeks marked as water). Inside the OSM aerodrome polygon:
-   one platform height (feathered FEATHER m outside), land class 0.
+   one platform height (feathered FEATHER m outside), land class 0. A hill the construction cut away is levelled
+   too where it lies past that outline (cut_hills: a hill that pierces a runway strip or transitional surface,
+   lowered only; Navi Mumbai's Ulwe hill, up to 90 m high 300-600 m south of the runway, stood beside it).
 2. Taxiways: heights under each taxiway (+ shoulder) follow a smoothed centreline profile.
    Copernicus is a surface model and 02 only flattens runways and aprons.
 3. Apron ground (apron_flatten.py): stands, gates, aprons, taxilanes and a margin around
@@ -26,7 +28,7 @@ import sys
 import numpy as np
 import shapely
 from matplotlib.path import Path as MplPath
-from scipy.ndimage import median_filter, uniform_filter1d
+from scipy.ndimage import distance_transform_edt, label, median_filter, uniform_filter1d
 
 import apron_flatten
 import common as c
@@ -42,6 +44,9 @@ PAVED_PAD = 15.0     # m beyond the paved half-width that must not be water
 # (Copernicus = TanDEM-X 2011-2015); the DEM still has the old slopes there. NMIA's platform
 # was filled to roughly +8 m. Elevations: OurAirports.
 LEVELLED = {"VANM": 8.0, "VOKN": 100.6, "VOSR": 61.9}
+HILL_ABOVE = 15.0    # m over the platform: hill ground
+HILL_REACH = 1500.0  # m from a runway centreline: the farthest a construction cut is assumed to reach
+STRIP_HW, TRANS_SLOPE, TRANS_TOP = 140.0, 1.0 / 7.0, 45.0  # ICAO Annex 14 code 4 strip and transitional surface
 
 
 def aerodromes():
@@ -103,10 +108,11 @@ class Mosaic:
         self.tgt = self.h.copy()
         self.w = np.zeros(self.h.shape)
 
-    def sample(self, x, y):
+    def sample(self, x, y, grid=None):
+        """Nearest sample of grid (default: the heights) on this mosaic's lattice."""
         i = np.clip(np.round((x - self.x0) / c.DEM_RES).astype(int), 0, self.h.shape[1] - 1)
         j = np.clip(np.round((y - self.y0) / c.DEM_RES).astype(int), 0, self.h.shape[0] - 1)
-        return self.h[j, i]
+        return (self.h if grid is None else grid)[j, i]
 
     def blend(self, geom, dist_flat, feather, target_fn):
         """Pull samples within dist_flat (+feather) of geom towards target_fn(points)."""
@@ -155,15 +161,45 @@ def taxiway_profile(m, line):
     return lambda pts: np.interp(shapely.line_locate_point(line, pts), s, h)
 
 
+def cut_hills(m, rwys, elev):
+    """Levelled airports: ground over elev + HILL_ABOVE that pierces a runway strip or its transitional surface
+    (a DEM older than the airport) is cut to elev with the rest of its hill up to HILL_REACH from the runway,
+    feathered FEATHER m. Real hills that stay clear of those surfaces are kept. Returns the cut mask."""
+    cut = np.zeros(m.h.shape, bool)
+    for pts, _w in rwys:
+        line = shapely.LineString(pts)
+        b = np.array(line.bounds) + [-HILL_REACH, -HILL_REACH, HILL_REACH, HILL_REACH]
+        win = (m.X >= b[0]) & (m.X <= b[2]) & (m.Y >= b[1]) & (m.Y <= b[3])
+        d = np.full(m.h.shape, np.inf)
+        d[win] = shapely.distance(line, shapely.points(m.X[win], m.Y[win]))
+        high = (m.h > elev + HILL_ABOVE) & (d <= HILL_REACH)
+        ols = elev + np.minimum(np.maximum(d - STRIP_HW, 0.0) * TRANS_SLOPE, TRANS_TOP)
+        lab = label(high)[0]
+        cut |= np.isin(lab, lab[high & (m.h > ols) & (d < STRIP_HW + TRANS_TOP / TRANS_SLOPE)])
+    if cut.any():
+        t = np.clip(1 - distance_transform_edt(~cut) * c.DEM_RES / FEATHER, 0, 1)
+        t = t * t * (3 - 2 * t)
+        better = (t > m.w) & (m.h > elev)  # a cut only lowers: valleys around it keep their ground
+        m.tgt[better], m.w[better] = elev, t[better]
+    return cut
+
+
 def fix_heights(tiles, ad, rw, ops):
+    """Returns (height tiles patched, taxiways, apron samples, hill) with hill = (mosaic, cut mask) or None."""
     poly = np.asarray(ad["pts"], float)
     lo, hi = poly.min(0) - FEATHER - 500, poly.max(0) + FEATHER + 500
     rwys, twys = near_lines(rw, lo, hi)
-    m = Mosaic(tiles, lo, hi)
     elev = LEVELLED.get(ad["icao"])
-    nz = 0
+    if elev is not None and rwys:  # a cut hill may reach past the outline
+        ends = np.array([p for pts, _w in rwys for p in pts], float)
+        lo = np.minimum(lo, ends.min(0) - HILL_REACH - FEATHER)
+        hi = np.maximum(hi, ends.max(0) + HILL_REACH + FEATHER)
+    m = Mosaic(tiles, lo, hi)
+    nz, hill = 0, None
     if elev is not None:
         m.blend(shapely.Polygon(poly), 0.0, FEATHER, lambda pts: np.full(len(pts), elev))
+        cut = cut_hills(m, rwys, elev)
+        hill = (m, cut) if cut.any() else None
     else:
         nz = apron_flatten.level(m, poly, ops)  # before the taxiways: wins where weights tie
         for pts, w in twys:
@@ -174,7 +210,7 @@ def fix_heights(tiles, ad, rw, ops):
     if elev is None:  # 02 made runways exact (least-squares line): never touch them
         for pts, w in rwys:
             keep |= shapely.distance(shapely.LineString(pts), shapely.points(m.X, m.Y)) < w / 2 + 20.0
-    return m.commit(tiles, keep), len(twys), nz
+    return m.commit(tiles, keep), len(twys), nz, hill
 
 
 def paved_polys(rw, lo, hi):
@@ -194,11 +230,16 @@ def paved_polys(rw, lo, hi):
     return out
 
 
-def fix_landclass(tiles, ad, rw):
+def fix_landclass(tiles, ad, rw, hill=None):
     """Every existing land-class tile at levels 0-2 gets the same per-pixel rules (the corridor
-    has none at level 0). Coarser levels are not re-derived from finer ones."""
+    has none at level 0). Coarser levels are not re-derived from finer ones. A cut hill (fix_heights)
+    is bare ground: no trees."""
     poly = np.asarray(ad["pts"], float)
     lo, hi = poly.min(0) - 500, poly.max(0) + 500
+    if hill is not None:
+        hm, cut = hill
+        lo = np.minimum(lo, [hm.X[cut].min(), hm.Y[cut].min()])
+        hi = np.maximum(hi, [hm.X[cut].max(), hm.Y[cut].max()])
     paved = paved_polys(rw, lo, hi)
     levelled = ad["icao"] in LEVELLED
     ha = [0.0, 0.0, 0.0]
@@ -216,6 +257,8 @@ def fix_landclass(tiles, ad, rw):
             m = inside(poly) & ((a != 0) if levelled else ((a > 0) & (a < 255)))
             for p in paved:
                 m |= inside(p) & (a == 255)
+            if hill is not None:
+                m |= (a > 0) & (a < 255) & hm.sample(X, Y, cut)
             if m.any():
                 a[m] = 0
                 ha[level] += float(m.sum()) * px * px / 1e4
@@ -231,11 +274,13 @@ def main():
     try:
         for ad in aerodromes():
             name = ad["icao"] or ad["name"]
-            n, ntw, nz = fix_heights(tiles, ad, rw, ops)
+            n, ntw, nz, hill = fix_heights(tiles, ad, rw, ops)
             what = f"levelled to {LEVELLED[ad['icao']]} m" if ad["icao"] in LEVELLED else \
                 f"{nz * c.DEM_RES ** 2 / 1e4:.1f} ha of apron levelled, {ntw} taxiways smoothed"
+            if hill is not None:
+                what += f" ({hill[1].sum() * c.DEM_RES ** 2 / 1e4:.1f} ha of hill cut)"
             print(f"{name}: {what}, {n} height tiles patched (levels 0-2)")
-            ha = fix_landclass(tiles, ad, rw)
+            ha = fix_landclass(tiles, ad, rw, hill)
             if ha > 0:
                 print(f"{name}: land class fixed on {ha:.1f} ha")
         print(f"field relief: {terrain_relief.apply(tiles, aerodromes(), rw)} height tiles patched (levels 0-2)")

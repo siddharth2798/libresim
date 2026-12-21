@@ -85,6 +85,12 @@ SPECS = {
         # Deviation (docs/A320-STATUS.md): upstream puts the thrusters at y +-2.8775, z -1.048 m; the
         # model's fans (models/exterior_pivots.json fan_L / fan_R) are at y +-5.63, z -2.269. Thrust acts there.
         "thrust_pos_m": [[-5.34904, -5.62977, -2.26943], [-5.34904, 5.62977, -2.26943]],
+        # Not in the upstream FDM (its reverser pushes as hard at a standstill as at 100 kt: full reverse drove the aircraft
+        # backwards past 100 kt), merged into every engine: the share of the reverse thrust that still pushes on the ground
+        # over forward ground speed (m/s; fdm/powerplant.gd reverse_share): full from 60 kt, falling as the reversed flow
+        # is re-ingested below it, 0.12 at a standstill (no powerback at normal weights), none rolling back. Estimate.
+        "engine_extra": {"reverse_speed_table": {"rows": [-1.0, 0.0, 10.3, 20.6, 30.9], "cols": None,
+                                                 "data": [[0.0], [0.12], [0.45], [0.8], [1.0]]}},
         # ... with that arm JSBSim's rudder (Cndr 0.042 / rad) cannot hold an engine failure at V2, so the
         # three rudder terms (fin force: CYdr, Cldr, Cndr) are scaled x3: V2 needs ~70 % pedal (V2 ~ 1.2 VMCA).
         "rudder_k": 3.0,

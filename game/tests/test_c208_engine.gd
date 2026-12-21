@@ -146,14 +146,17 @@ func test_c208_reverse_thrust() -> String:
 	var beta := r.f.prop.thrust
 	e.reverse = 1.0  # full reverse
 	r.h.run(10.0)
+	var still := r.f.prop.thrust  # at a standstill only reverse_speed_table's share of it pushes (Powerplant.reverse_share)
+	r.f.v_b = Vector3(20.0, 0.0, 0.0)  # rolling out at about 40 kt: all of it
+	r.h.run(0.1)
 	var rev := r.f.prop.thrust
-	print("    idle %.0f N, beta %.0f N, full reverse %.0f N at %.0f rpm, %.0f shp, Ng %.1f %%, blade %.1f deg" % [
-		idle, beta, rev, r.f.prop.rpm, r.shp(), e.ng * 100.0, r.prop().blade_deg])
+	print("    idle %.0f N, beta %.0f N, full reverse %.0f N at 20 m/s (%.0f N standing) at %.0f rpm, %.0f shp, Ng %.1f %%, blade %.1f deg" % [
+		idle, beta, rev, still, r.f.prop.rpm, r.shp(), e.ng * 100.0, r.prop().blade_deg])
 	if idle < 300.0 or absf(beta) > 0.5 * idle:
 		return "idle pushes forward, beta (ground fine) about nothing: %.0f / %.0f N" % [idle, beta]
 	if rev > -3000.0 or r.f.prop.rpm > 1860.0:
 		return "full reverse should pull back hard with the rpm held down (%.0f N at %.0f rpm)" % [rev, r.f.prop.rpm]
-	return ""
+	return "" if still < 0.0 and still > 0.5 * rev else "standing, reverse should push back only a little: %.0f N (%.0f N rolling)" % [still, rev]
 
 
 ## Full lever on the brakes, sea level, ISA and ISA +24 K (39 C, the PT6A-140's take-off flat-rating temperature,

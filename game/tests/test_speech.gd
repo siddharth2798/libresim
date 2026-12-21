@@ -165,9 +165,57 @@ func test_speech_voice_on_without_voice_is_inert() -> String:
 	return "" if shown and missing else "the Options note and the radio hint should show (note %s, hint %s)" % [shown, missing]
 
 
+## Sound options in memory only (never saved): the volumes and mutes the test sets, restored by _sound_restore().
+func _sound(vol: Dictionary, mute: Dictionary) -> Array:
+	AudioSettings.volume("Master")  # load defaults / the file first
+	var saved := [AudioSettings._vol.duplicate(), AudioSettings._mute.duplicate()]
+	for b in AudioSettings.BUSES:
+		AudioSettings._vol[b] = vol.get(b, 1.0)
+		AudioSettings._mute[b] = mute.get(b, false)
+	AudioSettings.apply()
+	return saved
+
+
+func _sound_restore(saved: Array) -> void:
+	AudioSettings._vol = saved[0]
+	AudioSettings._mute = saved[1]
+	AudioSettings.apply()
+
+
+## The OS voice bypasses the audio buses, so the Radio / Cockpit and Master sliders and mutes are applied to it here.
+## (It used to speak at a fixed volume 70 whatever the Sound options said.)
+func test_speech_follows_the_sound_sliders() -> String:
+	var be := FakeBackend.new()
+	be.warmup = false
+	SpeechService.reset(be)
+	var saved := _sound({"Radio": 0.5}, {"Cockpit": true})
+	var res := ""
+	SpeechService.speak("atc", SpeechService.Kind.CONTROLLER)
+	var atc_vol := be.volume
+	SpeechService.speak("callout", SpeechService.Kind.CALLOUT)
+	if be.said.size() != 1 or be.said[0][0] != "atc":
+		res = "a muted Cockpit bus silences the callouts only: %s" % [be.said]
+	elif atc_vol != roundi(AudioSettings.SPEECH_FULL * 0.25):
+		res = "Radio at 50 %% is a quarter of the gain (audio taper): volume %d" % atc_vol
+	_sound_restore(saved)
+	saved = _sound({"Master": 0.0}, {})
+	SpeechService.speak("silent", SpeechService.Kind.PILOT)
+	if res == "" and be.said.size() != 1:
+		res = "Master at 0 silences the radio voice too"
+	_sound_restore(saved)
+	saved = _sound({}, {"Master": true})
+	SpeechService.speak("muted", SpeechService.Kind.CALLOUT)
+	if res == "" and be.said.size() != 1:
+		res = "a muted Master silences every voice"
+	_sound_restore(saved)
+	SpeechService.reset()
+	return res
+
+
 func test_speech_voice_choice_and_pitch() -> String:
 	var be := FakeBackend.new()
 	be.warmup = false  # Windows / macOS: voices listed at once
+	var saved := _sound({}, {})
 	SpeechService.reset(be)
 	SpeechService.speak("one", SpeechService.Kind.CONTROLLER)
 	SpeechService.speak("two", SpeechService.Kind.PILOT)
@@ -187,6 +235,7 @@ func test_speech_voice_choice_and_pitch() -> String:
 	if res == "" and (one.said.size() != 1 or one.said[0][1] != "only" or not is_equal_approx(one.said[0][2], 0.88)):
 		res = "a single voice should be used for the pilot with a lower pitch: %s" % [one.said]
 	SpeechService.reset()
+	_sound_restore(saved)
 	return res
 
 

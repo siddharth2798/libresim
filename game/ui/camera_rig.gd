@@ -2,9 +2,10 @@ class_name CameraRig
 extends Camera3D
 ## All flight cameras. C / Shift+C cycle, or 1-8 jump directly:
 ##  1 cockpit (pilot eye; drag to look, scroll or pinch to zoom, or turn the knob under the pointer: CockpitWheel; V re-centre)
-##  2 chase   3 orbit (right-drag rotate, wheel distance)
-##  4 free    (detached: WASD move, Q/E down/up, right-drag look, Shift fast, wheel speed)
-##  5 tower   (nearest airport, auto zoom)   6 wing   7 tail   8 fly-by
+##  2 chase   3 orbit (outside views: left- or right-drag orbits the aircraft, wheel / pinch distance,
+##            double-click or V back to the start; CameraOrbit)
+##  4 free    (detached: WASD move, Q/E down/up, drag look, Shift fast, wheel speed)
+##  5 tower   (nearest airport, auto zoom)   6 wing   7 tail (drag looks around)   8 fly-by
 
 enum Mode { COCKPIT, CHASE, ORBIT, FREE, TOWER, WING, TAIL, FLYBY }
 const NAMES := ["Cockpit", "Chase", "Orbit", "Free camera", "Tower", "Wing", "Tail", "Fly-by"]
@@ -36,6 +37,8 @@ var _seat := Vector2.ZERO  # cockpit eye dip: metres up from the design eye (lag
 var cockpit_local := Transform3D.IDENTITY  # cockpit eye in the aircraft frame this frame (read by CockpitPrecision)
 var _grab := ""  # cockpit left button: "look", "glass", "lever", or ""
 var _grab_item := {}  # lever item while _grab == "lever"
+var _chase_zoom := 1.0  # chase distance factor (wheel; CameraOrbit)
+var _drag_out := false  # an outside view is being dragged (the press reached the 3D view)
 
 
 func setup(model: AircraftModel) -> void:
@@ -85,6 +88,8 @@ func set_mode(m: int) -> void:
 	_fov_goal = _fov_cockpit
 	_chase_back = Vector3.ZERO  # a view change snaps the chase camera behind the aircraft
 	_chase_trail = 0.0
+	_chase_zoom = 1.0
+	_drag_out = false
 	_focus_back = []
 	_grab = ""
 	_grab_item = {}
@@ -93,7 +98,14 @@ func set_mode(m: int) -> void:
 	_label.text = "%s view" % String(NAMES[mode]).capitalize()
 	if mode == Mode.COCKPIT:
 		_label.text += "\nDrag to look · scroll to zoom · hover a control · V recentre"
+	elif mode in [Mode.CHASE, Mode.ORBIT]:
+		_label.text += "\nDrag to orbit · scroll to zoom · double-click or V resets"
 	_label_t = 2.5
+
+
+## The camera moves with the aircraft (cockpit, chase, orbit, wing, tail), unlike the free, tower and fly-by ones.
+func rides_aircraft() -> bool:
+	return mode in [Mode.COCKPIT, Mode.CHASE, Mode.ORBIT, Mode.WING, Mode.TAIL]
 
 
 func _place_flyby(w: Vector3) -> void:
@@ -120,19 +132,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	if mode == Mode.COCKPIT and e is InputEventKey and aircraft.cockpit.forward_key(e, self):
 		get_viewport().set_input_as_handled()
 		return
+	if mode != Mode.COCKPIT and CameraOrbit.input(self, e):  # drag orbits / looks, wheel zooms, double-click resets
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
+		return
 	if e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_C:
 			set_mode(mode + (-1 if e.shift_pressed else 1))
 		elif e.keycode >= KEY_1 and e.keycode <= KEY_8 and not e.ctrl_pressed and not get_viewport().is_input_handled():
 			set_mode(e.keycode - KEY_1)
 		elif e.keycode == KEY_V:
-			_look = Vector2.ZERO
+			CameraOrbit.reset(self)
 			_fov_cockpit = 70.0
-			_look_goal = _look
 			_fov_goal = _fov_cockpit
 			_focus_back = []
-	elif e is InputEventMouseMotion and (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) \
-			or (_grab == "look" and mode == Mode.COCKPIT and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
+	elif e is InputEventMouseMotion and mode == Mode.COCKPIT and (Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) \
+			or (_grab == "look" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))):
 		_apply_look(e.relative)
 	elif e is InputEventMouseMotion and _grab == "lever" and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		CockpitPick.apply_motion(_grab_item, aircraft.cockpit.lever_items(), e.relative)
@@ -146,12 +161,8 @@ func _unhandled_input(e: InputEvent) -> void:
 				var at: Vector2 = e.position if e is InputEventMouse or e is InputEventGesture else get_viewport().get_mouse_position()
 				_look_goal = _look_goal.lerp(_look_at_screen(at), 0.25)
 			_fov_goal = next
-		elif e is InputEventMouseButton:
-			var up: bool = e.button_index == MOUSE_BUTTON_WHEEL_UP
-			if mode == Mode.ORBIT:
-				_dist = clampf(_dist / 1.15 if up else _dist * 1.15, 6.0, 600.0)
-			elif mode == Mode.FREE:
-				_free_speed = clampf(_free_speed * (1.25 if up else 0.8), 2.0, 3000.0)
+		elif e is InputEventMouseButton and mode == Mode.FREE:
+			_free_speed = clampf(_free_speed * (1.25 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 0.8), 2.0, 3000.0)
 
 
 func _process(dt: float) -> void:
@@ -185,17 +196,22 @@ func _process(dt: float) -> void:
 			var step := chase_step(_chase_back, _chase_trail, back, Vector2(vn.x, vn.y).length(), follow, dt)
 			_chase_back = step.back
 			_chase_trail = step.trail
-			_chase_pos = t.origin + _chase_back * (dist + _chase_trail) + Vector3.UP * height
+			var horiz := (dist + _chase_trail) * _chase_zoom  # with no drag: behind by this, `height` up (as before the orbit)
+			var r := Vector2(horiz, height * _chase_zoom)
+			_chase_pos = CameraOrbit.place(t.origin, _chase_back, atan2(r.y, r.x), r.length(), _look)
+			_chase_pos = CameraOrbit.above_ground(_chase_pos, aircraft.fdm_node._terrain)
 			look_at_from_position(_chase_pos, t.origin + Vector3.UP)
 		Mode.ORBIT:
-			fov = 55.0
-			var dir := Basis.from_euler(Vector3(_look.y - 0.25, _look.x + PI, 0.0)) * Vector3.FORWARD
-			look_at_from_position(t.origin - dir * _dist, t.origin)
+			fov = 55.0  # world-fixed: starts north of the aircraft, 0.25 rad up (showcase shots rely on it)
+			var op := CameraOrbit.place(t.origin, Vector3.FORWARD, 0.25, _dist, _look)
+			look_at_from_position(CameraOrbit.above_ground(op, aircraft.fdm_node._terrain), t.origin)
 		Mode.FREE:
 			fov = 65.0
-			_free_fly(dt)
+			var b := Basis.from_euler(Vector3(_look.y, _look.x, 0.0))
+			_free_enu = CameraMotion.free_step(_free_enu, b, _free_speed, dt, aircraft.fdm_node._terrain)
+			global_transform = Transform3D(b, FloatingOrigin.to_render(_free_enu))
 		Mode.TOWER:
-			var p := FloatingOrigin.to_render(_nearest_tower(w))
+			var p := FloatingOrigin.to_render(CameraMotion.nearest_tower(airports, w))
 			var d := p.distance_to(t.origin)
 			fov = clampf(rad_to_deg(2.0 * atan(30.0 / maxf(d, 1.0))), 1.5, 60.0)  # keep ~60 m framed
 			look_at_from_position(p, t.origin)
@@ -222,30 +238,6 @@ static func seat_step(offset: float, vel: float, nz: float, dt: float) -> Vector
 
 static func chase_step(back_s: Vector3, trail: float, back: Vector3, speed: float, follow: float, dt: float) -> Dictionary:
 	return CameraMotion.chase_step(back_s, trail, back, speed, follow, dt)
-
-
-func _free_fly(dt: float) -> void:
-	var b := Basis.from_euler(Vector3(_look.y, _look.x, 0.0))
-	var mv := Vector3(float(Input.is_key_pressed(KEY_D)) - float(Input.is_key_pressed(KEY_A)),
-		float(Input.is_key_pressed(KEY_E)) - float(Input.is_key_pressed(KEY_Q)),
-		float(Input.is_key_pressed(KEY_S)) - float(Input.is_key_pressed(KEY_W)))
-	var d := b * mv.limit_length(1.0) * _free_speed * dt * (5.0 if Input.is_key_pressed(KEY_SHIFT) else 1.0)
-	_free_enu += Vector3(d.x, -d.z, d.y)
-	var tq: TerrainQuadtree = aircraft.fdm_node._terrain
-	if tq:
-		_free_enu.z = maxf(_free_enu.z, tq.height_at(_free_enu.x, _free_enu.y) + 1.5)
-	global_transform = Transform3D(b, FloatingOrigin.to_render(_free_enu))
-
-
-func _nearest_tower(w: Vector3) -> Vector3:
-	var best := Vector3(w.x + 300.0, w.y, w.z)
-	var bd := INF
-	for a in airports:
-		var d: float = Vector2(a.enu.x, a.enu.y).distance_to(Vector2(w.x, w.y))
-		if d < bd:
-			bd = d
-			best = a.enu + Vector3(150.0, 150.0, 30.0)  # ~200 m off the airport reference point, 30 m up
-	return best
 
 
 func _look_at_screen(p: Vector2) -> Vector2:

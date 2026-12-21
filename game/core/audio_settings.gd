@@ -9,16 +9,25 @@ extends RefCounted
 ##   Radio       ATC / radio voice (future)
 ##   UI          menu sounds (future)
 
+## Sliders are an audio taper: the bus gain is the slider squared (50 % is -12 dB, 25 % -24 dB, 10 % -40 dB). A plain
+## linear gain made 25 % only -12 dB, so turning the engine down hardly changed it.
+## On the pause screen the game buses are held silent; moving a slider or Mute there lets that bus (Master: all of
+## them) play for PREVIEW_S so the change can be heard against the running engine, then the hold returns.
+## The OS text-to-speech bypasses the buses: speech_volume() gives it Master x Radio (ATC) or Master x Cockpit (callouts).
+
 const CFG := "user://audio.cfg"
 const BUSES := ["Master", "Engine", "Environment", "Cockpit", "Radio", "UI"]
 const GAME := ["Engine", "Environment", "Cockpit", "Radio"]  # silenced while the pause screen is open; UI is not
 const LABELS := {"Master": "Master", "Engine": "Engine", "Environment": "Wind & environment",
-	"Cockpit": "Cockpit (clicks, horn)", "Radio": "Radio / ATC", "UI": "Menus"}
+	"Cockpit": "Cockpit (clicks, horn, callouts)", "Radio": "Radio / ATC voice", "UI": "Menus"}
+const PREVIEW_S := 2.5
+const SPEECH_FULL := 70  # OS speech volume (0..100) at 100 % Master and bus
 
 static var _vol := {}
 static var _mute := {}
 static var _loaded := false
 static var _held := false  # pause screen: game buses stay quiet without writing audio.cfg
+static var _preview := {}  # bus -> Time.get_ticks_msec() until which the hold lets it play (a change on the pause screen)
 
 
 static func _load() -> void:
@@ -49,8 +58,40 @@ static func apply() -> void:
 	ensure_buses()
 	for b in BUSES:
 		var i := AudioServer.get_bus_index(b)
-		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(_vol[b], 0.0001)))
-		AudioServer.set_bus_mute(i, _mute[b] or _vol[b] <= 0.0 or (_held and b in GAME))
+		AudioServer.set_bus_volume_db(i, bus_db(_vol[b]))
+		AudioServer.set_bus_mute(i, _mute[b] or _vol[b] <= 0.0 or held(b))
+
+
+## Bus gain in dB for a slider value 0..1 (the taper above).
+static func bus_db(v: float) -> float:
+	return linear_to_db(maxf(gain(v), 0.00001))
+
+
+static func gain(v: float) -> float:
+	v = clampf(v, 0.0, 1.0)
+	return v * v
+
+
+## Is this bus silenced by the pause hold right now (false while a change on the pause screen is being previewed)?
+static func held(bus: String) -> bool:
+	if not _held or not bus in GAME:
+		return false
+	var now := Time.get_ticks_msec()
+	return now >= int(_preview.get(bus, 0)) and now >= int(_preview.get("Master", 0))
+
+
+## The effective gain 0..1 of a bus: its slider and Master's, 0 when either is muted or the pause hold is on.
+static func effective(bus: String) -> float:
+	_load()
+	for b in ["Master", bus]:
+		if _mute.get(b, false) or held(b):
+			return 0.0
+	return gain(_vol.get("Master", 1.0)) * (gain(_vol.get(bus, 1.0)) if bus != "Master" else 1.0)
+
+
+## OS text-to-speech volume (0..100) for a line on this bus: "Radio" for ATC, "Cockpit" for the training callouts.
+static func speech_volume(bus: String) -> int:
+	return roundi(SPEECH_FULL * effective(bus))
 
 
 static func volume(bus: String) -> float:
@@ -66,15 +107,17 @@ static func muted(bus: String) -> bool:
 static func set_volume(bus: String, v: float) -> void:
 	_load()
 	_vol[bus] = clampf(v, 0.0, 1.0)
+	_start_preview(bus)
 	apply()
 	save()
 
 
 ## Quiet the flight (engine, wind, cockpit, radio) while the pause screen is up. Not saved.
-## A volume change on that screen still applies when the flight resumes.
+## A volume change on that screen applies at once: it is heard for PREVIEW_S, then for good when the flight resumes.
 static func hold_game(on: bool) -> void:
 	_load()
 	_held = on
+	_preview.clear()
 	apply()
 	SpeechService.hush(on)
 
@@ -82,8 +125,19 @@ static func hold_game(on: bool) -> void:
 static func set_muted(bus: String, m: bool) -> void:
 	_load()
 	_mute[bus] = m
+	_start_preview(bus)
 	apply()
 	save()
+
+
+## While held, let `bus` play for PREVIEW_S and put the hold back afterwards (a timer that runs while paused too).
+static func _start_preview(bus: String) -> void:
+	if not _held or not (bus in GAME or bus == "Master"):
+		return
+	_preview[bus] = Time.get_ticks_msec() + int(PREVIEW_S * 1000.0)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null:
+		tree.create_timer(PREVIEW_S + 0.05, true).timeout.connect(func(): apply())
 
 
 static func save() -> void:

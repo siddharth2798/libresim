@@ -49,7 +49,7 @@ func _ready() -> void:
 
 
 func _sound() -> Control:
-	var v := OptionRows.tab_body("Sound", "Volumes are saved immediately and apply in flight. Muting Master silences everything.")
+	var v := OptionRows.tab_body("Sound", "Volumes are saved and apply at once. In flight the paused aircraft plays for a moment after a change, so you can hear it. Radio / ATC and Cockpit also set the voices. Muting Master silences everything.")
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 12)

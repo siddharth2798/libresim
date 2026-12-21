@@ -165,10 +165,9 @@ func _process(dt: float) -> void:
 		if ctl.offers(a):
 			ControlSteps.knob(a, _k(a), dt, _knobs)
 
-	var both := _k("brakes")
-	var pb := 1.0 if Props.get_b("controls/parking_brake") else 0.0
-	_put("brake_left", maxf(pb, 1.0 if both or _k("brake_left") else 0.0))
-	_put("brake_right", maxf(pb, 1.0 if both or _k("brake_right") else 0.0))
+	var both := _k("brakes")  # toe brakes only: the parking brake brakes the wheels in the FDM, not the pedals (FdmNode)
+	_put("brake_left", 1.0 if both or _k("brake_left") else 0.0)
+	_put("brake_right", 1.0 if both or _k("brake_right") else 0.0)
 	CockpitPickStep.release_if_up(Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT))  # a START click let go elsewhere
 	if ctl.offers("starter"):
 		_put("starter", _k("starter") and not Props.get_b("view/free_cam"))

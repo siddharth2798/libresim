@@ -67,11 +67,13 @@ static func speed(d: Display) -> void:
 	var vls := Props.get_f("instruments/pfd/vls_kt")
 	var vsw := Props.get_f("instruments/pfd/vsw_kt")
 	var vmax := Props.get_f("instruments/pfd/vmax_kt")
-	if vls > 0.0:
-		var yl := DispMath.tape_y(vls, ias, PX_KT, CY)
+	if vls > 0.0:  # the low-speed strips are off on the ground (instruments/airliner_air_data.gd); VMAX always shows
 		var ys := DispMath.tape_y(vsw, ias, PX_KT, CY)
-		_band(d, SPD_R.end.x - 5, 5, yl, ys, Display.AMBER, false)
-		_band(d, SPD_R.end.x - 9, 9, ys, SPD_R.end.y, Display.RED, true)
+		if Props.get_b("instruments/pfd/vls_shown", true):
+			_band(d, SPD_R.end.x - 5, 5, DispMath.tape_y(vls, ias, PX_KT, CY), ys, Display.AMBER, false)
+		if Props.get_b("instruments/pfd/alpha_shown", true):
+			_band(d, SPD_R.end.x - 9, 9, ys, SPD_R.end.y, Display.RED, true)
+	if vmax > 0.0:
 		_band(d, SPD_R.end.x - 9, 9, SPD_R.position.y, DispMath.tape_y(vmax, ias, PX_KT, CY), Display.RED, true)
 	_vfe_marks(d, ias)
 	var nxt := Props.get_f("instruments/pfd/vfe_next_kt")

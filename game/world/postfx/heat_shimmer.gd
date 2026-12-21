@@ -71,6 +71,8 @@ func update_shimmer(ground: float, near_m: float, far_m: float) -> void:
 	var a := PackedVector4Array()
 	var b := PackedVector4Array()
 	var k := PackedFloat32Array()
+	var clear := PostFxLook.exhaust_clear(Props.get_f("environment/precip"),
+		Props.get_f("environment/visibility_m", Props.get_f("weather/visibility_m", 20000.0)))
 	for i in MAX_PLUMES:
 		var heat := 0.0
 		var pa := Vector4.ZERO
@@ -78,7 +80,7 @@ func update_shimmer(ground: float, near_m: float, far_m: float) -> void:
 		if i < _exhausts.size() and is_instance_valid(_model):
 			var e: Dictionary = _exhausts[i]
 			var n := int(e.engine)
-			heat = PostFxLook.exhaust_heat(Props.get_b("engines/%d/running" % n), Props.get_f("engines/%d/egt_k" % n), e.k)
+			heat = PostFxLook.exhaust_heat(Props.get_b("engines/%d/running" % n), Props.get_f("engines/%d/egt_k" % n), e.k) * clear
 			var p0: Vector3 = _model.global_transform * _model.fg_to_local(e.pos)
 			var p1: Vector3 = _model.global_transform * _model.fg_to_local(e.pos + e.dir * float(e.len))
 			pa = Vector4(p0.x, p0.y, p0.z, e.r)

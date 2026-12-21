@@ -6,6 +6,9 @@ extends Node
 ##   vfe_marks ([[kt, detent name], ...]: each flap detent's VFE, the red marks on the speed tape)
 ##   baro_hpa (the setting in use, 1013.25 in STD) baro_std vs_fpm ra_ft (radio altitude, -1 above 2500 ft)
 ##   valid (false with Props failures/adr: the PFD shows its red SPD / ALT / V/S flags)
+##   vls_shown, alpha_shown: the low-speed strips are off on the ground (FCOM: VLS inhibited from touchdown until 10 s
+##   after lift-off; the red alpha strip from touchdown until lift-off). Touchdown counts once fdm/wow has held
+##   TOUCHDOWN_S, so a short bounce does not blink them. A start in the air shows them at once.
 ## Inputs: fdm/{cas_mps, tas_mps, mach (optional), alt_m, vs_mps, agl_m, mass_kg, flap_deg, slat_deg,
 ## gear_pos}, atmosphere/{pressure_pa, temperature_k}; the pilot's setting: controls/baro/hpa (default
 ## weather/qnh_hpa) and controls/baro/std (bool). Speed limits: AirSpeeds with aircraft.json limits.speeds; its
@@ -15,9 +18,13 @@ extends Node
 const TREND_TAU := 1.5  # s, acceleration filter
 const RA_MAX_FT := 2500.0
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
+const VLS_AFTER_LIFTOFF_S := 10.0
+const ALPHA_AFTER_LIFTOFF_S := 1.0  # weight off the wheels for this long counts as lift-off
+const TOUCHDOWN_S := 1.0
 
 var _tick := TickRate.new(TICK_HZ)
-
+var _air_s := -1.0  # s since lift-off (-1 = no reading yet)
+var _gnd_s := 0.0  # s the wheels have carried weight
 var _spec := {}
 var _marks := []  # instruments/pfd/vfe_marks
 var _prev_ias := NAN
@@ -78,8 +85,11 @@ func publish(dt: float) -> void:
 	Props.set_v("instruments/pfd/mach", mach if ok else 0.0)
 	Props.set_v("instruments/pfd/tas_kt", Units.mps_to_kt(tas) if ok else 0.0)
 	Props.set_v("instruments/pfd/trend_kt", AirSpeeds.trend_kt(_accel) if ok else 0.0)
+	_track_air(Props.get_b("fdm/wow"), dt)
 	Props.set_v("instruments/pfd/vls_kt", mk.vls)
 	Props.set_v("instruments/pfd/vsw_kt", mk.vsw)
+	Props.set_v("instruments/pfd/vls_shown", _air_s >= VLS_AFTER_LIFTOFF_S)
+	Props.set_v("instruments/pfd/alpha_shown", _air_s >= ALPHA_AFTER_LIFTOFF_S)
 	Props.set_v("instruments/pfd/vmax_kt", AirSpeeds.envelope_max(_spec, flap_limit, gear_down, p))
 	Props.set_v("instruments/pfd/vfe_next_kt", AirSpeeds.vfe_next(_spec, lever))
 	Props.set_v("instruments/pfd/vfe_marks", _marks)
@@ -88,3 +98,16 @@ func publish(dt: float) -> void:
 	Props.set_v("instruments/pfd/baro_std", std)
 	Props.set_v("instruments/pfd/vs_fpm", Units.mps_to_fpm(Props.get_f("fdm/vs_mps")) if ok else 0.0)
 	Props.set_v("instruments/pfd/ra_ft", agl_ft if agl_ft <= RA_MAX_FT else -1.0)
+
+
+## The time since lift-off: 0 once the wheels have carried weight for TOUCHDOWN_S; a first reading in the air counts as long airborne.
+func _track_air(wow: bool, dt: float) -> void:
+	if _air_s < 0.0:
+		_air_s = 0.0 if wow else VLS_AFTER_LIFTOFF_S
+	if wow:
+		_gnd_s += dt
+		if _gnd_s >= TOUCHDOWN_S:
+			_air_s = 0.0
+	else:
+		_gnd_s = 0.0
+		_air_s += dt

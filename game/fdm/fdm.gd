@@ -184,6 +184,7 @@ func step(dt: float) -> void:
 	var v_induced := 0.0
 	for u in units:
 		u.engine.on_ground = gear.wow
+		u.engine.ground_v = v_b.x  # reverse thrust fades as the aircraft slows (Powerplant.reverse_share)
 		u.update(dt, atmo, v_air.x, vt)
 		v_induced += u.thruster.v_induced / units.size()
 

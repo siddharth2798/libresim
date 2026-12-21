@@ -65,12 +65,14 @@ func build(x0: float, y0: float, chunk: float, px: float, src: Vector3i, src_siz
 			var cx := clampi(int((e - sx0) / src_size * _img_n), 0, _img_n - 1)
 			var cy := clampi(int((1.0 - (no - sy0) / src_size) * _img_n), 0, _img_n - 1)
 			var t := cell_tree(ci0 + i, cj0 + j, lc[cy * _img_n + cx], px, density)
-			if t.is_empty() or TreeClear.blocked(t[0], t[1]):
+			if t.is_empty() or TreeClear.tree_blocked(t[0], t[1]):
 				continue
 			var gi := ci0 + i
 			var gj := cj0 + j
 			var h := height_at(t[0], t[1])
 			var sh := TreeSpecies.shape(gi, gj, t[1], h, wc[cy * _img_n + cx] if not wc.is_empty() else 0)  # [species, variant, height, width]
+			if TreeClear.tree_blocked(t[0], t[1], h + sh[2]):  # through a runway's approach surface
+				continue
 			var b := Basis(Vector3.UP, hash3(gi, gj, 6) * TAU).scaled(Vector3(sh[3], sh[2], sh[3]))
 			out.append_array([b.x.x, b.y.x, b.z.x, t[0] - x0,
 				b.x.y, b.y.y, b.z.y, h - 0.3,
