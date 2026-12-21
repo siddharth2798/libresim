@@ -25,6 +25,8 @@ LOG=data/run.log
 # 19 (WorldCover class tiles, needs network the first time) follows the lc writers (11, 12).
 # 20 (road / river tiles) and 21 (shore tiles) read the final land-class water mask, so follow 17.
 # 27 (airport pavement masks) reads the final runways.json (second 09) and the stands (13 / 17).
+# 10 (buildings) reads the final runways.json too: generated heights stop under the approach and transitional surfaces.
+# 05 and 09 read the eAIP's aerodrome facts (tools/ref/aerodromes_aip.json).
 # 28 (AAI eAIP airways) needs the network the first time; later runs reuse data/raw/aai.
 # 29 (real ILS from the AAI eAIP AD 2.19 pages) reads airports.json and the same cache; 14 merges it. Offline it keeps the
 # old ils_aip.json (14 then makes simulated ILS only).
@@ -36,7 +38,7 @@ PIPELINE=(05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10)
 # DEP: upstream steps; if one ran this session (or its stamp is newer), this step re-runs.
 declare -A OUT IN DEP
 OUT[05]="data/processed/airports.json data/processed/navaids.json"
-IN[05]="tools/05_airports_navaids.py data/raw/ourairports/*.csv"
+IN[05]="tools/05_airports_navaids.py tools/ref/aerodromes_aip.json data/raw/ourairports/*.csv"
 OUT[28]="data/processed/airways.json"
 IN[28]="tools/28_airways.py tools/aai_eaip.py"
 OUT[29]="data/processed/ils_aip.json"
@@ -54,9 +56,9 @@ OUT[06]="game/aircraft/c172/aero.json game/aircraft/c172/config.json"   # commit
 OUT[06a]="game/aircraft/a320/aero.json game/aircraft/a320/config.json"
 IN[06a]="tools/06_jsbsim_to_json.py tools/jsb_expr.py tools/jsb_turbine.py tools/jsb_a320.py data/raw/fg/a320/FDE/*.xml data/raw/fg/a320/FDE/Config/*.xml data/raw/fg/a320/Engines/*.xml data/raw/fg/a320/Systems/*.xml"
 OUT[09]="data/processed/runways.json"
-IN[09]="tools/09_runways.py tools/flatten.py";  DEP[09]="02 04 05 17"
+IN[09]="tools/09_runways.py tools/flatten.py tools/ref/aerodromes_aip.json";  DEP[09]="02 04 05 17"
 OUT[10]="data/processed/buildings"
-IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 16 17 19"
+IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 09 16 17 19"  # 09: runways.json caps generated heights under the runway surfaces
 OUT[11]="data/processed/terrain/lc/0"
 IN[11]="tools/11_landclass.py tools/building/tags.py tools/water_polys.py tools/raw_heights.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"
