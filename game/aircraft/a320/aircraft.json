@@ -180,6 +180,7 @@
    "rudder_trim",
    "tiller",
    "fcu",
+   "cas",
    "efis",
    "flaps",
    "trim",

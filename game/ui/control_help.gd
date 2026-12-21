@@ -33,6 +33,7 @@ const FLIGHT := [
 	["turboprop_fuel", ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"], " ", "fuel firewall shutoff · tank valves L R", "J: controls"],
 	["inertial_separator", ["inertial_separator"], "", "inertial separator BYPASS", "J: controls"],
 	["standby_alt", ["standby_alt"], "", "standby alternator", "J: controls"],
+	["cas", ["master_warn"], "", "acknowledge warnings / cautions (silences the chime)"],
 	["engine_master", ["engine_master_1", "engine_master_2"], " / ", "engine 1 / 2 master"],
 	["engine_mode", ["engine_mode_next"], "", "engine mode"],
 	["apu", ["apu_master", "apu_start"], " · ", "APU master · start"],

@@ -10,6 +10,17 @@ func _setup(fuel: float, copilot: float, rear: float, bag: float) -> Dictionary:
 	return {"fuel_gal": fuel, "copilot_kg": copilot, "rear_kg": rear, "baggage_kg": bag}
 
 
+## C172-7: the POH C172S standard empty weight (1,663 lb, 754 kg) and its sample aircraft's empty arm (38.1 in). The JSBSim
+## c172p had 1,500 lb at 41.0 in: every flight outside the 2,550 lb cards was 7 % light and the CG 3 in aft.
+func test_wb_c172_empty_weight_is_the_book() -> String:
+	var m: Dictionary = AircraftDef.load_def("c172").config().mass
+	var kg := float(m.empty_kg)
+	var arm_in := float(m.empty_cg_m[0]) / 0.0254
+	if absf(kg - 754.0) > 20.0 or absf(arm_in - 38.1) > 1.0:
+		return "C172 empty %.0f kg at %.1f in, want 754 +/- 20 kg at 38.1 +/- 1 in" % [kg, arm_in]
+	return ""
+
+
 func test_wb_pilot_full_fuel() -> String:
 	var r := WeightBalance.compute(_ac(), _setup(28.0, 0.0, 0.0, 0.0))
 	if r.is_empty():
@@ -58,4 +69,16 @@ func test_wb_matches_fdm_cg() -> String:
 	var fdm_in := mb.cg.x / 0.0254 + float(ac.cg_envelope.datum_offset_in)
 	if absf(p.cg_in - fdm_in) > 0.05 or absf(p.kg - mb.mass) > 0.1:
 		return "W&B %.2f in / %.1f kg vs FDM %.2f in / %.1f kg" % [p.cg_in, p.kg, fdm_in, mb.mass]
+	return ""
+
+
+## C172-15: each wing tank holds 28 US gal (POH C172S: 56 total, 53 usable) = 76.2 kg of avgas; it held 30.8 gal (83.9 kg).
+func test_wb_c172_tank_is_28_gal() -> String:
+	var tanks: Array = AircraftDef.load_def("c172").config().tanks
+	if tanks.size() != 2:
+		return "want 2 wing tanks, got %d" % tanks.size()
+	for t in tanks:
+		var gal := float(t.capacity_kg) / WeightBalance.DEFAULT_KG_PER_GAL
+		if absf(gal - 28.0) > 0.2:
+			return "tank holds %.1f gal, POH 28" % gal
 	return ""

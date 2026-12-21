@@ -43,9 +43,26 @@
 | F-09a | c/m | Speech: calm below 2 kt (should be below 1 kt); gusts above mean + 3 kt (should be ≥ 10 kt); visibility and QNH rounded to nearest (should round down). |
 | F-16 | c | Icing stops at −20 °C even in Cb; Cb tops are about 11 km. |
 
-Fixed in the aerodrome-relative ATC and weather pass (2026-12-21): F-01, F-02, F-07, F-08, F-08a, F-09, F-09a, F-15 (ATC side; the taxi route is open) and F-15b. Each has a **Status** line below with the values before and after.
+Fixed in the aerodrome-relative ATC and weather pass (2026-12-21): F-01, F-02, F-07, F-08, F-08a, F-09, F-09a, F-15 (ATC and, since 63126a6, the taxi route) and F-15b. Each has a **Status** line below with the values before and after.
 
 Fixed in the north-references pass (2026-12-21, core/mag_field.gd): F-04, F-05 (game side; the data stays grid by design) and F-06.
+
+Fixed in the ATC and instruments pass (2026-12-21):
+- F-10: the "final" call is suggested within 4 NM of touchdown (`AtcAssist.final_nm`: along the approach to the threshold when lined
+  up, else from the airport), not from 6.5 NM or as soon as the controller asks. Test: test_atc_assist.gd (4.9 NM: no; 3.8 NM: yes).
+- F-11: ATIS gives "time hhmmZ" (the IST clock less 5.5 h, rounded down to :00 / :30) and "Transition level FLnn": the lowest
+  500 ft step at least 1000 ft above the TA on the reported QNH (`AtcAerodrome.transition_level_fl`; VABB 1013: FL70, 995: FL75).
+  The 1000 ft layer is this sim's choice; India publishes only the TA. Test: test_atc_field.gd.
+- F-12: no "squawk VFR" (keep the last code); the generator never draws 2000 (`AtcController.draw_squawk`). The cockpit default
+  7000 stays. Test: test_atc_field.gd.
+- F-14 (LOC): 25 NM within 10° and 17 NM to 35° (`NavRadios.loc_covered`). The NDB stays a fixed 50 NM. Test: test_nav.gd.
+- F-16 (icing): a Cb cell ices to −40 °C, tapering from −15 (`IcingRates.temp_factor`). Cb tops unchanged. Test: test_icing.gd.
+
+Left, with the reason:
+- F-03 altimeter temperature error: QNH must be ISA-defined at the station so the altimeter reads the field elevation on the ground,
+  and the atmosphere has no station (one global column from sea level). A sea-level datum would make the altimeter wrong on the
+  ground at Leh by about 400 m at ISA −30. Needs a station elevation in the weather (nearest aerodrome) first.
+- F-13 MAYDAY / PAN / 7700 handling: a new ATC feature (pilot calls, controller replies, emergency state), not a correction.
 
 ## Details
 
@@ -68,7 +85,7 @@ Fixed in the north-references pass (2026-12-21, core/mag_field.gd): F-04, F-05 (
 ### F-15 Leh one-way runway use ignored (P)
 
 - **Status: fixed in ATC.** facilities.json `runway_rules` (VILH: land 07, take off 25); `AtcWorld.geometry` gives `rwy` (take-off) and `rwy_land`; `arrival_runway` and `runway_for` never give a forbidden end, even when lined up with 25 or after a 25 departure. Before: 25 both ways in a 250/15 wind. After: land 07, take off 25 for any wind. Test: test_atc_field.gd `test_atc_leh_*`.
-  - **Open**: the taxi route (GroundOps / GroundChoice in game/world, another owner) still picks the into-wind runway, so with an easterly the taxi guidance leads to 07 for take-off.
+  - The taxi route: **fixed** too (commit 63126a6): taxi guidance and ATC score the runway with the same helpers and the same `runway_rules`, so the guidance leads to 25 for take-off at Leh in any wind.
 - **Where**: game/atc/atc_world.gd:113-121 (score at :116-117). The runway in use is the max of `GroundChoice.runway_score(headwind, length)` over all ends. There is no per-aerodrome rule (no VILH entry in game/atc).
 - **Rule**: AIP-AD2 VILH AD 2.20 — "All landings on Runway 07 and take-offs from Runway 25 only".
   - Item 2: within 25 NM, descend below 24,000 ft only in visual contact with terrain.

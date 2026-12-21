@@ -100,7 +100,8 @@ def flap_selector(m):
     _pivot("flaps_lever", base, base - P.UP, [ob])                            # slides down the face: UP .. FULL
     md = L.MeshData()
     P.on_face(md, y, z - 0.045, 0.008, 0.11, 0.004, 0)                          # the slot
-    lbl = [(t, (y + 0.033, z - i * 0.03), 0.0045, 0.0005) for i, t in enumerate(("UP", "10", "20", "FULL"))]
+    # the EX's three detents, 0.045 apart along the 0.09 m travel (aircraft.json cockpit flaps_lever map)
+    lbl = [(t, (y + 0.033, z - i * 0.045), 0.0045, 0.0005) for i, t in enumerate(("UP", "15", "FULL"))]
     lbl.append(("FLAPS", (y, z + 0.015), 0.0048, 0.0005))
     md.merge(T.panel_labels(lbl, 0))                                           # black on the grey panel
     return [ob, L.make_object("flap_slot", md, [m["black"], m["label"]], 40.0)]

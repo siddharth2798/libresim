@@ -153,3 +153,14 @@ func test_nav_no_glide_slope_past_the_antenna() -> String:
 		return "glide slope valid 2 nm out %s (want true), 1 nm past the threshold %s (want false); localizer there %s (want true)" % [
 			before, after, loc]
 	return ""
+
+
+## F-14: localizer coverage is 25 NM within 10 deg of the course and 17 NM out to 35 deg (it was 18 NM anywhere within 35).
+func test_nav_localizer_coverage_sectors() -> String:
+	var nm := 1852.0
+	var cases := [[22.0 * nm, 5.0, true], [24.5 * nm, -9.9, true], [22.0 * nm, 20.0, false], [16.5 * nm, 30.0, true],
+		[17.5 * nm, -12.0, false], [5.0 * nm, 36.0, false], [26.0 * nm, 0.0, false]]
+	for c in cases:
+		if NavRadios.loc_covered(c[0], c[1]) != c[2]:
+			return "%.1f NM, %.1f deg off: covered should be %s" % [c[0] / nm, c[1], c[2]]
+	return ""

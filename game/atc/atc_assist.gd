@@ -8,7 +8,7 @@ extends RefCounted
 
 const MAX_ACTIONS := 4
 const INBOUND_NM := 25.0  # "ask for landing" is suggested within this distance of the airport
-const FINAL_NM := 6.5     # "report final" is suggested this close (the controller asks at 5.5 nm)
+const FINAL_NM := 4.0     # the "final" call is suggested within 4 NM of touchdown (D4444 12.3.4.15; beyond it is "long final")
 
 
 ## The call that comes next in the flight (an intent id), "" when none fits now (taxiing, climbing,
@@ -33,13 +33,22 @@ static func next_call(c: AtcController, w: Dictionary) -> String:
 		"enroute":
 			want = "inbound" if float(w.get("apt_dist_nm", 1e9)) <= INBOUND_NM else ""
 		"inbound":
-			want = "final" if float(w.get("apt_dist_nm", 1e9)) <= FINAL_NM or c.flag("st_rf") else ""
+			want = "final" if final_nm(w) <= FINAL_NM else ""
 		"vacated":
 			want = "taxi_stand"
 	return want if want in AtcState.available(s, w) else ""
 
 
 ## The menu entry of the next call, {} when assist is off or nothing is due.
+## Distance to touchdown in NM (F-10): along the approach to the threshold when lined up with a runway (w.appr), else the
+## distance to the airport. Before, "final" was suggested from 6.5 NM off the airport, or as soon as the controller asked.
+static func final_nm(w: Dictionary) -> float:
+	var a: Dictionary = w.get("appr", {})
+	if not a.is_empty():
+		return maxf(-float(a.along), 0.0) / 1852.0
+	return float(w.get("apt_dist_nm", 1e9))
+
+
 static func recommended(c: AtcController, w: Dictionary) -> Dictionary:
 	if not c.assist:
 		return {}

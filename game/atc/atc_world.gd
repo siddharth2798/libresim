@@ -16,7 +16,7 @@ static func blank() -> Dictionary:
 	return {
 		"t": 0.0, "pos": Vector2.ZERO, "wow": true, "gs": 0.0, "agl": 0.0, "alt": 0.0, "vs": 0.0, "hdg": 0.0,
 		"com1_mhz": 118.1, "com1_ok": true, "com1_why": "",  # why: failed | unpowered
-		"wind_dir": 270.0, "wind_kt": 8.0, "gust_kt": 0.0, "qnh": 1012.0, "vis": 20000.0, "temp": 30.0,
+		"wind_dir": 270.0, "wind_kt": 8.0, "gust_kt": 0.0, "qnh": 1012.0, "vis": 20000.0, "temp": 30.0, "time_h": 12.0,
 		"cloud_cover": 0.3, "cloud_base_ft": 4500.0, "precip": 0.0,
 		"apt": "", "apt_name": "", "apt_type": "", "apt_pos": Vector2.ZERO, "apt_dist": 1e9, "apt_dist_nm": 1e9, "apt_elev_m": 0.0,
 		"ils": [], "dest": "", "coms": [], "ctl": "none", "rwy": "", "rwy_hdg": 0.0, "rwy_land": "",
@@ -49,7 +49,8 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 	w.com1_why = "failed" if Props.get_b("failures/com1") else ("" if powered else "unpowered")
 	for k in [["wind_dir", "wind_dir_deg", 270.0], ["wind_kt", "wind_kt", 0.0], ["gust_kt", "gust_kt", 0.0],
 			["qnh", "qnh_hpa", 1013.0], ["vis", "visibility_m", 20000.0], ["temp", "temp_c", 15.0],
-			["cloud_cover", "cloud_cover", 0.0], ["cloud_base_ft", "cloud_base_ft", 5000.0], ["precip", "precip", 0.0]]:
+			["cloud_cover", "cloud_cover", 0.0], ["cloud_base_ft", "cloud_base_ft", 5000.0], ["precip", "precip", 0.0],
+			["time_h", "time_h", 12.0]]:
 		w[k[0]] = Props.get_f("weather/" + k[1], k[2])
 	if Props.get_b("weather/use_humidity", false):
 		w["dew"] = Props.get_f("weather/dewpoint_c")

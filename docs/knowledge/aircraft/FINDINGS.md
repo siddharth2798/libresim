@@ -99,12 +99,34 @@ book speed), `tests/test_asi_calibration.gd`. Probe: `tests/debug_c172_polar.tsc
 - C172-4 RPM: full throttle level at sea level is 2,771–2,778 RPM against about 2,735 implied by the book's cruise table;
   the cruise table matches within 1–2 % at 2,000 and 8,000 ft for 2,300–2,550 RPM. At 8,000 ft full throttle the sim
   reaches 2,642 RPM where the book allows 2,700 (power 70 % against 77 %): engine power at altitude, a separate fix.
+- C172-4 RPM, third look (Dec 2026): kept. A fixed-pitch C172S over-revs at full throttle level near sea level in the real
+  aircraft too (the book's own cruise table implies about 2,735); the sim's +36 rpm is 1.3 %, and lowering it means
+  re-pitching the propeller the climb and cruise cards are fitted to.
+- C172-7 empty weight: **fixed** (Dec 2026). 1,663 lb (754.3 kg, standard empty) at 38.1 in (the POH sample aircraft's
+  arm), in `config.json` mass and `aircraft.json` empty_kg; was 1,500 lb at 41.0 in. Pilot and full fuel now 2,179 lb at
+  40.7 in. The FDM cards fly 2,550 lb as before (the harness fills to it). Test: `test_weight_balance.gd`
+  `test_wb_c172_empty_weight_is_the_book`.
 - C172-5 ground turn: since the castoring nose wheel (#62) the tightest turn is 9.4–9.9 m against the book's geometric
   8.37 m. The rest comes from the shared low-speed tyre friction model (`gear_ground.gd` velocity ramp): the braked wheel
   slides and the nose tyre scrubs; changing castor breakout made the aircraft run away. Left for a gear-model change.
-- C208-1 flaps: sources disagree (EASA TCDS IM.A.226 0 / 15 / 30; the Textron card 20 / 30; the 208B POH, which the
-  sim's per-detent aero tables and cards are tuned to, UP / 10 / 20 / FULL with VFE 175 / 150 / 125). Kept until the EX
-  POH can be read.
+- C208-1 flaps: **fixed** (Dec 2026). The type certificate (EASA TCDS IM.A.226 §2.2, the primary source) and AOPA Pilot
+  (Dec 2015) give 0 / 15 / 30 with VFE 150 / 125; the sim now has those three detents, 9 s per step, and the lever,
+  lessons, checklists, air start and Caravan challenge patches use them. The aero tables keep the 675 shp POH's four
+  columns (0 / 10 / 20 / 30) and interpolate at 15; the POH card tests fly a POH-flap copy of the aircraft
+  (`tests/c208_rig.gd poh_def()`). Test: `test_c208_cards_air.gd test_c208_ex_flaps`.
+- C208-4 EX take-off roll: re-measured with flaps 15 (the EX setting): roll 1,177 ft vs 1,399 (−15.8 %), over 50 ft 2,127
+  vs 2,160 (−1.5 %). The flap angle was not the cause. The same airframe matches the 675 shp POH roll within 3.4 % at the
+  same technique (rotate 70 KIAS), and the EX card's roll is nearly the 675 shp figure with 28 % more power while its
+  50 ft distance is much shorter: the card implies a later lift-off (about 79–80 KCAS) that Textron does not publish.
+  Physics left as is; not tuned to the card.
+- C208-3 alerts: the texts, levels and the generator, fuel and standby-power cautions were fixed in the first pass. There was
+  no aural at all (not "once"): `systems/cas_aural.gd` now sounds a warning chime that repeats until acknowledged (Ctrl+M,
+  the `master_warn` action, now its own control group "cas" shared with the A320) and one tone per new caution
+  (test `test_c208_cas_aural`). Still not raised, for want of a model behind them: RSVR FUEL LOW, FUEL PRESS LOW, FUEL BOOST
+  ON, VOLTAGE HIGH, EMERG PWR LVR, ENGINE FIRE, DOOR UNLATCHED, P/S HEAT, GENERATOR / ALTNR AMPS.
+- C208-5…15: fixed: ITT 825 °C climb and the start Ng (52 / 55 %, first pass); oil temperature caution 99–104 °C, red past 104
+  (`test_c208_oil_temp_bands`); full reverse held under 1,825 rpm, was 1,834 (now 1,793; `test_c208_reverse_thrust`).
+  Kept: battery 42 Ah (the 38 Ah figure is low confidence), climb 85–95 KIAS (the 90–100 source is unverified).
 
 **C172-1 Best rate and best angle of climb at the wrong speeds (P).** Measured (`--only=vsweep`, SL ISA, flaps up, full
 throttle, full rich): 56 KCAS 207 fpm, 62 → 400, 68 → 569, 74 → 711, 80 → 805, 86 → 868, 92 → 890, 100 → 859, 110 → 726.
@@ -182,6 +204,8 @@ same KIAS, i.e. the ASI reads up to ~5 kt high at 100 KCAS ([IM] Fig 5-1 sheet 2
 - **C172-14 Loading arms (m).** `config.json` pilot 36 in (book 37), rear seats 70 (73), tanks 56 (48); `aircraft.json`
   datum_note admits it. Fuel burn moves the CG the wrong amount. Test: point-mass arms equal the book ±1 in.
 - **C172-15 Tank capacity (c).** `config.json:209, 218` 83.91 kg = 30.8 gal per tank; book 28 total / 26.5 usable.
+  **Fixed 2026-12-21**: 76.2 kg (28 gal) per tank; the start screen already stopped at 28. Test: `test_weight_balance.gd`
+  `test_wb_c172_tank_is_28_gal`. Left: C172-18 / C172-19 are G1000 markings and the steam-gauge ones are not sourced.
 - **C172-16 No hydroplaning (m).** `gear_ground.gd:61-63` divides braking by up to 1.8 in rain at any speed; book physics:
   ≈ 9 √p kt (mains 42 psi → 58 kt). Low impact for a C172 (touchdown ~50 kt).
 - **C172-17 Idle 550 RPM (c).** `config.json:273`; book "approximately 600".
@@ -244,6 +268,18 @@ challenge landing numbers (`aircraft.json` 407 m = 1,335 ft, 175 m = 575 ft); de
   (config.json:1194-1197, secondary); challenge landing 1,410 m × 1.67 vs certified LFL ≈ 1,430 m (aircraft.json:55); no VLE
   M0.67 (airspeeds.gd:53); no SPEED SPEED SPEED; door sill 3.65 m vs 3.38–3.48 (aircraft.json:1264); IDG on line at 50 % N2
   vs ≈ 54 % (airliner_electrical.gd:24).
+- **A320-4…15, Dec 2026 pass:**
+  - **Fixed:** bank with protections 45° (`fbw_params.gd`); ground spoilers only above 72 kt, so a take-off rejected
+    slower keeps them in and the autobrake does not fire (`flight_controls_airliner.gd` GROUND_SPOILER_MPS 37.04, was
+    15 m/s); S = 1.22 x clean Vs1g (`autoflight_speeds.gd` s_f_kt, was clean Vls + 5, about 6 kt high); V2 = 1.16 x
+    Vs1g, which gives the book's 160 kt at 82.4 t CONF 1+F (was 1.2: 166 kt); IDG on line at 54 % N2 (was 50).
+    Tests: `test_a320_surfaces.gd` test_a320_published_limits, `test_autoflight.gd` test_v2_matches_the_book and the S
+    band in test_managed_speed_slows_to_green_dot_in_the_approach. A320 Pune crosswind probe after the change: 935.
+  - **Kept:** door sill 3.65 m. It is the model's own door (gear contact z -4.36, door sill z -0.58, less the strut
+    compression); moving the jetway to the book's 3.48 m would leave it below the drawn door. A fix is the gear leg or
+    the model. Clean VLS ~6 kt low and the αprot / αmax angles: the Vs1g table and the angle rows come from the CLmax
+    change the A320 handling and stall tests are tuned to; a change needs the A320 work (paused, docs/A320-PLAN.md).
+    Elevator nose-down 15°, no VLE Mach, no SPEED SPEED SPEED: not done in this pass.
 - Correct (A320): VMO/MMO; VFE; FBW load-factor, pitch and bank limits; flap detents; managed F and green dot; thrust
   120.1 kN; N1/N2 limits; cruise fuel flow +0.5 %; autobrake rates; electrical, hydraulic and fuel basics; MTOW 73,500;
   MAC; nose steering 75°; geometry.

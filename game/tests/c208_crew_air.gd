@@ -62,11 +62,11 @@ static func fly(p: Node, s: Dictionary, st: Dictionary, cur: Dictionary, dt: flo
 	var flap_c := find(done, "flaps", ">=")
 	if not climb.is_empty() and level.is_empty() and float(s.agl) < float(climb[2]) + 50.0:
 		Props.set_v("controls/throttle", 1.0)
-		var low := float(s.agl) < 300.0  # close to the ground: flaps-20 climb speed, never a descent
+		var low := float(s.agl) < 300.0  # close to the ground: flaps-15 climb speed, never a descent
 		_pitch_for(pl, st, s, minf(v, 92.0) if low else (v if v != LEVEL_KT else 104.0), dt)
 		if low:
 			pl.pitch_tgt = maxf(pl.pitch_tgt, 4.0)
-	elif not crab.is_empty() and not flap_c.is_empty() and int(flap_c[2]) >= 2:  # base: down at about 700 fpm
+	elif not crab.is_empty() and not flap_c.is_empty() and int(flap_c[2]) >= 1:  # base: down at about 700 fpm
 		_pitch_for(pl, st, s, v, dt)
 		pl.pitch_tgt = minf(pl.pitch_tgt, 0.0)  # slowing on base must not climb: idle does it
 		Props.set_v("controls/throttle", clampf(0.08 + 0.0004 * (-700.0 - float(s.vs)), 0.0, 0.4))
@@ -121,9 +121,8 @@ static func _pitch_for(pl: Node, st: Dictionary, s: Dictionary, v: float, dt: fl
 static func _flaps(s: Dictionary, done: Array) -> void:
 	var f := int(Props.get_v("controls/flaps", 0))
 	var up := find(done, "flaps", "<=")
-	if not up.is_empty() and f > int(up[2]):
-		if (f >= 2 and s.ias >= 95.0) or (f == 1 and s.ias >= 108.0):
-			Props.set_v("controls/flaps", f - 1)
+	if not up.is_empty() and f > int(up[2]) and s.ias >= 95.0:  # the checklist: UP above 95 KIAS
+		Props.set_v("controls/flaps", f - 1)
 	var dn := find(done, "flaps", ">=")
 	if not dn.is_empty() and f < int(dn[2]) and s.ias < 140.0:
 		Props.set_v("controls/flaps", f + 1)
@@ -135,7 +134,7 @@ static func aim(lesson: Dictionary) -> float:
 	return LandingAids.aim(lesson)
 
 
-## The approach: flaps 20 then FULL, speed with the nose (95 kt, then vref + 2, vref on short final), the 3° path to aim()
+## The approach: flaps 15 (TO/APR) then FULL, speed with the nose (95 kt, then vref + 2, vref on short final), the 3° path to aim()
 ## with the power lever (a sink command: the path's sink plus a correction back onto it; over a hill short of the runway
 ## and a floor over rising ground), the centreline by heading, the flare (LandingAids: power IDLE over the threshold).
 static func approach(p: Node, s: Dictionary, st: Dictionary, dt: float) -> void:
@@ -156,14 +155,14 @@ static func approach(p: Node, s: Dictionary, st: Dictionary, dt: float) -> void:
 		pl.roll_tgt = clampf(-8.0 * float(s.drift) - 0.4 * cross, -10.0, 10.0)
 	var vref := float(AircraftDef.current().section("performance").get("vref_kias", 78.0))
 	var f := int(Props.get_v("controls/flaps", 0))
-	if f < 2 and s.ias < 145.0:
+	if f < 1 and s.ias < 145.0:  # TO/APR below its 150 KIAS VFE
+		Props.set_v("controls/flaps", 1)
+	elif f == 1 and s.ias < 120.0 and (absf(cross) < 400.0 or float(s.gp_dev) > 1.0):  # FULL below 125
 		Props.set_v("controls/flaps", 2)
-	elif f == 2 and s.ias < 120.0 and (absf(cross) < 400.0 or float(s.gp_dev) > 1.0):
-		Props.set_v("controls/flaps", 3)
 	# vref plus half the gust (the gust over the steady wind, from the flight's own weather)
 	var gust_add := maxf(float(Session.setup.get("gust_kt", 0.0)) - float(Session.setup.get("wind_kt", 0.0)), 0.0) * 0.5
-	var v := 95.0 if f < 3 else (vref if float(s.along) > -400.0 else vref + 2.0) + gust_add
-	if st.has("ias_band") and f >= 3:  # the step's own speed band (short field: Vapp below vref)
+	var v := 95.0 if f < 2 else (vref if float(s.along) > -400.0 else vref + 2.0) + gust_add
+	if st.has("ias_band") and f >= 2:  # the step's own speed band (short field: Vapp below vref)
 		var b: Array = st.ias_band
 		v = minf(v, (float(b[0]) + float(b[1])) * 0.5)
 	_pitch_for(pl, st, s, v, dt, SPEED_WINDOW_KT)
@@ -205,7 +204,7 @@ static func approach(p: Node, s: Dictionary, st: Dictionary, dt: float) -> void:
 			thr_raw = 1.0  # runway (a downdraft): full power and the nose up to stop the sink, trading speed above the stall
 			pl.pitch_tgt = maxf(pl.pitch_tgt, float(st.att) + 4.0)
 	var thr := clampf(thr_raw, 0.0, 1.0)  # full power when the sink (a lee slope) needs it
-	if f < 3 and s.ias > v + 8.0:
+	if f < 2 and s.ias > v + 8.0:
 		thr = minf(thr, 0.05)  # slowing down for the flaps
 	if h_err > 20.0 and along < -300.0:
 		pl.pitch_tgt = minf(pl.pitch_tgt, 0.0)  # high: never climb to slow down, idle and the flaps do it

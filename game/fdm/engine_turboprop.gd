@@ -204,8 +204,10 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 		gas_w = thermo_w * delta * sq * _g(ngc) * power_scale * (bypass_power if sep_bypass else 1.0) * faults.power_factor()
 		if partial:
 			gas_w *= 0.55
-		var np_lim := rev_np_rpm if reverse > 0.5 else np_limit_rpm
-		gas_w *= clampf(1.0 - (rpm - np_lim) / 60.0, 0.0, 1.0)  # fuel-topping governor
+		if reverse > 0.5:  # the reverse governor holds Np at or under its limit (1,825 rpm, PT6A-140 TCDS): power is gone at it
+			gas_w *= clampf((rev_np_rpm - rpm) / 40.0, 0.0, 1.0)
+		else:
+			gas_w *= clampf(1.0 - (rpm - np_limit_rpm) / 60.0, 0.0, 1.0)  # fuel-topping governor
 	var nr := clampf(rpm / rpm_ref, 0.0, 2.0)
 	torque = gas_w / (rpm_ref * TAU / 60.0) * (2.0 - nr) - PT_FRICTION_NM * nr
 	power_w = torque * rpm * TAU / 60.0

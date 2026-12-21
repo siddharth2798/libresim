@@ -34,9 +34,18 @@ func _init(callsign := "VT-FSM", p: AtcPhraseology = null, rng_seed := -1) -> vo
 	s = blank(callsign)
 
 
+## A discrete SSR code for the departure (F-12): first digit 2-6 (never a 7xxx special code), and never 2000, the code of an
+## aircraft with no code assigned (AIP India ENR 1.6 §13.7.1).
+static func draw_squawk(rng: RandomNumberGenerator) -> String:
+	while true:
+		var code := "%d%d%d%d" % [rng.randi_range(2, 6), rng.randi_range(0, 7), rng.randi_range(0, 7), rng.randi_range(0, 7)]
+		if code != "2000":
+			return code
+	return ""
+
+
 func blank(callsign: String) -> Dictionary:
-	return {"state": "parked", "airport": "", "runway": "", "squawk": "%d%d%d%d" % [_rng.randi_range(2, 6),
-		_rng.randi_range(0, 7), _rng.randi_range(0, 7), _rng.randi_range(0, 7)], "callsign": callsign,
+	return {"state": "parked", "airport": "", "runway": "", "squawk": draw_squawk(_rng), "callsign": callsign,
 		"info_i": 0, "info_sig": "", "info_heard": false, "cleared": false, "cleared_takeoff": false,
 		"cleared_land": false, "lineup_ok": false, "pushed": false, "arrived": false, "handoff": "",
 		"handoff_at": 0.0, "last_instr": "", "last_instr_spoken": "", "last_who": "", "last_tx": "",

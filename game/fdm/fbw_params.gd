@@ -21,7 +21,8 @@ const DEFAULTS := {
 	"pitch": {"kn": 2.0, "ki": 0.0, "kq": 80.0, "kiq": 120.0, "q_max_dps": 12.0, "trim_k": 6.0, "trim_dead_deg": 0.05,
 		"k_alpha": 2.5, "alpha_lead_s": 0.5, "k_theta": 1.2},
 	"roll": {"rate_dps": 15.0, "kp": 55.0, "ki": 60.0, "kff": 40.0, "k_bank": 1.6, "hold_deg": 33.0, "limit_deg": 67.0,
-		"limit_prot_deg": 40.0, "taper_deg": 5.0, "level_deg": 0.0, "spoiler_start": 0.3, "spoiler_max_deg": 35.0},
+		"limit_prot_deg": 45.0, "taper_deg": 5.0, "level_deg": 0.0, "spoiler_start": 0.3, "spoiler_max_deg": 35.0},
+	# roll.limit_prot_deg: Airbus briefing 45 deg with high-speed or alpha protection active (40 in secondary FBW notes).
 	"yaw": {"k_r": 25.0, "k_beta": 40.0, "limit_deg": 8.0, "travel_kt": [[0.0, 25.0], [160.0, 25.0], [380.0, 3.4]]},
 	"alpha_deg": {  # per configuration (slat, flap deg): protection, max and stall angle of attack; the A320 after the CLmax change
 		# (peak of CL(alpha) moved up, tools/jsb_clmax.py / docs/A320-STATUS.md "stall (CLmax)"): max / stall = the JSBSim values + shift_deg,

@@ -17,8 +17,15 @@ const WARM_MELT_S := 150.0  # at +5 C and above
 const HOT_MELT_S := 60.0  # at +15 C and above, on top of the above
 
 
-## 0..1: how much supercooled liquid the air at static temperature t_c can hold.
-static func temp_factor(t_c: float) -> float:
+## Storm updrafts carry supercooled water much colder, to about -40 C (F-16; WMO aviation hazards): a Cb cell's band ends here,
+## tapering from -15 C (before, no accretion below -20 C in any cloud).
+const CB_BOTTOM_C := -40.0
+
+
+## 0..1: how much supercooled liquid the air at static temperature t_c can hold (`storm`: inside a Cb cell).
+static func temp_factor(t_c: float, storm := false) -> float:
+	if storm and t_c < -15.0:
+		return 0.0 if t_c < CB_BOTTOM_C else lerpf(1.0, 0.0, (-15.0 - t_c) / (-15.0 - CB_BOTTOM_C))
 	if t_c > BAND_TOP_C or t_c < BAND_BOTTOM_C:
 		return 0.0
 	if t_c > 0.0:
@@ -39,7 +46,8 @@ static func speed_factor(tas_mps: float) -> float:
 static func cloud_rate(density: float, kind: String, avail: float, t_c: float, tas_mps: float) -> float:
 	if density <= CLOUD_MIN or avail <= 0.0:
 		return 0.0
-	return density * LIQUID.get(kind, LIQUID.stratiform) * avail * temp_factor(t_c) * speed_factor(tas_mps) / AIRFRAME_S
+	var storm := kind == CloudField.CUMULONIMBUS
+	return density * LIQUID.get(kind, LIQUID.stratiform) * avail * temp_factor(t_c, storm) * speed_factor(tas_mps) / AIRFRAME_S
 
 
 ## Ice level per second in freezing rain: precip 0..1 (local rate), temperature.

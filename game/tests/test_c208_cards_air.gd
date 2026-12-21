@@ -14,7 +14,7 @@ static func _check(name: String, got: float, want: float, tol: float) -> String:
 
 ## Power idle, decelerating at about 1 kt/s holding height, wings level: the lowest CAS before 50 ft is lost.
 func _stall(flaps: int, kg: float, cg := 0.403) -> float:
-	var r := C208Rig.new(kg, cg)
+	var r := C208Rig.new(kg, cg, true)  # the POH's flap detents: Fig 5-6 gives stalls at 0 / 10 / 20 / 30 deg
 	r.airborne(1000.0, 100.0 if flaps == 0 else 85.0, flaps)
 	r.h.mode = "alt"
 	r.h.target_alt = 1000.0
@@ -40,6 +40,31 @@ func test_c208_card_stall_by_flap() -> String:
 		var e := _check("stall KCAS flaps %d, 8,750 lb" % [0, 10, 20, 30][i], _stall(i, 8750.0 * LB), want[i], 0.05)
 		err = e if err == "" else err
 	return err
+
+
+## The EX's flaps (EASA TCDS IM.A.226 section 2.2): UP, TO/APR 15 deg, LAND 30 deg, VFE 150 / 125 KIAS. The sim had
+## the 675 shp 208B's UP / 10 / 20 / FULL with 175 KIAS at 10. The cockpit lever, the air start (TO/APR on a 4 nm final)
+## and the take-off checklist follow the three detents.
+func test_c208_ex_flaps() -> String:
+	var def := AircraftDef.load_def("c208")
+	var f := FDM.new(def)
+	var degs := []
+	for i in f.fcs.flap_detents():
+		f.fcs.flap_cmd = i
+		f.fcs.snap_flaps()
+		degs.append(f.fcs.flap_deg)
+	if degs != [0.0, 15.0, 30.0]:
+		return "flap detents %s, want [0, 15, 30]" % [degs]
+	var lim := def.section("limits")
+	for c in [[15.0, 150.0], [30.0, 125.0]]:
+		if not is_equal_approx(FlapSpeeds.vfe(lim, c[0]), c[1]):
+			return "VFE at %.0f deg is %.0f, want %.0f" % [c[0], FlapSpeeds.vfe(lim, c[0]), c[1]]
+	var lever: Dictionary = def.section("cockpit").get("levers", {}).get("flaps_lever", {})
+	if lever.get("values", []).size() != 3:
+		return "the cockpit flap lever has %d positions, want 3" % lever.get("values", []).size()
+	if int(def.air_start().get("flaps", -1)) != 1:
+		return "the air start should be at TO/APR (detent 1), not %s" % def.air_start().get("flaps")
+	return ""
 
 
 ## Lighter: stall speed goes as sqrt(weight): 6,250 lb is 0.845 x the 8,750 lb figures (UP 66, FULL 51 KCAS).
@@ -76,7 +101,7 @@ func test_c208_card_glide() -> String:
 ## Steady descent at 78 KCAS, flaps FULL, power lever IDLE, 8,500 lb, 2,000 ft: returns fpm (positive down).
 func _idle_descent(condition: float) -> float:
 	var r := C208Rig.new(8500.0 * LB)
-	r.airborne(2600.0 * FT, 78.0, 3)
+	r.airborne(2600.0 * FT, 78.0, 2)  # FULL
 	r.engine().condition = condition
 	r.f.engine.throttle = 0.0
 	r.h.mode = "speed"

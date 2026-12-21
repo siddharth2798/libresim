@@ -19,6 +19,7 @@ const CL_GAP_AFTER_DES := 12.0
 const CL_DASH := 30.0
 const CL_PERIOD := 50.0
 const TDZ_SPACING := 150.0
+const TDZ_CODE3_M := 1200.0  # runway code 3 and 4 (A14 1.6): touchdown-zone paint even without an ILS (A14 5.2.6.2)
 const PREVAILING_HDG := 260.0  # west-coast monsoon westerlies: the end landing into them is the busy one
 
 
@@ -149,12 +150,14 @@ static func _glyph_vec(ident: String) -> Vector4:
 
 ## Lights and touchdown-zone paint of runway record r from the ILS records (ils.json) and its AD 2.14 facts (RunwayInfo.lights):
 ## {centreline: bool, cl_spacing, tdz: [bool, bool] (paint), tdz_lights: [bool, bool], aim_m: [m, m] (-1: by table)}.
-## A touchdown-zone marking belongs to an end with an ILS, its lights to the ends AD 2.14 lists (else the ILS ends); the
+## A touchdown-zone marking belongs to an end with an ILS or to a runway of 1200 m or more (code 3-4; before, ILS ends only),
+## its lights to the ends AD 2.14 lists (else the ILS ends); the
 ## centreline lights to a runway with one ILS end or 2000 m and more unless AD 2.14 says (as AirportLights.describe). The
 ## aiming point starts at the PAPI (A14 5.2.5.3): the AIP distance (papi_m), else abeam the glide path antenna (Papi).
 static func lights_from_ils(r: Dictionary, ils: Array) -> Dictionary:
 	var out := {}
 	var aim_m := [-1.0, -1.0]
+	var ils_end := [false, false]
 	if not ils.is_empty():
 		var tdz := [false, false]
 		for e in ils:
@@ -162,21 +165,25 @@ static func lights_from_ils(r: Dictionary, ils: Array) -> Dictionary:
 				for i in 2:
 					if str(e.runway) == str(r.ends[i].ident):
 						tdz[i] = true
+						ils_end[i] = true
 						if e.has("gs"):
 							var t := RunwayInfo.threshold(r, i)
 							var d := (RunwayInfo.threshold(r, 1 - i) - t).normalized()
 							var g := (Vector2(e.gs.x, e.gs.y) - t).dot(d)
 							aim_m[i] = g if g > 100.0 else -1.0
-		out = {"centreline": tdz[0] or tdz[1] or float(r.length) >= 2000.0, "tdz": tdz}
+		out = {"centreline": tdz[0] or tdz[1] or float(r.length) >= 2000.0}
+		var code34 := float(r.length) >= TDZ_CODE3_M  # A14 5.2.6.2: recommended on non-precision runways of code 3 and 4 too
+		out["tdz"] = [tdz[0] or code34, tdz[1] or code34]
 	var sp := [RunwayInfo.lights(r, 0), RunwayInfo.lights(r, 1)]
 	for i in 2:
 		if sp[i].has("papi_m"):
 			aim_m[i] = float(sp[i].papi_m)
 	out["aim_m"] = aim_m
+	if out.has("tdz"):
+		out["tdz_lights"] = ils_end.duplicate()  # TDZ lights: the ILS ends, unless AD 2.14 says (paint may be wider)
 	if sp[0].is_empty() and sp[1].is_empty():
 		return out
-	var paint: Array = out.get("tdz", [false, false])
-	out["tdz_lights"] = [bool(sp[0].get("tdz", paint[0])), bool(sp[1].get("tdz", paint[1]))]
+	out["tdz_lights"] = [bool(sp[0].get("tdz", ils_end[0])), bool(sp[1].get("tdz", ils_end[1]))]
 	if sp[0].has("centreline") or sp[1].has("centreline"):
 		out["centreline"] = bool(sp[0].get("centreline", false)) or bool(sp[1].get("centreline", false))
 	for i in 2:

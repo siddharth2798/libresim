@@ -88,8 +88,14 @@ func test_checks_over_weight_boundary_is_strict() -> String:
 
 
 func test_checks_cg_out_of_the_envelope() -> String:
+	# With the book empty weight (1,663 lb at 38.1 in) no C172 loading the sliders allow is aft of 47.3 in (3 gal, full
+	# rear seats and baggage: 47.2), as in the POH. The probe overloads the baggage bay (130 kg, placard 54): the checks
+	# take the setup as given, and it is aft of the limit while still under 2,550 lb.
 	var j := AircraftDef.load_def("c172").data
-	var s := _setup("c172", {"fuel_gal": 6.0, "rear_kg": 120.0, "baggage_kg": 54.0})
+	var full_aft := _setup("c172", {"fuel_gal": 3.0, "rear_kg": 220.0, "baggage_kg": 54.0})
+	if not WeightBalance.compute(j, full_aft).ok:
+		return "the C172's heaviest aft loading should still be inside the envelope"
+	var s := _setup("c172", {"fuel_gal": 6.0, "rear_kg": 120.0, "baggage_kg": 130.0})
 	var wb := WeightBalance.compute(j, s)
 	if wb.ok:
 		return "the probe setup should be out of the CG envelope (cg %.1f)" % wb.takeoff.cg_in

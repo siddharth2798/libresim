@@ -82,7 +82,10 @@ from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.j
   gauge. Cosmetic.
 - **Fixed 2026-12-21**: `tdz` per end from AD 2.14 (lights only where the AIP lists them; the shader's TDZ fittings
   follow); light gauge 11.25 m on runways 55 m wide or more, as the marking. Still open: the TDZ marking rule (A14
-  wants it on non-precision code 3–4 runways too; the sim paints it on ILS ends only).
+  wants it on non-precision code 3–4 runways too; the sim paints it on ILS ends only). **TDZ marking fixed 2026-12-21**:
+  paint at every ILS end and on every runway of 1200 m or more (A14 5.2.6.2, `RunwayMarkings.TDZ_CODE3_M`); the lights
+  still follow AD 2.14, else the ILS ends. Test: test_ils_real.gd (code 4 without ILS painted, 1000 m bare). Not viewed
+  in a window: the paint path is the one ILS ends already use, only more ends get the bits.
 
 ## V6. Displaced-threshold lights and markings — Noticeable (part of R1)
 
@@ -202,6 +205,9 @@ from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.j
 - Still open (2026-12-21): masts are not extracted and no obstacle lights are built. Next step: place the AD 2.10
   antennas, stacks and buildings with tops from the AIP (a committed extract like aerodromes_aip.json) and give the
   ones through a surface red obstacle lights in the airport's light set.
+
+- 2026-12-21, second look: still open, now as its own task (needs an AD 2.10 extract in tools/ref, a build step, one merged
+  mesh and one light set per airport, and visual checks on every preset).
 
 ## V12. Trees through the transitional surface — Minor
 

@@ -47,17 +47,17 @@
    {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
    {"text": "Inertial separator — AS REQUIRED (BYPASS in visible moisture below 5 °C)"},
    {"text": "Pitot / static heat — ON if icing is possible"},
-   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Wing flaps — TO/APR (15°)", "prop": "fdm/flap_deg", "range": [14.5, 15.5]},
    {"text": "Strobes, landing and taxi lights — ON", "all": [{"prop": "controls/lights/strobe", "eq": true}, {"prop": "controls/lights/landing", "eq": true}]},
    {"text": "Parking brake — RELEASE", "prop": "controls/parking_brake", "eq": false}
   ]},
   {"name": "Normal Takeoff", "items": [
-   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Wing flaps — TO/APR (15°)", "prop": "fdm/flap_deg", "range": [14.5, 15.5]},
    {"text": "Power lever — SET for takeoff torque (watch torque and ITT limits)", "prop": "controls/throttle", "range": [0.8, 1.0]},
    {"text": "Propeller — 1,900 RPM", "prop": "engines/1/rpm", "range": [1850, 1950]},
    {"text": "Rotate — 70 KIAS"},
-   {"text": "Climb speed — 85–95 KIAS (flaps 20°)"},
-   {"text": "Wing flaps — RETRACT to 10° above 95 KIAS, UP above 110 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+   {"text": "Climb speed — 85–95 KIAS (flaps 15°)"},
+   {"text": "Wing flaps — UP above 95 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
   ]},
   {"name": "Enroute Climb", "items": [
    {"text": "Airspeed — 110–120 KIAS", "prop": "instruments/asi_kt", "range": [100, 125]},

@@ -154,7 +154,7 @@ func test_c208_reverse_thrust() -> String:
 		idle, beta, rev, still, r.f.prop.rpm, r.shp(), e.ng * 100.0, r.prop().blade_deg])
 	if idle < 300.0 or absf(beta) > 0.5 * idle:
 		return "idle pushes forward, beta (ground fine) about nothing: %.0f / %.0f N" % [idle, beta]
-	if rev > -3000.0 or r.f.prop.rpm > 1860.0:
+	if rev > -3000.0 or r.f.prop.rpm > 1825.0:  # the reverse Np limit (it settled at 1,834 before)
 		return "full reverse should pull back hard with the rpm held down (%.0f N at %.0f rpm)" % [rev, r.f.prop.rpm]
 	return "" if still < 0.0 and still > 0.5 * rev else "standing, reverse should push back only a little: %.0f N (%.0f N rolling)" % [still, rev]
 

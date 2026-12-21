@@ -23,7 +23,7 @@ static func build(c: AtcController, w: Dictionary, extra := {}) -> Dictionary:
 		"opt_info": ("information %s, " % c.info_word()) if c.s.info_heard else "",
 		"opt_route": ("via %s, " % routes[w.get("apt", "")]) if routes.get(w.get("apt", ""), "") != "" else "",
 		"opt_wx": _wx(w), "opt_dew": _dew(w), "dest": AtcProfile.dest_text(w), "alt_init": AtcAerodrome.initial_ft(w), "alt_next": AtcAerodrome.approach_ft(w),
-		"fl": AtcAerodrome.climb_fl(w), "stand": "the apron", "appr": AtcProfile.approach_kind(w, rwy)}
+		"fl": AtcAerodrome.climb_fl(w), "tl": AtcAerodrome.transition_level_fl(w), "obs": AtcAerodrome.obs_time(w), "stand": "the apron", "appr": AtcProfile.approach_kind(w, rwy)}
 	if c.type_name != "":
 		sl["type"] = c.type_name
 	sl.merge(extra, true)

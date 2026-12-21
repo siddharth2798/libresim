@@ -244,3 +244,14 @@ func test_icing_ewd_memo_ice_detected() -> String:
 		if quiet or amber.size() != 1 or amber[0][1] != "amber" or not green:
 			return "memo: quiet %s, detected %s, with anti-ice %s" % [not quiet, amber, memo]
 		return "")
+
+
+## F-16: a Cb cell carries supercooled water below -20 C (to about -40); stratiform and cumulus still stop at -20.
+func test_icing_in_cb_below_minus_20() -> String:
+	if IcingRates.cloud_rate(1.0, CloudField.CUMULONIMBUS, 1.0, -25.0, 60.0) <= 0.0:
+		return "no ice in a Cb at -25 C"
+	if IcingRates.cloud_rate(1.0, CloudField.CUMULONIMBUS, 1.0, -41.0, 60.0) != 0.0:
+		return "ice in a Cb at -41 C"
+	if IcingRates.cloud_rate(1.0, CloudField.CUMULUS, 1.0, -25.0, 60.0) != 0.0:
+		return "cumulus at -25 C should be ice crystals"
+	return ""

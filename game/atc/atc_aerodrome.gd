@@ -58,6 +58,25 @@ static func transition_altitude_ft(w: Dictionary) -> float:
 	return maxf(TA_DEFAULT_FT, round_up(elev_ft(w) + 4000.0, 1000.0))
 
 
+## Transition level (F-11): the lowest flight level, in 500 ft steps, at least TL_LAYER_FT above the TA on today's QNH (D4444
+## 4.10.2: the ATS unit sets it from QNH; India publishes only the TA). A flight level's altitude is its pressure height plus
+## FT_PER_HPA x (QNH - 1013), with QNH in whole hPa as reported (1013 counts as standard). VABB (TA 6000) on 1013: FL70; on 995: FL75.
+const TL_LAYER_FT := 1000.0
+const FT_PER_HPA := 27.0
+
+
+static func transition_level_fl(w: Dictionary) -> int:
+	var shift := FT_PER_HPA * (floorf(float(w.get("qnh", 1013.0)) + 1e-6) - 1013.0)
+	return int(ceilf((transition_altitude_ft(w) + TL_LAYER_FT - shift) / 500.0 - 1e-6)) * 5
+
+
+## Observation time of the ATIS, UTC "hhmm": the sim's IST hour (w.time_h) less 5.5 h, rounded down to the half hour (Indian
+## aerodromes observe at :00 and :30).
+static func obs_time(w: Dictionary) -> String:
+	var half := int(floorf(fposmod(float(w.get("time_h", 12.0)) - 5.5, 24.0) * 2.0 + 1e-6))
+	return "%02d%02d" % [half / 2, (half % 2) * 30]
+
+
 ## The air temperature at the aerodrome (ATIS, tower): the sea-level weather value less the lapse to the field.
 static func field_temp_c(w: Dictionary) -> float:
 	return float(w.get("temp", 15.0)) - LAPSE * float(w.get("apt_elev_m", 0.0))

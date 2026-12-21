@@ -111,7 +111,7 @@ func test_apr_captures_loc_and_gs_and_tracks_to_200_ft() -> String:
 	var thr := Vector2(st.threshold.x, st.threshold.y)
 	var start := thr - axis * 11.0 * NM + left * 1.5 * 1000.0
 	var ground := float(st.threshold.h)
-	var r := _rig(start, ground + 2000.0 * FT, rad_to_deg(c) + 30.0, 110.0, {"cdi_src": 1, "flaps": 2, "ground_m": ground})
+	var r := _rig(start, ground + 2000.0 * FT, rad_to_deg(c) + 30.0, 110.0, {"cdi_src": 1, "flaps": 1, "ground_m": ground})
 	Props.set_v("controls/nav1/freq_mhz", float(st.mhz))
 	Props.set_v("controls/nav1/obs_deg", fposmod(roundf(NavDatabase.ils_course_mag(st)), 360.0))
 	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(rad_to_deg(c) + 30.0, start))

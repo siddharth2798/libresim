@@ -9,7 +9,8 @@ extends RefCounted
 const SWITCHES := "Switches (stay down)"
 const PRETTY := {"fcu": "Autopilot (FCU)", "efis": "EFIS", "elec": "Electrical", "hyd": "Hydraulics", "fuel_pumps": "Fuel pumps",
 	"bleed": "Air", "signs": "Signs", "ext_lights": "Exterior lights", "anti_ice": "Anti-ice", "thrust_levers": "Thrust levers",
-	"engine_master": "Engine masters", "engine_mode": "Engine mode", "rudder_trim": "Rudder trim", "parking_brake": "Parking brake"}
+	"engine_master": "Engine masters", "engine_mode": "Engine mode", "rudder_trim": "Rudder trim", "parking_brake": "Parking brake",
+	"cas": "Warnings"}
 
 
 static func kind_of(e: Dictionary) -> String:

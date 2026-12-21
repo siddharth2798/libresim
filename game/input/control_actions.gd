@@ -64,7 +64,7 @@ const GROUPS := {
 	"anti_ice": ["anti_ice_wing", "anti_ice_eng_1", "anti_ice_eng_2"],
 	"fcu": ["fcu_ap1", "fcu_ap2", "fcu_athr", "fcu_loc", "fcu_appr", "fcu_spd_up", "fcu_spd_down",
 		"fcu_hdg_right", "fcu_hdg_left", "fcu_alt_up", "fcu_alt_down", "fcu_vs_up", "fcu_vs_down", "fcu_ap_disc", "fcu_athr_disc",
-		"master_warn", "fcu_spd_mach", "fcu_trk_fpa", "fcu_metric_alt", "fcu_alt_1000", "fcu_vs_pull", "fcu_vs_push",
+		"fcu_spd_mach", "fcu_trk_fpa", "fcu_metric_alt", "fcu_alt_1000", "fcu_vs_pull", "fcu_vs_push",
 		"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push"],
 	"efis": ["efis_fd", "efis_ls", "baro_std", "baro_up", "baro_down", "nd_mode_next", "nd_range_up", "nd_range_down", "nd_filter_next"],
 	"ext_lights": ["takeoff_light", "turnoff_lights", "wing_lights", "logo_lights"],
@@ -79,6 +79,7 @@ const GROUPS := {
 	"turboprop_start": ["starter_motor", "ignition"],
 	"turboprop_fuel": ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"],
 	"inertial_separator": ["inertial_separator"],
+	"cas": ["master_warn"],  # acknowledge the crew alerts (A320 MASTER WARN / CAUT, G1000 WARNING / CAUTION softkey)
 	"standby_alt": ["standby_alt"],
 	# GFC 700 AFCS (C208B; systems/gfc700.gd consumes the controls/afcs/* counters, AFCS_PULSES)
 	"afcs": ["afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_bc", "afcs_alt", "afcs_vs", "afcs_flc",

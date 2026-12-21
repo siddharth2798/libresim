@@ -203,7 +203,8 @@ each OSM runway to it (both thresholds within 60 m of the axis) and writes per e
 `lda`, `tora`, `landing` / `takeoff` (false = closed that way) and `lights`. A runway the eAIP does not list at an
 aerodrome it covers becomes a taxiway (Leh's 07L/25R and 06/24); an OSM way more than 60 m short of the published end
 is moved out to it (Goa). The game reads these through `world/runway_info.gd` (defaults: no offsets, open both ways):
-threshold paint, aiming point and touchdown zone from the landing threshold, arrows over a displaced threshold, yellow
+threshold paint, aiming point and touchdown zone from the landing threshold (touchdown-zone paint at every ILS end and on
+every runway of 1200 m or more, A14 5.2.6.2; its lights only where AD 2.14 lists them, else at the ILS ends), arrows over a displaced threshold, yellow
 chevrons over 60 m or more of stopway, threshold and end lights, PAPI and approach lights from the threshold, and no
 taxi guidance to an end closed to take-off. Checks: `tools/.venv/bin/python tools/test_aip_runways.py` and the
 `test_aip_runways` / `test_aip_runway_data` suites.
@@ -516,7 +517,7 @@ Pushback starts only when the jet bridge is away and the doors are shut.
 | Alt+[ ] / Alt+← → / Alt+↑ ↓ / Alt+; ' | Turn the speed, heading, altitude, vertical speed knob |
 | Add Shift to those | Pull the knob with the "up" key, push it with the "down" key |
 | Ctrl+Backspace / Ctrl+Shift+Backspace | Disconnect autopilot / autothrust |
-| Ctrl+M | Cancel master warning and caution |
+| Ctrl+M | Acknowledge warnings and cautions (A320 MASTER WARN / CAUT; Caravan G1000 WARNING softkey: stops the repeating chime, `systems/cas_aural.gd`) |
 | Ctrl+W, Alt+E / Alt+D | Wing anti-ice, engine 1 / 2 anti-ice |
 | Alt+T, R, W, O | Take-off, runway turn-off, wing, logo lights |
 | Alt+Z / Alt+X, hold Alt+Y | Rudder trim, pedals off the nose wheel |
@@ -865,7 +866,7 @@ func _physics_process(dt: float) -> void:
 | 60 Hz | `systems/`: `electrical`, `airliner_electrical`, `fuel`, `airliner_fuel`, `airliner_hydraulics`, `apu`, `icing` | They feed the flight model, but change slowly |
 | 60 Hz | `systems/replay.gd` | Samples at 20 Hz and needs a whole number of ticks per sample |
 | 30 Hz | `avionics/nav_radios.gd`, `avionics/gps.gd`; `instruments/`: `adirs`, `air_data_instruments`, `airliner_air_data`, `airliner_engines`, `engine_instruments`, `gyro_instruments`, `magnetic_compass` | Radios and gauges |
-| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
+| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
 | 4 Hz | `avionics/ils_autotune.gd`, `core/logbook_recorder.gd` | |
 | 2 Hz | `instruments/nd_feed.gd`, `systems/airliner_warnings.gd` | Their own half-second timer |
 
@@ -924,7 +925,7 @@ python3 tools/flightlog.py window latest --t0 120 --t1 130 --cols ias,agl,vs,pit
 
 Other commands are `list`, `touchdowns NAME`, `compare NAME1 NAME2` and `cols NAME`. `--dir FOLDER` reads another folder.
 
-- **Columns:** `t ias gs alt agl vs pitch bank hdg trk crab drift along cross gp g thr1 thr2 eng1 eng2 brk pin rin yin wind_kt wind_dir turb`. Units are pilot units. `along` and `cross` are metres from the threshold of the start runway, and `gp` is degrees off the 3° path.
+- **Columns:** `t ias gs alt agl vs pitch bank hdg trk crab drift along cross gp g thr1 thr2 eng1 eng2 brk pin rin yin wind_kt wind_dir turb`. Units are pilot units. `hdg`, `trk` and `wind_dir` are magnetic at the aircraft (logs before December 2026 have grid directions). `along` and `cross` are metres from the threshold of the start runway, and `gp` is degrees off the 3° path.
 - **Events:** `start`, `config`, `warning`, `damage`, `crash`, `failure`, `wheel`, `touchdown`, `bounce`, `stopped`, `step`, `abort`, `result`, `restart`, `pause`, `slowdown`, `truncated`, `end`.
 - **Flags:** `sink_over_hard_landing`, `slip_over_damage_line`, `ias_high_below_500`, `unstable_below_gate`, `item_outside_good_band`, `stop_past_red_line`, `stop_off_runway_end`, `abort_rule`, `damage`, `crash`, `bounce`, `slowdown`, `long_pause`.
 - **Sampling:** up to 10 Hz around touchdown and down to 1 Hz in cruise. A row is written only when something changed, and at least every 5 seconds.
@@ -1237,7 +1238,7 @@ Two behaviours of the Cessna are intended. It turns left on takeoff, because of 
 | | Height | Distance | Speed | Flaps |
 |---|---|---|---|---|
 | C172 | 900 ft | 3 nm | 70 KIAS | 30° |
-| Caravan | 1,300 ft | 4 nm | 90 KIAS | Setting 2 |
+| Caravan | 1,300 ft | 4 nm | 90 KIAS | Setting 1 (TO/APR, 15°) |
 | A320 | 2,200 ft | 7 nm | 160 KIAS | CONF 2 |
 
 Missing values are worked out from the stall speed (`aircraft/air_start.gd`). `cruise_kias` is the speed of a start on a leg of the route.
@@ -1320,7 +1321,8 @@ In `panel.json`, each gauge has a `script` and a `cell` in the grid, or a `rect`
 When `config.json` has flap detents, retractable gear or thrust tables, the aircraft gets extra parts:
 
 - **Surfaces:** each with its own speed and limit, slats, spoilers and speedbrake.
-- **Ground spoilers** deploy when armed, or with reverse selected, and stay out through a bounce.
+- **Ground spoilers** deploy when armed, or with reverse selected, above 72 kt ground speed (`AirlinerControls.GROUND_SPOILER_MPS`; a take-off rejected slower keeps them in, and so the autobrake does not fire), and stay out through a bounce.
+- **Speeds** (`systems/autoflight_speeds.gd`): V2 = 1.16 x Vs1g of the take-off configuration (Airbus performance book: CONF 1+F, 82.4 t, 160 kt); S = 1.22 x the clean Vs1g (Airbus 1.21 to 1.23); F = Vls of one detent less + 5. Bank with protections active is limited to 45° (`fbw_params.gd` roll.limit_prot_deg). The IDGs come on line at 54 % N2.
 - **Speedbrake** retracts at full flaps, at high thrust and in the high angle-of-attack protection. It stays in until the lever has been put back to zero. Full lever: panels 3 and 4 at 40°, panel 2 at 20°; with an autopilot engaged 25° and 12.5° (`speedbrake_max_deg`, `speedbrake_ap_max_deg` in `config.json`, from pilots' accounts, not the FCOM). Ground spoilers: all panels at 50°.
 - **Autobrake** starts 4 seconds (LO) or 2 seconds (MED) after the ground spoilers, and brakes to a full stop. Pedal pressure disarms it.
 - **Reverse** fades as the aircraft slows, from the engine's `reverse_speed_table` (share of reverse thrust against forward ground speed in m/s, ground only; without it reverse keeps its full share). A320: full from 60 kt, 0.12 standing still, none rolling backwards. C208: full from about 30 kt. Standing still, full reverse gives at most a slow powerback of about 2 kt.

@@ -5,6 +5,7 @@ extends RefCounted
 ## (Garmin G1000 NXi Cockpit Reference Guide for the 208, 190-00748-00, pp. 57-58; docs/knowledge/aircraft/c208_systems.md).
 ## Only the messages the sim has state for are raised; the guide's others (RSVR FUEL LOW, FUEL PRESS LOW, FUEL BOOST ON,
 ## VOLTAGE HIGH, EMERG PWR LVR, ENGINE FIRE, DOOR UNLATCHED, P/S HEAT, GENERATOR / ALTNR AMPS) have no model behind them.
+## The chimes (warnings repeat until acknowledged, cautions once) are systems/cas_aural.gd's.
 ## In: engines/1/{oil_press_pa, itt_k, ng_pct, running, igniters}, systems/electrical/{low_volts, generator_online},
 ## controls/electrical/{master_alt, standby_alt}, failures/{chip_detector, standby_alt}, fuel/{left_kg, right_kg},
 ## controls/fuel/{left_tank, right_tank}, controls/{starter, starter_motor}.

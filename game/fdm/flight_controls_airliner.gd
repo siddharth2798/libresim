@@ -16,7 +16,8 @@ extends FlightControls
 ## Fields saved / replayed: slat_deg slat_cmd spoiler spoiler_cmd speedbrake speedbrake_cmd gear_pos gear_cmd thrust_lever
 ## ground_spoilers speedbrake_inhibited (and the base flap_deg / flap_cmd = lever index). elevator / aileron / rudder (rad): rudder + = nose LEFT.
 
-const GROUND_SPOILER_MPS := 15.0  # the ground spoilers need this ground speed (about 30 kt)
+const GROUND_SPOILER_MPS := 37.04  # 72 kt: the ground spoilers extend on the ground only above it (a take-off rejected slower
+# keeps them in, and so the RTO autobrake does not fire; Airbus FCOM ground spoiler logic). Touchdowns are always faster.
 const LEAD_DEG := 2.0  # the trailing surface waits until the leading one is this close to the detent
 
 var slat_deg := 0.0

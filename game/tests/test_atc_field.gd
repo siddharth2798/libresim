@@ -129,3 +129,30 @@ func test_atc_wind_visibility_and_qnh_follow_annex_3_rounding() -> String:
 		if c[0] != c[1]:
 			return "'%s' should be '%s'" % [c[0], c[1]]
 	return ""
+
+
+## F-11: the ATIS gives the UTC observation time (rounded down to :00 / :30) and a transition level set from the TA and QNH.
+func test_atc_atis_has_time_and_transition_level() -> String:
+	var hi := _w("VABB", 40.0, {"qnh": 1013.0, "time_h": 12.25})  # 12:15 IST = 06:45 UTC
+	var lo := _w("VABB", 40.0, {"qnh": 995.0, "time_h": 3.0})  # 03:00 IST = 21:30 UTC the day before
+	if AtcAerodrome.obs_time(hi) != "0630" or AtcAerodrome.obs_time(lo) != "2130":
+		return "observation times %s / %s, want 0630 / 2130" % [AtcAerodrome.obs_time(hi), AtcAerodrome.obs_time(lo)]
+	if AtcAerodrome.transition_level_fl(hi) != 70 or AtcAerodrome.transition_level_fl(lo) != 75:
+		return "VABB TL %d on 1013, %d on 995: want 70, 75" % [AtcAerodrome.transition_level_fl(hi), AtcAerodrome.transition_level_fl(lo)]
+	var txt := AtcPhraseology.new().text("controller", "atis", "ATIS", _slots(hi))
+	return "" if txt.contains("time 0630Z") and txt.contains("Transition level FL70") else "ATIS: " + txt
+
+
+## F-12: no "squawk VFR" (India: keep the last code), and the generator never assigns 2000 (code of an unassigned aircraft).
+func test_atc_squawks_are_discrete_codes() -> String:
+	var p := AtcPhraseology.new()
+	for role in ["pilot", "controller"]:
+		if p.text(role, "depart_vfr", "TWR", AtcPhraseology.SAMPLE).contains("VFR"):
+			return role + " depart_vfr still says squawk VFR"
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for k in 20000:
+		var code := AtcController.draw_squawk(rng)
+		if code == "2000" or code.begins_with("7") or code.length() != 4:
+			return "drew squawk " + code
+	return ""

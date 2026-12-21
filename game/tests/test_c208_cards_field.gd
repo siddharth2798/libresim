@@ -13,14 +13,15 @@ static func _check(name: String, got: float, want: float, tol: float) -> String:
 	return "" if absf(got - want) <= absf(want) * tol else "%s %.0f outside %.0f %% of %.0f" % [name, got, tol * 100.0, want]
 
 
-## Short-field take-off: flaps 20, torque set on the brakes, release, rotate 3 kt before lift-off speed vlof (KCAS: the
-## POH's KIAS through its airspeed calibration, Fig 5-1: flaps 20, 70 KIAS = 74 KCAS), hold the lift-off attitude until
-## v50, then v50 to 50 ft. Returns [ground roll ft, total to 50 ft ft, rudder used on the roll (+ right)].
-func _takeoff(kg: float, alt_ft: float, dev: float, ftlb: float, vlof: float, v50: float, itt_c := 2000.0) -> Array:
-	var r := C208Rig.new(kg)
+## Short-field take-off: torque set on the brakes, release, rotate 3 kt before lift-off speed vlof (KCAS: the POH's
+## KIAS through its airspeed calibration, Fig 5-1: flaps 20, 70 KIAS = 74 KCAS), hold the lift-off attitude until v50,
+## then v50 to 50 ft. ex false: the 675 shp POH's flaps 20 (its four detents, C208Rig poh_flaps); ex true: the EX's
+## TO/APR 15 deg (EASA TCDS IM.A.226). Returns [ground roll ft, total to 50 ft ft, rudder used on the roll (+ right)].
+func _takeoff(kg: float, alt_ft: float, dev: float, ftlb: float, vlof: float, v50: float, itt_c := 2000.0, ex := false) -> Array:
+	var r := C208Rig.new(kg, 0.37, not ex)
 	var f := r.f
 	r.isa_dev(dev)
-	f.fcs.flap_cmd = 2
+	f.fcs.flap_cmd = 1 if ex else 2
 	f.fcs.snap_flaps()
 	r.field(alt_ft * FT)
 	r.ground()
@@ -57,9 +58,9 @@ func _takeoff(kg: float, alt_ft: float, dev: float, ftlb: float, vlof: float, v5
 			return true
 		return false)
 	var rudder: float = out[2] / maxf(out[3], 1)
-	print("    %.0f kg, %.0f ft ISA%+.0f: %.0f ft-lb, %.0f shp, thrust %.0f N; roll %.0f ft, 50 ft %.0f ft at %.0f KCAS; mean rudder %+.2f" % [
-		kg, alt_ft, dev, r.torque_ftlb(), r.shp(), f.prop.thrust, out[0] / FT, out[1] / FT, r.h.kcas(), rudder])
-	return [out[0] / FT, out[1] / FT, rudder]
+	print("    %.0f kg, %.0f ft ISA%+.0f, flaps %.0f: %.0f ft-lb, %.0f shp, thrust %.0f N; roll %.0f ft, 50 ft %.0f ft at %.0f KCAS; mean rudder %+.2f" % [
+		kg, alt_ft, dev, f.fcs.flap_deg, r.torque_ftlb(), r.shp(), f.prop.thrust, out[0] / FT, out[1] / FT, r.h.kcas(), rudder])
+	return [out[0] / FT, out[1] / FT, rudder, f.fcs.flap_deg]
 
 
 ## POH Fig 5-10 sheet 2, 8,750 lb, flaps 20, lift-off 70 / 83 KIAS at 50 ft: sea level 15 C 1,405 / 2,500 ft;
@@ -91,7 +92,9 @@ func test_c208_card_takeoff_7300() -> String:
 ## EX, 8,807 lb, sea level ISA, full power (2,397 ft-lb): Textron product card 1,399 ft roll, 2,160 ft over 50 ft. The
 ## PT6A-140 turns a clockwise propeller (seen from behind): the roll needs right rudder (torque, P-factor, slipstream).
 func test_c208_card_takeoff_ex() -> String:
-	var a := _takeoff(C208Rig.MTOW_KG, 0.0, 0.0, 2397.0, 74.0, 84.0, 820.0)
+	var a := _takeoff(C208Rig.MTOW_KG, 0.0, 0.0, 2397.0, 74.0, 84.0, 820.0, true)
+	if not is_equal_approx(a[3], 15.0):
+		return "the EX card should take off at TO/APR 15 deg, not %.1f" % a[3]
 	var e1 := _check("EX roll SL", a[0], 1399.0, 0.20)  # secondary figure, conditions not published: wider band
 	var e2 := _check("EX 50 ft SL", a[1], 2160.0, 0.15)
 	if a[2] < 0.02:
@@ -109,7 +112,7 @@ func _landing(alt_ft: float, dev: float) -> Array:
 	r.h.mode = "none"
 	r.h.run(1.0)
 	var h0 := f.altitude()
-	r.airborne(h0 + 250.0 * FT, 78.0, 3)
+	r.airborne(h0 + 250.0 * FT, 78.0, 2)  # FULL (30 deg)
 	r.engine().condition = 2.0  # HIGH IDLE until clear of the runway (POH p. 4-29 Before Landing)
 	r.h.mode = "speed"
 	r.h.target_cas = 78.0 * KT

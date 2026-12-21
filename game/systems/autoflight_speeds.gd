@@ -32,11 +32,15 @@ func markers(i: AfInputs) -> Dictionary:
 	return AirSpeeds.markers(spec, i.mass_kg, i.ext_deg, i.gear_down, i.pressure_pa)
 
 
-## V2 (kt) in the current configuration: 1.2 x the 1 g stall speed (or limits.autoflight.v2_kt).
+## V2 (kt) in the current configuration: V2_K x the 1 g stall speed (or limits.autoflight.v2_kt). Airbus "Getting to grips with
+## aircraft performance" Fig J19: A320-214 CONF 1+F, 82.4 t, V2 160 kt, which is 1.16 x this table's Vs1g (1.2 gave 166 kt).
+const V2_K := 1.16
+
+
 func v2_kt(i: AfInputs) -> float:
 	if cfg.has("v2_kt"):
 		return float(cfg.v2_kt)
-	return 1.2 * AirSpeeds.table(spec.vs1g_kt, i.ext_deg) * sqrt(maxf(i.mass_kg, 1.0) / float(spec.ref_mass_kg))
+	return V2_K * AirSpeeds.table(spec.vs1g_kt, i.ext_deg) * sqrt(maxf(i.mass_kg, 1.0) / float(spec.ref_mass_kg))
 
 
 func green_dot_kt(i: AfInputs) -> float:
@@ -56,8 +60,8 @@ func managed(i: AfInputs, vmode: String) -> Dictionary:
 	if i.flap_lever >= 1 or i.ext_deg > 1.0:
 		var lever := clampi(i.flap_lever, 1, 5)
 		kt = markers(i).vls + 5.0 * (6 - lever)
-		if lever < 5:  # at least the S / F speed (Vls of one detent less + 5): the flaps can come in at the target
-			kt = maxf(kt, vls_at_lever(i, lever - 1) + 5.0)
+		if lever < 5:  # at least the S / F speed: the flaps can come in at the target
+			kt = maxf(kt, s_f_kt(i, lever))
 	elif approach(i):
 		kt = minf(green_dot_kt(i), float(cfg.below_limit_kt))
 	elif Units.m_to_ft(i.alt_m) < float(cfg.limit_alt_ft):
@@ -72,6 +76,17 @@ func managed(i: AfInputs, vmode: String) -> Dictionary:
 		kt = i.cstr_spd_kt
 		mach_lim = false
 	return {"cas": limited(i, Units.kt_to_mps(kt)), "mach": mach_lim}
+
+
+## The slat retraction speed S (lever 1: S_K x the clean Vs1g, Airbus 1.21 to 1.23; it was clean Vls + 5, 5 to 8 kt high) or the
+## flap retraction speed F (levers 2 and 3: Vls of one detent less + 5).
+const S_K := 1.22
+
+
+func s_f_kt(i: AfInputs, lever: int) -> float:
+	if lever <= 1:
+		return vls_at_lever(i, 0) * S_K / float(spec.vls_k)
+	return vls_at_lever(i, lever - 1) + 5.0
 
 
 ## Vls (kt) in the configuration of flap-lever detent `lever` (the Vs1g table has one row per detent, in lever order), at the present
