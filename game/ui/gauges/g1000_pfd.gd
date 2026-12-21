@@ -6,7 +6,7 @@ extends Display
 ## NAV / COM bar, AFCS line, OAT / transponder / time bar and wind box (g1000_bars.gd), TAS / GS and the annunciation
 ## window (g1000_alerts.gd). 800 x 600 design px. Used from panel.json with "kind": "display".
 ## Reads Props only. Attitude and heading come from an AHRS (fdm/{pitch_rad, roll_rad, heading_rad, track_rad,
-## accel_body}, perfect, magnetic through G1000Data.VAR_DEG), air data from the pitot-static instruments
+## accel_body}, perfect, magnetic through G1000Data.mag_deg and core/mag_field.gd), air data from the pitot-static instruments
 ## (instruments/{asi_kt, altimeter_ft, vsi_fpm}, so blocked pitots and static ports show), TAS / GS from fdm/{tas_mps,
 ## groundspeed_mps}. Dark without systems/electrical/powered (PFD 1 is on the battery bus).
 ## Knobs (click left / right half = -/+, wheel, Shift = x10; right click = sync / standard): HDG box -> controls/g1000/

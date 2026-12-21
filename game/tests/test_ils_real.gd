@@ -61,7 +61,8 @@ func test_one_ended_ils_gives_precision_paint_and_lights_at_that_end_only() -> S
 	var none := RunwayMarkings.uniforms(RWY, RunwayMarkings.lights_from_ils(RWY, [{"airport": "OTHER", "runway": "09"}]))
 	if none.tdz_bits != 0 or none.tdz_bits_b != 0 or none.tdz_lights != Vector2.ZERO:
 		return "a runway with no ILS is non-precision: no TDZ bars or fittings"
-	if not RunwayMarkings.lights_from_ils(RWY, []).is_empty() or RunwayMarkings.uniforms(RWY).tdz_bits_b != -1:
+	var no_ils := RunwayMarkings.lights_from_ils(RWY, [])  # may still carry AIP facts (aim_m), never ILS ends
+	if no_ils.has("tdz") or no_ils.has("centreline") or RunwayMarkings.uniforms(RWY, no_ils).tdz_bits_b != -1:
 		return "without ils.json the legacy length-based look stays (tdz_bits_b -1)"
 	return ""
 

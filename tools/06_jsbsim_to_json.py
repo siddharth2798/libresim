@@ -85,12 +85,15 @@ SPECS = {
         # from the static value at no slip to the dynamic one at 2 m/s slip, so the tyre would get stronger as it slides)
         # and 1.4 / 0.6 on the nose wheel (no rubber on concrete grips like that). All three wheels take the dry-runway
         # tyre values the C172 uses: 0.8 peak, 0.5 sliding (rolling 0.02 stays).
+        # Main gear track: upstream puts the legs at y +-4.32562 (an 8.65 m track); the A320's is 7.59 m (Airbus, A320
+        # Aircraft Characteristics for Airport Planning, 2-3 "Ground clearances"/"General dimensions"), and the model's
+        # wheels sit at y +-3.86 (tools/blender/a320_hinges.py wheel_main_*). The contacts go to +-3.795.
         "gear_extra": {
             "NOSE_LG": {"static_friction": 0.8, "dynamic_friction": 0.5},
             "LEFT_MLG": {"damping_n_s_per_m": 10000.0, "damping_quad_n_s2_per_m2": 60000.0,
-                         "static_friction": 0.8, "dynamic_friction": 0.5},
+                         "static_friction": 0.8, "dynamic_friction": 0.5, "pos_m": [-1.1393, -3.795, -4.35908]},
             "RIGHT_MLG": {"damping_n_s_per_m": 10000.0, "damping_quad_n_s2_per_m2": 60000.0,
-                          "static_friction": 0.8, "dynamic_friction": 0.5},
+                          "static_friction": 0.8, "dynamic_friction": 0.5, "pos_m": [-1.1393, 3.795, -4.35908]},
         },
         # Deviation (docs/A320-STATUS.md): upstream puts the thrusters at y +-2.8775, z -1.048 m; the
         # model's fans (models/exterior_pivots.json fan_L / fan_R) are at y +-5.63, z -2.269. Thrust acts there.

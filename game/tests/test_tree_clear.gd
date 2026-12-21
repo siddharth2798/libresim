@@ -1,5 +1,5 @@
 extends RefCounted
-## No tree in a runway strip, its end safety areas or through its approach surfaces (world/tree_clear.gd, used by
+## No tree in a runway strip, its end safety areas or through its approach and transitional surfaces (world/tree_clear.gd, used by
 ## TreeSampler, TreeLod and the collision discs). Before, only the paved runway and 7.5 m of shoulder were kept clear:
 ## at Mumbai a tree stood beside the runway edge, in a landing aircraft's wing path.
 
@@ -18,7 +18,10 @@ func test_strip_safety_areas_and_approach_are_clear() -> String:
 		[1500.0, 25.0, 20.0, true, "on the shoulder"],
 		[1500.0, 100.0, 20.0, true, "in the strip, 100 m from the centre line"],
 		[1500.0, -139.0, 20.0, true, "at the strip's edge"],
-		[1500.0, 160.0, 20.0, false, "outside the strip"],
+		[1500.0, 160.0, 12.0, false, "outside the strip, under the transitional surface (12.9 m there)"],
+		[1500.0, 160.0, 20.0, true, "through the transitional surface 20 m outside the strip (1:7, 12.9 m there)"],
+		[1500.0, -300.0, 30.0, false, "under the transitional surface 300 m out (32.9 m)"],
+		[3560.0, 300.0, 32.0, true, "through the transitional surface beside the approach surface (30.7 m)"],
 		[3050.0, 120.0, 20.0, true, "in the strip past the runway end"],
 		[3250.0, 30.0, 12.0, true, "in the end safety area"],
 		[-250.0, -30.0, 12.0, true, "in the other end's safety area"],

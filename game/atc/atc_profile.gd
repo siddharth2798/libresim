@@ -9,10 +9,8 @@ extends RefCounted
 
 const GA := "ga"
 const AIRLINE := "airline"
-## Generic numbers of the airline phrases (no real SID or STAR is modelled).
-const INITIAL_ALT_FT := 5000.0   # initial climb in the IFR clearance
-const CLIMB_FL := 100            # "climb flight level 100" after the handover to Approach
-const GO_AROUND_ALT_FT := 3000.0  # missed approach: straight ahead to this altitude
+## The airline phrases' altitudes (initial climb, climb level, approach and go-around) follow the aerodrome:
+## atc_aerodrome.gd (no real SID or STAR is modelled).
 const MIN_LEG_M := 100000.0      # the destination is a large airport at least this far away
 const DEFAULTS := {"profile": GA, "wake": "L", "telephony": "", "flight_no": "", "callsign_style": "registration"}
 

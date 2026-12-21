@@ -122,6 +122,20 @@ func test_c172_flap_and_airframe_margins() -> String:
 	return "" if g.damage.crashed else "225 kt (over 1.2 VD) should break the airframe"
 
 
+## C172-13: VNE and VFE are indicated airspeeds, and the C172's ASI reads 3 kt over CAS at speed, so 161 KCAS is 164 KIAS:
+## over VNE 163. (Before: the limits were compared with CAS, a 3 kt margin the book does not give.)
+func test_c172_limits_are_indicated_airspeed() -> String:
+	var f := _fdm("c172")
+	_hold(f, 161.0, 0.0)  # _hold sets KCAS
+	if not _noted(f, "airframe"):
+		return "161 KCAS (164 KIAS) is over VNE 163 KIAS: expected the inspection note, got %s" % [f.damage.events]
+	var g := _fdm("c172")
+	_hold(g, 158.0, 0.0)
+	if not g.damage.events.is_empty():
+		return "158 KCAS (161 KIAS) is under VNE: %s" % [g.damage.events]
+	return ""
+
+
 func test_flap_marks_for_the_speed_indicators() -> String:
 	var c172 := AircraftDef.load_def("c172").section("limits")
 	var m: Array = FlapSpeeds.marks(c172, [0.0, 10.0, 20.0, 30.0])

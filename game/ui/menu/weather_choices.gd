@@ -10,7 +10,7 @@ const TIMES := [["Dawn", -1.0], ["Morning", 9.0], ["Noon", 12.5], ["Afternoon", 
 const WINDS := [["Calm", 0, 0, 0.05], ["Light", 6, 0, 0.1], ["Moderate", 14, 20, 0.3], ["Strong", 22, 32, 0.55]]
 const SLIDERS := {  # key: [label, min, max, step, format, hover text]
 	"cloud_cover": ["Cloud cover", 0.0, 1.0, 0.05, "%d %%", ""],
-	"cloud_base_ft": ["Cloud base", 800.0, 12000.0, 100.0, "%d ft", "Cloud base height above sea level."],
+	"cloud_base_ft": ["Cloud base", 800.0, 12000.0, 100.0, "%d ft", "Cloud base height above the departure airport, as a weather report gives it."],
 	"visibility_m": ["Visibility", 800.0, 40000.0, 200.0, "%.1f km", ""],
 	"precip": ["Rain", 0.0, 1.0, 0.05, "%d %%", "Broken = passing showers, Overcast = drizzle, Monsoon = heavy rain."],
 	"turbulence": ["Turbulence", 0.0, 1.0, 0.05, "%d %%", "Military-standard levels: a third is light, two thirds moderate, the end severe. Near the ground it is the gustiness of a 15, 30 or 45 kt wind. Cumulus and storm cloud are rough whatever it says."],

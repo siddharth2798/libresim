@@ -95,7 +95,7 @@ func _init(db: NavDatabase, station: Dictionary, o := {}) -> void:
 	Props.set_v("controls/fcu/fd", true)
 	Props.set_v("controls/fcu/vert_select", "")
 	Props.set_v("controls/fcu/spd_kt", float(o.get("spd_kt", kias)))
-	Props.set_v("controls/fcu/hdg_deg", rad_to_deg(course) - AfInputs.VAR_DEG)
+	Props.set_v("controls/fcu/hdg_deg", MagField.mag_from_grid(rad_to_deg(course), p))
 	Props.set_v("controls/fcu/alt_ft", (alt - ground_m) / FT + 1000.0)  # above: the glide slope is what descends
 	Props.set_v("controls/fcu/vs_fpm", 0.0)
 	for k in ["ap/athr_active", "ap/cmd/takeover", "fcs/alpha_floor", "failures/ap"]:

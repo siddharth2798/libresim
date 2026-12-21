@@ -194,7 +194,7 @@ func nav(r) -> void:
 	r.check("ils_gs_valid", r.p("avionics/nav2/gs_valid", false) and absf(float(r.p("avionics/nav2/gs"))) < 0.9, "gs %.2f (1500 ft at 5 nm ~ on the slope)" % r.p("avionics/nav2/gs"))
 	var vor: Dictionary = st.vor
 	var d := Vector2(p.x, p.y).distance_to(Vector2(vor.x, vor.y)) / 1852.0
-	var radial := fposmod(rad_to_deg(atan2(p.x - vor.x, p.y - vor.y)) - float(vor.var_deg), 360.0)
+	var radial := fposmod(rad_to_deg(atan2(p.x - vor.x, p.y - vor.y)) + NavDatabase.vor_off(vor), 360.0)
 	r.check("vor_receive", r.p("avionics/nav1/valid", false), "%s %.2f MHz at %.1f nm" % [vor.ident, vor.mhz, d])
 	r.check("vor_radial", r.angle_diff(float(r.p("avionics/nav1/radial_deg")), radial) < 2.0, "radial %.1f, expected %.1f" % [r.p("avionics/nav1/radial_deg"), radial])
 	r.check("dme_distance", absf(float(r.p("avionics/nav1/dme_nm")) - d) < 0.6, "dme %.2f nm, ground distance %.2f nm" % [r.p("avionics/nav1/dme_nm"), d])

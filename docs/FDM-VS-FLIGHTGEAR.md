@@ -107,6 +107,8 @@ A fixed-pitch propeller windmills because past the zero-thrust advance ratio its
 | Windmilling rpm | stops | 700 | 900 | 1,170 | 1,490 | 1,780 |
 | Propeller drag (N) | 49 | 153 | 170 | 189 | 210 | 229 |
 
+The table is from before 2026-12-21. Since then the engine's friction falls with RPM (docs/USAGE.md "Tuning"): the propeller keeps windmilling in the book's 68 KCAS glide (about 640 rpm, glide 9.1, the book's) and stops below about 62 KCAS; `tests/test_prop_windmill.gd` measures 740, 1,094 and 1,677 rpm at 78, 100 and 140 kt. Idle stays about 570 rpm.
+
 An open throttle pumps less, so it windmills faster (1,020 rpm at 85 KIAS). A stopped propeller restarts between 80 and 90 KIAS (the airstream's torque on the stopped blades passes the breakaway torque); the engine's own windmill restart then needs fuel and a magneto. Idle power in a 20° dive from 100 KIAS: 1,580 rpm after 4 s, 2,300 at 145 KIAS, 2,650 at 167 KIAS, so the 2,700 rpm limit is reached at about 170 KIAS: watch the tachometer in a steep descent. Glide ratio at 85 KIAS, flaps up: 8.7 with the engine dead and the propeller windmilling, 9.5 with the engine at idle. Cruise and climb (J < 1.1) are unchanged. These numbers come from a model fitted to the table's own data, not from a C172 windmilling flight test: the speed at which the propeller stops depends on the engine's friction and pumping torque (about 75 N·m closed throttle, 48 N·m open).
 
 ## Smoothness

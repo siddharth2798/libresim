@@ -86,7 +86,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 			var dist := Vector2(p.x, p.y).distance_to(Vector2(s.x, s.y))
 			var horizon := 1.23 * (sqrt(maxf(p.z / FT, 1.0)) + sqrt(maxf(s.h / FT, 1.0))) * NM
 			if dist < minf(horizon, 130.0 * NM) and _line_of_sight(s.ident, sp, p, refresh):
-				var brg_from := fposmod(rad_to_deg(atan2(p.x - s.x, p.y - s.y)) - s.var_deg, 360.0)  # magnetic radial
+				var brg_from := fposmod(rad_to_deg(atan2(p.x - s.x, p.y - s.y)) + NavDatabase.vor_off(s), 360.0)  # magnetic radial
 				var diff := wrapf(brg_from - obs, -180.0, 180.0)
 				var from := absf(diff) < 90.0
 				var err := diff if from else wrapf(diff - 180.0, -180.0, 180.0)

@@ -41,11 +41,13 @@ func test_route_legs_course_distance_time_and_altitude() -> String:
 	var ls := RouteEdit.legs(s, _db(), 120.0)
 	if ls.size() != 2:
 		return "expected 2 legs, got %d" % ls.size()
-	# AAAA -> FIXN due north: true 000, magnetic 000.3 with the GPS variation of -0.3; 10 nm at 120 kt = 5:00
+	# AAAA -> FIXN due north: grid 000, magnetic 000.06 with the field near the origin (core/mag_field.gd: convergence ~0,
+	# variation -0.06, between Mumbai 0.0 and Pune -0.1); 10 nm at 120 kt = 5:00
 	if roundi(ls[0].course_mag) != 0 or absf(ls[0].dist_m / 1852.0 - 10.0) > 0.01 or absf(ls[0].ete_s - 300.0) > 0.5 or ls[0].alt_ft != 3500.0:
 		return "leg 1: %s" % [ls[0]]
-	# FIXN -> BBBB south-east: true 135, magnetic 135.3; 14.14 nm; the leg into the destination inherits 3500 ft
-	if absf(ls[1].course_mag - 135.3) > 0.05 or absf(ls[1].cum_m / 1852.0 - 24.142) > 0.01 or ls[1].wp != -2 or ls[1].alt_ft != 3500.0 or ls[1].insert_at != 1:
+	# FIXN -> BBBB south-east: grid 135, magnetic 135.06 (the old constant -0.3 variation gave 135.3); 14.14 nm; the leg
+	# into the destination inherits 3500 ft
+	if absf(ls[1].course_mag - 135.06) > 0.02 or absf(ls[1].cum_m / 1852.0 - 24.142) > 0.01 or ls[1].wp != -2 or ls[1].alt_ft != 3500.0 or ls[1].insert_at != 1:
 		return "leg 2: %s" % [ls[1]]
 	var nl := RouteLog.new()
 	_nodes.append(nl)

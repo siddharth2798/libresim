@@ -12,8 +12,8 @@ extends Node
 ##   yellow_epump (default off), ptu (default on).
 ## Reads: engines/<n>/n2 (percent), systems/electrical/ac1_on / ac2_on (default on), failures/hyd_G|B|Y.
 ## Publishes systems/hydraulics/{green, blue, yellow}_pa and hyd/{green, blue, yellow}_psi, hyd/low_{g, b, y}, hyd/ptu_active,
-##   and for consumers: systems/hydraulics/{antiskid (GREEN or YELLOW), gear_ok (GREEN), flaps_ok (GREEN or BLUE),
-##   flaps_rate_factor (1 both, 0.5 one, 0 none), spoiler_ok (per panel, array), brake_normal (GREEN), brake_alt (YELLOW),
+##   and for consumers: systems/hydraulics/{antiskid (GREEN or YELLOW), gear_ok (GREEN), flaps_ok (any of the three),
+##   flaps_rate_factor (GREEN + YELLOW) and slats_rate_factor (GREEN + BLUE): 1 both, 0.5 one, 0 none; spoiler_ok (per panel, array), brake_normal (GREEN), brake_alt (YELLOW),
 ##   nws_ok (YELLOW), reverser_ok (per engine: GREEN, YELLOW)}.
 
 const PSI := 6894.757
@@ -132,8 +132,12 @@ func _publish() -> void:
 	var y := _ok("yellow")
 	Props.set_v(h + "antiskid", g or y)
 	Props.set_v(h + "gear_ok", g)
-	Props.set_v(h + "flaps_ok", g or b)
-	Props.set_v(h + "flaps_rate_factor", 1.0 if g and b else (0.5 if g or b else 0.0))
+	# slats GREEN + BLUE, flaps GREEN + YELLOW, each at half speed on one system (NTSB AAR-10/03 §1.6.5)
+	var slat_f := 1.0 if g and b else (0.5 if g or b else 0.0)
+	var flap_f := 1.0 if g and y else (0.5 if g or y else 0.0)
+	Props.set_v(h + "flaps_ok", slat_f > 0.0 or flap_f > 0.0)
+	Props.set_v(h + "flaps_rate_factor", flap_f)
+	Props.set_v(h + "slats_rate_factor", slat_f)
 	Props.set_v(h + "brake_normal", g)
 	Props.set_v(h + "brake_alt", y)
 	Props.set_v(h + "nws_ok", y)

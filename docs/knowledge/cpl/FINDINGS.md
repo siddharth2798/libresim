@@ -43,10 +43,15 @@
 | F-09a | c/m | Speech: calm below 2 kt (should be below 1 kt); gusts above mean + 3 kt (should be ≥ 10 kt); visibility and QNH rounded to nearest (should round down). |
 | F-16 | c | Icing stops at −20 °C even in Cb; Cb tops are about 11 km. |
 
+Fixed in the aerodrome-relative ATC and weather pass (2026-12-21): F-01, F-02, F-07, F-08, F-08a, F-09, F-09a, F-15 (ATC side; the taxi route is open) and F-15b. Each has a **Status** line below with the values before and after.
+
+Fixed in the north-references pass (2026-12-21, core/mag_field.gd): F-04, F-05 (game side; the data stays grid by design) and F-06.
+
 ## Details
 
 ### F-01 VFR departure altitude limit is fixed AMSL (P)
 
+- **Status: fixed.** `AtcAerodrome.vfr_limit_ft`: the 500 ft step above field + 1500 ft. Before: 2000 ft everywhere. After: VABB 2000, VAPO 3500, VOBL 5000, VILH 12,500. Test: test_atc_field.gd `test_atc_vfr_limit_clears_the_field`.
 - **Where**:
   - game/atc/atc_controller.gd:9 `const ALT_LIMIT_FT := 2000.0`;
   - used in game/atc/atc_slots.gd:21 (`"alt_limit": AtcController.ALT_LIMIT_FT`);
@@ -62,6 +67,8 @@
 
 ### F-15 Leh one-way runway use ignored (P)
 
+- **Status: fixed in ATC.** facilities.json `runway_rules` (VILH: land 07, take off 25); `AtcWorld.geometry` gives `rwy` (take-off) and `rwy_land`; `arrival_runway` and `runway_for` never give a forbidden end, even when lined up with 25 or after a 25 departure. Before: 25 both ways in a 250/15 wind. After: land 07, take off 25 for any wind. Test: test_atc_field.gd `test_atc_leh_*`.
+  - **Open**: the taxi route (GroundOps / GroundChoice in game/world, another owner) still picks the into-wind runway, so with an easterly the taxi guidance leads to 07 for take-off.
 - **Where**: game/atc/atc_world.gd:113-121 (score at :116-117). The runway in use is the max of `GroundChoice.runway_score(headwind, length)` over all ends. There is no per-aerodrome rule (no VILH entry in game/atc).
 - **Rule**: AIP-AD2 VILH AD 2.20 — "All landings on Runway 07 and take-offs from Runway 25 only".
   - Item 2: within 25 NM, descend below 24,000 ft only in visual contact with terrain.
@@ -69,6 +76,11 @@
 
 ### F-02 Airline altitudes fixed (P)
 
+- **Status: fixed.** atc_aerodrome.gd; TA table in facilities.json `transition_altitude_ft` (the ENR 1.7 rows in altimetry_ta_tl.md; others 6000 ft or field + 4000).
+  - Approach / go-around: the 500 ft step above field + 2500. Before 3000 everywhere; after VABB 3000, VOBL 6000, VILH 13,500.
+  - Initial climb: the 1000 ft step above field + 4500, at most the TA. Before 5000; after VABB 5000, VAPO 7000, VOBL 7000, VILH 16,000.
+  - Climb level: FL100, or the first 1000 ft level 2000 ft above the TA. Before FL100; after VABB FL100, VOCI FL130, VILH FL260.
+  - Test: test_atc_field.gd `test_atc_airline_altitudes_clear_the_field_and_use_flight_levels_above_the_ta`.
 - **Where**:
   - game/atc/atc_profile.gd:13-15 (INITIAL_ALT_FT 5000, CLIMB_FL 100, GO_AROUND_ALT_FT 3000; probe confirms);
   - used in atc_slots.gd:25-26;
@@ -82,6 +94,7 @@
 
 ### F-07 ATIS/tower temperature is sea-level (P)
 
+- **Status: fixed.** `AtcAerodrome.field_temp_c`: sea-level temp_c − 0.0065 × field elevation (AtcWorld now carries `apt_elev_m`). Before: 30 °C at Leh with the default weather. After: 8.5 °C. Dew point: weather/dewpoint_c is already the field value (live_map.gd), so it is spoken unchanged. Test: `test_atc_reports_the_field_temperature`.
 - **Where**:
   - game/atc/atc_world.gd:50-51 copies `weather/temp_c` into `w.temp`;
   - atc_slots.gd:20 speaks it.
@@ -94,6 +107,7 @@
 
 ### F-08 ATIS cloud base AMSL (P)
 
+- **Status: fixed.** `AtcAerodrome.cloud_height_ft`: AMSL base − field elevation, rounded down to 100 ft, never below 0. Before: "scattered 4500 feet" at Pune. After: "scattered 2500 feet". Test: `test_atc_cloud_is_height_above_the_field_rounded_down`.
 - **Where**: atc_slots.gd:33 (`_clouds`) uses `cloud_base_ft`, which is AMSL (weather.gd:8 "cloud_base_ft (AMSL)").
 - **Rule**: cloud base in METAR, local reports and ATIS is height above aerodrome elevation (A3 App 3 cloud reporting, K; met_reports_decoding.md).
 - **Example**: the Fair preset base of 4500 ft AMSL at Pune is spoken as "(amount) 4500". The actual height is 2557 ft above the field. The amount word depends on cloud_cover; this was read from the code, not run.
@@ -101,6 +115,7 @@
 
 ### F-08a METAR trend and VC parsed as present weather (P)
 
+- **Status: fixed.** live_metar.gd stops at TEMPO, BECMG, RMK and NOSIG; VC and RE tokens are not present weather (raw string, JSON wxString and `precip_of`). Before: TEMPO string gave 2 layers, wx "TSRA", cb true; VCSH gave wx "VCSH" (precip 0.25). After: 1 layer, wx "", cb false; VCSH gives precip 0. Tests: test_live_field.gd `test_metar_*`.
 - **Where**: game/world/live/live_metar.gd:48-91. The token loop does not stop at TEMPO, BECMG or RMK. `_is_wx` accepts VC tokens.
 - **Probe**: `… FEW040 M05/M15 Q1020 TEMPO 3000 TSRA BKN015CB` gives `layers [FEW040, BKN015 cb]`, `wx "TSRA"`, `cb true`. `… VCSH SCT030 …` gives `wx "VCSH"`.
 - **Rule**:
@@ -113,6 +128,11 @@
 
 ### F-09 Cloud base AMSL in presets and live clamp (P)
 
+- **Status: fixed.** weather/cloud_base_ft stays AMSL. `Session.setup.cloud_base_ft` (presets, the start-screen slider, `--clouds`, lessons, challenges) is now the height above the departure airport; `LiveApply.push` adds the field elevation (new `FieldElev`, airports.json parsed once). Live: the pack stays AMSL and is pushed as is; `into_setup` shows the height above the field on the slider. The live clamp is 100–45,000 ft AMSL (was 800–12,000).
+  - Before: Monsoon 1200 ft AMSL (below Pune and Leh); Leh BKN030 = 13,839 clamped to 12,000. After: Monsoon 1200 ft above the field at Pune (3142 AMSL) and Leh (11,882 AMSL in the data's 10,682 ft elevation); 13,839 kept.
+  - Two challenges keep their old deck: strip_aamby 4300 AMSL → 2000 above the 2262 ft strip (listed in test_challenge_golden.gd DELIBERATE), valley_leh 20,000 AMSL → 9300 above the field.
+  - The in-flight F10 slider (ui/settings_menu.gd) is still AMSL 1000–12,000, so at Leh it cannot place a deck more than about 1300 ft above the field. Not changed (outside this pass).
+  - Tests: test_live_field.gd `test_live_clamp_keeps_a_high_field_cloud_and_cold_air`, `test_preset_cloud_bases_are_above_the_departure_field` (needs data/).
 - **Where**:
   - presets in game/core/session.gd:33-39 (bases 1200–6000 ft AMSL);
   - menu in ui/menu/weather_choices.gd:13 (800–12,000 ft "above sea level");
@@ -152,6 +172,7 @@
 - **Effect** (with F-05): magnetic heading, course and radial errors of +1.7° to +2.0° in Karnataka and Kerala.
   - Compass turning and acceleration errors are about 3× too large in Kerala and about half the real size at Leh.
 - **Test**: a per-region field table, e.g. `MagField.at(lat, lon)`. Assert variation at VOCI is between −1.6° and −1.0°, and dip at VILH > 50°. Fails now.
+- **Status: fixed** (2026-12-21). core/mag_field.gd holds the WMM values above (dip at Pune 27° and Goa 20° by latitude) and blends them by inverse-distance weighting; every former constant (the eight sites above, route_edit.gd, map_route_layer.gd, gfc700.gd, autoflight.gd) now takes the field at the aircraft, the station or the aerodrome. Before → after: variation VOCI −0.3 → −1.5, VOBL −0.3 → −1.0, VILH −0.3 → +2.45, Mumbai −0.3 → 0.0; dip VILH 26 → 53.5, VOCI 26 → 8. Compass northerly turning lag after 3 s at 20° bank from north: Leh 23.6°, Kochi 3.6° (was the same 26° dip at both). A VOR keeps navaids.json's own `mag_var_deg` where the data has one. Test: test_mag_field.gd.
 
 ### F-05 Grid north used as true north (m)
 
@@ -167,12 +188,14 @@
   - Real-minus-sim magnetic, including F-04: Bengaluru +1.7°, Kochi +1.7°, Thiruvananthapuram +2.0°, Leh −0.4° (convergence offsets the E variation there).
 - **Test**: a Python tool test. For VILH runway ends, the projected-grid bearing minus the geodesic true bearing (pyproj Geod) is about 2.3°; the test asserts < 0.1°. Fails now.
   - Alternatively, apply γ when publishing true and magnetic values in game code.
+- **Status: fixed in game code** (2026-12-21); the data stays grid by design (runways.json `heading_true`, ils.json `course_true`, the FDM heading: docs/USAGE.md "North references"). `MagField.convergence_deg` (Snyder TM, two terms): VILH 2.33°, matching the stored 68.46 against the geodesic 70.78. Magnetic = grid + γ − variation everywhere it is shown; true winds are turned into grid axes (`Weather._from_dir_to_ned`, grid = true − γ); runway-in-use (ATC), setup checks, the start screen's head / cross wind and challenge winds compare the true wind with the runway's true heading. Before → after, real-minus-sim magnetic: Bengaluru +1.7° → 0, Kochi +1.7° → 0, Thiruvananthapuram +2.0° → 0, Leh −0.4° → 0. ADIRS heading on Leh 07 (grid 68.46): 68.76 → 68.34 (real 70.78 − 2.45 = 68.33). A true north wind at Leh: from grid 000.0 → 357.7. Open: GroundOps' taxi runway choice (world/ground_choice.gd, owned elsewhere) still compares a true wind with a grid heading; the flight log records grid headings. Test: test_mag_field.gd.
 
 ### F-06 ATS wind given in true degrees (m)
 
 - **Where**: atc_slots.gd:18 uses `w.wind_dir` = weather/wind_dir_deg ("from, true").
 - **Rule**: "Information on surface wind direction obtained from the ATS surface wind indicator and passed to pilots by ATS units is given in degrees magnetic" (D4444 11.4.3.2.3 Note, R). India lists the "wind direction for landing and take-off" unit as degrees magnetic (AIP-GEN2.1 §1.1 item 6, R).
 - **Test**: at VOCI with true wind 004°, ATIS says "010" (magnetic about 005.5). Currently "360".
+- **Status: fixed** (2026-12-21). `AtcSlots.wind_mag`: true − the variation at the aerodrome (at the aircraft away from one), then rounded to 10° as before. Before → after: VOCI true 004 "360" → "010"; VILH true 256 "260" → "250" (253.6 magnetic). The ATIS letter still changes on the true wind (a 10° change is the same either way). Test: test_mag_field.gd `test_mag_field_atc_wind_is_magnetic`.
 
 ### F-10 "Final" distance (m)
 
@@ -223,11 +246,14 @@
 
 ### F-15b Live temperature clamp (m)
 
+- **Status: fixed.** live_apply.gd temp_c clamp −40 to +60 °C sea-level (was 5 to 45). Before: `for_sim({"temp_c": 1.5})` gave 5. After: 1.5. The start-screen temperature slider is still 5–45 °C sea level. Test: `test_live_clamp_keeps_a_high_field_cloud_and_cold_air`.
 - **Where**: live_apply.gd:9 `"temp_c": [5.0, 45.0]` (sea-level).
 - **Effect**: a Leh field temperature of −20 °C becomes sea-level +1.5 → clamped to 5 → field −16.5 °C. Hot Leh summer afternoons above about +23.5 °C field (+45 sea-level) are also capped.
 - **Test**: `LiveApply.for_sim({"temp_c": 1.5}).temp_c == 1.5`. Fails now.
 
 ### F-09a Spoken wind, visibility and QNH formatting (c/m)
+
+**Status: fixed** in atc_speech.gd. Before → after: 1.5 kt "calm" → "270 degrees 2 knots" (calm below 1 kt; "1 knot" singular); 10G14 "gusting 14" → no gust (gust from mean + 10 kt); 1250 m "1300 metres" → "1200 metres" (50 m steps below 800 m, whole km rounded down from 5 km); QNH 1012.7 "1013" → "1012". Test: `test_atc_wind_visibility_and_qnh_follow_annex_3_rounding`.
 
 Where: atc_speech.gd:88-126.
 

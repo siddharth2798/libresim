@@ -75,7 +75,7 @@ float rw_streaks(float s, float x, float p, float hx) {
 
 // broad rubber stain under the streaks, 0..1 (baked)
 float rw_stain(float s, float x, int end_i) {
-	float prof = (end_i == 0 ? rubber.x : rubber.y) * rw_rub_profile(s);
+	float prof = (end_i == 0 ? rubber.x : rubber.y) * rw_rub_profile(s - rw_thr(end_i));
 	if (prof < 0.004) {
 		return 0.0;
 	}
@@ -85,7 +85,7 @@ float rw_stain(float s, float x, int end_i) {
 
 // spawn probability of streak cells at s (0 outside the touchdown-zone window)
 float rw_streak_p(float s, int end_i) {
-	return (end_i == 0 ? rubber.x : rubber.y) * rw_rub_profile(s) * 2.2;
+	return (end_i == 0 ? rubber.x : rubber.y) * rw_rub_profile(s - rw_thr(end_i)) * 2.2;
 }
 
 // the streaks' expected opacity (what they average to once a pixel is wider than a streak)

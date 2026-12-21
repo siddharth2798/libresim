@@ -71,7 +71,7 @@ func _best_runway_end(icao: String) -> Dictionary:
 		for e in r.ends:
 			var hd := deg_to_rad(float(e.heading_true))
 			var head := -(wind.x * cos(hd) + wind.y * sin(hd))  # headwind component
-			var score: float = GroundChoice.runway_score(head, float(r.length))  # headwind + length, short runways last
+			var score: float = GroundChoice.runway_score(head, float(r.length)) + GroundChoice.takeoff_penalty(icao, e)
 			if score > bs:
 				bs = score
 				best = e

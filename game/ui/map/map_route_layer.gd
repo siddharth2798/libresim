@@ -127,7 +127,7 @@ static func leg_label(view: MapView, leg: Dictionary, gs_mps: float, font: Font,
 	var normal := Vector2(-dir.y, dir.x)
 	if normal.y > 0.0:
 		normal = -normal  # the label sits above the line
-	var brg := fposmod(RoutePlan.bearing_deg(leg.a, leg.b) - Gps.VAR_DEG, 360.0)
+	var brg := RouteEdit.course_mag(leg.a, leg.b)
 	var s := "%03d°  %.1f nm  ETE %s" % [int(round(brg)) % 360, leg.dist_m / MapView.NM, RoutePlan.format_ete(RoutePlan.ete_s(leg.dist_m, gs_mps))]
 	for side in [1.0, -1.0]:  # above the line first, then below it
 		for t in [0.5, 0.35, 0.65, 0.22, 0.78]:

@@ -39,6 +39,19 @@ func test_a320_fdm_builds_with_law() -> String:
 	return ""
 
 
+## A320-3: the main gear track is the A320's 7.59 m (Airbus Aircraft Characteristics), not upstream's 8.65 m, and the
+## contacts sit under the model's wheels (y +-3.86, tools/blender/a320_hinges.py).
+func test_a320_main_gear_track() -> String:
+	var f := FDM.new(_def())
+	var ys: Array = []
+	for c in f.gear.main_wheels():
+		ys.append(float(c.pos.y))
+	ys.sort()
+	if ys.size() != 2 or absf(ys[1] - ys[0] - 7.59) > 0.05 or absf(ys[0] + ys[1]) > 0.01:
+		return "main wheels at y %s: want a 7.59 m track, centred" % [ys]
+	return ""
+
+
 func test_a320_listed_and_c172_entry_unchanged() -> String:
 	var ids := AircraftDef.list_ids()
 	if "a320" not in ids or "c172" not in ids:

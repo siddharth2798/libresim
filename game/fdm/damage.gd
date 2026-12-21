@@ -54,6 +54,7 @@ const LIMIT_DEFAULTS := {
 
 var p: Dictionary  # thresholds (DEFAULTS merged with aircraft.json "damage")
 var lim: Dictionary  # limits (LIMIT_DEFAULTS merged with aircraft.json "limits")
+var _cal: AirspeedCal  # the limits are KIAS: the airspeed indicator's calibration turns the FDM's KCAS into KIAS
 var crashed := false
 var crash_reason := ""
 var events: Array[String] = []  # human-readable log, newest last
@@ -83,6 +84,7 @@ func _init(def: AircraftDef = null) -> void:
 	p.merge(def.section("damage"), true)
 	lim = LIMIT_DEFAULTS.duplicate(true)
 	lim.merge(def.section("limits"), true)
+	_cal = AirspeedCal.for_def(def)
 
 
 func reset() -> void:
@@ -259,7 +261,7 @@ func _check_air_limits(f: FDM, dt: float) -> void:
 
 ## VNE: a note; VD: damage; VD x vd_fail_k: failure.
 func _check_speed(f: FDM, dt: float) -> void:
-	var kias := f.cas / KT
+	var kias := _cal.kias(f.cas / KT, f.fcs.flap_deg)
 	var vne := float(lim.vne_kias)
 	var vd := float(lim.vd_kias)
 	if kias > vd * float(lim.vd_fail_k):
@@ -278,7 +280,7 @@ func _check_speed(f: FDM, dt: float) -> void:
 ## VFE: a note; VFE x flap_damage_k: flaps damaged and jammed.
 func _check_flaps(f: FDM, dt: float) -> void:
 	var ext := high_lift_deg(f)
-	var kias := f.cas / KT
+	var kias := _cal.kias(f.cas / KT, f.fcs.flap_deg)
 	var vfe := vfe_at(ext)
 	var out := ext > 1.0
 	var v_dmg := vfe * float(lim.flap_damage_k)

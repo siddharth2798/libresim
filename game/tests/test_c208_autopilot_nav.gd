@@ -43,14 +43,14 @@ func test_nav_intercepts_and_tracks_a_vor_radial() -> String:
 			vor = v
 	if vor.is_empty():
 		return "no VOR in the NavDatabase"
-	var c := deg_to_rad(90.0 + float(vor.var_deg))  # the 090 radial, true
+	var c := deg_to_rad(90.0 - NavDatabase.vor_off(vor))  # the 090 radial, in the world's grid axes
 	var along := Vector2(sin(c), cos(c))
 	var left := Vector2(-cos(c), sin(c))
 	var start := Vector2(vor.x, vor.y) + along * 8.0 * NM + left * 2.0 * NM
 	var r := _rig(start, float(vor.h) + 6000.0 * FT, rad_to_deg(c) + 30.0, 140.0, {"cdi_src": 1})
 	Props.set_v("controls/nav1/freq_mhz", float(vor.mhz))
 	Props.set_v("controls/nav1/obs_deg", 90.0)
-	Props.set_v("controls/g1000/hdg_bug_deg", fposmod(rad_to_deg(c) + 30.0 - Gfc700Inputs.VAR_DEG, 360.0))
+	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(rad_to_deg(c) + 30.0, start))
 	r.step()
 	r.press("ap")
 	r.press("alt")
@@ -80,7 +80,7 @@ func test_nav_intercepts_and_tracks_a_gps_leg() -> String:
 	Props.set_v("controls/gps/target", "VAPO")
 	r.step()
 	r.gps.plan.from_pos = start + Vector2(d.y, -d.x) * 2.0 * NM  # the leg lies 2 nm right of the aircraft, parallel
-	Props.set_v("controls/g1000/hdg_bug_deg", fposmod(crs + 35.0 - Gfc700Inputs.VAR_DEG, 360.0))
+	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(crs + 35.0, start))
 	r.press("ap")
 	r.press("alt")
 	r.press("hdg")
@@ -113,8 +113,8 @@ func test_apr_captures_loc_and_gs_and_tracks_to_200_ft() -> String:
 	var ground := float(st.threshold.h)
 	var r := _rig(start, ground + 2000.0 * FT, rad_to_deg(c) + 30.0, 110.0, {"cdi_src": 1, "flaps": 2, "ground_m": ground})
 	Props.set_v("controls/nav1/freq_mhz", float(st.mhz))
-	Props.set_v("controls/nav1/obs_deg", fposmod(roundf(float(st.course_true) - Gfc700Inputs.VAR_DEG), 360.0))
-	Props.set_v("controls/g1000/hdg_bug_deg", fposmod(rad_to_deg(c) + 30.0 - Gfc700Inputs.VAR_DEG, 360.0))
+	Props.set_v("controls/nav1/obs_deg", fposmod(roundf(NavDatabase.ils_course_mag(st)), 360.0))
+	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(rad_to_deg(c) + 30.0, start))
 	Props.set_v("controls/g1000/alt_sel_ft", 2000.0)
 	r.step()
 	r.press("ap")

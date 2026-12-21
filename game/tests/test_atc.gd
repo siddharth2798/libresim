@@ -50,8 +50,8 @@ func test_atc_wind_words() -> String:
 		[AtcSpeech.wind(272.0, 8.0, 0.0, true), "two seven zero degrees eight knots"],
 		[AtcSpeech.wind(90.0, 15.0, 25.0, true), "zero niner zero degrees one fife knots gusting two fife"],
 		[AtcSpeech.wind(0.0, 10.0, 0.0, false), "360 degrees 10 knots"],
-		[AtcSpeech.wind(180.0, 1.0, 0.0, false), "calm"],
-		[AtcSpeech.wind(180.0, 10.0, 12.0, false), "180 degrees 10 knots"],  # a 2 kt gust is not worth saying
+		[AtcSpeech.wind(180.0, 0.8, 0.0, false), "calm"],  # calm is under 1 kt (Annex 3)
+		[AtcSpeech.wind(180.0, 10.0, 12.0, false), "180 degrees 10 knots"],  # a gust is said from 10 kt over the mean
 	]
 	for c in cases:
 		if c[0] != c[1]:

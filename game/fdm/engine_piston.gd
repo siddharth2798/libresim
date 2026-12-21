@@ -46,6 +46,15 @@ func _air_flow(map: float, rpm: float, t_k: float) -> float:
 	return VOL_EFF * displacement * (rpm / 120.0) * map / (R_AIR * t_k)
 
 
+## Friction torque against its value at max RPM: friction mean effective pressure falls with crank speed (Heywood,
+## Internal Combustion Engine Fundamentals, SI engines: fmep = 0.97 + 0.15 N + 0.05 N^2 bar, N in 1000 rpm), here
+## scaled to 2,700 RPM: 1.0 there, 0.63 at 700 (a windmilling shaft), 0.59 at idle. Calibration is at max RPM, so full
+## power is unchanged. Before: constant torque, which stopped the C172's propeller in the book's windmilling glide.
+static func friction_shape(r: float) -> float:
+	var x := 2.7 * maxf(r, 0.0)
+	return (0.97 + 0.15 * x + 0.05 * x * x) / (0.97 + 0.15 * 2.7 + 0.05 * 2.7 * 2.7)
+
+
 ## Pumping loss (W): drawing air through a part-closed throttle.
 func _pumping(map: float, p_amb: float, rpm: float) -> float:
 	return maxf(p_amb - map, 0.0) * displacement * rpm / 120.0
@@ -62,7 +71,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	# Manifold pressure: throttle plate vs. engine suction (more RPM -> more vacuum at part throttle)
 	var open := pow(clampf(throttle, 0.0, 1.0), 0.75)
 	var suction := clampf(rpm / max_rpm, 0.0, 1.2)
-	var closed_frac := clampf(0.36 - 0.2 * suction, 0.2, 1.0)
+	var closed_frac := clampf(0.33 - 0.2 * suction, 0.2, 1.0)
 	var target_map := p_amb * lerpf(closed_frac, 0.975, open)
 	if rpm < 50.0:
 		target_map = p_amb
@@ -86,7 +95,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 		p_ind *= lerpf(0.9, 0.55, throttle) * (1.0 + randf_range(-0.12, 0.12))  # misfiring: power drops (most at high power) and shakes
 	fuel_flow_kgs = mdot_air * far * power_scale if running else 0.0
 	var omega := maxf(rpm, 1.0) * TAU / 60.0
-	var p_fric := FRICTION_FRAC * max_power * rpm / max_rpm  # ~constant friction torque
+	var p_fric := FRICTION_FRAC * max_power * rpm / max_rpm * friction_shape(rpm / max_rpm)
 	power_w = p_ind - p_fric - _pumping(map_pa, p_amb, rpm)
 	if power_w > 0.0:
 		power_w *= power_scale  # inlet ice / filter blockage (environment effects): the shaft power, 1.0 = unchanged
@@ -101,8 +110,13 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 func _update_temps(dt: float, p_ind: float, phi: float, rpm: float, t_amb: float, v: float) -> void:
 	var egt_target := t_amb
 	if running:
-		var peak := 1060.0 - 140.0 * absf(phi - 1.0) - (40.0 if phi < 1.0 else 0.0) * (1.0 - phi) * 4.0
-		egt_target = lerpf(600.0, peak, clampf(p_ind / max_power + 0.3, 0.0, 1.0))
+		# Peak EGT (stoichiometric) rises with power; either side of peak it falls by a fixed amount per unit of equivalence
+		# ratio, not scaled with power: 400 K rich puts the book's "50 F rich of peak" near phi 1.1 at any power (the fuel
+		# flows of [IM] Fig 5-8 imply 0.45-0.49 lb/hp/h, about phi 1.1; the peak itself sits a little rich of 1.0 because
+		# power still rises there). Before: 140 K scaled with power, so 50 F rich of peak was phi 1.21-1.28, near full
+		# rich, and part-power cruise burned 8-18 % more than the book (C172-6).
+		var peak := lerpf(600.0, 1060.0, clampf(p_ind / max_power + 0.3, 0.0, 1.0))
+		egt_target = peak - (400.0 * (phi - 1.0) if phi > 1.0 else 300.0 * (1.0 - phi))
 	egt_k = lerpf(egt_k, egt_target, clampf(dt * 0.8, 0.0, 1.0))
 	var heat := p_ind / max_power
 	var cooling := 0.4 + clampf(v / 50.0, 0.0, 1.5)

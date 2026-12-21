@@ -64,9 +64,9 @@ static func tdz_pair_count(length: float) -> int:
 
 
 ## Distances (m from the threshold) of the touchdown-zone pairs that are painted: every 150 m, minus any within 50 m of
-## the aiming point.
-static func tdz_positions(length: float) -> Array:
-	var aim: float = aiming_point(length).dist
+## the aiming point (at aim_m when it is given: the PAPI's distance).
+static func tdz_positions(length: float, aim_m := -1.0) -> Array:
+	var aim: float = aim_m if aim_m > 0.0 else float(aiming_point(length).dist)
 	var out := []
 	for k in range(1, tdz_pair_count(length) + 1):
 		var d := k * TDZ_SPACING
@@ -125,10 +125,10 @@ static func runway_seed(airport: String, ident: String) -> float:
 
 
 ## Centreline dashes laid out symmetrically between the two designators: [first dash start (m along from
-## ends[0]), dash count].
-static func centreline_dashes(length: float, ident_a: String, ident_b: String) -> Array:
-	var start_a := designator_end(ident_a) + CL_GAP_AFTER_DES
-	var start_b := designator_end(ident_b) + CL_GAP_AFTER_DES
+## ends[0]), dash count]. thr_a / thr_b: the thresholds' distances from the paved ends (RunwayInfo.thr).
+static func centreline_dashes(length: float, ident_a: String, ident_b: String, thr_a := 0.0, thr_b := 0.0) -> Array:
+	var start_a := thr_a + designator_end(ident_a) + CL_GAP_AFTER_DES
+	var start_b := thr_b + designator_end(ident_b) + CL_GAP_AFTER_DES
 	var avail := length - start_a - start_b
 	var n := maxi(int(floor((avail + CL_PERIOD - CL_DASH) / CL_PERIOD)), 0)
 	var used := n * CL_PERIOD - (CL_PERIOD - CL_DASH)
@@ -147,34 +147,74 @@ static func _glyph_vec(ident: String) -> Vector4:
 	return Vector4(d[0], d[1], d[2], 0.0)
 
 
-## Lights and touchdown-zone paint of runway record r from the ILS records (ils.json): {centreline: bool, tdz: [bool, bool]}.
-## A touchdown zone (paint and fittings) belongs to an end with an ILS; the centreline lights to a runway with one ILS end
-## or 2000 m and more (as AirportLights.describe).
+## Lights and touchdown-zone paint of runway record r from the ILS records (ils.json) and its AD 2.14 facts (RunwayInfo.lights):
+## {centreline: bool, cl_spacing, tdz: [bool, bool] (paint), tdz_lights: [bool, bool], aim_m: [m, m] (-1: by table)}.
+## A touchdown-zone marking belongs to an end with an ILS, its lights to the ends AD 2.14 lists (else the ILS ends); the
+## centreline lights to a runway with one ILS end or 2000 m and more unless AD 2.14 says (as AirportLights.describe). The
+## aiming point starts at the PAPI (A14 5.2.5.3): the AIP distance (papi_m), else abeam the glide path antenna (Papi).
 static func lights_from_ils(r: Dictionary, ils: Array) -> Dictionary:
-	if ils.is_empty():
-		return {}
-	var tdz := [false, false]
-	for e in ils:
-		if str(e.airport) == str(r.get("airport", "")):
-			for i in 2:
-				if str(e.runway) == str(r.ends[i].ident):
-					tdz[i] = true
-	return {"centreline": tdz[0] or tdz[1] or float(r.length) >= 2000.0, "tdz": tdz}
+	var out := {}
+	var aim_m := [-1.0, -1.0]
+	if not ils.is_empty():
+		var tdz := [false, false]
+		for e in ils:
+			if str(e.airport) == str(r.get("airport", "")):
+				for i in 2:
+					if str(e.runway) == str(r.ends[i].ident):
+						tdz[i] = true
+						if e.has("gs"):
+							var t := RunwayInfo.threshold(r, i)
+							var d := (RunwayInfo.threshold(r, 1 - i) - t).normalized()
+							var g := (Vector2(e.gs.x, e.gs.y) - t).dot(d)
+							aim_m[i] = g if g > 100.0 else -1.0
+		out = {"centreline": tdz[0] or tdz[1] or float(r.length) >= 2000.0, "tdz": tdz}
+	var sp := [RunwayInfo.lights(r, 0), RunwayInfo.lights(r, 1)]
+	for i in 2:
+		if sp[i].has("papi_m"):
+			aim_m[i] = float(sp[i].papi_m)
+	out["aim_m"] = aim_m
+	if sp[0].is_empty() and sp[1].is_empty():
+		return out
+	var paint: Array = out.get("tdz", [false, false])
+	out["tdz_lights"] = [bool(sp[0].get("tdz", paint[0])), bool(sp[1].get("tdz", paint[1]))]
+	if sp[0].has("centreline") or sp[1].has("centreline"):
+		out["centreline"] = bool(sp[0].get("centreline", false)) or bool(sp[1].get("centreline", false))
+	for i in 2:
+		if sp[i].has("centre_m"):
+			out["cl_spacing"] = minf(float(sp[i].centre_m), float(out.get("cl_spacing", 99.0)))
+	return out
+
+
+## Touchdown-zone bits (bit k-1: the pair at k x 150 m) for a landing distance of `length` m.
+static func tdz_mask(length: float, aim_m := -1.0) -> int:
+	var bits := 0
+	for d in tdz_positions(length, aim_m):
+		bits |= 1 << (int(round(d / TDZ_SPACING)) - 1)
+	return bits
 
 
 ## Every runway_v2.gdshader uniform that depends on the runway (lights: {centreline: bool, tdz: [bool, bool]}, by
 ## default from the length as AirportLights does without ILS data; given (lights_from_ils), the touchdown-zone paint
 ## follows the ends with an ILS, so a runway end without one gets the non-precision look: no TDZ bars).
+## Thresholds and extremities (RunwayInfo): threshold paint at the landing threshold, arrows and a transverse stripe
+## over a displaced part (A14 5.2.4.6, 5.2.4.8), yellow chevrons before a runway extremity over 60 m in (A14 7.3), no
+## runway paint on that pavement; aiming point and touchdown zone by each end's landing distance (A14 tables 5-1, 5-2).
 static func uniforms(r: Dictionary, lights := {}) -> Dictionary:
 	var w := float(r.width)
 	var L := float(r.length)
 	var a: String = str(r.ends[0].ident)
 	var b: String = str(r.ends[1].ident)
-	var aim := aiming_point(L, w)
-	var bits := 0
-	for d in tdz_positions(L):
-		bits |= 1 << (int(round(d / TDZ_SPACING)) - 1)
-	var cl := centreline_dashes(L, a, b)
+	var lda := [RunwayInfo.landing_length(r, 0), RunwayInfo.landing_length(r, 1)]
+	var aim_m: Array = lights.get("aim_m", [-1.0, -1.0])  # the PAPI's distance (lights_from_ils), else by table
+	var aim := aiming_point(lda[0], w)
+	var aim_b := aiming_point(lda[1], w)
+	if float(aim_m[0]) > 0.0:
+		aim.dist = float(aim_m[0])
+	if float(aim_m[1]) > 0.0:
+		aim_b.dist = float(aim_m[1])
+	var bits := tdz_mask(lda[0], aim_m[0])
+	var raw_b := tdz_mask(lda[1], aim_m[1])
+	var cl := centreline_dashes(L, a, b, RunwayInfo.thr(r, 0), RunwayInfo.thr(r, 1))
 	var sd := runway_seed(str(r.get("airport", "")), a)
 	var busy := 0.45 if L < 1500.0 else 1.0  # GA fields see far fewer landings
 	var other := busy * (0.45 + 0.35 * fmod(sd * 7.31, 1.0))
@@ -182,18 +222,22 @@ static func uniforms(r: Dictionary, lights := {}) -> Dictionary:
 	var lane_choices := [3.75, 4.5, 5.0]
 	var lane_target: float = lane_choices[int(sd) % 3]
 	var tdz: Array = lights.get("tdz", [L >= 2400.0, L >= 2400.0])
-	var bits_b := -1  # shader: ends[1] paints like ends[0]
+	var bits_b := -1 if raw_b == bits else raw_b  # -1: ends[1] paints like ends[0]
 	if lights.has("tdz"):
-		bits_b = bits if tdz[1] else 0
+		bits_b = raw_b if tdz[1] else 0
 		bits = bits if tdz[0] else 0
+	var tl: Array = lights.get("tdz_lights", tdz)  # the fittings follow AD 2.14 where it says
 	return {
 		"is_runway": true, "length_m": L, "width_m": w, "seed": sd,
 		"thr_k": stripe_count(w) / 2, "thr_pitch": stripe_pitch(w),
 		"des_a": _glyph_vec(a), "des_b": _glyph_vec(b),
 		"cl_hw": centreline_width(w) * 0.5, "cl_start": cl[0], "cl_count": cl[1], "edge_hw": edge_width(w) * 0.5,
 		"aim": Vector4(aim.dist, aim.length, aim.width, aim.inner), "tdz_bits": bits, "tdz_bits_b": bits_b,
+		"aim_b": Vector4(aim_b.dist, aim_b.length, aim_b.width, aim_b.inner),
+		"thr_off": Vector4(RunwayInfo.thr(r, 0), RunwayInfo.thr(r, 1), RunwayInfo.rex(r, 0), RunwayInfo.rex(r, 1)),
 		"rubber": rub, "gear_hw": 4.3 if L >= 1800.0 else 1.6,
 		"lane_w": w / maxf(round(w / lane_target), 1.0),
-		"cl_lights": bool(lights.get("centreline", L >= 2000.0)), "tdz_lights": Vector2(float(tdz[0]), float(tdz[1])),
+		"cl_lights": bool(lights.get("centreline", L >= 2000.0)), "cl_spacing": float(lights.get("cl_spacing", 15.0)),
+		"tdz_lights": Vector2(float(tl[0]), float(tl[1])),
 		"surface": 1 if str(r.get("surface", "asphalt")) == "concrete" else 0,  # tools/09_runways.py; older data: asphalt
 	}

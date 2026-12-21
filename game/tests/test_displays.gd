@@ -217,10 +217,12 @@ func test_disp_adirs_and_engines() -> String:
 	Props.set_v("fdm/track_rad", PI * 0.5 + 0.1)
 	Props.set_v("fdm/accel_body", Vector3(0, 0, -9.81))
 	Props.set_v("failures/adr", false)
+	Props.set_v("fdm/position_enu", Vector3.ZERO)  # the world origin: magnetic = grid + (0 convergence - local variation)
 	var ad := Adirs.new()
 	ad.publish()
 	var err := ""
-	if absf(Props.get_f("instruments/adirs/heading_deg") - 90.3) > 0.01 or absf(Props.get_f("instruments/adirs/pitch_rad") - 0.05) > 1e-6:
+	var want_hdg := 90.0 + MagField.grid_to_mag_at(Vector2.ZERO)
+	if absf(Props.get_f("instruments/adirs/heading_deg") - want_hdg) > 0.01 or absf(want_hdg - 90.0) > 0.2 or absf(Props.get_f("instruments/adirs/pitch_rad") - 0.05) > 1e-6:
 		err = "adirs attitude / heading"
 	elif Props.get_f("instruments/adirs/slip") != 0.0 or Adirs.slip_of(Vector3(0, 1.0, -9.81)) >= 0.0:
 		err = "slip"

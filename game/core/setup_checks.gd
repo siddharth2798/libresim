@@ -68,7 +68,8 @@ static func step_level(list: Array, step: String) -> String:
 	return worst(list.filter(func(c): return c.step == step))
 
 
-## The runway of the setup as {ident, length_m, heading_deg}; {} when the data or the airport is missing.
+## The runway of the setup as {ident, length_m, heading_deg}; {} when the data or the airport is missing. heading_deg is
+## TRUE (runways.json heading_true is a grid azimuth: core/mag_field.gd), like the setup's wind_dir_deg it is checked against.
 static func runway_of(setup: Dictionary) -> Dictionary:
 	var rws := _load_runways().filter(func(r): return r.airport == str(setup.get("airport", "")))
 	rws.sort_custom(func(a, b): return a.length > b.length)  # no ident (or an unknown one): the longest
@@ -77,7 +78,8 @@ static func runway_of(setup: Dictionary) -> Dictionary:
 		for r in rws:
 			for e in r.ends:
 				if want == "" or e.ident == want:
-					return {"ident": str(e.ident), "length_m": float(r.length), "heading_deg": float(e.heading_true)}
+					var hd := MagField.true_from_grid(float(e.heading_true), Vector2(float(e.get("x", 0.0)), float(e.get("y", 0.0))))
+					return {"ident": str(e.ident), "length_m": float(r.length), "heading_deg": hd}
 		want = ""
 	return {}
 

@@ -215,12 +215,20 @@ static func parse_route(t: String) -> Dictionary:
 	return {"via": via, "rwy": m.get_string(1) if m != null else "", "stand": stand}
 
 
-## Runway to land on: the one the aircraft is lined up with (corridor, tailwind under 6 kt), else into wind.
+## Runway to land on: the one the aircraft is lined up with (corridor, tailwind under 6 kt), else the one given,
+## else the landing runway in use (w.rwy_land: into wind, or the aerodrome's one-way rule). A runway the aerodrome
+## does not allow for landing (Leh: 07 only) is never given.
 static func arrival_runway(c: AtcController, w: Dictionary) -> String:
+	var apt := str(w.get("apt", ""))
 	var a: Dictionary = w.get("appr", {})
-	if not a.is_empty() and float(a.get("tail_kt", 0.0)) < 6.0:
+	if not a.is_empty() and float(a.get("tail_kt", 0.0)) < 6.0 and AtcAerodrome.runway_allowed(apt, "land", str(a.ident)):
 		return str(a.ident)
-	return str(w.get("rwy", "")) if c.s.airport != str(w.get("apt", "")) or c.s.runway == "" else str(c.s.runway)
+	var land := str(w.get("rwy_land", ""))
+	if land == "":
+		land = str(w.get("rwy", ""))
+	if c.s.airport != apt or c.s.runway == "" or not AtcAerodrome.runway_allowed(apt, "land", str(c.s.runway)):
+		return land
+	return str(c.s.runway)
 
 
 static func join_text(w: Dictionary, rwy: String) -> String:

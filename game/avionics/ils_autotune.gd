@@ -15,7 +15,6 @@ extends Node
 
 const TICK_HZ := 4.0  # docs/USAGE.md "Tick rates": one look every 0.25 s, in physics ticks (core/tick_rate.gd)
 const NM := 1852.0
-const VAR_DEG := -0.3  # magnetic variation, as in avionics/gps.gd
 const CAPTURED := ["LOC*", "LOC", "LAND", "FLARE", "ROLL OUT"]
 const EPS := 0.001
 
@@ -84,7 +83,7 @@ func update(_dt: float) -> void:
 	var s: Dictionary = w.s
 	if absf(cur - float(s.mhz)) > EPS:
 		Props.set_v("controls/nav2/freq_mhz", float(s.mhz))
-		Props.set_v("controls/nav2/obs_deg", fposmod(float(s.course_true) - VAR_DEG, 360.0))
+		Props.set_v("controls/nav2/obs_deg", NavDatabase.ils_course_mag(s))
 	_set = float(s.mhz)
 	_seen = _set
 	_tuned = str(s.ident)

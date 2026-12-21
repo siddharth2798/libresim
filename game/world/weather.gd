@@ -74,8 +74,11 @@ func _reset_noise() -> void:
 	turbulence.reset()
 
 
+## A wind from `from_deg` TRUE (every weather/* direction is true, as a METAR gives it) as a NED vector in the world's GRID
+## axes: grid = true - convergence at the aircraft (core/mag_field.gd; 0 at lon 73.40, +2.3 deg at Leh).
 static func _from_dir_to_ned(from_deg: float, speed: float) -> Vector3:
-	var a := deg_to_rad(from_deg)
+	var p: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)
+	var a := deg_to_rad(from_deg - MagField.at(Vector2(p.x, p.y)).y)
 	return Vector3(-cos(a), -sin(a), 0.0) * speed  # air moves toward (from + 180)
 
 

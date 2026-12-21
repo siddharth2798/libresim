@@ -150,6 +150,44 @@ func test_fdm_cruise_75() -> String:
 	return _check("cruise KTAS", h.ktas(), 122.0)
 
 
+## C172-6: leaned to the book's "50 F rich of peak EGT" ([IM] Fig 5-8), the mixture sits near phi 1.1 and the engine burns
+## what the book's fuel flows imply: 0.44-0.52 lb/hp/h at about half power (8,000 ft ISA, 2,300 RPM: book 48 %, 7.1 gph,
+## 0.49). Before: 50 F rich of peak was phi 1.27, and the cruise used 8-18 % more fuel than the book.
+func test_engine_lean_50f_rich_of_peak() -> String:
+	var e: EnginePiston = FDM.new(AircraftDef.load_def("c172")).engine
+	e.magnetos = 3
+	e.throttle = 0.75
+	var p_amb := 75262.0  # ISA 8,000 ft
+	var t_amb := 272.3
+	var rows: Array = []  # [mixture, egt_k, fuel_kgs, power_w]
+	var m := 1.0
+	while m >= 0.4:
+		e.mixture = m
+		for i in 600:  # 20 s at 30 Hz: the EGT settles
+			e.update(1.0 / 30.0, 2300.0, p_amb, t_amb, 55.0)
+		rows.append([m, e.egt_k, e.fuel_flow_kgs, e.power_w])
+		m -= 0.01
+	var i_peak := 0
+	for i in rows.size():
+		if rows[i][1] > rows[i_peak][1]:
+			i_peak = i
+	var pick := 0
+	for i in range(i_peak, -1, -1):
+		if rows[i][1] <= rows[i_peak][1] - 27.8:  # 50 F
+			pick = i
+			break
+	var r: Array = rows[pick]
+	var phi := float(r[0]) * 0.0834 * sqrt(101325.0 / p_amb) / EnginePiston.STOICH
+	var bsfc := float(r[2]) * 3600.0 / 0.4536 / (float(r[3]) / 745.7)
+	print("    50 F rich of peak at 8,000 ft, 2,300 RPM: mixture %.2f, phi %.2f, %.0f hp, %.3f lb/hp/h" % [r[0], phi,
+		float(r[3]) / 745.7, bsfc])
+	if phi < 1.04 or phi > 1.16:
+		return "50 F rich of peak at phi %.2f (a real engine: about 1.1)" % phi
+	if bsfc < 0.44 or bsfc > 0.52:
+		return "specific consumption %.3f lb/hp/h at 50 F rich of peak (book about 0.49)" % bsfc
+	return ""
+
+
 func _stall(flap: int) -> float:
 	var h := FdmHarness.new()
 	var f := h.f
@@ -189,6 +227,9 @@ func test_fdm_glide() -> String:
 	h.run(90.0)
 	var ratio := Vector2(f.pos_n, f.pos_e).distance_to(d0) / (a0 - f.altitude())
 	print("    windmilling %.0f RPM" % f.prop.rpm)
+	# The book's glide is with the propeller windmilling (C172-10: engine friction falls with RPM; before it stopped).
+	if f.prop.rpm < 300.0:
+		return "the propeller stopped in the 68 KCAS glide (%.0f RPM); the book's glide windmills" % f.prop.rpm
 	return _check("glide ratio", ratio, 9.0, 0.15)
 
 

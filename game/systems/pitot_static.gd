@@ -3,21 +3,19 @@ extends Node
 ## Pitot-static system: pitot (total) and static pressures seen by the instruments, with position error and failure modes:
 ##   failures/pitot_blocked  - pitot + drain blocked: pitot pressure frozen (ASI acts as altimeter)
 ##   failures/static_blocked - static port blocked: static pressure frozen
-##   systems/alternate_static - cabin static source: reads ~ -0.1 inHg low (higher alt/IAS)
+##   systems/alternate_static - cabin static source: a little below ambient (ALT_STATIC_Q_FRAC; higher alt/IAS)
 ##   icing/pitot_blocked, icing/static_blocked (systems/icing.gd) act like the two failures; ice on the static port does not
 ##   matter with the alternate static source selected
 ## Publishes systems/pitot_static/{pitot_pa, static_pa}.
 
-const ALT_STATIC_DP := -0.1 * 3386.389  # cabin pressure slightly below ambient
+## The cabin sits below ambient by a share of the impact pressure (the airflow past the fuselage draws it down), so the
+## alternate source reads high by a few knots and a few tens of feet, growing with speed. 5 % fits the C172S book table
+## ([IM] Fig 5-1 sheet 2, heater and vents on): +2 to +3 kt over the normal source, KIAS - KCAS +5 at 95 KCAS, +6 at
+## 154; altimeter +22 ft at 100 KCAS, +52 at 154 (book: under 50 ft). Before: a fixed -0.1 inHg, +94 ft and +10 to 15 kt.
+const ALT_STATIC_Q_FRAC := 0.05
 
-## Airspeed calibration: KIAS - KCAS (kt) by KCAS, from the aircraft's aircraft.json "systems.pitot_static":
-##   "pos_err_kcas": [...], "pos_err_dkt": [...]  flaps up (or all flap settings)
-##   "pos_err_flaps": [{"deg": 10, "kcas": [...], "dkt": [...]}, ...]  optional tables for flaps down, blended by fdm/flap_deg
-## The book table is the whole installed error, angle of attack included, so nothing is added on top of it.
-## Without a table there is no position error.
-var _err_kcas: Array = []
-var _err_dkt: Array = []
-var _flap_tables: Array = []  # [{deg, kcas, dkt}] sorted by deg, flaps-up table first at 0
+## Airspeed calibration (position error by KCAS and flap angle): systems/airspeed_cal.gd, from aircraft.json.
+var _cal := AirspeedCal.new()
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
 var def: AircraftDef = null  # the aircraft; null = AircraftDef.current() (tests set it)
@@ -34,34 +32,14 @@ func _ready() -> void:
 
 func _load_def() -> void:
 	_loaded = true
-	var ps: Dictionary = (def if def else AircraftDef.current()).section("systems").get("pitot_static", {})
-	_err_kcas = ps.get("pos_err_kcas", [])
-	_err_dkt = ps.get("pos_err_dkt", [])
-	_flap_tables = []
-	if not _err_kcas.is_empty():
-		_flap_tables.append({"deg": 0.0, "kcas": _err_kcas, "dkt": _err_dkt})
-		for t in ps.get("pos_err_flaps", []):
-			_flap_tables.append({"deg": float(t["deg"]), "kcas": t["kcas"], "dkt": t["dkt"]})
-		_flap_tables.sort_custom(func(a, b): return a["deg"] < b["deg"])
+	_cal = AirspeedCal.for_def(def if def else AircraftDef.current())
 
 
-## KIAS - KCAS (kt) at this KCAS and flap angle: the flap tables either side, blended linearly.
+## KIAS - KCAS (kt) at this KCAS and flap angle.
 func position_error_kt(kcas: float, flap_deg: float) -> float:
-	if _flap_tables.is_empty() or kcas <= 20.0:
-		return 0.0
-	var lo: Dictionary = _flap_tables[0]
-	var hi: Dictionary = lo
-	for t in _flap_tables:
-		if t["deg"] <= flap_deg:
-			lo = t
-		if t["deg"] >= flap_deg:
-			hi = t
-			break
-	var e_lo := _interp(kcas, lo["kcas"], lo["dkt"])
-	if hi["deg"] <= lo["deg"]:
-		return e_lo
-	var f := clampf((flap_deg - lo["deg"]) / (hi["deg"] - lo["deg"]), 0.0, 1.0)
-	return lerpf(e_lo, _interp(kcas, hi["kcas"], hi["dkt"]), f)
+	if not _loaded:
+		_load_def()
+	return _cal.error_kt(kcas, flap_deg)
 
 
 ## Saved with a flight situation (core/situation_systems.gd).
@@ -94,7 +72,7 @@ func update() -> void:
 	var dkt := position_error_kt(cas / Units.KT, Props.get_f("fdm/flap_deg"))
 	var ias := maxf(cas + dkt * Units.KT, 0.0)
 	var qc := _qc_from_cas(ias)
-	var stat := p + (ALT_STATIC_DP if Props.get_b("systems/alternate_static") else 0.0)
+	var stat := p - (ALT_STATIC_Q_FRAC * _qc_from_cas(cas) if Props.get_b("systems/alternate_static") else 0.0)
 	if Props.get_b("failures/static_blocked") or (Props.get_b("icing/static_blocked") and not Props.get_b("systems/alternate_static")):
 		if _static_frozen == 0.0:
 			_static_frozen = stat
@@ -116,12 +94,3 @@ func update() -> void:
 static func _qc_from_cas(cas: float) -> float:
 	var m := cas / 340.294
 	return 101325.0 * (pow(1.0 + 0.2 * m * m, 3.5) - 1.0)
-
-
-static func _interp(x: float, xs: Array, ys: Array) -> float:
-	if x <= xs[0]:
-		return ys[0]
-	for i in range(1, xs.size()):
-		if x <= xs[i]:
-			return lerpf(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1]))
-	return ys[-1]

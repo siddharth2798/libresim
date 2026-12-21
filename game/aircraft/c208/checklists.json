@@ -24,8 +24,8 @@
    {"text": "Starter — START (hold); Ng rising, oil pressure rising", "prop": "controls/starter", "eq": true},
    {"text": "Fuel condition lever — LOW IDLE at 12 % Ng or above", "prop": "controls/condition", "eq": 1},
    {"text": "ITT — MONITOR (1,090 °C max for 2 s during start)"},
-   {"text": "Starter — OFF at 46 % Ng", "prop": "controls/starter", "eq": false},
-   {"text": "Ng — STABLE about 52 % (low idle)", "prop": "engines/1/ng_pct", "range": [48, 58]},
+   {"text": "Starter — OFF at 52 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Ng — STABLE about 55 % (low idle)", "prop": "engines/1/ng_pct", "range": [52, 58]},
    {"text": "Oil pressure — CHECK in the green", "prop": "engines/1/oil_press_pa", "range": [400000, 724000]},
    {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
    {"text": "Navigation lights — ON (as required)"},
@@ -62,7 +62,7 @@
   {"name": "Enroute Climb", "items": [
    {"text": "Airspeed — 110–120 KIAS", "prop": "instruments/asi_kt", "range": [100, 125]},
    {"text": "Propeller — 1,800–1,900 RPM", "prop": "engines/1/rpm", "range": [1750, 1950]},
-   {"text": "Power lever — SET climb torque (ITT 765 °C max climb)"},
+   {"text": "Power lever — SET climb torque (ITT 825 °C max climb)"},
    {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2}
   ]},
   {"name": "Cruise", "items": [

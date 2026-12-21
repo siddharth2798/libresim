@@ -23,6 +23,7 @@ static func skips(path: String, test: String) -> bool:
 
 
 const SUITES := [
+	"res://tests/test_aip_runway_data.gd",
 	"res://tests/test_autoland_modes.gd",
 	"res://tests/test_challenge_card.gd",
 	"res://tests/test_challenge_fit.gd",
@@ -58,7 +59,8 @@ const TESTS := {
 	"res://tests/test_ils_autotune.gd": ["test_every_ils_runway_gives_valid_loc_and_gs_after_the_auto_tune", "test_node_leaves_the_radio_alone_without_an_ils", "test_node_lineup_without_a_plan_and_armed_trigger", "test_node_manual_tune_wins", "test_node_no_retune_during_capture", "test_node_off_for_the_c172_unless_the_option_is_on", "test_node_runs_on_physics_ticks_at_4_hz", "test_node_tunes_the_arrival_ils", "test_node_uses_the_mcdu_plan_without_a_route", "test_node_waits_for_the_air", "test_radnav_page_entries_and_auto"],
 	"res://tests/test_ils_pick.gd": ["test_lineup_limits", "test_lineup_without_a_route_picks_the_runway_ahead", "test_records_without_geometry_are_skipped", "test_route_arrival_runway_gives_its_ils", "test_route_waits_for_100_nm_or_the_descent"],
 	"res://tests/test_leaderboard.gd": ["test_scores_in_an_aircraft_the_challenge_dropped_are_ignored_not_deleted"],
-	"res://tests/test_loader_film.gd": ["test_credit_line_waits_for_a_wide_veil", "test_every_clip_is_shot", "test_loader_film_decodes_a_frame", "test_loader_film_decodes_the_next_frame_on_a_worker", "test_scenic_loader_names_the_place"],  # the loader films: a release asset run.sh downloads, not in git
+	"res://tests/test_live_field.gd": ["test_preset_cloud_bases_are_above_the_departure_field"],
+	"res://tests/test_loader_film.gd":["test_credit_line_waits_for_a_wide_veil", "test_every_clip_is_shot", "test_loader_film_decodes_a_frame", "test_loader_film_decodes_the_next_frame_on_a_worker", "test_scenic_loader_names_the_place"],  # the loader films: a release asset run.sh downloads, not in git
 	"res://tests/test_menu_order.gd": ["test_airport_page_refreshes_its_lists_for_a_new_aircraft"],
 	"res://tests/test_nav.gd": ["test_nav_ils_on_path", "test_nav_no_glide_slope_past_the_antenna", "test_nav_terrain_blocks_vor", "test_nav_vor_radial_and_cdi_sense"],
 	"res://tests/test_route_edit.gd": ["test_route_rail_and_chip_texts", "test_route_warnings_in_the_setup_checks"],

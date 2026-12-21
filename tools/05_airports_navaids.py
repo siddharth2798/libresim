@@ -1,5 +1,7 @@
 """OurAirports CSV -> data/processed/airports.json, navaids.json (world metres + lat/lon).
-Covers every region of tools/regions/ (Mumbai-Pune grid, Konkan-Kerala corridor, ...; osm_regions)."""
+Covers every region of tools/regions/ (Mumbai-Pune grid, Konkan-Kerala corridor, ...; osm_regions).
+Aerodromes in tools/ref/aerodromes_aip.json take the eAIP AD 2.2 elevation and reference point (lat, lon, x, y) instead
+of OurAirports' (off by up to 48 m in height and 1.2 km in position: VILH, VANM)."""
 import csv
 import json
 
@@ -9,6 +11,12 @@ import osm_regions as R
 FT = 0.3048
 NAVAID_PAD_DEG = 1.0  # keep VORs/NDBs a little beyond the map (radio range)
 STUB_M, LONG_M = 200.0, 1000.0  # beside a runway over LONG_M, an entry under STUB_M is a pad or a data error: left out
+AIP_FILE = c.ROOT / "tools" / "ref" / "aerodromes_aip.json"
+
+
+def aip_aerodromes():
+    """ICAO -> {elev_ft, arp: [lat, lon], ...} from the eAIP extract, {} without the file."""
+    return json.loads(AIP_FILE.read_text())["aerodromes"] if AIP_FILE.exists() else {}
 
 
 def read(name):
@@ -46,10 +54,15 @@ def main():
             {"type": f["type"], "desc": f["description"], "mhz": num(f["frequency_mhz"])})
 
     airports = []
+    aip = aip_aerodromes()
     for a in read("airports"):
         lat, lon = num(a["latitude_deg"]), num(a["longitude_deg"])
         if a["type"] in ("closed", "balloonport") or lat is None or not R.in_regions(lon, lat):
             continue
+        pub = aip.get(a["icao_code"] or a["gps_code"])
+        if pub:
+            lat, lon = pub["arp"]
+            a["elevation_ft"] = pub["elev_ft"]
         x, y = fwd(lon, lat)
         runways = []
         for r in rwys.get(a["ident"], []):

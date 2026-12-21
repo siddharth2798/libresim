@@ -16,6 +16,7 @@ const UNTRACED := {
 	"fdm/aileron_deg": "read with a fallback from the stick; the model does not publish surface deflections (ui/displays/sd_pages.gd)",
 	"fdm/elevator_deg": "as fdm/aileron_deg",
 	"fdm/rudder_deg": "as fdm/aileron_deg",
+	"fuel/tank_cap_kg": "read with a fallback to the A320's tank sizes (ui/displays/sd_pages.gd A320_TANKS_KG); no fuel model publishes capacities. Was hidden until C208-3 removed g1000_alerts.gd's \"fuel/%s_kg\" template",
 }
 
 const READ := r'Props\.(?:get_f|get_b|get_v|has)\(\s*"([^"\n]+)"'

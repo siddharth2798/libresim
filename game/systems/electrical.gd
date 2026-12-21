@@ -19,7 +19,7 @@ const DEFAULTS := {
 	"alt_source": "rpm",
 	"starter_generator": false,
 	"standby_alt_a": 0.0,
-	"battery_ah": 35.0,
+	"battery_ah": 12.75,  # C172S: 24 V, 12.75 Ah ([IM] Sec 6, 24-02-R)
 	"alt_max_a": 60.0,
 	"alt_rpm_min": 700.0,
 	"alt_rpm_ramp": 600.0,

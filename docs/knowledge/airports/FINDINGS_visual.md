@@ -3,7 +3,8 @@
 Part 1 (FINDINGS.md) has the severity scale, the ranking and runway geometry. Real values: eAIP AD 2.14/2.15/2.10 of
 AIRAC 29-10-2026 (eaip_*.md); rules: the topic files named per entry. The sim derives its visual aids from two facts
 only, ILS present and runway length (game/world/airport_lights.gd:42), not from the AIP; most entries below follow
-from that.
+from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.json drive them (each entry's
+**Fixed** note); the two-fact rule remains only for runways without AIP facts.
 
 ## V1. Approach lighting type and length — Noticeable at night
 
@@ -21,6 +22,11 @@ from that.
 - Rule: A14 §5.3.4.10 CAT I 900 m "where possible", crossbar at 300 m, no side rows; side rows only CAT II/III
   (approach_lighting_papi.md §2–3).
 - Test: per eAIP end, approach-light length within 30 m of AD 2.14 and side rows only on ends the AIP calls CAT II.
+- **Fixed 2026-12-21**: AD 2.14 `approach` (cat2, cat1, sals, none) and `approach_m` per end in
+  tools/ref/aerodromes_aip.json, through runways.json to ApproachLights.kind; side rows and the 150 m crossbar only on
+  CAT II; flashers from the system's end to 330 m; a closing barrette at the system's end. VOML 24 read as CAT I 900.
+  Ends without facts keep the old rule (ILS: CAT I 900 m, ≥1200 m: SALS 420 m). Tests: test_aip_lights.gd
+  test_approach_type_and_length, test_aip_runway_data.gd test_lights_and_aerodrome_facts_match_the_eaip.
 
 ## V2. PAPI side, angle and distance — Noticeable
 
@@ -38,6 +44,11 @@ from that.
   aiming point at the visual slope indicator's origin (markings.md §5.2), so the two disagree by about 100 m.
 - Test: PAPI side, angle and distance from the AIP threshold (±15 m) for the VABB ends; no PAPI where AD 2.14 is NIL;
   aiming point start within 15 m of the PAPI distance.
+- **Fixed 2026-12-21**: `papi` side (left, right, both, none), `papi_deg` (unit settings shift with it) and, for the
+  VABB ends, `papi_m` from the AD 2.14 remarks (Papi.distance: AIP distance, else the glide path antenna, else
+  min(300 m, LDA/4)). The aiming point and the TDZ marking pairs follow the PAPI distance (or the glide path antenna)
+  on that end. Tests: test_aip_lights.gd test_papi_side_slope_and_distance and
+  test_aiming_point_at_the_papi_and_light_fittings.
 
 ## V3. Runways lit that are unlit or partly lit in reality — Noticeable at night
 
@@ -46,6 +57,10 @@ from that.
   none); VOSH AD 2.14 NIL for everything (sim: edge, centreline, TDZ, 900 m approach lights, PAPI); VILH: MAFLS edge
   lights on RWY 07 over the first 2134 m, PAPI on 07, RWY 25 NIL (sim: full lighting on 07R/25L and 07L/25R).
 - Test: no runway lights where AD 2.14 is NIL.
+- **Fixed 2026-12-21**: VAJJ (all four ends) and VOSH are NIL in tools/ref/aerodromes_aip.json; RunwayInfo.dark
+  leaves such runways unlit (no edge, approach, PAPI, TDZ or centreline lights). VAJJ has no beacon (AD 2.15); VOSH
+  keeps its tower beacon. The handbook points night practice to VABB or VAPO. Juhu lessons and challenges are all by
+  day (09:00 to 10:00). Test: test_aip_lights.gd test_unlit_runway_and_beacons.
 
 ## V4. Centreline lights — Minor
 
@@ -53,6 +68,9 @@ from that.
 - Real: 15 m at VABB 14/32, VAPO, VOGO; 30 m at VABB 09/27, VANM, VOCI, VOCL, VOGA, VOKN, VOML (A14 §5.3.12.5 allows
   either); none at VAKP, VOBM, VOSR (the sim adds them at VOBM and VOSR). Colour coding (white, alternate red/white
   900–300 m, red last 300 m): correct (A14 §5.3.12.7, matches AD 2.14 VABB remarks).
+- **Fixed 2026-12-21**: `centre_m` (15 or 30) and `centreline: false` per end; the light layout and the runway
+  shader's inset fittings (uniform `cl_spacing`) use the same spacing. Test: test_aip_lights.gd
+  test_centreline_tdz_wing_bars.
 
 ## V5. Touchdown-zone lights — Minor
 
@@ -62,6 +80,9 @@ from that.
 - Gauge: inner lights at 9 m (:118), 18 m apart, also on VABB 09/27 (60 m wide) where the sim paints the TDZ
   marking 22.5 m apart (runway_markings.gd inner 11.25 m); A14 §5.3.13.2 wants the light gauge equal to the marking
   gauge. Cosmetic.
+- **Fixed 2026-12-21**: `tdz` per end from AD 2.14 (lights only where the AIP lists them; the shader's TDZ fittings
+  follow); light gauge 11.25 m on runways 55 m wide or more, as the marking. Still open: the TDZ marking rule (A14
+  wants it on non-precision code 3–4 runways too; the sim paints it on ILS ends only).
 
 ## V6. Displaced-threshold lights and markings — Noticeable (part of R1)
 
@@ -72,12 +93,23 @@ from that.
   VILH 25 367 m stopway, VAPO stopways 267/250 m, VOML 122 m), no red stopway lights (A14 §5.3.16).
 - Aiming point and TDZ marking placed by runway length, not LDA (runway_markings.gd): follows R1. TDZ marking only on
   ILS ends; A14 requires it on precision runways code 2–4 and recommends it on non-precision code 3–4 (markings.md).
+- **Mostly fixed 2026-12-21 with R1** (FINDINGS.md): edge lights red toward the approach over the displaced part,
+  green threshold and wing bars at the displaced threshold, red end bar at the runway extremity; arrows and the
+  transverse stripe; yellow chevrons over 60 m or more of stopway (VAPO, VOGO); aiming point and TDZ by LDA; PAPI,
+  approach and TDZ lights from the threshold. Still open: red stopway lights (A14 §5.3.16), the TDZ marking rule
+  (still ILS ends only). V3 for Leh is done through the AD 2.14 `lights` facts; VAJJ and VOSH NIL would be the same
+  few lines of tools/ref/aerodromes_aip.json (not done: Juhu would go dark for night practice).
+- **Red stopway lights fixed 2026-12-21**: `stopway: true` on the ends whose AD 2.14 lists stopway lights (VAPO 10
+  and 28): red lights along both edges every 60 m or less and a row across the paved end, seen only when rolling
+  toward that end (A14 §5.3.16). Test: test_aip_lights.gd test_red_stopway_lights. VAJJ and VOSH are now dark (V3).
 
 ## V7. Wing bars — Cosmetic
 
 - Where (read): runway_light_layout.gd:90 first wing-bar light at half-width + 4 m; edge lights at half-width +
   1.5 m (:57). A14 §5.3.10.8: the innermost wing-bar light is in the edge-light line (lighting.md). Wing bars on ILS
   or ≥1800 m runways; real VABB 09 "N/A" wing bars.
+- **Fixed 2026-12-21**: innermost wing-bar light in the edge-light line (half-width + 1.5 m), then every 2.5 m out;
+  `wing: false` on VABB 09 and VOML 06/24, `wing: true` where the AIP lists them on a short runway (VOGO).
 
 ## V8. Aerodrome beacon — Cosmetic
 
@@ -86,6 +118,10 @@ from that.
   VOCL 26; VOGA 24; VOGO 32/min (above the A14 §5.3.3.6 range of 20–30: the airport's value, not a sim error); VOKN
   20–30; VOML 28; VOSR WHITE only, 24/min (A14 §5.3.3.6 allows white only); VILH 24 white/green on the tower; VOSH
   on the ATC tower; VAJJ none (sim builds one, V3).
+- **Fixed 2026-12-21**: aerodrome `beacon` {fpm, colours} in tools/ref/aerodromes_aip.json (runways.json
+  "aerodromes"); the beacon turns at fpm / 2 (two lamps; per-light rate in the light buffer, shader default 12 rpm);
+  white-only at VOSR; none at VAJJ; VOSH's is built although its runway is dark. Test: test_aip_lights.gd
+  test_unlit_runway_and_beacons.
 
 ## V9. Landing direction indicators and wind direction indicators — Minor
 
@@ -95,6 +131,13 @@ from that.
   §5.1.1 (airport_objects.md). Not lit; real illuminated WDIs at VOCI (09 and 27), VOGA, VOGO, and A14 §5.1.1 wants
   at least one lit at night-use aerodromes. Measured: VOSH, VAAV, VA1M have no windsock in the sim (A14 §5.1.1: every
   aerodrome has at least one).
+- **Fixed 2026-12-21**: a landing T (white, 4 m arms, five white outline lights when lit; world/landing_t.gd) where
+  AD 2.15 gives its position: VOCI (1950 m from THR 09, 100 m north), VOCL (225 m 315° from the ARP), VAKP (410 m from
+  THR 07, 193 m off; the side is a guess). The other AIP Ts have no position and are not drawn. Floodlit windsocks
+  at VOCI, VOGA, VOGO (`wdi_lit`). Windsocks added where OSM maps none (tools/airport/windsock_fill.py, 300 m in from
+  the longest runway's end, 120 m off on the side away from the taxiways; 50 m off under 1200 m): IN-0404, VA1M,
+  VAAV, IN-0224, VOSH. Tests: test_aip_lights.gd test_landing_t, tools/test_windsock_fill.py, and the windsock check in
+  test_aip_runway_data.gd.
 
 ## V10. Generated buildings pierce the obstacle surfaces — Minor overall, Noticeable for a few in approach paths
 
@@ -132,6 +175,14 @@ from that.
   OSM height tag was not determined (the Overpass server refused the query).
 - Test: no building with a class-rule (untagged) height pierces an approach or transitional surface of an eAIP
   runway (cap generated heights by the surface during the build).
+- **Fixed 2026-12-21**: tools/10_buildings.py caps class-rule (untagged) wall heights at the runways' approach and
+  transitional surfaces less 2 m for the roof, never below 3 m (tools/building/ols.py: code 3–4 instrument numbers
+  for runways of 1200 m or more from the AIP landing thresholds, code 2 otherwise; IN-xxxx strips left out; inner
+  horizontal not applied, so city towers 4 km out keep their heights). OSM-tagged heights, terminals, landmarks and
+  building:part volumes are not changed. Audit before the cap (generated heights through a surface on lower ground):
+  VABB 723 (297 by more than 10 m, worst 107 m), VOCC 302, VOGO 199, VAJJ 84, VANM 27, VILH 21, VOCI 16, VAPO 14,
+  VAKP 3, VARG 2, VAAV, VA1M, VOML, VOCL 1 each. After: only one-storey stubs on ground within 5 m of the surface (VOCC
+  49, VOGO 28, VILH 7, VAPO 7, VABB 3, VARG 1). Test: tools/test_ols.py.
 
 ## V11. Real obstacles in AD 2.10 that the sim lacks or makes too low — Minor
 
@@ -148,6 +199,9 @@ from that.
 - No obstacle lights anywhere in the world (grep game/world: only vehicle beacons), although A14 §6.1.1.6 requires
   them on objects through the approach (first 3 km) and transitional surfaces at night-use runways
   (obstacle_marking_lighting.md).
+- Still open (2026-12-21): masts are not extracted and no obstacle lights are built. Next step: place the AD 2.10
+  antennas, stacks and buildings with tops from the AIP (a committed extract like aerodromes_aip.json) and give the
+  ones through a surface red obstacle lights in the airport's light set.
 
 ## V12. Trees through the transitional surface — Minor
 
@@ -159,12 +213,19 @@ from that.
   ground already above the surface), VA1M 77 (+12.9), VOCL 28 (+9.5), VAJJ 13 (+7.8), VARG 11 (+12.4), VOSH 3
   (+4.0), VOSR 1; none at VAPO, VAKP, VOGA, VOGO, VOBM, VOCC, VILH.
 - Test: the probe's count is 0 for eAIP airports (extend TreeClear to the transitional surface).
+- **Fixed 2026-12-21**: TreeClear also cuts the transitional surface (1:7 from the 140 m strip edge for runways of
+  1200 m or more, 1:5 from the narrower strip otherwise; beside the strip and beside the approach surface). Probe
+  after the change: 0 trees through the surface on lower ground at every airport listed above. The inner horizontal
+  surface is not applied. Test: test_tree_clear.gd (four transitional cases).
 
 ## V13. Leh building heights — check, source not found
 
 - Measured (hstats.py): 468 of 5 168 sim buildings within 8 km of VILH are ≥20 m (p90 19 m), and 43 m blocks
   (the apartment class maximum) stand 1.2 km north of the runway, 31–41 m through the inner horizontal. No source on
   real Leh building heights was found, so this is flagged for a look, not called wrong.
+- 2026-12-21: the V10 cap now holds generated heights under VILH's approach and transitional surfaces (21 through
+  before, 7 one-storey stubs after); the blocks 1.2 km north stand under the inner horizontal only, which is not
+  applied. Still open: a source for Leh heights.
 
 ## Checked and found correct (part 2)
 

@@ -138,13 +138,29 @@ func test_c208_eis_ranges_and_alerts() -> String:
 	var alerts := []
 	G1000Alerts.collect(alerts)
 	var texts := alerts.map(func(a): return a[0])
-	if err == "" and not ["CHIP DETECTOR", 1] in alerts:
-		err = "the chip detector failure is no amber caution: %s" % [alerts]
-	for want in ["VOLTAGE LOW", "ITT", "LEFT FUEL LOW", "FUEL SELECT OFF", "STARTER ON"]:
+	# C208-3: the texts and levels of the Garmin CRG for the 208 (190-00748-00 pp. 57-58)
+	for want in [["CHIP DETECT", 1], ["VOLTAGE LOW", 2], ["ETM EXCEED", 1], ["L FUEL LOW", 1], ["FUEL SELECT OFF", 2],
+			["STARTER ON", 1], ["IGNITION ON", 0]]:
+		if err == "" and not want in alerts:
+			err = "alert %s missing from %s" % [want, alerts]
+	for gone in ["ITT", "CHIP DETECTOR", "LEFT FUEL LOW", "FUEL SHUTOFF", "INERT SEP BYPASS"]:
+		if err == "" and gone in texts:
+			err = "%s is not a Caravan CAS message: %s" % [gone, texts]
+	for i in alerts.size() - 1:
+		if err == "" and alerts[i][1] < alerts[i + 1][1]:
+			err = "not warnings, then cautions, then advisories: %s" % [alerts]
+	# both tanks low is one message; the generator caution follows the generator, not only its switch
+	Props.set_v("fuel/right_kg", 60.0)
+	Props.set_v("systems/electrical/generator_online", false)
+	Props.set_v("controls/electrical/standby_alt", true)
+	Props.set_v("failures/standby_alt", true)
+	G1000Alerts.collect(alerts)
+	texts = alerts.map(func(a): return a[0])
+	for want in ["L-R FUEL LOW", "GENERATOR OFF", "STBY PWR INOP"]:
 		if err == "" and not want in texts:
 			err = "alert %s missing from %s" % [want, texts]
-	if err == "" and alerts[0][1] != 2:
-		err = "warnings are not first: %s" % [alerts]
+	if err == "" and ("L FUEL LOW" in texts or "R FUEL LOW" in texts):
+		err = "both tanks low shows L-R FUEL LOW alone: %s" % [texts]
 	_end()
 	return err
 

@@ -80,7 +80,7 @@
    "spring_n_per_m": 90000.0,
    "damping_n_s_per_m": 6000.0,
    "max_steer_deg": 15.0,
-   "castor_deg": 30.0,
+   "castor_deg": 51.5,
    "castor_breakout": 0.3,
    "brake_group": "NONE"
   },

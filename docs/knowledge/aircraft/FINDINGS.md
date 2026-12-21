@@ -47,6 +47,65 @@ Severity: **P** pilot-noticeable · **m** minor · **c** cosmetic. KIAS/KCAS con
 Tests: `tests/test_fdm_cards.gd` (`test_fdm_climb_vx_vy_speeds`, `test_fdm_max_speed`, the takeoff card now lifts off at the
 book speed), `tests/test_asi_calibration.gd`. Probe: `tests/debug_c172_polar.tscn`.
 
+**Fixed 2026-12-21, second pass:**
+
+| Finding | Before | After | Book |
+|---|---|---|---|
+| C172-10 glide, magnetos off, 68 KCAS | 9.6, propeller stopped | 9.1, windmilling 638 RPM (stops below about 62 KCAS) | 9.1 windmilling |
+| C172-12 alternate static at 100 KCAS | ASI +10–15 kt, altimeter +94 ft | ASI 105 (book 105), altimeter +22 ft | ≤ 11 kt, < 50 ft |
+| C172-13 VNE / VFE checked against | KCAS | KIAS (book tables per flap setting): 161 KCAS = 164 KIAS is over VNE | KIAS |
+| A320-3 main gear track | 8.65 m | 7.59 m | 7.59 m |
+| C208-2 nose wheel castor; geometric wingtip turn radius | 30°; 14.3 m | 51.5°; 10.9 m | 51.5°; 10.3 m |
+| C172-8 battery, alternator failed, about 9 A | 35 Ah, about 3.9 h | 12.75 Ah, 85 min to a dead bus | 24 V 12.75 Ah |
+| C172-6 fuel flow, 50 °F rich of peak: 8,000 ft 2,500 / 2,300 RPM; 2,000 ft 2,550 / 2,300 | 9.3 / 8.4; 10.9 / 9.4 gph | 8.4 / 7.3; 10.0 / 8.1 gph | 8.6 / 7.1; 10.5 / 8.1 gph |
+
+- C172-10: engine friction (`fdm/engine_piston.gd` `friction_shape`) falls with crank speed as SI-engine friction mean
+  effective pressure does (Heywood: fmep = 0.97 + 0.15 N + 0.05 N² bar), 1.0 at 2,700 RPM and 0.63 at 700. Full power is
+  unchanged (calibrated at max RPM). The closed-throttle airflow went from 0.36 to 0.33 of ambient to keep idle at 571 RPM
+  (was 577; book about 600). Test: `test_fdm_cards.gd` `test_fdm_glide` (windmilling), `test_engine_start`.
+- C172-6: the EGT falls 400 K per unit of equivalence ratio rich of peak, not scaled with power (`engine_piston.gd`
+  `_update_temps`; was 140 K scaled with power), so 50 °F rich of peak is φ 1.10 (was 1.21–1.28) and 0.50 lb/hp/h at
+  half power (book 0.49). Test: `test_fdm_cards.gd` `test_engine_lean_50f_rich_of_peak`.
+- C208-2: `game/aircraft/c208/config.json` NOSE `castor_deg` 30 → 51.5 (SD208). Test: `test_c208_ground_turn.gd` checks
+  the geometry (turn centre wheelbase / tan(castor) off the centreline). The flown braked pivot is not tested: it
+  sticks below about 300 ft-lb and slides above (at 350 ft-lb a 14.4 m circle at 34°/s, the nose wheel reaching 36°;
+  at 500 it runs away), the same tyre stick-slip that leaves C172-5 open.
+- C208-3: `ui/gauges/g1000_alerts.gd` raises the CRG's texts and levels: FUEL SELECT OFF a warning, STARTER ON a
+  caution, CHIP DETECT, L / R / L-R FUEL LOW, GENERATOR OFF from the starter-generator's state (a failure as well as
+  the switch), STBY PWR INOP; the red ITT now raises ETM EXCEED (caution) instead of an "ITT" warning that the guide does
+  not have; FUEL SHUTOFF and INERT SEP BYPASS are gone. Not done: the messages with no model behind them (RSVR FUEL
+  LOW, FUEL PRESS LOW, FUEL BOOST ON, VOLTAGE HIGH, EMERG PWR LVR, ENGINE FIRE, DOOR UNLATCHED, P/S HEAT, AMPS) and the
+  CAS chime (the Caravan has none yet; warnings should repeat until acknowledged). Test: `test_c208_panel.gd`
+  `test_c208_eis_ranges_and_alerts`.
+- C208-5 (part): the EX's numbers in the checklists, the start lesson and the handbook: max climb ITT 825 °C (was 765,
+  the -114A's), starter off at 52 % Ng (was 46), low idle about 55 % (was 52, the 675 shp 208B's; the sim idles at 56 %).
+  The lesson's steps now finish at Ng ≥ 52 % and 52–58 %. Not changed: reverse Np 1,834 rpm is the topping governor's
+  0.5 % droop over its 1,825 setting; the oil temperature band, the 42 Ah battery (spec 38, low confidence), the climb
+  speeds (source unverified), VNV, the emergency power lever and the fuel reservoir model.
+- A320-1: slats on GREEN + BLUE and flaps on GREEN + YELLOW, half speed on one system (`airliner_hydraulics.gd`
+  `slats_rate_factor`, `flaps_rate_factor`; read by `fdm_airliner_props.gd` into `flight_controls_airliner.gd`). Before:
+  both moved on "GREEN or BLUE" at full speed, and the rate factor was published but unused. Tests:
+  `test_airliner_systems.gd` `test_airliner_hyd_ptu_and_failures`, `test_a320_surfaces.gd`
+  `test_flaps_and_slats_on_their_own_hydraulics`.
+- C172-12: the cabin sits 5 % of the impact pressure below ambient (`pitot_static.gd` `ALT_STATIC_Q_FRAC`). Test:
+  `test_asi_calibration.gd` `test_asi_c172_alternate_static_reads_book`.
+- C172-13: `fdm/damage.gd` turns KCAS into KIAS with the same calibration as the ASI (`systems/airspeed_cal.gd`). Test:
+  `test_damage_limits.gd` `test_c172_limits_are_indicated_airspeed`.
+- A320-3: config.json main gear y ±3.795 (the model's wheels sit at ±3.86); also in the converter SPECS `gear_extra`.
+  Test: `test_a320_integration.gd` `test_a320_main_gear_track`. Note: re-running `06_jsbsim_to_json.py a320` does not
+  reproduce config.json (hand edits such as the flap `auto_retract` would be lost), so the change was made in both places.
+
+**Investigated, not changed:**
+- C172-4 RPM: full throttle level at sea level is 2,771–2,778 RPM against about 2,735 implied by the book's cruise table;
+  the cruise table matches within 1–2 % at 2,000 and 8,000 ft for 2,300–2,550 RPM. At 8,000 ft full throttle the sim
+  reaches 2,642 RPM where the book allows 2,700 (power 70 % against 77 %): engine power at altitude, a separate fix.
+- C172-5 ground turn: since the castoring nose wheel (#62) the tightest turn is 9.4–9.9 m against the book's geometric
+  8.37 m. The rest comes from the shared low-speed tyre friction model (`gear_ground.gd` velocity ramp): the braked wheel
+  slides and the nose tyre scrubs; changing castor breakout made the aircraft run away. Left for a gear-model change.
+- C208-1 flaps: sources disagree (EASA TCDS IM.A.226 0 / 15 / 30; the Textron card 20 / 30; the 208B POH, which the
+  sim's per-detent aero tables and cards are tuned to, UP / 10 / 20 / FULL with VFE 175 / 150 / 125). Kept until the EX
+  POH can be read.
+
 **C172-1 Best rate and best angle of climb at the wrong speeds (P).** Measured (`--only=vsweep`, SL ISA, flaps up, full
 throttle, full rich): 56 KCAS 207 fpm, 62 → 400, 68 → 569, 74 → 711, 80 → 805, 86 → 868, 92 → 890, 100 → 859, 110 → 726.
 Gradient peaks at 80–86 KCAS (≈ 10 %). Book ([IM] Sec 4/5): Vy 74 KIAS = 73 KCAS, Vx 62 KIAS = 62 KCAS, 730 fpm at SL ISA.

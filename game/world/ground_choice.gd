@@ -7,6 +7,7 @@ extends RefCounted
 ## gate) or "gate" (not a GA tie-down; jetbridge gates first). ground.min_runway_m rules out short runways.
 
 const TOO_SHORT := -1000.0  # score penalty: a too-short runway is taken only when there is no other
+const CLOSED := -1.0e6  # score penalty: a runway end closed to take-off is taken only when there is no other
 
 
 static func stand_class(st: Dictionary) -> String:
@@ -76,3 +77,11 @@ static func taxi_penalty(st: Dictionary, cls: String) -> float:
 static func runway_score(headwind: float, length_m: float, min_runway_m := -1.0) -> float:
 	var need := min_runway_m if min_runway_m >= 0.0 else float(GroundParams.ground().min_runway_m)
 	return headwind + length_m / 1000.0 + (TOO_SHORT if length_m < need else 0.0)
+
+
+## Score penalty for a take-off from runway end e (a runways.json end) at `icao`: CLOSED when the eAIP closes it
+## (e.takeoff false, tools/09_runways.py) or the ATC runway_rules do (AtcAerodrome.runway_allowed), else 0, so the
+## taxi guidance leads to the end ATC clears (Leh: land 07, depart 25).
+static func takeoff_penalty(icao: String, e: Dictionary) -> float:
+	var ok := bool(e.get("takeoff", true)) and AtcAerodrome.runway_allowed(icao, "takeoff", str(e.ident))
+	return 0.0 if ok else CLOSED

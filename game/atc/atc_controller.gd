@@ -6,7 +6,6 @@ extends RefCounted
 ## Everything is advisory: nothing blocks the simulation.
 
 const LOG_MAX := 30
-const ALT_LIMIT_FT := 2000.0  # "climb not above" in the VFR clearance
 
 var phr: AtcPhraseology
 var s := {}  # published state, see blank()
@@ -70,10 +69,16 @@ func reset(w: Dictionary) -> void:
 	rev += 1
 
 
-## The runway in use: the one given to this flight at this airport, else the into-wind one.
+## The runway in use: the one given to this flight at this airport, else the into-wind one (w.rwy for take-off,
+## w.rwy_land inbound and on final). A given runway the aerodrome's one-way rule forbids for this phase is not kept
+## (Leh: landed on 07, departs from 25).
 func runway_for(w: Dictionary) -> String:
-	if s.runway != "" and s.airport == str(w.get("apt", "")):
+	var apt := str(w.get("apt", ""))
+	var arriving: bool = s.state in ["inbound", "final"]
+	if s.runway != "" and s.airport == apt and AtcAerodrome.runway_allowed(apt, "land" if arriving else "takeoff", str(s.runway)):
 		return str(s.runway)
+	if arriving and str(w.get("rwy_land", "")) != "":
+		return str(w.rwy_land)
 	return str(w.get("rwy", ""))
 
 

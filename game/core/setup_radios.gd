@@ -23,5 +23,5 @@ static func tune_ils(stations: Array, n: int, airport: String, runway: String) -
 		push_warning("setup radios: no ILS for %s %s" % [airport, runway])
 		return s
 	Props.set_v("controls/nav%d/freq_mhz" % n, float(s.mhz))
-	Props.set_v("controls/nav%d/obs_deg" % n, float(roundi(float(s.course_true))))
+	Props.set_v("controls/nav%d/obs_deg" % n, float(roundi(NavDatabase.ils_course_mag(s))))  # the published magnetic course
 	return s

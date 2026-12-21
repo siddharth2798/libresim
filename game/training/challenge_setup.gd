@@ -66,7 +66,7 @@ static func resolve(raw: Dictionary, rw: Dictionary, errs: Array, where: String)
 		elif rw.is_empty():
 			errs.append("%s: setup wind {head_kt, cross_kt} needs the runway %s %s, which is not in the runway data" % [where, raw.get("airport", "?"), raw.get("runway", "?")])
 		else:
-			s.merge(wind_from_block(w, float(rw.hdg)), true)
+			s.merge(wind_from_block(w, true_hdg(rw)), true)
 	if not s.has("qnh_hpa"):
 		s.qnh_hpa = float(Session.DEFAULT.qnh_hpa)
 	if da_target != null:
@@ -88,7 +88,7 @@ static func facts(s: Dictionary, rw: Dictionary) -> Dictionary:
 			f[k] = float(s[k])
 	if rw.is_empty():
 		return f
-	var hdg := float(rw.hdg)
+	var hdg := true_hdg(rw)
 	var rel := deg_to_rad(float(s.get("wind_dir_deg", hdg)) - hdg)
 	var kt := float(s.get("wind_kt", 0.0))
 	var gust := float(s.get("gust_kt", 0.0))
@@ -109,6 +109,11 @@ static func facts(s: Dictionary, rw: Dictionary) -> Dictionary:
 	f.temp_field_c = a.temp_field_c
 	f.tas_pct = (1.0 / sqrt(a.sigma) - 1.0) * 100.0
 	return f
+
+
+## The runway's TRUE heading: rw.hdg is the runways.json grid azimuth (core/mag_field.gd), rw.thr where it is.
+static func true_hdg(rw: Dictionary) -> float:
+	return MagField.true_from_grid(float(rw.hdg), rw.get("thr", Vector2.ZERO))
 
 
 static func tidy(x: float) -> float:

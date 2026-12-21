@@ -5,9 +5,11 @@ ident, frequency, category and glide angle, one record per real runway end only 
 ILS gets no invented ILS on its other ends), "simulated": false. Every other runway of 2000 m or more
 at a VA/VO airport (and the airports whose AIP page lists no ILS at all) keeps a SIMULATED ILS for
 gameplay: generated idents ("IBB27"), 20 cycling channels 108.10 ... 111.90 (a channel a real ILS uses
-within 150 nm is skipped), "simulated": true. Geometry follows the runway for both kinds (localizer
-antenna 300 m beyond the far end, glideslope antenna 300 m past the threshold and 120 m to the side).
-The real antenna coordinates only check the course (ils_real.match), they do not move the antennas.
+within 150 nm is skipped), "simulated": true. Geometry: the threshold is the landing threshold (runways.json end
+"thr", displaced from the paved end at VABB, VAJJ, VANM 26, VOGO ...), at the runway's height there. A real ILS whose
+course checks out (ils_real.match) has its glide path antenna where AD 2.19 puts it (side included) and its localizer
+at the published distance on the extended centreline; otherwise the glide path antenna stands GS_ALONG past the
+threshold and GS_SIDE to the right, the localizer LOC_BEYOND past the far paved end. No ILS on an end closed to landing.
 Optional fields (older readers ignore them): "category" (1-3), "source". Run after 09_runways.py, 29_ils_aip.py.
 """
 import json
@@ -15,6 +17,8 @@ import math
 
 import common as c
 import ils_real
+
+GS_ALONG, GS_SIDE, LOC_BEYOND = 300.0, 120.0, 300.0
 
 MIN_LENGTH = 2000.0
 ICAO_PREFIXES = c.REGISTRY.icao_prefixes()  # ("VA", "VO"): union of the regions' airports.icao_prefixes
@@ -25,19 +29,31 @@ SIM_WHERE_AIP_HAS_NONE = True  # airports whose AIP page lists no ILS (VOSH, VOS
 NO_SIMULATED = {"VILH"}
 
 
-def record(r, i, ident, freq, gs_deg, simulated, category=None, source=None):
-    thr, far = r["ends"][i], r["ends"][1 - i]
-    dx, dy = far["x"] - thr["x"], far["y"] - thr["y"]
+def record(r, i, ident, freq, gs_deg, simulated, category=None, source=None, real=None, fwd=None):
+    """real: the matched AIP record (its "gp" / "loc" {lat, lon} place the antennas when its course is ok)."""
+    end, far = r["ends"][i], r["ends"][1 - i]
+    dx, dy = far["x"] - end["x"], far["y"] - end["y"]
     L = math.hypot(dx, dy)
     ux, uy = dx / L, dy / L
-    gs_x = thr["x"] + ux * 300.0 + uy * 120.0
-    gs_y = thr["y"] + uy * 300.0 - ux * 120.0
+    h_at = lambda s: end["h"] + (far["h"] - end["h"]) * min(max(s / L, 0.0), 1.0)  # the runway profile, end to end
+    t = float(end.get("thr", 0.0))
+    thr = {"x": round(end["x"] + ux * t, 1), "y": round(end["y"] + uy * t, 1), "h": round(h_at(t), 2)}
+    gs_along, gs_right, loc_along = t + GS_ALONG, GS_SIDE, L + LOC_BEYOND
+    if real and real.get("course_ok") and fwd:
+        if real.get("gp"):
+            gx, gy = fwd(real["gp"]["lon"], real["gp"]["lat"])
+            gs_along = (gx - end["x"]) * ux + (gy - end["y"]) * uy
+            gs_right = (gx - end["x"]) * uy - (gy - end["y"]) * ux
+        if real.get("loc"):
+            lx, ly = fwd(real["loc"]["lon"], real["loc"]["lat"])
+            loc_along = max((lx - end["x"]) * ux + (ly - end["y"]) * uy, L)
     out = {
-        "airport": r["airport"], "runway": thr["ident"], "ident": ident, "freq_mhz": round(freq, 2),
+        "airport": r["airport"], "runway": end["ident"], "ident": ident, "freq_mhz": round(freq, 2),
         "course_true": round(math.degrees(math.atan2(ux, uy)) % 360.0, 2),
-        "loc": {"x": round(far["x"] + ux * 300.0, 1), "y": round(far["y"] + uy * 300.0, 1), "h": far["h"]},
-        "gs": {"x": round(gs_x, 1), "y": round(gs_y, 1), "h": thr["h"]},
-        "threshold": {"x": thr["x"], "y": thr["y"], "h": thr["h"]},
+        "loc": {"x": round(end["x"] + ux * loc_along, 1), "y": round(end["y"] + uy * loc_along, 1), "h": far["h"]},
+        "gs": {"x": round(end["x"] + ux * gs_along + uy * gs_right, 1), "y": round(end["y"] + uy * gs_along - ux * gs_right, 1),
+               "h": round(h_at(gs_along), 2)},
+        "threshold": thr,
         "gs_deg": gs_deg, "simulated": simulated,
     }
     if category:
@@ -68,14 +84,14 @@ def build(rw, airports, corr, recs, pages, fwd):
         for i in (0, 1):
             end = r["ends"][i]["ident"]
             rec = real.get((ap, end))
-            if rec is not None:
+            if rec is not None and r["ends"][i].get("landing", True):
                 out.append(record(r, i, rec["ident"], rec["freq_mhz"], rec.get("gs_deg") or 3.0, False,
-                                  rec.get("category"), rec.get("source")))
+                                  rec.get("category"), rec.get("source"), rec, fwd))
         if r["length"] < MIN_LENGTH or not ap[:2] in ICAO_PREFIXES:
             continue
         sim_ok = ap not in real_ap and (ap not in pages or SIM_WHERE_AIP_HAS_NONE) and ap not in NO_SIMULATED
         for i in (0, 1):
-            if sim_ok:
+            if sim_ok and r["ends"][i].get("landing", True):
                 f = pick_channel(k, ils_real.blocked_freqs(real, airports, ap), taken.setdefault(ap, set()))
                 taken[ap].add(f)
                 out.append(record(r, i, "I" + ap[2:] + r["ends"][i]["ident"][:2], f, 3.0, True))

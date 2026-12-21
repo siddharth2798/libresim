@@ -24,7 +24,8 @@ const DELIBERATE := {
 	"short_konkan": [["setup.qnh_hpa", 1012.0, "was inherited from the pilot; now the game default, stated"],
 		["aircraft", ["c172", "c208"], "the Caravan variant (per_aircraft.c208) was added: the Cessna's own challenge is unchanged"],
 		["gust_seed", {"c172": 6}, "the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"]],
-	"strip_aamby": [["gust_seed", {"c172": 9}, "the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"],
+	"strip_aamby": [["setup.cloud_base_ft", 2000.0, "a setup's cloud base is now a height above the airport (FINDINGS F-09): 2000 ft over the 2262 ft strip is the 4300 ft AMSL deck it was"],
+		["gust_seed", {"c172": 9},"the gust stream was picked by flying the probe over seeds (training/challenge_gust.gd); no effect on bands or weights"],
 		["aircraft", ["c172", "a320", "c208"],"the A320 variant (per_aircraft.a320, flown light) and the Caravan variant were added: the Cessna's own challenge is unchanged"], ["summary", "A 1,200 m strip at 2,280 ft on the Sahyadri plateau, on a hot afternoon with the escarpment upwind. Density altitude is about 5,100 ft: the engine gives less, true airspeed is 8 % above indicated and the roll is longer. The wind sinks down the lee slope on final and thermals and gusts rock the aircraft. Touch down in the first 300 m and stop before the red line.",
 		"the card said 2,260 ft; the threshold is 694 m = 2,277 ft in the runway data, so it is {elev_ft:10} now"]],
 }

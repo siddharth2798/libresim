@@ -17,7 +17,8 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
 4. V1–V3 (part 2) Approach lights, PAPI side/angle/distance and runway lighting come from rules of thumb, not the AIP.
 5. R7 Aerodrome elevations from OurAirports are off by up to 48 m (VANM +46 m, VILH −48 m), feeding the GPS.
 6. R4 Goa (VOGO) runway sits about 200 m east of the published one; R3 stopways painted as runway (VAPO +333 m).
-7. R6 Runway and ILS headings are grid azimuths, 2.3° low at Leh and about 0.5° low in Kerala.
+7. R6 Runway and ILS headings are grid azimuths, 2.3° low at Leh and about 0.5° low in Kerala. (Game side done
+   2026-12-21: shown and used as true / magnetic through core/mag_field.gd; the data stays grid by design.)
 8. R9 Juhu runways 45 m wide in the sim, 30 m and 20 m in reality.
 9. V13–V15 (part 2) Generated buildings and trees pierce the obstacle surfaces far more than the AD 2.10 lists.
 10. R8, R10, R11 and the rest of part 2: minor and cosmetic.
@@ -43,6 +44,18 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
 - Test that fails now: a data test that for each AD 2.12 threshold of the 15 eAIP airports the sim's landing
   threshold lies within 15 m (along the axis) of the eAIP THR; and that VILH 25 is not offered for landing nor 07
   for take-off by the runway-selection code.
+- **Fixed 2026-12-21.** The eAIP facts are in tools/ref/aerodromes_aip.json (AD 2.2, 2.12, 2.13; hand-read AD 2.14
+  lights for Leh); tools/09_runways.py writes per end `thr` (landing threshold) and `rex` (runway extremity) in metres
+  from the paved end, `lda`, `tora`, `landing` / `takeoff` false and `lights`; game/world/runway_info.gd reads them.
+  Thresholds now (was 0 everywhere): VABB 27 483, 09 163 (extremity 22), 14 398, 32 200; VAJJ 26 484, 08 99; VANM 26
+  599; VOGO 08 260 (extremity 110); VOGA 59/60; VOML 06 122; VOSH 08 60; VILH 25 400; all within 15 m of the eAIP THR
+  (tests/test_aip_runway_data.gd). Paint: threshold, designator, aiming point and TDZ from the landing threshold
+  (aiming point and TDZ by each end's LDA), arrows and a 1.8 m transverse stripe over a displaced threshold. Lights:
+  green threshold and wing bars at the threshold, red end bar at the extremity, edge lights red toward the approach
+  over the displaced part, TDZ, approach lights and PAPI from the threshold. ATC runway_rules (atc agent) and the taxi
+  guidance (GroundChoice.takeoff_penalty) keep VILH 07 for landing and 25 for take-off. Not changed: lesson and
+  challenge grading still measure from the paved end (training_snapshot.gd), and runway starts stand 25 m past the
+  paved end (airport_builder.gd runway_start), which is on VAPO's stopway.
 
 ## R2. ILS glide path reference point and antenna positions — Noticeable (RDH), Minor (antenna sides)
 
@@ -60,6 +73,12 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
   not confirmed (AD 2.19 angle not extracted for those).
 - Test that fails now: for every real ILS, RDH over the eAIP threshold between 13 and 20 m; glide path antenna side
   equal to the AIP side where AD 2.19 gives coordinates.
+- **Fixed 2026-12-21** (tools/14_ils.py): the ILS threshold is the landing threshold; a real ILS whose course checks
+  out has its glide path antenna at the AD 2.19 position (side included) and its localizer at the published distance
+  on the extended centreline; no ILS on an end closed to landing. RDH over the eAIP threshold now 14.8–19.6 m on all 16
+  real ILS (before: VABB 27 11.4, 09 9.6, 14 8.1, VAPO 28 9.4, VOGO 26 11.3, VOGA 28 14.1 m, measured over the sim
+  threshold height). Antennas now left where AD 2.19 says (VABB 14/27 −123/−124 m, VANM 26, VOBM 26, VOCI 27, VOGO 08);
+  VOCL 28 70 m off. Glide path angles still 3.0 where ils_aip gives none.
 
 ## R3. Stopways and extra pavement are painted and lit as runway — Noticeable at VAPO, Minor elsewhere
 
@@ -72,6 +91,11 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
   lighting.md); pre-threshold chevrons where >60 m is unfit for normal use (A14 §7.3.1).
 - Test: sim runway length within 30 m of AD 2.12 length for all 15 eAIP airports (fails at VAPO, VOGA, VOML, VOGO,
   VILH; VOCL is 45 m short).
+- **Fixed 2026-12-21** (as R1): the paved length stays the OSM one (VAPO 2873 m), but pavement before a runway
+  extremity is not runway: no white paint or edge stripes, no runway lights, yellow chevrons where it is 60 m or more
+  (A14 7.3; VAPO 169 / 164 m, VOGO 26 121 m, VOGO 08 110 m). VOGA, VOML and VOSH have their thresholds 59–122 m in
+  (the eAIP gives no extremity coordinates there, so that pavement counts as runway before a displaced threshold).
+  Not changed: VOCL 28 (41 m short) and VOSH (49 m) residuals: the ground past those ends is not levelled.
 
 ## R4. Goa Dabolim (VOGO) runway is shifted east — Noticeable
 
@@ -79,6 +103,9 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
   coordinate, so the sim's 08 end lies 50 m EAST of the real (150 m displaced) THR 08; the east end runs 121 m past
   THR 26 / END 08. Source of the error not traced (OSM runway way in tools/09_runways.py input).
 - Test: both sim ends within 30 m of the eAIP END coordinates.
+- **Fixed 2026-12-21** (tools/09_runways.py aip_extend): a paved end more than 60 m short of the published END is
+  moved out to it plus its stopway: VOGO's west end moved 311 m (3347 → 3658 m paved; taxiways N11 and S4 join
+  there). THR 08 now at 260 m, extremity 110 m. The extended 311 m is draped on the DEM (4 m fall, not levelled).
 
 ## R5. Leh (VILH) runways, designators and use — Noticeable
 
@@ -90,6 +117,10 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
 - Lighting: see part 2 V3 (sim lights both long runways fully; eAIP: RWY 07 MAFLS edge lights over the first 2134 m
   only, RWY 25 NIL, approach lights NIL both).
 - Test: VILH has one landing runway designated 07/25 in the ATC and menu data.
+- **Fixed 2026-12-21**: runways the eAIP does not publish at an aerodrome it covers become taxiways (09_runways.py):
+  VILH 07L/25R and 06/24 are now 23 m taxiways; 07R/25L is 07/25, 07 landing only (right-hand PAPI, 2,134 m of edge
+  lights from THR 07, green threshold bar, no approach, centreline, TDZ or end lights), 25 take-off only from the
+  pre-threshold area (THR 25 400 m in, unlit). The valley_leh challenge lands on 07.
 
 ## R6. Runway and ILS headings are grid, not true — Noticeable at Leh, Minor elsewhere
 
@@ -104,6 +135,12 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
 - Scale: the projection's k=1 scale error is 0.13–0.18 % at Kochi and Leh (a 2774 m runway appears about 5 m
   long): negligible.
 - Test: heading_true of each runway end within 0.1° of the geodesic bearing between its ends (fails at 13 airports).
+- Status (2026-12-21): game side done, data stays grid by design. runways.json `heading_true` and ils.json
+  `course_true` remain grid azimuths (the world frame is grid; docs/USAGE.md "North references"). The game converts
+  with the convergence wherever a runway or ILS heading is shown or turned into magnetic (core/mag_field.gd): the
+  start screen shows the magnetic heading (Leh 07: 068.3, true 070.8) and computes head / cross wind against the true
+  heading, an ILS tuned by the setup or the auto-tune sets the OBS to the magnetic course (a grid course of 088 at
+  Kochi → 090.0, was 088.3), ATC picks the runway in use against the true heading. Test: tests/test_mag_field.gd.
 
 ## R7. Aerodrome elevation and reference point from OurAirports — Noticeable at VANM and VILH
 
@@ -116,6 +153,9 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
   VOCL 540 m, VABB 378 m, VOSR 325 m off; others 74–224 m. Beacons without a tower stand on this point
   (airport_beacon.gd:49).
 - Test: elev_m within 2 m of AD 2.2 and ARP within 50 m for the 15 eAIP airports.
+- **Fixed 2026-12-21** (tools/05_airports_navaids.py): the 15 eAIP aerodromes take the AD 2.2 elevation and ARP. VANM
+  56.1 → 10.1 m, VILH 3255.9 → 3303.7 m, VOSH 614.8 → 630.6, VOGO 45.7 → 57.3, VOSR 61.9 → 68.9, VOML 102.7 → 96.9 m;
+  ARPs moved 74–1212 m. No runway changes airport; one Leh stand (IN-0004, 677 m from the new ARP) now counts as VILH's.
 
 ## R8. Runway surface heights — Minor
 
@@ -133,6 +173,10 @@ the eAIP coordinates; elevations are EGM08 (the eAIP says so) against the sim's 
   07L/25R 55 m (not in the eAIP). All others 45 m or VABB 09/27 60 m: correct.
 - Where (read): tools/09_runways.py widths come from flatten.merge_runways, default 45 m when OSM has no width.
 - Test: runway width within 1 m of AD 2.12 for the eAIP airports.
+- **Fixed 2026-12-21**: a runway matched to the eAIP takes its AD 2.12 width: VAJJ 08/26 45 → 30 m, 16/34 45 → 20 m
+  (8 and 4 threshold stripes follow from the width), VAPO 46 m, VABB 09/27 60 m.
+- R8, R10, R11 not done: R8 needs the runway profile from the THR elevations in the terrain levelling (17), R10 has no
+  per-taxiway AIP widths, R11's VOSR holds belong to the simulated-ILS choice. R6 left on purpose.
 
 ## R10. Taxiway widths unknown for most taxiways — Minor
 

@@ -26,6 +26,8 @@ coverage, OSM aerodrome outlines in osm/aerodromes.json; tables in ref/building_
 height / building:levels when tagged. Prints a per-tile vertex budget summary. Researched terminals (tools/ref/terminals_reference.json
 via terminal/ref.py, matched to terminals/<ICAO>.json) take the reference height and roof colour
 and a terminal look (roof type 2, see building/geom.py).
+Untagged (class-rule) heights are capped under the runways' approach and transitional surfaces (building/ols.py,
+reads runways.json from 09_runways.py).
 """
 import gzip
 import json
@@ -45,6 +47,7 @@ from building import footprints as bf
 from building import geom as bg
 from building import landmarks as BL
 from building import massing as bm
+from building import ols as OLS
 from building import roofs as br
 from building import stats as building_stats
 from building import styles as BS
@@ -171,6 +174,12 @@ def write_atomic(path, data):
     os.replace(tmp, path)
 
 
+def tagged_h(b):
+    """True when OSM gives the building's height (height / building:levels): a real height, never capped."""
+    t = b.tagged_height()
+    return t is not None and 2.0 <= t <= bc.MAX_TAGGED_H
+
+
 def build_tile(path):
     tx, ty = map(int, path.stem.split("_"))
     if not (c.OUT / "terrain" / "h" / "0" / f"{tx}_{ty}.r16").exists():
@@ -189,6 +198,7 @@ def build_tile(path):
     crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
     classes = bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield, card)
     marks = BL.match(BL.in_tile(x0, y0), [f.ring for f in items])  # B5 researched landmarks on their footprints
+    near = OLS.tile_runways(OLS.cached(c.OUT / "runways.json"), x0, y0, c.TILE_SIZE)  # surfaces over this tile
     for k, (f, (cls, h)) in enumerate(zip(items, classes)):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
@@ -198,6 +208,8 @@ def build_tile(path):
         term = None
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
+        elif near and k not in marks and k not in covered and not tagged_h(b):  # V10: under the runways' surfaces
+            h = OLS.cap(h, base, OLS.ring_limit(near, ring))
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
         pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
         look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)

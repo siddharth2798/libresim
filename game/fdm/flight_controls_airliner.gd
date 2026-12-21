@@ -40,6 +40,8 @@ var speedbrake_inhibited := false  # latched: speedbrake panels held in until th
 var alpha_prot := false  # set by the control law: alpha protection or alpha floor active (last step)
 var landing_light_l := 0.0  # 0..1 extension (drag input), set by FdmNode
 var landing_light_r := 0.0
+var flap_rate_factor := 1.0  # set by FDM from the hydraulics: flaps GREEN + YELLOW, slats GREEN + BLUE; 0.5 on one system
+var slat_rate_factor := 1.0
 
 var _acts := {}  # name -> SurfaceActuator
 var _panels: Array[SurfaceActuator] = []
@@ -194,20 +196,24 @@ func _max(n: String) -> float:
 
 
 ## Flaps and slats move to the detent of the lever (flap_cmd). On extension the slats lead; on retraction the flaps lead.
+## Each moves at its hydraulic rate factor: a surface with no supply stays where it is, and the other one moves on its
+## own (the lead waits only for a surface that can move).
 func _flaps(dt: float) -> void:
 	var d: Dictionary = _dets[clampi(flap_cmd, 0, _dets.size() - 1)]
 	var flap_target: float = d.flap_deg
 	var slat_target: float = d.slat_deg
 	slat_cmd = slat_target
-	flap_motor_running = flaps_powered and not (is_equal_approx(flap_deg, flap_target) and is_equal_approx(slat_deg, slat_target))
+	var flap_moves := flap_rate_factor > 0.0 and not is_equal_approx(flap_deg, flap_target)
+	var slat_moves := slat_rate_factor > 0.0 and not is_equal_approx(slat_deg, slat_target)
+	flap_motor_running = flaps_powered and (flap_moves or slat_moves)
 	if not flap_motor_running:
 		return
 	var extending := flap_target > flap_deg + 0.01 or slat_target > slat_deg + 0.01
 	var retracting := flap_target < flap_deg - 0.01 or slat_target < slat_deg - 0.01
-	if not (extending and slat_target > slat_deg + LEAD_DEG):
-		flap_deg = move_toward(flap_deg, flap_target, _fl.flap_rate_deg_s * dt)
-	if not (retracting and flap_deg > flap_target + LEAD_DEG):
-		slat_deg = move_toward(slat_deg, slat_target, _fl.slat_rate_deg_s * dt)
+	if flap_moves and not (extending and slat_moves and slat_target > slat_deg + LEAD_DEG):
+		flap_deg = move_toward(flap_deg, flap_target, _fl.flap_rate_deg_s * flap_rate_factor * dt)
+	if slat_moves and not (retracting and flap_moves and flap_deg > flap_target + LEAD_DEG):
+		slat_deg = move_toward(slat_deg, slat_target, _fl.slat_rate_deg_s * slat_rate_factor * dt)
 
 
 func _publish_state() -> void:

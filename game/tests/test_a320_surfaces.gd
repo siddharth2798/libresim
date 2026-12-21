@@ -85,6 +85,32 @@ func test_slats_lead_and_flaps_lead() -> String:
 	return ""
 
 
+## A320-1: each surface moves at its own hydraulic rate (flaps GREEN + YELLOW, slats GREEN + BLUE; half speed on one
+## system). With GREEN and YELLOW lost the flaps stay put and the slats still extend, at half speed, without waiting for them.
+func test_flaps_and_slats_on_their_own_hydraulics() -> String:
+	var c := _controls()
+	c.flap_cmd = 1
+	c.update(2.0)
+	var full_rate: float = c.slat_deg
+	c = _controls()
+	c.slat_rate_factor = 0.5
+	c.flap_cmd = 1
+	c.update(2.0)
+	if absf(c.slat_deg - 0.5 * full_rate) > 0.05:
+		return "slats on one system: %.2f deg in 2 s, want half of %.2f" % [c.slat_deg, full_rate]
+	c = _controls()
+	c.flap_rate_factor = 0.0
+	c.slat_rate_factor = 0.5
+	c.flap_cmd = 5
+	for _i in 120:
+		c.update(1.0)
+	if c.flap_deg > 0.01 or c.slat_deg < 26.9:
+		return "GREEN + YELLOW lost, full flap selected: flap %.2f (want 0), slat %.2f (want full)" % [c.flap_deg, c.slat_deg]
+	if not c.flap_motor_running and c.slat_deg < 26.9:
+		return "the slats stopped with the flaps"
+	return ""
+
+
 func test_fbw_still_commands_ground_spoilers() -> String:
 	B.new()._reset_props()
 	var f := FDM.new(B.new()._def())

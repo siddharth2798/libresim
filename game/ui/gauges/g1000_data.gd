@@ -8,7 +8,6 @@ extends RefCounted
 ## Pure helpers (no drawing): unit conversion of each EIS value from its SI prop, wind from environment/wind_ned.
 
 const Strip = preload("res://ui/gauges/engine_strip.gd")
-const VAR_DEG := -0.3  # magnetic variation near Mumbai, as avionics/gps.gd and instruments/adirs.gd
 const NM_LB := 1.3558179  # N·m per ft-lb
 const LB := 0.45359237
 
@@ -139,12 +138,12 @@ static func state(r: Dictionary, v: float) -> int:
 	return 0
 
 
-## Wind from environment/wind_ned (m/s the way the air moves, NED): (from deg magnetic, kt), as the ND feed reads it.
+## Wind from environment/wind_ned (m/s the way the air moves, NED grid axes): (from deg magnetic at the aircraft, kt).
 static func wind(ned: Vector3) -> Vector2:
 	var w := NdFeed.wind_from(ned)
-	return Vector2(fposmod(w.x - VAR_DEG, 360.0), w.y)
+	return Vector2(fposmod(w.x + MagField.aircraft_offset(), 360.0), w.y)
 
 
-## Magnetic heading (deg) from a true heading in rad.
+## Magnetic heading (deg) at the aircraft from a world-frame (grid) heading in rad (core/mag_field.gd).
 static func mag_deg(true_rad: float) -> float:
-	return fposmod(rad_to_deg(true_rad) - VAR_DEG, 360.0)
+	return fposmod(rad_to_deg(true_rad) + MagField.aircraft_offset(), 360.0)

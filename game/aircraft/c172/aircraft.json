@@ -212,7 +212,7 @@
 			]
 		},
 		"electrical": {
-			"battery_ah": 35.0, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,
+			"battery_ah": 12.75, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,
 			"bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.05, "charge_gain": 40.0, "charge_min_a": 0.5,
 			"starter_a": 150.0, "flap_motor_a": 15.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0,
 			"loads": {"base": 3.0, "avionics": 6.0, "pitot_heat": 10.0, "nav": 2.0, "beacon": 1.5, "strobe": 2.5, "taxi": 4.0, "landing": 7.0, "panel": 1.0}

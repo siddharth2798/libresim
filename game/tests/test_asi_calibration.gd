@@ -58,6 +58,24 @@ func test_asi_c172_reads_book_kias() -> String:
 		return "")
 
 
+## C172-12: the alternate (cabin) static source reads the book's table ([IM] Fig 5-1 sheet 2, flaps up), and the
+## altimeter rises by tens of feet, under 50 ft in the normal range. (Before: a fixed -0.1 inHg, +94 ft and the ASI +10 kt
+## and more at 100 KCAS.)
+func test_asi_c172_alternate_static_reads_book() -> String:
+	return _with("c172", func(ps: PitotStatic) -> String:
+		Props.set_v("systems/alternate_static", true)
+		for c in [[68.0, 70.0], [95.0, 100.0], [115.0, 120.0], [154.0, 160.0]]:  # [KCAS, book KIAS]
+			var got := _kias(ps, c[0], 0.0, 4.0)
+			if absf(got - c[1]) > 1.5:
+				return "alternate static at %.0f KCAS: ASI %.1f, book %.0f KIAS" % [c[0], got, c[1]]
+		_kias(ps, 100.0, 0.0, 4.0)
+		var dp := 101325.0 - Props.get_f("systems/pitot_static/static_pa")
+		var ft := dp / (1.225 * 9.80665) / 0.3048
+		if ft < 15.0 or ft > 50.0:
+			return "alternate static at 100 KCAS lifts the altimeter %.0f ft (book: under 50)" % ft
+		return "")
+
+
 func test_asi_angle_of_attack_adds_no_error() -> String:
 	return _with("a320", func(ps: PitotStatic) -> String:
 		# the A320 table is zero: what the probe reads must not change with alpha

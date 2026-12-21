@@ -75,6 +75,16 @@ static func wind_parts(wind_dir_deg: float, wind_kt: float, heading_deg: float) 
 	return {"head": wind_kt * cos(rel), "cross": wind_kt * sin(rel)}
 
 
+## A runways.json end's heading (heading_true is a GRID azimuth, core/mag_field.gd) as true (for the true wind) or magnetic
+## (what the page shows, as charts and the runway number do).
+static func end_true(e: Dictionary) -> float:
+	return MagField.true_from_grid(float(e.heading_true), Vector2(float(e.get("x", 0.0)), float(e.get("y", 0.0))))
+
+
+static func end_mag(e: Dictionary) -> float:
+	return MagField.mag_from_grid(float(e.heading_true), Vector2(float(e.get("x", 0.0)), float(e.get("y", 0.0))))
+
+
 ## "head 8 · cross 0 kt" / "TAIL 6 · cross 3 kt".
 static func wind_text(w: Dictionary) -> String:
 	return "%s %d · cross %d kt" % ["head" if w.head >= 0.0 else "TAIL", roundi(absf(w.head)), roundi(absf(w.cross))]
