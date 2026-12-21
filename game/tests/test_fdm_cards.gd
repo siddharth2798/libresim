@@ -89,6 +89,26 @@ func test_fdm_climb_vy() -> String:
 	return _check("climb fpm", roc, 730.0, 0.12)
 
 
+## Climb at 8,000 ft ISA, 72 KIAS, full throttle, mixture at best power (the book leans for maximum RPM above
+## 3,000 ft): [IM] Fig 5-6 gives 405 fpm at 0 C. Engine power at altitude (test_engine_power.gd) and the propeller's
+## thrust at J ~0.51 set it together: book power with the old 1.07 thrust factor climbed 483 fpm (FINDINGS.md C172-4).
+func test_fdm_climb_8000_ft() -> String:
+	var h := FdmHarness.new(2550.0)
+	h.f.atmo.update(7750.0 * FT)  # 40 s to settle, then the 30 s window is centred near 8,000 ft
+	h.f.set_airborne(0, 0, 7750.0 * FT, 0, 72 * KT * sqrt(1.225 / h.f.atmo.density), 0.12)  # 72 KCAS as true airspeed
+	h.f.prop.rpm = 2500.0
+	h.f.engine.throttle = 1.0
+	h.f.engine.mixture = 1.18 * EnginePiston.STOICH / (0.0834 * sqrt(101325.0 / h.f.atmo.pressure))
+	h.mode = "speed"
+	h.target_cas = 72 * KT
+	h.run(40.0)
+	var alt0 := h.f.altitude()
+	h.run(30.0)
+	var roc := (h.f.altitude() - alt0) / FT * 2.0
+	print("    at %.0f KCAS, %.0f RPM, %.0f hp, window %.0f-%.0f ft" % [h.kcas(), h.f.prop.rpm, h.f.engine.power_w / 745.7, alt0 / FT, h.f.altitude() / FT])
+	return _check("climb fpm at 8,000 ft", roc, 405.0, 0.10)
+
+
 ## Full-power climb rate (fpm) and gradient (climb / TAS) holding this KCAS near sea level, flaps up.
 static func _climb_at(kcas: float) -> Vector2:
 	var h := FdmHarness.new()

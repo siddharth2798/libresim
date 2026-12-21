@@ -77,6 +77,9 @@ Specific fuel consumption implied: 10.4 GPH × 6 lb / (0.77 × 180 hp) = 0.45 lb
 - EGT target peaks at φ = 1.0 (stoichiometric, which is where real peak EGT sits) and falls 140 K per unit φ on the rich
   side, scaled by power; lag time constant 1.25 s.
 - Single magneto: spark 0.91 → about 90 RPM drop at run-up (POH allows ≤ 150).
-- idle_rpm 550 (POH about 600); max_rpm 2,700; maxhp 180; displacement 360 in³ (TCDS 361).
-- Measured (probe, see FINDINGS.md): static 2,299 RPM at SL ISA (book 2,300–2,400); full throttle level at SL
-  2,818 RPM, 188 hp.
+- idle_rpm 550 (only an air start's RPM; the engine idles at 592 RPM at 15 °C, POH about 600); max_rpm 2,700; maxhp 180;
+  displacement 360 in³ (TCDS 361).
+- Low-MAP loss: IMEP ∝ MAP − 4 inHg × p_amb / p0 (residual exhaust gas follows ambient over manifold pressure), so
+  full-throttle power lapses with altitude as Gagg-Farrar does: 76 % at 8,000 ft, 2,700 RPM (book 77 %).
+- Measured (probe, see FINDINGS.md): static 2,309 RPM at SL ISA (book 2,300–2,400); full throttle level at SL
+  2,778 RPM, 185 hp, 127 KTAS (was 2,818 RPM, 188 hp before the drag and propeller retune).

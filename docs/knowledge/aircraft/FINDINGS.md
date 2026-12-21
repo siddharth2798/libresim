@@ -40,7 +40,8 @@ Severity: **P** pilot-noticeable · **m** minor · **c** cosmetic. KIAS/KCAS con
 | C172-1 climb at 62 / 74 / 86 KCAS | 6.4 % / 8.8 % gradient; Vy ≈ 92 | 615 fpm 9.6 % / 712 fpm 9.3 % / 669 fpm 7.5 % | Vx 62, Vy 73 KCAS, 730 fpm |
 | C172-2 flaps-10 climb at 60.6 KCAS, SL / 8,000 ft 20 °C | 341 / 36 fpm, never clears 50 ft | 614 / 210 fpm, 50 ft at 4,422 ft (SL 1,734 ft, book 1,630) | 3,880 ft total |
 | C172-3 ASI at the clean / flaps-30 stall, cruise | 43.5 / 37.3, 2–2.7 kt low | 48 / 40, +3 kt (book table per flap setting) | 48 / 40, +3 |
-| C172-4 full throttle level, SL | 134.1 KTAS, 2,818 RPM | 126.4 KTAS, 2,771 RPM | 126 KTAS, red line 2,700 (RPM still open) |
+| C172-4 full throttle level, SL | 134.1 KTAS, 2,818 RPM | 126.4 KTAS, 2,771 RPM | 126 KTAS, red line 2,700 (RPM kept, see below) |
+| C172-4 power at 8,000 ft, 2,700 RPM, full throttle; climb 72 KIAS at 0 °C / 20 °C | 71 %; 393 / 309 fpm | 76 %; 428 / 320 fpm (probe), 391 card | 77 %; 405 / 345 fpm |
 | C172-9 ground roll, lift-off 57.6 KCAS | 1,054 ft | 1,001 ft (static thrust kept, see C172-5) | 960 ft |
 | C172-10 glide, magnetos off, 68 KCAS | 8.1 | 9.6 (propeller still stops) | 9.1 windmilling |
 
@@ -99,6 +100,17 @@ book speed), `tests/test_asi_calibration.gd`. Probe: `tests/debug_c172_polar.tsc
 - C172-4 RPM: full throttle level at sea level is 2,771–2,778 RPM against about 2,735 implied by the book's cruise table;
   the cruise table matches within 1–2 % at 2,000 and 8,000 ft for 2,300–2,550 RPM. At 8,000 ft full throttle the sim
   reaches 2,642 RPM where the book allows 2,700 (power 70 % against 77 %): engine power at altitude, a separate fix.
+- C172-4 power at altitude: **fixed** (Dec 2026). `engine_piston.gd`'s low-MAP loss (4 inHg) was on the absolute
+  manifold pressure, so it cut full-throttle power at altitude too; it now follows p_amb / MAP (residual exhaust gas),
+  the same at sea level. 8,000 ft, 2,700 RPM, recommended lean: 76 % (book 77 %, was 71 %); the book's 75 % cruise at
+  8,000 ft is reachable (2,700 RPM at throttle 0.99, 122 KTAS, book 124). The weak engine had hidden a propeller that
+  climbed too well at J ~0.51: with book power the 8,000 ft climb was 483 fpm (book 405), so `ct_factor_vs_j` is 1.0
+  from J 0.52 (was 1.07 / 1.04 at 0.52 / 0.55; converter SPECS and config.json). Now 428 / 320 fpm at 0 / 20 °C (book
+  405 / 345); sea level 802 (book 730, unchanged), cruise and top speed unchanged. Tests: `test_engine_power.gd`,
+  `test_fdm_cards.gd` `test_fdm_climb_8000_ft` (fails at 454 fpm with the old factor). The sea-level climb is still about
+  10 % over the book, inside its card's 12 %.
+- C172-17 idle: checked, kept. 592 RPM at 15 °C sea level, 571 at 27 °C, against the book's "approximately 600". The
+  config's `idle_rpm` 550 only sets an air start's RPM. Test: `test_engine_power.gd` `test_engine_idles_near_600_rpm`.
 - C172-4 RPM, third look (Dec 2026): kept. A fixed-pitch C172S over-revs at full throttle level near sea level in the real
   aircraft too (the book's own cruise table implies about 2,735); the sim's +36 rpm is 1.3 %, and lowering it means
   re-pitching the propeller the climb and cruise cards are fitted to.
@@ -205,13 +217,17 @@ same KIAS, i.e. the ASI reads up to ~5 kt high at 100 KCAS ([IM] Fig 5-1 sheet 2
   datum_note admits it. Fuel burn moves the CG the wrong amount. Test: point-mass arms equal the book ±1 in.
 - **C172-15 Tank capacity (c).** `config.json:209, 218` 83.91 kg = 30.8 gal per tank; book 28 total / 26.5 usable.
   **Fixed 2026-12-21**: 76.2 kg (28 gal) per tank; the start screen already stopped at 28. Test: `test_weight_balance.gd`
-  `test_wb_c172_tank_is_28_gal`. Left: C172-18 / C172-19 are G1000 markings and the steam-gauge ones are not sourced.
+  `test_wb_c172_tank_is_28_gal`.
 - **C172-16 No hydroplaning (m).** `gear_ground.gd:61-63` divides braking by up to 1.8 in rain at any speed; book physics:
   ≈ 9 √p kt (mains 42 psi → 58 kt). Low impact for a C172 (touchdown ~50 kt).
-- **C172-17 Idle 550 RPM (c).** `config.json:273`; book "approximately 600".
+- **C172-17 Idle 550 RPM (c).** `config.json:273`; book "approximately 600". **Checked, kept**: the engine idles at 592 RPM
+  at 15 °C (the config value only sets an air start's RPM); see "Investigated, not changed".
 - **C172-18 Tachometer arc (c).** `aircraft.json:188` one green arc 2,100–2,700; book (G1000) green top 2,500 / 2,600 / 2,700
-  by altitude band; the steam 172S arcs (secondary source) the same split.
+  by altitude band; the steam 172S arcs (secondary source) the same split. **Fixed 2026-12-21**: green 2,100–2,500 and
+  `green_steps` 2,500–2,600 and 2,600–2,700, drawn narrower (`ui/gauges/tach_gauge.gd` `green_arcs`).
 - **C172-19 Fuel-flow gauge (c).** `aircraft.json:194` green 0–20 GPH; G1000 green 0–12 (steam-gauge marking not found).
+  **Fixed 2026-12-21**: green 0–12 on the 0–20 scale, the book's marking (no steam-gauge source differs). Test for both:
+  `test_c172_cockpit_fixes.gd` `test_c172_tach_and_fuel_flow_markings_are_the_book`.
 
 Checked and correct (C172): wing area 174 ft²; span; MTOW 2,550 lb; CG envelope polygons; VNE/VNO/VA/VFE values and the
 VFE step at 10°; vs0/vs1/vr/vx/vy/vg in config; load factors; control travel (TCDS 3A12 via secondary copies: elevator

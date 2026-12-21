@@ -62,8 +62,10 @@ SPECS = {
         # nose wheel castors too little (FINDINGS.md C172-5). With drag_retune below it gives the book's Vx 62 / Vy 74
         # KIAS, 730 fpm, 126 KTAS and a 1,000 ft ground roll (book 960; FINDINGS.md C172-1, -4, -9; tests/test_fdm_cards.gd).
         "cp_factor": 1.0,
+        # J 0.52 and 0.55 were 1.07 / 1.04: with the engine's power at altitude fixed (C172-4) that climbed 483 fpm at
+        # 8,000 ft (J ~0.51 there, book 405); 1.0 from J 0.52 gives the book at altitude and leaves Vy at sea level alone.
         "ct_factor_vs_j": {"rows": [0.0, 0.42, 0.48, 0.52, 0.55, 0.7, 0.85],
-                           "data": [[1.17], [1.30], [1.15], [1.07], [1.04], [1.0], [0.93]]},
+                           "data": [[1.17], [1.30], [1.15], [1.0], [1.0], [1.0], [0.93]]},
         # c172p's drag polar is about CD = 0.027 + 0.082 CL^2 (Oswald e ~0.52 on AR 7.45): far too much induced drag
         # at low speed and too little parasite drag at high speed. CDo becomes 0.031 and every value of the
         # alpha-drag table CDwbh is scaled by 0.70 (e ~0.73): glide 9.6 (book 9.1, propeller windmilling).
