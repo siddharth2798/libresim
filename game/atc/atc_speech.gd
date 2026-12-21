@@ -85,33 +85,42 @@ static func frequency(mhz: float, spoken: bool) -> String:
 	return digits(t) if spoken else t
 
 
-## Wind direction is rounded to 10 degrees; under 2 knots it is "calm".
+## Wind direction is rounded to 10 degrees; under 1 knot it is "calm"; a gust is said only when it is
+## 10 knots or more above the mean (ICAO Annex 3 App 3 4.1.5.2).
 static func wind(dir_deg: float, kt: float, gust_kt: float, spoken: bool) -> String:
-	if kt < 2.0:
+	if kt < 1.0:
 		return "calm"
 	var d := int(round(dir_deg / 10.0)) * 10 % 360
 	if d == 0:
 		d = 360
-	var spd := str(int(round(kt)))
+	var spd := str(maxi(int(round(kt)), 1))
+	var unit := "knot" if spd == "1" else "knots"
 	var out := ""
 	if spoken:
-		out = "%s degrees %s knots" % [digits("%03d" % d), digits(spd)]
+		out = "%s degrees %s %s" % [digits("%03d" % d), digits(spd), unit]
 	else:
-		out = "%03d degrees %s knots" % [d, spd]
-	if gust_kt > kt + 3.0:
+		out = "%03d degrees %s %s" % [d, spd, unit]
+	if gust_kt >= kt + 10.0:
 		var g := str(int(round(gust_kt)))
 		out += " gusting " + (digits(g) if spoken else g)
 	return out
 
 
+## Rounded down (ICAO Annex 3 App 3 4.2.4.1): whole km from 5 km, 100 m steps from 800 m, 50 m steps below.
 static func visibility(m: float, spoken: bool) -> String:
 	if m >= 10000.0:
 		return "one zero kilometres or more" if spoken else "10 kilometres or more"
 	if m >= 5000.0:
-		var km := int(round(m / 1000.0))
+		var km := floori(m / 1000.0 + 1e-6)
 		return "%s kilometres" % (digits(str(km)) if spoken else str(km))
-	var metres := int(round(m / 100.0)) * 100
-	return "%s metres" % (altitude(metres) if spoken else str(metres))
+	var step := 100 if m >= 800.0 else 50
+	var metres := maxi(floori(m / step + 1e-6) * step, 0)
+	if not spoken:
+		return "%d metres" % metres
+	var words_m := altitude(metres - metres % 100) if metres >= 100 else ""
+	if metres % 100 == 50:
+		words_m = (words_m + " fifty").strip_edges()
+	return "%s metres" % (words_m if words_m != "" else "zero")
 
 
 static func temperature(c: float, spoken: bool) -> String:
@@ -120,8 +129,9 @@ static func temperature(c: float, spoken: bool) -> String:
 	return ("minus " if n < 0 else "") + (digits(t) if spoken else t)
 
 
+## Rounded down to the whole hectopascal, as India gives it (AIP ENR 1.7 §1.3).
 static func qnh(hpa: float, spoken: bool) -> String:
-	var t := str(int(round(hpa)))
+	var t := str(floori(hpa + 1e-3))
 	return digits(t) if spoken else t
 
 

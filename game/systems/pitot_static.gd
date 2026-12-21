@@ -3,20 +3,22 @@ extends Node
 ## Pitot-static system: pitot (total) and static pressures seen by the instruments, with position error and failure modes:
 ##   failures/pitot_blocked  - pitot + drain blocked: pitot pressure frozen (ASI acts as altimeter)
 ##   failures/static_blocked - static port blocked: static pressure frozen
-##   systems/alternate_static - cabin static source: reads ~ -0.1 inHg low (higher alt/IAS)
+##   systems/alternate_static - cabin static source: a little below ambient (ALT_STATIC_Q_FRAC; higher alt/IAS)
 ##   icing/pitot_blocked, icing/static_blocked (systems/icing.gd) act like the two failures; ice on the static port does not
 ##   matter with the alternate static source selected
 ## Publishes systems/pitot_static/{pitot_pa, static_pa}.
 
-const ALT_STATIC_DP := -0.1 * 3386.389  # cabin pressure slightly below ambient
+## The cabin sits below ambient by a share of the impact pressure (the airflow past the fuselage draws it down), so the
+## alternate source reads high by a few knots and a few tens of feet, growing with speed. 5 % fits the C172S book table
+## ([IM] Fig 5-1 sheet 2, heater and vents on): +2 to +3 kt over the normal source, KIAS - KCAS +5 at 95 KCAS, +6 at
+## 154; altimeter +22 ft at 100 KCAS, +52 at 154 (book: under 50 ft). Before: a fixed -0.1 inHg, +94 ft and +10 to 15 kt.
+const ALT_STATIC_Q_FRAC := 0.05
 
-## Airspeed calibration (flaps up): KCAS -> KIAS correction (kt), by KCAS. Comes from the aircraft's
-## aircraft.json "systems.pitot_static": {"pos_err_kcas": [...], "pos_err_dkt": [...]} (C172S POH);
-## without it there is no position error.
-var _err_kcas: Array = []
-var _err_dkt: Array = []
+## Airspeed calibration (position error by KCAS and flap angle): systems/airspeed_cal.gd, from aircraft.json.
+var _cal := AirspeedCal.new()
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
+var def: AircraftDef = null  # the aircraft; null = AircraftDef.current() (tests set it)
 var _loaded := false
 var _tick := TickRate.new(TICK_HZ)
 
@@ -30,9 +32,14 @@ func _ready() -> void:
 
 func _load_def() -> void:
 	_loaded = true
-	var ps: Dictionary = AircraftDef.current().section("systems").get("pitot_static", {})
-	_err_kcas = ps.get("pos_err_kcas", [])
-	_err_dkt = ps.get("pos_err_dkt", [])
+	_cal = AirspeedCal.for_def(def if def else AircraftDef.current())
+
+
+## KIAS - KCAS (kt) at this KCAS and flap angle.
+func position_error_kt(kcas: float, flap_deg: float) -> float:
+	if not _loaded:
+		_load_def()
+	return _cal.error_kt(kcas, flap_deg)
 
 
 ## Saved with a flight situation (core/situation_systems.gd).
@@ -61,15 +68,11 @@ func update() -> void:
 	var p := Props.get_f("atmosphere/pressure_pa", 101325.0)
 	var cas := Props.get_f("fdm/cas_mps")
 	var tas := Props.get_f("fdm/tas_mps")
-	var alpha := absf(Props.get_f("fdm/alpha_rad"))
 	# Indicated (instrument) airspeed incl. position error, converted back to impact pressure.
-	var kcas := cas / Units.KT
-	var dkt := _interp(kcas, _err_kcas, _err_dkt) if kcas > 20.0 and not _err_kcas.is_empty() else 0.0
+	var dkt := position_error_kt(cas / Units.KT, Props.get_f("fdm/flap_deg"))
 	var ias := maxf(cas + dkt * Units.KT, 0.0)
-	# pitot loses pressure at large angles of attack / sideslip (cos^2 law, crude)
-	ias *= clampf(cos(alpha) ** 2, 0.0, 1.0)
 	var qc := _qc_from_cas(ias)
-	var stat := p + (ALT_STATIC_DP if Props.get_b("systems/alternate_static") else 0.0)
+	var stat := p - (ALT_STATIC_Q_FRAC * _qc_from_cas(cas) if Props.get_b("systems/alternate_static") else 0.0)
 	if Props.get_b("failures/static_blocked") or (Props.get_b("icing/static_blocked") and not Props.get_b("systems/alternate_static")):
 		if _static_frozen == 0.0:
 			_static_frozen = stat
@@ -91,12 +94,3 @@ func update() -> void:
 static func _qc_from_cas(cas: float) -> float:
 	var m := cas / 340.294
 	return 101325.0 * (pow(1.0 + 0.2 * m * m, 3.5) - 1.0)
-
-
-static func _interp(x: float, xs: Array, ys: Array) -> float:
-	if x <= xs[0]:
-		return ys[0]
-	for i in range(1, xs.size()):
-		if x <= xs[i]:
-			return lerpf(ys[i - 1], ys[i], (x - xs[i - 1]) / (xs[i] - xs[i - 1]))
-	return ys[-1]

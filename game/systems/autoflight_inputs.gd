@@ -11,8 +11,8 @@ extends RefCounted
 ## The ILS geometry (course, antenna positions, glide path angle) comes from a NavDatabase `db` (set by the wiring, as for Gps);
 ## the radios only say whether the signals are received.
 
-const VAR_DEG := -0.3  # magnetic variation, as in avionics/gps.gd and instruments/adirs.gd (mag = true - VAR)
 const G := 9.80665
+## "true" below means the FDM's world frame (grid north, core/mag_field.gd); magnetic = grid + mag_off.
 
 var dt := 0.0
 var cas := 0.0
@@ -23,6 +23,7 @@ var vs_mps := 0.0
 var ra_m := 1.0e5  # radio altitude: height of the lowest wheel above the ground (0 on the runway)
 var rates := Vector3.ZERO  # body rates p, q, r (rad/s)
 var pos := Vector3.ZERO  # ENU, z = true MSL height
+var mag_off := 0.0  # deg, grid -> magnetic at pos (MagField)
 var pitch := 0.0
 var roll := 0.0
 var heading := 0.0  # true
@@ -64,6 +65,7 @@ func read(delta: float, db: NavDatabase) -> void:
 	ra_m = maxf(Props.get_f("fdm/agl_m", 1.0e5) - Props.get_f("fdm/wheel_depth_m", 0.0), 0.0)  # CG height less the wheels below it
 	rates = Props.get_v("fdm/body_rates", Vector3.ZERO)
 	pos = Props.get_v("fdm/position_enu", Vector3.ZERO)
+	mag_off = MagField.grid_to_mag_at(Vector2(pos.x, pos.y))
 	pitch = Props.get_f("fdm/pitch_rad")
 	roll = Props.get_f("fdm/roll_rad")
 	heading = Props.get_f("fdm/heading_rad")
@@ -127,7 +129,7 @@ func _nav(db: NavDatabase) -> void:
 			break
 	gps = {}
 	if Props.get_b("avionics/gps/valid") and Props.get_v("avionics/gps/ident", "") != "":
-		gps = {"brg": deg_to_rad(Props.get_f("avionics/gps/brg_mag") + VAR_DEG), "dist": Props.get_f("avionics/gps/dist_nm") * Units.NM,
+		gps = {"brg": deg_to_rad(Props.get_f("avionics/gps/brg_mag") - mag_off), "dist": Props.get_f("avionics/gps/dist_nm") * Units.NM,
 			"xtk": Props.get_f("avionics/gps/xtk_nm") * Units.NM}
 
 
@@ -135,7 +137,7 @@ func _fcu() -> void:
 	f.spd = Units.kt_to_mps(Props.get_f("controls/fcu/spd_kt", 250.0))
 	f.spd_mach = Props.get_b("controls/fcu/spd_mach")  # SPD/MACH: the window and the target are a Mach number (controls/fcu/mach_sel)
 	f.mach_sel = roundf(Props.get_f("controls/fcu/mach_sel", 0.78) * 100.0) / 100.0
-	f.hdg = deg_to_rad(Props.get_f("controls/fcu/hdg_deg") + VAR_DEG)
+	f.hdg = deg_to_rad(Props.get_f("controls/fcu/hdg_deg") - mag_off)
 	f.alt = Units.ft_to_m(Props.get_f("controls/fcu/alt_ft", 10000.0))
 	f.vs = Props.get_f("controls/fcu/vs_fpm") * Units.FPM
 	for k in ["ap1", "ap2", "athr", "loc", "appr", "spd_managed", "hdg_managed", "vs_managed"]:

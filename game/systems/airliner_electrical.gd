@@ -21,7 +21,7 @@ extends Node
 const DEFAULTS := {
 	"battery_ah": 23.0, "bat_v_empty": 22.0, "bat_v_full": 26.5, "bat_ohm": 0.04,
 	"charge_gain": 30.0, "charge_min_a": 0.5, "charge_max_a": 25.0,
-	"dc_volts": 28.0, "ac_volts": 115.0, "gen_n2_min": 50.0, "gen_kva": 90.0, "inverter_eff": 0.8,
+	"dc_volts": 28.0, "ac_volts": 115.0, "gen_n2_min": 54.0, "gen_kva": 90.0, "inverter_eff": 0.8,  # IDG on line at "about 54 percent" N2 (NTSB AAR-10/03 1.6.5)
 	"low_volts": 25.0, "powered_volts": 20.0,
 	"loads": {  # W
 		"dc_bat": 100.0, "dc_ess": 250.0, "ac_ess": 500.0, "ac_bus": 12000.0,

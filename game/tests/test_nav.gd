@@ -49,15 +49,18 @@ func test_nav_vor_radial_and_cdi_sense() -> String:
 	if v.is_empty():
 		return "BBB VOR missing from navaids.json"
 	Props.set_v("controls/nav1/freq_mhz", v.mhz)
-	# 20 nm due east of the station at 6000 ft: magnetic radial ~ 090 + 0.5 (variation -0.5)
+	# 20 nm due grid-east of the station at 6000 ft: magnetic radial = 090 + convergence - the station's variation
+	# (navaids.json -0.5): 090 - 0.17 + 0.5 = 090.33 at Mumbai (core/mag_field.gd). Grid taken as true gave 090.5.
 	var p := Vector3(v.x + 20.0 * NM, v.y, 6000.0 * FT)
+	var ll := Geo.to_latlon(float(v.x), float(v.y))
+	var want := 90.0 + MagField.convergence_deg(ll.x, ll.y) - float(v.var_deg)
 	Props.set_v("controls/nav1/obs_deg", 90.0)
 	_fly(n, p, 90.0)
 	var radial := Props.get_f("avionics/nav1/radial_deg")
 	var tf: int = Props.get_v("avionics/nav1/to_from")
 	print("    on radial %.1f, FROM flag %s, DME %.1f nm" % [radial, tf < 0, Props.get_f("avionics/nav1/dme_nm")])
-	if absf(wrapf(radial - 90.5, -180, 180)) > 1.0 or tf >= 0:
-		return "expected radial ~090 FROM, got %.1f to_from %d" % [radial, tf]
+	if absf(wrapf(radial - want, -180, 180)) > 0.05 or absf(radial - 90.0) > 1.0 or tf >= 0:
+		return "expected radial %.2f FROM, got %.2f to_from %d" % [want, radial, tf]
 	if absf(Props.get_f("avionics/nav1/dme_nm") - 20.0) > 0.5:
 		return "DME wrong"
 	# FROM, OBS 090: move north of the course (left of track when flying east) -> needle right
@@ -149,4 +152,15 @@ func test_nav_no_glide_slope_past_the_antenna() -> String:
 	if not before or after or not loc:
 		return "glide slope valid 2 nm out %s (want true), 1 nm past the threshold %s (want false); localizer there %s (want true)" % [
 			before, after, loc]
+	return ""
+
+
+## F-14: localizer coverage is 25 NM within 10 deg of the course and 17 NM out to 35 deg (it was 18 NM anywhere within 35).
+func test_nav_localizer_coverage_sectors() -> String:
+	var nm := 1852.0
+	var cases := [[22.0 * nm, 5.0, true], [24.5 * nm, -9.9, true], [22.0 * nm, 20.0, false], [16.5 * nm, 30.0, true],
+		[17.5 * nm, -12.0, false], [5.0 * nm, 36.0, false], [26.0 * nm, 0.0, false]]
+	for c in cases:
+		if NavRadios.loc_covered(c[0], c[1]) != c[2]:
+			return "%.1f NM, %.1f deg off: covered should be %s" % [c[0] / nm, c[1], c[2]]
 	return ""

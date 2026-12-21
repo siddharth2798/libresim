@@ -6,7 +6,6 @@ extends RefCounted
 ## Everything is advisory: nothing blocks the simulation.
 
 const LOG_MAX := 30
-const ALT_LIMIT_FT := 2000.0  # "climb not above" in the VFR clearance
 
 var phr: AtcPhraseology
 var s := {}  # published state, see blank()
@@ -35,9 +34,18 @@ func _init(callsign := "VT-FSM", p: AtcPhraseology = null, rng_seed := -1) -> vo
 	s = blank(callsign)
 
 
+## A discrete SSR code for the departure (F-12): first digit 2-6 (never a 7xxx special code), and never 2000, the code of an
+## aircraft with no code assigned (AIP India ENR 1.6 §13.7.1).
+static func draw_squawk(rng: RandomNumberGenerator) -> String:
+	while true:
+		var code := "%d%d%d%d" % [rng.randi_range(2, 6), rng.randi_range(0, 7), rng.randi_range(0, 7), rng.randi_range(0, 7)]
+		if code != "2000":
+			return code
+	return ""
+
+
 func blank(callsign: String) -> Dictionary:
-	return {"state": "parked", "airport": "", "runway": "", "squawk": "%d%d%d%d" % [_rng.randi_range(2, 6),
-		_rng.randi_range(0, 7), _rng.randi_range(0, 7), _rng.randi_range(0, 7)], "callsign": callsign,
+	return {"state": "parked", "airport": "", "runway": "", "squawk": draw_squawk(_rng), "callsign": callsign,
 		"info_i": 0, "info_sig": "", "info_heard": false, "cleared": false, "cleared_takeoff": false,
 		"cleared_land": false, "lineup_ok": false, "pushed": false, "arrived": false, "handoff": "",
 		"handoff_at": 0.0, "last_instr": "", "last_instr_spoken": "", "last_who": "", "last_tx": "",
@@ -70,10 +78,16 @@ func reset(w: Dictionary) -> void:
 	rev += 1
 
 
-## The runway in use: the one given to this flight at this airport, else the into-wind one.
+## The runway in use: the one given to this flight at this airport, else the into-wind one (w.rwy for take-off,
+## w.rwy_land inbound and on final). A given runway the aerodrome's one-way rule forbids for this phase is not kept
+## (Leh: landed on 07, departs from 25).
 func runway_for(w: Dictionary) -> String:
-	if s.runway != "" and s.airport == str(w.get("apt", "")):
+	var apt := str(w.get("apt", ""))
+	var arriving: bool = s.state in ["inbound", "final"]
+	if s.runway != "" and s.airport == apt and AtcAerodrome.runway_allowed(apt, "land" if arriving else "takeoff", str(s.runway)):
 		return str(s.runway)
+	if arriving and str(w.get("rwy_land", "")) != "":
+		return str(w.rwy_land)
 	return str(w.get("rwy", ""))
 
 

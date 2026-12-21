@@ -63,7 +63,7 @@ func test_hdg_turn_within_the_bank_limit() -> String:
 	r.press("ap")
 	r.press("alt")
 	r.press("hdg")
-	Props.set_v("controls/g1000/hdg_bug_deg", 210.0 - Gfc700Inputs.VAR_DEG)
+	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(210.0, Vector2.ZERO))  # the rig flies at the origin
 	var worst := 0.0
 	var alt0 := r.alt_ft()
 	var alt_worst := 0.0

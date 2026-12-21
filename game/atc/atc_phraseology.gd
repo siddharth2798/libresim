@@ -15,7 +15,7 @@ const SAMPLE := {
 	"pos": "8 miles south-west of the field", "where": "stand 12", "join": "join left-hand downwind runway 09L",
 	"opt_via": " via A, B", "opt_info": "information Alpha, ", "opt_route": "via the Lonavala route, ",
 	"opt_wx": "light rain, ", "opt_dew": ", dew point 19", "dest": "Delhi", "alt_init": 5000.0, "alt_next": 8000.0, "fl": 120, "stand": "stand 3",
-	"appr": "ILS"}
+	"appr": "ILS", "tl": 75, "obs": "0630"}
 
 var data := {}
 
@@ -137,6 +137,8 @@ static func _slot(name: String, v: Variant, sp: bool) -> String:
 				return "no significant cloud"
 			return "%s %s feet" % [v[0], AtcSpeech.altitude(float(v[1])) if sp else str(int(round(float(v[1]) / 100.0)) * 100)]
 		"fl": return ("flight level " + AtcSpeech.digits(str(int(v)))) if sp else "flight level %d" % int(v)
+		"tl": return AtcSpeech.digits(str(int(v))) if sp else "FL%d" % int(v)
+		"obs": return (AtcSpeech.digits(str(v)) + " zulu") if sp else "%sZ" % str(v)
 		"opt_via": return AtcSpeech.speak_text(AtcSpeech.taxiways(str(v))) if sp else str(v)
 	return AtcSpeech.speak_text(str(v)) if sp else str(v)
 

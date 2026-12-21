@@ -1,7 +1,8 @@
 class_name Papi
 extends RefCounted
-## Precision approach path indicator: 4 units on the left of the runway, abeam the ILS
-## glide-slope point (or 300 m past the threshold), for a 3 degree path. Each unit shows
+## Precision approach path indicator: 4 units on the left of the runway (AD 2.14 side where given), abeam the ILS
+## glide-slope point (or 300 m past the threshold; the AIP distance where given), for a 3 degree path (the AIP slope
+## where given: the settings shift with it). Each unit shows
 ## white above its setting and red below: 3.5, 3.17, 2.83, 2.5 deg from the unit nearest
 ## the runway outward, so on the path the pilot sees 2 red (inner) + 2 white (outer).
 ## The colour is computed in the light shader from the camera position (mode 10 + angle);
@@ -37,19 +38,34 @@ static func reading(units: Array, eye: Vector3) -> String:
 
 ## Unit positions of the PAPI for end i ([{pos: Vector3 ENU, angle}], inner first), or []
 ## for runways too short to have one.
+## Distances from the landing threshold (RunwayLightLayout.threshold_frame); the side from the eAIP (spec papi "left",
+## "right", "both" or "none"; left by default), none on an end closed to landing.
 static func units(r: Dictionary, i: int, hf: Callable, gs_dist := -1.0) -> Array:
-	if r.len < 800.0:
+	var lda := RunwayLightLayout.lda(r, i)
+	var side := str(RunwayLightLayout.spec(r, i).get("papi", "left"))
+	if lda < 800.0 or side == "none":
 		return []
-	var f := RunwayLightLayout.end_frame(r, i)
+	var f := RunwayLightLayout.threshold_frame(r, i)
 	var t: Vector2 = f[0]
 	var d: Vector2 = f[1]
-	var left := Vector2(-d.y, d.x)
-	var along := gs_dist if gs_dist > 100.0 else minf(DEFAULT_DIST, r.len * 0.25)
+	var along := distance(r, i, gs_dist)
+	var shift := float(RunwayLightLayout.spec(r, i).get("papi_deg", 3.0)) - 3.0  # AD 2.14 slope (VABB 32 3.26 deg)
 	var out := []
-	for k in 4:
-		var p: Vector2 = t + d * along + left * (r.width * 0.5 + INNER_GAP + k * SPACING)
-		out.append({"pos": Vector3(p.x, p.y, hf.call(p.x, p.y) + LENS_H), "angle": ANGLES[k], "dir": -d})
+	for sg in ([1.0, -1.0] if side == "both" else ([-1.0] if side == "right" else [1.0])):
+		var left: Vector2 = Vector2(-d.y, d.x) * float(sg)
+		for k in 4:
+			var p: Vector2 = t + d * along + left * (r.width * 0.5 + INNER_GAP + k * SPACING)
+			out.append({"pos": Vector3(p.x, p.y, hf.call(p.x, p.y) + LENS_H), "angle": ANGLES[k] + shift, "dir": -d})
 	return out
+
+
+## Metres from the landing threshold of end i to the PAPI: the AIP's (papi_m, VABB), else abeam the glide path antenna,
+## else min(DEFAULT_DIST, a quarter of the landing distance).
+static func distance(r: Dictionary, i: int, gs_dist := -1.0) -> float:
+	var sp := RunwayLightLayout.spec(r, i)
+	if sp.has("papi_m"):
+		return float(sp.papi_m)
+	return gs_dist if gs_dist > 100.0 else minf(DEFAULT_DIST, RunwayLightLayout.lda(r, i) * 0.25)
 
 
 ## Light points into s (mix-blended material) and housing transforms into boxes (ENU

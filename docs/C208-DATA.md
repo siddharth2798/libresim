@@ -30,7 +30,7 @@ No Grand Caravan EX POH could be fetched (the public copies would not load). Whe
 | Datum | 100 in ahead of the nose-gear jack point (TCDS-A) / of the firewall front face (POH) | TCDS-A 2.2 C.14, POH |
 | Horizontal tail | 70 sq ft, arm 21.6 ft; vertical tail 39.9 sq ft, arm 20.8 ft | FGA (geometry) |
 | Surface travel (EX) | elevator up 24 / down 20 deg, ailerons up 25 / down 16, rudder ±25, flaps 0 / 15 / 30 | TCDS-A 2.2 C.21 |
-| Flaps (sim) | UP / 10 / 20 / FULL 30, the 675 shp POH's detents (its tables are per detent) | POH |
+| Flaps (sim) | UP / TO/APR 15 / LAND 30, the EX's detents, 9 s per step; the aero tables keep the 675 shp POH's 0 / 10 / 20 / 30 columns and interpolate at 15 (the POH card tests fly a copy with the POH's four detents, `tests/c208_rig.gd poh_def()`) | TCDS-A, AOPA15 |
 | Inertia (empty) | Ixx 10,360, Iyy 11,740, Izz 20,270 kg m² | FGA 7,201 / 8,160 / 14,088 slug ft² at its 5,005 lb, scaled by mass to 5,310 lb (estimate) |
 
 Frame: x = 4.45 + (FS - 194.17) × 0.0254 m (aero reference point = 25 % MAC at x 4.45; `config.json` `_doc.frame`).
@@ -55,7 +55,7 @@ Frame: x = 4.45 + (FS - 194.17) × 0.0254 m (aero reference point = 25 % MAC at 
 |---|---|---|
 | VMO | 175 KIAS | TCDS-A |
 | VA | 148 KIAS at 8,807 lb (POH: 148 at 8,750, 137 at 7,500, 125 at 6,250, 112 at 5,000) | TCDS-A, POH Fig 2-1 |
-| VFE | UP-10 175, 10-20 150, 20-FULL 125 KIAS (EX: TO/APR 150, LAND 125) | POH Fig 2-1, TCDS-A |
+| VFE | EX (sim): TO/APR 15 deg 150, LAND 30 deg 125 KIAS. 675 shp POH: UP-10 175, 10-20 150, 20-FULL 125 | TCDS-A, AOPA15, POH Fig 2-1 |
 | Load factor | +3.8 / -1.52 g flaps up, +2.4 g flaps down | POH p. 2-14 |
 | Crosswind demonstrated | 20 kt | POH p. 4-4 |
 | Engine, take-off | 867 shp, 2,397 ft-lb, Ng 103.7 %, Np 1,900, ITT 820 C | TCDS-A 2.2 C.5.3 |
@@ -113,19 +113,21 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 | Climb 8,000 ft, 1,865 ft-lb | 785 or more (ITT-limited in the book) | 915 | +16.6 % (band -5..+20) | POH |
 | Climb SL 7,300 lb | 1,240 | 1,316 | +6.2 % | POH |
 | EX climb SL 8,807 lb, full power | 1,275 | 1,388 | +8.8 % | CARD |
-| Take-off SL, roll / 50 ft | 1,405 / 2,500 ft | 1,342 / 2,499 | -4.5 / -0.1 % | POH |
-| Take-off 4,000 ft | 1,730 / 3,050 | 1,581 / 2,899 | -8.6 / -4.9 % | POH |
-| Take-off SL 7,300 lb | 880 / 1,540 | 894 / 1,734 | +1.5 / +12.6 % | POH |
-| Take-off 4,000 ft 7,300 lb | 1,080 / 1,855 | 1,053 / 2,000 | -2.5 / +7.8 % | POH |
-| EX take-off SL 8,807 lb | 1,399 / 2,160 | 1,172 / 2,098 | -16.2 / -2.9 % | CARD |
-| Landing SL 8,500 lb (HIGH IDLE), roll / 50 ft | 915 / 1,740 | 925 / 1,888 | +1.1 / +8.5 % | POH |
-| Landing 4,000 ft 20 C | 1,075 / 1,970 | 1,059 / 2,096 | -1.5 / +6.4 % | POH |
+| Take-off SL, roll / 50 ft (flaps 20) | 1,405 / 2,500 ft | 1,358 / 2,549 | -3.4 / +2.0 % | POH |
+| Take-off 4,000 ft | 1,730 / 3,050 | 1,599 / 2,963 | -7.6 / -2.9 % | POH |
+| Take-off SL 7,300 lb | 880 / 1,540 | 900 / 1,767 | +2.3 / +14.7 % | POH |
+| Take-off 4,000 ft 7,300 lb | 1,080 / 1,855 | 1,061 / 2,037 | -1.8 / +9.8 % | POH |
+| EX take-off SL 8,807 lb (flaps 15) | 1,399 / 2,160 | 1,177 / 2,127 | -15.8 / -1.5 % | CARD (lift-off speed not published; see the note below) |
+| Landing SL 8,500 lb (HIGH IDLE), roll / total | 915 / 1,740 | 897 / 1,842 | -1.9 / +5.9 % | POH |
+| Landing 4,000 ft 20 C | 1,075 / 1,970 | 1,025 / 2,044 | -4.7 / +3.8 % | POH |
 | Glide ratio, feathered, 95 KIAS | 11.4 | 11.6 | +2.1 % | POH chart |
 | Idle descent, flaps FULL, 78 KCAS, 8,500 lb: HIGH / LOW IDLE | about 1,400 fpm (derived, ±20 %) | 1,199 / 1,303 fpm, propeller drag 97 / 590 N | -14 % | POH Fig 5-26 + p. 4-29 (see below) |
 | Take-off at full power on the roll | right rudder | mean +0.03 (right) | - | real aircraft |
 | Hands off at 140 KIAS, 6,000 ft, 90 s | stable | within 126 ft, 0.4 kt | - | - |
 | Take-off power SL ISA / 39 C | 2,397 ft-lb, ITT ≤ 820 / 850 C | 2,388 / 2,362 ft-lb (Ng-limited at 103.7 % on the 39 C day), ITT 763 / 824 C, Ng 100.6 / 103.7 % | - | TCDS-A, TCDS-E |
 | Low idle | Ng ≥ 55 %, ITT ≤ 700 C | 56 %, 521 C, propeller 504 rpm on the ground | - | TCDS-A |
+
+**The EX take-off roll** (Dec 2026, `test_c208_card_takeoff_ex`). With the EX's flaps 15 (was 20 before the detents were corrected) the roll is unchanged within 2 ft: the flap angle is not the cause. The same airframe and technique (rotate at 70 KIAS) match the 675 shp POH roll within 3.4 %, and the card's 1,399 ft roll is nearly the 675 shp figure with 28 % more power, while its 50 ft distance is 340 ft shorter: Textron's card implies a later lift-off, about 79-80 KCAS, which it does not publish. The physics is left as is and the test keeps its 20 % band.
 
 ## What was tuned, and to what
 
@@ -203,6 +205,6 @@ Each roll starts from a steady 30 deg bank held with the speed held by pitch, th
 - Bank-angle stall speeds are checked against the wings-level row x 1 / √cos φ (the POH's own construction), not against the figure's printed bank columns (not read here). The stall warning angles are fitted to the 5-10 kt margin, not taken from a vane rigging figure.
 - Inertia is scaled from the FlightGear model; roll and yaw damping (other than the fin terms) are the C172's nondimensional values.
 - Handling: no published roll rate, stick force, power or flap trim change for the Caravan was found, so the roll power, the aileron / spoiler split, the spoilers' proverse yaw and the slipstream-on-tail term are estimates checked against pilot reports and the FAR minimums ("Handling" above). With the feet still, a full-wheel roll on the approach still slips 13.6 deg (the roll's own yaw at high lift). With full flap, power still pitches the nose down as before (0.3 of stick from idle to full power at 85 KCAS), and full flap needs about 6 deg more nose-down elevator than clean: the POH's forward-CG full-flap stall rows, elevator-limited in the sim, bound both full-flap terms (a model of the tail's stall or the trim tab's authority would be needed to free them). Control forces are not modelled (no force feel). At low speed and high power the left roll is faster than the right (the full torque reaction; no swirl recovery on the wing is modelled). The hands-off spiral stays as stable as the C172's wings-leveller (`controls.roll_stability` 1.0) makes it.
-- Ground handling: at LOW IDLE (Ng 56 %) the sim's idle thrust is under the rolling friction at 7,050 lb, so the Caravan does not creep on level ground (0.3 kt after a release) (HIGH IDLE taxis to about 26 kt in 90 s). Pilots describe a Caravan that taxis fast at idle and needs beta to slow down; the idle thrust is not published. The tightest pivot (full pedal and brake) is about 6.4 m at the CG; the POH turning radius was not read here.
+- Ground handling: at LOW IDLE (Ng 56 %) the sim's idle thrust is under the rolling friction at 7,050 lb, so the Caravan does not creep on level ground (0.3 kt after a release) (HIGH IDLE taxis to about 26 kt in 90 s). Pilots describe a Caravan that taxis fast at idle and needs beta to slow down; the idle thrust is not published. The tightest pivot (full pedal and brake) is about 6.4 m at the CG. The nose wheel steers 15° with the pedals and castors to 51.5° with differential brake; the minimum turning radius is 33 ft 8 in (10.3 m) to the outboard wingtip (208B Specification and Description; the sim's geometry gives 10.9 m, `tests/test_c208_ground_turn.gd`). The flown braked pivot sticks or slides with power (docs/knowledge/aircraft/FINDINGS.md C208-2).
 - Empty CG (FS 188), reverse power, the zero-thrust beta angle, ground-handling numbers (nose-wheel steering ±15 deg on the pedals, castering beyond, brake friction) are estimates.
 - Post-stall and spin terms are built the C172's way from the c208's own tables; the nose-down break (`d_cm`, `d_cm_flap`), the yaw damping and the spin numbers are estimates with no flight-test reference (the 208 is not spin-tested for approval).

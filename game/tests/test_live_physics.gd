@@ -46,8 +46,8 @@ func test_humidity_adds_density_altitude_and_not_temperature() -> String:
 
 
 func test_live_values_clamp_and_fog_under_800_m_is_not_drawn() -> String:
-	var w := LiveApply.for_sim({"temp_c": 50.0, "qnh_hpa": 980.0, "visibility_m": 100.0, "cloud_base_ft": 200.0})
-	if float(w.temp_c) != 45.0 or float(w.qnh_hpa) != 990.0 or float(w.visibility_m) != 200.0 or float(w.cloud_base_ft) != 800.0:
+	var w := LiveApply.for_sim({"temp_c": 70.0, "qnh_hpa": 980.0, "visibility_m": 100.0, "cloud_base_ft": 50.0})
+	if float(w.temp_c) != 60.0 or float(w.qnh_hpa) != 990.0 or float(w.visibility_m) != 200.0 or float(w.cloud_base_ft) != 100.0:
 		return "clamp %s" % w
 	if WeatherVisuals.drawn_visibility(200.0, 0.0, true) != 800.0:
 		return "200 m was drawn as fog"

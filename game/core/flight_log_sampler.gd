@@ -110,6 +110,11 @@ func reset() -> void:
 	_last_t = -1.0e9
 
 
+## [hdg, trk, wind_dir] as the log writes them: magnetic at `enu` (F-05; the FDM's and the members' directions are grid).
+static func log_dirs(hdg_grid: float, trk_grid: float, wind_from_grid: float, enu: Vector2) -> Array:
+	return [MagField.mag_from_grid(hdg_grid, enu), MagField.mag_from_grid(trk_grid, enu), MagField.mag_from_grid(wind_from_grid, enu)]
+
+
 ## Read every sampled value (the property tree, the FDM node's contacts, the runway maths) into the members and `cur`.
 func read(fdm_node: FdmNode, t: float) -> void:
 	var p := Props
@@ -147,8 +152,9 @@ func read(fdm_node: FdmNode, t: float) -> void:
 	cur[5] = vs
 	cur[6] = pitch
 	cur[7] = bank
-	cur[8] = hdg
-	cur[9] = trk
+	var dirs := log_dirs(hdg, trk, rad_to_deg(atan2(-w.y, -w.x)), Vector2(pos.x, pos.y))
+	cur[8] = dirs[0]
+	cur[9] = dirs[1]
 	cur[10] = crab if has_rw else NAN
 	cur[11] = drift if has_rw else NAN
 	cur[12] = along if has_rw else NAN
@@ -164,7 +170,7 @@ func read(fdm_node: FdmNode, t: float) -> void:
 	cur[22] = p.get_f("controls/roll") * 100.0
 	cur[23] = p.get_f("controls/yaw") * 100.0
 	cur[24] = Units.mps_to_kt(Vector2(w.x, w.y).length())
-	cur[25] = fposmod(rad_to_deg(atan2(-w.y, -w.x)), 360.0)
+	cur[25] = dirs[2]
 	cur[26] = p.get_f("environment/turbulence_sigma")
 	_eng_step = 1.0 if p.has("instruments/engines/1/n1_pct") else 25.0
 

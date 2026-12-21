@@ -4,7 +4,7 @@ extends RefCounted
 ## ground or air (a turboprop relights in the air with its igniters, a piston restarts by windmilling or the starter), and the
 ## chip-detector caution card (failures/chip_detector).
 
-const CHIP := ["CHIP DETECTOR", "Metal in the engine oil: land as soon as practical, low power changes, ready for an engine failure"]
+const CHIP := ["CHIP DETECT","Metal in the engine oil: land as soon as practical, low power changes, ready for an engine failure"]
 
 
 ## The hint while every engine is stopped. `airborne`: not on the ground; `engine_master`: the aircraft has engine master

@@ -7,9 +7,9 @@ extends Node
 ## descent limits, the speed limit, the constraint log and the met / missed state.
 ## In: Props "controls/gps/target" (active ident), "controls/gps/route_next" (idents after it).
 ## Out: "avionics/gps/{ident, brg_mag, dist_nm, ete, xtk_nm, valid}".
-## Magnetic = true + local variation (~ -0.3 deg near Mumbai/Pune).
+## Magnetic from the world's grid bearings with the local field (core/mag_field.gd): the bearing at the aircraft, each leg's
+## course at the leg's start.
 
-const VAR_DEG := -0.3
 const NM := 1852.0
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
@@ -108,7 +108,7 @@ func update() -> void:
 	var from := plan.from_pos
 	var leg: Vector2 = (tp - from).normalized() if from.distance_to(tp) > 1.0 else d.normalized()
 	Props.set_v("avionics/gps/ident", plan.active().ident)
-	Props.set_v("avionics/gps/brg_mag", fposmod(rad_to_deg(atan2(d.x, d.y)) - VAR_DEG, 360.0))
+	Props.set_v("avionics/gps/brg_mag", MagField.mag_from_grid(rad_to_deg(atan2(d.x, d.y)), p))
 	Props.set_v("avionics/gps/dist_nm", dist / NM)
 	var secs := int(dist / gs)
 	Props.set_v("avionics/gps/ete", "%d:%02d" % [secs / 60, secs % 60] if gs > 5.0 else "--")
@@ -133,7 +133,7 @@ func _legs(p: Vector2) -> void:
 	var a := p
 	for w in plan.wps:
 		var b: Vector2 = w.pos
-		legs.append({"ident": w.ident, "course": fposmod(RoutePlan.bearing_deg(a, b) - VAR_DEG, 360.0), "dist_nm": a.distance_to(b) / NM})
+		legs.append({"ident": w.ident, "course": MagField.mag_from_grid(RoutePlan.bearing_deg(a, b), a), "dist_nm": a.distance_to(b) / NM})
 		a = b
 	Props.set_v("avionics/fms/legs", legs)
 

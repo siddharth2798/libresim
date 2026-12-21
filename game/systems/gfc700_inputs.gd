@@ -10,8 +10,8 @@ extends RefCounted
 ## dist (m), gs_valid, gs_err (m above the glide path), gs_rad} or {} (no usable signal). The VOR and ILS geometry comes from the
 ## NavDatabase `db` (as avionics/nav_radios.gd uses it); the radios only say whether the signal is received.
 
-const VAR_DEG := -0.3  # magnetic variation (mag = true - VAR), as avionics/gps.gd and ui/gauges/g1000_data.gd
 const G := 9.80665
+## "true" below means the FDM's world frame (grid north, core/mag_field.gd); magnetic = grid + mag_off.
 
 var dt := 0.0
 var cas := 0.0
@@ -34,6 +34,7 @@ var ahrs_ok := true
 var ap_failed := false
 var trim_jammed := false
 var hdg_bug := 0.0  # true rad
+var mag_off := 0.0  # deg, grid -> magnetic at pos (MagField)
 var alt_sel := 0.0  # m
 var cdi_src := 0
 var nav := {}
@@ -61,7 +62,8 @@ func read(delta: float, db: NavDatabase) -> void:
 	ahrs_ok = not Props.get_b("failures/ahrs")
 	ap_failed = Props.get_b("failures/ap")
 	trim_jammed = Props.get_b("failures/trim")
-	hdg_bug = deg_to_rad(Props.get_f("controls/g1000/hdg_bug_deg", rad_to_deg(heading) - VAR_DEG) + VAR_DEG)
+	mag_off = MagField.grid_to_mag_at(Vector2(pos.x, pos.y))
+	hdg_bug = deg_to_rad(Props.get_f("controls/g1000/hdg_bug_deg", rad_to_deg(heading) + mag_off) - mag_off)
 	alt_sel = Units.ft_to_m(Props.get_f("controls/g1000/alt_sel_ft", Units.m_to_ft(alt)))
 	cdi_src = int(Props.get_v("controls/g1000/cdi_src", 0))
 	nav = source(cdi_src, db)
@@ -83,7 +85,7 @@ func source(src: int, db: NavDatabase) -> Dictionary:
 			return {}
 		var dist := Props.get_f("avionics/gps/dist_nm") * Units.NM
 		var xtk := Props.get_f("avionics/gps/xtk_nm") * Units.NM
-		var brg := deg_to_rad(Props.get_f("avionics/gps/brg_mag") + VAR_DEG)
+		var brg := deg_to_rad(Props.get_f("avionics/gps/brg_mag") - mag_off)
 		var course := brg + asin(clampf(xtk / maxf(dist, 1.0), -1.0, 1.0))  # right of the leg: the leg lies left of the bearing
 		return {"kind": "GPS", "course": course, "xtk": xtk, "dist": dist, "gs_valid": false}
 	var b := "avionics/nav%d/" % src
@@ -94,7 +96,7 @@ func source(src: int, db: NavDatabase) -> Dictionary:
 		return {}
 	var s: Dictionary = st.s
 	if st.kind == "VOR":
-		var c := deg_to_rad(Props.get_f("controls/nav%d/obs_deg" % src) + float(s.get("var_deg", 0.0)))  # the radial line, true
+		var c := deg_to_rad(Props.get_f("controls/nav%d/obs_deg" % src) - NavDatabase.vor_off(s))  # the radial line, grid
 		var d := here - Vector2(s.x, s.y)  # TO or FROM, the course is the same line through the station, flown along c
 		return {"kind": "VOR", "course": c, "xtk": d.dot(Vector2(cos(c), -sin(c))), "dist": d.length(), "gs_valid": false}
 	var crs := deg_to_rad(float(s.course_true))

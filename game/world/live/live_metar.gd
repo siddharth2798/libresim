@@ -3,9 +3,12 @@ extends RefCounted
 ## One NOAA METAR JSON object, or a raw METAR string, as a normalised observation.
 ## The raw visibility group is metres (9999 means 10 km or more, stored as 12 km).
 ## The JSON visib field is statute miles. No network.
+## Only the observation is read: parsing stops at a trend (TEMPO, BECMG: a forecast for the next 2 h) or remarks
+## (RMK), and weather in the vicinity (VC..., 8-16 km away) or recent weather (RE...) is not present weather.
 
 
 const SM := 1609.344
+const STOP := ["TEMPO", "BECMG", "RMK", "NOSIG"]
 const COVER := {"FEW": 0.2, "SCT": 0.45, "BKN": 0.75, "OVC": 1.0, "VV": 1.0}
 const KINDS := ["FEW", "SCT", "BKN", "OVC", "VV"]
 
@@ -21,6 +24,8 @@ static func parse(src) -> Dictionary:
 static func precip_of(wx: String) -> float:
 	var p := -1.0
 	for tok in wx.split(" ", false):
+		if not _present(tok):
+			continue
 		var heavy := tok.begins_with("+")
 		var light := tok.begins_with("-")
 		if "DZ" in tok:
@@ -49,7 +54,9 @@ static func _from_raw(raw: String, j: Dictionary) -> Dictionary:
 		if tok.ends_with("Z") and tok.length() >= 6:
 			past = true
 			continue
-		if not past or tok in ["METAR", "SPECI", "COR", "AUTO", "NIL", "NOSIG"]:
+		if past and tok in STOP:
+			break
+		if not past or tok in ["METAR", "SPECI", "COR", "AUTO", "NIL"]:
 			continue
 		if tok.begins_with("R") and "/" in tok:
 			continue
@@ -128,7 +135,7 @@ static func _fill_json(obs: Dictionary, j: Dictionary) -> void:
 			if cb:
 				obs["cb"] = true
 	if obs.wx == "" and j.get("wxString") != null:
-		obs["wx"] = str(j.wxString)
+		obs["wx"] = " ".join(Array(str(j.wxString).split(" ", false)).filter(func(t): return _present(str(t))))
 		if "TS" in obs.wx:
 			obs["cb"] = true
 
@@ -241,9 +248,15 @@ static func _altim(n: float) -> float:
 	return n * Units.INHG / 100.0 if n < 100.0 else n
 
 
+## Present weather at the aerodrome: not in the vicinity (VC) and not recent (RE).
+static func _present(tok: String) -> bool:
+	var b := tok.trim_prefix("+").trim_prefix("-")
+	return not (b.begins_with("VC") or b.begins_with("RE"))
+
+
 static func _is_wx(tok: String) -> bool:
 	var b := tok.trim_prefix("+").trim_prefix("-")
-	if b.length() < 2 or b.length() > 8:
+	if not _present(tok) or b.length() < 2 or b.length() > 8:
 		return false
 	for frag in ["RA", "DZ", "SN", "TS", "SH", "FG", "BR", "HZ", "FU", "GR", "GS", "SQ", "VA"]:
 		if frag in b:

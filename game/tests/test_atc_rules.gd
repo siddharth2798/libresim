@@ -222,7 +222,7 @@ func test_atc_information_letter_follows_weather() -> String:
 		return "material change gives Bravo and must be listened to again: %s" % c.info_word()
 	c.request("atis", w, t)
 	t = _pump(c, mon, w, t, 1.0)
-	return "" if _text(c).contains("information Bravo. Runway") else "new ATIS letter:\n" + _text(c)
+	return "" if _text(c).contains("information Bravo, time") else "new ATIS letter:\n" + _text(c)
 
 func test_atc_say_again_repeats_the_last_instruction() -> String:
 	var c := _ctl()

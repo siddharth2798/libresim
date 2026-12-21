@@ -158,7 +158,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 
 | Step | Script | Makes |
 |---|---|---|
-| 05 | `05_airports_navaids.py` | Airports and navaids |
+| 05 | `05_airports_navaids.py` | Airports and navaids. The 15 eAIP aerodromes take the AD 2.2 elevation and reference point from `tools/ref/aerodromes_aip.json` |
 | 28 | `28_airways.py` | Published airways (AAI eAIP). Needs the network the first time |
 | 29 | `29_ils_aip.py` | Real ILS records (AAI AIP). Needs the network the first time |
 | 31 | `31_procedures.py` | Published SIDs and STARs. Needs pdftotext, and the network the first time |
@@ -166,7 +166,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 02 | `02_dem_tiles.py` | Height tiles, with runways flattened |
 | 03 | `03_imagery_tiles.py` | Imagery tiles. Redoes those whose imagery changed |
 | 06 | `06_jsbsim_to_json.py [aircraft]` | `aero.json` and `config.json` of an aircraft (committed) |
-| 09 | `09_runways.py` | Runways and taxiways |
+| 09 | `09_runways.py` | Runways and taxiways, with the eAIP facts (see "Runways as published" below) |
 | 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`). Takes the heights from before step 17 (`raw_heights.py`) |
 | 12 | `12_outer.py` | The outer terrain ring |
 | 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
@@ -176,7 +176,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 20 | `20_roads_rivers.py` | Road and river tiles |
 | 21 | `21_shore.py` | Shore distance, for foam and shallow water |
 | 27 | `27_pavement.py --force` | Apron and shoulder pavement |
-| 14 | `14_ils.py` | Matches ILS records to runway ends |
+| 14 | `14_ils.py` | Matches ILS records to runway ends. The threshold is the landing threshold; a real ILS has its antennas where AD 2.19 puts them |
 | 16 | `16_terminal_models.py` | 3D terminal models |
 | 10 | `10_buildings.py` | 3D buildings. About 20 minutes in a full run |
 
@@ -194,6 +194,20 @@ Scripts you run only when you need them:
 | `blender/crease_normals_glb.py <glb> --check` | Finds model faces that would be drawn black ([Model normals](#model-cockpit-lights-and-audio)) |
 
 What each step reads, and when it runs again, is in [RUN-SH.md](RUN-SH.md).
+
+**Runways as published.** `tools/ref/aerodromes_aip.json` holds the eAIP (AIRAC 29-10-2026) facts of 15 aerodromes:
+AD 2.2 elevation and reference point, and per runway the AD 2.12 width and threshold / end coordinates and the AD 2.13
+declared distances, plus hand-read AD 2.14 / 2.15 lighting (see "Airport lights"). Step 09 matches
+each OSM runway to it (both thresholds within 60 m of the axis) and writes per end, in metres from the paved end,
+`thr` (the landing threshold) and `rex` (the runway extremity: pavement before it is a stopway or blast pad), and
+`lda`, `tora`, `landing` / `takeoff` (false = closed that way) and `lights`. A runway the eAIP does not list at an
+aerodrome it covers becomes a taxiway (Leh's 07L/25R and 06/24); an OSM way more than 60 m short of the published end
+is moved out to it (Goa). The game reads these through `world/runway_info.gd` (defaults: no offsets, open both ways):
+threshold paint, aiming point and touchdown zone from the landing threshold (touchdown-zone paint at every ILS end and on
+every runway of 1200 m or more, A14 5.2.6.2; its lights only where AD 2.14 lists them, else at the ILS ends), arrows over a displaced threshold, yellow
+chevrons over 60 m or more of stopway, threshold and end lights, PAPI and approach lights from the threshold, and no
+taxi guidance to an end closed to take-off. Checks: `tools/.venv/bin/python tools/test_aip_runways.py` and the
+`test_aip_runways` / `test_aip_runway_data` suites.
 
 Things to know when changing the pipeline:
 
@@ -344,9 +358,9 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 | Spot landing at Juhu (`spot_juhu`) | C172, Caravan | Touch down on a white bar 150 m past the threshold |
 | Short field in the Konkan (`short_konkan`) | C172, Caravan | Stop before the red line on a 992 m strip |
 | Mountain strip at Aamby Valley (`strip_aamby`) | C172, Caravan, A320 | A hot, high 1,196 m runway in wind |
-| Down the Indus valley into Leh (`valley_leh`) | A320, Caravan, C172 | 10,700 ft among snow-capped peaks, no straight-in final: down the valley and a late turn onto runway 07R. Needs the Ladakh add-on |
+| Down the Indus valley into Leh (`valley_leh`) | A320, Caravan, C172 | 10,700 ft among snow-capped peaks, no straight-in final: down the valley and a late turn onto runway 07. Needs the Ladakh add-on |
 
-**Leh.** The start is 8 nm out, 25° off the extended centreline over the Indus valley floor (`setup.air_offset`, `core/air_offset.gd`), heading for a point on final 2 nm out; a straight-in 3° path hits the hills from 3 nm. It is a clear February morning at 9:30, 80 km visibility, -14 °C at the field and a density altitude of about 9,300 ft. Snow lies above 11,800 ft (`setup.snow_line_ft`; without it the season's line, `world/snow_line.gd`): the ridges are white over a bare valley floor. Leh has no ILS and the game makes none (a 3° path from the west meets the hills). Runway 07R climbs about 3 % (the elevation model; no official figure found), so the ground rises to meet the wheels: flare a little earlier. The probe pilots allow for it from the ground ahead (the Cessna's lean mixture and slope-aware pitch, the A320 crew's flare height and sink target, `tests/a320_challenge_crew.gd closure_factor`). Probe scores (2026-12-20, one run each): Cessna 1000, Caravan 997, A320 922, all three stars.
+**Leh.** The start is 8 nm out, 25° off the extended centreline over the Indus valley floor (`setup.air_offset`, `core/air_offset.gd`), heading for a point on final 2 nm out; a straight-in 3° path hits the hills from 3 nm. It is a clear February morning at 9:30, 80 km visibility, -14 °C at the field and a density altitude of about 9,300 ft. Snow lies above 11,800 ft (`setup.snow_line_ft`; without it the season's line, `world/snow_line.gd`): the ridges are white over a bare valley floor. Leh has no ILS and the game makes none (a 3° path from the west meets the hills). Runway 07 (landing only; 25 is for take-off, eAIP AD 2.13) climbs about 3 % (the elevation model; no official figure found), so the ground rises to meet the wheels: flare a little earlier. The probe pilots allow for it from the ground ahead (the Cessna's lean mixture and slope-aware pitch, the A320 crew's flare height and sink target, `tests/a320_challenge_crew.gd closure_factor`). Probe scores (2026-12-20, one run each): Cessna 1000, Caravan 997, A320 922, all three stars.
 
 - Only a crash or a gear failure gives no score. Every other flight that ends is scored: the part marks (0 to 1000, `training/challenge_score.gd`) times one factor per broken rule (`training/challenge_faults.gd`). A rule in `challenges.json` has a `"severity"`: `minor` ×0.95, `moderate` ×0.85 (the default), `major` ×0.70, `severe` ×0.50. The factors multiply, so two mistakes cost less than twice one and the score never reaches zero. A rule that fires is kept once in `run.faults` (the flight goes on); `ChallengeFaults.apply` turns the list into the final score and the deductions (reason, tip, severity, points; the points add up to the loss).
 - **A challenge ends when the aircraft stops.** The last step of every challenge is `"done": [["gs", "<=", 2], ["wow", "==", 1]], "hold": 1` (on the ground, 2 kt or less, for a second); the card appears by itself and the chime plays (`training/challenge_sound.gd`, `training/sounds/challenge_complete.ogg`: a cymbal swell into a crash, 4.8 s, on the `UI` bus, loaded in the background at the start of the challenge; made by `tools/sound/make_challenge_chime.py`, no sample used). A challenge that stands still on the ground for 2 s with steps unflown also ends, and those parts score 0. `left_runway` counts only above 15 kt, so a taxiway turn-off at a walking pace is not a fault.
@@ -462,7 +476,7 @@ The number pad also works: 8 2 4 6 for pitch and roll, 0 and Enter for rudder, 7
 | Key | Action |
 |---|---|
 | C, or 1 to 8 | Camera: cockpit, chase, orbit, free, tower, wing, tail, fly-by |
-| Drag (left or right), wheel, V | Cockpit: look around, zoom, re-centre. Chase and orbit: drag circles the aircraft, the wheel sets the distance, double-click or V resets. Wing, tail, free: drag looks around (`ui/camera_orbit.gd`) |
+| Drag (left or right), wheel, V | Cockpit: look around, zoom, re-centre. Chase and orbit: drag circles the aircraft (chase: left button), the wheel sets the distance, double-click or V resets. Chase: a right drag looks around from where the camera is, while it keeps following the aircraft. Wing, tail, free: drag looks around (`ui/camera_orbit.gd`) |
 | Ctrl+click in the cockpit | Zoom in on an instrument |
 | Tab | Instrument layout in the outside views |
 | H | Flight data: small, full or off |
@@ -503,7 +517,7 @@ Pushback starts only when the jet bridge is away and the doors are shut.
 | Alt+[ ] / Alt+← → / Alt+↑ ↓ / Alt+; ' | Turn the speed, heading, altitude, vertical speed knob |
 | Add Shift to those | Pull the knob with the "up" key, push it with the "down" key |
 | Ctrl+Backspace / Ctrl+Shift+Backspace | Disconnect autopilot / autothrust |
-| Ctrl+M | Cancel master warning and caution |
+| Ctrl+M | Acknowledge warnings and cautions (A320 MASTER WARN / CAUT; Caravan G1000 WARNING softkey: stops the repeating chime, `systems/cas_aural.gd`) |
 | Ctrl+W, Alt+E / Alt+D | Wing anti-ice, engine 1 / 2 anti-ice |
 | Alt+T, R, W, O | Take-off, runway turn-off, wing, logo lights |
 | Alt+Z / Alt+X, hold Alt+Y | Rudder trim, pedals off the nose wheel |
@@ -551,6 +565,9 @@ Press ` or click the radio bar to see up to four calls, the suggested one first.
 - **Radio assist** is on by default. It tunes COM1 for you and suggests the next call. Turn it off in Options for a realistic radio.
 - Small fields have no controller, so your calls are announcements. Juhu and Navi Mumbai have no published frequency and answer on any.
 - Flying without a clearance gives one note per flight and never stops you. ATC stays quiet in lessons.
+- **Numbers follow the aerodrome**, not sea level. The VFR "not above" altitude is the 500 ft step above field + 1500 ft: 2000 ft at Mumbai, 3500 at Pune, 12,500 at Leh. Airline clearances work the same way: approach and go-around 3000 ft at Mumbai, 6000 at Bengaluru, 13,500 at Leh. The initial climb is never above the transition altitude, and a flight level is given only above it (FL130 at Kochi, FL260 at Leh). Transition altitudes are in `atc/facilities.json` (AIP ENR 1.7).
+- **ATIS and tower** give the field's temperature (Leh is about 21 °C colder than sea level) and the cloud height above the field, rounded down to 100 ft. Wind is "calm" below 1 kt and a gust is said when it is 10 kt or more above the mean. Visibility and QNH are rounded down, as reports do.
+- **Leh** lands on 07 and takes off from 25 whatever the wind (AIP AD 2.20, `runway_rules` in `atc/facilities.json`). The taxi route leads to the end ATC clears: it leaves out ends closed to take-off (`GroundChoice.takeoff_penalty`), and it scores the wind with the same helpers as ATC (`GroundChoice.headwind`, the grid wind vector against the grid heading; `headwind_true`, the true wind against the true heading), which agree to 0.01 m/s.
 
 Phrases and logic: [ATC.md](ATC.md).
 
@@ -586,6 +603,8 @@ Flying too fast, after two seconds above the limit:
 
 Going beyond the load limit (C172 +3.8 / −1.52 g, A320 +2.5 / −1 g) damages the airframe, and 1.5 times that breaks it. The damage speeds are estimates from certification rules, not published figures.
 
+The limits are indicated airspeeds: `fdm/damage.gd` turns the flight model's calibrated airspeed into KIAS with the same table the airspeed indicator uses (`systems/airspeed_cal.gd`, from `aircraft.json` `systems.pitot_static`). The C172's indicator reads about 3 kt over CAS at speed, so 161 KCAS is already over VNE.
+
 On the A320, OVERSPEED warns 4 kt above the limit shown on the PFD. Above 210 kt, CONF 1+F retracts to CONF 1 by itself. The PFD's amber VLS band and red low-speed strip are hidden on the ground: they appear 10 s (VLS) and 1 s (strip) after lift-off and go 1 s after touchdown, so a bounce keeps them (`instruments/pfd/vls_shown`, `alpha_shown`). VMAX always shows.
 
 After each landing a card grades the touchdown: BUTTER (under 120 ft/min), SMOOTH (300), FIRM (600), HARD (900), DAMAGED.
@@ -599,7 +618,7 @@ The Cessna 172 has the classic round gauges. Scroll or click the left or right h
 - The **heading indicator** drifts about 4° in 15 minutes. Middle-click it to match the compass.
 - The **attitude indicator** is vacuum driven. If the vacuum pump fails, it slowly topples.
 - The **compass** shows real turning and acceleration errors.
-- The **airspeed indicator** reads about 6 kt low near the stall.
+- The **airspeed indicator** follows the handbook's calibration table for each flap setting: it reads 48 KIAS at the clean stall (53 KCAS), 40 KIAS at the flaps-30 stall (48 KCAS), and 3 kt high in cruise (120 KIAS at 117 KCAS).
 
 ### Navigation and radios
 
@@ -647,8 +666,9 @@ Press F10 in flight to change it.
 - **Rain** reduces visibility, makes the runway slippery (a braked stop takes about 1.8 times as long in heavy rain) and slightly reduces lift.
 - The A320's **weather radar** shows rain on the navigation display. Heavy rain hides what is behind it.
 - **Sun and moon** are real for your position and date. Times are IST.
+- **Cloud base** on the start screen (presets, the slider, `--clouds=0.5@3500`, lessons and challenges) is the height above the departure airport, as a METAR gives it. The flight adds the airport's elevation, so the Monsoon deck is 1200 ft above Pune or Leh, not below the ground. In flight, `weather/cloud_base_ft` and the F10 slider are above sea level. The temperature setting is the sea-level value.
 
-**Live weather** combines the nearest METAR within 50 km with a forecast for winds aloft. Pune has no METAR, so it uses the forecast alone. Without a connection it uses the last download, then your preset. "Update during flight" refreshes every 15 minutes. Check the sources with `tools/check_live_weather.sh`.
+**Live weather** combines the nearest METAR within 50 km with a forecast for winds aloft. Pune has no METAR, so it uses the forecast alone. Without a connection it uses the last download, then your preset. "Update during flight" refreshes every 15 minutes. Check the sources with `tools/check_live_weather.sh`. Only the observation is read: a TEMPO or BECMG trend, remarks, and weather in the vicinity (VCSH) or recent weather (RERA) do not make rain or storms now. Cloud up to 45,000 ft and sea-level temperatures from −40 to +60 °C are kept, so a cold Leh morning or a high Leh deck stays as reported.
 
 ### Icing and rain
 
@@ -846,7 +866,7 @@ func _physics_process(dt: float) -> void:
 | 60 Hz | `systems/`: `electrical`, `airliner_electrical`, `fuel`, `airliner_fuel`, `airliner_hydraulics`, `apu`, `icing` | They feed the flight model, but change slowly |
 | 60 Hz | `systems/replay.gd` | Samples at 20 Hz and needs a whole number of ticks per sample |
 | 30 Hz | `avionics/nav_radios.gd`, `avionics/gps.gd`; `instruments/`: `adirs`, `air_data_instruments`, `airliner_air_data`, `airliner_engines`, `engine_instruments`, `gyro_instruments`, `magnetic_compass` | Radios and gauges |
-| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
+| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
 | 4 Hz | `avionics/ils_autotune.gd`, `core/logbook_recorder.gd` | |
 | 2 Hz | `instruments/nd_feed.gd`, `systems/airliner_warnings.gd` | Their own half-second timer |
 
@@ -863,6 +883,23 @@ Things to know:
 - **Slow motion below 15 fps.** Godot runs at most 8 physics steps per frame, so a frame longer than 67 ms slows the simulation down. Raising the limit makes a slow machine slower still.
 - **Pause and replay.** `SimHold.active()` is true in both, and stops everything that builds up over time, such as battery charge and gyro drift. `SimHold.paused()` is true only when paused, so gauges keep following a replay.
 - **Parked aircraft.** A braked wheel that stops is pinned in place, so a parked aircraft does not creep down a slope.
+
+### North references
+
+The world has three norths. Use the right one, and convert only at the edges.
+
+| North | Where it is used |
+|---|---|
+| Grid | The world frame: the FDM's heading and track, every ENU bearing, the maps, runways.json `heading_true`, ils.json `course_true` (both are grid azimuths despite their names) |
+| True | Weather: `weather/wind_dir_deg`, `aloft_dir_deg`, METARs, the setup and challenge winds, the start screen's head and cross wind |
+| Magnetic | What the pilot reads and sets: compass, heading indicator, HSI, PFD and ND heading and track, heading bug, FCU heading, OBS, VOR radials, GPS bearing and leg courses, ILS courses, runway headings on the start screen, ATC and ATIS wind |
+
+- `true = grid + convergence`, `magnetic = true - variation` (east positive), so `magnetic = grid + MagField.grid_to_mag_deg()`.
+- Grid north is the north of the one Transverse Mercator projection centred at 18.75 N 73.40 E. Its convergence is about `(lon - 73.40) * sin(lat)`: 0 on 73.40 E, +1.0 deg at Bengaluru, +0.5 at Kochi, +2.3 at Leh.
+- The table is in `core/mag_field.gd` (`MagField`): WMM variation and dip at Mumbai, Pune, Goa, Bengaluru, Kochi, Thiruvananthapuram and Leh, blended between them by inverse-distance weighting. Variation runs from 1.7 W (Thiruvananthapuram) to 2.45 E (Leh), dip from 4 to 53.5 deg.
+- Instruments call `MagField.at(enu)` or `MagField.aircraft_offset()`. The result is cached per 2 km square, so a 30 Hz gauge pays one dictionary lookup.
+- A wind direction becomes a world vector in `Weather._from_dir_to_ned`: grid = true - convergence at the aircraft.
+- A VOR keeps its own declared variation (navaids.json `mag_var_deg`) when the data has one; `mag_off_deg` in the NavDatabase entry is its grid-to-magnetic offset.
 
 ### Flight log
 
@@ -888,7 +925,7 @@ python3 tools/flightlog.py window latest --t0 120 --t1 130 --cols ias,agl,vs,pit
 
 Other commands are `list`, `touchdowns NAME`, `compare NAME1 NAME2` and `cols NAME`. `--dir FOLDER` reads another folder.
 
-- **Columns:** `t ias gs alt agl vs pitch bank hdg trk crab drift along cross gp g thr1 thr2 eng1 eng2 brk pin rin yin wind_kt wind_dir turb`. Units are pilot units. `along` and `cross` are metres from the threshold of the start runway, and `gp` is degrees off the 3° path.
+- **Columns:** `t ias gs alt agl vs pitch bank hdg trk crab drift along cross gp g thr1 thr2 eng1 eng2 brk pin rin yin wind_kt wind_dir turb`. Units are pilot units. `hdg`, `trk` and `wind_dir` are magnetic at the aircraft (logs before December 2026 have grid directions). `along` and `cross` are metres from the threshold of the start runway, and `gp` is degrees off the 3° path.
 - **Events:** `start`, `config`, `warning`, `damage`, `crash`, `failure`, `wheel`, `touchdown`, `bounce`, `stopped`, `step`, `abort`, `result`, `restart`, `pause`, `slowdown`, `truncated`, `end`.
 - **Flags:** `sink_over_hard_landing`, `slip_over_damage_line`, `ias_high_below_500`, `unstable_below_gate`, `item_outside_good_band`, `stop_past_red_line`, `stop_off_runway_end`, `abort_rule`, `damage`, `crash`, `bounce`, `slowdown`, `long_pause`.
 - **Sampling:** up to 10 Hz around touchdown and down to 1 Hz in cruise. A row is written only when something changed, and at least every 5 seconds.
@@ -1169,6 +1206,13 @@ Every aircraft's `preview.jpg` comes from this one tool, so all of them share th
 - `config.json` holds mass, gear springs, friction, surface limits, engine and propeller. `propeller.ct_factor_vs_j` and `cp_factor` affect performance most.
 - `aero.json` holds the aerodynamic tables.
 - Running `tools/06_jsbsim_to_json.py` again overwrites both, so put lasting changes in its `SPECS`.
+- The Cessna's `drag_retune` there replaces JSBSim's c172p drag polar (CDo 0.031, the alpha-drag table × 0.70). The `ct_factor_vs_j` curve makes thrust fall with speed as a fixed-pitch propeller's does. Together they give the book's best-angle and best-rate speeds (62 and 74 KIAS), 730 fpm, 126 KTAS and a ground roll of about 1,000 ft (book 960); `tests/test_fdm_cards.gd` checks each. Static thrust (advance ratio 0) is left as it was: more widens the braked pivot turn while the nose wheel castors too little. The fixed aileron and rudder tabs (`aileron_rigging`, `rudder_rigging`) depend on thrust and drag: solve them again with `tests/debug_rigging.tscn` after a change like this one. `tests/debug_c172_polar.tscn` prints climb rate, thrust, propeller efficiency and every drag term against speed, and `-- --cd0= --kscale= --ctf=` tries values without editing the data.
+- Piston engine friction (`fdm/engine_piston.gd` `friction_shape`) falls with crank speed as a spark-ignition engine's friction mean effective pressure does (Heywood): 1.0 at 2,700 RPM, 0.63 at 700. Power is calibrated at max RPM, so full power is the same. With a constant friction torque the C172's propeller stopped in the book's 68 kt windmilling glide; now it windmills at about 640 RPM (glide 9.1 to 1, the book's) and stops below about 62 kt. The closed-throttle airflow (`closed_frac`, 0.33 of ambient) sets idle at about 570 RPM. Tests: `test_fdm_cards.gd` `test_fdm_glide`, `test_engine_start.gd`.
+- Piston EGT (`_update_temps`): peak rises with power, and either side of peak the EGT falls by a fixed amount per unit of equivalence ratio (400 K rich, 300 K lean). Leaning to the book's 50 °F rich of peak then gives φ about 1.1 and the book's cruise fuel flows within about 5 % ([IM] Fig 5-8). Test: `test_fdm_cards.gd` `test_engine_lean_50f_rich_of_peak`.
+- A320 flaps and slats (`systems/airliner_hydraulics.gd`, `fdm/flight_controls_airliner.gd`): `flaps_rate_factor` follows GREEN + YELLOW and `slats_rate_factor` GREEN + BLUE (1 both, 0.5 one, 0 none); each surface moves at its own rate, and the slat-first / flap-first lead waits only for a surface that can move. Tests: `test_airliner_systems.gd`, `test_a320_surfaces.gd`.
+- Nose wheel `castor_deg` (config.json gear NOSE): the angle the wheel swings to past the pedal range in a braked turn. It sets the tightest turn: the centre sits wheelbase / tan(castor) off the centreline. C172 30°, Caravan 51.5° (the book's 33 ft 8 in wingtip radius; `tests/test_c208_ground_turn.gd`). The C172S battery is 12.75 Ah (`systems.electrical.battery_ah`).
+- The alternate static source reads the cabin, 5 % of the impact pressure below ambient (`systems/pitot_static.gd` `ALT_STATIC_Q_FRAC`): the C172 book's table, ASI 2 to 5 kt high, altimeter 20 to 50 ft high. Test: `test_asi_calibration.gd`.
+- The A320's main gear contacts are at y ±3.795 (a 7.59 m track, Airbus's figure; upstream had 8.65 m). `06_jsbsim_to_json.py a320` no longer reproduces the A320's `config.json` (it has hand edits), so change both by hand.
 - Static friction must not be lower than dynamic friction, and neither may exceed 1.
 - A hard landing on the A320 is softened by `damping_quad_n_s2_per_m2`, which grows with the square of the sink speed, like a real oil strut.
 - A strut's damper works on the wheel's speed into the ground's surface, not its vertical speed (`fdm/gear_ground.gd` `ground_rate`). On a sloping runway the wheels rise or fall with the ground; before 2026-12-20 the dampers took that for the strut extending, and rolling up Leh's 3 % runway the Cessna sank 0.4 m and struck its propeller. Test: `tests/test_gear_slope.gd`.
@@ -1182,7 +1226,7 @@ Two behaviours of the Cessna are intended. It turns left on takeoff, because of 
 |---|---|
 | `limits` | `vne_kias`, `vd_kias`, `vfe_kias` (flap angle and speed pairs), `g_pos`, `g_neg`, stall speeds, `vr_kias`, gauge ranges, `max_crosswind_kt` |
 | `damage` | `hard_landing_ms`, `collapse_ms`, `nose_collapse_ms`, `side_damage_deg`, `side_collapse_deg`, `prop_hubs_m` |
-| `systems` | Battery, alternator, electrical loads, fuel feed, airspeed position error |
+| `systems` | Battery, alternator, electrical loads, fuel feed, airspeed position error (`pitot_static`: `pos_err_kcas` / `pos_err_dkt` flaps up, optional `pos_err_flaps` tables per flap angle, blended between them; the book table is the whole error, angle of attack included) |
 | `performance` | Reference weight, stall and approach speed, landing distance and roll, minimum runway width, safety factor, `source`. Used by challenges |
 | `payload` | Fuel slider, load `stations` and the point masses they fill. `fuel_unit: "kg"` makes the slider total fuel |
 | `cg_envelope` | Weight and balance limits. The A320's is approximate; say so wherever it is shown |
@@ -1194,7 +1238,7 @@ Two behaviours of the Cessna are intended. It turns left on takeoff, because of 
 | | Height | Distance | Speed | Flaps |
 |---|---|---|---|---|
 | C172 | 900 ft | 3 nm | 70 KIAS | 30° |
-| Caravan | 1,300 ft | 4 nm | 90 KIAS | Setting 2 |
+| Caravan | 1,300 ft | 4 nm | 90 KIAS | Setting 1 (TO/APR, 15°) |
 | A320 | 2,200 ft | 7 nm | 160 KIAS | CONF 2 |
 
 Missing values are worked out from the stall speed (`aircraft/air_start.gd`). `cruise_kias` is the speed of a start on a leg of the route.
@@ -1277,7 +1321,8 @@ In `panel.json`, each gauge has a `script` and a `cell` in the grid, or a `rect`
 When `config.json` has flap detents, retractable gear or thrust tables, the aircraft gets extra parts:
 
 - **Surfaces:** each with its own speed and limit, slats, spoilers and speedbrake.
-- **Ground spoilers** deploy when armed, or with reverse selected, and stay out through a bounce.
+- **Ground spoilers** deploy when armed, or with reverse selected, above 72 kt ground speed (`AirlinerControls.GROUND_SPOILER_MPS`; a take-off rejected slower keeps them in, and so the autobrake does not fire), and stay out through a bounce.
+- **Speeds** (`systems/autoflight_speeds.gd`): V2 = 1.16 x Vs1g of the take-off configuration (Airbus performance book: CONF 1+F, 82.4 t, 160 kt); S = 1.22 x the clean Vs1g (Airbus 1.21 to 1.23); F = Vls of one detent less + 5. Bank with protections active is limited to 45° (`fbw_params.gd` roll.limit_prot_deg). The IDGs come on line at 54 % N2.
 - **Speedbrake** retracts at full flaps, at high thrust and in the high angle-of-attack protection. It stays in until the lever has been put back to zero. Full lever: panels 3 and 4 at 40°, panel 2 at 20°; with an autopilot engaged 25° and 12.5° (`speedbrake_max_deg`, `speedbrake_ap_max_deg` in `config.json`, from pilots' accounts, not the FCOM). Ground spoilers: all panels at 50°.
 - **Autobrake** starts 4 seconds (LO) or 2 seconds (MED) after the ground spoilers, and brakes to a full stop. Pedal pressure disarms it.
 - **Reverse** fades as the aircraft slows, from the engine's `reverse_speed_table` (share of reverse thrust against forward ground speed in m/s, ground only; without it reverse keeps its full share). A320: full from 60 kt, 0.12 standing still, none rolling backwards. C208: full from about 30 kt. Standing still, full reverse gives at most a slow powerback of about 2 kt.
@@ -1549,12 +1594,13 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 
 - Each gets a class, such as house, apartment, tower or warehouse, from its tags, or from its size and surroundings if it has none.
 - The class decides height, roof shape and colours. Regional style cards are in `tools/ref/building_styles.json`.
+- Near runways, a height the class invented (no OSM `height` or `building:levels`) is capped under the runway's approach and transitional surfaces, never below one storey (`tools/building/ols.py`, Annex 14 Table 4-1; checks: `tools/test_ols.py`). Tagged heights stay as mapped.
 - 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`.
 - Water tanks and air conditioners appear close up, from Medium.
 
 More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 
-**Trees.** Placed from satellite data, but never on runways, roads, water or buildings. They are hidden above 1,500 m. No tree stands in a runway's strip, end safety area or approach surface at any airport, and none whose top pierces the approach surface (Annex 14 sizes, smaller for runways under 1,200 m; `world/tree_clear.gd`). Ground cover keeps only the narrow runway ribbon.
+**Trees.** Placed from satellite data, but never on runways, roads, water or buildings. They are hidden above 1,500 m. No tree stands in a runway's strip, end safety area or approach surface at any airport, and none whose top pierces the approach or transitional surface (Annex 14 sizes, smaller for runways under 1,200 m; `world/tree_clear.gd`). Ground cover keeps only the narrow runway ribbon.
 
 - The species depends on region, height and land type: forest, coconut palm, acacia scrub, casuarina, village trees.
 - Near trees are 3D models. Far ones are flat pictures made at startup (`world/tree_atlas.gd`).
@@ -1568,6 +1614,11 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Runways.** Markings follow ICAO Annex 14. The worn surface is painted once into a texture when you come within 15 km, and freed beyond 20 km. The meshes are built per airport, only for airports near enough to see. Anything that needs runway data must read `AirportBuilder.data`, which is always complete.
 
 **Airport lights.** Edge, centre line, approach and taxiway lights, PAPI and stop bars, built within 25 km. Apron floodlights are real lights near the camera and cheaper light volumes farther away. Jet bridges are lit at night.
+
+- At the 15 eAIP aerodromes the lights follow AD 2.14 / 2.15 (the `lights` of each end in `tools/ref/aerodromes_aip.json`): approach type (`cat2`, `cat1`, `sals`, `none`) and `approach_m`, PAPI side (`left`, `right`, `both`, `none`), `papi_deg` and, at VABB, `papi_m`; `centre_m` or `centreline: false`; `tdz`; `wing`; `stopway` (red stopway lights beyond that end, VAPO); an end with `edge_m` 0, no threshold, approach or PAPI is dark. Juhu (VAJJ) and Shirdi (VOSH) are unlit, as published.
+- The aerodrome facts (`beacon` {fpm, colours} or null, `ldi` landing T, `wdi_lit`) go to the `aerodromes` key of `runways.json`. Beacons flash at the published rate (white only at VOSR). A lit landing T is drawn where the AIP gives its place (VOCI, VOCL, VAKP); windsocks are floodlit at VOCI, VOGA and VOGO. An airport whose OSM data maps no windsock gets one beside its longest runway (`tools/airport/windsock_fill.py`, step 13).
+- Without AIP facts the old rules apply: approach lights on ILS ends (CAT I, 900 m) and on runways of 1,200 m or more (420 m), PAPI on the left at 3°.
+- Checks: the `test_aip_lights` and `test_aip_runway_data` suites, `tools/test_windsock_fill.py`.
 
 **Ground particles.** Spray and rooster tails from wheels on a wet runway, rain splashes, spray blown by the engines, and dust on dry grass. Low shows only rain rings. The counts are in `world/ground_fx_quality.gd`. There is no particle collision, because it costs too much and Compatibility lacks it.
 

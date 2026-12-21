@@ -62,7 +62,7 @@ func _init(nav_db: NavDatabase, east: float, north: float, alt_m: float, heading
 	for k in ["failures/ap", "failures/ahrs", "failures/trim"]:
 		Props.set_v(k, false)
 	Props.set_v("controls/g1000/cdi_src", int(o.get("cdi_src", 0)))
-	Props.set_v("controls/g1000/hdg_bug_deg", fposmod(heading_deg - Gfc700Inputs.VAR_DEG, 360.0))
+	Props.set_v("controls/g1000/hdg_bug_deg", MagField.mag_from_grid(heading_deg, Vector2(east, north)))
 	Props.set_v("controls/g1000/alt_sel_ft", roundf(alt_m / FT / 100.0) * 100.0)
 	Props.set_v("controls/gps/target", "")
 	Props.set_v("controls/gps/route_next", [])

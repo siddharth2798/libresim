@@ -40,11 +40,11 @@
 		"vacate": {"*": "Vacate runway, contact {fac2} {freq}, {callsign}"},
 		"vacate_nofreq": {"*": "Vacating runway, will taxi to the apron, {callsign}"},
 		"taxi_stand": {"*": "Taxi to the apron{opt_via}, {callsign}"},
-		"depart_vfr": {"*": "Frequency change approved, squawk VFR, {callsign}"}
+		"depart_vfr": {"*": "Frequency change approved, {callsign}"}
 	},
 	"controller": {
 		"atis": {
-			"ATIS": "{apt} information {info}. Runway {rwy} in use. Wind {wind}. Visibility {vis}. {opt_wx}{clouds}. Temperature {temp}{opt_dew}. QNH {qnh}. Acknowledge information {info} on first contact.",
+			"ATIS": "{apt} information {info}, time {obs}. Runway {rwy} in use. Wind {wind}. Visibility {vis}. {opt_wx}{clouds}. Temperature {temp}{opt_dew}. QNH {qnh}. Transition level {tl}. Acknowledge information {info} on first contact.",
 			"*": "{callsign}, runway {rwy} in use, wind {wind}, visibility {vis}, {opt_wx}{clouds}, temperature {temp}{opt_dew}, QNH {qnh}."
 		},
 		"clearance": {"*": "{callsign}, cleared VFR, {opt_route}departure runway {rwy}, climb not above {alt_limit} feet, squawk {squawk}, QNH {qnh}."},
@@ -56,7 +56,7 @@
 		"ready_far": {"*": "{callsign}, continue taxi to the holding point runway {rwy} and report ready."},
 		"lineup": {"*": "{callsign}, line up runway {rwy} and wait."},
 		"takeoff_clear": {"*": "{callsign}, wind {wind}, runway {rwy}, cleared for takeoff."},
-		"depart_vfr": {"*": "{callsign}, frequency change approved, squawk VFR."},
+		"depart_vfr": {"*": "{callsign}, frequency change approved."},
 		"inbound_join": {"*": "{callsign}, runway {rwy} in use, QNH {qnh}, {join}, report final."},
 		"inbound_join_ho": {"*": "{callsign}, runway {rwy} in use, QNH {qnh}, {join}, contact {fac2} {freq}."},
 		"report_final": {"*": "{callsign}, report final runway {rwy}."},

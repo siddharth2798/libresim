@@ -2,9 +2,9 @@
 // Per instance (see world/light_set.gd):
 //   COLOR.rgb  light colour, COLOR.a size scale
 //   CUSTOM.xy  beam direction in render x/z (0,0 = omnidirectional)
-//   CUSTOM.z   lobe exponent + spill fraction (negative = bidirectional)
+//   CUSTOM.z   lobe exponent + spill fraction (negative = bidirectional); rotating beacons: turns a minute (0 = 12)
 //   CUSTOM.w   mode: 0 steady, 1+phase sequenced flasher (2 Hz), 2+phase wig-wag (1 Hz),
-//              3+phase rotating beacon (12 rpm), 10+angle PAPI unit (white above angle, red below)
+//              3+phase rotating beacon, 10+angle PAPI unit (white above angle, red below)
 // The quad keeps a minimum pixel size, grows with distance up to a cap, and is drawn
 // at the depth of its centre (pulled toward the camera) so coarse terrain LODs and the
 // ground under a light never clip half of its glow.
@@ -47,7 +47,8 @@ void vertex() {
 		float el = degrees(asin(clamp(to_cam.y / dist, -1.0, 1.0)));
 		col = mix(PAPI_RED, PAPI_WHITE, smoothstep(m - 10.0 - 0.03, m - 10.0 + 0.03, el));
 	} else if (m >= 3.0) {
-		float a = TIME * 1.2566 + fract(m) * 6.2832;  // 12 rpm
+		float rpm = INSTANCE_CUSTOM.z > 0.5 ? INSTANCE_CUSTOM.z : 12.0;  // LightSet.set_spin (AD 2.15 rate)
+		float a = TIME * rpm * 0.10472 + fract(m) * 6.2832;
 		float c = dot(vec2(sin(a), cos(a)), h);
 		k = pow(max(c, 0.0), 24.0) * 1.6 + 0.02;
 	} else if (m >= 2.0) {

@@ -4,10 +4,9 @@ extends Node
 ## (specific force), so in turns and accelerations it reads the Earth's field
 ## projected onto a tilted plane -> real northerly-turning and acceleration
 ## errors. Card motion is a damped 2nd-order system (overshoot / swing).
-## Local field near Mumbai/Pune (WMM ~2025): declination ~ -0.3 deg, dip ~ +26 deg.
+## The field is the local one at the aircraft (core/mag_field.gd: variation and dip by position, plus the grid
+## convergence, since the FDM's north is grid north): Mumbai about 0 deg / 28 deg dip, Kochi 1.5 W / 8, Leh 2.45 E / 53.5.
 
-const DECLINATION := deg_to_rad(-0.3)
-const DIP := deg_to_rad(26.0)
 const WN := 2.5   # rad/s card natural frequency
 const ZETA := 0.45
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
@@ -34,8 +33,11 @@ func update(dt: float) -> void:
 	var r_bn := Basis(fdm.q)
 	var sf := r_bn * fdm.accel_b
 	var up := sf.normalized() if sf.length() > 1.0 else Vector3(0, 0, -1)  # NED "up" seen by the float
-	# Earth field (NED): north-ish horizontal + downward dip component
-	var b := Vector3(cos(DIP) * cos(DECLINATION), cos(DIP) * sin(DECLINATION), sin(DIP))
+	# Earth field (NED, grid axes): magnetic north lies at grid azimuth -(grid -> magnetic offset), dipping down
+	var f := MagField.at(_pos())
+	var decl := deg_to_rad(f.x - f.y)
+	var dip := deg_to_rad(f.z)
+	var b := Vector3(cos(dip) * cos(decl), cos(dip) * sin(decl), sin(dip))
 	var b_plane := b - up * b.dot(up)  # field in the card plane
 	var nose := r_bn * Vector3(1, 0, 0)
 	var nose_plane := nose - up * nose.dot(up)
@@ -51,5 +53,11 @@ func update(dt: float) -> void:
 
 func settle() -> void:
 	if fdm:
-		_card = fposmod(fdm.euler().z - DECLINATION, TAU)
+		_card = fposmod(fdm.euler().z + deg_to_rad(MagField.grid_to_mag_at(_pos())), TAU)
 		_rate = 0.0
+
+
+## The aircraft's world position (ENU metres, east and north).
+func _pos() -> Vector2:
+	var p: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)
+	return Vector2(p.x, p.y)

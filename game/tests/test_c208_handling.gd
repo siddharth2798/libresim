@@ -16,7 +16,7 @@ const W_LB := 8807.0
 ## roll rate as pb/2V, and the largest adverse sideslip in the first 3 s (deg, + = nose away from the roll).
 ## coordinated: the rudder follows the sideslip; otherwise it stays where the bank hold left it.
 static func roll(kias: float, flaps: int, full_power: bool, dir: float, coordinated: bool) -> Dictionary:
-	var r := C208Rig.new()
+	var r := C208Rig.new(C208Rig.MTOW_KG, 0.37, true)  # flap detents 0 / 10 / 20 / 30 (the POH's, where it was flown)
 	var f := r.f
 	r.airborne(6000.0 * FT, kias, flaps)
 	if full_power:
@@ -102,7 +102,7 @@ func test_c208_roll_little_adverse_yaw() -> String:
 
 ## Elevator (deg, + trailing edge down) trimmed level at `kcas` with `flaps`.
 static func trim_elevator(kcas: float, flaps: int) -> float:
-	var r := C208Rig.new()
+	var r := C208Rig.new(C208Rig.MTOW_KG, 0.37, true)
 	r.airborne(5000.0 * FT, kcas, flaps)
 	return rad_to_deg(r.f.fcs.elevator)
 
@@ -118,7 +118,7 @@ func test_c208_flap_trim_change() -> String:
 		print("    100 KCAS: trimmed elevator flaps %d - flaps 0 = %+.2f deg (limit %.1f)" % [c[0] * 10, d, c[1]])
 		if absf(d) > c[1]:
 			return "flaps %d moved the trimmed elevator %.2f deg" % [c[0] * 10, d]
-	var r := C208Rig.new()
+	var r := C208Rig.new(C208Rig.MTOW_KG, 0.37, true)
 	var f := r.f
 	r.airborne(5000.0 * FT, 110.0, 0)
 	r.h.mode = "none"
@@ -135,7 +135,7 @@ func test_c208_flap_trim_change() -> String:
 
 ## Average stick (fcs.pitch, + back) holding `kcas` by pitch at a fixed throttle, over the last 10 s of 40.
 static func stick_for_speed(kcas: float, flaps: int, throttle: float) -> float:
-	var r := C208Rig.new()
+	var r := C208Rig.new(C208Rig.MTOW_KG, 0.37, true)
 	r.airborne(5000.0 * FT, kcas, flaps)
 	r.f.engine.throttle = throttle
 	r.h.mode = "speed"
@@ -170,7 +170,7 @@ func test_c208_power_trim_change_small() -> String:
 ## Turbines). The sim: about 4.8 s (from LOW IDLE, a ground setting, 5.1 s). A guard, unchanged by the handling work.
 func test_c208_spool_up_time() -> String:
 	var r := C208Rig.new()
-	r.airborne(3000.0 * FT, 85.0, 3)
+	r.airborne(3000.0 * FT, 85.0, 2)  # FULL
 	r.h.mode = "speed"
 	r.h.target_cas = 85.0 * KT
 	r.engine().condition = 2.0

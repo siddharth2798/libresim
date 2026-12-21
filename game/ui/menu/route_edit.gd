@@ -81,9 +81,9 @@ static func legs(setup: Dictionary, d: NavDatabase, tas_kt: float) -> Array:
 	return out
 
 
-## Magnetic course (deg 0..360) from a to b, with the variation the GPS uses.
+## Magnetic course (deg 0..360) from a to b, with the field at a, as the GPS gives it (core/mag_field.gd).
 static func course_mag(a: Vector2, b: Vector2) -> float:
-	return fposmod(RoutePlan.bearing_deg(a, b) - Gps.VAR_DEG, 360.0)
+	return MagField.mag_from_grid(RoutePlan.bearing_deg(a, b), a)
 
 
 ## Planned altitude of the leg that ends at wps[wp]; the leg into the destination (wp < 0) flies the last waypoint's.

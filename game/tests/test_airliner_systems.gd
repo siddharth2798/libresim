@@ -210,6 +210,10 @@ func test_airliner_hyd_ptu_and_failures() -> String:
 		Props.set_v("failures/hyd_Y", true)
 		F.run([h], 15.0, 0.05)
 		var gy_fail: bool = not Props.get_b("systems/hydraulics/antiskid") and not Props.get_b("systems/hydraulics/nws_ok") and Props.get_b("systems/hydraulics/flaps_ok")
+		# A320-1: flaps GREEN + YELLOW, slats GREEN + BLUE (NTSB AAR-10/03 §1.6.5): with G and Y lost the flaps stop, the
+		# slats run at half speed on BLUE (before: both on "G or B", at full speed on BLUE alone)
+		var gy_rates := [Props.get_f("systems/hydraulics/flaps_rate_factor"), Props.get_f("systems/hydraulics/slats_rate_factor")]
+		var gy_surfaces: bool = gy_rates == [0.0, 0.5]
 		Props.set_v("failures/hyd_B", true)
 		F.run([h], 15.0, 0.05)
 		var all_fail: bool = not Props.get_b("systems/hydraulics/flaps_ok") and Props.get_f("systems/hydraulics/flaps_rate_factor") == 0.0 and Props.get_b("hyd/low_b")
@@ -221,7 +225,9 @@ func test_airliner_hyd_ptu_and_failures() -> String:
 		if not g_fail:
 			return "hyd_G failure: GREEN lost, YELLOW and the flags that follow (%.0f psi)" % h.psi.green
 		if not gy_fail:
-			return "GREEN + YELLOW lost: no anti-skid / nose wheel steering, flaps on BLUE"
+			return "GREEN + YELLOW lost: no anti-skid / nose wheel steering, slats on BLUE"
+		if not gy_surfaces:
+			return "GREEN + YELLOW lost: flap rate %.2f (want 0), slat rate %.2f (want 0.5)" % gy_rates
 		if not all_fail:
 			return "all three systems lost: no flaps"
 		return "")

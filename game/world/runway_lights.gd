@@ -30,6 +30,7 @@ var mats := {}
 var _airports := {}  # icao -> {center, runways, taxiways}
 var _ils: Array = []
 var _ops := {}
+var _aero := {}  # icao -> AD 2.15 facts (runways.json "aerodromes")
 var _built := {}  # icao -> AirportLights
 var _timer := 0.0
 var _lamps: ApronLamps
@@ -66,7 +67,9 @@ func build(data: Dictionary, t: TerrainQuadtree) -> void:
 	_beacon = AirportBeacon.new()
 	_beacon.name = "Beacons"
 	add_child(_beacon)
-	_beacon.setup(_beacon_sites(), _h, mats.beacon)
+	var ae = data.get("aerodromes", {})  # AD 2.15 facts (tools/09_runways.py); older data: none
+	_aero = ae if ae is Dictionary else {}
+	_beacon.setup(beacon_sites(_airports, _ops, _aero), _h, mats.beacon)
 	FloatingOrigin.shifted.connect(func(_d): _reposition())
 
 
@@ -106,20 +109,26 @@ func _assign_taxiways(taxiways: Array) -> void:
 			_airports[best].taxiways.append(tw)
 
 
-## Beacon sites: the control tower, else 300 m off the runway midpoint (lit airports only).
-func _beacon_sites() -> Array:
+## Beacon sites [icao, ENU, flashes a minute, colours]: the control tower, else 300 m off the runway midpoint. Where AD 2.15
+## gives the beacon (runways.json "aerodromes": VOSH has one over unlit runways, VAJJ none), as it says; elsewhere at
+## lit airports, white / green at AirportBeacon.FPM.
+static func beacon_sites(airports: Dictionary, ops: Dictionary, aerodromes: Dictionary) -> Array:
 	var out := []
-	for icao in _airports:
-		var a: Dictionary = _airports[icao]
-		if not a.runways.any(func(rw): return AirportLights.is_lit(icao, rw)):
+	for icao in airports:
+		var a: Dictionary = airports[icao]
+		var facts: Dictionary = aerodromes.get(icao, {})
+		var b = facts.get("beacon", {})
+		if b == null or (not facts.has("beacon") and not a.runways.any(func(rw): return AirportLights.is_lit(icao, rw))):
 			continue
-		var towers: Array = _ops.get(icao, {}).get("towers", [])
+		var site := []
+		var towers: Array = ops.get(icao, {}).get("towers", [])
 		if not towers.is_empty():
-			out.append([icao, Vector2(towers[0].x, towers[0].y)])
+			site = [icao, Vector2(towers[0].x, towers[0].y)]
 		else:
 			var rw: Dictionary = a.runways[0]
 			var u := Vector2(rw.ends[1].x - rw.ends[0].x, rw.ends[1].y - rw.ends[0].y).normalized()
-			out.append([icao, a.center + Vector2(u.y, -u.x) * 300.0])
+			site = [icao, a.center + Vector2(u.y, -u.x) * 300.0]
+		out.append(site + [float(b.get("fpm", AirportBeacon.FPM)), str(b.get("colours", "wg"))])
 	return out
 
 
@@ -212,7 +221,7 @@ func _update_built(c: Vector2) -> void:
 			var t0 := Time.get_ticks_usec()
 			var al := AirportLights.new()
 			var a: Dictionary = _airports[icao]
-			add_child(al.build(icao, a.runways, a.taxiways, _ils, _ops.get(icao, {}), _h, mats))
+			add_child(al.build(icao, a.runways, a.taxiways, _ils, _ops.get(icao, {}), _h, mats, _aero.get(icao, {})))
 			_built[icao] = al
 			_reposition()
 			if _debug:

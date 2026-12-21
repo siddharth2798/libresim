@@ -96,6 +96,43 @@ func test_outside_drag_orbits_and_wheel_zooms() -> String:
 	return err
 
 
+## Chase view look-around: a right drag turns the camera's head (drag right looks right, drag up looks up) and leaves the
+## orbit alone; it used to orbit like the left button. The tilt stops short of straight up; a left drag still orbits; a
+## double-click puts the head back on the aircraft. With no look-around the chase camera points as before.
+func test_chase_right_drag_looks_around() -> String:
+	var cam := CameraRig.new()
+	cam.mode = CameraRig.Mode.CHASE
+	cam._cams["chase"] = [20.0, 4.0, 4.0]
+	var err := ""
+	cam._unhandled_input(_press(MOUSE_BUTTON_RIGHT))
+	cam._unhandled_input(_motion(Vector2(100, -50), Vector2(50, -25), MOUSE_BUTTON_MASK_RIGHT))
+	if cam._look != Vector2.ZERO:
+		err = "a right drag in chase view should look around, not orbit: look %s" % cam._look
+	if err == "" and (not is_equal_approx(cam._chase_head.x, -0.4) or not is_equal_approx(cam._chase_head.y, 0.2)):
+		err = "100 x -50 screen px should turn the head 0.4 rad right and 0.2 rad up, got %s" % cam._chase_head
+	var b := Basis.looking_at(Vector3(0, -0.2, -1))  # a chase camera's aim at the aircraft
+	var fwd := CameraOrbit.turn_head(b, cam._chase_head) * Vector3.FORWARD
+	if err == "" and (fwd.dot(b.x) <= 0.0 or fwd.dot(Vector3.UP) <= (b * Vector3.FORWARD).dot(Vector3.UP)):
+		err = "the turned view should point right of and above the aircraft: %s" % fwd
+	if err == "" and not CameraOrbit.turn_head(b, Vector2.ZERO).is_equal_approx(b):
+		err = "with no look-around the chase camera should point as before"
+	cam._unhandled_input(_motion(Vector2(0, -9000), Vector2(0, -4500), MOUSE_BUTTON_MASK_RIGHT))
+	if err == "" and absf(cam._chase_head.y - CameraOrbit.HEAD_PITCH) > 1e-6:
+		err = "the tilt should stop at HEAD_PITCH: %s" % cam._chase_head
+	cam._unhandled_input(_press(MOUSE_BUTTON_RIGHT, false))
+	var head := cam._chase_head
+	cam._unhandled_input(_press(MOUSE_BUTTON_LEFT))
+	cam._unhandled_input(_motion(Vector2(60, 0), Vector2(60, 0)))
+	if err == "" and (cam._chase_head != head or is_zero_approx(cam._look.x)):
+		err = "a left drag should still orbit and keep the look-around: look %s head %s" % [cam._look, cam._chase_head]
+	cam._unhandled_input(_press(MOUSE_BUTTON_LEFT, false))
+	cam._unhandled_input(_press(MOUSE_BUTTON_LEFT, true, true))
+	if err == "" and cam._chase_head != Vector2.ZERO:
+		err = "a double-click should bring the view back to the aircraft"
+	cam.free()
+	return err
+
+
 func test_trackpad_scroll_and_pinch_zoom_the_cockpit() -> String:
 	var cam := CameraRig.new()
 	cam.mode = CameraRig.Mode.COCKPIT

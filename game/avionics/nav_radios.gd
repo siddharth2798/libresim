@@ -86,7 +86,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 			var dist := Vector2(p.x, p.y).distance_to(Vector2(s.x, s.y))
 			var horizon := 1.23 * (sqrt(maxf(p.z / FT, 1.0)) + sqrt(maxf(s.h / FT, 1.0))) * NM
 			if dist < minf(horizon, 130.0 * NM) and _line_of_sight(s.ident, sp, p, refresh):
-				var brg_from := fposmod(rad_to_deg(atan2(p.x - s.x, p.y - s.y)) - s.var_deg, 360.0)  # magnetic radial
+				var brg_from := fposmod(rad_to_deg(atan2(p.x - s.x, p.y - s.y)) + NavDatabase.vor_off(s), 360.0)  # magnetic radial
 				var diff := wrapf(brg_from - obs, -180.0, 180.0)
 				var from := absf(diff) < 90.0
 				var err := diff if from else wrapf(diff - 180.0, -180.0, 180.0)
@@ -107,7 +107,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 			var dist2 := Vector2(p.x, p.y).distance_to(Vector2(loc.x, loc.y))
 			var to_loc := fposmod(rad_to_deg(atan2(loc.x - p.x, loc.y - p.y)), 360.0)
 			var err2 := wrapf(to_loc - s.course_true, -180.0, 180.0)  # + = aircraft left of course
-			if dist2 < 18.0 * NM and absf(err2) < 35.0 and _line_of_sight(s.ident, lp, p, refresh):
+			if loc_covered(dist2, err2) and _line_of_sight(s.ident, lp, p, refresh):
 				var width := clampf(rad_to_deg(atan2(105.0, dist2)), 1.5, 3.0)  # 700 ft course sector
 				out.cdi_raw = clampf(err2 / width, -RAW_MAX, RAW_MAX)
 				out.cdi = clampf(out.cdi_raw, -1.0, 1.0)
@@ -127,6 +127,13 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 		out.dme_nm = -1.0
 	for k in out:
 		Props.set_v(pre + k, out[k])
+
+
+## Localizer coverage (F-14, ICAO Annex 10 Vol I 3.1.3.3): 25 NM within 10 deg of the course, 17 NM from 10 to 35 deg
+## (before: 18 NM anywhere within 35 deg). `dist_m` from the antenna, `off_deg` off the inbound course.
+static func loc_covered(dist_m: float, off_deg: float) -> bool:
+	var off := absf(off_deg)
+	return off < 35.0 and dist_m < (25.0 if off <= 10.0 else 17.0) * NM
 
 
 ## Is `p` on the approach side of the glide slope antenna `g` (ahead of it along the inbound course)? The transmitter radiates

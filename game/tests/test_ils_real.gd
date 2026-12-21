@@ -45,23 +45,33 @@ func test_footer_note_only_while_a_simulated_ils_exists() -> String:
 	return ""
 
 
+## Annex 14 5.2.6: touchdown-zone paint is required at a precision (ILS) end and recommended on non-precision runways of code
+## 3 and 4 (1200 m and more), so the 3000 m runway is painted at both ends; the lights stay at the ILS end. A 1000 m runway
+## without an ILS has none (before, every end without an ILS was left bare).
 func test_one_ended_ils_gives_precision_paint_and_lights_at_that_end_only() -> String:
 	var l := RunwayMarkings.lights_from_ils(RWY, [{"airport": "TEST", "runway": "09"}, {"airport": "OTHER", "runway": "27"}])
-	if l.tdz != [true, false] or not l.centreline:
-		return "lights %s, want TDZ at 09 only" % [l]
+	if l.tdz != [true, true] or not l.centreline:
+		return "lights %s, want TDZ paint at both ends of a code 4 runway" % [l]
 	var u := RunwayMarkings.uniforms(RWY, l)
 	var full: int = RunwayMarkings.uniforms(RWY).tdz_bits
-	if u.tdz_bits != full or u.tdz_bits_b != 0:
-		return "TDZ paint bits %d / %d, want %d at 09 and none at 27" % [u.tdz_bits, u.tdz_bits_b, full]
+	if u.tdz_bits != full or u.tdz_bits_b == 0:
+		return "TDZ paint bits %d / %d, want %d at 09 and paint at 27" % [u.tdz_bits, u.tdz_bits_b, full]
 	if u.tdz_lights != Vector2(1.0, 0.0):
 		return "TDZ light fittings %s, want (1, 0)" % [u.tdz_lights]
 	var both := RunwayMarkings.uniforms(RWY, RunwayMarkings.lights_from_ils(RWY, [{"airport": "TEST", "runway": "09"}, {"airport": "TEST", "runway": "27"}]))
-	if both.tdz_bits != full or both.tdz_bits_b != full:
+	if both.tdz_bits != full or both.tdz_bits_b == 0:
 		return "an ILS at both ends paints both"
 	var none := RunwayMarkings.uniforms(RWY, RunwayMarkings.lights_from_ils(RWY, [{"airport": "OTHER", "runway": "09"}]))
-	if none.tdz_bits != 0 or none.tdz_bits_b != 0 or none.tdz_lights != Vector2.ZERO:
-		return "a runway with no ILS is non-precision: no TDZ bars or fittings"
-	if not RunwayMarkings.lights_from_ils(RWY, []).is_empty() or RunwayMarkings.uniforms(RWY).tdz_bits_b != -1:
+	if none.tdz_bits == 0 or none.tdz_lights != Vector2.ZERO:
+		return "a code 4 runway with no ILS: TDZ paint (A14 5.2.6.2) but no fittings"
+	var short := RWY.duplicate(true)
+	short.length = 1000.0
+	short.ends[1].x = 1000.0
+	var bare := RunwayMarkings.uniforms(short, RunwayMarkings.lights_from_ils(short, [{"airport": "OTHER", "runway": "09"}]))
+	if bare.tdz_bits != 0 or bare.tdz_bits_b != 0:
+		return "a 1000 m runway without an ILS (code 2) gets no TDZ paint"
+	var no_ils := RunwayMarkings.lights_from_ils(RWY, [])  # may still carry AIP facts (aim_m), never ILS ends
+	if no_ils.has("tdz") or no_ils.has("centreline") or RunwayMarkings.uniforms(RWY, no_ils).tdz_bits_b != -1:
 		return "without ils.json the legacy length-based look stays (tdz_bits_b -1)"
 	return ""
 

@@ -132,7 +132,7 @@ func _process(dt: float) -> void:
 	var ias := float(Units.shown_kt(Units.mps_to_kt(p.get_f("fdm/cas_mps"))))
 	var alt := Units.m_to_ft(p.get_f("fdm/alt_m"))
 	var vs := Units.mps_to_fpm(p.get_f("fdm/vs_mps"))
-	var hdg := rad_to_deg(p.get_f("fdm/heading_rad"))
+	var hdg := rad_to_deg(p.get_f("fdm/heading_rad")) + MagField.aircraft_offset()  # magnetic, as the compass
 	if style == "Pill":
 		pill.show_text(DataPill.text(ias, alt, hdg, vs, agl, p.get_b("fdm/wow")))
 		place(pill, get_viewport_rect().size)

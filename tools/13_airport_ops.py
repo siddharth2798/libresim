@@ -16,7 +16,8 @@ Per airport (nearest OurAirports airport within 6 km), in world metres (x east, 
               ways, with the movable bridge of each from airport/jetway_net.py
   jetlinks:   [{a, b}] fixed corridors from the terminal wall to the rotundas (airport/jetway_net.py)
   holds:      [{x, y}] aeroway=holding_position nodes
-  windsocks, towers: [{x, y}]
+  windsocks, towers: [{x, y}]  (windsocks: OSM aeroway=windsock; airports with none get one beside their
+              longest runway, src "fill": airport/windsock_fill.py)
   taxi:       {nodes: {id: [x, y]}, edges: [[id_a, id_b, ref, width_m, kind]]} from
               aeroway=taxiway/taxilane/runway ways (shared OSM nodes = junctions); kind
               "parking_position" = stand lines and lead-ins of derived stands.
@@ -36,6 +37,7 @@ from airport import jetway_footprints as JF
 from airport import jetway_net as JN
 import osm_regions as R
 from airport import stand_aim as SA
+from airport import windsock_fill as WF
 
 KEYS = ("aeroway",)
 LINK_KINDS = {"taxiway", "taxilane", "runway", "parking_position"}
@@ -206,6 +208,7 @@ def finish(out, airports, osm_ways, nearest_airport):
     synth_ga_stands(out, sites, aprons, nearest_airport, had_osm)
     JN.apply(out, JF.polys_of)  # movable bridges vs fixed links of the jet-bridge networks
     SA.aim(out)  # OSM jetbridge stands whose left door no bridge can reach
+    print("windsocks added where OSM maps none:", WF.add_missing(out))  # A14 5.1.1.1 (airport/windsock_fill.py)
     (c.OUT / "airport_ops.json").write_text(json.dumps(out))
     for apt, A in sorted(out.items(), key=lambda kv: -len(kv[1]["stands"])):
         src = defaultdict(int)

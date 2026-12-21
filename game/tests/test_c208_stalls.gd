@@ -23,7 +23,7 @@ static func _check(name: String, got: float, want: float, tol: float) -> String:
 ## post_stall false: aero_extra.json's post_stall section left out (the tables alone, clamped past the stall).
 ## Returns {vs (KCAS), warn (KCAS where the stall warning came on), bank_dev (deg, the largest), alpha (deg at the end)}.
 static func fly_stall(flaps: int, bank_deg: float, rudder := NAN, post_stall := true, trace := false) -> Dictionary:
-	var r := C208Rig.new(8750.0 * LB, 0.403)
+	var r := C208Rig.new(8750.0 * LB, 0.403, true)  # the POH's detents: its stalls are at 0 / 10 / 20 / 30 deg
 	if not post_stall:
 		r.f.aero.aero_extra.post_stall = {}
 	var f := r.f

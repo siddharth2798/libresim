@@ -75,7 +75,7 @@ func refresh(flight: Node) -> void:
 	_vals["ALTITUDE"].text = "%d ft" % (roundi(Units.m_to_ft(Props.get_f("fdm/alt_m")) / 10.0) * 10)
 	_vals["HEIGHT"].text = "On the ground" if Props.get_b("fdm/wow") else "%d ft AGL" % (roundi(agl / 10.0) * 10)
 	_vals["AIRSPEED"].text = "%d kt" % roundi(Units.mps_to_kt(Props.get_f("fdm/cas_mps")))
-	_vals["HEADING"].text = "%03d°" % (roundi(rad_to_deg(Props.get_f("fdm/heading_rad")) + 360.0) % 360)
+	_vals["HEADING"].text = "%03d°" % (roundi(rad_to_deg(Props.get_f("fdm/heading_rad")) + MagField.aircraft_offset() + 360.0) % 360)  # magnetic
 	var kt := Props.get_f("weather/wind_kt")
 	_vals["WIND"].text = "Calm" if kt < 1.0 else "%03d° / %d kt" % [roundi(Props.get_f("weather/wind_dir_deg")) % 360, roundi(kt)]
 	_vals["VISIBILITY"].text = "%.0f km" % (Props.get_f("weather/visibility_m") / 1000.0)

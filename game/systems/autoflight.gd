@@ -117,7 +117,7 @@ func _sync_fcu() -> void:
 	if l.writes.has("vs_mgd"):  # V/S took over: managed vertical guidance is over (no dot in the ALT window)
 		Props.set_v("controls/fcu/vs_managed", bool(l.writes.vs_mgd))
 	if l.writes.has("hdg"):
-		Props.set_v("controls/fcu/hdg_deg", fposmod(roundf(rad_to_deg(l.writes.hdg) - AfInputs.VAR_DEG), 360.0))
+		Props.set_v("controls/fcu/hdg_deg", fposmod(roundf(rad_to_deg(l.writes.hdg) + inp.mag_off), 360.0))
 	if l.writes.has("vs"):
 		Props.set_v("controls/fcu/vs_fpm", roundf(Units.mps_to_fpm(l.writes.vs) / 100.0) * 100.0)
 

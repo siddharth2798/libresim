@@ -21,7 +21,7 @@ func test_node_tunes_the_arrival_ils() -> String:
 		return "%s %s: NAV2 %s ident %s" % [s.airport, s.runway, mhz(), Props.get_v("avionics/ils_auto/ident")]
 	if not Props.get_b("avionics/ils_auto/active") or Props.get_b("avionics/ils_auto/manual"):
 		return "the tuning should show as active, not manual"
-	if absf(wrapf(Props.get_f("controls/nav2/obs_deg") - (float(s.course_true) + 0.3), -180.0, 180.0)) > 0.3:
+	if absf(wrapf(Props.get_f("controls/nav2/obs_deg") - NavDatabase.ils_course_mag(s), -180.0, 180.0)) > 0.01:  # magnetic
 		return "the course follows: %s" % Props.get_f("controls/nav2/obs_deg")
 	var labels := PfdIls.tuned_labels()
 	if labels != [str(s.ident), "%.2f" % float(s.mhz)]:

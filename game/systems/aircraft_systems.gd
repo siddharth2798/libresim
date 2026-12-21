@@ -32,6 +32,7 @@ func build() -> Array:
 	if def == null:
 		def = AircraftDef.current()
 	_autopilot()
+	_cas_aural()
 	if profile_of(def) != "airliner":
 		return parts
 	var parent := get_parent()
@@ -74,3 +75,13 @@ func _autopilot() -> void:
 	ap.name = "Gfc700"
 	add_child(ap)
 	parts.append(ap)
+
+
+## aircraft.json "systems.cas_aural": true adds the G1000 alert chimes (systems/cas_aural.gd).
+func _cas_aural() -> void:
+	if not bool(def.section("systems").get("cas_aural", false)) or get_node_or_null("CasAural") != null:
+		return
+	var cas := CasAural.new()
+	cas.name = "CasAural"
+	add_child(cas)
+	parts.append(cas)

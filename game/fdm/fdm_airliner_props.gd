@@ -19,6 +19,8 @@ static func read(f: FDM) -> void:
 		c.ap_engaged = Props.get_b("ap/ap1") or Props.get_b("ap/ap2")
 		c.landing_light_l = 1.0 if Props.get_b("controls/lights/landing") else 0.0
 		c.landing_light_r = c.landing_light_l
+		c.flap_rate_factor = Props.get_f("systems/hydraulics/flaps_rate_factor", 1.0)
+		c.slat_rate_factor = Props.get_f("systems/hydraulics/slats_rate_factor", 1.0)
 	var g := f.gear
 	if g is RetractableGear:
 		g.autobrake_mode = int(Props.get_v("controls/autobrake", 0))

@@ -5,6 +5,15 @@ runways:  [{airport, ends: [{ident, x, y, h, heading_true}, {...}], width, lengt
           reads r.get("surface", "asphalt") so files written before this key still load
 taxiways: [{width, width_known, pts: [[x, y, h], ...]}]   (heights sampled from the flattened DEM; width_known: OSM
           gave a width, so the game paints edge lines; else width is TAXI_W)
+AIP (tools/ref/aerodromes_aip.json, eAIP AD 2.12/2.13) at the aerodromes it lists: designators and widths from the AIP;
+a runway the AIP does not publish becomes a taxiway; a published runway end (plus its stopway) more than AIP_EXTEND
+beyond the OSM end moves the paved end out to it (VOGO). Optional end keys (older files lack them; 0 / true when absent):
+  thr (m from the paved end to the landing threshold), rex (m from the paved end to the runway extremity: pavement
+  before it is stopway / blast pad, not runway), tora, lda (declared, m), landing / takeoff (false: not available in
+  that direction), lights (AD 2.14 facts: approach, approach_m, papi, papi_deg, papi_m, edge_m, centreline, centre_m,
+  tdz, wing, threshold, end, stopway; the key list is in the AIP file's _doc).
+aerodromes: {icao: AD 2.15 facts (beacon {fpm, colours} or null, ldi {lit, thr, along, off}, wdi_lit)} for the AIP
+aerodromes (older files lack the key).
 Run after 02_dem_tiles.py (both regions: re-run once the corridor level-0 heights exist).
 """
 import json
@@ -17,6 +26,10 @@ import flatten
 
 TAXI_W = 15.0
 MISSING = set()  # level-0 height tiles not generated yet (heights 0 there)
+AIP_FILE = c.ROOT / "tools" / "ref" / "aerodromes_aip.json"
+AIP_SNAP = 15.0  # offsets below this are survey noise: the paved end is the threshold
+AIP_EXTEND = 60.0  # a published end + stopway beyond the paved end by more than this moves the end out
+AIP_ACROSS = 60.0  # both AIP thresholds within this of the sim axis: that runway
 
 
 def load_heights():
@@ -103,6 +116,94 @@ def surface_of(ap, p0, p1, max_off=600.0):
     return "concrete" if code.startswith(("CON", "PEM")) or "CONCRETE" in code else "asphalt"
 
 
+def _along(a, u, lat_lon, fwd):
+    """Metres along unit u from a to the AIP point [lat, lon]."""
+    return float((np.array(fwd(lat_lon[1], lat_lon[0])) - a) @ u)
+
+
+def aip_match(p0, p1, aip_rw, fwd):
+    """{0: AIP ident of the end at p0, 1: at p1} when both AIP thresholds of aip_rw lie on the axis p0-p1, else None."""
+    L = float(np.hypot(*(p1 - p0)))
+    u = (p1 - p0) / L
+    pos = {}
+    for name, e in aip_rw["ends"].items():
+        q = np.array(fwd(e["thr"][1], e["thr"][0])) - p0
+        if abs(float(q[0] * u[1] - q[1] * u[0])) > AIP_ACROSS or not -800.0 < float(q @ u) < L + 800.0:
+            return None
+        pos[name] = float(q @ u)
+    if len(pos) != 2:
+        return None
+    a, b = sorted(pos, key=pos.get)
+    return {0: a, 1: b}
+
+
+def aip_extend(p0, p1, aip_rw, names, fwd):
+    """(p0, p1), each moved out to the published runway end beyond it plus its stopway (the reciprocal's END) when that
+    END lies more than AIP_EXTEND past it: OSM missed runway (VOGO: the way stops 201 m short of END 26). A stopway
+    alone is not added (VAPO's OSM pavement stops inside its published stopways; the ground there is not levelled)."""
+    ends = [p0, p1]
+    for i in (0, 1):
+        a, b = ends[i], ends[1 - i]
+        u = (b - a) / np.hypot(*(b - a))
+        rec = aip_rw["ends"][names[1 - i]]  # the reciprocal direction ends at this side
+        if rec.get("end") and -_along(a, u, rec["end"], fwd) > AIP_EXTEND:
+            out = float(rec.get("stopway") or 0.0) - _along(a, u, rec["end"], fwd)
+            if out > 0.0:
+                ends[i] = a - u * out
+                print(f"runway end {names[i]} moved out {out:.0f} m to the AIP runway end and stopway")
+    return ends[0], ends[1]
+
+
+def aerodrome_facts(icao, facts, aero, runways, fwd):
+    """AD 2.15 facts of one aerodrome for runways.json: the landing T gets x, y (ENU) and heading_true (its landing
+    direction, when the AIP places it from a threshold) where the AIP says where it is; else it keeps only `lit`."""
+    out = json.loads(json.dumps(facts))
+    ldi = out.get("ldi")
+    if not ldi:
+        return out
+    if "thr" in ldi:
+        for r in (r for r in runways if r["airport"] == icao):
+            for i, e in enumerate(r["ends"]):
+                if e["ident"] == ldi["thr"]:
+                    a, b = np.array([e["x"], e["y"]]), np.array([r["ends"][1 - i]["x"], r["ends"][1 - i]["y"]])
+                    u = (b - a) / np.linalg.norm(b - a)
+                    p = a + u * (e.get("thr", 0.0) + ldi["along"]) + np.array([-u[1], u[0]]) * ldi["off"]
+                    ldi.update(x=round(float(p[0]), 1), y=round(float(p[1]), 1), heading_true=e["heading_true"])
+    elif "arp_m" in ldi:
+        x, y = fwd(aero["arp"][1], aero["arp"][0])
+        brg = math.radians(ldi["arp_brg"])
+        ldi.update(x=round(x + math.sin(brg) * ldi["arp_m"], 1), y=round(y + math.cos(brg) * ldi["arp_m"], 1))
+    return out
+
+
+def aip_end(p0, p1, i, aip_rw, names, fwd):
+    """The AIP keys of sim end i (module doc): thr, rex, tora, lda, landing, takeoff, lights. Start of the take-off run:
+    the threshold less TORA - LDA (VABB 27: 483 m), else the runway end less TORA (VILH 25, its pre-threshold area);
+    the runway extremity: that start, or the reciprocal's END when nearer (VAPO: stopways beyond both)."""
+    a, b = (p0, p1) if i == 0 else (p1, p0)
+    L = float(np.hypot(*(b - a)))
+    u = (b - a) / L
+    e, rec = aip_rw["ends"][names[i]], aip_rw["ends"][names[1 - i]]
+    clamp = lambda d: 0.0 if d < AIP_SNAP else min(d, L)
+    thr = _along(a, u, e["thr"], fwd)
+    tora, lda = e.get("tora"), e.get("lda")
+    if tora is not None and lda is not None:
+        start = thr - (tora - lda)
+    elif tora is not None:
+        start = _along(a, u, e.get("end") or rec["thr"], fwd) - max(tora, e.get("tora_alt") or 0.0)
+    else:
+        start = thr
+    rex = min(clamp(start), clamp(_along(a, u, rec.get("end") or e["thr"], fwd)))
+    thr = max(clamp(thr), rex)
+    out = {k: round(v, 1) for k, v in (("thr", thr), ("rex", rex)) if v > 0.0}
+    out.update({k: e[k] for k in ("tora", "lda", "lights") if e.get(k) is not None})
+    if e.get("landing") is False or ("lda" in e and lda is None):
+        out["landing"] = False
+    if e.get("takeoff") is False or ("tora" in e and tora is None):
+        out["takeoff"] = False
+    return out
+
+
 def main():
     h = load_heights()
     osm = json.loads((c.OUT / "osm" / "aeroways.json").read_text())
@@ -115,11 +216,24 @@ def main():
         refs = [l["ref"] for l in rwy_lines if "/" in l["ref"] and on_segment(l["pts"], p0, p1)]
         merged.append((p0, p1, w, refs))
     merged, shadows = drop_shadow_runways(merged)
+    aip = json.loads(AIP_FILE.read_text())["aerodromes"] if AIP_FILE.exists() else {}
+    fwd = c.transformer()
     for p0, p1, w, refs in merged:
         mid = (p0 + p1) / 2
         ap = min(airports, key=lambda a: math.hypot(a["x"] - mid[0], a["y"] - mid[1]))
+        names, extra, icao = None, [{}, {}], ap["icao"] or ap["ident"]
+        if icao in aip:
+            hit = [(r, m) for r in aip[icao]["runways"] for m in [aip_match(p0, p1, r, fwd)] if m]
+            if not hit:  # VILH 07L/25R and 06/24: one runway in the eAIP
+                print(f"{icao}: a {np.hypot(*(p1 - p0)):.0f} m runway the AIP does not publish: kept as a taxiway")
+                shadows.append((p0, p1, w))
+                continue
+            arw, names = hit[0]
+            p0, p1 = aip_extend(p0, p1, arw, names, fwd)
+            w = float(arw.get("width") or w)
+            extra = [aip_end(p0, p1, i, arw, names, fwd) for i in (0, 1)]
         ends = []
-        for a, b in ((p0, p1), (p1, p0)):
+        for i, (a, b) in enumerate(((p0, p1), (p1, p0))):
             hdg = math.degrees(math.atan2(b[0] - a[0], b[1] - a[1])) % 360  # grid north == true north here
             name = ident(hdg)
             # prefer a published designator (OSM ref) within 25 deg of this end's heading
@@ -127,8 +241,8 @@ def main():
             diff = lambda r: abs((int("".join(ch for ch in r if ch.isdigit()) or 0) * 10 - hdg + 180) % 360 - 180)
             if cands and diff(min(cands, key=diff)) < 25:
                 name = min(cands, key=diff)
-            ends.append({"ident": name, "x": round(float(a[0]), 1), "y": round(float(a[1]), 1),
-                         "h": round(h(*a), 2), "heading_true": round(hdg, 2)})
+            ends.append({"ident": names[i] if names else name, "x": round(float(a[0]), 1), "y": round(float(a[1]), 1),
+                         "h": round(h(*a), 2), "heading_true": round(hdg, 2), **extra[i]})
         runways.append({"airport": ap["icao"] or ap["ident"], "width": w,
                         "length": round(float(np.hypot(*(p1 - p0))), 1), "ends": ends, "surface": surface_of(ap, p0, p1)})
     taxiways = []
@@ -140,9 +254,11 @@ def main():
             taxiways.append({"width": flatten._width(l["width"], TAXI_W),
                              "width_known": flatten._width(l["width"], -1.0) > 0.0,
                              "pts": [[x, y, round(h(x, y), 2)] for x, y in l["pts"]]})
-    (c.OUT / "runways.json").write_text(json.dumps({"runways": runways, "taxiways": taxiways}))
+    aerodromes = {k: aerodrome_facts(k, v["lights"], v, runways, fwd) for k, v in aip.items() if "lights" in v}
+    (c.OUT / "runways.json").write_text(json.dumps({"runways": runways, "taxiways": taxiways, "aerodromes": aerodromes}))
     for r in runways:
-        print(r["airport"], "/".join(e["ident"] for e in r["ends"]), f'{r["length"]:.0f} m x {r["width"]:.0f} m', r["surface"])
+        aip_txt = " ".join(f'{e["ident"]}: thr {e.get("thr", 0):.0f} rex {e.get("rex", 0):.0f}' for e in r["ends"] if "thr" in e or "rex" in e)
+        print(r["airport"], "/".join(e["ident"] for e in r["ends"]), f'{r["length"]:.0f} m x {r["width"]:.0f} m', r["surface"], aip_txt)
     print("taxiways:", len(taxiways))
     if MISSING:
         print(f"WARNING: {len(MISSING)} level-0 height tiles missing, heights there are 0; re-run after 02: "

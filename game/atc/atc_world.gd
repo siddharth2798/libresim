@@ -16,10 +16,10 @@ static func blank() -> Dictionary:
 	return {
 		"t": 0.0, "pos": Vector2.ZERO, "wow": true, "gs": 0.0, "agl": 0.0, "alt": 0.0, "vs": 0.0, "hdg": 0.0,
 		"com1_mhz": 118.1, "com1_ok": true, "com1_why": "",  # why: failed | unpowered
-		"wind_dir": 270.0, "wind_kt": 8.0, "gust_kt": 0.0, "qnh": 1012.0, "vis": 20000.0, "temp": 30.0,
+		"wind_dir": 270.0, "wind_kt": 8.0, "gust_kt": 0.0, "qnh": 1012.0, "vis": 20000.0, "temp": 30.0, "time_h": 12.0,
 		"cloud_cover": 0.3, "cloud_base_ft": 4500.0, "precip": 0.0,
-		"apt": "", "apt_name": "", "apt_type": "", "apt_pos": Vector2.ZERO, "apt_dist": 1e9, "apt_dist_nm": 1e9,
-		"ils": [], "dest": "", "coms": [], "ctl": "none", "rwy": "", "rwy_hdg": 0.0,
+		"apt": "", "apt_name": "", "apt_type": "", "apt_pos": Vector2.ZERO, "apt_dist": 1e9, "apt_dist_nm": 1e9, "apt_elev_m": 0.0,
+		"ils": [], "dest": "", "coms": [], "ctl": "none", "rwy": "", "rwy_hdg": 0.0, "rwy_land": "",
 		"on_runway": false, "aligned": false, "rwy_dist": 1e9, "appr": {}, "hold_dist": 1e9,
 		"at_stand": false, "where": "the apron", "rwy_free": true, "taxi_route": "",
 	}
@@ -49,7 +49,8 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 	w.com1_why = "failed" if Props.get_b("failures/com1") else ("" if powered else "unpowered")
 	for k in [["wind_dir", "wind_dir_deg", 270.0], ["wind_kt", "wind_kt", 0.0], ["gust_kt", "gust_kt", 0.0],
 			["qnh", "qnh_hpa", 1013.0], ["vis", "visibility_m", 20000.0], ["temp", "temp_c", 15.0],
-			["cloud_cover", "cloud_cover", 0.0], ["cloud_base_ft", "cloud_base_ft", 5000.0], ["precip", "precip", 0.0]]:
+			["cloud_cover", "cloud_cover", 0.0], ["cloud_base_ft", "cloud_base_ft", 5000.0], ["precip", "precip", 0.0],
+			["time_h", "time_h", 12.0]]:
 		w[k[0]] = Props.get_f("weather/" + k[1], k[2])
 	if Props.get_b("weather/use_humidity", false):
 		w["dew"] = Props.get_f("weather/dewpoint_c")
@@ -64,16 +65,17 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 		w.apt_pos = Vector2(ap.x, ap.y)
 		w.apt_dist = ap.dist
 		w.apt_dist_nm = ap.dist / 1852.0
+		w.apt_elev_m = ap.elev_m
 		w.coms = env.coms.get(icao, [])
 		w.ils = env.get("ils", []).filter(func(i): return str(i.airport) == icao).map(func(i): return str(i.runway))
 		w.dest = AtcProfile.dest_for(env, icao, w.apt_pos, str(Props.get_v(RouteSetup.DEST_PROP, "")))
 		w.ctl = AtcFacilities.control_mode(w.coms, w.apt_type, icao)
 		var rwys: Array = env.runways.filter(func(r): return r.airport == icao)
-		geometry(w, rwys, env.ops.get(icao, {}))
+		geometry(w, rwys, env.ops.get(icao, {}), icao)
 	return w
 
 
-## Nearest airport that has a runway: {icao, name, type, x, y, dist} or {}.
+## Nearest airport that has a runway: {icao, name, type, x, y, dist, elev_m} or {}.
 static func nearest_airport(env: Dictionary, p: Vector2, max_m: float) -> Dictionary:
 	var best := {}
 	var bd := max_m
@@ -84,16 +86,22 @@ static func nearest_airport(env: Dictionary, p: Vector2, max_m: float) -> Dictio
 		var d := p.distance_to(Vector2(a.x, a.y))
 		if d < bd:
 			bd = d
-			best = {"icao": icao, "name": a.get("name", icao), "type": a.get("type", ""), "x": a.x, "y": a.y, "dist": d}
+			best = {"icao": icao, "name": a.get("name", icao), "type": a.get("type", ""), "x": a.x, "y": a.y, "dist": d,
+				"elev_m": float(a.get("elev_m", 0.0))}
 	return best
 
 
-## Runway in use (into wind, longer runway breaks ties; same score as GroundOps) and where the
+## Runway in use (into wind, longer runway breaks ties; same score as GroundOps): w.rwy for take-off, w.rwy_land
+## for landing; they differ only where `icao` has a one-way rule (AtcAerodrome.runway_allowed, Leh). Also where the
 ## aircraft is relative to the runways: on one, aligned with it, distance to the nearest edge,
 ## the approach corridor it is in, the nearest holding position, the stand it is parked at.
-static func geometry(w: Dictionary, rwys: Array, ops: Dictionary) -> void:
+static func geometry(w: Dictionary, rwys: Array, ops: Dictionary, icao := "") -> void:
 	var p: Vector2 = w.pos
 	var best_score := -INF
+	var best_land := -INF
+	var any_score := -INF
+	var any_end := {}
+	w.rwy_land = ""
 	var edge := 1e9
 	var appr_cross := 1e9
 	w.on_runway = false
@@ -113,12 +121,18 @@ static func geometry(w: Dictionary, rwys: Array, ops: Dictionary) -> void:
 		for e in r.ends:
 			var hd := float(e.heading_true)
 			var fwd := Vector2(sin(deg_to_rad(hd)), cos(deg_to_rad(hd)))
-			var head := float(w.wind_kt) * cos(deg_to_rad(float(w.wind_dir) - hd))
+			var head := GroundChoice.headwind_true(e, float(w.wind_dir), float(w.wind_kt))  # true wind, true heading
 			var score := GroundChoice.runway_score(head, float(r.length))  # too short for the aircraft: last
-			if score > best_score:
+			if score > any_score:
+				any_score = score
+				any_end = {"ident": str(e.ident), "hdg": hd}
+			if score > best_score and AtcAerodrome.runway_allowed(icao, "takeoff", str(e.ident)):
 				best_score = score
 				w.rwy = str(e.ident)
 				w.rwy_hdg = hd
+			if score > best_land and AtcAerodrome.runway_allowed(icao, "land", str(e.ident)):
+				best_land = score
+				w.rwy_land = str(e.ident)
 			var rel := p - Vector2(e.x, e.y)
 			var along := rel.dot(fwd)
 			var cross := absf(rel.dot(Vector2(fwd.y, -fwd.x)))
@@ -126,6 +140,11 @@ static func geometry(w: Dictionary, rwys: Array, ops: Dictionary) -> void:
 					and _ang(w.hdg, hd) < 50.0:
 				appr_cross = cross
 				w.appr = {"ident": str(e.ident), "along": along, "cross": cross, "tail_kt": -head}
+	if best_score == -INF and not any_end.is_empty():  # a rule that matches no runway in the data: into wind
+		w.rwy = any_end.ident
+		w.rwy_hdg = any_end.hdg
+	if w.rwy_land == "":
+		w.rwy_land = str(w.rwy)
 	w.rwy_dist = edge
 	var hd2 := 1e9
 	for h in ops.get("holds", []):

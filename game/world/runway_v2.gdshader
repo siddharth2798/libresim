@@ -19,6 +19,7 @@ uniform float seed = 0.0;        // RunwayMarkings.runway_seed: per-runway patte
 uniform float gear_hw = 4.3;     // typical main-gear half-track (m)
 global uniform int runway_detail;
 uniform bool cl_lights = false;  // inset centreline light fittings (as RunwayLightLayout.centreline)
+uniform float cl_spacing = 15.0;  // their spacing (AD 2.14 centre_m: 15 or 30 m)
 uniform vec2 tdz_lights = vec2(0.0);  // touchdown-zone light fittings at ends[0] / ends[1]
 uniform float lod_lift = 0.0007;
 uniform sampler2D bake_tex : filter_linear_mipmap_anisotropic, repeat_disable, hint_default_black;  // RunwayBake
@@ -63,13 +64,16 @@ float rw_fittings(float along, float across, float s, float x, int end_i, float 
 	}
 	float d = 99.0;
 	if (cl_lights && abs(across - 0.6) < 0.4) {
-		float c = 7.5 + 15.0 * floor((along - 7.5) / 15.0 + 0.5);
+		float h0 = thr_off.z + cl_spacing * 0.5;  // from the runway extremity of ends[0], as the lights
+		float c = h0 + cl_spacing * floor((along - h0) / cl_spacing + 0.5);
 		d = length(vec2(across - 0.6, along - c));
 	}
-	if ((end_i == 0 ? tdz_lights.x : tdz_lights.y) > 0.5 && s > 45.0 && s < 915.0 && abs(abs(x) - 10.5) < 2.0) {
-		float sc = 60.0 + 30.0 * clamp(floor((s - 60.0) / 30.0 + 0.5), 0.0, 28.0);
-		float xc = 9.0 + 1.5 * clamp(floor((abs(x) - 9.0) / 1.5 + 0.5), 0.0, 2.0);
-		d = min(d, length(vec2(abs(x) - xc, s - sc)));
+	float st = s - rw_thr(end_i);  // touchdown zone from the landing threshold
+	float g = width_m >= 55.0 ? 11.25 : 9.0;  // the marking's gauge (RunwayLightLayout.tdz_gauge)
+	if ((end_i == 0 ? tdz_lights.x : tdz_lights.y) > 0.5 && st > 45.0 && st < 915.0 && abs(abs(x) - g - 1.5) < 2.0) {
+		float sc = 60.0 + 30.0 * clamp(floor((st - 60.0) / 30.0 + 0.5), 0.0, 28.0);
+		float xc = g + 1.5 * clamp(floor((abs(x) - g) / 1.5 + 0.5), 0.0, 2.0);
+		d = min(d, length(vec2(abs(x) - xc, st - sc)));
 	}
 	lens = (1.0 - smoothstep(0.07 - hx, 0.07 + hx, d)) * fade;
 	return (1.0 - smoothstep(0.19 - hx, 0.19 + hx, d)) * fade;
@@ -130,6 +134,7 @@ void fragment() {
 		rub = 1.0 - (1.0 - rub) * (1.0 - rw_own_marks(along, across, hx));
 	}
 	col = mix(col, RW_PAINT * (0.92 + 0.08 * rw_noise(vec2(across * 0.2, along * 0.05) + seed)), paint);
+	col = mix(col, RW_YELLOW, rw_chevrons(s, x, end_i, hx, hs) * 0.9);  // stopway / blast pad (0 unless rex >= 60 m)
 	col = mix(col, concrete ? col * 0.35 : RW_SEAL, seal);
 	col = mix(col, RW_RUBBER, rub);
 	float metal = 0.0;

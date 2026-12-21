@@ -291,3 +291,18 @@ func test_the_header_has_the_resolved_challenge_and_no_paths() -> String:
 	if FlightLogHeader.ias_limit({"grades": [{"name": "app_ias", "ok": [60, 80]}]}, 65.0) != 80.0 or FlightLogHeader.ias_limit({}, 65.0) != 80.0:
 		return "the speed limit is the top of the approach grade's ok band, else approach speed + 15"
 	return ""
+
+
+## F-05 remainder: the log's hdg, trk and wind_dir are magnetic (they were the FDM's grid directions). Leh: grid 68.46 for
+## runway 07 reads about 68.3 magnetic (real 70.78 true less 2.45 E).
+func test_log_directions_are_magnetic() -> String:
+	var leh := Vector2(430000.0, 1710000.0)  # about 34.1 N 77.5 E in the world's ENU
+	var at := MagField.grid_to_mag_at(leh)
+	if absf(at) < 0.05:
+		return "test point has no grid-to-magnetic offset (%.2f)" % at
+	var d := FlightLogSampler.log_dirs(68.46, 70.0, 250.0, leh)
+	for k in 3:
+		var want := fposmod([68.46, 70.0, 250.0][k] + at, 360.0)
+		if absf(float(d[k]) - want) > 0.01:
+			return "column %d logged %.2f, want magnetic %.2f" % [k, d[k], want]
+	return ""

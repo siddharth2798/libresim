@@ -59,6 +59,28 @@ func test_sys_alternator_failure_drains_battery() -> String:
 	return ""
 
 
+## C172-8: the C172S battery is 24 V 12.75 Ah ([IM] Sec 6). With the alternator failed and about 9 A of load (base, avionics),
+## a full battery is flat (bus below the 20 V "powered" line) in roughly an hour, not three (35 Ah before).
+func test_sys_c172_battery_endurance() -> String:
+	var snap: Dictionary = Props._p.duplicate(true)
+	_reset_props()
+	var el := Electrical.new()
+	el._ready()
+	el.soc = 1.0
+	Props.set_v("engine/rpm", 0.0)
+	Props.set_v("failures/alternator", true)
+	var t := 0.0
+	while t < 4.0 * 3600.0 and Props.get_f("systems/electrical/bus_volts", 28.0) >= 20.0:
+		el._physics_process(1.0)
+		t += 1.0
+	el.free()
+	Props._p = snap
+	print("    battery alone, about 9 A: bus under 20 V after %.0f min" % (t / 60.0))
+	if t < 40.0 * 60.0 or t > 100.0 * 60.0:
+		return "battery alone lasts %.0f min at about 9 A (12.75 Ah: about an hour)" % (t / 60.0)
+	return ""
+
+
 func test_sys_fuel_starvation_stops_engine() -> String:
 	_reset_props()
 	var h := FdmHarness.new(2300.0)

@@ -5,7 +5,7 @@ extends Node
 ## first, ENU metres; a SID / STAR fix adds its constraint text and "met" / "missed"), instruments/nd/near
 ## [{id, x, y, kind: "apt" | "vor" | "ndb" | "wpt"}] (within
 ## `RANGE_M` of the aircraft), instruments/nd/wind_dir_deg / wind_kt (from environment/wind_ned,
-## where the wind blows FROM). Which kinds go in follows the EFIS option buttons (controls/efis/nd_filter, kinds()):
+## where the wind blows FROM, degrees magnetic like the ND's heading: core/mag_field.gd). Which kinds go in follows the EFIS option buttons (controls/efis/nd_filter, kinds()):
 ## none selected = airports and VORs as before; CSTR = no near points, the route's constraint values instead (nd.gd).
 
 const RANGE_M := 200000.0
@@ -29,7 +29,7 @@ static func kinds(filter: int) -> Array:
 	return [["apt", "vor"], [], ["wpt"], ["vor"], ["ndb"], ["apt"]][clampi(filter, 0, 5)]
 
 
-## Wind blowing from (deg true) and speed (kt) for a NED wind vector (m/s, the way the air moves).
+## Wind blowing from (deg in the world's grid axes) and speed (kt) for a NED wind vector (m/s, the way the air moves).
 static func wind_from(wind_ned: Vector3) -> Vector2:
 	var spd := Vector2(wind_ned.x, wind_ned.y).length()
 	return Vector2(fposmod(rad_to_deg(atan2(-wind_ned.y, -wind_ned.x)), 360.0), Units.mps_to_kt(spd))
@@ -37,7 +37,7 @@ static func wind_from(wind_ned: Vector3) -> Vector2:
 
 func publish() -> void:
 	var w := wind_from(Props.get_v("environment/wind_ned", Vector3.ZERO))
-	Props.set_v("instruments/nd/wind_dir_deg", w.x)
+	Props.set_v("instruments/nd/wind_dir_deg", fposmod(w.x + MagField.aircraft_offset(), 360.0))  # magnetic, as the ND heading
 	Props.set_v("instruments/nd/wind_kt", w.y)
 	if db == null:
 		return

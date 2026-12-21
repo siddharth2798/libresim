@@ -71,7 +71,7 @@ func test_icing_pitot_static_blocked_by_ice() -> String:
 			return "pitot pressure should freeze when blocked by ice: %.0f -> %.0f Pa" % [p0, frozen]
 		if free <= 75000.0 + 100.0 or free == frozen:
 			return "pitot should recover when the ice clears: %.0f Pa" % free
-		if absf(stat_frozen - 80000.0) > 1.0 or absf(stat_alt - (70000.0 + PitotStatic.ALT_STATIC_DP)) > 1.0:
+		if absf(stat_frozen - 80000.0) > 1.0 or absf(stat_alt - (70000.0 - PitotStatic.ALT_STATIC_Q_FRAC * PitotStatic._qc_from_cas(70.0))) > 1.0:
 			return "static: frozen %.0f (want 80000), alternate source %.0f" % [stat_frozen, stat_alt]
 		return "")
 

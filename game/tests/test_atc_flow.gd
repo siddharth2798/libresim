@@ -14,7 +14,8 @@ func test_atc_full_departure() -> String:
 		return "parked menu on the ATIS frequency: %s" % [_ids(c.menu(w))]
 	c.request("atis", w, t)
 	t = _pump(c, mon, w, t, 2.0)
-	var err := _need(_text(c), ["Test ATIS: Test information Alpha. Runway 27 in use. Wind 270 degrees 8 knots.", "QNH 1012", "Acknowledge information Alpha"])
+	var err := _need(_text(c), ["Test ATIS: Test information Alpha, time 0630Z. Runway 27 in use. Wind 270 degrees 8 knots.", "QNH 1012",
+		"Transition level FL", "Acknowledge information Alpha"])
 	if err != "":
 		return err
 	w.com1_mhz = 121.85  # tune Delivery

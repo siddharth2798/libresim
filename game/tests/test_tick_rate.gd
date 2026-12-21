@@ -16,7 +16,7 @@ const RATES := {
 	"res://instruments/air_data_instruments.gd": 30.0, "res://instruments/airliner_air_data.gd": 30.0,
 	"res://instruments/airliner_engines.gd": 30.0, "res://instruments/engine_instruments.gd": 30.0,
 	"res://instruments/gyro_instruments.gd": 30.0, "res://instruments/magnetic_compass.gd": 30.0,
-	"res://instruments/nd_feed.gd": 2.0, "res://systems/airliner_cabin.gd": 30.0, "res://systems/airliner_electrical.gd": 60.0,
+	"res://instruments/nd_feed.gd": 2.0, "res://systems/airliner_cabin.gd": 30.0, "res://systems/cas_aural.gd": 30.0, "res://systems/airliner_electrical.gd": 60.0,
 	"res://systems/airliner_fuel.gd": 60.0, "res://systems/airliner_hydraulics.gd": 60.0, "res://systems/airliner_lights.gd": 30.0,
 	"res://systems/airliner_warnings.gd": 2.0, "res://systems/apu.gd": 60.0, "res://systems/electrical.gd": 60.0,
 	"res://systems/failure_manager.gd": 30.0, "res://systems/fuel.gd": 60.0, "res://systems/icing.gd": 60.0,

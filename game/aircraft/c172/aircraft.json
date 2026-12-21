@@ -16,7 +16,7 @@
 		["Range", "about 640 nm"]
 	],
 	"mtow_kg": 1157.0,
-	"empty_kg": 680.4,
+	"empty_kg": 754.3,
 	"pilot_kg": 81.6,
 	"max_baggage_kg": 54.0,
 	"tank_gal": 28.0,
@@ -203,11 +203,16 @@
 	},
 	"systems": {
 		"pitot_static": {
-			"pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 100.0, 120.0, 140.0, 160.0],
-			"pos_err_dkt": [-6.0, -3.0, -1.0, 0.0, 1.0, 1.0, 1.0, 1.0]
+			"_doc": "KIAS - KCAS by KCAS, normal static source: IM Fig 5-1 sheet 1, with the Fig 5-3 power-off stall readings (2,550 lb) as the lowest point of each table, where the two figures disagree below the stall. The tables are the whole installed error, angle of attack included. Flaps up 48 KIAS = 53 KCAS, 50 = 56, 60 = 62, 70 = 70, 80 = 78, 90 = 87, 160 = 157; flaps 10 stall 42-43 = 50-51, 50 = 57, 60 = 63, 70 = 71, 80 = 80, 90 = 89, 110 = 109; flaps FULL stall 40 = 48, 40 = 50, 50 = 56, 60 = 63, 70 = 72, 80 = 81, 85 = 86.",
+			"pos_err_kcas": [53.0, 56.0, 62.0, 70.0, 78.0, 87.0, 157.0],
+			"pos_err_dkt": [-5.0, -6.0, -2.0, 0.0, 2.0, 3.0, 3.0],
+			"pos_err_flaps": [
+				{"deg": 10.0, "kcas": [50.5, 57.0, 63.0, 71.0, 80.0, 89.0, 109.0], "dkt": [-8.0, -7.0, -3.0, -1.0, 0.0, 1.0, 1.0]},
+				{"deg": 30.0, "kcas": [48.0, 50.0, 56.0, 63.0, 72.0, 81.0, 86.0], "dkt": [-8.0, -10.0, -6.0, -3.0, -2.0, -1.0, -1.0]}
+			]
 		},
 		"electrical": {
-			"battery_ah": 35.0, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,
+			"battery_ah": 12.75, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,
 			"bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.05, "charge_gain": 40.0, "charge_min_a": 0.5,
 			"starter_a": 150.0, "flap_motor_a": 15.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0,
 			"loads": {"base": 3.0, "avionics": 6.0, "pitot_heat": 10.0, "nav": 2.0, "beacon": 1.5, "strobe": 2.5, "taxi": 4.0, "landing": 7.0, "panel": 1.0}
@@ -252,7 +257,7 @@
 		"source": "Cessna 172S POH section 2 (CG limits) / section 6 (CG envelope chart)",
 		"units": "points are [CG inches aft of datum, weight lb]; datum = front face of firewall (POH station 0)",
 		"datum_offset_in": 0.0,
-		"datum_note": "POH inches = JSBSim c172p structural x (in) + datum_offset_in. The c172p frame is already firewall-referenced: empty CG 41.0 in (POH C172S basic empty arm is typically 38-41 in), baggage 95 in (POH 95), front seats 36 in (POH 37, range 34-46), rear seats 70 in (POH 73). Fuel tank arm is 56 in in the c172p data vs 48 in in the C172S POH; W&B uses the config stations so it matches what the FDM flies.",
+		"datum_note": "POH inches = JSBSim c172p structural x (in) + datum_offset_in. The c172p frame is already firewall-referenced: empty 1,663 lb (POH C172S standard empty weight) at 38.1 in (the POH sample aircraft's arm; the c172p had 1,500 lb at 41.0 in), baggage 95 in (POH 95), front seats 36 in (POH 37, range 34-46), rear seats 70 in (POH 73). Fuel tank arm is 56 in in the c172p data vs 48 in in the C172S POH; W&B uses the config stations so it matches what the FDM flies.",
 		"config": "config.json",
 		"fuel_kg_per_gal": 2.72,
 		"landing_fuel_gal_per_tank": 5.0,

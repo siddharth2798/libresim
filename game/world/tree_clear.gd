@@ -10,7 +10,9 @@ extends RefCounted
 ##                          140 m each side of a code 3-4 runway, 40 / 30 m for shorter ones, 60 m past each end), the
 ##                          runway end safety area beyond it (240 / 120 m long, twice the runway wide) and the approach
 ##                          surface off each end (from the strip end: inner half-width 150 m, 15 % splay, 2 % slope for a
-##                          code 3-4 runway; 40 m, 10 %, 4 % for a shorter one), which a tree may not pierce. Before, only
+##                          code 3-4 runway; 40 m, 10 %, 4 % for a shorter one), which a tree may not pierce, nor the
+##                          transitional surface beside the strip and the approach surface (1:7 for a code 3-4 runway,
+##                          1:5 for a shorter one; from the strip edge on the runway's height abeam). Before, only
 ##                          the ribbon was kept clear: a tree 8 m from the edge of Mumbai's runway stood in a wing's path.
 ## Runway code from its length (Annex 14 aeroplane reference field length, the runway length here): 1200 m and up = 3-4.
 
@@ -50,7 +52,7 @@ static func add_runway(a: Vector2, b: Vector2, width: float, ha: float, hb: floa
 	var r := surfaces(a.distance_to(b), width)
 	r.merge({"a": a, "b": b, "dir": (b - a).normalized(), "len": a.distance_to(b), "ha": ha, "hb": hb})
 	var reach: float = r.ext + maxf(r.resa, TREE_MAX_M / r.slope)
-	var half: float = maxf(r.strip, r.app0 + r.div * TREE_MAX_M / r.slope)
+	var half: float = maxf(r.strip, r.app0 + r.div * TREE_MAX_M / r.slope) + TREE_MAX_M / r.trans  # + the transitional
 	var lo := Vector2(INF, INF)
 	var hi := -lo
 	for p in [a - r.dir * reach, b + r.dir * reach]:
@@ -62,9 +64,10 @@ static func add_runway(a: Vector2, b: Vector2, width: float, ha: float, hb: floa
 ## Annex 14 sizes (m, and the approach splay and slope) for a runway of this length and width.
 static func surfaces(length: float, width: float) -> Dictionary:
 	if length >= 1200.0:
-		return {"strip": 140.0, "ext": STRIP_END_M, "resa": 240.0, "resa_hw": width, "app0": 150.0, "div": 0.15, "slope": 0.02}
+		return {"strip": 140.0, "ext": STRIP_END_M, "resa": 240.0, "resa_hw": width, "app0": 150.0, "div": 0.15, "slope": 0.02,
+			"trans": 1.0 / 7.0}
 	return {"strip": 40.0 if length >= 800.0 else 30.0, "ext": STRIP_END_M if length >= 800.0 else 30.0, "resa": 120.0,
-		"resa_hw": width, "app0": 40.0, "div": 0.10, "slope": 0.04}
+		"resa_hw": width, "app0": 40.0, "div": 0.10, "slope": 0.04, "trans": 0.2}
 
 
 static func _index(lo: Vector2, hi: Vector2, rec: Variant) -> void:
@@ -118,13 +121,20 @@ static func _in_runway_areas(p: Vector2, r: Dictionary, top: float) -> bool:
 	var across := absf(rel.dot(Vector2(d.y, -d.x)))
 	var past := maxf(-along, along - float(r.len)) - float(r.ext)  # m beyond the strip end (< 0: alongside the strip)
 	if past <= 0.0:
-		return across < float(r.strip)
+		if across < float(r.strip):
+			return true
+		if top == -INF:
+			return false  # the transitional surface beside the strip, from its edge on the runway's height there
+		var hc := lerpf(float(r.ha), float(r.hb), clampf(along / float(r.len), 0.0, 1.0))
+		return top > hc + float(r.trans) * (across - float(r.strip))
 	if past <= float(r.resa) and across < float(r.resa_hw):
 		return true
-	if top == -INF or across >= float(r.app0) + float(r.div) * past:
+	if top == -INF:
 		return false
 	var h0: float = r.ha if along < 0.0 else r.hb
-	return top > h0 + float(r.slope) * past
+	var edge := float(r.app0) + float(r.div) * past
+	var surf := h0 + float(r.slope) * past  # the approach surface; beside it the transitional rises from its edge
+	return top > surf + float(r.trans) * maxf(across - edge, 0.0)
 
 
 static func clear() -> void:

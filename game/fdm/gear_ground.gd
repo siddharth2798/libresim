@@ -235,7 +235,10 @@ func compute(mb: MassBalance, r_bn: Basis, pos_ned: Vector3, v_b: Vector3, w_b: 
 				ang = _castor_angle(c, ang, r_nb * v_c, n)
 			info[c.name]["steer"] = ang
 			fwd = r_bn * Vector3(cos(ang), sin(ang), 0.0)
-		var f_h := Vector2(fwd.x, fwd.y).normalized()
+		var f_h := Vector2(fwd.x, fwd.y)
+		if not f_h.is_finite() or f_h.length_squared() < 1e-10:  # nose straight down (a crash): no "cannot be normalized" flood
+			f_h = Vector2(1, 0)
+		f_h = f_h.normalized()
 		var s_h := Vector2(-f_h.y, f_h.x)
 		var v_long := v_c.x * f_h.x + v_c.y * f_h.y
 		var v_lat := v_c.x * s_h.x + v_c.y * s_h.y

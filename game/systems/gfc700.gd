@@ -83,7 +83,7 @@ func _requests() -> void:
 		_seen[k] = n
 		for c in clampi(n - seen, 0, 4):
 			if k == "hdg_sync":
-				Props.set_v("controls/g1000/hdg_bug_deg", float(roundi(fposmod(rad_to_deg(inp.heading) - Gfc700Inputs.VAR_DEG, 360.0))))
+				Props.set_v("controls/g1000/hdg_bug_deg", float(roundi(fposmod(rad_to_deg(inp.heading) + inp.mag_off, 360.0))))
 				inp.hdg_bug = inp.heading
 			else:
 				modes.press(k.to_upper(), inp)
@@ -114,7 +114,7 @@ func _cws() -> void:
 ## Seed the heading bug and the selected altitude once (the G1000 shows them; a fresh flight has neither).
 func _seed_selections() -> void:
 	if not Props.has("controls/g1000/hdg_bug_deg") and Props.has("fdm/heading_rad"):
-		Props.set_v("controls/g1000/hdg_bug_deg", float(roundi(fposmod(rad_to_deg(inp.heading) - Gfc700Inputs.VAR_DEG, 360.0))))
+		Props.set_v("controls/g1000/hdg_bug_deg", float(roundi(fposmod(rad_to_deg(inp.heading) + inp.mag_off, 360.0))))
 	if not Props.has("controls/g1000/alt_sel_ft") and Props.has("fdm/heading_rad"):
 		Props.set_v("controls/g1000/alt_sel_ft", roundf(Units.m_to_ft(inp.alt) / 100.0) * 100.0)
 

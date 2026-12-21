@@ -24,8 +24,8 @@
    {"text": "Starter — START (hold); Ng rising, oil pressure rising", "prop": "controls/starter", "eq": true},
    {"text": "Fuel condition lever — LOW IDLE at 12 % Ng or above", "prop": "controls/condition", "eq": 1},
    {"text": "ITT — MONITOR (1,090 °C max for 2 s during start)"},
-   {"text": "Starter — OFF at 46 % Ng", "prop": "controls/starter", "eq": false},
-   {"text": "Ng — STABLE about 52 % (low idle)", "prop": "engines/1/ng_pct", "range": [48, 58]},
+   {"text": "Starter — OFF at 52 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Ng — STABLE about 55 % (low idle)", "prop": "engines/1/ng_pct", "range": [52, 58]},
    {"text": "Oil pressure — CHECK in the green", "prop": "engines/1/oil_press_pa", "range": [400000, 724000]},
    {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
    {"text": "Navigation lights — ON (as required)"},
@@ -47,22 +47,22 @@
    {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
    {"text": "Inertial separator — AS REQUIRED (BYPASS in visible moisture below 5 °C)"},
    {"text": "Pitot / static heat — ON if icing is possible"},
-   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Wing flaps — TO/APR (15°)", "prop": "fdm/flap_deg", "range": [14.5, 15.5]},
    {"text": "Strobes, landing and taxi lights — ON", "all": [{"prop": "controls/lights/strobe", "eq": true}, {"prop": "controls/lights/landing", "eq": true}]},
    {"text": "Parking brake — RELEASE", "prop": "controls/parking_brake", "eq": false}
   ]},
   {"name": "Normal Takeoff", "items": [
-   {"text": "Wing flaps — 20°", "prop": "fdm/flap_deg", "range": [19.5, 20.5]},
+   {"text": "Wing flaps — TO/APR (15°)", "prop": "fdm/flap_deg", "range": [14.5, 15.5]},
    {"text": "Power lever — SET for takeoff torque (watch torque and ITT limits)", "prop": "controls/throttle", "range": [0.8, 1.0]},
    {"text": "Propeller — 1,900 RPM", "prop": "engines/1/rpm", "range": [1850, 1950]},
    {"text": "Rotate — 70 KIAS"},
-   {"text": "Climb speed — 85–95 KIAS (flaps 20°)"},
-   {"text": "Wing flaps — RETRACT to 10° above 95 KIAS, UP above 110 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+   {"text": "Climb speed — 85–95 KIAS (flaps 15°)"},
+   {"text": "Wing flaps — UP above 95 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
   ]},
   {"name": "Enroute Climb", "items": [
    {"text": "Airspeed — 110–120 KIAS", "prop": "instruments/asi_kt", "range": [100, 125]},
    {"text": "Propeller — 1,800–1,900 RPM", "prop": "engines/1/rpm", "range": [1750, 1950]},
-   {"text": "Power lever — SET climb torque (ITT 765 °C max climb)"},
+   {"text": "Power lever — SET climb torque (ITT 825 °C max climb)"},
    {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2}
   ]},
   {"name": "Cruise", "items": [

@@ -138,15 +138,82 @@ func test_c208_eis_ranges_and_alerts() -> String:
 	var alerts := []
 	G1000Alerts.collect(alerts)
 	var texts := alerts.map(func(a): return a[0])
-	if err == "" and not ["CHIP DETECTOR", 1] in alerts:
-		err = "the chip detector failure is no amber caution: %s" % [alerts]
-	for want in ["VOLTAGE LOW", "ITT", "LEFT FUEL LOW", "FUEL SELECT OFF", "STARTER ON"]:
+	# C208-3: the texts and levels of the Garmin CRG for the 208 (190-00748-00 pp. 57-58)
+	for want in [["CHIP DETECT", 1], ["VOLTAGE LOW", 2], ["ETM EXCEED", 1], ["L FUEL LOW", 1], ["FUEL SELECT OFF", 2],
+			["STARTER ON", 1], ["IGNITION ON", 0]]:
+		if err == "" and not want in alerts:
+			err = "alert %s missing from %s" % [want, alerts]
+	for gone in ["ITT", "CHIP DETECTOR", "LEFT FUEL LOW", "FUEL SHUTOFF", "INERT SEP BYPASS"]:
+		if err == "" and gone in texts:
+			err = "%s is not a Caravan CAS message: %s" % [gone, texts]
+	for i in alerts.size() - 1:
+		if err == "" and alerts[i][1] < alerts[i + 1][1]:
+			err = "not warnings, then cautions, then advisories: %s" % [alerts]
+	# both tanks low is one message; the generator caution follows the generator, not only its switch
+	Props.set_v("fuel/right_kg", 60.0)
+	Props.set_v("systems/electrical/generator_online", false)
+	Props.set_v("controls/electrical/standby_alt", true)
+	Props.set_v("failures/standby_alt", true)
+	G1000Alerts.collect(alerts)
+	texts = alerts.map(func(a): return a[0])
+	for want in ["L-R FUEL LOW", "GENERATOR OFF", "STBY PWR INOP"]:
 		if err == "" and not want in texts:
 			err = "alert %s missing from %s" % [want, texts]
-	if err == "" and alerts[0][1] != 2:
-		err = "warnings are not first: %s" % [alerts]
+	if err == "" and ("L FUEL LOW" in texts or "R FUEL LOW" in texts):
+		err = "both tanks low shows L-R FUEL LOW alone: %s" % [texts]
 	_end()
 	return err
+
+
+## C208-3: the aural of the alerts (Garmin 190-00748-00 pp. 57-58). A warning chimes until acknowledged, a new caution once,
+## nothing with the avionics off; an acknowledged warning that clears and returns chimes again. Before: no aural at all.
+func test_c208_cas_aural() -> String:
+	_begin()
+	var err := ""
+	var cas := CasAural.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(cas)
+	var chimes := func() -> int: return int(Props.get_v("systems/cas/chimes", 0))
+	Props.set_v("systems/electrical/avionics_powered", false)
+	Props.set_v("systems/electrical/low_volts", true)
+	cas.update()
+	if chimes.call() != 0 or Props.get_b("systems/cas/warning_unacked"):
+		err = "chimed with the avionics off"
+	Props.set_v("systems/electrical/avionics_powered", true)
+	cas.update()
+	if err == "" and (not Props.get_b("systems/cas/warning_unacked") or chimes.call() != 1):
+		err = "VOLTAGE LOW did not start the warning chime (%d)" % chimes.call()
+	cas.update()
+	if err == "" and (not Props.get_b("systems/cas/warning_unacked") or chimes.call() != 1):
+		err = "the warning chime should keep going, started once (%d)" % chimes.call()
+	Props.set_v("controls/ewd/master_ack", true)
+	cas.update()
+	if err == "" and (Props.get_b("systems/cas/warning_unacked") or Props.get_b("controls/ewd/master_ack")):
+		err = "the acknowledge did not silence the warning or was not consumed"
+	Props.set_v("failures/chip_detector", true)
+	cas.update()
+	if err == "" and chimes.call() != 2:
+		err = "CHIP DETECT did not chime once (%d)" % chimes.call()
+	cas.update()
+	if err == "" and chimes.call() != 2:
+		err = "a standing caution chimed again (%d)" % chimes.call()
+	Props.set_v("systems/electrical/low_volts", false)
+	cas.update()
+	Props.set_v("systems/electrical/low_volts", true)
+	cas.update()
+	if err == "" and not Props.get_b("systems/cas/warning_unacked"):
+		err = "a warning that came back was taken as acknowledged"
+	cas.free()
+	_end()
+	return err
+
+
+## Oil temperature (PT6A-140): green to 99 C, 99-104 C for 10 min (yellow), red past 104 C. Before: red at 99.
+func test_c208_oil_temp_bands() -> String:
+	_begin()
+	var r := G1000Data.eis("oilt")
+	var got := [G1000Data.state(r, 95.0), G1000Data.state(r, 101.0), G1000Data.state(r, 106.0)]
+	_end()
+	return "" if got == [0, 1, 2] else "oil 95 / 101 / 106 C should be normal / caution / warning, got %s" % [got]
 
 
 func test_c208_knobs_and_switches() -> String:

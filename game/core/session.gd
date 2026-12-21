@@ -26,7 +26,7 @@ const DEFAULT := {
 	"livery": {},  # aircraft id -> {colors: {region key: "#rrggbb"}} (livery.gd); missing = factory paint
 	"record": false, "record_dir": "", "record_height": 720, "record_fps": 30, "record_mp4": true,  # tell the pilot when a failure happens (off = find out yourself)
 }
-## Weather presets: name -> weather/* values (wind is chosen separately).
+## Weather presets: name -> weather/* values (wind is separate). cloud_base_ft here and in `setup` is above the departure airport (LiveApply.push adds its elevation).
 ## precip: rain 0..1 (below 0.3 it comes and goes in showers; visibility_m is between showers).
 ## icing: supercooled water in cloud 0..1 (systems/icing.gd); ices only where the air is below +2 C.
 const WEATHER := {
@@ -269,7 +269,7 @@ func _wind(v: String) -> void:  # "270/15" or "270/15G25"
 	setup.gust_kt = float(sp[1]) if sp.size() > 1 else 0.0
 
 
-func _clouds(v: String) -> void:  # "0.5@3500" = cover@base_ft
+func _clouds(v: String) -> void:  # "0.5@3500" = cover@base_ft (above the departure airport)
 	var p := v.split("@")
 	setup.cloud_cover = float(p[0])
 	if p.size() > 1:

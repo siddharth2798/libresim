@@ -53,6 +53,15 @@ func mode(i: int) -> float:
 	return buf[i * STRIDE + 19]
 
 
+## Rotating beacons only (mode 3+phase, omnidirectional, so CUSTOM.z is free): turns a minute of instance i (0 = 12).
+func set_spin(i: int, rpm: float) -> void:
+	buf[i * STRIDE + 18] = rpm
+
+
+func spin(i: int) -> float:
+	return buf[i * STRIDE + 18]
+
+
 ## A MultiMeshInstance3D drawing these lights with the given material (null if empty).
 func make_instance(mat: Material, name: String) -> MultiMeshInstance3D:
 	if count == 0:

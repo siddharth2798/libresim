@@ -1,0 +1,104 @@
+{
+ "_doc": "AAI eAIP India, AIRAC 29-10-2026 (docs/knowledge/airports/eaip_*.md, SOURCES.md): per aerodrome the AD 2.2 elevation (ft, EGM08) and reference point [lat, lon]; per runway end the AD 2.12 threshold and runway-end coordinates [lat, lon] (THR, END: the end of the runway in that direction; VILH publishes none, the reciprocal threshold stands in), THR elevation (ft), stopway length (m), and the AD 2.13 declared distances (m; null = NIL). Hand-read from the AD 2.12-2.14 remarks: VABB 09/27 width and length, VILH landing / takeoff (false = not available that way), tora_alt (TORA including the pre-threshold area) and lights (AD 2.14 per end: approach cat2/cat1/sals/none and approach_m, papi none/left/right/both, papi_deg, papi_m from the threshold, edge_m lit length from the threshold, centreline and centre_m spacing, tdz, wing (wing bars, given only where the AIP says), threshold, end, stopway (red stopway lights beyond this end); AD 2.15 per aerodrome: beacon {fpm flashes a minute, colours wg / w} or null for none, ldi landing T {lit; where the AIP says: thr, along (m past that threshold), off (m left of its landing direction), or arp_brg, arp_m (true bearing and distance from the ARP)}, wdi_lit). Read by tools/05_airports_navaids.py (elevation, reference point) and tools/09_runways.py (thresholds, declared distances, widths, designators). Edit only from the AIP and say which AIRAC.",
+ "cycle": "29-10-2026",
+ "aerodromes": {
+  "VABB": {"elev_ft": 40.0, "arp": [19.0916667, 72.8661111], "lights": {"beacon": {"fpm": 20, "colours": "wg"}}, "runways": [
+   {"length": 2871.0, "width": 45.0, "ends": {
+    "14": {"thr": [19.0960083, 72.8599194], "end": [19.0804722, 72.8767833], "thr_elev_ft": 39.7, "tora": 2871.0, "toda": 2871.0, "asda": 2871.0, "lda": 2471.0, "lights": {"approach": "cat1", "approach_m": 740, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 15, "papi_m": 410}},
+    "32": {"thr": [19.0817194, 72.8754333], "end": [19.0985194, 72.8571917], "thr_elev_ft": 25.2, "tora": 2871.0, "toda": 2871.0, "asda": 2871.0, "lda": 2673.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.26, "centreline": true, "tdz": false, "centre_m": 15, "papi_m": 387}}
+   }},
+   {"length": 3448.0, "width": 60.0, "ends": {
+    "09": {"thr": [19.0884556, 72.8492444], "end": [19.0888583, 72.8781972], "thr_elev_ft": 16.4, "tora": 3188.0, "toda": 3188.0, "asda": 3188.0, "lda": 3048.0, "lights": {"approach": "cat1", "approach_m": 540, "papi": "right", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30, "papi_m": 475, "wing": false}},
+    "27": {"thr": [19.0888306, 72.8760778], "end": [19.0884361, 72.8479111], "thr_elev_ft": 23.4, "tora": 3448.0, "toda": 3448.0, "asda": 3448.0, "lda": 2965.0, "lights": {"approach": "cat2", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 30, "papi_m": 408}}
+   }}
+  ]},
+  "VAJJ": {"elev_ft": 17.0, "arp": [19.0975, 72.8338889], "lights": {"beacon": null}, "runways": [
+   {"length": 1132.0, "width": 30.0, "ends": {
+    "08": {"thr": [19.0974639, 72.8288944], "end": [19.0991083, 72.8385472], "thr_elev_ft": 15.0, "tora": 1132.0, "toda": 1132.0, "asda": 1132.0, "lda": 1032.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}},
+    "26": {"thr": [19.0983306, 72.8339944], "end": [19.0973028, 72.8279583], "thr_elev_ft": 11.0, "tora": 1132.0, "toda": 1132.0, "asda": 1132.0, "lda": 645.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}}
+   }},
+   {"length": 725.0, "width": 20.0, "ends": {
+    "16": {"thr": [19.1000306, 72.8332639], "end": [19.0939889, 72.835925], "thr_elev_ft": 10.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}},
+    "34": {"thr": [19.0939889, 72.835925], "end": [19.1000306, 72.8332639], "thr_elev_ft": 10.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}}
+   }}
+  ]},
+  "VANM": {"elev_ft": 33.0, "arp": [18.9944444, 73.0702778], "lights": {"beacon": {"fpm": 24, "colours": "wg"}}, "runways": [
+   {"length": 3700.0, "width": 45.0, "ends": {
+    "08": {"thr": [18.9824056, 73.0479333], "end": [18.9868417, 73.0827556], "thr_elev_ft": 31.5, "lights": {"approach": "cat2", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 30}},
+    "26": {"thr": [18.9861222, 73.0771111], "end": [18.9824056, 73.0479333], "thr_elev_ft": 29.9, "tora": 3700.0, "toda": 3700.0, "asda": 3700.0, "lda": 3100.0, "lights": {"approach": "cat2", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 30}}
+   }}
+  ]},
+  "VAPO": {"elev_ft": 1943.0, "arp": [18.5833333, 73.9194444], "lights": {"beacon": {"fpm": 24, "colours": "wg"}, "ldi": {"lit": true}}, "runways": [
+   {"length": 2540.0, "width": 46.0, "ends": {
+    "10": {"thr": [18.5830806, 73.9064306], "end": [18.5815889, 73.9304444], "thr_elev_ft": 1913.0, "tora": 2540.0, "toda": 2807.0, "asda": 2807.0, "lda": 2540.0, "stopway": 267.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "right", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 15, "stopway": true}},
+    "28": {"thr": [18.5815889, 73.9304444], "end": [18.5830806, 73.9064306], "thr_elev_ft": 1925.0, "tora": 2540.0, "toda": 2790.0, "asda": 2790.0, "lda": 2540.0, "stopway": 250.0, "lights": {"approach": "cat2", "approach_m": 750, "papi": "right", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 15, "stopway": true}}
+   }}
+  ]},
+  "VAKP": {"elev_ft": 2001.0, "arp": [16.6663889, 74.2905556], "lights": {"beacon": {"fpm": 30, "colours": "wg"}, "ldi": {"lit": true, "thr": "07", "along": 410, "off": 193}}, "runways": [
+   {"length": 1780.0, "width": 45.0, "ends": {
+    "07": {"thr": [16.6624944, 74.2825583], "end": [16.6681, 74.2982083], "thr_elev_ft": 2001.0, "tora": 1780.0, "toda": 1780.0, "asda": 1780.0, "lda": 1780.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "25": {"thr": [16.6681, 74.2982083], "end": [16.6624944, 74.2825583], "thr_elev_ft": 1986.0, "tora": 1780.0, "toda": 1780.0, "asda": 1780.0, "lda": 1780.0, "lights": {"approach": "sals", "approach_m": 300, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VOGO": {"elev_ft": 188.0, "arp": [15.3808333, 73.8269444], "lights": {"beacon": {"fpm": 32, "colours": "wg"}, "ldi": {"lit": false}, "wdi_lit": true}, "runways": [
+   {"length": 3426.0, "width": 45.0, "ends": {
+    "08": {"thr": [15.3780806, 73.818475], "end": [15.3838778, 73.8484], "thr_elev_ft": 119.0, "tora": 3426.0, "toda": 3576.0, "asda": 3516.0, "lda": 3276.0, "stopway": 90.0, "lights": {"approach": "cat2", "approach_m": 330, "papi": "both", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 15, "wing": true}},
+    "26": {"thr": [15.3838778, 73.8484], "end": [15.3778139, 73.8171028], "thr_elev_ft": 188.0, "stopway": 110.0, "lights": {"approach": "cat1", "approach_m": 300, "papi": "both", "papi_deg": 3.1, "centreline": true, "tdz": false, "centre_m": 15, "wing": true}}
+   }}
+  ]},
+  "VOGA": {"elev_ft": 564.0, "arp": [15.7425, 73.8669444], "lights": {"beacon": {"fpm": 24, "colours": "wg"}, "ldi": {"lit": true}, "wdi_lit": true}, "runways": [
+   {"length": 3500.0, "width": 45.0, "ends": {
+    "10": {"thr": [15.7456972, 73.8445167], "end": [15.7431083, 73.877075], "thr_elev_ft": 503.8, "tora": 3500.0, "toda": 3500.0, "asda": 3500.0, "lda": 3500.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30}},
+    "28": {"thr": [15.7431083, 73.877075], "end": [15.7456972, 73.8445167], "thr_elev_ft": 563.9, "tora": 3500.0, "toda": 3500.0, "asda": 3500.0, "lda": 3500.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "right", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30}}
+   }}
+  ]},
+  "VOML": {"elev_ft": 318.0, "arp": [12.9619444, 74.8897222], "lights": {"beacon": {"fpm": 28, "colours": "wg"}, "ldi": {"lit": true}}, "runways": [
+   {"length": 2330.0, "width": 45.0, "ends": {
+    "06": {"thr": [12.9491111, 74.8776167], "end": [12.9601528, 74.8959083], "thr_elev_ft": 309.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30, "wing": false}},
+    "24": {"thr": [12.9601528, 74.8959083], "end": [12.9491111, 74.8776167], "thr_elev_ft": 310.0, "tora": 2330.0, "toda": 2330.0, "asda": 2330.0, "lda": 2330.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30, "wing": false}}
+   }}
+  ]},
+  "VOCI": {"elev_ft": 30.0, "arp": [10.1536111, 76.4072222], "lights": {"beacon": {"fpm": 30, "colours": "wg"}, "ldi": {"lit": true, "thr": "09", "along": 1950, "off": 100}, "wdi_lit": true}, "runways": [
+   {"length": 3400.0, "width": 45.0, "ends": {
+    "09": {"thr": [10.1505472, 76.385], "end": [10.1516833, 76.4160194], "thr_elev_ft": 28.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30}},
+    "27": {"thr": [10.1516833, 76.4160194], "end": [10.1505472, 76.385], "thr_elev_ft": 30.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 30}}
+   }}
+  ]},
+  "VOCL": {"elev_ft": 343.0, "arp": [11.1377778, 75.9505556], "lights": {"beacon": {"fpm": 26, "colours": "wg"}, "ldi": {"lit": true, "arp_brg": 315, "arp_m": 225}}, "runways": [
+   {"length": 2860.0, "width": 45.0, "ends": {
+    "10": {"thr": [11.1384444, 75.9427333], "end": [11.1335556, 75.9684472], "thr_elev_ft": 315.0, "tora": 2700.0, "toda": 2700.0, "asda": 2700.0, "lda": 2700.0, "lights": {"approach": "sals", "approach_m": 150, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": true, "centre_m": 30}},
+    "28": {"thr": [11.1335556, 75.9684472], "end": [11.1384444, 75.9427333], "thr_elev_ft": 326.0, "tora": 2700.0, "toda": 2700.0, "asda": 2700.0, "lda": 2700.0, "lights": {"approach": "sals", "approach_m": 150, "papi": "left", "papi_deg": 3.2, "centreline": true, "tdz": true, "centre_m": 30}}
+   }}
+  ]},
+  "VOKN": {"elev_ft": 344.0, "arp": [11.9158333, 75.5458333], "lights": {"beacon": {"fpm": 24, "colours": "wg"}, "ldi": {"lit": true}}, "runways": [
+   {"length": 3050.0, "width": 45.0, "ends": {
+    "07": {"thr": [11.912675, 75.5312583], "end": [11.9224833, 75.5574361], "thr_elev_ft": 344.1, "lights": {"approach": "sals", "approach_m": 300, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30}},
+    "25": {"thr": [11.9224833, 75.5574361], "end": [11.912675, 75.5312583], "thr_elev_ft": 316.9, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 30}}
+   }}
+  ]},
+  "VOBM": {"elev_ft": 2489.0, "arp": [15.8583333, 74.6177778], "lights": {"beacon": {"fpm": 30, "colours": "wg"}, "ldi": {"lit": true}}, "runways": [
+   {"length": 2300.0, "width": 45.0, "ends": {
+    "08": {"thr": [15.8568972, 74.6055278], "end": [15.8607694, 74.626625], "thr_elev_ft": 2467.0, "tora": 2300.0, "toda": 2300.0, "asda": 2300.0, "lda": 2300.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "26": {"thr": [15.8607694, 74.626625], "end": [15.8568972, 74.6055278], "thr_elev_ft": 2452.0, "tora": 2300.0, "toda": 2300.0, "asda": 2300.0, "lda": 2300.0, "lights": {"approach": "sals", "approach_m": 180, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VOSR": {"elev_ft": 226.0, "arp": [16.0033333, 73.5327778], "lights": {"beacon": {"fpm": 24, "colours": "w"}, "ldi": {"lit": false}}, "runways": [
+   {"length": 2500.0, "width": 45.0, "ends": {
+    "09": {"thr": [16.0016444, 73.5179472], "end": [16.0034528, 73.5412306], "thr_elev_ft": 180.9, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "27": {"thr": [16.0034528, 73.5412306], "end": [16.0016444, 73.5179472], "thr_elev_ft": 226.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VOSH": {"elev_ft": 2069.0, "arp": [13.8597222, 75.6177778], "lights": {"beacon": {"fpm": 24, "colours": "wg"}, "ldi": {"lit": false}}, "runways": [
+   {"length": 3050.0, "width": 45.0, "ends": {
+    "08": {"thr": [13.8551611, 75.6060694], "end": [13.8613167, 75.6335806], "thr_elev_ft": 2009.0, "tora": 3050.0, "toda": 3050.0, "asda": 3050.0, "lda": 3050.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}},
+    "26": {"thr": [13.8613167, 75.6335806], "end": [13.8551611, 75.6060694], "thr_elev_ft": 2069.0, "tora": 3050.0, "toda": 3050.0, "asda": 3050.0, "lda": 3050.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}}
+   }}
+  ]},
+  "VILH": {"elev_ft": 10839.0, "arp": [34.1352778, 77.5452778], "lights": {"beacon": {"fpm": 24, "colours": "wg"}, "ldi": {"lit": false}}, "runways": [
+   {"length": 2774.0, "width": 45.0, "ends": {
+    "07": {"thr": [34.1315611, 77.5308306], "end": null, "thr_elev_ft": 10571.0, "tora": null, "toda": null, "asda": null, "lda": 2774.0, "takeoff": false, "lights": {"approach": "none", "papi": "right", "edge_m": 2134, "centreline": false, "tdz": false, "threshold": true, "end": false}},
+    "25": {"thr": [34.1397222, 77.5591667], "end": null, "thr_elev_ft": 10839.0, "tora": 2774.0, "toda": 3141.0, "asda": 3141.0, "lda": null, "stopway": 367.0, "landing": false, "tora_alt": 3170.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}}
+   }}
+  ]}
+ }
+}

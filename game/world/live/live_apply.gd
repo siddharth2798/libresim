@@ -1,13 +1,17 @@
 class_name LiveApply
 extends RefCounted
-## Copies a mapped forecast into Session.setup and the property tree. Values the sliders cannot
-## show are clamped. Visibility may stay under 800 m (ATC says the real number); the drawing
-## floors that in WeatherVisuals. The pilot's altimeter setting is never written here.
+## Copies a mapped forecast into Session.setup and the property tree. Values the sim cannot use are
+## clamped. Visibility may stay under 800 m (ATC says the real number); the drawing floors that in
+## WeatherVisuals. The pilot's altimeter setting is never written here.
+## Cloud base: Session.setup.cloud_base_ft (presets, the slider, lessons, --clouds) is the height above the
+## departure aerodrome; weather/cloud_base_ft and the live pack are AMSL. push() adds the field elevation
+## (FieldElev), into_setup() takes it off for the slider. temp_c is the sea-level value: its clamp is wide
+## enough for a field at 3300 m (Leh) in winter and summer.
 
 
 const CLAMP := {
-	"temp_c": [5.0, 45.0], "qnh_hpa": [990.0, 1035.0], "wind_kt": [0.0, 40.0], "gust_kt": [0.0, 50.0],
-	"cloud_base_ft": [800.0, 12000.0], "visibility_m": [200.0, 40000.0], "cloud_cover": [0.0, 1.0],
+	"temp_c": [-40.0, 60.0], "qnh_hpa": [990.0, 1035.0], "wind_kt": [0.0, 40.0], "gust_kt": [0.0, 50.0],
+	"cloud_base_ft": [100.0, 45000.0], "visibility_m": [200.0, 40000.0], "cloud_cover": [0.0, 1.0],
 	"precip": [0.0, 1.0], "turbulence": [0.0, 1.0], "icing": [0.0, 1.0], "convection": [0.0, 1.0],
 	"storms": [0.0, 1.0], "cirrus": [0.0, 1.0],
 }
@@ -32,15 +36,24 @@ static func into_setup(setup: Dictionary, weather: Dictionary) -> void:
 	for k in Session.WEATHER_KEYS:
 		if w.has(k):
 			setup[k] = w[k]
+	if w.has("cloud_base_ft"):  # the slider shows the height above the field
+		setup["cloud_base_ft"] = maxf(float(w.cloud_base_ft) - FieldElev.ft(str(setup.get("airport", ""))), 0.0)
 	setup["live_pack"] = w
 	setup["weather"] = "Live"
+
+
+## weather/cloud_base_ft (AMSL) for a setup whose cloud base is a height above its departure aerodrome.
+static func base_amsl_ft(setup: Dictionary) -> float:
+	return float(setup.get("cloud_base_ft", 4500.0)) + FieldElev.ft(str(setup.get("airport", "")))
 
 
 ## What a flight with the switch on publishes. A lesson, or a switch that is off, keeps today's preset rules.
 static func push(setup: Dictionary) -> void:
 	for k in Session.WEATHER_KEYS:
 		Props.set_v("weather/" + k, float(setup[k]))
-	if not _live(setup):
+	var live := _live(setup)
+	Props.set_v("weather/cloud_base_ft", float((setup.live_pack as Dictionary).get("cloud_base_ft", base_amsl_ft(setup))) if live else base_amsl_ft(setup))
+	if not live:
 		Props.set_v("weather/aloft_dir_deg", float(setup.wind_dir_deg) + 10.0)
 		Props.set_v("weather/aloft_kt", float(setup.wind_kt) * 1.6)
 		Props.set_v("weather/wind_table", [])

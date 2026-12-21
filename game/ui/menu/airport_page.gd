@@ -205,11 +205,11 @@ func _select(a: Dictionary, user := true) -> void:
 		for e in r.ends:
 			var id := str(e.ident)
 			var is_short := float(r.length) < min_len
-			var w := AirportData.wind_parts(float(s.wind_dir_deg), float(s.wind_kt), float(e.heading_true))
+			var w := AirportData.wind_parts(float(s.wind_dir_deg), float(s.wind_kt), AirportData.end_true(e))
 			rows.append({"ident": id, "text": "%s   %s m%s" % [id, AirportData.thousands(int(r.length)), "  ·  short" if is_short else ""],
 				"wind": AirportData.wind_text(w), "short": is_short, "bad": AirportData.wind_bad(w, xmax),
 				"tip": ("Too short for this aircraft: it needs about %s m. " % AirportData.thousands(roundi(min_len)) if is_short else "")
-					+ "Heading %03d°, wind %s." % [roundi(float(e.heading_true)), AirportData.wind_text(w)]})
+					+ "Heading %03d° magnetic, wind %s." % [roundi(AirportData.end_mag(e)) % 360, AirportData.wind_text(w)]})
 			if is_short:
 				short[id] = true
 			if first_ok == "" and not is_short:
@@ -284,5 +284,5 @@ func _refresh() -> void:
 
 func _facts_text(r: Dictionary, e: Dictionary) -> String:
 	var city := str(_cur.get("city", ""))
-	return "%s%d ft elevation  ·  runway %s: %s m, heading %03d°" % [city + "  ·  " if city != "" else "",
-		roundi(Units.m_to_ft(float(_cur.get("elev_m", 0.0)))), str(e.ident), AirportData.thousands(int(r.length)), roundi(float(e.heading_true))]
+	return "%s%d ft elevation  ·  runway %s: %s m, heading %03d° magnetic" % [city + "  ·  " if city != "" else "",
+		roundi(Units.m_to_ft(float(_cur.get("elev_m", 0.0)))), str(e.ident), AirportData.thousands(int(r.length)), roundi(AirportData.end_mag(e)) % 360]

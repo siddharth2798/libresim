@@ -6,7 +6,10 @@ extends RefCounted
 ## Positions in world ENU metres. Station elevation used for line-of-sight.
 ## airways.json (AAI eAIP ENR 3, optional) adds published routes and their fixes; procedures.json (Procedures) the SID / STAR fixes.
 
-var vors: Array = []  # {ident, name, mhz, x, y, h, var_deg, dme}
+## North references (core/mag_field.gd): x, y and ILS course_true are GRID (the world projection), not true.
+## A VOR's var_deg is its own declared variation (navaids.json mag_var_deg) or the field's at the station; mag_off_deg is
+## the station's grid -> magnetic offset (convergence - var_deg): magnetic radial = grid bearing from the station + mag_off_deg.
+var vors: Array = []  # {ident, name, mhz, x, y, h, var_deg, mag_off_deg, dme}
 var ndbs: Array = []  # {ident, name, khz, x, y, h}
 var ils: Array = []   # {ident, airport, runway, mhz, course_true, loc{x,y,h}, gs{x,y,h}, gs_deg, threshold, simulated, category (0 = unknown)}
 var coms: Dictionary = {}  # airport icao -> [{type, desc, mhz}]
@@ -24,8 +27,10 @@ func _init() -> void:
 	for v in (n if n else []):
 		var h: float = v.get("elev_m", 0.0)
 		if str(v.type).begins_with("VOR"):
+			var ll := Geo.to_latlon(float(v.x), float(v.y))
+			var vd := float(v.mag_var_deg) if v.get("mag_var_deg") != null else MagField.variation_deg(ll.x, ll.y)
 			vors.append({"ident": v.ident, "name": v.name, "mhz": float(v.khz) / 1000.0, "x": v.x, "y": v.y,
-				"h": h + 5.0, "var_deg": v.get("mag_var_deg", -0.3) if v.get("mag_var_deg") != null else -0.3,
+				"h": h + 5.0, "var_deg": vd, "mag_off_deg": MagField.convergence_deg(ll.x, ll.y) - vd,
 				"dme": str(v.type).contains("DME")})
 		elif str(v.type).begins_with("NDB"):
 			ndbs.append({"ident": v.ident, "name": v.name, "khz": float(v.khz), "x": v.x, "y": v.y, "h": h + 10.0})
@@ -43,6 +48,18 @@ func _init() -> void:
 	for id in pf:
 		if not fixes.has(id):
 			fixes[id] = pf[id]
+
+
+## Grid -> magnetic offset of a VOR (deg): magnetic radial = grid bearing from the station + this. A station built in code
+## without mag_off_deg (test fixtures) uses its var_deg alone.
+static func vor_off(s: Dictionary) -> float:
+	return float(s.get("mag_off_deg", -float(s.get("var_deg", 0.0))))
+
+
+## Magnetic course (deg, 0..360) of an ILS entry: its grid course_true with the field at the localizer.
+static func ils_course_mag(s: Dictionary) -> float:
+	var at := Vector2(float(s.loc.x), float(s.loc.y)) if s.get("loc") is Dictionary else Vector2.ZERO
+	return MagField.mag_from_grid(float(s.course_true), at)
 
 
 ## Airport dict (ident, icao, x, y, elev_m, runways) or {}.

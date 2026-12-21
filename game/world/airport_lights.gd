@@ -22,33 +22,47 @@ func release() -> void:
 
 
 ## Runway descriptor used by the layouts. ils_rwys: idents of runway ends with an ILS;
-## gs: ident -> ENU Vector2 of the glide-slope antenna.
+## gs: ident -> ENU Vector2 of the glide-slope antenna. a, b, len: the paved ends; per end i (RunwayInfo, the eAIP): thr
+## (landing threshold) and rex (runway extremity) in metres from that paved end, lda, spec (AD 2.14 lights facts, {} = the
+## rules of thumb). gs_dist: glide path antenna past the landing threshold.
 static func describe(rw: Dictionary, ils_rwys: Array, gs := {}) -> Dictionary:
 	var e0: Dictionary = rw.ends[0]
 	var e1: Dictionary = rw.ends[1]
 	var a := Vector2(e0.x, e0.y)
 	var b := Vector2(e1.x, e1.y)
 	var L := a.distance_to(b)
+	var thr := [RunwayInfo.thr(rw, 0), RunwayInfo.thr(rw, 1)]
+	var spec := [RunwayInfo.lights(rw, 0), RunwayInfo.lights(rw, 1)]
 	var ils := [str(e0.ident) in ils_rwys, str(e1.ident) in ils_rwys]
 	var gs_dist := [-1.0, -1.0]
 	for i in 2:
 		var id := str(rw.ends[i].ident)
 		if gs.has(id):
-			var t := a if i == 0 else b
 			var d := (b - a) / L * (1.0 if i == 0 else -1.0)
+			var t: Vector2 = (a if i == 0 else b) + d * float(thr[i])
 			gs_dist[i] = (gs[id] - t).dot(d)
+	var cl: bool = ils[0] or ils[1] or L >= 2000.0
+	var rex := [RunwayInfo.rex(rw, 0), RunwayInfo.rex(rw, 1)]
 	return {"a": a, "b": b, "len": L, "width": float(rw.width), "u": (b - a) / L,
 		"idents": [str(e0.ident), str(e1.ident)], "ils": ils, "gs_dist": gs_dist,
-		"instrument": ils[0] or ils[1] or L >= 1800.0, "centreline": ils[0] or ils[1] or L >= 2000.0}
+		"thr": thr, "rex": rex, "spec": spec,
+		"lda": [RunwayInfo.landing_length(rw, 0), RunwayInfo.landing_length(rw, 1)],
+		"instrument": ils[0] or ils[1] or L >= 1800.0,
+		"centreline": bool(spec[0].get("centreline", cl)) or bool(spec[1].get("centreline", cl)),
+		"centre_m": minf(float(spec[0].get("centre_m", 30.0)), float(spec[1].get("centre_m", 30.0)))
+			if spec[0].has("centre_m") or spec[1].has("centre_m") else RunwayLightLayout.CENTRE_SPACING,
+		# lit stopway at paved end i: the stopway beyond the runway end of the reciprocal direction (A14 5.3.16)
+		"stop": [rex[0] if bool(spec[1].get("stopway", false)) else 0.0, rex[1] if bool(spec[0].get("stopway", false)) else 0.0]}
 
 
-## Lit runways: ICAO-coded airports (not strips like IN-xxxx), at least MIN_LIT_LEN long.
+## Lit runways: ICAO-coded airports (not strips like IN-xxxx), at least MIN_LIT_LEN long, not NIL in AD 2.14 (VAJJ, VOSH).
 static func is_lit(icao: String, rw: Dictionary) -> bool:
-	return not icao.begins_with("IN-") and float(rw.length) >= MIN_LIT_LEN
+	return not icao.begins_with("IN-") and float(rw.length) >= MIN_LIT_LEN and not RunwayInfo.dark(rw)
 
 
+## facts: the aerodrome's AD 2.15 facts (runways.json "aerodromes"): landing T, lit wind direction indicators.
 func build(icao: String, runways: Array, taxiways: Array, ils: Array, ops: Dictionary,
-		hf: Callable, mats: Dictionary) -> Node3D:
+		hf: Callable, mats: Dictionary, facts := {}) -> Node3D:
 	root = Node3D.new()
 	root.name = "lights_" + icao
 	var lit := runways.filter(func(rw): return is_lit(icao, rw))
@@ -73,7 +87,7 @@ func build(icao: String, runways: Array, taxiways: Array, ils: Array, ops: Dicti
 		rs.append(r)
 		RunwayLightLayout.build(r, hf, sets.rwy)
 		for i in 2:
-			ApproachLights.build(r, i, hf, sets.app, sets.flash)
+			ApproachLights.build(r, i, hf, sets.app, sets.flash)  # AD 2.14 type and length (none: nothing)
 			var u := Papi.units(r, i, hf, r.gs_dist[i])
 			if not u.is_empty():
 				Papi.add_units(u, sets.papi, boxes)
@@ -90,6 +104,14 @@ func build(icao: String, runways: Array, taxiways: Array, ils: Array, ops: Dicti
 			masts.append(m)
 	ApronFloodlights.add_heads(masts, hf, sets.flood)
 	banks = ApronFloodlights.bank_records(masts, hf, icao)
+	if bool(facts.get("wdi_lit", false)):  # illuminated wind direction indicators (AD 2.15; A14 5.1.1.5)
+		for ws in ops.get("windsocks", []):
+			sets.flood.add(ws.x, ws.y, hf.call(ws.x, ws.y) + 6.6, Color(1.0, 0.95, 0.85), Vector2.ZERO, 0.0, 0.0, false, 0.0, 0.8)
+	var lt := LandingT.site(facts.get("ldi", {}) if facts.get("ldi") is Dictionary else {}, runways)
+	if not lt.is_empty():
+		root.add_child(LandingT.mesh(lt[0], lt[1], hf, anchor))
+		if bool(facts.ldi.get("lit", false)):
+			LandingT.add_lights(lt[0], lt[1], hf, sets.flood)
 	for g in sets:
 		counts[g] = sets[g].count
 		var mi: MultiMeshInstance3D = sets[g].make_instance(mats[g], g)

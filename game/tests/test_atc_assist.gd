@@ -73,7 +73,11 @@ func test_atc_assist_suggests_the_whole_arrival() -> String:
 		return "inbound on Approach needs no tuning: %s %s" % [c.s.state, _calls]
 	if not c.recommended(w).is_empty() or c.next_hint(w) != "Next: join the circuit, report final":
 		return "inbound far out: '%s'" % c.next_hint(w)
-	t = _glide(c, mon, w, t, Vector2(-9000, 400))  # 4.9 nm: the controller asks for the report
+	t = _glide(c, mon, w, t, Vector2(-9000, 400))  # 4.9 nm: the controller asks for the report, but it is long final
+	t = _pump(c, mon, w, t, 2.0)
+	if c.recommended(w).get("label", "") == "Report final":
+		return "\"final\" suggested at 4.9 NM: beyond 4 NM it is long final (D4444 12.3.4.15)"
+	t = _glide(c, mon, w, t, Vector2(-7000, 400))  # 3.8 nm
 	t = _pump(c, mon, w, t, 2.0)
 	if c.recommended(w).get("label", "") != "Report final":
 		return "report final is due: %s" % [c.recommended(w)]

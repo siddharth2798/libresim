@@ -53,7 +53,7 @@ func _init(kias := 250.0, alt_ft := 10000.0, heading_deg := 0.0, flap_lever := 0
 	Props.set_v("controls/fcu/fd", true)
 	Props.set_v("controls/fcu/vert_select", "")
 	Props.set_v("controls/fcu/spd_kt", kias)
-	Props.set_v("controls/fcu/hdg_deg", heading_deg - AfInputs.VAR_DEG)
+	Props.set_v("controls/fcu/hdg_deg", MagField.mag_from_grid(heading_deg, Vector2.ZERO))  # the rig flies at the origin
 	Props.set_v("controls/fcu/alt_ft", alt_ft)
 	Props.set_v("controls/fcu/vs_fpm", 0.0)
 	Props.set_v("ap/athr_active", false)

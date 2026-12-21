@@ -6,8 +6,7 @@ extends Node
 ## Out: instruments/adirs/{pitch_rad, roll_rad, heading_deg (magnetic), track_deg (magnetic),
 ## slip (-1..1, + = ball right of centre, 1 = a quarter g sideways), valid}.
 
-const VAR_DEG := -0.3  # magnetic variation near Mumbai, as in avionics/gps.gd
-const G := 9.80665
+const G := 9.80665  # magnetic = the FDM's grid heading + the local field's offset (core/mag_field.gd)
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
 
 var _tick := TickRate.new(TICK_HZ)
@@ -28,6 +27,7 @@ func publish() -> void:
 	Props.set_v("instruments/adirs/valid", ok)
 	Props.set_v("instruments/adirs/pitch_rad", Props.get_f("fdm/pitch_rad") if ok else 0.0)
 	Props.set_v("instruments/adirs/roll_rad", Props.get_f("fdm/roll_rad") if ok else 0.0)
-	Props.set_v("instruments/adirs/heading_deg", fposmod(rad_to_deg(Props.get_f("fdm/heading_rad")) - VAR_DEG, 360.0) if ok else 0.0)
-	Props.set_v("instruments/adirs/track_deg", fposmod(rad_to_deg(Props.get_f("fdm/track_rad")) - VAR_DEG, 360.0) if ok else 0.0)
+	var off := MagField.aircraft_offset()
+	Props.set_v("instruments/adirs/heading_deg", fposmod(rad_to_deg(Props.get_f("fdm/heading_rad")) + off, 360.0) if ok else 0.0)
+	Props.set_v("instruments/adirs/track_deg", fposmod(rad_to_deg(Props.get_f("fdm/track_rad")) + off, 360.0) if ok else 0.0)
 	Props.set_v("instruments/adirs/slip", slip_of(Props.get_v("fdm/accel_body", Vector3.ZERO)) if ok else 0.0)

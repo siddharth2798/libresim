@@ -72,6 +72,16 @@ func test_vs_alt_arm_follows_the_selected_rate() -> String:
 	return "" if "ALT" in v.armed else "a selected climb toward the altitude should keep ALT armed"
 
 
+## V2 against the Airbus performance book (A320-214, CONF 1+F, 82.4 t: V2 160 kt). 1.2 x Vs1g gave 166 kt.
+func test_v2_matches_the_book() -> String:
+	var sp := AfSpeeds.new(AircraftDef.load_def("a320").section("limits"))
+	var i := _air(0.0)
+	i.mass_kg = 82358.0
+	i.ext_deg = 28.0
+	var v2 := sp.v2_kt(i)
+	return "" if absf(v2 - 160.0) <= 2.0 else "V2 %.1f kt at 82.4 t CONF 1+F, want 160 +/- 2" % v2
+
+
 func test_af_smoke() -> String:
 	var r := AfRig.new(250.0, 10000.0, 0.0)
 	var t0 := Time.get_ticks_msec()
@@ -117,9 +127,13 @@ func test_managed_speed_slows_to_green_dot_in_the_approach() -> String:
 	var conf1 := Units.mps_to_kt(float(sp.managed(k, "DES").cas))
 	if conf1 >= 222.0:
 		return "CONF 1 in the approach: %.1f kt, want below VFE CONF 1 - 8" % conf1
-	var s_kt := sp.vls_at_lever(k, 0) + 5.0  # S speed: clean Vls + 5
+	var s_kt := sp.s_f_kt(k, 1)
 	if conf1 < s_kt - 0.5:
 		return "CONF 1 managed %.1f kt is below S (%.1f): a crew retracting at S would wait forever" % [conf1, s_kt]
+	# Airbus: S = 1.21 to 1.23 x the clean Vs1g, i.e. at or just below the clean Vls (it was clean Vls + 5).
+	var vls0 := sp.vls_at_lever(k, 0)
+	if s_kt < vls0 * 1.21 / 1.23 - 0.5 or s_kt > vls0 + 0.5:
+		return "S %.1f kt, want 1.21-1.23 x Vs1g clean (%.1f-%.1f)" % [s_kt, vls0 * 1.21 / 1.23, vls0]
 	return ""
 
 

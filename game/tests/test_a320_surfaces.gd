@@ -8,11 +8,11 @@ const B := preload("res://tests/test_fbw_a320.gd")
 func test_ground_spoilers_latch_through_a_bounce() -> String:
 	var c := _controls()
 	c.airborne = false
-	c.ground_speed = 10.0
+	c.ground_speed = 30.0  # 58 kt: a take-off rejected below 72 kt keeps them in (deployed above 15 m/s before)
 	c.thrust_idle = true
 	c._direct()
 	if c.ground_spoilers or c.spoiler_cmd[0] > 0.1:
-		return "below 15 m/s must not arm: %.1f" % c.spoiler_cmd[0]
+		return "below 72 kt must not deploy: %.1f" % c.spoiler_cmd[0]
 	c.ground_speed = 40.0
 	c._direct()
 	if not c.ground_spoilers or c.spoiler_cmd[0] < 49.0 or c.spoiler_cmd[9] < 49.0:
@@ -54,6 +54,19 @@ func test_ground_spoilers_need_arming_or_reverse() -> String:
 	return "" if d.ground_spoilers and d.spoiler_cmd[0] >= 49.0 else "armed: the ground spoilers did not deploy"
 
 
+## Audit A320-4…15: the published numbers behind the bank limit with protections (45 deg, Airbus briefing), the IDG on line
+## (about 54 % N2, NTSB AAR-10/03) and the ground-spoiler speed (72 kt). Before: 40 deg, 50 %, 30 kt.
+func test_a320_published_limits() -> String:
+	var p := FbwParams.from_def(AircraftDef.load_def("a320"))
+	if absf(float(p.d.roll.limit_prot_deg) - 45.0) > 0.01:
+		return "protected bank %.0f deg, want 45" % float(p.d.roll.limit_prot_deg)
+	if absf(float(AirlinerElectrical.DEFAULTS.gen_n2_min) - 54.0) > 0.5:
+		return "IDG on line at %.0f %% N2, want about 54" % float(AirlinerElectrical.DEFAULTS.gen_n2_min)
+	if absf(Units.mps_to_kt(AirlinerControls.GROUND_SPOILER_MPS) - 72.0) > 0.5:
+		return "ground spoilers from %.0f kt, want 72" % Units.mps_to_kt(AirlinerControls.GROUND_SPOILER_MPS)
+	return ""
+
+
 func test_slats_lead_and_flaps_lead() -> String:
 	var c := _controls()
 	c.flap_cmd = 1
@@ -82,6 +95,32 @@ func test_slats_lead_and_flaps_lead() -> String:
 	c.update(1.0)
 	if c.slat_deg < 26.9 or c.flap_deg > 34.0:
 		return "retraction starts with flaps: flap %.2f slat %.2f" % [c.flap_deg, c.slat_deg]
+	return ""
+
+
+## A320-1: each surface moves at its own hydraulic rate (flaps GREEN + YELLOW, slats GREEN + BLUE; half speed on one
+## system). With GREEN and YELLOW lost the flaps stay put and the slats still extend, at half speed, without waiting for them.
+func test_flaps_and_slats_on_their_own_hydraulics() -> String:
+	var c := _controls()
+	c.flap_cmd = 1
+	c.update(2.0)
+	var full_rate: float = c.slat_deg
+	c = _controls()
+	c.slat_rate_factor = 0.5
+	c.flap_cmd = 1
+	c.update(2.0)
+	if absf(c.slat_deg - 0.5 * full_rate) > 0.05:
+		return "slats on one system: %.2f deg in 2 s, want half of %.2f" % [c.slat_deg, full_rate]
+	c = _controls()
+	c.flap_rate_factor = 0.0
+	c.slat_rate_factor = 0.5
+	c.flap_cmd = 5
+	for _i in 120:
+		c.update(1.0)
+	if c.flap_deg > 0.01 or c.slat_deg < 26.9:
+		return "GREEN + YELLOW lost, full flap selected: flap %.2f (want 0), slat %.2f (want full)" % [c.flap_deg, c.slat_deg]
+	if not c.flap_motor_running and c.slat_deg < 26.9:
+		return "the slats stopped with the flaps"
 	return ""
 
 

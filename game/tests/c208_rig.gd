@@ -19,9 +19,11 @@ var f: FDM
 
 ## gross_kg: half fuel, the pilot, the rest split between the forward and aft cabin zones so the CG sits at cg_mac
 ## (fraction of the MAC; the EX limits are 0.325..0.403 at 8,807 lb, the POH stall speeds are at the aft limit).
-func _init(gross_kg := MTOW_KG, cg_frac := 0.37) -> void:
+## poh_flaps: flap detents UP / 10 / 20 / FULL 30, the 675 shp 208B POH's, so its charts (stalls by flap, the
+## short-field take-off at flaps 20) check the aero tables where they were measured; the EX itself has 0 / 15 / 30.
+func _init(gross_kg := MTOW_KG, cg_frac := 0.37, poh_flaps := false) -> void:
 	h = FdmHarness.new()
-	f = FDM.new(AircraftDef.load_def("c208"))
+	f = FDM.new(poh_def() if poh_flaps else AircraftDef.load_def("c208"))
 	h.f = f
 	for t in f.mb.tanks:
 		t.contents_kg = t.capacity_kg * 0.5
@@ -41,6 +43,15 @@ func _init(gross_kg := MTOW_KG, cg_frac := 0.37) -> void:
 		elif p.name == "Cabin Aft":
 			p.kg = aft
 	f.mb.update()
+
+
+## The c208 with the 675 shp POH's four flap detents (6 s per 10 deg), everything else as the EX.
+static func poh_def() -> AircraftDef:
+	var ex := AircraftDef.load_def("c208")
+	var cfg: Dictionary = ex.config().duplicate(true)
+	cfg.controls.flaps = [{"deg": 0.0, "time_s": 0.0}, {"deg": 10.0, "time_s": 6.0}, {"deg": 20.0, "time_s": 6.0},
+		{"deg": 30.0, "time_s": 6.0}]
+	return AircraftDef.make("c208", ex.data, ex.dir, cfg)
 
 
 func _station(name: String) -> float:
