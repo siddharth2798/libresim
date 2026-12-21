@@ -117,6 +117,25 @@ func test_mag_field_true_wind_in_grid_axes() -> String:
 	return ""
 
 
+## The taxi guidance (GroundOps: the grid wind vector against the grid heading) and ATC's runway in use (the true wind
+## against the true heading) agree. At Leh, 2.3 deg apart, a wind from true 159.5 is 1.3 deg off the crosswind of 07 (true
+## 070.8): a headwind on 07 for both. A true wind against the grid heading (068.5) makes it a tailwind and picks 25.
+func test_mag_field_taxi_and_atc_runway_choice_agree() -> String:
+	var p := _enu(VILH)
+	Props.set_v("fdm/position_enu", Vector3(p.x, p.y, 3500.0))
+	var e07 := {"ident": "07", "heading_true": 68.46, "x": p.x, "y": p.y}
+	var e25 := {"ident": "25", "heading_true": 248.46, "x": p.x, "y": p.y}
+	var w := Weather._from_dir_to_ned(159.5, 10.0)  # as environment/wind_ned
+	for e in [e07, e25]:
+		var taxi := GroundChoice.headwind(e, w)
+		var atc := GroundChoice.headwind_true(e, 159.5, 10.0)
+		if absf(taxi - atc) > 0.01:
+			return "runway %s: taxi headwind %.3f, ATC %.3f m/s (must be the same wind on the same heading)" % [e.ident, taxi, atc]
+	if GroundChoice.headwind(e07, w) <= 0.0 or GroundChoice.headwind(e25, w) >= 0.0:
+		return "true 159.5 at Leh: headwind 07 %.3f, 25 %.3f; want 07 into wind" % [GroundChoice.headwind(e07, w), GroundChoice.headwind(e25, w)]
+	return ""
+
+
 ## Runway headings the menu and the setup checks show and test the wind against: true and magnetic from the grid azimuth.
 func test_mag_field_runway_headings_true_and_magnetic() -> String:
 	var p := _enu(VILH)

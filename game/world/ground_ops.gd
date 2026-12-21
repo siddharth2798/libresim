@@ -69,8 +69,7 @@ func _best_runway_end(icao: String) -> Dictionary:
 		if r.airport != icao:
 			continue
 		for e in r.ends:
-			var hd := deg_to_rad(float(e.heading_true))
-			var head := -(wind.x * cos(hd) + wind.y * sin(hd))  # headwind component
+			var head := GroundChoice.headwind(e, wind)  # grid wind against the grid heading (= true against true)
 			var score: float = GroundChoice.runway_score(head, float(r.length)) + GroundChoice.takeoff_penalty(icao, e)
 			if score > bs:
 				bs = score

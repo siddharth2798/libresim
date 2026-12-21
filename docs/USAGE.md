@@ -566,7 +566,7 @@ Press ` or click the radio bar to see up to four calls, the suggested one first.
 - Flying without a clearance gives one note per flight and never stops you. ATC stays quiet in lessons.
 - **Numbers follow the aerodrome**, not sea level. The VFR "not above" altitude is the 500 ft step above field + 1500 ft: 2000 ft at Mumbai, 3500 at Pune, 12,500 at Leh. Airline clearances work the same way: approach and go-around 3000 ft at Mumbai, 6000 at Bengaluru, 13,500 at Leh. The initial climb is never above the transition altitude, and a flight level is given only above it (FL130 at Kochi, FL260 at Leh). Transition altitudes are in `atc/facilities.json` (AIP ENR 1.7).
 - **ATIS and tower** give the field's temperature (Leh is about 21 °C colder than sea level) and the cloud height above the field, rounded down to 100 ft. Wind is "calm" below 1 kt and a gust is said when it is 10 kt or more above the mean. Visibility and QNH are rounded down, as reports do.
-- **Leh** lands on 07 and takes off from 25 whatever the wind (AIP AD 2.20, `runway_rules` in `atc/facilities.json`). The taxi route still picks the into-wind runway (known gap).
+- **Leh** lands on 07 and takes off from 25 whatever the wind (AIP AD 2.20, `runway_rules` in `atc/facilities.json`). The taxi route leads to the end ATC clears: it leaves out ends closed to take-off (`GroundChoice.takeoff_penalty`), and it scores the wind with the same helpers as ATC (`GroundChoice.headwind`, the grid wind vector against the grid heading; `headwind_true`, the true wind against the true heading), which agree to 0.01 m/s.
 
 Phrases and logic: [ATC.md](ATC.md).
 

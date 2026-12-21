@@ -79,6 +79,21 @@ static func runway_score(headwind: float, length_m: float, min_runway_m := -1.0)
 	return headwind + length_m / 1000.0 + (TOO_SHORT if length_m < need else 0.0)
 
 
+## Headwind on runway end e (runways.json: heading_true is a GRID azimuth) from a wind vector in the world's grid axes
+## (environment/wind_ned, m/s, the way the air moves; Weather turns true winds into grid axes). Grid against grid, so it
+## equals headwind_true for the same wind: the taxi guidance (GroundOps) and ATC's runway in use agree.
+static func headwind(e: Dictionary, wind_ned: Vector3) -> float:
+	var hd := deg_to_rad(float(e.heading_true))
+	return -(wind_ned.x * cos(hd) + wind_ned.y * sin(hd))
+
+
+## Headwind on runway end e from a wind blowing FROM from_deg TRUE (a METAR's, the setup's) at `speed` (any unit): the
+## true wind against the end's true heading (grid + convergence at the end, core/mag_field.gd). ATC's runway in use.
+static func headwind_true(e: Dictionary, from_deg: float, speed: float) -> float:
+	var hd := MagField.true_from_grid(float(e.heading_true), Vector2(float(e.get("x", 0.0)), float(e.get("y", 0.0))))
+	return speed * cos(deg_to_rad(from_deg - hd))
+
+
 ## Score penalty for a take-off from runway end e (a runways.json end) at `icao`: CLOSED when the eAIP closes it
 ## (e.takeoff false, tools/09_runways.py) or the ATC runway_rules do (AtcAerodrome.runway_allowed), else 0, so the
 ## taxi guidance leads to the end ATC clears (Leh: land 07, depart 25).

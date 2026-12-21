@@ -120,8 +120,7 @@ static func geometry(w: Dictionary, rwys: Array, ops: Dictionary, icao := "") ->
 		for e in r.ends:
 			var hd := float(e.heading_true)
 			var fwd := Vector2(sin(deg_to_rad(hd)), cos(deg_to_rad(hd)))
-			var hd_true := hd + MagField.at(Vector2(e.x, e.y)).y  # heading_true is a grid azimuth; the wind is true
-			var head := float(w.wind_kt) * cos(deg_to_rad(float(w.wind_dir) - hd_true))
+			var head := GroundChoice.headwind_true(e, float(w.wind_dir), float(w.wind_kt))  # true wind, true heading
 			var score := GroundChoice.runway_score(head, float(r.length))  # too short for the aircraft: last
 			if score > any_score:
 				any_score = score
