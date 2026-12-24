@@ -1,5 +1,5 @@
 {
-  "_doc": "Per-region building style cards (docs/BUILDINGS-PLAN.md B5; read by tools/building_styles.py). A tile takes the first style whose 'where' matches its data region (tools/regions/<id>.json) and the latitude of its centre (north_of_lat / south_of_lat, degrees, optional). 'palette' picks the shader palette set (index into 'palettes', written to bits 4-5 of the BLD4 wall height; twin of game/world/building_palette.gdshaderinc REGION_*): a new region reuses a palette by data alone, a new palette needs shader work. roof: pitch_prob = share of small 4-corner houses with a pitched roof; house_forms = weights of the pitched forms; house_tile_share = clay tile (else cement sheet); informal_slab_share = informal housing keeping an RCC slab (else sheet). tower_share = share of eligible residential blocks that become towers (building_class rules). height_scale = factor on class heights where OSM has no height (1.0 = the class table).",
+  "_doc": "Per-region building style cards (docs/BUILDINGS-PLAN.md B5; read by tools/building_styles.py). A tile takes the first style whose 'where' matches its data region (tools/regions/<id>.json) and the latitude of its centre (north_of_lat / south_of_lat, degrees, optional). 'palette' picks the shader palette set (index into 'palettes', written to bits 4-5 of the BLD4 wall height; twin of game/world/building_palette.gdshaderinc REGION_*): a new region reuses a palette by data alone, a new palette needs shader work. roof: pitch_prob = share of small 4-corner houses with a pitched roof; house_forms = weights of the pitched forms; house_tile_share = clay tile (else cement sheet); informal_slab_share = informal housing keeping an RCC slab (else sheet). tower_share = share of eligible residential blocks that become towers (building_class rules). height_scale = factor on class heights where OSM has no height (1.0 = the class table). height_max (optional) = highest wall in metres per class where OSM has no height: a published local limit, its source in height_max_source.",
   "version": 1,
   "palettes": ["city", "konkan", "kerala"],
   "styles": [
@@ -16,7 +16,9 @@
               "house_forms": [["hipped", 0.45], ["gabled", 0.35], ["half-hipped", 0.1], ["pyramidal", 0.1]],
               "house_tile_share": 0.0, "informal_slab_share": 0.8},
      "tower_share": 0.0,
-     "height_scale": {}},
+     "height_scale": {},
+     "height_max": {"apartment": 15.0, "tower": 15.0, "institution": 15.0, "commercial": 18.0},
+     "height_max_source": "Draft Unified Ladakh Building Bye-Laws 2022 (UT of Ladakh, Housing and Urban Development Department, notice of 27/12/2022), code 7.3 tables: residential plots 15 m (G+3) in and outside the core area, institutional and educational 15 m, commercial 18 m in the core area and for starred hotels. https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2022/12/2022122759.pdf . The draft bye-laws for rural Ladakh of 2025 give the same three storeys above the ground floor (https://egazette.ladakh.gov.in/WriteReadData/2025/1609.pdf, 21.1). The bye-laws in force (S.O. 121 of 20/02/2026) could not be read."},
     {"id": "kerala", "palette": "kerala",
      "where": {"regions": ["konkan_kerala"], "south_of_lat": 12.79},
      "roof": {"pitch_prob": 0.75,

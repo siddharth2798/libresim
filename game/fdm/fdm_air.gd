@@ -5,6 +5,13 @@ extends RefCounted
 ## wing span (fdm/wingspan_m), which the rotary gusts scale with.
 
 
+## The air of the weather set now at `p` (ENU m), for an air start: the weather node publishes it only on its next tick.
+static func set_at(fdm: FDM, p: Vector2) -> void:
+	fdm.atmo.qnh_pa = Props.get_f("weather/qnh_hpa", 1013.25) * 100.0
+	fdm.atmo.delta_t = Props.get_f("weather/temp_c", 15.0) - 15.0
+	fdm.atmo.station_m = FieldElev.around(p)
+
+
 static func read(fdm: FDM) -> void:
 	Props.set_v("fdm/wingspan_m", float(fdm.cfg.metrics.get("wingspan_m", 11.0)))
 	if Props.has("environment/wind_ned"):
@@ -14,6 +21,7 @@ static func read(fdm: FDM) -> void:
 	if Props.has("environment/qnh_pa"):
 		fdm.atmo.qnh_pa = Props.get_f("environment/qnh_pa")
 		fdm.atmo.delta_t = Props.get_f("environment/delta_t")
+		fdm.atmo.station_m = Props.get_f("environment/station_m", NAN)
 		fdm.atmo.humidity_k = 0.0
 		if Props.get_b("weather/use_humidity", false):
 			var h := maxf(Props.get_f("fdm/alt_m", 0.0), 0.0)

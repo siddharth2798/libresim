@@ -164,6 +164,7 @@ func test_the_ecam_and_the_fma_show_the_warning_and_the_tone_repeats_while_it_la
 	w.update()
 	var text := str(Props.get_v("ewd/warnings_text", ""))
 	var red := Props.get_b("ewd/master_warning")
+	var charge: bool = CalloutFeed.new().step(0.1).cavalry
 	ControlSteps.press(AP_KEY)
 	r.run(0.2)
 	w.update()
@@ -173,13 +174,9 @@ func test_the_ecam_and_the_fma_show_the_warning_and_the_tone_repeats_while_it_la
 		return "E/WD after a failure disconnect: [%s] master warning %s" % [text, red]
 	if after.contains("AUTO FLT AP OFF") or not after.contains("AUTO FLT AP FAULT"):
 		return "after the cancel the E/WD should keep only the fault line: [%s]" % after
-	var s := Gpws.new_state()
-	var tones := []
-	for i in 12:  # 0.2 s steps: the edge, then every 0.6 s while the warning lasts, nothing after
-		tones.append(Gpws.step(s, {"agl_ft": 5000.0, "vs_fpm": 0.0, "wow": false, "stall": false,
-			"ap_disconnect_edge": i == 0, "ap_warning": i < 7}, 0.2))
-	var want := ["ap", "", "", "ap", "", "", "ap", "", "", "", "", ""]
-	return "" if tones == want else "cavalry charge cues %s, want %s" % [tones, want]
+	if not charge or CalloutFeed.new().step(0.1).cavalry:
+		return "the cavalry charge sounds while the warning lasts (%s) and stops with the button" % charge
+	return ""
 
 
 # ---- the Autopilot failure -----------------------------------------------------------------------------

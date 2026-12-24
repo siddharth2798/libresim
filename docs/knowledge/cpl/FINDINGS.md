@@ -58,11 +58,9 @@ Fixed in the ATC and instruments pass (2026-12-21):
 - F-14 (LOC): 25 NM within 10° and 17 NM to 35° (`NavRadios.loc_covered`). The NDB stays a fixed 50 NM. Test: test_nav.gd.
 - F-16 (icing): a Cb cell ices to −40 °C, tapering from −15 (`IcingRates.temp_factor`). Cb tops unchanged. Test: test_icing.gd.
 
-Left, with the reason:
-- F-03 altimeter temperature error: QNH must be ISA-defined at the station so the altimeter reads the field elevation on the ground,
-  and the atmosphere has no station (one global column from sea level). A sea-level datum would make the altimeter wrong on the
-  ground at Leh by about 400 m at ISA −30. Needs a station elevation in the weather (nearest aerodrome) first.
-- F-13 MAYDAY / PAN / 7700 handling: a new ATC feature (pilot calls, controller replies, emergency state), not a correction.
+Fixed in the emergency and traffic pass (2026-12-24):
+- F-13: MAYDAY, PAN PAN, cancelling, and 7700 / 7600 / 7500 on the transponder (atc/atc_emergency.gd, atc_squawk.gd, atc_trouble.gd). Test:
+  test_atc_emergency.gd.
 
 ## Details
 
@@ -148,7 +146,7 @@ Left, with the reason:
 - **Status: fixed.** weather/cloud_base_ft stays AMSL. `Session.setup.cloud_base_ft` (presets, the start-screen slider, `--clouds`, lessons, challenges) is now the height above the departure airport; `LiveApply.push` adds the field elevation (new `FieldElev`, airports.json parsed once). Live: the pack stays AMSL and is pushed as is; `into_setup` shows the height above the field on the slider. The live clamp is 100–45,000 ft AMSL (was 800–12,000).
   - Before: Monsoon 1200 ft AMSL (below Pune and Leh); Leh BKN030 = 13,839 clamped to 12,000. After: Monsoon 1200 ft above the field at Pune (3142 AMSL) and Leh (11,882 AMSL in the data's 10,682 ft elevation); 13,839 kept.
   - Two challenges keep their old deck: strip_aamby 4300 AMSL → 2000 above the 2262 ft strip (listed in test_challenge_golden.gd DELIBERATE), valley_leh 20,000 AMSL → 9300 above the field.
-  - The in-flight F10 slider (ui/settings_menu.gd) is still AMSL 1000–12,000, so at Leh it cannot place a deck more than about 1300 ft above the field. Not changed (outside this pass).
+  - The in-flight F10 slider (ui/settings_menu.gd) was AMSL 1000–12,000, so at Leh it could not place a deck more than about 1300 ft above the field. **Fixed 2026-12-24:** it sets the height above the departure field, like the start screen.
   - Tests: test_live_field.gd `test_live_clamp_keeps_a_high_field_cloud_and_cold_air`, `test_preset_cloud_bases_are_above_the_departure_field` (needs data/).
 - **Where**:
   - presets in game/core/session.gd:33-39 (bases 1200–6000 ft AMSL);
@@ -163,6 +161,12 @@ Left, with the reason:
 
 ### F-03 No altimeter temperature error (m)
 
+- **Status: fixed** (Dec 2026). The atmosphere has a station elevation (`AtmosphereISA.station_m`): the QNH is reduced through the ISA
+  up to it, and the pressure falls through the real air above it. `FieldElev.around` gives the elevation, blended between the
+  aerodromes by distance (weights 1/d⁴), and the weather node publishes it as `environment/station_m`. After: 1,000 m above Leh at
+  ISA −30 the altimeter reads 100 to 150 m high; on the field it reads the elevation. The flight-data bar, the pause screen and ATC
+  use the same reading (`instruments/altimetry.gd`); an air start on a route leg is placed so the altimeter reads the planned
+  altitude on a warm day. Test: `test_altimetry.gd`.
 - **Where**: game/fdm/atmosphere_isa.gd:26-33. `pressure = qnh_pa * pow(t_std / T0, EXP)` uses the ISA temperature regardless of `delta_t`.
 - **Probe**: QNH 1013.25, true 4256 m. Indicated: 4256.0 m at ΔT −30, 0 and +20 K.
 - **Rule**: in cold air the true altitude is below the indicated altitude, by about 4 % per 10 °C below ISA, of the height above the station (D8168 Vol I Part III Sec 1 Ch 4, K; AIM 7-3, K).
@@ -248,6 +252,7 @@ Left, with the reason:
 
 ### F-13 No distress or urgency handling (m)
 
+- **Status: fixed** in game/atc/ (atc_emergency.gd, atc_squawk.gd, atc_trouble.gd; docs/ATC.md "Emergencies"). Before: only `system.com_failed`. After: MAYDAY and PAN PAN calls with the parts in the D4444 15.3 order, a reply with priority and a runway, "stop transmitting, MAYDAY" for distress only, "distress traffic ended" after it; 7700 acknowledged, 7600 with light signals when COM1 is dead, 7500 one plain "confirm squawk 7500" and nothing on the screen. Not modelled: search and rescue, interception signals, a relay by other aircraft. Test: `test_atc_emergency.gd`.
 - **Where**: phraseology.json has only `system.com_failed` ("Squawk 7600 …").
 - **Rule**: MAYDAY/PAN format and 7700/7500 handling (D4444 Ch 15; AIP-ENR1.6 §13.3–13.5; radiotelephony.md).
 - **Test**: setting the squawk to 7700 makes ATC acknowledge an emergency, and a pilot MAYDAY template exists. Fails now.

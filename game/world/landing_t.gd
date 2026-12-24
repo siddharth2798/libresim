@@ -1,7 +1,8 @@
 class_name LandingT
 extends RefCounted
 ## Landing direction indicator (A14 5.1.2, Fig 5-1): a white T of 4 m x 0.4 m arms on a low frame; aircraft land along the
-## stem toward the cross bar. Where AD 2.15 places one (runways.json "aerodromes" ldi x, y; tools/09_runways.py), outlined
+## stem toward the cross bar. Where the AIP places one (runways.json "aerodromes" ldi x, y; tools/09_runways.py) or, where
+## it lists one in words only, at the site estimated from them (ldi "est"; tools/ref/aerodromes_aip.json), outlined
 ## by white lights when it is lit (A14 5.1.2.4: at night, illuminated or outlined by white lights). Its landing direction:
 ## the AIP's (heading_true), else the end of the first runway that lands most into the prevailing wind
 ## (RunwayMarkings.busy_end).
@@ -11,7 +12,7 @@ const BAR := 0.4
 const LIFT := 0.3  # top of the T above the ground
 
 
-## The T's centre (ENU) and landing direction (unit ENU), or [] when the AIP does not say where it stands.
+## The T's centre (ENU) and landing direction (unit ENU), or [] when runways.json has no site for it.
 static func site(ldi: Dictionary, runways: Array) -> Array:
 	if not ldi.has("x") or runways.is_empty():
 		return []

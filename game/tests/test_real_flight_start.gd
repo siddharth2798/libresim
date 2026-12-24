@@ -42,8 +42,13 @@ func _check(flow: String, also := "") -> String:
 		return ""
 	var before := _stamps()
 	var err := _once(flow, also)
-	if err != "":  # one retry: the headless renderer now and then logs a one-off "wrong RID" error while the flight scene builds (seen once in about 20 runs)
-		print("    (%s failed once: %s; retrying)" % [flow, err.left(200)])
+	# Godot's dummy renderer (--headless only) stores meshes in a list that is not safe between threads: on a busy machine a
+	# threaded load now and then logs "wrong RID" errors or aborts while the flight scene builds (3 of 24 starts at 10 at once,
+	# with or without the circuit traffic). So one retry for anything, and two more for exactly that error.
+	for k in 3:
+		if err == "" or k > 0 and not ("rid_owner.h" in err or "mesh_storage.h" in err):
+			break
+		print("    (%s failed: %s; retrying)" % [flow, err.left(200)])
 		err = _once(flow, also)
 	if err != "":
 		return err

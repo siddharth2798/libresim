@@ -101,6 +101,21 @@ def test_tower_share_and_height_scale_come_from_the_card():
     assert bc.height(bc.CLS["house"], b, dataclasses.replace(feat, style=tall)) == bc.height(bc.CLS["house"], b, feat)
 
 
+def test_leh_height_limit_holds_untagged_heights_only():
+    """V13: the bye-law limits of the ladakh card (15 m, commercial 18 m) cap class-rule heights, never a tag."""
+    leh = BS.by_id("ladakh")
+    apartment, commercial = bc.CLS["apartment"], bc.CLS["commercial"]
+    def heights(style, cls, b=BT.Bld()):
+        return [bc.height(cls, b, bc.Features(area=1200.0, key=k, cx=k * 97.0, cy=k * 131.0, style=style)) for k in range(400)]
+    free = dataclasses.replace(leh, height_max=())
+    assert max(heights(free, apartment)) > 30.0, "without the limit the class rule builds 10 floors and more"
+    assert max(heights(leh, apartment)) == 15.0 and max(heights(leh, commercial)) == 18.0
+    assert min(heights(leh, apartment)) == min(heights(free, apartment)), "lower ones are not touched"
+    assert set(heights(leh, apartment, BT.Bld(height=27.0))) == {27.0}, "an OSM height is real"
+    assert BS.table()["styles"][1]["height_max_source"], "the limit names its source"
+    assert max(heights(BS.by_id("city"), apartment)) > 30.0, "Mumbai has no such limit"
+
+
 def main():
     tests = [(n, f) for n, f in globals().items() if n.startswith("test_") and callable(f)]
     for name, fn in tests:

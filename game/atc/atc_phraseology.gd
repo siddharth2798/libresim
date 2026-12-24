@@ -15,7 +15,9 @@ const SAMPLE := {
 	"pos": "8 miles south-west of the field", "where": "stand 12", "join": "join left-hand downwind runway 09L",
 	"opt_via": " via A, B", "opt_info": "information Alpha, ", "opt_route": "via the Lonavala route, ",
 	"opt_wx": "light rain, ", "opt_dew": ", dew point 19", "dest": "Delhi", "alt_init": 5000.0, "alt_next": 8000.0, "fl": 120, "stand": "stand 3",
-	"appr": "ILS", "tl": 75, "obs": "0630"}
+	"appr": "ILS", "tl": 75, "obs": "0630", "nature": "engine failure", "intent": "landing at Pune", "opt_fuel": " FUEL",
+	"opt_rest": ", 2 persons on board, endurance 1 hour 30 minutes", "opt_sq": ", squawk 7700", "xpdr": "7700", "hdg": 93.0,
+	"rel": "6 miles east of you", "traffic": "Cessna on final", "seq": 2, "opt_seq": ", number 2, traffic, Cessna on downwind", "clock": "2 o'clock, 1 mile"}
 
 var data := {}
 
@@ -126,7 +128,10 @@ static func _slot(name: String, v: Variant, sp: bool) -> String:
 			var w: Array = v
 			return AtcSpeech.wind(float(w[0]), float(w[1]), float(w[2]), sp)
 		"qnh": return AtcSpeech.qnh(float(v), sp)
-		"squawk": return AtcSpeech.digits(str(v)) if sp else str(v)
+		"hdg":
+			var h := "%03d" % (posmod(int(round(float(v))) - 1, 360) + 1)
+			return AtcSpeech.digits(h) if sp else h
+		"squawk", "xpdr": return AtcSpeech.digits(str(v)) if sp else str(v)
 		"vis": return AtcSpeech.visibility(float(v), sp)
 		"temp": return AtcSpeech.temperature(float(v), sp)
 		"alt", "alt_limit", "alt_init", "alt_next": return AtcSpeech.altitude(float(v)) if sp else str(int(round(float(v) / 100.0)) * 100)

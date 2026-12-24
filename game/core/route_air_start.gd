@@ -120,8 +120,10 @@ static func place(f: Node) -> bool:
 		func(x: float, y: float) -> float: return terrain.height_at(x, y))
 	var pos: Vector2 = pl.pos
 	FloatingOrigin.set_origin(pos)
+	var up := maxf(Altimetry.true_at(pl.alt_m, pos) - float(pl.alt_m), 0.0)  # a warm day: higher, so the altimeter reads the plan
+	pl.agl_ft += up / 0.3048
 	var agl_m := float(pl.agl_ft) * 0.3048
-	f.fdm_node.place_airborne(pos.x, pos.y, pl.alt_m, pl.hdg_deg, f._air_kt, f.get_node("Weather").wind_at(agl_m), f._air_flaps)
+	f.fdm_node.place_airborne(pos.x, pos.y, float(pl.alt_m) + up, pl.hdg_deg, f._air_kt, f.get_node("Weather").wind_at(agl_m), f._air_flaps)
 	f._air_ft = pl.agl_ft  # the start lights go by the height above the ground
 	if AirlinerNodes.wanted(AircraftDef.current()):
 		cruise_state()

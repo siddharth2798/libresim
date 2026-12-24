@@ -27,9 +27,13 @@ class Style:
     informal_slab_share: float  # informal housing keeping an RCC slab, else a sheet roof
     tower_share: float      # eligible residential blocks that become towers
     height_scale: tuple     # ((class name, factor), ...) on untagged heights
+    height_max: tuple = ()  # ((class name, metres), ...): a published local limit on untagged heights (Leh)
 
     def scale(self, cls_name):
         return dict(self.height_scale).get(cls_name, 1.0)
+
+    def cap(self, cls_name):
+        return dict(self.height_max).get(cls_name, float("inf"))
 
 
 @lru_cache(maxsize=1)
@@ -47,7 +51,8 @@ def _card(d, palettes):
                  house_forms=tuple((f, float(w)) for f, w in r["house_forms"]),
                  house_tile_share=float(r["house_tile_share"]), informal_slab_share=float(r["informal_slab_share"]),
                  tower_share=float(d["tower_share"]),
-                 height_scale=tuple(sorted((k, float(v)) for k, v in d.get("height_scale", {}).items())))
+                 height_scale=tuple(sorted((k, float(v)) for k, v in d.get("height_scale", {}).items())),
+                 height_max=tuple(sorted((k, float(v)) for k, v in d.get("height_max", {}).items())))
 
 
 @lru_cache(maxsize=1)

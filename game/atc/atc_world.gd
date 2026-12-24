@@ -22,6 +22,8 @@ static func blank() -> Dictionary:
 		"ils": [], "dest": "", "coms": [], "ctl": "none", "rwy": "", "rwy_hdg": 0.0, "rwy_land": "",
 		"on_runway": false, "aligned": false, "rwy_dist": 1e9, "appr": {}, "hold_dist": 1e9,
 		"at_stand": false, "where": "the apron", "rwy_free": true, "taxi_route": "",
+		"up": 0.0, "traffic": [],  # height in the world frame; circuit traffic (atc_traffic.gd)
+		"xpdr": "", "trouble": {}, "pob": 0, "endurance_h": -1.0,  # atc_trouble.gd
 	}
 
 
@@ -37,10 +39,11 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 	var p3: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)
 	w.t = t
 	w.pos = Vector2(p3.x, p3.y)
+	w.up = p3.z
 	w.wow = Props.get_b("fdm/wow", true)
 	w.gs = Props.get_f("fdm/groundspeed_mps")
 	w.agl = Props.get_f("fdm/agl_m")
-	w.alt = Props.get_f("fdm/alt_m")
+	w.alt = Altimetry.shown_m()  # the altitude the pilot flies and reports, on the QNH
 	w.vs = Props.get_f("fdm/vs_mps")
 	w.hdg = fposmod(rad_to_deg(Props.get_f("fdm/heading_rad")), 360.0)
 	w.com1_mhz = Props.get_f("controls/com1/freq_mhz", 118.1)
@@ -56,10 +59,12 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 		w["dew"] = Props.get_f("weather/dewpoint_c")
 	w.rwy_free = not Props.get_b("atc/rwy_busy")
 	w.taxi_route = str(Props.get_v("ops/taxi_route", ""))
+	w.merge(AtcTrouble.sense(not w.wow), true)
 	var ap := nearest_airport(env, w.pos, GROUND_RANGE if w.wow else AIR_RANGE)
 	if not ap.is_empty():
 		var icao: String = ap.icao
 		w.apt = icao
+		w.traffic = AtcTraffic.here(icao)
 		w.apt_name = AtcFacilities.apt_name(icao, str(ap.name))
 		w.apt_type = str(ap.get("type", ""))
 		w.apt_pos = Vector2(ap.x, ap.y)
@@ -200,4 +205,7 @@ static func make_hooks(ground_ops: GroundOps) -> Dictionary:
 	var tune := func(mhz: float) -> void:
 		Props.set_v("controls/com1/standby_mhz", Props.get_f("controls/com1/freq_mhz", 118.1))
 		Props.set_v("controls/com1/freq_mhz", mhz)
-	return {"start_pushback": push, "request_taxi": taxi, "taxi_to_stand": stand, "tune": tune}
+	var squawk := func(code: String) -> void:
+		Props.set_v("controls/xpdr/code", int(code))
+		Props.set_v("controls/xpdr/mode", 3)
+	return {"start_pushback": push, "request_taxi": taxi, "taxi_to_stand": stand, "tune": tune, "squawk": squawk}

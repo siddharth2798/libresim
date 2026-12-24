@@ -7,10 +7,11 @@ normalised cut of a real recording (recipes: `tools/36_a320_sounds.py`, table `E
 originals with pinned sha256, `--build` cuts them, running it without options audits files, hashes, loop seams
 and this list). Credits are also in /CREDITS.md and docs/LICENSING.md.
 
-2026-11-06: `stall_horn_loop.wav`, `gpws_alt.wav`, `gpws_sink.wav` and `gpws_ap.wav` are original tones generated
+`stall_horn_loop.wav`, `gpws_alt.wav`, `gpws_sink.wav`, `gpws_ap.wav`, `gpws_click.wav` and `gpws_chord_loop.wav` (2026-12-24) are original tones generated
 by `tools/a320_tones.py` (stdlib `wave` and `math` only). They are libresim's own work: no upstream audio, and
-not a Honeywell or Airbus GPWS voice or the Airbus autopilot cavalry charge. The stall file is a 0.4 s loop of
-two beating tones; the other three are short beeps at different pitches.
+not a Honeywell or Airbus sound file: only the patterns are alike. The stall file is a 0.4 s loop of a chirping cricket, `gpws_ap` a
+galloping call (autopilot off), `gpws_click` three clicks, `gpws_chord_loop` a C major chord (altitude alert); `gpws_alt` and
+`gpws_sink` are beeps used when the computer has no voice.
 
 The recording cuts are mono, 44.1 kHz, 16-bit WAV (resampled from the original rate where needed, DC removed, peak
 normalised to -3 dBFS; loops are equal-power cross-faded so the end runs into the start; one-shots are faded in
@@ -65,8 +66,8 @@ Draken, pump and hoist: "Work With Sounds", CC BY 4.0. LAX landing: freetousesou
 - **APU**: no CC0 / CC-BY recording of an airliner APU was found. Until 2026-11-25 the Draken start, idle and shutdown cuts
   stood in; now the generated `apu_loop.wav` (above) plays instead.
 - **Overspeed warning, cabin announcements**: omitted (no verified recording).
-- **Stall horn, altitude blip, sink-rate beep, autopilot-disconnect beep**: original tones dated 2026-11-06 above
-  (`stall_horn_loop.wav`, `gpws_alt.wav`, `gpws_sink.wav`, `gpws_ap.wav`). Not a GPWS voice and not the cavalry charge.
+- **Stall cricket, autopilot-off call, triple click, altitude chord, two fallback beeps**: the original tones above
+  (`stall_horn_loop.wav`, `gpws_ap.wav`, `gpws_click.wav`, `gpws_chord_loop.wav`, `gpws_alt.wav`, `gpws_sink.wav`).
 - **Takeoff roar**: the high-power loop is the Draken power cut pitched up with N1; a real turbofan takeoff recording needs the
   Freesound route below.
 

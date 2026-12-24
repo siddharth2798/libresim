@@ -85,8 +85,10 @@ func test_fdm_climb_vy() -> String:
 	var alt0 := h.f.altitude()
 	h.run(60.0)
 	var roc := (h.f.altitude() - alt0) / FT
-	print("    at %.0f KCAS, %.0f RPM" % [h.kcas(), h.f.prop.rpm])
-	return _check("climb fpm", roc, 730.0, 0.12)
+	var mid := (alt0 + h.f.altitude()) / 2.0 / FT
+	print("    at %.0f KCAS, %.0f RPM, window centred on %.0f ft" % [h.kcas(), h.f.prop.rpm, mid])
+	# IM Fig 5-7, ISA: 730 fpm at sea level, 655 at 2,000 ft. With the thrust factor at J 0.48 at 1.15 (now 1.09) it climbed 6 % over.
+	return _check("climb fpm", roc, lerpf(730.0, 655.0, mid / 2000.0), 0.05)
 
 
 ## Climb at 8,000 ft ISA, 72 KIAS, full throttle, mixture at best power (the book leans for maximum RPM above

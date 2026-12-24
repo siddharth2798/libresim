@@ -116,6 +116,7 @@ func _ready() -> void:
 		live.name = "LiveWeather"
 		add_child(live)
 	$AirportOps.corridors_near_aircraft([], fdm_node.position_enu())  # the placed aircraft's airport, before the first physics step
+	CircuitTraffic.add(self)  # light aircraft in the circuit (world/traffic/); not in a lesson or challenge
 
 
 func _reset() -> void:

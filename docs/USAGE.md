@@ -178,7 +178,7 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 27 | `27_pavement.py --force` | Apron and shoulder pavement |
 | 14 | `14_ils.py` | Matches ILS records to runway ends. The threshold is the landing threshold; a real ILS has its antennas where AD 2.19 puts them |
 | 16 | `16_terminal_models.py` | 3D terminal models |
-| 10 | `10_buildings.py` | 3D buildings. About 20 minutes in a full run |
+| 10 | `10_buildings.py` | 3D buildings, with the AIP's real obstacles (`tools/ref/obstacles_aip.json`), and `obstacles.json`, their red lights. About 20 minutes in a full run |
 
 Scripts you run only when you need them:
 
@@ -379,7 +379,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 | Display & units | UI size, units |
 | Screen layout | Your own arrangement of instruments for the outside views |
 | Flight controls | Keyboard feel, smoothing, automatic rudder, flight log |
-| Radio / ATC | Call sign, radio assist, ILS auto-tune (C172), ATC voice |
+| Radio / ATC | Call sign, radio assist, circuit traffic, ILS auto-tune (C172), ATC voice |
 | Training aids | Callouts, coaching style, spoken callouts |
 | Scenery | Download or remove regions of a packaged game (see [Scenery in a package](#scenery-in-a-package)) |
 | Internet | Internet on or off, update checks |
@@ -563,6 +563,8 @@ Mumbai, Navi Mumbai, Pune, Kochi, Kannur, Dabolim, Mopa, Mangaluru and Shivamogg
 Press ` or click the radio bar to see up to four calls, the suggested one first. Choose with the arrows and Enter, or 1 to 4. A asks for a repeat, H shows the history, V switches the voice.
 
 - **Radio assist** is on by default. It tunes COM1 for you and suggests the next call. Turn it off in Options for a realistic radio.
+- **E** in the open radio shows the emergency page: MAYDAY, PAN PAN, transponder 7700 and 7600. After an engine failure, a fire or with very little fuel, "Declare MAYDAY" heads the normal list by itself. The tower gives you a runway and priority, and other traffic leaves. "Cancel MAYDAY" ends it.
+- **Circuit traffic.** Light aircraft fly the circuit and taxi at the nearest small or medium airport (Juhu, Kolhapur, Kochi's naval field, Ratnagiri and others): one on Low, two on Medium, three on High, four on Ultra and Max. The tower fits you in: "hold short, traffic on final", "line up and wait", "number 2", "continue approach", "go around". They keep clear of you. There are none in lessons and challenges, at large airports, at Leh, in bad weather, or from 22:00 to 05:00. Turn it off with Options, Radio / ATC, Circuit traffic. To check it without a window: `godot --headless --audio-driver Dummy --path game res://tests/debug_traffic.tscn -- --airport=VAJJ --runway=26 --stand=3 --dur=3000 --preset=ultra` runs the traffic fast, prints `BAD` for a jump, an aircraft below the ground or two too close, and gives the cost of a tick.
 - Small fields have no controller, so your calls are announcements. Juhu and Navi Mumbai have no published frequency and answer on any.
 - Flying without a clearance gives one note per flight and never stops you. ATC stays quiet in lessons.
 - **Numbers follow the aerodrome**, not sea level. The VFR "not above" altitude is the 500 ft step above field + 1500 ft: 2000 ft at Mumbai, 3500 at Pune, 12,500 at Leh. Airline clearances work the same way: approach and go-around 3000 ft at Mumbai, 6000 at Bengaluru, 13,500 at Leh. The initial climb is never above the transition altitude, and a flight level is given only above it (FL130 at Kochi, FL260 at Leh). Transition altitudes are in `atc/facilities.json` (AIP ENR 1.7).
@@ -666,7 +668,8 @@ Press F10 in flight to change it.
 - **Rain** reduces visibility, makes the runway slippery (a braked stop takes about 1.8 times as long in heavy rain) and slightly reduces lift.
 - The A320's **weather radar** shows rain on the navigation display. Heavy rain hides what is behind it.
 - **Sun and moon** are real for your position and date. Times are IST.
-- **Cloud base** on the start screen (presets, the slider, `--clouds=0.5@3500`, lessons and challenges) is the height above the departure airport, as a METAR gives it. The flight adds the airport's elevation, so the Monsoon deck is 1200 ft above Pune or Leh, not below the ground. In flight, `weather/cloud_base_ft` and the F10 slider are above sea level. The temperature setting is the sea-level value.
+- **Cloud base** on the start screen (presets, the slider, `--clouds=0.5@3500`, lessons and challenges) is the height above the departure airport, as a METAR gives it. The flight adds the airport's elevation, so the Monsoon deck is 1200 ft above Pune or Leh, not below the ground. The F10 slider in flight is the height above the departure airport too; only the property `weather/cloud_base_ft` is above sea level. The temperature setting is the sea-level value.
+- **Altimeter and temperature:** set to the QNH, the altimeter reads the airport's elevation on the ground. Above it, cold air makes it read high and warm air low, by about 4 % of the height above the airport for every 10 °C off the standard: 1,000 m above Leh on a day 30 °C colder than standard you are more than 100 m lower than it says. The flight-data bar and the pause screen show the same altitude as the gauge; the height above the ground is the true one. The station is the elevation of the airports around you, blended by distance (`FieldElev.around`, `environment/station_m`; `AtmosphereISA.altimeter_m`). Test: `test_altimetry.gd`.
 
 **Live weather** combines the nearest METAR within 50 km with a forecast for winds aloft. Pune has no METAR, so it uses the forecast alone. Without a connection it uses the last download, then your preset. "Update during flight" refreshes every 15 minutes. Check the sources with `tools/check_live_weather.sh`. Only the observation is read: a TEMPO or BECMG trend, remarks, and weather in the vicinity (VCSH) or recent weather (RERA) do not make rain or storms now. Cloud up to 45,000 ft and sea-level temperatures from −40 to +60 °C are kept, so a cold Leh morning or a high Leh deck stays as reported.
 
@@ -840,7 +843,7 @@ Two leaks come from Godot 4.7.2 itself and appear only outside the suite: one ob
 | Static RPM, full throttle | 2300 | 2300–2420 |
 | Magneto drop | ~90 RPM | 50–150 |
 | Takeoff roll, flaps 10° | ~865 ft | 960 ft |
-| Climb at 74 KIAS | ~670 ft/min | 730 ft/min |
+| Climb at 74 KIAS, near sea level | ~740 ft/min | 730 ft/min |
 | Cruise, 75 % power, 6,000 ft | ~126 KTAS | 122 KTAS |
 | Stall, clean / flaps 30° | 53.6 / 47.6 KCAS | 53 / 48 KCAS |
 | Glide ratio | 8.6 | ~9 |
@@ -866,7 +869,7 @@ func _physics_process(dt: float) -> void:
 | 60 Hz | `systems/`: `electrical`, `airliner_electrical`, `fuel`, `airliner_fuel`, `airliner_hydraulics`, `apu`, `icing` | They feed the flight model, but change slowly |
 | 60 Hz | `systems/replay.gd` | Samples at 20 Hz and needs a whole number of ticks per sample |
 | 30 Hz | `avionics/nav_radios.gd`, `avionics/gps.gd`; `instruments/`: `adirs`, `air_data_instruments`, `airliner_air_data`, `airliner_engines`, `engine_instruments`, `gyro_instruments`, `magnetic_compass` | Radios and gauges |
-| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
+| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `aircraft/common/gpws_player.gd` (terrain and storm look-ahead once a second); `world/traffic/circuit_traffic.gd`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
 | 4 Hz | `avionics/ils_autotune.gd`, `core/logbook_recorder.gd` | |
 | 2 Hz | `instruments/nd_feed.gd`, `systems/airliner_warnings.gd` | Their own half-second timer |
 
@@ -1282,6 +1285,8 @@ Lights at the start: by day, only the beacon. At night, nav and beacon, plus str
 
 **Sound.** `audio.layers` is a list of sounds, each driven by a property, with tables for volume and pitch. The format is described at the top of `aircraft/common/audio_layers.gd`. A missing file is silent. Where each recording comes from is in `sounds/SOURCES.md`. The A320's recordings are rebuilt by `tools/36_a320_sounds.py`. Generated sounds come from `tools/32_c208_sounds.py`, `tools/38_generated_sounds.py` and `tools/a320_tones.py`. The plan is in [AUDIO-PLAN.md](AUDIO-PLAN.md).
 
+**Cockpit callouts (A320).** `audio.gpws: true` in `aircraft.json` adds `aircraft/common/gpws_player.gd`: heights, minimum, RETARD, stall, ground proximity, terrain ahead, windshear, low speed and high pitch, with the warning tones, in the cockpit view only. What is said when, the sources and what is left out: [A320-CALLOUTS.md](A320-CALLOUTS.md). The voice is the computer's own (Options, Training aids, "A320 cockpit callouts"; `cockpit_voice`), or a file `sounds/voice/<key>.wav`, or a beep. The training callouts (K) do not repeat the heights aloud on such an aircraft. `tests/debug_callouts.tscn -- --scene=probe_a320_flight ...` prints every call of a flight.
+
 ### Aircraft data: livery
 
 `livery` lists the painted textures (`atlases`), up to four colour `regions` per texture with a mask image each, and boxes for pictures (`stickers`).
@@ -1595,6 +1600,7 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 
 - Each gets a class, such as house, apartment, tower or warehouse, from its tags, or from its size and surroundings if it has none.
 - The class decides height, roof shape and colours. Regional style cards are in `tools/ref/building_styles.json`.
+- A card can hold `height_max` (metres per class) with its source: a published local limit on heights OSM does not give. Leh uses 15 m, and 18 m for commercial buildings, from a 2022 draft of the Ladakh bye-laws (the ones in force were not found). OSM heights are never changed.
 - Near runways, a height the class invented (no OSM `height` or `building:levels`) is capped under the runway's approach and transitional surfaces, never below one storey (`tools/building/ols.py`, Annex 14 Table 4-1; checks: `tools/test_ols.py`). Tagged heights stay as mapped.
 - 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`.
 - Water tanks and air conditioners appear close up, from Medium.
@@ -1617,7 +1623,7 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Airport lights.** Edge, centre line, approach and taxiway lights, PAPI and stop bars, built within 25 km. Apron floodlights are real lights near the camera and cheaper light volumes farther away. Jet bridges are lit at night.
 
 - At the 15 eAIP aerodromes the lights follow AD 2.14 / 2.15 (the `lights` of each end in `tools/ref/aerodromes_aip.json`): approach type (`cat2`, `cat1`, `sals`, `none`) and `approach_m`, PAPI side (`left`, `right`, `both`, `none`), `papi_deg` and, at VABB, `papi_m`; `centre_m` or `centreline: false`; `tdz`; `wing`; `stopway` (red stopway lights beyond that end, VAPO); an end with `edge_m` 0, no threshold, approach or PAPI is dark. Juhu (VAJJ) and Shirdi (VOSH) are unlit, as published.
-- The aerodrome facts (`beacon` {fpm, colours} or null, `ldi` landing T, `wdi_lit`) go to the `aerodromes` key of `runways.json`. Beacons flash at the published rate (white only at VOSR). A lit landing T is drawn where the AIP gives its place (VOCI, VOCL, VAKP); windsocks are floodlit at VOCI, VOGA and VOGO. An airport whose OSM data maps no windsock gets one beside its longest runway (`tools/airport/windsock_fill.py`, step 13).
+- The aerodrome facts (`beacon` {fpm, colours} or null, `ldi` landing T, `wdi_lit`) go to the `aerodromes` key of `runways.json`. Beacons flash at the published rate (white only at VOSR). A landing T stands at the 13 airports whose AIP lists one: VOCI, VOCL, VAKP and VOML have a published position, the other nine are estimated from the AIP's words (`at` with `est` in `tools/ref/aerodromes_aip.json`); windsocks are floodlit at VOCI, VOGA and VOGO. An airport whose OSM data maps no windsock gets one beside its longest runway (`tools/airport/windsock_fill.py`, step 13).
 - Without AIP facts the old rules apply: approach lights on ILS ends (CAT I, 900 m) and on runways of 1,200 m or more (420 m), PAPI on the left at 3°.
 - Checks: the `test_aip_lights` and `test_aip_runway_data` suites, `tools/test_windsock_fill.py`.
 
@@ -1630,6 +1636,15 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Occlusion culling.** Terminals hide what is behind them, only while the camera is below about 150 m. `--no-occlusion` turns it off.
 
 **Memory.** The number of ground tiles kept is 120 on Low, 150 on Medium and 400 from High. Helper maps shrink on distant tiles: categories by nearest value, never blended.
+
+### Real obstacles (AD 2.10)
+
+- `tools/aip_obstacles.py` reads the obstacle tables of the eAIP into `tools/ref/obstacles_aip.json` (3,723 rows, 15 aerodromes). Run it by hand when the AIRAC in `aerodromes_aip.json` changes. Trees, hills, traffic and small fittings are left out; the file counts them.
+- Step 10 puts them into the building tiles (`tools/building/aip_tops.py`): a building under an AIP point gets the published roof, a missing one becomes a plain block, and masts, pylons, poles, stacks and tanks are drawn (`mast_mesh.py`). They are solid. OSM-tagged heights stay unless the published roof is 10 m or more higher; landmarks and terminals never change.
+- The AIP gives a position, a top and whether it is lit or marked. The plan of a missing building, the width of a mast and the roof under a rod are estimates.
+- Lit obstacles get red lights at night (`obstacles.json`, `world/obstacle_lights.gd`): steady below 45 m, flashing from 45 m, after Annex 14 Chapter 6. The AIP does not say which kind. They are part of the airport's lights, so they appear and go with them.
+- Without `obstacles.json` (older scenery) there are no obstacle lights and nothing else changes.
+- Tests: `tools/test_aip_obstacles.py`, `test_aip_lights.gd`, `test_aip_runway_data.gd`.
 
 ### Godot quirks
 

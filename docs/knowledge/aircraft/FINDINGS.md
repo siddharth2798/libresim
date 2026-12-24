@@ -107,8 +107,11 @@ book speed), `tests/test_asi_calibration.gd`. Probe: `tests/debug_c172_polar.tsc
   climbed too well at J ~0.51: with book power the 8,000 ft climb was 483 fpm (book 405), so `ct_factor_vs_j` is 1.0
   from J 0.52 (was 1.07 / 1.04 at 0.52 / 0.55; converter SPECS and config.json). Now 428 / 320 fpm at 0 / 20 °C (book
   405 / 345); sea level 802 (book 730, unchanged), cruise and top speed unchanged. Tests: `test_engine_power.gd`,
-  `test_fdm_cards.gd` `test_fdm_climb_8000_ft` (fails at 454 fpm with the old factor). The sea-level climb is still about
-  10 % over the book, inside its card's 12 %.
+  `test_fdm_cards.gd` `test_fdm_climb_8000_ft` (fails at 454 fpm with the old factor). The sea-level climb,
+  still 10 % over the book then, is **fixed** too: the factor at J 0.48 went from 1.15 to 1.09, 742 fpm at 73 KCAS (book
+  730), 411 at 8,000 ft (book 405), 4,000 ft over the 50 ft obstacle at 8,000 ft 20 °C (book 3,880; 3,730 before),
+  cruise and top speed unchanged. `test_fdm_climb_vy` compared a window centred near 1,750 ft
+  with the sea-level figure; it now takes the book's rate at that height, within 5 %, and fails on the old factor.
 - C172-17 idle: checked, kept. 592 RPM at 15 °C sea level, 571 at 27 °C, against the book's "approximately 600". The
   config's `idle_rpm` 550 only sets an air start's RPM. Test: `test_engine_power.gd` `test_engine_idles_near_600_rpm`.
 - C172-4 RPM, third look (Dec 2026): kept. A fixed-pitch C172S over-revs at full throttle level near sea level in the real

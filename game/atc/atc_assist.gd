@@ -27,9 +27,9 @@ static func next_call(c: AtcController, w: Dictionary) -> String:
 			else:
 				want = "taxi"
 		"taxi", "hold_short":
-			want = "ready"
+			want = "" if c.flag("st_wait_lineup") else "ready"
 		"lined_up":
-			want = "" if bool(s.cleared_takeoff) else "ready"
+			want = "" if bool(s.cleared_takeoff) or c.flag("st_wait_to") else "ready"
 		"enroute":
 			want = "inbound" if float(w.get("apt_dist_nm", 1e9)) <= INBOUND_NM else ""
 		"inbound":
@@ -60,7 +60,7 @@ static func recommended(c: AtcController, w: Dictionary) -> Dictionary:
 
 
 ## The short list the radio shows (at most 4): the suggested call first (assist on) or the tune
-## entry first (assist off), then the other calls. "Say again" is not in it.
+## entry first (assist off), then the other calls; MAYDAY / PAN PAN heads it when something serious has failed. "Say again" is not in it.
 static func actions(c: AtcController, w: Dictionary) -> Array:
 	var m := c.menu(w)
 	var calls := m.filter(func(e): return e.kind == "call")
@@ -71,7 +71,7 @@ static func actions(c: AtcController, w: Dictionary) -> Array:
 		calls = calls.filter(func(e): return e.id != r.id)
 	else:
 		out = m.filter(func(e): return e.kind == "tune")
-	return (out + calls).slice(0, MAX_ACTIONS)
+	return AtcEmergency.with_calls(c, w, out + calls, MAX_ACTIONS)
 
 
 ## One line for the radio bar: "Next: ask Ground for taxi". A dead radio is always explained; the
@@ -83,6 +83,9 @@ static func next_hint(c: AtcController, w: Dictionary) -> String:
 		return "COM1 has failed: no radio calls"
 	if not c.assist:
 		return ""
+	var urgent := AtcEmergency.hint(c, w)
+	if urgent != "":
+		return urgent
 	if str(w.get("apt", "")) == "":
 		return "No airport in radio range"
 	var r := recommended(c, w)
@@ -96,8 +99,10 @@ static func _state_hint(c: AtcController, w: Dictionary) -> String:
 	match str(c.s.state):
 		"taxi":
 			return "Next: taxi to runway %s, report ready" % rwy if rwy != "" else "Next: taxi to the runway, report ready"
+		"hold_short":
+			return "Next: hold short, the tower will call you" if c.flag("st_wait_lineup") else ""
 		"lined_up":
-			return "Next: you are cleared for takeoff"
+			return "Next: wait for the takeoff clearance" if c.flag("st_wait_to") else "Next: you are cleared for takeoff"
 		"takeoff":
 			return "Next: take off, no call needed"
 		"departed":
@@ -127,9 +132,12 @@ static func tune_note(c: AtcController, w: Dictionary, entry: Dictionary) -> Str
 ## Assist on and the call needs another unit: tune COM1 to it, say so, and return the world as it
 ## is now (a copy with the new frequency). Otherwise the world comes back unchanged.
 static func tune_for(c: AtcController, id: String, w: Dictionary, now: float) -> Dictionary:
+	return tune_service(c, AtcState.service_of(id), w, now)
+
+
+static func tune_service(c: AtcController, svc: String, w: Dictionary, now: float) -> Dictionary:
 	if not c.assist or str(w.get("ctl", "")) != "published":
 		return w
-	var svc := AtcState.service_of(id)
 	if svc == "" or AtcFacilities.handles(w, svc):
 		return w
 	var f := AtcFacilities.facility_for(w, svc)

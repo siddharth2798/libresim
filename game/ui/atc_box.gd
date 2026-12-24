@@ -3,7 +3,7 @@ extends PanelContainer
 ## The radio widget (top-left): a slim bar by default (COM1 frequency and the unit it reaches, the
 ## suggested next call, the latest controller message for a while; click it or press ` to open),
 ## and when open a short list of calls (the suggested one first and highlighted) with a small
-## row of extras (Say again, History, Voice), or the scrollable history instead of the list.
+## row of extras (Say again, History, Voice, Emergency), or the scrollable history instead of the list.
 ## Draws what atc_panel.gd hands over in show_model(); it decides nothing and emits signals.
 
 signal open_requested
@@ -12,6 +12,7 @@ signal hovered(index: int)
 signal history_toggled
 signal again_requested
 signal voice_toggled
+signal emergency_toggled
 
 const ACCENT := Color(0.3, 0.85, 0.75)
 const TONES := {"ok": Color(0.62, 0.94, 0.7), "warn": Color(1.0, 0.8, 0.42), "dim": Color(0.66, 0.74, 0.82), "dead": Color(1.0, 0.45, 0.4)}
@@ -35,6 +36,7 @@ var _hist: AtcTranscript
 var _b_again: Button
 var _b_hist: Button
 var _b_voice: Button
+var _b_emerg: Button
 var _keys: Label
 
 
@@ -128,12 +130,14 @@ func _build_menu() -> void:
 	_hist = AtcTranscript.new()
 	_hist.mouse_filter = MOUSE_FILTER_STOP
 	menu.add_child(_hist)
-	var sec := HBoxContainer.new()
-	sec.add_theme_constant_override("separation", 4)
+	var sec := HFlowContainer.new()  # wraps on the narrowest bar
+	sec.add_theme_constant_override("h_separation", 4)
+	sec.add_theme_constant_override("v_separation", 0)
 	menu.add_child(sec)
 	_b_again = _small(sec, again_requested)
 	_b_hist = _small(sec, history_toggled)
 	_b_voice = _small(sec, voice_toggled)
+	_b_emerg = _small(sec, emergency_toggled)
 	_keys = _label(menu, 13, Color(0.5, 0.58, 0.66))
 	_keys.clip_text = false
 	_keys.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
@@ -174,7 +178,7 @@ func _row_style(selected: bool) -> StyleBoxFlat:
 
 
 ## Draw a state. Keys: width, open, history, freq, unit, tone, hint, msg, taxi (optional), actions (labels), sel,
-## note, log, can_again, voice, keys.
+## note, log, can_again, voice, keys, emergency (optional: the emergency page is open).
 func show_model(m: Dictionary) -> void:
 	_open = bool(m.open)
 	var hist: bool = _open and bool(m.history)
@@ -223,6 +227,8 @@ func _show_menu(m: Dictionary, hist: bool, inner: float) -> void:
 	_b_again.disabled = not bool(m.can_again)
 	_b_hist.text = "Calls  (H)" if hist else "History  (H)"
 	_b_voice.text = "%s  (V)" % str(m.voice)
+	_b_emerg.text = "Calls  (E)" if bool(m.get("emergency", false)) else "Emergency  (E)"
+	_b_emerg.visible = not hist
 	_keys.text = str(m.keys)
 	_keys.custom_minimum_size.x = inner
 

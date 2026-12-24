@@ -9,7 +9,8 @@ const BINDINGS := "user://test_menu_tabs_bindings.json"
 var _opts := {}
 
 const SWITCHES := {"Training callouts (K toggles in flight)": "callouts",
-	"Speak them (system voice)": "callouts_voice", "Auto-coordination (rudder follows aileron)": "auto_coordination",
+	"Speak them (system voice)": "callouts_voice", "Speak the A320 callouts (system voice)": "cockpit_voice",
+	"Auto-coordination (rudder follows aileron)": "auto_coordination",
 	"Radio assist (tunes COM1 for you, suggests the next call)": "radio_assist", "ATC voice (system text-to-speech)": "atc_voice",
 	"Auto-tune ILS (NAV2 follows the ILS you fly to; the A320 always does)": "ils_autotune", "Bloom (glow around bright lights)": "bloom"}
 

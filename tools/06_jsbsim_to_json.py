@@ -40,6 +40,9 @@ SPECS = {
         # tools/prop_windmill.py replaces the rows above J = 1.1 with a windmilling branch
         "windmill_branch": True,
         "unusable_fuel_kg": 1.5 * 2.72,
+        # c172p's own weighs 1,500 lb with its CG at 41 in and has 185 lb tanks; the C172S: 1,663 lb at 38.1 in, 28 gal a
+        # side (docs/knowledge/aircraft/FINDINGS.md; tests/test_weight_balance.gd)
+        "empty_kg": 754.33, "empty_cg_x_m": 0.96774, "tank_capacity_kg": 76.2,
         # rigging = fixed ground-adjustable trim tabs (normalised, + = right roll / right pedal) so
         # 100 KIAS level (mid 90-110 KIAS cruise) is hands-off neutral with the default solo pilot
         # (180 lb left seat + engine torque + the spiral slipstream on the fin, game/aircraft/c172/aero_extra.json).
@@ -63,9 +66,10 @@ SPECS = {
         # KIAS, 730 fpm, 126 KTAS and a 1,000 ft ground roll (book 960; FINDINGS.md C172-1, -4, -9; tests/test_fdm_cards.gd).
         "cp_factor": 1.0,
         # J 0.52 and 0.55 were 1.07 / 1.04: with the engine's power at altitude fixed (C172-4) that climbed 483 fpm at
-        # 8,000 ft (J ~0.51 there, book 405); 1.0 from J 0.52 gives the book at altitude and leaves Vy at sea level alone.
+        # 8,000 ft (J ~0.51 there, book 405); 1.0 from J 0.52 gives the book at altitude. J 0.48 was 1.15: Vy at sea level
+        # (J 0.47) climbed 802 fpm; 1.09 gives 742 (book 730).
         "ct_factor_vs_j": {"rows": [0.0, 0.42, 0.48, 0.52, 0.55, 0.7, 0.85],
-                           "data": [[1.17], [1.30], [1.15], [1.0], [1.0], [1.0], [0.93]]},
+                           "data": [[1.17], [1.30], [1.09], [1.0], [1.0], [1.0], [0.93]]},
         # c172p's drag polar is about CD = 0.027 + 0.082 CL^2 (Oswald e ~0.52 on AR 7.45): far too much induced drag
         # at low speed and too little parasite drag at high speed. CDo becomes 0.031 and every value of the
         # alpha-drag table CDwbh is scaled by 0.70 (e ~0.73): glide 9.6 (book 9.1, propeller windmilling).
@@ -165,6 +169,8 @@ def config(root, spec):
         })
     tanks = [{"pos_m": loc(t.find("location")), "capacity_kg": txt(t, "capacity") * LB,
               "contents_kg": txt(t, "contents") * LB} for t in root.find("propulsion").findall("tank")]
+    for t in tanks:
+        t["capacity_kg"] = spec.get("tank_capacity_kg", t["capacity_kg"])
     flaps = [{"deg": txt(s, "position"), "time_s": txt(s, "time")}
              for s in root.iter("setting")]
     surf = {}
@@ -174,13 +180,15 @@ def config(root, spec):
             r = comp.find("range")
             surf[out.split("/")[1].replace("-pos-rad", "")] = {"min_deg": txt(r, "min"), "max_deg": txt(r, "max")}
     engines = engine_blocks(root, spec)
+    cg = loc(mb.find("location"))
     cfg = {
         "name": spec["name"],
         "metrics": {"wing_area_m2": txt(m, "wingarea") * FT * FT, "wingspan_m": txt(m, "wingspan") * FT,
                     "chord_m": txt(m, "chord") * FT, "htail_area_m2": txt(m, "htailarea") * FT * FT,
                     "htail_arm_m": txt(m, "htailarm") * FT,
                     "aero_ref_pt_m": locs["AERORP"], "eyepoint_m": locs["EYEPOINT"], "vrp_m": locs["VRP"]},
-        "mass": {"empty_kg": txt(mb, "emptywt") * LB, "empty_cg_m": loc(mb.find("location")),
+        "mass": {"empty_kg": spec.get("empty_kg", txt(mb, "emptywt") * LB),
+                 "empty_cg_m": [spec.get("empty_cg_x_m", cg[0]), *cg[1:]],
                  "inertia_kgm2": {k: txt(mb, k) * SLUGFT2 for k in ("ixx", "iyy", "izz", "ixz")},
                  "point_masses": [{"name": p.get("name"), "kg": txt(p, "weight") * LB,
                                    "pos_m": loc(p.find("location"))} for p in mb.findall("pointmass")]},

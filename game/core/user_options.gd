@@ -19,9 +19,11 @@ const DEFAULTS := {
 	"auto_coordination": false,  # rudder follows aileron (for keyboard / no-pedal pilots)
 	"callouts": false,  # optional training callouts (ui/callouts.gd), K toggles in flight
 	"callouts_voice": false,  # say them with the OS text-to-speech voice, if the system has one
+	"cockpit_voice": true,  # the A320's own callouts (heights, RETARD, TERRAIN ...) in the system voice; off = tones (common/gpws_player.gd)
 	"start_mode": "flight",  # last start-screen choice: flight | training (focused next time)
 	"callsign": "VT-FSM",  # radio call sign (atc/atc_speech.gd validates it; Session.setup.callsign overrides)
 	"radio_assist": true,  # radio assist: calls tune COM1 by themselves and the next call is suggested (atc/atc_assist.gd)
+	"ai_traffic": true,  # light aircraft in the circuit of the airport you are at (world/traffic/circuit_traffic.gd): 1 on Low .. 4 on Ultra
 	"ils_autotune": false,  # tune NAV2 to the ILS being flown on aircraft without an FMGC (the A320 always does; avionics/ils_autotune.gd)
 	"checklist_x": -1.0,  # checklist window (ui/checklist_window.gd): position as fractions of the free screen space,
 	"checklist_y": -1.0,  # -1 = never moved: docked right-centre, clear of the instrument panel

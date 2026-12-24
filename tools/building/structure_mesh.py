@@ -103,14 +103,15 @@ def circle(cx, cy, r, n):
     return [(cx + r * math.cos(2 * math.pi * k / n), cy + r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
 
-def lathe(em, cx, cy, prof, base, n, rgb, top_rgb):
-    """Rings along the profile, walls between them, a fan over the last ring (CCW, facing up)."""
+def lathe(em, cx, cy, prof, base, n, rgb, top_rgb, on_ground=True):
+    """Rings along the profile, walls between them, a fan over the last ring (CCW, facing up). on_ground: the first
+    ring stands on the ground (contact shadow); false for a colour band higher up."""
     acc = em.acc
     first = None
     for j, (r, z) in enumerate(prof):
         lo = len(acc.pos)
         for x, y in circle(cx, cy, r, n):
-            em.v(x, y, base + z, rgb, ground=j == 0)
+            em.v(x, y, base + z, rgb, ground=on_ground and j == 0)
         if first is not None:
             acc.walls(first, lo, n)
         first = lo

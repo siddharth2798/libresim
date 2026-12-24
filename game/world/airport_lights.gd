@@ -60,13 +60,42 @@ static func is_lit(icao: String, rw: Dictionary) -> bool:
 	return not icao.begins_with("IN-") and float(rw.length) >= MIN_LIT_LEN and not RunwayInfo.dark(rw)
 
 
+## An airport without lit runways (VAJJ, VOSH): its landing T and the lights of its obstacles (AD 2.10) only.
+func _build_dark(runways: Array, hf: Callable, mats: Dictionary, facts: Dictionary, obstacles: Array) -> void:
+	if runways.is_empty():
+		return
+	var anchor := Vector2(runways[0].ends[0].x, runways[0].ends[0].y)
+	root.set_meta("anchor", anchor)
+	var stop := LightSet.new(anchor)
+	ObstacleLights.add(obstacles, stop)
+	var flood := LightSet.new(anchor)
+	_landing_t(facts, runways, hf, anchor, flood)
+	for s in [["stop", stop], ["flood", flood]]:
+		counts[s[0]] = s[1].count
+		var mi: MultiMeshInstance3D = s[1].make_instance(mats.get(s[0]), s[0])
+		if mi:
+			root.add_child(mi)
+
+
+## The landing T where runways.json has a site for one, its outline lights into flood when it is lit.
+func _landing_t(facts: Dictionary, runways: Array, hf: Callable, anchor: Vector2, flood: LightSet) -> void:
+	var lt := LandingT.site(facts.get("ldi", {}) if facts.get("ldi") is Dictionary else {}, runways)
+	if lt.is_empty():
+		return
+	root.add_child(LandingT.mesh(lt[0], lt[1], hf, anchor))
+	if bool(facts.ldi.get("lit", false)):
+		LandingT.add_lights(lt[0], lt[1], hf, flood)
+
+
 ## facts: the aerodrome's AD 2.15 facts (runways.json "aerodromes"): landing T, lit wind direction indicators.
+## obstacles: its rows of obstacles.json (ObstacleLights).
 func build(icao: String, runways: Array, taxiways: Array, ils: Array, ops: Dictionary,
-		hf: Callable, mats: Dictionary, facts := {}) -> Node3D:
+		hf: Callable, mats: Dictionary, facts := {}, obstacles := []) -> Node3D:
 	root = Node3D.new()
 	root.name = "lights_" + icao
 	var lit := runways.filter(func(rw): return is_lit(icao, rw))
 	if lit.is_empty():
+		_build_dark(runways, hf, mats, facts, obstacles)
 		return root
 	var anchor := Vector2(lit[0].ends[0].x, lit[0].ends[0].y)
 	root.set_meta("anchor", anchor)
@@ -107,11 +136,8 @@ func build(icao: String, runways: Array, taxiways: Array, ils: Array, ops: Dicti
 	if bool(facts.get("wdi_lit", false)):  # illuminated wind direction indicators (AD 2.15; A14 5.1.1.5)
 		for ws in ops.get("windsocks", []):
 			sets.flood.add(ws.x, ws.y, hf.call(ws.x, ws.y) + 6.6, Color(1.0, 0.95, 0.85), Vector2.ZERO, 0.0, 0.0, false, 0.0, 0.8)
-	var lt := LandingT.site(facts.get("ldi", {}) if facts.get("ldi") is Dictionary else {}, runways)
-	if not lt.is_empty():
-		root.add_child(LandingT.mesh(lt[0], lt[1], hf, anchor))
-		if bool(facts.ldi.get("lit", false)):
-			LandingT.add_lights(lt[0], lt[1], hf, sets.flood)
+	_landing_t(facts, runways, hf, anchor, sets.flood)
+	ObstacleLights.add(obstacles, sets.stop)
 	for g in sets:
 		counts[g] = sets[g].count
 		var mi: MultiMeshInstance3D = sets[g].make_instance(mats[g], g)
