@@ -94,3 +94,62 @@ func test_buildings_hand_range_to_detail() -> String:
 		err = "set_detail_range did not reach the detail streamer"
 	b.queue_free()
 	return err
+
+
+## The regional house shapes (world/building_shapes.gd, tools/building/shapes.py) follow the clutter in the same file.
+func _shp(look: int, shape: int, n: int) -> PackedByteArray:
+	var b := "SHP1".to_ascii_buffer()
+	b.append_array(PackedByteArray([look, 0, 1, 0, 2, 5, shape, 0, n, 0, 0, 0]))
+	var rows := PackedFloat32Array()
+	for i in n:
+		rows.append_array([9.0, 0, 0, 10.0 * i, 0, 2.5, 0, 100.0, 0, 0, 2.4, -4.0, 84.0, 225.0, 2.0, 100.0])
+	b.append_array(rows.to_byte_array())
+	return b
+
+
+func test_house_shapes_follow_the_clutter() -> String:
+	var raw := _bdt([[0, 0]]).decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	raw.append_array(_shp(4, BuildingShapes.VERANDAH, 3))
+	var d := BuildingDetail.read(raw.compress(FileAccess.COMPRESSION_GZIP))
+	if d["cells"].size() != 1 or d["shapes"][0] != 4 or d["shapes"][1].size() != 1:
+		return "expected one clutter cell and one group of look 4, got %s" % [d["shapes"]]
+	if BuildingDetail.read(_bdt([[0, 0]]))["shapes"][1].size() != 0:
+		return "a tile without shapes should have none"
+	var det := BuildingDetail.new()
+	add_child(det)
+	det._tiles[Vector2i(0, 0)] = null
+	det._add(Vector2i(0, 0), d["cells"], d["shapes"])
+	var found: MultiMeshInstance3D = null
+	for n in det._tiles[Vector2i(0, 0)].get_children():
+		if n is MultiMeshInstance3D:
+			found = n
+	var err := ""
+	if found == null or found.multimesh.instance_count != 3 or not found.multimesh.use_custom_data:
+		err = "three verandahs should be one MultiMesh with custom data"
+	elif found.visibility_range_end != det.range_m or found.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		err = "shapes must keep to the near-detail range and cast no shadow"
+	elif found.position != Vector3(2.5 * BuildingDetail.CELL, 0.0, -5.5 * BuildingDetail.CELL):
+		err = "shapes are not at their cell: %s" % found.position
+	elif (found.material_override as ShaderMaterial).get_shader_parameter("look_pal") != BuildingLooks.palette(BuildingLooks.all()[4]):
+		err = "shapes do not take their tile's look"
+	det.free()
+	return err
+
+
+## A shape repeats its house's seed, so both shaders must take it from the shared include.
+func test_shapes_take_their_colours_from_the_house_shader() -> String:
+	var a := FileAccess.get_file_as_string("res://world/building.gdshader")
+	var b := FileAccess.get_file_as_string("res://world/building_shapes.gdshader")
+	for inc in ["building_common", "building_palette", "building_roof"]:
+		for s in [a, b]:
+			if not s.contains("#include \"res://world/%s.gdshaderinc\"" % inc):
+				return "a building shader lacks %s" % inc
+	if not b.contains("building_id(floor(s / 4.0), wall_height(raw))"):
+		return "shapes must use the house's own seed"
+	if (a + b).contains("dFdxFine"):
+		return "dFdxFine is missing on the Compatibility renderer"
+	for shape in [BuildingShapes.VERANDAH, BuildingShapes.UPPER_ROOM]:
+		var box := BuildingShapes.mesh(shape).get_aabb()
+		if BuildingShapes.mesh(shape).surface_get_array_len(0) > 260 or box.size.x > 1.1 or box.end.y > 1.01:
+			return "unit shape %d is too heavy or not a unit shape: %s" % [shape, box]
+	return ""

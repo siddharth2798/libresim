@@ -1,6 +1,6 @@
-"""Self-check for the neighbourhood look (docs/BUILDINGS-PLAN.md B4): class and look region in the BLD4 wall-height
-field, the religion of a place of worship in its pid, a tagged roof:colour as roof type 3, the look regions by tile,
-the roof colour sampled over the footprint, and the twins with the shader include and the game.
+"""Self-check for the neighbourhood look (docs/BUILDINGS-PLAN.md B4): class and old colour set in the BLD4 wall-height
+field, the religion of a place of worship in its pid, a tagged roof:colour as roof type 3, the
+roof colour sampled over the footprint, and the twins with the shader include and the game.
 No data/ files needed. Run: python3 tools/test_building_look.py
 """
 import math
@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from building import classes as bc  # noqa: E402
 from building import context as bx  # noqa: E402
 from building import geom as bg  # noqa: E402
+from building import shapes as bs  # noqa: E402
 from building import tags as BT  # noqa: E402
 import common as c  # noqa: E402
 
@@ -46,15 +47,6 @@ def test_tagged_roof_colour():
     assert {v[3] & 3 for v in tagged.c0} == {0, bg.ROOF_TAGGED}  # the walls (own rings) keep type 0
     plain = build(bc.CLS["apartment"])
     assert {s & 3 for *_, s in plain.c0} == {0}
-
-
-def test_look_region():
-    from building import styles as BS  # B5: the look region is the style card's palette
-    kerala_y = (12.79 - 18.75) * BS.M_PER_DEG_LAT  # Kerala's northern tip
-    assert BS.style_for("mumbai_pune", -800000.0).palette == 0  # the grid is always the city look
-    assert BS.style_for("konkan_kerala", 0.0).palette == 1
-    assert BS.style_for("konkan_kerala", kerala_y + 1.0).palette == 1
-    assert BS.style_for("konkan_kerala", kerala_y - 1.0).palette == 2
 
 
 def test_pid_layout():
@@ -110,10 +102,14 @@ def test_twins():
     for name in ("unclassified", "house", "informal", "apartment", "industrial", "warehouse", "worship", "farm", "shed"):
         m = re.search(rf"const float CLS_{name.upper()} = (\d+)\.0;", inc)
         assert m and int(m.group(1)) == bc.CLS[name], name
-    assert f"REGION_KONKAN = {bc.LOOK_REGIONS.index('konkan')}.0" in inc
-    assert f"REGION_KERALA = {bc.LOOK_REGIONS.index('kerala')}.0" in inc
-    gd = (ROOT / "game/world/buildings.gd").read_text()
-    assert 'const LOOK_REGIONS := ["city", "konkan", "kerala"]' in gd and bc.LOOK_REGIONS == ["city", "konkan", "kerala"]
+    gd = (ROOT / "game/world/building_looks.gd").read_text()
+    rows = re.search(r"const ROWS := \[(.*?)\]", gd).group(1).replace('"', "").split(", ")
+    for i, row in enumerate(rows):
+        assert f"const int ROW_{row.upper()} = {i};" in inc, row
+    per = int(re.search(r"const PER_ROW := (\d+)", gd).group(1))
+    assert f"const int LOOK_COLOURS = {per};" in inc and f"uniform vec4 look_pal[{per * len(rows)}];" in inc
+    shapes = (ROOT / "game/world/building_shapes.gd").read_text()
+    assert f"const VERANDAH := {bs.VERANDAH}" in shapes and f"const UPPER_ROOM := {bs.UPPER_ROOM}" in shapes
     assert BT.RELIGIONS[2:6] == ["hindu", "muslim", "christian", "sikh"]  # worship_palette's codes
 
 

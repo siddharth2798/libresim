@@ -100,7 +100,7 @@ def test_loaded_values():
     check("terrain meta files", (mp.terrain_meta, kk.terrain_meta) == ("meta.json", "meta_konkan_kerala.json"))
     from building import styles as BS  # the building look moved from the region file to its style card (B5)
     check("roof pitch", (BS.style_for("mumbai_pune", 0.0).pitch_prob,
-                         BS.style_for("konkan_kerala", -300000.0).pitch_prob) == (0.3, 0.75))
+                         BS.style_for("konkan_kerala", -300000.0).pitch_prob) == (0.18, 0.8))
     check("density", mp.density is None and kk.density == {
         "zone_airport_m": 8000.0, "zone_city_m": 6000.0, "zone_town_m": 3000.0, "small_m2": 60.0, "thin_every": 4,
         "airport_types": ["small_airport", "medium_airport", "large_airport"]})

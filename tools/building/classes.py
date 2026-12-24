@@ -23,9 +23,7 @@ CLASS_MASK = 15  # low 4 bits of the BLD3 wall-height field
 RULES = TABLE["rules"]
 MAX_TAGGED_H = 320.0  # tallest Mumbai towers are ~300 m; larger tags are OSM errors
 assert len(CLASS_NAMES) <= CLASS_MASK + 1
-# Look regions (B4) = shader palette sets, bits 4-5 of the BLD4 wall-height field (building_styles cards pick
-# one per tile); twin of game/world/building_palette.gdshaderinc.
-LOOK_REGIONS = BS.table()["palettes"]
+LOOKS = BS.table()["palettes"]  # the regional looks, in the order of game/world/building_looks.json
 
 
 def pid_of(hash_pid, crowd=0, religion=None):
@@ -49,10 +47,10 @@ class Features:
     cx: float = 0.0
     cy: float = 0.0
     key: int = 0             # stable per-building hash seed (building_key)
-    style: BS.Style | None = None  # region style card (tower share, height factors); None = city or konkan by grid
+    style: BS.Style | None = None  # region style card (tower share, height factors); None = mumbai or konkan by grid
 
     def card(self):
-        return self.style or BS.by_id("city" if self.grid else "konkan")
+        return self.style or BS.by_id("mumbai" if self.grid else "konkan")
 
 
 def _mix(x):

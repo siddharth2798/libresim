@@ -10,8 +10,6 @@ var radius := 9000.0  # graphics presets
 const HIDE_AGL := 2500.0
 const MAX_LOADS := 2  # tiles finished per frame
 const FORMATS := ["BLD1", "BLD2", "BLD3", "BLD4"]
-## Look regions of BLD4 tiles (bits 4-5 of the wall height; tools/ref/building_styles.json "palettes").
-const LOOK_REGIONS := ["city", "konkan", "kerala"]
 ## Building classes of BLD3 / BLD4 tiles (tools/ref/building_classes.json "classes", same order).
 const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",
 	"institution", "worship", "farm", "shed", "airport"]
@@ -19,7 +17,8 @@ const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "co
 var _tiles := {}  # Vector2i -> MeshInstance3D (or null while loading)
 var _done: Array = []
 var _mutex := Mutex.new()
-var _mat := ShaderMaterial.new()
+var _mats := {}  # regional look index -> its shared ShaderMaterial (BuildingLooks)
+var _night := -1.0
 var _timer := 0.0
 var _dir := ""
 var collision := BuildingCollision.new()
@@ -39,9 +38,9 @@ func set_detail_range(m: float) -> void:
 
 
 func _ready() -> void:
-	_mat.shader = preload("res://world/building.gdshader")
 	float_customs = Graphics.renderer() == "gl_compatibility"
 	_dir = Paths.data("buildings")
+	BuildingLooks.all()  # read before the loading threads need it
 	detail = BuildingDetail.new()
 	detail.range_m = _detail_range
 	detail.float_customs = float_customs
@@ -57,8 +56,12 @@ func _process(dt: float) -> void:
 	_done = _done.slice(MAX_LOADS)
 	_mutex.unlock()
 	for item in batch:
-		_add(item[0], item[1])
-	_mat.set_shader_parameter("night", NightSky.night_level(Props.get_f("environment/sun_elev_deg", 30.0)))
+		_add(item[0], item[1], item[2])
+	var nt := NightSky.night_level(Props.get_f("environment/sun_elev_deg", 30.0))
+	if absf(nt - _night) > 0.004 or (nt != _night and (nt == 0.0 or nt == 1.0)):  # write on change only (rule 10)
+		_night = nt
+		for m in _mats.values():
+			(m as ShaderMaterial).set_shader_parameter("night", nt)
 	visible = Props.get_f("fdm/agl_m", 0.0) < HIDE_AGL or not Props.has("fdm/agl_m")
 	_timer -= dt
 	if _timer > 0.0:
@@ -108,8 +111,8 @@ func _load(k: Vector2i) -> void:
 	arrays[Mesh.ARRAY_CUSTOM0] = b.slice(o, o + nv * 4)
 	o += nv * 4
 	# BLD2 (tools/building/geom.py) adds CUSTOM1 = wall height, parapet band, rooftop kind; BLD1 tiles get zeros.
-	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()); BLD4 adds the look
-	# region in bits 4-5 (region_of()), the layout is otherwise the same.
+	# BLD3 is BLD2 with the building class in the low 4 bits of the wall height (class_of()); BLD4 adds a colour set
+	# in bits 4-5 (region_of()), the layout is otherwise the same. Newer tiles end with the regional look.
 	if magic != "BLD1":
 		arrays[Mesh.ARRAY_CUSTOM1] = b.slice(o, o + nv * 4)
 		o += nv * 4
@@ -118,6 +121,7 @@ func _load(k: Vector2i) -> void:
 		z.resize(nv * 4)
 		arrays[Mesh.ARRAY_CUSTOM1] = z
 	arrays[Mesh.ARRAY_INDEX] = b.slice(o, o + ni * 4).to_int32_array()
+	var look := look_of(b, o + ni * 4, region_of(arrays[Mesh.ARRAY_CUSTOM1][0] if nv > 0 else 0, magic))
 	var mesh := ArrayMesh.new()
 	var rgba := Mesh.ARRAY_CUSTOM_RGBA8_UNORM
 	if float_customs:
@@ -127,7 +131,7 @@ func _load(k: Vector2i) -> void:
 	var fmt := (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
 	_mutex.lock()
-	_done.append([k, mesh])
+	_done.append([k, mesh, look])
 	_mutex.unlock()
 
 
@@ -146,7 +150,25 @@ static func class_of(custom1_r: int, magic: String) -> int:
 	return custom1_r & 15 if magic in ["BLD3", "BLD4"] else 0
 
 
-## Look region index (LOOK_REGIONS) of a BLD4 vertex: bits 4-5 of the wall height (B4 palettes); 0 before BLD4.
+## Regional look index of a tile: its LOOK trailer at offset o, or for older tiles the colour set of its vertices.
+static func look_of(b: PackedByteArray, o: int, region: int) -> int:
+	if b.size() >= o + 5 and b.slice(o, o + 4).get_string_from_ascii() == "LOOK":
+		return mini(b[o + 4], BuildingLooks.all().size() - 1)
+	return BuildingLooks.of_legacy(region)
+
+
+## The shared material of a look, made when its first tile arrives.
+func material(look: int) -> ShaderMaterial:
+	if not _mats.has(look):
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://world/building.gdshader")
+		BuildingLooks.apply(m, look)
+		m.set_shader_parameter("night", maxf(_night, 0.0))
+		_mats[look] = m
+	return _mats[look]
+
+
+## Colour set of a BLD4 vertex: bits 4-5 of the wall height (0 city, 1 konkan, 2 kerala); 0 before BLD4.
 static func region_of(custom1_r: int, magic: String) -> int:
 	return (custom1_r >> 4) & 3 if magic == "BLD4" else 0
 
@@ -175,12 +197,12 @@ func _exit_tree() -> void:
 	collision.wait_all()
 
 
-func _add(k: Vector2i, mesh: ArrayMesh) -> void:
+func _add(k: Vector2i, mesh: ArrayMesh, look := 0) -> void:
 	if not _tiles.has(k):
 		return
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _mat
+	mi.material_override = material(look)
 	mi.cast_shadow = SceneryQuality.mode_for(self)  # graphics presets (world/scenery_quality.gd)
 	mi.set_meta("tile", k)
 	add_child(mi)

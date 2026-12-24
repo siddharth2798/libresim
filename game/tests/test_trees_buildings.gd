@@ -250,11 +250,11 @@ func test_roof_material_step_twins_the_pipeline() -> String:
 	for k in ["KIND_TILE, KIND_METAL, KIND_CEMENT, KIND_DOME = 0, 1, 2, 3"]:
 		if not py.contains(k):
 			return "roof kinds changed in building/roofs.py: update building_roof.gdshaderinc"
-	for s in ["tile_palette", "sheet_palette", "dome_palette", "roof_ribs"]:
+	for s in ["ROW_TILE", "ROW_SHEET", "industrial_sheet", "dome_palette", "roof_ribs"]:
 		if not inc.contains(s):
 			return "pitched_roof lacks %s" % s
 	var main := FileAccess.get_file_as_string("res://world/building.gdshader")
-	if not main.contains("pitched_roof(band, id, roof, v_world, n_world)") or (main + inc).contains("dFdxFine"):
+	if not main.contains("pitched_roof(band, cls, id, roof, v_world, n_world)") or (main + inc).contains("dFdxFine"):
 		return "building.gdshader does not use pitched_roof, or uses dFdxFine"
 	if not main.contains("NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;"):
 		return "the derivative normal is not faced to the viewer (walls go black on the Compatibility renderer)"
@@ -275,14 +275,14 @@ func test_structure_band_twins_the_pipeline() -> String:
 
 func test_building_windows_light_up_only_at_night() -> String:
 	var bl := Buildings.new()
-	bl._mat.shader = preload("res://world/building.gdshader")
 	add_child(bl)
 	Props.set_v("environment/sun_elev_deg", 40.0)
 	bl._process(0.0)
-	var day: float = bl._mat.get_shader_parameter("night")
+	var mat := bl.material(0)
+	var day: float = mat.get_shader_parameter("night")
 	Props.set_v("environment/sun_elev_deg", -12.0)
 	bl._process(0.0)
-	var night: float = bl._mat.get_shader_parameter("night")
+	var night: float = mat.get_shader_parameter("night")
 	Props.set_v("environment/sun_elev_deg", 30.0)
 	bl.queue_free()
 	return "" if day == 0.0 and night == 1.0 else "night uniform: day %.2f night %.2f" % [day, night]

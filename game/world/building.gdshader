@@ -33,14 +33,7 @@ void vertex() {
 	VERTEX += curve_local(MODEL_MATRIX, curve_drop((MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz));
 }
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float hash1(float x) { return fract(sin(x * 91.3458) * 47453.5453); }
-float rb(float id, float k) { return hash1(id * 127.1 + k * 17.31); }  // per-building random number k
-float vnoise(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
+#include "res://world/building_common.gdshaderinc"
 // antialiased box 0/1 of x in [a, b], edges softened by the pixel footprint w
 float box1(float x, float a, float b, float w) {
 	w = max(w, 0.001);
@@ -61,14 +54,13 @@ void fragment() {
 	NORMAL = dot(NORMAL, VIEW) < 0.0 ? -NORMAL : NORMAL;
 	float s = floor(v_c0.a * 255.0 + 0.5);
 	float rtype = mod(s, 4.0);
-	// BLD4 wall height field: class in bits 0-3, look region in bits 4-5, height in cm above (64 cm steps, +32 cm)
+	// BLD4 wall height field: class in bits 0-3, height in cm above bit 5 (64 cm steps, +32 cm); the look is per material
 	float raw = floor(v_c1.r * 255.0 + 0.5) + 256.0 * floor(v_c1.g * 255.0 + 0.5);
 	float cls = mod(raw, 16.0);
-	float region = mod(floor(raw / 16.0), 4.0);
-	float H = raw > 0.5 ? (raw - mod(raw, 64.0)) * 0.01 + 0.32 : 0.0;  // 0 = old BLD1 tile
+	float H = wall_height(raw);
 	float band = v_c1.b * 255.0;
 	float pid = floor(s / 4.0);  // B4: crowding in bits 4-5, then 4 hash bits (worship: religion in bits 1-3)
-	float id = hash1(pid * 1.618 + H * 0.0731);
+	float id = building_id(pid, H);
 	float rel = floor(mod(pid, 16.0) / 2.0);
 	float crowd = floor(pid / 16.0) / 3.0;  // 0 open .. 1 a neighbour within 1.5 m (building_context.crowding)
 	bool sacred = cls == CLS_WORSHIP && abs(band - 3.0 * ROOF_KIND_STEP) < 1.0;  // a dome or spire of worship
@@ -80,7 +72,7 @@ void fragment() {
 	if (abs(n_world.y) > 0.2) {
 		// ---- roofs ----
 		float cover = 0.0;
-		vec3 cap = wall_colour(cls, region, rel, id) * 1.2;
+		vec3 cap = mix(wall_colour(cls, rel, id) * 1.2, look_cap.rgb, look_cap.a);
 		if (abs(band - BAND_STRUCT) < 0.5) {  // tagged structure top (building/structure_mesh.py): its own colour
 			col = term_lin(v_c0.rgb) * (0.9 + 0.14 * vnoise(v_world.xz * 0.7 + id * 30.0));
 		} else if (band > 240.0) {  // stairwell box top or water tank lid
@@ -88,7 +80,7 @@ void fragment() {
 		} else if (rtype > 1.5 && rtype < 2.5) {  // passenger terminal: the researched roof colour
 			col = terminal_roof(roof, v_world, band);
 		} else if (rtype > 0.5 && rtype < 1.5) {  // pitched roof or dome: material from the band byte (building_roof.gdshaderinc)
-			col = pitched_roof(band, id, roof, v_world, n_world);
+			col = pitched_roof(band, cls, id, roof, v_world, n_world);
 			emit = sacred ? flood : emit;
 		} else {  // flat roof: by class, or (roof type 3) the OSM roof:colour in sRGB
 			col = rtype > 2.5 ? term_lin(roof) : flat_roof_colour(cls, rb(id, 10.0), roof);
@@ -109,12 +101,12 @@ void fragment() {
 		float u = abs(n_world.x) > abs(n_world.z) ? v_world.z : v_world.x;
 		float age = rb(id, 9.0);
 		// facade colour: the OSM building:colour on walls of roof type 3 (own rings, building/geom.py), else the palette
-		vec3 pal = rtype > 2.5 ? term_lin(v_c0.rgb) : wall_colour(cls, region, rel, id) * (0.9 + 0.2 * rb(id, 2.0));
+		vec3 pal = rtype > 2.5 ? term_lin(v_c0.rgb) : wall_colour(cls, rel, id) * (0.9 + 0.2 * rb(id, 2.0));
 		bool tower = Hh > 32.0 && rb(id, 3.0) < 0.6;
 		// stilted ground floor (B3): some city apartment blocks stand on columns over an open, dark storey
-		bool stilts = cls == CLS_APARTMENT && region < 0.5 && !tower && Hh > 11.0 && Hh < 45.0 && rb(id, 15.0) < 0.3;
+		bool stilts = cls == CLS_APARTMENT && look_stilts > 0.5 && !tower && Hh > 11.0 && Hh < 45.0 && rb(id, 15.0) < 0.3;
 		if (rtype > 0.5 && rtype < 1.5 && abs(band - 3.0 * ROOF_KIND_STEP) < 1.0) {  // the steep lower rings of a dome
-			col = pitched_roof(band, id, roof, v_world, n_world);
+			col = pitched_roof(band, cls, id, roof, v_world, n_world);
 			emit = sacred ? flood : emit;
 		} else if (rtype > 1.5 && rtype < 2.5) {  // passenger terminal (no storey windows, balconies or shops)
 			terminal_wall(v_c0.rgb, band / 200.0, floor(s / 4.0) / 63.0, u, hg, Hh, id, night, fog_color, col, emit, gloss);
@@ -134,7 +126,7 @@ void fragment() {
 			vec2 f = fract(cell);
 			vec2 fw = fwidth(cell);
 			float detail = 1.0 - smoothstep(0.2, 0.45, max(fw.x, fw.y));
-			float sw = mix(0.46, 0.78, rb(id, 5.0));  // window width as a fraction of a cell
+			float sw = mix(0.46, 0.78, rb(id, 5.0)) * look_window;  // window width as a fraction of a cell
 			float wx0 = 0.5 - sw * 0.5;
 			float wx1 = 0.5 + sw * 0.5;
 			float wy0 = 0.24;
@@ -156,6 +148,7 @@ void fragment() {
 			float stain = (dirt + streak * fadeu + eave) * 0.6 * mix(0.5, 1.0, fadeu);
 			col *= 1.0 - stain;
 			col *= 0.94 + 0.12 * vnoise(vec2(u * 0.6, hg * 0.35) + id * 20.0);
+			col = mix(col, look_cap.rgb * 1.15, look_cap.a * (1.0 - smoothstep(0.45 - fwidth(hg), 0.45 + fwidth(hg), Hh - hg)));  // the dark line along a Ladakh parapet
 			float lit_win = 0.0;
 			bool open_storey = stilts && hg < fh;
 			if (open_storey) {
