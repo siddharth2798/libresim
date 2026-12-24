@@ -240,7 +240,7 @@ tools/.venv/bin/python tools/11_landclass.py --region leh
 
 then `./run.sh --setup-only --force-step=19` for the rest. It sees the region's new OSM file and runs the steps that read it (04, 13, 17, 20, 27) and those that follow from them. It does not see that you ran 11 by hand, so 19 (WorldCover) is forced; the buildings read its classes. Step 40 is not part of `run.sh`, which is why the list above is run by hand. Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
 
-The look of its buildings is a style card in `tools/ref/building_styles.json`. Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
+The look of its buildings is a style card in `tools/ref/building_styles.json`, with its colours in `game/world/building_looks.json` (BUILDINGS-PLAN.md "Regional looks"). Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
 
 ### A320 data
 
@@ -1593,10 +1593,10 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 **Buildings.** 579,000 footprints around Mumbai and Pune and 1.8 million in the corridor, from OpenStreetMap. They are hidden above 2,500 ft.
 
 - Each gets a class, such as house, apartment, tower or warehouse, from its tags, or from its size and surroundings if it has none.
-- The class decides height, roof shape and colours. Regional style cards are in `tools/ref/building_styles.json`.
+- The class decides height, roof shape and colours. Seven regional looks (Mumbai, Pune, Deccan, Konkan, Goa, Kerala, Ladakh) set roof forms in `tools/ref/building_styles.json` and colours in `game/world/building_looks.json`. A colour change needs no rebuild; a change to the cards needs step 10.
 - Near runways, a height the class invented (no OSM `height` or `building:levels`) is capped under the runway's approach and transitional surfaces, never below one storey (`tools/building/ols.py`, Annex 14 Table 4-1; checks: `tools/test_ols.py`). Tagged heights stay as mapped.
 - 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`.
-- Water tanks and air conditioners appear close up, from Medium.
+- Water tanks and air conditioners appear close up, from Medium. So do verandahs in Goa, the Konkan and Kerala, and upper rooms in Ladakh.
 
 More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 

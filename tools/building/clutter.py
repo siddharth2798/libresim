@@ -9,6 +9,7 @@ data/processed/buildings/<tx>_<ty>.det (gzip) = b"BDT1", u16 cell count, then pe
 Kinds (shader look): 1 tank, 2 AC unit, 3 solar panel, 4 mast, 5 chimney.
 Counts scale with class and area; none for houses, sheds, farms, airports or worship. Never more than CAP_PER_BUILDING
 items. Placement is deterministic (the building's rnd) and always inside the roof (or on a facade edge).
+The regional house shapes follow in the same file (building/shapes.py SHP1).
 """
 import math
 
@@ -16,6 +17,7 @@ import numpy as np
 from shapely.geometry import Point, Polygon
 
 CELL = 960.0
+TILE_CELLS = 8  # cells along a level-0 tile edge (7,680 m)
 CAP_PER_BUILDING = 8
 K_TANK, K_AC, K_SOLAR, K_MAST, K_CHIMNEY = 1, 2, 3, 4, 5
 TANK_RGB = [(22, 22, 24), (30, 32, 36), (40, 60, 92), (160, 160, 150)]  # black, grey, blue, white tanks

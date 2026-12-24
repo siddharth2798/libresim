@@ -58,8 +58,9 @@ def _weighted(r, table):
 
 def choose(cls_name, b, ring, area, pitch_prob, rnd, style=None):
     """Roof for one building, or None for the flat roof (parapet, tanks) it had before B2. pitch_prob and the
-    house and informal roof weights come from the region's style card (building_styles; city when None)."""
-    st = style or BS.by_id("city")
+    roof forms and materials of houses and informal housing come from the region's style card (building/styles.py;
+    Mumbai's when None)."""
+    st = style or BS.by_id("mumbai")
     quad = quad_ok(ring)
     tag = BT.ROOFS[b.roof] if b is not None else ""
     r = rnd(30)
@@ -84,13 +85,12 @@ def choose(cls_name, b, ring, area, pitch_prob, rnd, style=None):
         if r >= pitch_prob:
             return None
         sq = _aspect(ring) < 1.25  # a pyramid only on a near-square footprint, else a hip
-        form = _weighted(rnd(31), [("hipped" if f == "pyramidal" and not sq else f, w) for f, w in st.house_forms])
-        return Roof(form, KIND_TILE if rnd(32) < st.house_tile_share else KIND_CEMENT)
+        form = _weighted(rnd(31), [("hipped" if f == "pyramidal" and not sq else f, w) for f, w in st.forms])
+        return Roof(form, _material(st, rnd(32)))
     if cls_name == "informal":
-        if r < st.informal_slab_share:
+        if r >= st.pitch_prob:
             return None  # RCC slab with a tank
-        return Roof(_weighted(rnd(31), [("skillion", 0.6), ("gabled", 0.4)]),
-                    KIND_METAL if rnd(32) < 0.65 else KIND_CEMENT)
+        return Roof(_weighted(rnd(31), st.forms), _material(st, rnd(32)))
     if cls_name in ("shed", "farm"):
         return Roof(_weighted(rnd(31), [("skillion", 0.45), ("gabled", 0.55)]),
                     KIND_TILE if cls_name == "farm" and rnd(32) < 0.4 else KIND_METAL)
@@ -101,6 +101,11 @@ def choose(cls_name, b, ring, area, pitch_prob, rnd, style=None):
             return Roof("sawtooth", KIND_CEMENT if rnd(32) < 0.5 else KIND_METAL)
         return Roof("gabled", KIND_METAL) if r < 0.85 else None
     return None
+
+
+def _material(st, r):
+    """Clay tile, metal sheet or cement sheet by the style card's shares."""
+    return KIND_TILE if r < st.tile_share else KIND_METAL if r < st.tile_share + st.metal_share else KIND_CEMENT
 
 
 def _aspect(q):

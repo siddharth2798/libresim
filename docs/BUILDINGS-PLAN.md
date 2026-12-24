@@ -267,6 +267,37 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 - Not looked at: no captures were taken (landmark camera spots `bld_lm_*` in `tests/showcase_building_scenes.gd`,
   with world-ENU cameras, are ready for them).
 
+### Regional looks (2026-12-25)
+
+Seven looks instead of three, from photos and articles about the towns round each airport; colours and shares are
+estimates, not surveys.
+
+| Look | Where | What it changes |
+|---|---|---|
+| mumbai | Mumbai-Pune region west of 73.34 E | blue tarpaulin and sheet roofs on low housing, weathered flats, towers |
+| pune | the rest of that region | cream and brick flats with flat concrete roofs, few pitched roofs |
+| ladakh | Leh region | flat mud roofs with a dark roof-edge line, small windows, upper rooms |
+| kerala | corridor south of 12.79 N | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
+| deccan | corridor inland of the Ghats | dark basalt and earth walls, flat and shallow roofs |
+| goa | 14.90 to 15.78 N, coast side | white, ochre, red and blue walls, red tile, verandahs |
+| konkan | the rest of the coast | laterite and whitewash, red tile, verandahs |
+
+- **Choice.** `tools/building/styles.py` takes the first card in `tools/ref/building_styles.json` whose `where` matches
+  the centre of the 7,680 m tile: region, latitude, longitude, or `inland_of` a line (`lines.ghats`, the crest of the
+  Ghats as lon / lat points). A border therefore follows tile edges. `mumbai` also covers rural Raigad and Alibag, which
+  really look like the Konkan.
+- **Colours** are data: `game/world/building_looks.json`, same order as the cards' `palettes`. Each look is one shared
+  material (`world/building_looks.gd`), and a tile has one look, so there are no extra draw calls. Places of worship
+  and industry keep one national palette in the shader.
+- **Tile format.** The `.bin` stays BLD4 and ends with `LOOK` + one byte. An older game ignores it and reads the old
+  colour set in bits 4-5 (`legacy_regions`); this game shows older tiles in the Mumbai, Konkan or Kerala colours.
+- **House shapes.** `tools/building/shapes.py` gives some houses a verandah (Goa, Konkan, Kerala) or a set-back upper room
+  (Ladakh), as an `SHP1` block after the clutter in the `.det` file. `world/building_shapes.gd` draws them as one MultiMesh
+  per 960 m cell and shape, in the clutter's range (off on Low), in the house's own colours, without shadow or collision.
+- **A new region** is a new card, plus a new entry in both files if it needs its own colours. No shader work.
+- Tests: `tools/test_building_styles.py` (the look at each airport), `tools/test_building_shapes.py`,
+  `game/tests/test_building_look.gd`, `game/tests/test_building_detail.gd`.
+
 ## 6. Per-preset behaviour
 
 | Preset | Base mesh | Near detail surface | Notes |
