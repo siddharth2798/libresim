@@ -4,8 +4,11 @@ the tiles whose inputs changed (made_from.py), shown on the real 21_shore.py ove
 
 Both failed on 2026-12-17: 21_shore.py kept every tile that existed, so the shore of the old lakes stayed, and after a
 Python upgrade no script could be compared.   Run: tools/.venv/bin/python tools/test_made_from.py"""
+import contextlib
 import gzip
 import importlib.util
+import io
+import json
 import os
 import shutil
 import subprocess
@@ -14,6 +17,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -21,6 +25,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import code_hash  # noqa: E402
 import made_from as MF  # noqa: E402
+import osm_regions  # noqa: E402
 
 
 class Fingerprints(unittest.TestCase):
@@ -177,6 +182,96 @@ class Shore(unittest.TestCase):
         self.assertEqual(self.run_step("--only", "3:2_0"), [2])
         self.assertEqual(self.run_step(), [1], "--only did not call the others current")
         self.assertEqual(self.run_step("--force"), [0, 1, 2, 3])
+
+
+def load_step(file):
+    spec = importlib.util.spec_from_file_location("step_" + file[:2], HERE / file)
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+class OsmExtracts(unittest.TestCase):
+    """The files steps 17, 20 and 27 keep from the OSM extracts are read again when a far region's own extract arrives or
+    changes. Until 2026-12-25 they were not: Ladakh was built without roads, paved areas and levelled airport ground."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.w = Path(self.tmp.name)
+        self.far = self.w / "far.osm.pbf"
+        (self.w / "west.osm.pbf").write_bytes(b"west")
+        self.reads = 0
+
+        def iter_osm(*_a):
+            self.reads += 1
+            return iter(())
+        self.set(MF, "STAMPS", self.w / "stamps")
+        self.set(osm_regions, "PBFS", [self.w / "west.osm.pbf"])
+        self.set(osm_regions, "REGION_PBFS", [self.far])  # not fetched yet
+        self.set(osm_regions, "iter_osm", iter_osm)
+
+    def set(self, obj, name, value):
+        p = mock.patch.object(obj, name, value)
+        p.start()
+        self.addCleanup(p.stop)
+
+    def check(self, read):
+        def reads(why, n):
+            before = self.reads
+            with contextlib.redirect_stdout(io.StringIO()):
+                read()
+            self.assertEqual(self.reads - before, n, why)
+        reads("nothing kept yet", 1)
+        reads("nothing changed", 0)
+        self.far.write_bytes(b"far")
+        reads("the far region's extract was fetched", 1)
+        reads("nothing changed since", 0)
+        self.far.write_bytes(b"far, edited")
+        reads("the far region's extract changed", 1)
+        (self.w / "west.osm.pbf").write_bytes(b"west, edited")
+        reads("a main extract changed", 1)
+        reads("nothing changed since", 0)
+
+    def test_airport_outlines(self):
+        m = load_step("17_airport_fixups.py")
+        m.AERO_CACHE = self.w / "aerodromes.json"
+        self.check(m.aerodromes)
+
+    def test_an_outline_file_of_unknown_origin_is_read_again(self):
+        m = load_step("17_airport_fixups.py")
+        m.AERO_CACHE = self.w / "aerodromes.json"
+        m.AERO_CACHE.write_text("[]")
+        m.aerodromes()
+        self.assertEqual(self.reads, 1)
+
+    def test_ways(self):
+        import ways_extract
+        self.set(ways_extract, "CACHE", self.w / "ways.npz")
+        self.check(ways_extract.load)
+
+    def test_paved_areas(self):
+        m = load_step("27_pavement.py")
+        m.SURF_CACHE = self.w / "aeroway_areas.json"
+        self.check(m.osm_areas)
+
+    def test_roads_leave_out_a_region_that_was_never_fetched(self):
+        m = load_step("20_roads_rivers.py")
+        self.set(m.c, "RAW", self.w / "raw")
+        self.set(m.R, "T", self.w / "terrain")
+        far = [r.id for r in m.c.REGISTRY.regions if r.raw_dir]
+        self.assertTrue(far)
+        (self.w / "terrain/h/0").mkdir(parents=True)
+        for i, region in enumerate(m.c.REGIONS):
+            if region not in far:
+                m.R.meta_path(region).write_text(json.dumps({"levels": [{"level": 0, "tiles": {f"{i}_0": [0, 1]}}]}))
+                (self.w / f"terrain/h/0/{i}_0.r16").write_bytes(b"")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(len(m.level0_tiles()), len(m.c.REGIONS) - len(far))
+            (self.w / "raw" / m.c.REGISTRY[far[0]].raw_dir / "dem").mkdir(parents=True)
+            (self.w / "raw" / m.c.REGISTRY[far[0]].raw_dir / "dem/a.tif").write_bytes(b"")
+            with self.assertRaises(FileNotFoundError, msg="fetched but not built: that is a mistake, not a region to skip"):
+                m.level0_tiles()
 
 
 if __name__ == "__main__":

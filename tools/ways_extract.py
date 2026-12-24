@@ -75,7 +75,7 @@ def extract():
 
 def load(refresh=False):
     """-> dict of arrays (pts, off, kind, bridge); extracts first when the OSM files, the regions or this code changed."""
-    current, done = MF.extract_is_current("ways_extract", __file__, CACHE, R.PBFS + MF.REGION_FILES)
+    current, done = MF.extract_is_current("ways_extract", __file__, CACHE)
     if refresh or not current:
         extract()
         done()

@@ -32,6 +32,7 @@ from scipy.ndimage import distance_transform_edt, label, median_filter, uniform_
 
 import apron_flatten
 import common as c
+import made_from as MF
 import terrain_relief
 from airport_fixups_io import N, LCN, Tiles, downsample
 
@@ -50,9 +51,10 @@ STRIP_HW, TRANS_SLOPE, TRANS_TOP = 140.0, 1.0 / 7.0, 45.0  # ICAO Annex 14 code 
 
 
 def aerodromes():
-    """OSM aeroway=aerodrome outlines in both regions (Mumbai-Pune grid, Konkan-Kerala
-    corridor), from every extract (osm_regions.iter_osm), cached in osm/aerodromes.json."""
-    if AERO_CACHE.exists() and "--refresh-osm" not in sys.argv:
+    """OSM aeroway=aerodrome outlines in every region, from every extract (osm_regions.iter_osm), cached in
+    osm/aerodromes.json while the OSM files, the regions and this code are the same (made_from.py)."""
+    current, done = MF.extract_is_current("17_aerodromes", __file__, AERO_CACHE)
+    if current and "--refresh-osm" not in sys.argv:
         return json.loads(AERO_CACHE.read_text())
     import osmium
     import osm_regions as R
@@ -69,6 +71,7 @@ def aerodromes():
                 out.append({"icao": o.tags.get("icao", ""), "name": o.tags.get("name", ""),
                             "pts": [[round(v, 1) for v in fwd(*p)] for p in ll]})
     AERO_CACHE.write_text(json.dumps(out))
+    done()
     return out
 
 
@@ -272,7 +275,8 @@ def main():
     rw = json.loads((c.OUT / "runways.json").read_text())
     ops = apron_flatten.Ops()
     try:
-        for ad in aerodromes():
+        ads = aerodromes()
+        for ad in ads:
             name = ad["icao"] or ad["name"]
             n, ntw, nz, hill = fix_heights(tiles, ad, rw, ops)
             what = f"levelled to {LEVELLED[ad['icao']]} m" if ad["icao"] in LEVELLED else \
@@ -283,7 +287,7 @@ def main():
             ha = fix_landclass(tiles, ad, rw, hill)
             if ha > 0:
                 print(f"{name}: land class fixed on {ha:.1f} ha")
-        print(f"field relief: {terrain_relief.apply(tiles, aerodromes(), rw)} height tiles patched (levels 0-2)")
+        print(f"field relief: {terrain_relief.apply(tiles, ads, rw)} height tiles patched (levels 0-2)")
     finally:
         tiles.save()  # also after an error: state and tiles stay consistent
     print(f"{len(tiles.files)} tiles written; now re-run 09_runways.py, 14_ils.py, 16_terminal_models.py and 10_buildings.py")

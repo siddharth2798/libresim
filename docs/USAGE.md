@@ -238,7 +238,7 @@ tools/.venv/bin/python tools/03_imagery_tiles.py --region leh
 tools/.venv/bin/python tools/11_landclass.py --region leh
 ```
 
-then 13, 17, 09, 14, 16, 19, 10, 20, 21 and 27 as usual (19, WorldCover, before 10: the buildings read its classes). Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
+then 13, 17, 09, 14, 16, 19, 10, 20, 21 and 27 as usual (19, WorldCover, before 10: the buildings read its classes). Steps 17, 20 and 27 notice the new extract and read the airport outlines, roads and paved areas again (`tools/made_from.py`, tested in `tools/test_made_from.py`). Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
 
 The look of its buildings is a style card in `tools/ref/building_styles.json`. Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
 

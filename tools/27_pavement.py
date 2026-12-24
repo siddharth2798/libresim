@@ -37,7 +37,7 @@ def osm_areas(refresh=False):
     """[{"pts", "surface"}] every OSM aeroway apron / taxiway / runway area (multipolygons too;
     osm/aeroways.json misses some), from one osmium pass over the extracts, cached."""
     import osm_regions as R
-    current, done = MF.extract_is_current("27_aeroway_areas", __file__, SURF_CACHE, R.PBFS + MF.REGION_FILES)
+    current, done = MF.extract_is_current("27_aeroway_areas", __file__, SURF_CACHE)
     if current and not refresh:
         return json.loads(SURF_CACHE.read_text())
     import osmium

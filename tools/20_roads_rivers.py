@@ -39,6 +39,9 @@ RWY_W, TWY_W, MARGIN = 60.0, 25.0, 8.0  # m, drawn widths of aeroway lines (+ ma
 def level0_tiles():
     tiles = set()
     for region in c.REGIONS:
+        if not R.has_raw(region) and not R.meta_path(region).exists():
+            print(f"{region}: not fetched and not built (tools/39_fetch_region.py {region}), skipped")
+            continue
         for key in R.load_meta(region)["levels"][0]["tiles"]:
             tx, ty = map(int, key.split("_"))
             if (R.T / "h" / "0" / f"{tx}_{ty}.r16").exists():
