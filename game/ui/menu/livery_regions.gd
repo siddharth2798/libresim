@@ -14,12 +14,15 @@ const CHIP := 32.0
 var _guard := false
 
 
-func bind(lv: Dictionary, colors: Dictionary) -> void:
+## `designed`: a ready-made livery is on, so the regions it covers completely are left out.
+func bind(lv: Dictionary, colors: Dictionary, designed := false) -> void:
 	_guard = true
 	for c in get_children():
 		c.free()
 	add_theme_constant_override("separation", 8)
 	for r in lv.get("regions", []):
+		if designed and r.under_art:
+			continue
 		add_child(_card(r, colors.get(r.key, r.default) as Color))
 	_guard = false
 

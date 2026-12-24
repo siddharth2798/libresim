@@ -2,7 +2,7 @@ class_name LoaderBriefing
 extends PanelContainer
 ## The loading screen's briefing card (UI plan C, loading option 2 "Briefing card", chosen 2026-12-08): on the right of
 ## the scenic film while a flight loads (BusyOverlay.show_busy with an aircraft), a glass card with what you are about to
-## fly, read from the setup: the airport in condensed type and where you start, then aircraft, call sign, time, wind, sky
+## fly, read from the setup: the airport in condensed type with its city beside it and where you start, then aircraft, call sign, time, wind, sky
 ## and fuel, one tip, and the three loading stages with a thin progress line. The stages follow the real work: the flight
 ## scene and the aircraft load first (no percentage: ScenePreload), then the ground and the airport (the flight scene's
 ## airfield wait calls set_progress). Built once per veil; labels are rewritten only when their text changes.
@@ -26,6 +26,7 @@ const FIRST_NOTE := "Up to a few minutes, only this once. The picture may stand 
 const PAUSED_NOTE := "Downloads wait."
 
 var title: Label
+var city: Label
 var where: Label
 var values := {}  # caption -> Label
 var stage_labels: Array[Label] = []
@@ -49,7 +50,21 @@ func _init() -> void:
 	title = Label.new()
 	title.add_theme_font_override("font", ScenicTheme.condensed())
 	title.add_theme_font_size_override("font_size", 40)
-	head.add_child(title)
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 12)
+	head.add_child(name_row)
+	name_row.add_child(title)
+	city = Label.new()  # one line, cut with an ellipsis: a second line would push the card into the top bar at 720
+	city.add_theme_font_override("font", ScenicTheme.condensed())
+	city.add_theme_font_size_override("font_size", 24)
+	city.size_flags_horizontal = SIZE_EXPAND_FILL
+	city.size_flags_vertical = SIZE_FILL
+	city.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	var lift := StyleBoxEmpty.new()
+	lift.content_margin_bottom = 3.0  # on the code's baseline
+	city.add_theme_stylebox_override("normal", lift)
+	city.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_row.add_child(city)
 	where = _text(head, "", ScenicTheme.SIZE_BODY - 1, ScenicTheme.DIM)
 	var grid := GridContainer.new()
 	grid.columns = 2
@@ -104,6 +119,7 @@ func show_setup(s: Dictionary) -> void:
 	var full := FlySentence.where_text(s)
 	var icao := str(s.get("airport", ""))
 	title.text = icao
+	city.text = AirportData.place_of(icao)
 	var rest := full.trim_prefix(icao).trim_prefix(",").strip_edges()
 	where.text = rest.substr(0, 1).to_upper() + rest.substr(1) if rest != "" else ""
 	where.visible = rest != ""

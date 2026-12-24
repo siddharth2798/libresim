@@ -51,6 +51,7 @@ CUT = {
 # accent and stripe), the white box around them is body paint
 LOGO = {"tail": [(1125, 86, 60, 56), (955, 280, 125, 30), (208, 918, 60, 58), (314, 1114, 125, 32)]}
 # where the grey pin stripe lives (the neutral grey window below is only applied inside these boxes)
+FAIRINGS = (80, 1670, 1180, 2020)  # the wheel fairings, fuselage atlas
 STRIPE_BOX = {"fuselage": [(620, 285, 1100, 395), (790, 1395, 1270, 1500)], "wing": [], "tail": [(768, 294, 1240, 400), (156, 1118, 650, 1232)]}
 
 
@@ -81,7 +82,7 @@ def box_field(shape, boxes, feather=FEATHER):
 
 
 def strut_field(atlas_id, luma):
-    """Weight 0..1 of the struts region on this atlas (zeros when it has none)."""
+    """(shape, paint) 0..1 of the struts on this atlas (zeros when it has none): the whole parts, and what of them takes paint."""
     f = np.zeros(luma.shape, np.float32)
     h, w = luma.shape
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
@@ -109,7 +110,8 @@ def strut_field(atlas_id, luma):
         grown = island.filter(ImageFilter.MaxFilter(2 * c["grow"] + 1))
         f = np.maximum(f, np.asarray(grown, np.float32) / 255.0)
     img = Image.fromarray((f * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(FEATHER))
-    return (np.asarray(img, np.float32) / 255.0) * smooth(luma, 0.15, 0.35)  # black rims and seams stay as they are
+    shape = np.asarray(img, np.float32) / 255.0
+    return shape, shape * smooth(luma, 0.15, 0.35)  # black rims and seams stay as they are
 
 
 def registration_boxes(atlas_id):
@@ -144,11 +146,14 @@ def masks_for(atlas_id):
             x0, y0, x1, y1 = xyxy(c)
             stripe[y0:y1, x0:x1] = 0.0
     lit = smooth(luma, 0.14 if atlas_id == "tail" else 0.30, 0.45 if atlas_id == "tail" else 0.60)  # shadows, seams stay
-    struts = strut_field(atlas_id, luma)
+    if atlas_id == "fuselage":  # the wheel fairings are shaded almost to black at the rim: still paint, the recolour keeps the shade
+        x0, y0, x1, y1 = FAIRINGS
+        lit[y0:y1, x0:x1] = smooth(luma, 0.06, 0.20)[y0:y1, x0:x1]
+    strut_shape, struts = strut_field(atlas_id, luma)
     body = np.clip(1.0 - accent - stripe, 0.0, 1.0) * lit
     out = {"body": body, "accent": accent, "stripe": stripe}
     for k in out:
-        out[k] = out[k] * keep * (1.0 - struts)  # a strut is never half body paint
+        out[k] = out[k] * keep * (1.0 - strut_shape)  # a strut, its dark rim too, is never half body paint
     out["struts"] = struts
     for k in out:
         for x, y, w, h in registration_boxes(atlas_id):
@@ -185,7 +190,9 @@ def main():
         rg["default"] = [round(float(v) / 255.0, 3) for v in np.median(px, axis=0)]
         print(f"{key:7s} default {rg['default']}")
         out.append({"key": rg["key"], "label": rg["label"], "default": rg["default"], "masks": rg["masks"]})
-    section = {"atlases": [{"id": a, "texture": t} for a, t in ATLASES.items()], "regions": out}
+    old = json.loads((AC / "aircraft.json").read_text()).get("livery", {})
+    kept = {k: old[k] for k in ("stickers", "view") if k in old}  # written by hand
+    section = {"atlases": [{"id": a, "texture": t} for a, t in ATLASES.items()], "regions": out, **kept}
     write_section(section)
 
 
@@ -194,7 +201,8 @@ def fmt(section):
     j = json.dumps
     a = ",\n\t\t\t".join(j(x) for x in section["atlases"])
     rs = ",\n\t\t\t".join(j(x) for x in section["regions"])
-    return '"livery": {\n\t\t"atlases": [\n\t\t\t' + a + '],\n\t\t"regions": [\n\t\t\t' + rs + "]\n\t}"
+    more = "".join(",\n\t\t" + j(k) + ": " + j(section[k]) for k in ("stickers", "view") if k in section)
+    return '"livery": {\n\t\t"atlases": [\n\t\t\t' + a + '],\n\t\t"regions": [\n\t\t\t' + rs + "]" + more + "\n\t}"
 
 
 def write_section(section):

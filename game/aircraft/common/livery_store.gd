@@ -2,12 +2,15 @@ class_name LiveryStore
 extends RefCounted
 ## Presets and imported pictures, on this computer only (user://liveries/). A preset is one aircraft's
 ## setup entry ({colors, stickers}). A picture is re-encoded as PNG (metadata dropped), long side at
-## most 512 px, and stored by the sha1 of those bytes so the same picture is one file.
+## most 2048 px (a picture can cover a whole side), and stored by the sha1 of those bytes so the same picture is one file.
 
 
-const MAX_BYTES := 4 * 1024 * 1024
-const LONG_SIDE := 512
+const MAX_BYTES := 20 * 1024 * 1024  # a phone photo is 3 to 12 MB
+const LONG_SIDE := 2048
 const EXTS := ["png", "jpg", "jpeg", "webp"]
+const KEEP := 3  # decoded pictures kept: a slider moves the same picture many times a second
+
+static var _decoded := {}  # file name -> Image, oldest first
 
 
 static func images_dir() -> String:
@@ -18,7 +21,7 @@ static func preset_dir(aircraft_id: String) -> String:
 	return "user://liveries/%s" % aircraft_id
 
 
-## {ok, image} or {ok: false, error}. error is one line for the page.
+## {ok, image, photo} or {ok: false, error}. photo = no see-through parts. error is one line for the page.
 static func import_file(path: String) -> Dictionary:
 	var ext := path.get_extension().to_lower()
 	if not EXTS.has(ext):
@@ -28,7 +31,7 @@ static func import_file(path: String) -> Dictionary:
 		return {"ok": false, "error": "Could not read that file."}
 	if f.get_length() > MAX_BYTES:
 		f.close()
-		return {"ok": false, "error": "That picture is over 4 MB."}
+		return {"ok": false, "error": "That picture is over 20 MB."}
 	f.close()
 	var img := Image.load_from_file(path)
 	if img == null or img.is_empty():
@@ -38,6 +41,7 @@ static func import_file(path: String) -> Dictionary:
 	if long > LONG_SIDE:
 		var sc := float(LONG_SIDE) / float(long)
 		img.resize(maxi(1, int(sz.x * sc)), maxi(1, int(sz.y * sc)), Image.INTERPOLATE_LANCZOS)
+	var photo := img.detect_alpha() == Image.ALPHA_NONE
 	img.convert(Image.FORMAT_RGBA8)
 	var buf := img.save_png_to_buffer()
 	var ctx := HashingContext.new()
@@ -46,9 +50,10 @@ static func import_file(path: String) -> Dictionary:
 	var name := ctx.finish().hex_encode() + ".png"
 	DirAccess.make_dir_recursive_absolute(images_dir())
 	img.save_png(images_dir().path_join(name))
-	return {"ok": true, "image": name}
+	return {"ok": true, "image": name, "photo": photo}
 
 
+## The picture, or null. Shared: a caller that changes it works on a copy.
 static func load_image(file_name: String) -> Image:
 	var name := file_name.get_file()
 	if name == "" or name.contains(".."):
@@ -56,8 +61,15 @@ static func load_image(file_name: String) -> Image:
 	var path := images_dir().path_join(name)
 	if not FileAccess.file_exists(path):
 		return null
+	if _decoded.has(name):
+		return _decoded[name]
 	var img := Image.load_from_file(path)
-	return null if img == null or img.is_empty() else img
+	if img == null or img.is_empty():
+		return null
+	_decoded[name] = img
+	while _decoded.size() > KEEP:
+		_decoded.erase(_decoded.keys()[0])
+	return img
 
 
 ## The preset file name (without .json), or "" when the name has no usable characters.

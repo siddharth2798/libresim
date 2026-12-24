@@ -242,6 +242,7 @@ static func cover(tree: SceneTree, text: String, aircraft: String = "", airport:
 	tree.root.add_child(layer)
 	_muting = true
 	AudioSettings.hold_game(true)  # no engine or wind behind the film until the game begins
+	MenuMusic.play_in(tree)
 	veil.show_busy(text, true, aircraft, airport, start, true)
 	tree.scene_changed.connect(veil._on_scene_changed)
 

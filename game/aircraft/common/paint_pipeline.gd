@@ -28,9 +28,10 @@ static func cache_key(aircraft_id: String, text: String, atlas_rel: String, live
 
 static func clear_cache() -> void:
 	_cache.clear()
+	LiveryView.clear()
 
 
-## What to paint: [{rel, path, atlas, steps, colors, stickers, livery, key}], one per atlas with something to do.
+## What to paint: [{rel, path, atlas, steps, colors, stickers, layers, livery, key}], one per atlas with something to do.
 ## Pure: `text` is the registration ("" = none), `stored` the setup entry ({colors, stickers} or a bare colour map).
 static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 	var out := []
@@ -51,9 +52,10 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 		var id: String = ids.get(rel, "")
 		var on := Livery.colors_on(lv, id, colors) if id != "" else {}
 		var changed := id != "" and not Livery.is_identity(lv, on)
+		var layers := LiveryArt.layers(def, lv, stored, id) if id != "" else []
 		var steps := steps_all.filter(func(s): return s.texture == rel)
 		var mine := placed.filter(func(s): return s.atlas == id)
-		if not changed and steps.is_empty() and mine.is_empty():
+		if not changed and steps.is_empty() and mine.is_empty() and layers.is_empty():
 			continue
 		var sticker_key := {}
 		for s in mine:
@@ -61,8 +63,10 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 		var lkey := "factory"
 		if changed or not mine.is_empty():
 			lkey = Livery.cache_key(def.id, on, sticker_key)
+		if not layers.is_empty():
+			lkey = Livery.cache_key(def.id, on, sticker_key) + "|art:" + LiveryArt.key(layers)
 		out.append({"rel": rel, "path": def.dir + "/" + rel, "atlas": id, "steps": steps, "colors": on,
-			"stickers": mine, "livery": changed,
+			"stickers": mine, "livery": changed or not layers.is_empty(), "layers": layers,
 			"key": cache_key(def.id, text if not steps.is_empty() else "", rel, lkey)})
 	return out
 
@@ -120,10 +124,8 @@ static func build(host: Node, def: AircraftDef, a: Dictionary, text: String, gly
 		return null
 	var img: Image = null
 	if a.livery:
-		if test_compose.is_valid():
-			img = await test_compose.call(a.atlas, atlas, a.colors)
-		else:
-			img = await LiveryPaint.compose(host, def, a.atlas, atlas, a.colors)
+		img = await _compose(host, def, a, atlas)
+	var wiped: bool = img != null and not a.get("layers", []).is_empty()
 	var stickers: Array = a.get("stickers", [])
 	if not stickers.is_empty() and img == null:
 		img = _rgba(atlas)
@@ -139,9 +141,25 @@ static func build(host: Node, def: AircraftDef, a: Dictionary, text: String, gly
 		if img == null:
 			return null
 	if drawn:
-		RegistrationPaint.stamp_steps(img, a.steps, glyphs)
+		RegistrationPaint.stamp_steps(img, a.steps, glyphs, wiped, a.livery)
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
+
+
+## The colours and the art of an entry of plan. Art also wipes the baked markings it runs over: the old number of the atlas and
+## the logos named in the view (LiveryView "covers", on the fin).
+static func _compose(host: Node, def: AircraftDef, a: Dictionary, atlas: Texture2D) -> Image:
+	if test_compose.is_valid():
+		return await test_compose.call(a.atlas, atlas, a.colors)
+	var layers: Array = a.get("layers", [])
+	var wipes := []
+	if not layers.is_empty():
+		for st in RegistrationPaint.plan(def.section("registration"), "X").filter(func(s): return s.texture == a.rel):
+			wipes.append({"rect": st.erase, "axis": st.erase_axis})
+		if layers.any(func(l): return l.part != LiveryView.SIDE):
+			for r in Livery.of(def).view.covers.get(a.atlas, []):
+				wipes.append({"rect": r, "axis": "y"})
+	return await LiveryPaint.compose(host, def, a.atlas, atlas, a.colors, layers, wipes)
 
 
 ## Clears paint overrides and restamps roughness before a turntable pass. The mockup calls this when the
@@ -159,10 +177,7 @@ static func preview_base(host: Node, def: AircraftDef, a: Dictionary) -> Image:
 		return null
 	var img: Image = null
 	if a.livery:
-		if test_compose.is_valid():
-			img = await test_compose.call(a.atlas, atlas, a.colors)
-		else:
-			img = await LiveryPaint.compose(host, def, a.atlas, atlas, a.colors)
+		img = await _compose(host, def, a, atlas)
 	if img == null:
 		img = _rgba(atlas)
 	return img

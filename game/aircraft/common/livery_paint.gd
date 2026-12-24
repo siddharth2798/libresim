@@ -14,9 +14,11 @@ const ABORTED := &"livery_aborted"  # host meta: it left the tree during a pass
 ## The atlas `atlas_id` recoloured with `colors` ({region key: Color}, Livery.colors_of), as an RGBA8 image of the atlas size
 ## without mipmaps. null = "use the original": factory livery, no region on this atlas, a mask missing or of another size, or the
 ## renderer gives no pixels (headless). Awaits one drawn frame.
-static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Texture2D, colors: Dictionary) -> Image:
+## `layers` is art over whole regions (LiveryArt.layers); `wipes` the baked markings it covers ([{rect, axis}]): they are wiped
+## from the atlas and from the masks first, so the art runs through where the old registration was.
+static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Texture2D, colors: Dictionary, layers := [], wipes := []) -> Image:
 	var lv := Livery.of(def)
-	if atlas == null or lv.regions.is_empty() or Livery.is_identity(lv, colors):
+	if atlas == null or lv.regions.is_empty() or (Livery.is_identity(lv, colors) and layers.is_empty()):
 		return null
 	var regs := Livery.regions_on(lv, atlas_id)
 	if regs.is_empty() or not is_instance_valid(host) or not host.is_inside_tree() or host.has_meta(ABORTED):
@@ -27,6 +29,7 @@ static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Textu
 	if src.is_compressed():
 		src.decompress()
 	src.convert(Image.FORMAT_RGBA8)
+	_wipe(src, wipes)
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("atlas", ImageTexture.create_from_image(src))
@@ -40,6 +43,7 @@ static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Textu
 			if m == null or m.get_size() != src.get_size():
 				push_warning("LiveryPaint: mask %s is missing or not the size of the atlas" % regs[i].mask)
 				return null
+			_wipe(m, wipes)
 			tex = ImageTexture.create_from_image(m)
 			var c: Color = colors.get(regs[i].key, regs[i].default)
 			col = Vector3(c.r, c.g, c.b)
@@ -47,7 +51,25 @@ static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Textu
 		mat.set_shader_parameter("mask%d" % i, tex)
 		mat.set_shader_parameter("colour%d" % i, col)
 	mat.set_shader_parameter("lumas", lumas)
-	return await _draw(host, mat, src.get_size())
+	var sheet: SubViewport = null
+	if not layers.is_empty():
+		var nodes: Array = await LiveryArt.nodes(host, def, lv, atlas_id, src.get_size(), layers)
+		if not nodes.is_empty() and is_instance_valid(host) and host.is_inside_tree():
+			sheet = await _frame(host, nodes, src.get_size())
+		if sheet != null:
+			mat.set_shader_parameter("art", sheet.get_texture())
+			mat.set_shader_parameter("has_art", 1.0)
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return null
+	var img: Image = await _draw(host, mat, src.get_size())
+	if is_instance_valid(sheet):
+		sheet.queue_free()
+	return img
+
+
+static func _wipe(img: Image, wipes: Array) -> void:
+	for w in wipes:
+		RegistrationPaint.erase(img, w.rect, w.axis)
 
 
 ## A region mask as an 8-bit grey image (R8), loaded through the resource loader (so it also works in an export); null if missing.
@@ -73,15 +95,31 @@ static func _flat(size: Vector2i) -> Image:
 
 ## Draws a full-size ColorRect with the material into a one-shot SubViewport and reads it back. null without pixels.
 static func _draw(host: Node, mat: ShaderMaterial, size: Vector2i) -> Image:
+	var rect := ColorRect.new()
+	rect.size = Vector2(size)
+	rect.material = mat
+	var vp: SubViewport = await _frame(host, [rect], size)
+	if vp == null:
+		return null
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return null
+	img.convert(Image.FORMAT_RGBA8)
+	if img.get_used_rect().size == Vector2i.ZERO:
+		return null  # blank frame (dummy renderer)
+	return img
+
+
+## A SubViewport that has drawn `nodes` once (the caller frees it), or null when it left the tree first.
+static func _frame(host: Node, nodes: Array, size: Vector2i) -> SubViewport:
 	var vp := SubViewport.new()
 	vp.size = size
 	vp.transparent_bg = true
 	vp.disable_3d = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var rect := ColorRect.new()
-	rect.size = Vector2(size)
-	rect.material = mat
-	vp.add_child(rect)
+	for n in nodes:
+		vp.add_child(n)
 	# On the scene root, not on host. A SubViewportContainer (the livery mockup) resizes every
 	# SubViewport child down to itself, which clips the atlas and drops the sticker off the model.
 	host.get_tree().root.add_child(vp)
@@ -98,11 +136,4 @@ static func _draw(host: Node, mat: ShaderMaterial, size: Vector2i) -> Image:
 		if is_instance_valid(host):
 			host.set_meta(ABORTED, true)
 		return null
-	var img := vp.get_texture().get_image()
-	vp.queue_free()
-	if img == null or img.is_empty():
-		return null
-	img.convert(Image.FORMAT_RGBA8)
-	if img.get_used_rect().size == Vector2i.ZERO:
-		return null  # blank frame (dummy renderer)
-	return img
+	return vp

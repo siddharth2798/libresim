@@ -29,6 +29,23 @@ static func load_all() -> Array:
 	return out
 
 
+## Where an airport is, in a word or two for people who do not know its code: the city, or the airport's own name when no
+## city is listed ("" when neither is known).
+static func place_of(icao: String) -> String:
+	var cities = Paths.load_res_json(CITIES)
+	if cities is Dictionary and cities.has(icao):
+		return str(cities[icao])
+	var apts = Paths.load_json("airports.json") if icao != "" else null
+	return name_in(apts if apts is Array else [], icao)
+
+
+static func name_in(airports: Array, icao: String) -> String:
+	for a in airports:
+		if icao in [str(a.icao), str(a.ident)]:
+			return str(a.name)
+	return ""
+
+
 ## The taxiway polylines that start within 2.5 km of the runway ends: [PackedVector2Array].
 static func _taxiways(rw: Dictionary, rws: Array) -> Array:
 	var box := Rect2(Vector2(rws[0].ends[0].x, rws[0].ends[0].y), Vector2.ZERO)

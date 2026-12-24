@@ -310,8 +310,8 @@
 		"tug": false
 	},
 	"registration": {"source": "callsign", "text": "VT-CVN", "texture": "models/exterior_fuselage.png", "targets": [
-		{"erase": [1289, 237, 334, 88], "text": [1295, 243, 322, 76], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
-		{"erase": [424, 877, 334, 88], "text": [430, 883, 322, 76], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"erase": [1289, 237, 334, 88], "text": [1319, 246, 298, 70], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"erase": [424, 877, 334, 88], "text": [430, 886, 298, 70], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
 		{"texture": "models/exterior_wing.png", "erase": [380, 294, 992, 116], "text": [386, 300, 980, 104], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false}]},
 	"livery": {
 		"_doc": "Masks made with the atlases by tools/blender/c208_exterior.py (c208_paint.py): body white, accent band and wing / stabiliser tips blue, pin stripe red, wing struts and main gear legs.",
@@ -325,6 +325,9 @@
 			{"key": "stripe", "label": "Pin stripe", "default": [0.70, 0.12, 0.10], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_stripe.png", "luma": 0.241}, {"atlas": "tail", "mask": "livery/tail_stripe.png", "luma": 0.242}]},
 			{"key": "struts", "label": "Struts and gear legs", "default": [0.902, 0.902, 0.897], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_struts.png", "luma": 0.902}]}],
 		"stickers": [
-			{"key": "fin", "label": "Fin", "atlas": "tail", "box": [237, 646, 139, 87], "mirror_box": [650, 646, 138, 87], "mirror_turn": 0}]
+			{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [769, 297, 272, 117], "mirror_box": [1007, 937, 272, 117], "mirror_turn": 0},
+			{"key": "fin", "label": "Fin", "atlas": "tail", "box": [237, 646, 139, 87], "mirror_box": [650, 646, 138, 87], "mirror_turn": 0}],
+		"view": {"x": [0.66, 12.98], "y": [0.5, 4.71], "crown": 2.69, "root": [[9.35, 2.58], [12.9, 2.35]],
+			"parts": {"fuselage": {"fuselage": 0.95, "cargo_pod": 0.95}, "tail": {"tail": 0.15, "rudder": 0.15}}}
 	}
 }

@@ -6,10 +6,10 @@ they sit on the aircraft (model frame of exterior.glb: X along the fuselage, nos
 Z lateral):
   tube  the fuselage and belly fairing, |Z| <= TUBE_HALF, under the fin, and the belly gear doors
   fin   the "Rudder" mesh plus body triangles above the crown aft of FIN_X
-  other wings, slats, flaps, ailerons, spoilers, tailplane, gear doors: never paint
-The fin region is the whole fin island, the cheat line the slate pixels on the tube, the fuselage
-the remaining light paint on the tube (smooth ramps, so panel lines, windows, doors and markings
-keep their colour). Each island is padded GUTTER px into empty atlas space so mipmaps do not
+  other wings, slats, flaps, ailerons, spoilers, tailplane, wing gear doors: the "wings" region
+The fin region is the fin blue wherever it is, the cheat line the slate pixels on the tube, the fuselage
+and the wings the remaining light paint of their islands (smooth ramps, so panel lines, windows, doors
+and markings keep their colour). Each island is padded GUTTER px into empty atlas space so mipmaps do not
 bleed unpainted texels along the UV seams. Registration boxes stay at 0 (the number is stamped
 after the paint). Writes the masks and the "luma"/"default" of each region into aircraft.json.
 Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/25_a320_livery_masks.py [--preview <dir>]
@@ -142,16 +142,20 @@ def fuselage_masks(rgb, isl):
     blocked_fin = np.maximum(isl["tube"], isl["other"])
     tube = pad(isl["tube"], blocked_tube)
     fin_isl = pad(isl["fin"], blocked_fin)
-    # Fin blue (24, 46, 96): the whole fin island where it is blue; its panel lines are darker blue, still fin.
-    blue = smooth(b - r, 25.0, 45.0)
-    fin = fin_isl * blue
+    wing_isl = pad(isl["other"], np.maximum(isl["tube"], isl["fin"]))
+    # Fin blue (24, 46, 96) wherever it is: the fin, its fillet on the crown and the tailplane tips. Taking only the fin
+    # island left those strips factory blue under any other fin colour. Panel lines are darker blue, still fin.
+    fin = np.maximum(np.maximum(fin_isl, tube), wing_isl) * smooth(b - r, 25.0, 45.0) * smooth(58.0 - r, 0.0, 14.0)
+    fin = np.maximum(fin, fin_isl * smooth(b - r, 25.0, 45.0))
     # Slate cheat line (66, 82, 104): bluish grey, between the fin blue and the white paint.
     slate = (1.0 - smooth(np.abs(r - 66) + np.abs(g - 82) + np.abs(b - 104), 30.0, 55.0))
     cheat = tube * slate * (1.0 - fin)
     # White paint: light and colourless (panel lines, windows, door outlines, red markings stay).
     light = smooth(luma, 0.62, 0.78) * (1.0 - smooth(chroma, 18.0, 40.0))
     body = tube * light * (1.0 - cheat) * (1.0 - fin)
-    return {"body": body, "fin": fin, "cheat": cheat}
+    # Wings, flaps, slats, spoilers, flap fairings and tailplane: what is left of the light paint.
+    wings = wing_isl * light * (1.0 - fin) * (1.0 - tube)
+    return {"body": body, "fin": fin, "cheat": cheat, "wings": wings}
 
 
 def engine_mask(rgb):
@@ -203,7 +207,7 @@ def main():
     write_json(values)
     if preview:
         preview.mkdir(parents=True, exist_ok=True)
-        col = {"body": (255, 0, 0), "fin": (0, 255, 0), "cheat": (255, 0, 255)}
+        col = {"body": (255, 0, 0), "fin": (0, 255, 0), "cheat": (255, 0, 255), "wings": (0, 200, 255)}
         ov = fuse.astype(np.float32) * 0.35
         for key, m8 in masks.items():
             m = m8[..., None] / 255.0

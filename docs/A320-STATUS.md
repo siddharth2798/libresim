@@ -153,6 +153,7 @@ Run order and options: USAGE section 3 ("A320 data", "A320 model"). Fetched data
 | `tools/23_a320_reference.py` (with `jsb_a320_root.py`, `jsb_a320_sim.py`, `a320_ref_*.py`) | JSBSim oracle run headless: `tools/a320_reference.json`, `tools/ref/*.csv`. `tools/a320_spike/` holds early spike scripts. |
 | `tools/24_a320_models_fetch.sh` | Adds `Models/` (about 87 MB) to the clone. |
 | `tools/35_a320_textures.py` | Cleaned textures (white livery, no registration or logos) into `data/processed/a320/tex`. |
+| `tools/38_a320_atlas_fix.py` | The black belly patches and stray fin blue taken out of the shipped `models/exterior_fuselage.png` and the copy inside `exterior.glb`. Safe to run again. |
 | `tools/blender/convert_a320.py`, `convert_a320_cockpit.py` (Blender 5, headless, `/Applications/Blender.app`) | `models/exterior.glb`, `interior.glb` and the pivot / info json. |
 | `tools/34_a320_sections.py` | Draft `model_sections.json` (model, cockpit, lights, registration, cameras) that was pasted into `aircraft.json`. |
 | `tools/36_a320_sounds.py` (`--fetch`, `--build`, default audit) | The files in `game/aircraft/a320/sounds/` and `manifest.json`. The audit checks hashes, loop seams and `SOURCES.md`. |

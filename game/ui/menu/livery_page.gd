@@ -1,8 +1,10 @@
 extends HBoxContainer
-## Free-flight step after Aircraft. Writes Session.setup.livery through Livery.repair_setup.
+## Free-flight step after Aircraft: a ready-made livery in one click, then colours and pictures. Writes Session.setup.livery
+## through Livery.repair_setup.
 
 signal changed
 
+var _gallery: GridContainer
 var _regions: VBoxContainer
 var _slots: VBoxContainer
 var _preview: SubViewportContainer
@@ -12,6 +14,7 @@ var _error: Label
 var _empty: Label
 var _dialog: FileDialog
 var _id := ""
+var _ready_key := ""  # the ready-made livery under the pilot's colours and pictures (LiveryReady)
 var _colors := {}
 var _placed := {}
 var _filling := false
@@ -31,7 +34,7 @@ func _ready() -> void:
 	_preview = view
 	view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	stage.add_child(view)
-	stage.add_child(_overlay())
+	stage.add_child(preload("res://ui/menu/livery_overlay.gd").new(view))
 	var scroll := ScrollContainer.new()
 	scroll.name = "Controls"
 	scroll.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -47,7 +50,11 @@ func _ready() -> void:
 	_empty = MenuTheme.note("This aircraft has nothing to paint yet. Reset does nothing.")
 	_empty.visible = false
 	right.add_child(_empty)
-	right.add_child(MenuTheme.heading("Paint"))
+	right.add_child(MenuTheme.heading("Ready-made liveries"))
+	_gallery = preload("res://ui/menu/livery_gallery.gd").new()
+	_gallery.chosen.connect(pick_ready)
+	right.add_child(_gallery)
+	right.add_child(MenuTheme.heading("Colours"))
 	_regions = preload("res://ui/menu/livery_regions.gd").new()
 	_regions.picked.connect(set_region)
 	right.add_child(_regions)
@@ -55,6 +62,7 @@ func _ready() -> void:
 	_slots = preload("res://ui/menu/livery_slots.gd").new()
 	_slots.edited.connect(_on_slot)
 	_slots.load_asked.connect(_ask_file)
+	_slots.redraw.connect(_sync)
 	right.add_child(_slots)
 	right.add_child(MenuTheme.heading("Presets"))
 	right.add_child(_preset_row())
@@ -116,65 +124,26 @@ func load_preset(preset_name: String) -> void:
 	changed.emit()
 
 
-func reset_livery() -> void:
+## One of the ready-made liveries ("" = factory). Badges stay; a picture over a whole region would hide the design, so it goes.
+func pick_ready(key: String) -> void:
 	_ensure()
-	_colors = {}
-	_placed = {}
+	var d := LiveryReady.design(_id, key)
+	_ready_key = key if not d.is_empty() else ""
+	_colors = d.colors[_id].duplicate() if not d.is_empty() else {}
+	for k in _placed.keys():
+		if LiveryArt.covers(_placed[k]):
+			_placed.erase(k)
 	_store()
 	_sync()
 
 
-func _overlay() -> Control:
-	var layer := Control.new()
-	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	layer.mouse_filter = MOUSE_FILTER_IGNORE
-	var zoom := HBoxContainer.new()
-	zoom.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	zoom.offset_left = -88.0
-	zoom.offset_top = 8.0
-	zoom.offset_right = -8.0
-	zoom.offset_bottom = 40.0
-	zoom.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	zoom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	zoom.add_theme_constant_override("separation", 4)
-	zoom.add_child(_zoom_button("−", 1.0 / 1.18))
-	zoom.add_child(_zoom_button("+", 1.18))
-	layer.add_child(zoom)
-	var views := HBoxContainer.new()
-	views.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-	views.offset_top = -44.0
-	views.offset_bottom = -8.0
-	views.alignment = BoxContainer.ALIGNMENT_CENTER
-	views.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	views.add_theme_constant_override("separation", 4)
-	for pair in [["Side", "side"], ["Front", "front"], ["Tail", "tail"]]:
-		var b := Button.new()
-		b.text = pair[0]
-		b.focus_mode = Control.FOCUS_NONE
-		b.pressed.connect(_preview.face.bind(pair[1]))
-		views.add_child(b)
-	layer.add_child(views)
-	var hint := Label.new()
-	hint.text = "Drag to turn · scroll to zoom"
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	hint.offset_left = 10.0
-	hint.offset_top = 8.0
-	hint.offset_right = 250.0
-	hint.offset_bottom = 30.0
-	hint.add_theme_color_override("font_color", MenuTheme.DIM)
-	hint.add_theme_font_size_override("font_size", 13)
-	layer.add_child(hint)
-	return layer
-
-
-func _zoom_button(text: String, factor: float) -> Button:
-	var b := Button.new()
-	b.text = text
-	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2(36, 28)
-	b.pressed.connect(_preview.zoom_by.bind(factor))
-	return b
+func reset_livery() -> void:
+	_ensure()
+	_ready_key = ""
+	_colors = {}
+	_placed = {}
+	_store()
+	_sync()
 
 
 func _preset_row() -> Control:
@@ -212,9 +181,11 @@ func _sync() -> void:
 	var e := Livery.entry(Session.setup.get("livery"), _id)
 	_colors = e.colors.duplicate() if e.get("colors") is Dictionary else {}
 	_placed = e.stickers.duplicate(true) if e.get("stickers") is Dictionary else {}
+	_ready_key = str(e.get("ready", ""))
 	_empty.visible = lv.regions.is_empty() and lv.stickers.is_empty()
-	_regions.bind(lv, Livery.colors_of(lv, e))
-	_slots.bind(lv.stickers, _placed)
+	_gallery.bind(_id, _ready_key if _ready_key != "" or e.is_empty() else "-")
+	_regions.bind(lv, Livery.colors_of(lv, e), _ready_key != "")
+	_slots.bind(lv.stickers, _placed, not lv.view.is_empty())
 	_fill_presets()
 	_preview.show_aircraft(def)
 	_preview.set_paint(e)
@@ -231,6 +202,8 @@ func _store() -> void:
 	var e := {}
 	if not _colors.is_empty():
 		e["colors"] = _colors.duplicate()
+	if _ready_key != "":
+		e["ready"] = _ready_key
 	if not _placed.is_empty():
 		e["stickers"] = _placed.duplicate(true)
 	if e.is_empty():
@@ -256,7 +229,8 @@ func _on_slot(key: String, fields: Dictionary) -> void:
 	_store()
 	_preview.set_paint(Livery.entry(Session.setup.get("livery"), _id))
 	if fields.is_empty():
-		_slots.bind(Livery.of(AircraftDef.load_def(_id)).stickers, _placed)
+		var lv := Livery.of(AircraftDef.load_def(_id))
+		_slots.bind(lv.stickers, _placed, not lv.view.is_empty())
 
 
 func _ask_file(key: String) -> void:
@@ -271,6 +245,8 @@ func _on_file(path: String) -> void:
 		return
 	_say("")
 	var cur: Dictionary = _placed.get(_slot, {}).duplicate() if _placed.get(_slot) is Dictionary else {}
+	if not cur.has("image") and r.photo:
+		cur["fit"] = LiveryArt.FILL  # a photo covers the region; a picture with see-through parts is a badge
 	cur["image"] = r.image
 	cur["scale"] = float(cur.get("scale", 1.0))
 	cur["dx"] = float(cur.get("dx", 0.0))

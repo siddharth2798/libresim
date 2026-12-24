@@ -75,8 +75,9 @@ func _run() -> void:
 			l.checks.mark_tried(c.id, int(p.dir))
 			await _wait(1.0)
 	_times.sort()
-	print("CONTROLS %s draw calls %d, frame ms median %.1f, 95%% %.1f" % [_tag, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
-		_times[_times.size() / 2], _times[int(_times.size() * 0.95)]])
+	if not _times.is_empty():  # --only=result plays no control first
+		print("CONTROLS %s draw calls %d, frame ms median %.1f, 95%% %.1f" % [_tag, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME),
+			_times[_times.size() / 2], _times[int(_times.size() * 0.95)]])
 	if _only.is_empty() or "result" in _only:
 		l.checks.tried.clear()
 		l.learn("nose", true)
@@ -89,6 +90,17 @@ func _run() -> void:
 		await _wait(2.3)
 		l.hand.mouse(-1, false)
 		await _shot("hold_done")
+		l.ui.card.open_why(true)
+		l.hand.mouse(1, true)
+		await _wait(1.0)
+		await _shot("why")
+		l.hand.mouse(1, false)
+		l.ui.card.open_why(false)
+		l.ui.list.unfold(true)
+		await _wait(0.5)
+		await _shot("list")
+		l.ui.list.unfold(false)
+		l.learn("power", true)
 		for c in ["joystick", "captain"]:
 			l.choose_device(c)
 			await _wait(0.5)

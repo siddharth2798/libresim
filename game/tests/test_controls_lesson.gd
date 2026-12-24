@@ -57,10 +57,12 @@ func test_lesson_data_is_complete() -> String:
 	var actions := KeyBindings.defaults()
 	var surfaces: Dictionary = AircraftDef.load_def("c172").section("model").surfaces
 	for c in d.get("controls", []):
-		for k in ["id", "name", "short", "axis", "part", "does", "use", "tip", "parts", "look", "device"]:
+		for k in ["id", "name", "short", "axis", "part", "use", "tip", "parts", "look", "device"]:
 			if not c.has(k):
 				return "control %s lacks %s" % [c.get("id", "?"), k]
 		seen.append(c.axis)
+		if c.use.count("\n") != 1 or Array(c.use.split("\n")).any(func(t): return t.length() > 36) or c.tip.length() > 110:
+			return "%s: what it is for in two short lines, and one line of tip" % c.id
 		for dev in ["stick", "captain"]:
 			if not ControlDevice.CHIPS.has(str(c.device.get(dev, ""))):
 				return "%s: the %s picture has no part '%s'" % [c.id, dev, c.device.get(dev, "")]
@@ -72,7 +74,7 @@ func test_lesson_data_is_complete() -> String:
 			for k in ["stick", "captain"]:
 				if str(p.get(k, "")) == "" or str(p[k]).contains("{"):
 					return "%s / %s: the move on the %s, in words" % [c.id, p.say, k]
-		for t in [c.does, c.use, c.tip] + c.parts.map(func(p): return p.chain[0]):
+		for t in [c.use, c.tip] + c.parts.map(func(p): return p.chain[0]):
 			for a in KeyText.actions(t):
 				if not actions.has(a):
 					return "unknown action {%s} in '%s'" % [a, t]

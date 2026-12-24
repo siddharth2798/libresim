@@ -2,6 +2,8 @@
 
 Goal: the pilot picks colours for the main areas of the aircraft and adds a few small images (a logo on the fin, a badge on the fuselage), sees a live 3D preview on the start screen, saves it as a named preset, and flies with it. Everything is local; nothing the pilot adds enters the repository.
 
+Update 2026-12-24: pictures can cover a whole side or fin, twelve ready-made designs, the A320's wings and tailplane are a region, the Caravan has a side picture (docs/USAGE.md "Aircraft data: livery").
+
 Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A320 masks and the docs are in. The wing-underside registration (§10) is done. The turntable preview is windowed only; headless shows a note.
 
 ## 1. What the models give us

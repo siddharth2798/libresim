@@ -1,5 +1,5 @@
 {
- "_doc": "The controls lesson (training/control_lesson.gd): the aircraft held still in the sky, one control at a time; a direction is done when the pilot holds it for 2 s. controls [{id, name, short, axis (HeldAircraft.AXES), part (label of the moving part), does, use (shown once the control is done), tip, rest (value at rest), device {stick, captain: the part of that device's picture to light (training/control_device_picture.gd: stick pedals throttle buttons | stick twist levers flaps_lever hat trigger)}, parts [{dir, action (key_bindings.gd), say, chain (five links from key to aircraft), force (label of the arrow), stick (the move on a joystick or gamepad), captain (the move on the Thrustmaster Captain Pack, as core/input_profiles.gd binds it)}], look}]. {action} in a text = the key bound now (key_text.gd). look: pivots (glb pivots coloured), from / at (camera seat and target: render metres from the CG, x right, y up, z aft, on the aircraft's heading but not its tilt), half (half height kept in view, m); label, label_off, flow.at and arrows are in the glb's frame, metres: [y right, x aft, z up] (flow.at: [right, up]; flow.x: from, to aft; hinge: where the air bends by deg x the control's value, split: the other way on the right wing); arrows: dir for a control value above 0, one_way: never turned round, drag: in the part's colour; level: long | wide, the fixed reference line. tilt: numbers of HeldAircraft.",
+ "_doc": "The controls lesson (training/control_lesson.gd): the aircraft held still in the sky, one control at a time; a direction is done when the pilot holds it for 2 s. controls [{id, name, short, axis (HeldAircraft.AXES), part (label of the moving part), use (what it is for, two short lines, shown once the control is done), tip (one line under the chain when Why? is open), rest (value at rest), device {stick, captain: the part of that device's picture to light (training/control_device_picture.gd: stick pedals throttle buttons | stick twist levers flaps_lever hat trigger)}, parts [{dir, action (key_bindings.gd), say, chain (five links from key to aircraft), force (label of the arrow), stick (the move on a joystick or gamepad), captain (the move on the Thrustmaster Captain Pack, as core/input_profiles.gd binds it)}], look}]. {action} in a text = the key bound now (key_text.gd). look: pivots (glb pivots coloured), from / at (camera seat and target: render metres from the CG, x right, y up, z aft, on the aircraft's heading but not its tilt), half (half height kept in view, m); label, label_off, flow.at and arrows are in the glb's frame, metres: [y right, x aft, z up] (flow.at: [right, up]; flow.x: from, to aft; hinge: where the air bends by deg x the control's value, split: the other way on the right wing); arrows: dir for a control value above 0, one_way: never turned round, drag: in the part's colour; level: long | wide, the fixed reference line. tilt: numbers of HeldAircraft.",
  "tilt": {
   "rpm": [
    900.0,
@@ -13,9 +13,8 @@
    "short": "nose",
    "axis": "pitch",
    "part": "Elevator",
-   "does": "Tilts the elevator, the hinged back edge of the tail.",
-   "use": "Climbing, descending and holding your speed. Nose up is slower, nose down is faster.",
-   "tip": "{pitch_up} pulls the yoke towards you. That is why it raises the nose.",
+   "use": "Nose up slows you down.\nNose down speeds you up.",
+   "tip": "Pull towards you to raise the nose, push away to lower it.",
    "parts": [
     {
      "dir": 1,
@@ -161,8 +160,7 @@
    "short": "bank",
    "axis": "roll",
    "part": "Ailerons",
-   "does": "Moves the ailerons, one on each wing. As one goes up, the other goes down.",
-   "use": "Turning in the air. Bank towards where you want to go and the wings pull you round.",
+   "use": "Bank left to turn left.\nBank right to turn right.",
    "tip": "In flight a small bank fades when you let go. A bigger one stays, so press the other way to level the wings.",
    "parts": [
     {
@@ -327,8 +325,7 @@
    "short": "rudder",
    "axis": "yaw",
    "part": "Rudder",
-   "does": "Swings the rudder, the hinged back edge of the fin.",
-   "use": "Keeping straight on the runway, where the same pedals steer the nose wheel. In the air it tidies up a turn.",
+   "use": "Keeps you straight on the runway.\nTidies up turns in the air.",
    "tip": "Turn with the bank, not with the rudder.",
    "parts": [
     {
@@ -459,8 +456,7 @@
    "axis": "power",
    "part": "Propeller",
    "rest": 0.55,
-   "does": "Sets how hard the engine turns the propeller. This is the throttle.",
-   "use": "Full power to take off and climb, less to cruise, least to land.",
+   "use": "Full to take off and climb.\nLess to cruise, least to land.",
    "tip": "It stays where you leave it.",
    "parts": [
     {
@@ -594,8 +590,7 @@
    "short": "flaps",
    "axis": "flaps",
    "part": "Flaps",
-   "does": "Lowers the inner back edge of both wings a notch at a time: 10°, 20°, 30°.",
-   "use": "Landing. The wings hold you up at a lower speed, and the drag helps you slow down.",
+   "use": "Down to fly slowly and land.\nUp to fly fast.",
    "tip": "First notch below 110 knots, the rest below 85.",
    "parts": [
     {
@@ -767,9 +762,8 @@
    "short": "trim",
    "axis": "trim",
    "part": "Trim tab",
-   "does": "Moves a small tab on the elevator, which then holds the elevator in place for you.",
-   "use": "Flying hands-off. Put the nose where you want it, then trim until you can let go.",
-   "tip": "Let go of the key here: the nose stays. That is the point of trim.",
+   "use": "Holds the nose for you,\nso you can let go.",
+   "tip": "Let go here: the nose stays. That is the point of trim.",
    "parts": [
     {
      "dir": 1,
@@ -890,8 +884,7 @@
    "short": "brakes",
    "axis": "brake",
    "part": "Main wheels",
-   "does": "Squeezes the brakes on the two main wheels.",
-   "use": "Slowing and stopping on the ground. They do nothing in the air.",
+   "use": "Slows and stops you on the ground.\nDoes nothing in the air.",
    "tip": "After landing, wait until all three wheels are down, then squeeze gently.",
    "parts": [
     {
