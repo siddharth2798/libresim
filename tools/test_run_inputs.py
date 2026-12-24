@@ -6,10 +6,13 @@ rebuilds it (stale data); a helper IN lists but the step does not import rebuild
 an edit it cannot see). So for every step: the local modules its scripts import, followed through their own imports,
 must equal the .py files of IN (a glob like tools/building/*.py counts as its files). common, regions, osm_regions and
 region_defs are shared by nearly every step and stay untracked (INFRA). Steps 06 and 06a (the committed aircraft json)
-are left out: they are rebuilt only by hand. Also: every local import in tools/ resolves to a file.
+are left out: they are rebuilt only by hand. Also: every local import in tools/ resolves to a file, and a step that reads
+every OSM extract lists each far region's own one.
 Standard library only (check_requirements.py, next to this file, does the import reading).
 """
+import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -72,6 +75,22 @@ class RunInputs(unittest.TestCase):
                 problems.append(f"step {step} imports {pkg(p)} but IN[{step}] does not list it (an edit would not rebuild it)")
             for p in sorted(tracked - needed):
                 problems.append(f"step {step} lists {pkg(p)} but never imports it (an edit would rebuild it for nothing)")
+        self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_steps_that_read_every_extract_track_the_far_regions(self):
+        """Until 2026-12-25 no step listed Ladakh's own OSM file, so fetching it rebuilt nothing."""
+        run_sh = HERE.parent / "run.sh"
+        regions = [json.loads(p.read_text()) for p in sorted((HERE / "regions").glob("*.json"))]
+        far = {f"data/raw/{r['osm']}" for r in regions if r.get("osm")}
+        self.assertTrue(far)
+        lists = dict(re.findall(r'^IN\[(\w+)\]="([^"]*)"', run_sh.read_text(), re.M))
+        readers, problems = set(), []
+        for step, entries in cr.in_entries(run_sh).items():
+            files = {p for e in entries for p in cr.expand_entry(e)}
+            if any(re.search(r"\biter_osm\(", p.read_text()) for p in files):
+                readers.add(step)
+                problems += [f"step {step} reads {f} but IN[{step}] does not list it" for f in sorted(far - set(lists[step].split()))]
+        self.assertLessEqual({"04", "13", "17", "20", "27"}, readers)  # guards the search
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
 
     def test_a_layout_change_re_records_the_hashes_and_rebuilds_nothing(self):

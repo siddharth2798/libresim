@@ -34,7 +34,8 @@ LOG=data/run.log
 # airways.json; offline or without pdftotext it keeps the old procedures.json.
 PIPELINE=(05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10)
 # OUT: first entry is the sentinel used when no stamp exists yet (a dir means "a file in it").
-# IN : files/globs whose change makes the step stale (script + raw data + helper modules).
+# IN : files/globs whose change makes the step stale (script + raw data + helper modules). A far region's own OSM file (leh)
+#      stands in every step that reads all extracts (osm_regions.iter_osm; tools/test_run_inputs.py); not fetched = no input.
 # DEP: upstream steps; if one ran this session (or its stamp is newer), this step re-runs.
 declare -A OUT IN DEP
 OUT[05]="data/processed/airports.json data/processed/navaids.json"
@@ -46,7 +47,7 @@ IN[29]="tools/29_ils_aip.py tools/ils_aip.py tools/aai_eaip.py";  DEP[29]="05"
 OUT[31]="data/processed/procedures.json"
 IN[31]="tools/31_procedures.py tools/procedures_aip.py tools/aai_eaip.py";  DEP[31]="05 28"
 OUT[04]="data/processed/osm/aeroways.json data/processed/osm/roads.json data/processed/osm/water.json data/processed/osm/buildings data/processed/osm/landuse data/processed/osm/structures"
-IN[04]="tools/04_osm_extract.py tools/building/tags.py tools/building/structure_tags.py tools/building_density.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf"
+IN[04]="tools/04_osm_extract.py tools/building/tags.py tools/building/structure_tags.py tools/building_density.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf data/raw/leh/leh.osm.pbf"
 OUT[02]="data/processed/terrain/h/0 data/processed/terrain/meta.json"
 IN[02]="tools/02_dem_tiles.py tools/flatten.py data/raw/dem/*.tif data/raw/dem90/*.tif";  DEP[02]="04 05"
 OUT[03]="data/processed/terrain/img/0"
@@ -66,15 +67,15 @@ IN[12]="tools/12_outer.py tools/bc1.py data/raw/imagery/s2_outer.tif";  DEP[12]=
 OUT[19]="data/processed/terrain/wc/0"
 IN[19]="tools/19_worldcover.py";  DEP[19]="11 12"
 OUT[20]="data/processed/terrain/ro/0"
-IN[20]="tools/20_roads_rivers.py tools/road_raster.py tools/ways_extract.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf";  DEP[20]="04 11 17"
+IN[20]="tools/20_roads_rivers.py tools/road_raster.py tools/ways_extract.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf data/raw/leh/leh.osm.pbf";  DEP[20]="04 11 17"
 OUT[21]="data/processed/terrain/sd/0"
 IN[21]="tools/21_shore.py";  DEP[21]="11 12 17"
 OUT[27]="data/processed/terrain/pv/0"
-IN[27]="tools/27_pavement.py tools/pavement_raster.py tools/road_raster.py";  DEP[27]="04 09 13 17"
+IN[27]="tools/27_pavement.py tools/pavement_raster.py tools/road_raster.py data/raw/leh/leh.osm.pbf";  DEP[27]="04 09 13 17"
 OUT[17]="data/processed/terrain/fixups.json"   # airport fixups: levelled sites, apron + stand ground, taxiway ground, no water/trees on airfields
-IN[17]="tools/17_airport_fixups.py tools/airport_fixups_io.py tools/apron_flatten.py tools/terrain_relief.py tools/building/tags.py";  DEP[17]="02 04 05 11 12 13 15"  # not 09: it re-runs after 17
+IN[17]="tools/17_airport_fixups.py tools/airport_fixups_io.py tools/apron_flatten.py tools/terrain_relief.py tools/building/tags.py data/raw/leh/leh.osm.pbf";  DEP[17]="02 04 05 11 12 13 15"  # not 09: it re-runs after 17
 OUT[13]="data/processed/airport_ops.json"
-IN[13]="tools/13_airport_ops.py tools/airport/*.py tools/building/tags.py";  DEP[13]="04 05"
+IN[13]="tools/13_airport_ops.py tools/airport/*.py tools/building/tags.py data/raw/leh/leh.osm.pbf";  DEP[13]="04 05"
 OUT[14]="data/processed/ils.json"
 IN[14]="tools/14_ils.py tools/ils_real.py tools/ils_overrides.json";  DEP[14]="09 29"
 OUT[15]="data/processed/terminals/VABB.json"
