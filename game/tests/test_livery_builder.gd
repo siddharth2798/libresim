@@ -43,7 +43,7 @@ func test_livery_import_scales_reencodes_and_refuses() -> String:
 	var dir := LiveryStore.images_dir()
 	DirAccess.make_dir_recursive_absolute(dir)
 	var src := dir.path_join("libresim-test-src.png")
-	var img := Image.create(800, 200, false, Image.FORMAT_RGBA8)
+	var img := Image.create(3000, 750, false, Image.FORMAT_RGBA8)
 	img.fill(Color.RED)
 	img.save_png(src)
 	_extra.append(src)
@@ -52,8 +52,8 @@ func test_livery_import_scales_reencodes_and_refuses() -> String:
 		return "a png should import: %s" % [got]
 	_extra.append(dir.path_join(str(got.image)))
 	var back := LiveryStore.load_image(str(got.image))
-	if back == null or back.get_width() != 512 or back.get_height() != 128:
-		return "long side should be 512, got %s" % [back.get_size() if back != null else "null"]
+	if back == null or back.get_width() != 2048 or back.get_height() != 512:
+		return "long side should be 2048, got %s" % [back.get_size() if back != null else "null"]
 	var txt := dir.path_join("libresim-test.txt")
 	var f := FileAccess.open(txt, FileAccess.WRITE)
 	f.store_string("nope")
@@ -70,7 +70,7 @@ func test_livery_import_scales_reencodes_and_refuses() -> String:
 	g.close()
 	_extra.append(big)
 	var over := LiveryStore.import_file(big)
-	return "" if not over.ok and str(over.error) == "That picture is over 4 MB." else "over 4 MB: %s" % [over]
+	return "" if not over.ok and str(over.error) == "That picture is over 20 MB." else "over 20 MB: %s" % [over]
 
 
 func test_livery_sticker_lands_inside_its_box_and_mirrors() -> String:

@@ -5,7 +5,6 @@ extends Node
 ## windowed probe tests/debug_livery_flight.tscn. Everything here completes without waiting for a frame.
 
 const RED := Color(1.0, 0.0, 0.0)
-const REG_COLOR := Color(0.64, 0.647, 0.625)  # the C172's fuselage number colour (aircraft.json)
 
 var _def: AircraftDef
 var _roots: Array[Node] = []
@@ -183,7 +182,7 @@ func test_pipeline_order_livery_then_registration_then_mipmaps() -> String:
 	if not _near(corner, RED):
 		return "the wipe reads the recoloured rows around the number: %s" % [corner]
 	var mid := img.get_pixel(int(e[0]) + int(e[2]) / 2, int(e[1]) + int(e[3]) / 2)
-	if not _near(mid, REG_COLOR):
+	if not _near(mid, Color(0.96, 0.96, 0.96)):  # its own grey is hard to read on this red: white (RegistrationPaint.readable)
 		return "the number is stamped over the livery (registration after livery): %s" % [mid]
 	var wing := _override_of(root, "models/exterior_wing.png")
 	if wing == null or _override_of(root, "models/exterior_tail.png") == null:

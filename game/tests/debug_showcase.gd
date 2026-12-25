@@ -19,6 +19,7 @@ const FlybyScenes := preload("res://tests/showcase_flyby_scenes.gd")
 const FogScenes := preload("res://tests/showcase_fog_scenes.gd")
 const TerminalScenes := preload("res://tests/showcase_terminal_scenes.gd")
 const FilmScenes := preload("res://tests/showcase_film_scenes.gd")
+const Film := preload("res://tests/showcase_film.gd")
 const HlodScenes := preload("res://tests/showcase_hlod_scenes.gd")
 const TreeScenes := preload("res://tests/showcase_tree_scenes.gd")
 const DawnScenes := preload("res://tests/showcase_dawn_scenes.gd")
@@ -53,7 +54,7 @@ var _bench := 0.0  # --bench=<s>: measure frame times this long before the shot 
 var _mask := false  # --mask: after the shot, a second one of the aircraft alone on flat magenta (tools/check_cockpit_clouds.py)
 var _film := 0.0  # --film=<s>: after the shot settles, save a short camera move as JPEGs (loader clips)
 var _film_fps := 24  # run with --fixed-fps at the same rate: each saved frame is then exactly 1 / fps of game time
-var _film_w := 1600  # saved frame width (px)
+var _film_w := 1920  # saved frame width (px)
 
 
 ## Every scene by name (tests/test_showcase_scenes.gd checks their cameras).
@@ -189,16 +190,8 @@ func _flight(def: Dictionary) -> void:
 			_failed = true
 			return
 		if _film > 0.0:
-			# no depth of field or motion blur on a film: in the free camera it focuses on the aircraft and blurs the whole place
-			Session.interactive_override = 0  # options stay in memory: the player's own file is not touched
-			UserOptions.set_v("depth_of_field", false)
-			UserOptions.set_v("motion_blur", false)  # the orbiting free camera smears the whole frame (the aircraft stands still)
-			PostFx.apply(f, Graphics.preset)
-			await wait(1.0)
-			if d.has("cam_end"):
-				await _follow(d)
-			else:
-				await _roll()
+			var dir := _out.path_join(_name.trim_prefix("film_"))  # film_<aircraft>_<place> -> ui/loader/<aircraft>_<place>
+			await Film.shoot(self, f, d, maxi(int(_film * _film_fps), 1), dir, _film_w)
 			break
 		if d.has("taxi_banner"):  # the taxi instruction right after landing: just issued, then after it faded
 			await Views.taxi_banner(self, d.taxi_banner)
@@ -214,82 +207,6 @@ func _flight(def: Dictionary) -> void:
 			Mask.apply(f)
 			await frames(6)
 			await save(tag + "_mask")
-
-
-## A slow orbit of the settled camera, one JPEG per frame. The loader plays these back.
-## The pivot sits ahead along the view, so the move keeps the subject in frame instead of flying through it.
-func _roll() -> void:
-	var credits := f.get_node_or_null("UI/Credits")
-	if credits != null:
-		credits.visible = false  # the loader draws the same attribution line over the film
-	# An occluded window stops presenting, and the next frame grab then waits forever.
-	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
-	DisplayServer.window_move_to_foreground()
-	var cam: CameraRig = f.get_node("Camera")
-	var n := maxi(int(_film * _film_fps), 1)
-	var dir := _out.path_join(_name.trim_prefix("film_"))  # film_<aircraft>_<place> -> ui/loader/<aircraft>_<place>
-	DirAccess.make_dir_recursive_absolute(dir)
-	var heading := -cam._look.x
-	var fwd := Vector3(sin(heading), cos(heading), 0.0)
-	var pivot := cam._free_enu + fwd * 48.0
-	var arm := cam._free_enu - pivot
-	var height := cam._free_enu.z
-	var pitch := cam._look.y
-	var arc := deg_to_rad(14.0)
-	for i in n:
-		var a := arc * float(i) / float(maxi(n - 1, 1))
-		var c := cos(a)
-		var s := sin(a)
-		var rv := Vector3(arm.x * c - arm.y * s, arm.x * s + arm.y * c, 0.0)
-		cam._free_enu = Vector3(pivot.x + rv.x, pivot.y + rv.y, height)
-		var to := pivot - cam._free_enu
-		cam._look = Vector2(-atan2(to.x, to.y), pitch)
-		cam._look_goal = cam._look
-		await frames(1)
-		await RenderingServer.frame_post_draw
-		_film_frame(dir, i)
-	print("FILM %d %s" % [n, dir])
-
-
-## A flying clip: the aircraft flies on (the FDM runs again) and the free camera holds an offset from it that drifts
-## from `cam` to `cam_end` (and `aim` to `aim_end`), so the ground moves under a live aircraft instead of a pan
-## around a frozen one. Run with --fixed-fps <film fps>: game time then advances 1 / fps per saved frame.
-func _follow(d: Dictionary) -> void:
-	var credits := f.get_node_or_null("UI/Credits")
-	if credits != null:
-		credits.visible = false
-	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_ALWAYS_ON_TOP, true)
-	DisplayServer.window_move_to_foreground()
-	var cam: CameraRig = f.get_node("Camera")
-	var n := maxi(int(_film * _film_fps), 1)
-	var dir := _out.path_join(_name.trim_prefix("film_"))  # film_<aircraft>_<place> -> ui/loader/<aircraft>_<place>
-	DirAccess.make_dir_recursive_absolute(dir)
-	(f.get_node("Fdm") as FdmNode).paused = false
-	var c0: Array = d.cam
-	var c1: Array = d.cam_end
-	var a0: Array = d.get("aim", [0.0, 0.0, 0.0])
-	var a1: Array = d.get("aim_end", a0)
-	for i in n:
-		var k := smoothstep(0.0, 1.0, float(i) / float(maxi(n - 1, 1)))
-		var dd := d.duplicate()
-		dd.cam = [lerpf(c0[0], c1[0], k), lerpf(c0[1], c1[1], k), lerpf(c0[2], c1[2], k)]
-		dd.aim = [lerpf(a0[0], a1[0], k), lerpf(a0[1], a1[1], k), lerpf(a0[2], a1[2], k)]
-		await get_tree().process_frame  # before the rig's _process: it places the camera from _free_enu
-		Aim.aim(f, cam, dd)
-		await RenderingServer.frame_post_draw
-		_film_frame(dir, i)
-	print("FILM %d %s" % [n, dir])
-
-
-## Saves the frame just drawn (the caller awaits frame_post_draw first).
-func _film_frame(dir: String, i: int) -> void:
-	var img := get_viewport().get_texture().get_image()
-	if img.get_width() > _film_w:
-		img.resize(_film_w, int(img.get_height() * float(_film_w) / img.get_width()), Image.INTERPOLATE_LANCZOS)
-	img.convert(Image.FORMAT_RGB8)
-	var path := dir.path_join("%03d.jpg" % i)
-	img.save_jpg(path, 0.86)
-	print("FRAME %d %s" % [i, path])
 
 
 func _pre_draw() -> void:

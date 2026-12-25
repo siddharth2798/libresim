@@ -1,9 +1,9 @@
 class_name LiveryStickers
 extends RefCounted
 ## Picture slots on a livery. The aircraft declares the boxes (Livery.parse); the pilot's entry is
-## {slot: {image, scale, dx, dy, mirror}}. The image is a file name in user://liveries/images/, never
+## {slot: {image, scale, dx, dy, mirror, fit}}. The image is a file name in user://liveries/images/, never
 ## a path. scale 0.25..1 sizes the picture inside the box (it is contained, not cropped); dx and dy
-## -1..1 slide it in the slack that leaves. mirror draws the same fit, flipped, in mirror_box.
+## -1..1 slide it in the slack that leaves (fit "cover" = the whole region instead: livery_art.gd). mirror draws the same fit, flipped, in mirror_box.
 ## Painted after the colour pass and before the registration (paint_pipeline.gd).
 
 
@@ -27,6 +27,8 @@ static func sanitize(raw: Variant) -> Dictionary:
 				e[fld] = float(st[fld])
 		if st.get("mirror") is bool:
 			e["mirror"] = st.mirror
+		if str(st.get("fit", "")) == LiveryArt.FILL:
+			e["fit"] = LiveryArt.FILL
 		if not e.is_empty():
 			out[k] = e
 	return out
@@ -40,6 +42,8 @@ static func placed(lv: Dictionary, stored: Variant) -> Array:
 		var st = raw.get(slot.key, {})
 		if not st is Dictionary or str(st.get("image", "")) == "":
 			continue
+		if LiveryArt.covers(st) and not lv.get("view", {}).is_empty():
+			continue  # painted over the whole region by livery_art.gd
 		var copy: Dictionary = slot.duplicate()
 		copy["image"] = st.image
 		copy["scale"] = clampf(float(st.get("scale", 1.0)), 0.25, 1.0)

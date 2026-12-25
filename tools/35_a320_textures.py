@@ -33,8 +33,12 @@ OUT = ROOT / "data/processed/a320/tex"  # derived (gitignored); the glb embeds t
 REG_RECTS = {"left": (2640, 440, 220, 80), "right": (2640, 1250, 220, 80)}
 # (x0, x1, y0, y1, fin) in fuselage.png: black template areas. The belly fairing one becomes white,
 # the fin / rudder one (fin = True) plain deep blue together with its tan stripes (no logo).
-BLACK_AREAS = [(1100, 2420, 480, 1130, False), (3100, 4096, 1740, 2640, True)]
+# Its box reaches y 1290: cut at 1130 it left black patches by the right wing root (tools/41_a320_atlas_fix.py
+# makes the same repair in the shipped model).
+BLACK_AREAS = [(1100, 2420, 480, 1290, False), (3100, 4096, 1740, 2640, True)]
 FIN_BLUE = (24, 46, 96)
+# (x0, x1, y0, y1): neighbours of the fin inside its box (the rear crown, one tailplane tip); white like the rest
+NOT_FIN = [(3090, 3400, 1735, 1757), (3876, 3995, 2560, 2645)]
 # the template's black radome in fuselage.png pixels (x0, y0, x1, y1): two side panels and the tip cap disc
 RADOME_RECTS = {"panel": [(30, 430, 135, 640), (30, 1130, 135, 1345)], "tip": [(55, 640, 255, 835)]}
 RADOME_GREY, TIP_GREY, TEMPLATE_BG = 214.0, 128.0, 242.0
@@ -68,6 +72,8 @@ def fuselage():
     for c in range(3):
         im[..., c] = np.where(paint, white, im[..., c])
     fin = fin | (paint & fin_area)  # the tan stripes inside the fin area are blue too, keeping their light shading
+    for x0, x1, y0, y1 in NOT_FIN:
+        fin[y0:y1, x0:x1] = False
     shade = np.where(black, 1.0, np.clip(y / 160.0, 0.75, 1.1))
     for c in range(3):
         im[..., c] = np.where(fin, np.clip(FIN_BLUE[c] * shade, 0, 255), im[..., c])

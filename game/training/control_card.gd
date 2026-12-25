@@ -1,103 +1,84 @@
 class_name ControlCard
 extends PanelContainer
-## The card of the control being practised (training/control_lesson_ui.gd, along the bottom): two steps along its top ("Hold each
-## way for 2 seconds", "Next control, when you are ready"), the control's name and what it does, a chip per direction
-## (hold_chip.gd: the key, or the pad's move when a pad is used) that fills while held and ticks itself off, Show me and Next
-## control (dimmed and inert until the control is done; Finish lesson on the last open one), "Done." with what the control is
-## for, and the chain from key to aircraft (key, cockpit control, part, air, aircraft), whose links light as the control moves.
+## The slim bar of the control being practised (training/control_lesson_ui.gd, bottom centre). While practising: a chip per
+## direction (hold_chip.gd: the key, or the pad's move when a pad is used) that fills while held, Show me and Skip. When the last
+## direction is held: a tick, what the control is for, Why? and Next. Why? opens the chain from the input to the aircraft (input,
+## cockpit control, part, air, aircraft), whose links light as the control moves, and a tip. A control picked again after it was
+## done keeps its chips (ticked), so it can be practised, with Next still lit.
 
 signal held(dir: int, down: bool)
 signal show_me
-signal next
+signal next  # Next, Skip or Finish lesson: the lesson knows where that leads
+
+const WHY_W := 760.0  # the widest the chain gets (UI units)
+const LEVERS := ["throttle", "levers", "flaps_lever"]  # pad parts that stay where they are put
 
 var buttons := {}  # dir -> HoldChip
 var next_btn: Button
 var demo_btn: Button
+var why_btn: Button
 var links: Array[PanelContainer] = []
 var ready_to_go := false
-var _stages: HBoxContainer
-var _steps: Array[Label] = []
-var _dots: Array[Label] = []
-var _title: Label
 var _keys: HBoxContainer
-var _does: Label
-var _hint: Label
-var _done: PanelContainer
-var _done_text: Label
+var _done: HBoxContainer
+var _use: Label
+var _why: VBoxContainer
 var _tip: Label
 var _parts: Array = []
 var _lit := -1
 var _dir := 0
 var _table := {}
-var _last := false
+var _device: ControlDevice
+var _fresh := true  # just taken up: the next set_done() says whether it was done before
+var _again := false  # it was: practising it again
 
 
 func _init() -> void:
-	add_theme_stylebox_override("panel", ScenicTheme.glass(false, ScenicTheme.RADIUS_CARD, 18.0))
+	add_theme_stylebox_override("panel", ScenicTheme.glass(false, ScenicTheme.RADIUS_CARD, 12.0))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	add_child(v)
-	_stages = HBoxContainer.new()
-	var stages := _stages
-	stages.add_theme_constant_override("separation", 16)
-	v.add_child(stages)
-	for i in 2:
-		var dot := Label.new()
-		dot.custom_minimum_size = Vector2(20, 20)
-		dot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		ScenicTheme.use_font(dot, "semibold", 11)
-		stages.add_child(dot)
-		_dots.append(dot)
-		_steps.append(_text(stages, ScenicTheme.SIZE_HINT, ScenicTheme.DIM))
-		_steps[i].autowrap_mode = TextServer.AUTOWRAP_OFF
-	var top := HBoxContainer.new()
-	top.add_theme_constant_override("separation", 28)
-	v.add_child(top)
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = SIZE_EXPAND_FILL
-	left.add_theme_constant_override("separation", 8)
-	top.add_child(left)
-	_title = ResultCard.headline("", 26)
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	left.add_child(_title)
-	_does = _text(left, ScenicTheme.SIZE_BODY - 1, ScenicTheme.DIM)
-	_keys = HBoxContainer.new()
-	_keys.add_theme_constant_override("separation", 10)
-	left.add_child(_keys)
-	var right := VBoxContainer.new()
-	right.alignment = BoxContainer.ALIGNMENT_END
-	right.add_theme_constant_override("separation", 8)
-	top.add_child(right)
-	_hint = _text(right, ScenicTheme.SIZE_HINT, ScenicTheme.DIM)
-	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	right.add_child(row)
-	demo_btn = pill("Show me")
-	demo_btn.tooltip_text = "Space"
-	demo_btn.pressed.connect(func(): show_me.emit())
-	row.add_child(demo_btn)
-	next_btn = pill("Next control →")
-	next_btn.tooltip_text = "Enter"
-	next_btn.pressed.connect(func(): if ready_to_go: next.emit())
-	row.add_child(next_btn)
-	_done = PanelContainer.new()
-	var ds := StyleBoxFlat.new()
-	ds.bg_color = Color(ScenicTheme.OK, 0.12)
-	ds.set_corner_radius_all(ScenicTheme.RADIUS_ROW)
-	ds.set_content_margin_all(10.0)
-	_done.add_theme_stylebox_override("panel", ds)
-	_done_text = _text(_done, ScenicTheme.SIZE_BODY - 1, ScenicTheme.TEXT)
-	v.add_child(_done)
-	_tip = _text(v, ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
+	_why = VBoxContainer.new()  # above the buttons: opening it grows the bar upward and Why? stays under the mouse
+	_why.add_theme_constant_override("separation", 8)
+	_why.visible = false
+	v.add_child(_why)
 	var chain := HBoxContainer.new()
 	chain.add_theme_constant_override("separation", 6)
-	v.add_child(chain)
+	_why.add_child(chain)
 	for i in 5:
 		links.append(_link(chain))
-	set_done(false, false)
+	_tip = _text(_why, ScenicTheme.SIZE_HINT + 1, ScenicTheme.DIM)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 10)
+	v.add_child(row)
+	_keys = HBoxContainer.new()
+	_keys.add_theme_constant_override("separation", 10)
+	row.add_child(_keys)
+	_done = HBoxContainer.new()
+	_done.custom_minimum_size.y = HoldChip.HEIGHT  # the bar keeps its height when the chips go
+	_done.add_theme_constant_override("separation", 12)
+	row.add_child(_done)
+	var tick := _text(_done, 22, ScenicTheme.OK)
+	tick.text = "✓"
+	_use = _text(_done, ScenicTheme.SIZE_BODY, ScenicTheme.TEXT)
+	for l: Label in [tick, _use]:
+		l.autowrap_mode = TextServer.AUTOWRAP_OFF
+		l.size_flags_vertical = SIZE_SHRINK_CENTER
+	demo_btn = _button(row, "Show me", "Space")
+	demo_btn.pressed.connect(func(): show_me.emit())
+	why_btn = _button(row, "Why?", "How it works")
+	why_btn.pressed.connect(func(): open_why(not _why.visible))
+	next_btn = _button(row, "Skip", "")
+	next_btn.pressed.connect(func(): next.emit())
+
+
+static func _button(row: Control, text: String, tip: String) -> Button:
+	var b := pill(text)
+	b.tooltip_text = tip
+	b.size_flags_vertical = SIZE_SHRINK_CENTER
+	row.add_child(b)
+	return b
 
 
 static func pill(text: String) -> Button:
@@ -130,27 +111,31 @@ func _link(parent: Control) -> PanelContainer:
 	return p
 
 
+## A control is taken up (again): chips first, Why? closed.
+func begin() -> void:
+	_fresh = true
+	open_why(false)
+
+
 ## `table`: the key bindings; `device`: whose moves the chips show.
 func show_control(c: Dictionary, table: Dictionary, device: ControlDevice) -> void:
+	_let_go()
 	_table = table
+	_device = device
 	_parts = c.parts
-	_title.text = c.name
-	_does.text = c.does
-	_done_text.text = "✓  Done. Used for: %s Keep practising, or go on when you are ready." % c.use
+	_use.text = c.use
 	_tip.text = KeyText.fill(c.tip, table)
-	_steps[0].text = "Hold each way for %d seconds" % int(ControlHold.HOLD_S) if _parts.size() > 1 else "Hold it for %d seconds" % int(ControlHold.HOLD_S)
-	_steps[1].text = "Next control, when you are ready"
 	for ch in _keys.get_children():
 		_keys.remove_child(ch)
 		ch.queue_free()
 	buttons.clear()
 	for p in by_dir(_parts):
 		var b := HoldChip.new()
-		var words := device.words(p)
-		if words == "":
+		b.stays = device.part_of(c) in LEVERS
+		if device.words(p) == "":
 			b.set_key(KeyText.of(p.action, table), p.say)
 		else:
-			b.set_key(device.chip(c), words[0].to_upper() + words.substr(1), true)
+			b.set_key(device.chip(c), _pad_words(p), true)
 		var dir := int(p.dir)
 		b.button_down.connect(func(): held.emit(dir, true))
 		b.button_up.connect(func(): held.emit(dir, false))
@@ -158,6 +143,12 @@ func show_control(c: Dictionary, table: Dictionary, device: ControlDevice) -> vo
 		buttons[dir] = b
 	_dir = 0
 	set_side(int(_parts[0].dir))
+
+
+## The pad's move with a capital, "" on the keyboard.
+func _pad_words(p: Dictionary) -> String:
+	var words := _device.words(p)
+	return words if words == "" else words[0].to_upper() + words.substr(1)
 
 
 ## The "less" side first, as the keys sit on the keyboard (↑ ↓, ← →, − =).
@@ -173,26 +164,43 @@ func show_holds(hold: ControlHold, done: Dictionary, down: Array) -> void:
 		(buttons[d] as HoldChip).show_hold(hold.seconds(d), done.has(d), d in down)
 
 
-## Done: the green line, step 2 current and the filled Next button. `last`: no other control is open (Finish lesson).
-func set_done(done: bool, last: bool) -> void:
-	_done.visible = done
-	_hint.text = "Hold each move for %d seconds." % int(ControlHold.HOLD_S) if not done else ("All done." if last else "Go on when you are ready.")
-	for i in 2:
-		var now := 1 if done else 0
-		_dots[i].text = "✓" if i < now else str(i + 1)
-		var s := StyleBoxFlat.new()
-		s.bg_color = ScenicTheme.OK if i < now else (ScenicTheme.ACCENT if i == now else Color(1, 1, 1, 0.16))
-		s.set_corner_radius_all(10)
-		_dots[i].add_theme_stylebox_override("normal", s)
-		_dots[i].add_theme_color_override("font_color", ScenicTheme.ACCENT_INK if i <= now else ScenicTheme.TEXT)
-		_steps[i].add_theme_color_override("font_color", ScenicTheme.TEXT if i == now else ScenicTheme.DIM)
-	next_btn.text = "Finish lesson" if last else "Next control →"
-	if done != ready_to_go or last != _last or not next_btn.has_meta("styled"):
+## `done`: every direction was held. `next_name`: the next open control in a word, "" when no other one is open.
+func set_done(done: bool, next_name: String) -> void:
+	if _fresh:
+		_fresh = false
+		_again = done
+	var line := done and not _again
+	if line and _keys.visible:
+		_let_go()
+	_keys.visible = not line
+	demo_btn.visible = not line
+	_done.visible = line
+	why_btn.visible = done
+	next_btn.text = "Skip" if not done else ("Finish lesson" if next_name == "" else "Next: %s →" % next_name)
+	next_btn.tooltip_text = "Enter" if done else "Leave this one for later"
+	if done != ready_to_go or not next_btn.has_meta("styled"):
 		next_btn.set_meta("styled", true)
 		ScenicTheme.style_pill(next_btn, done)
-		next_btn.mouse_default_cursor_shape = CURSOR_POINTING_HAND if done else CURSOR_ARROW
 	ready_to_go = done
-	_last = last
+
+
+func shows_use() -> bool:
+	return _done.visible
+
+
+## A chip that disappears under a pressed mouse never says button_up: let go for it, or the control stays held.
+func _let_go() -> void:
+	for d in buttons:
+		if (buttons[d] as HoldChip).is_pressed():
+			held.emit(d, false)
+
+
+func open_why(on: bool) -> void:
+	_why.visible = on
+
+
+func why_open() -> bool:
+	return _why.visible
 
 
 ## The chain of one direction of the control.
@@ -204,6 +212,8 @@ func set_side(dir: int) -> void:
 		if int(p.dir) == dir:
 			for i in links.size():
 				(links[i].get_child(0) as Label).text = KeyText.fill(p.chain[i], _table)
+			if _pad_words(p) != "":
+				(links[0].get_child(0) as Label).text = _pad_words(p)
 	_lit = -1
 	set_lit(0)
 
@@ -226,10 +236,6 @@ func set_lit(n: int) -> void:
 		(links[i].get_child(0) as Label).add_theme_color_override("font_color", ScenicTheme.ACCENT_INK if on else ScenicTheme.DIM)
 
 
-## A small window drops the two steps (the Next button says where you are), the tip and what it does, and tightens the text.
-func set_compact(on: bool) -> void:
-	_stages.visible = not on
-	_tip.visible = not on
-	_does.visible = not on
-	for p in links:
-		(p.get_child(0) as Label).add_theme_font_size_override("font_size", ScenicTheme.SIZE_LABEL if on else ScenicTheme.SIZE_HINT)
+## `room`: the widest the bar may be. The chain's text wraps inside it.
+func set_room(room: float) -> void:
+	_why.custom_minimum_size.x = minf(room - 24.0, WHY_W)

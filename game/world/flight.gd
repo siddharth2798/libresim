@@ -277,6 +277,7 @@ func _airfield_wait(dt: float) -> void:
 		if PipelineHold.waits(get_tree()):  # a first flight: the driver is still building what this view needs
 			return
 		BusyOverlay.dismiss(get_tree())
+		MenuMusic.fade_away()
 		_air_wait = false
 		ShaderWarm.mark_warm()
 		return

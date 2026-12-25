@@ -7,7 +7,8 @@ extends RefCounted
 ##   Environment wind, rain, tyres, rumble, touchdown squeal
 ##   Cockpit     gyro, avionics fan, stall horn, flap motor, trim, switch clicks
 ##   Radio       ATC / radio voice (future)
-##   UI          menu sounds (future)
+##   UI          the challenge chime, menu sounds (future)
+##   Music       the opening screens and the loading film (ui/menu_music.gd)
 
 ## Sliders are an audio taper: the bus gain is the slider squared (50 % is -12 dB, 25 % -24 dB, 10 % -40 dB). A plain
 ## linear gain made 25 % only -12 dB, so turning the engine down hardly changed it.
@@ -16,10 +17,10 @@ extends RefCounted
 ## The OS text-to-speech bypasses the buses: speech_volume() gives it Master x Radio (ATC) or Master x Cockpit (callouts).
 
 const CFG := "user://audio.cfg"
-const BUSES := ["Master", "Engine", "Environment", "Cockpit", "Radio", "UI"]
+const BUSES := ["Master", "Engine", "Environment", "Cockpit", "Radio", "UI", "Music"]
 const GAME := ["Engine", "Environment", "Cockpit", "Radio"]  # silenced while the pause screen is open; UI is not
 const LABELS := {"Master": "Master", "Engine": "Engine", "Environment": "Wind & environment",
-	"Cockpit": "Cockpit (clicks, horn, callouts)", "Radio": "Radio / ATC voice", "UI": "Menus"}
+	"Cockpit": "Cockpit (clicks, horn, callouts)", "Radio": "Radio / ATC voice", "UI": "Menus", "Music": "Music (menus, loading)"}
 const PREVIEW_S := 2.5
 const SPEECH_FULL := 70  # OS speech volume (0..100) at 100 % Master and bus
 

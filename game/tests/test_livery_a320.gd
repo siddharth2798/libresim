@@ -1,9 +1,6 @@
 extends RefCounted
-## The A320 masks (tools/25_a320_livery_masks.py) follow the same rules as the C172's: atlas size,
-## coverage, file size, luma, no overlap past a soft edge, and the registration boxes stay clear.
-## Wings are not a region. Both registration rectangles stay empty, including the side that is
-## not wired up in aircraft.json yet.
-
+## The A320 masks (tools/25_a320_livery_masks.py) follow the same rules as the C172's: atlas size, coverage, file size, luma, no
+## overlap past a soft edge; both registration rectangles stay empty, also the one not wired up in aircraft.json yet.
 const PENDING := [2640, 1250, 220, 80]
 
 
@@ -18,8 +15,8 @@ func _atlas_bytes(def: AircraftDef, rel: String) -> Image:
 func test_livery_a320_masks_match_the_atlases() -> String:
 	var def := AircraftDef.load_def("a320")
 	var lv := Livery.of(def)
-	if lv.regions.size() != 4 or lv.stickers.size() != 2:
-		return "expected fuselage, fin, cheat line, engines and two sticker slots: %d / %d" % [lv.regions.size(), lv.stickers.size()]
+	if lv.regions.size() != 5 or lv.stickers.size() != 2:
+		return "expected fuselage, fin, cheat line, wings, engines and two sticker slots: %d / %d" % [lv.regions.size(), lv.stickers.size()]
 	var per := {}
 	for r in lv.regions:
 		for m in r.masks:
@@ -46,7 +43,7 @@ func test_livery_a320_masks_match_the_atlases() -> String:
 				return "%s coverage %.4f, zero pixels %d" % [m.mask, cover, lo]
 			if FileAccess.get_file_as_bytes(path).size() / 1024 > 300:
 				return "%s is too large" % m.mask
-	if not per.has("fuselage") or per.fuselage != 3 or per.get("engine", 0) != 1:
+	if not per.has("fuselage") or per.fuselage != 4 or per.get("engine", 0) != 1:
 		return "regions per atlas: %s" % [per]
 	return ""
 
@@ -102,8 +99,7 @@ func test_livery_a320_luma_and_no_overlap_and_registration_clear() -> String:
 
 
 ## The paint reaches the whole aircraft: white skin on the sides of the tube at the nose, the middle and the tail is under
-## the fuselage mask, and the blue fin skin is under the fin mask. The first masks took X as the lateral axis and covered
-## only a 5 m slice of the tube and two strips of the rudder, so most of the fuselage kept its factory white.
+## the fuselage mask, and the blue fin skin is under the fin mask. (The first masks covered a 5 m slice and two rudder strips.)
 func test_livery_a320_paint_covers_the_whole_fuselage_and_fin() -> String:
 	var def := AircraftDef.load_def("a320")
 	var lv := Livery.of(def)
@@ -162,6 +158,31 @@ func test_livery_a320_paint_covers_the_whole_fuselage_and_fin() -> String:
 		if float(hit[k]) / seen[k] < 0.9:
 			return "%s: paint covers %d of %d skin samples" % [k, hit[k], seen[k]]
 	return ""
+
+
+## No black template patches (two were by the right wing root), and no fin blue outside every mask (crown, a tailplane tip).
+func test_livery_a320_leaves_no_factory_patches() -> String:
+	var def := AircraftDef.load_def("a320")
+	var lv := Livery.of(def)
+	var atlas := _atlas_bytes(def, lv.atlases.fuselage)
+	for y in range(1125, 1290, 5):
+		for x in range(1100, 2420, 5):
+			if Livery.luma(atlas.get_pixel(x, y)) < 0.05:
+				return "a black template patch at %d, %d (tools/41_a320_atlas_fix.py)" % [x, y]
+	var masks := []
+	for r in Livery.regions_on(lv, "fuselage"):
+		masks.append(LiveryPaint.mask_image(def, r.mask))
+	var bad := 0
+	for y in range(0, atlas.get_height(), 6):
+		for x in range(0, atlas.get_width(), 6):
+			var c := atlas.get_pixel(x, y)
+			if c.b - c.r < 0.2 or c.r > 0.16:
+				continue
+			var sum := 0.0
+			for m in masks:
+				sum += (m as Image).get_pixel(x, y).r
+			bad += 1 if sum < 0.5 else 0
+	return "" if bad < 20 else "%d samples of fin blue are in no region" % bad
 
 
 ## The sticker rectangles have to fall on the skin the label names. An earlier pair sat on the

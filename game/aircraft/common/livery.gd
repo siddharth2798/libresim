@@ -5,20 +5,22 @@ extends RefCounted
 ##   atlases  [{id, texture}]  exterior atlases that carry paint (texture relative to the aircraft folder)
 ##   regions  [{key, label, default [r,g,b] 0..1, masks [{atlas, mask, luma}]}]  a region may be on several
 ##            atlases; mask = 8-bit grey PNG (0 untouched, 255 recoloured), luma = mean luminance of the
-##            atlas under the mask at full strength (>= 242), the shading reference
+##            atlas under the mask at full strength (>= 242), the shading reference; under_art true = a ready-made design
+##            covers all of it, so the page does not offer its colour then
 ## The pilot's choice is {region key: "#rrggbb"} in Session.setup.livery; a missing or invalid entry is the
-## factory colour. "stickers" on the section are the fixed picture slots (box, optional mirror_box).
+## factory colour. "stickers" on the section are the fixed picture slots (box, optional mirror_box), "view" the side view for
+## art that covers a region (livery_view.gd).
 ## Nothing here knows a specific aircraft. paint_pipeline.gd applies it. The recolour rule: livery_recolor.gd.
 
 const GAIN_MAX := LiveryRecolor.GAIN_MAX
 const MAX_SLOTS := 4  # regions per atlas the shader takes in one pass (livery.gdshader)
-const KEY_VERSION := 1  # bump when masks or the rule change: old cached textures are then not reused
+const KEY_VERSION := 2  # bump when masks or the rule change: old cached textures are then not reused
 
 
 ## The tolerant parse of the "livery" section: {"atlases": {id: texture}, "regions": [{key, label, default: Color,
 ## masks: [{atlas, mask, luma}]}]}. Anything malformed is dropped; unknown or missing = an empty livery.
 static func parse(section: Variant) -> Dictionary:
-	var out := {"atlases": {}, "regions": [], "stickers": []}
+	var out := {"atlases": {}, "regions": [], "stickers": [], "view": {}}
 	if not section is Dictionary:
 		return out
 	var raw_atlases = section.get("atlases")
@@ -32,6 +34,7 @@ static func parse(section: Variant) -> Dictionary:
 		for r in raw_regions:
 			_region(out, seen, r)
 	out.stickers = _slots(section, out.atlases)
+	out.view = LiveryView.parse(section.get("view"))
 	return out
 
 
@@ -53,7 +56,8 @@ static func _region(out: Dictionary, seen: Dictionary, r: Variant) -> void:
 	if masks.is_empty():
 		return
 	seen[r.key] = true
-	out.regions.append({"key": r.key, "label": str(r.get("label", r.key)), "default": Color(d[0], d[1], d[2]), "masks": masks})
+	out.regions.append({"key": r.key, "label": str(r.get("label", r.key)), "default": Color(d[0], d[1], d[2]), "masks": masks,
+		"under_art": r.get("under_art") == true})
 
 
 ## Fixed picture slots: [{key, label, atlas, box [x,y,w,h], mirror_box?, mirror_turn}]. A bad box or an unknown atlas is dropped.
@@ -158,7 +162,7 @@ static func entry(all: Variant, aircraft_id: String) -> Dictionary:
 ## `all` as it may be stored or loaded, made safe: not a dictionary gives {}, an unknown aircraft or one without a livery is dropped,
 ## unknown regions and bad hex are dropped, colours are written as lowercase "#rrggbb", an entry left with nothing is dropped.
 ## A stickers dictionary is kept when it still has a usable field after LiveryStickers.sanitize (image names
-## lose any directory; a slot with only a scale is kept). Never raises.
+## lose any directory; a slot with only a scale is kept). "ready" is kept when that design exists. Never raises.
 static func repair_setup(all: Variant) -> Dictionary:
 	var out := {}
 	if not all is Dictionary:
@@ -181,6 +185,9 @@ static func repair_setup(all: Variant) -> Dictionary:
 		var stickers := LiveryStickers.sanitize(all[id].get("stickers"))
 		if not stickers.is_empty():
 			e["stickers"] = stickers
+		var ready := str(all[id].get("ready", ""))
+		if LiveryReady.has(id, ready):
+			e["ready"] = ready
 		if not e.is_empty():
 			out[id] = e
 	return out

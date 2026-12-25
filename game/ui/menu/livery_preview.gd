@@ -180,7 +180,7 @@ func _repaint() -> void:
 		if not _fresh(a):
 			missing = true
 			break
-	if missing and _veil != null:
+	if missing and _veil != null and _bases.size() < jobs.size():
 		_veil.show_busy("Painting the aircraft…")
 		await get_tree().process_frame
 		if not is_instance_valid(self):
@@ -206,7 +206,7 @@ func _fresh(job: Dictionary) -> bool:
 
 
 func _key(job: Dictionary) -> String:
-	return Livery.cache_key(_def.id, job.colors, {})
+	return Livery.cache_key(_def.id, job.colors, {}) + LiveryArt.key(job.layers)
 
 func _blit(jobs: Array) -> void:
 	var rels := {}
@@ -237,7 +237,7 @@ func _blit(jobs: Array) -> void:
 		if not stickers.is_empty():
 			LiveryStickers.stamp(scratch, stickers)
 		if not job.steps.is_empty() and _glyphs.size() > 0:
-			RegistrationPaint.stamp_steps(scratch, job.steps, _glyphs)
+			RegistrationPaint.stamp_steps(scratch, job.steps, _glyphs, not job.layers.is_empty(), job.livery)
 		_Paint.assign(_root, str(job.path), ImageTexture.create_from_image(_Paint.for_screen(scratch)))
 		_shown[job.rel] = true
 	if jobs.is_empty() and not _shown.is_empty():

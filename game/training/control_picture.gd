@@ -27,9 +27,9 @@ func show_control(c: Dictionary) -> void:
 	fx.show_control(c)
 
 
-## `dir`: the way the control was last moved; `down`: the directions held now (lit in the device picture); `plain`: the
-## result, no labels or marks.
-func update(dt: float, held: HeldAircraft, dir: int, down: Array, plain: bool) -> void:
+## `dir`: the way the control was last moved; `plain`: the
+## result, no labels or marks. The push and the reference line are named only while Why? is open.
+func update(dt: float, held: HeldAircraft, dir: int, plain: bool) -> void:
 	var v := held.value.duplicate()
 	v.trim = clampf(float(v.trim) / float(held.tilt.trim_full), -1.0, 1.0)
 	fx.signed = float(v[shown.axis])
@@ -47,14 +47,14 @@ func update(dt: float, held: HeldAircraft, dir: int, down: Array, plain: bool) -
 		ui.hide_tags()
 		return
 	if ui.pad.visible:
-		ui.pad.show_values(v, down)
-	_labels(cam, dir)
+		ui.pad.show_values(v)
+	_labels(cam, dir, ui.card.why_open())
 
 
-func _labels(cam: Camera3D, dir: int) -> void:
+func _labels(cam: Camera3D, dir: int, why: bool) -> void:
 	var look: Dictionary = shown.look
 	var now := int(signf(fx.signed)) if absf(fx.signed) > 0.05 and not str(shown.axis) in ["power", "flaps"] else dir
-	var tip: Variant = fx.arrow_tip(int(look.get("tag_arrow", {}).get(str(now), 0)))
+	var tip: Variant = fx.arrow_tip(int(look.get("tag_arrow", {}).get(str(now), 0))) if why else null
 	var text := ""
 	for p in shown.parts:
 		if int(p.dir) == now:
@@ -63,6 +63,6 @@ func _labels(cam: Camera3D, dir: int) -> void:
 	var l: Array = look.label
 	var off: Array = look.label_off
 	ui.pin("part", shown.part, cam.unproject_position(fx.to_global(fx.at([l[0] + off[0], l[1] + off[1], l[2] + off[2]]))))
-	var line: Variant = fx.line_end()
+	var line: Variant = fx.line_end() if why else null
 	ui.pin("level", ("Straight ahead" if shown.axis == "yaw" else "Level") if line != null else "",
 		cam.unproject_position(line) if line != null else Vector2.ZERO)

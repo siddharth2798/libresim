@@ -14,6 +14,8 @@ uniform vec3 colour0;
 uniform vec3 colour1;
 uniform vec3 colour2;
 uniform vec3 colour3;
+uniform sampler2D art : filter_nearest, repeat_disable;  // livery_art.gd, colour already multiplied by its alpha
+uniform float has_art = 0.0;
 uniform vec4 lumas = vec4(1.0);  // luma_base of each slot (an unused slot has a black mask: weight 0)
 const float GAIN_MAX = 1.3;
 
@@ -28,7 +30,8 @@ void fragment() {
 	vec4 w = m / max(total, 1.0);
 	float wn = min(total, 1.0);
 	float l = luma(o.rgb);
-	vec3 cols[4] = vec3[4](colour0, colour1, colour2, colour3);
+	vec4 a = texture(art, UV) * has_art;  // art is the colour of whatever region it lies on
+	vec3 cols[4] = vec3[4](colour0 * (1.0 - a.a) + a.rgb, colour1 * (1.0 - a.a) + a.rgb, colour2 * (1.0 - a.a) + a.rgb, colour3 * (1.0 - a.a) + a.rgb);
 	float lb[4] = float[4](lumas.x, lumas.y, lumas.z, lumas.w);
 	float wa[4] = float[4](w.x, w.y, w.z, w.w);
 	vec3 rgb = o.rgb * (1.0 - wn);

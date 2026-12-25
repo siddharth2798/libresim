@@ -1,0 +1,316 @@
+{
+	"designs": [
+		{
+			"key": "monsoon",
+			"name": "Monsoon",
+			"note": "White over deep blue, sky-blue edge",
+			"colors": {
+				"c172": {
+					"body": "#f4f5f7",
+					"accent": "#1f2f86",
+					"stripe": "#f4f5f7",
+					"struts": "#f4f5f7"
+				},
+				"c208": {
+					"body": "#f4f5f7",
+					"accent": "#1f2f86",
+					"stripe": "#f4f5f7",
+					"struts": "#f4f5f7"
+				},
+				"a320": {
+					"body": "#f4f5f7",
+					"fin": "#1f2f86",
+					"cheat": "#f4f5f7",
+					"wings": "#e6e8ea",
+					"engines": "#1f2f86"
+				}
+			}
+		},
+		{
+			"key": "vermilion",
+			"name": "Vermilion",
+			"note": "Ivory with a red and gold tail",
+			"colors": {
+				"c172": {
+					"body": "#f8f4ea",
+					"accent": "#c3161c",
+					"stripe": "#f8f4ea",
+					"struts": "#f8f4ea"
+				},
+				"c208": {
+					"body": "#f8f4ea",
+					"accent": "#c3161c",
+					"stripe": "#f8f4ea",
+					"struts": "#f8f4ea"
+				},
+				"a320": {
+					"body": "#f8f4ea",
+					"fin": "#c3161c",
+					"cheat": "#f8f4ea",
+					"wings": "#e8e6e0",
+					"engines": "#c3161c"
+				}
+			}
+		},
+		{
+			"key": "sunset",
+			"name": "Sunset",
+			"note": "White into orange, coral and violet",
+			"colors": {
+				"c172": {
+					"body": "#fbfaf8",
+					"accent": "#ff7a1a",
+					"stripe": "#fbfaf8",
+					"struts": "#fbfaf8"
+				},
+				"c208": {
+					"body": "#fbfaf8",
+					"accent": "#ff7a1a",
+					"stripe": "#fbfaf8",
+					"struts": "#fbfaf8"
+				},
+				"a320": {
+					"body": "#fbfaf8",
+					"fin": "#ff7a1a",
+					"cheat": "#fbfaf8",
+					"wings": "#ebebea",
+					"engines": "#ff7a1a"
+				}
+			}
+		},
+		{
+			"key": "scarlet",
+			"name": "Scarlet",
+			"note": "All red with white sweeps",
+			"colors": {
+				"c172": {
+					"body": "#d5121e",
+					"accent": "#f6f5f3",
+					"stripe": "#d5121e",
+					"struts": "#d5121e"
+				},
+				"c208": {
+					"body": "#d5121e",
+					"accent": "#f6f5f3",
+					"stripe": "#d5121e",
+					"struts": "#d5121e"
+				},
+				"a320": {
+					"body": "#d5121e",
+					"fin": "#f6f5f3",
+					"cheat": "#d5121e",
+					"wings": "#eceae8",
+					"engines": "#d5121e"
+				}
+			}
+		},
+		{
+			"key": "plum",
+			"name": "Plum and Brass",
+			"note": "Warm white, plum tail, brass line",
+			"colors": {
+				"c172": {
+					"body": "#f7f4ef",
+					"accent": "#4b1f4f",
+					"stripe": "#f7f4ef",
+					"struts": "#f7f4ef"
+				},
+				"c208": {
+					"body": "#f7f4ef",
+					"accent": "#4b1f4f",
+					"stripe": "#f7f4ef",
+					"struts": "#f7f4ef"
+				},
+				"a320": {
+					"body": "#f7f4ef",
+					"fin": "#4b1f4f",
+					"cheat": "#f7f4ef",
+					"wings": "#e9e6e1",
+					"engines": "#4b1f4f"
+				}
+			}
+		},
+		{
+			"key": "ribbon",
+			"name": "Desert Ribbon",
+			"note": "White with red, sand and green ribbons",
+			"colors": {
+				"c172": {
+					"body": "#fbfaf6",
+					"accent": "#c8202f",
+					"stripe": "#fbfaf6",
+					"struts": "#fbfaf6"
+				},
+				"c208": {
+					"body": "#fbfaf6",
+					"accent": "#c8202f",
+					"stripe": "#fbfaf6",
+					"struts": "#fbfaf6"
+				},
+				"a320": {
+					"body": "#fbfaf6",
+					"fin": "#c8202f",
+					"cheat": "#fbfaf6",
+					"wings": "#ebeae6",
+					"engines": "#fbfaf6"
+				}
+			}
+		},
+		{
+			"key": "midnight",
+			"name": "Midnight",
+			"note": "White and grey, midnight tail, amber line",
+			"colors": {
+				"c172": {
+					"body": "#f5f6f7",
+					"accent": "#0c1c3d",
+					"stripe": "#f5f6f7",
+					"struts": "#f5f6f7"
+				},
+				"c208": {
+					"body": "#f5f6f7",
+					"accent": "#0c1c3d",
+					"stripe": "#f5f6f7",
+					"struts": "#f5f6f7"
+				},
+				"a320": {
+					"body": "#f5f6f7",
+					"fin": "#0c1c3d",
+					"cheat": "#f5f6f7",
+					"wings": "#dfe2e5",
+					"engines": "#f5f6f7"
+				}
+			}
+		},
+		{
+			"key": "harbour",
+			"name": "Harbour",
+			"note": "Navy with a red and white swell",
+			"colors": {
+				"c172": {
+					"body": "#f6f7f9",
+					"accent": "#14285c",
+					"stripe": "#f6f7f9",
+					"struts": "#f6f7f9"
+				},
+				"c208": {
+					"body": "#f6f7f9",
+					"accent": "#14285c",
+					"stripe": "#f6f7f9",
+					"struts": "#f6f7f9"
+				},
+				"a320": {
+					"body": "#f6f7f9",
+					"fin": "#14285c",
+					"cheat": "#f6f7f9",
+					"wings": "#e3e6ea",
+					"engines": "#14285c"
+				}
+			}
+		},
+		{
+			"key": "lagoon",
+			"name": "Lagoon",
+			"note": "Teal and mint brush strokes",
+			"colors": {
+				"c172": {
+					"body": "#f4f7f5",
+					"accent": "#00696b",
+					"stripe": "#f4f7f5",
+					"struts": "#f4f7f5"
+				},
+				"c208": {
+					"body": "#f4f7f5",
+					"accent": "#00696b",
+					"stripe": "#f4f7f5",
+					"struts": "#f4f7f5"
+				},
+				"a320": {
+					"body": "#f4f7f5",
+					"fin": "#00696b",
+					"cheat": "#f4f7f5",
+					"wings": "#e2e8e5",
+					"engines": "#00696b"
+				}
+			}
+		},
+		{
+			"key": "prairie",
+			"name": "Prairie Sky",
+			"note": "Bright blue with red and yellow bands",
+			"colors": {
+				"c172": {
+					"body": "#2b4fc4",
+					"accent": "#f7b521",
+					"stripe": "#2b4fc4",
+					"struts": "#2b4fc4"
+				},
+				"c208": {
+					"body": "#2b4fc4",
+					"accent": "#f7b521",
+					"stripe": "#2b4fc4",
+					"struts": "#2b4fc4"
+				},
+				"a320": {
+					"body": "#2b4fc4",
+					"fin": "#f7b521",
+					"cheat": "#2b4fc4",
+					"wings": "#dfe3ea",
+					"engines": "#2b4fc4"
+				}
+			}
+		},
+		{
+			"key": "burgundy",
+			"name": "Burgundy",
+			"note": "Silver grey into burgundy",
+			"colors": {
+				"c172": {
+					"body": "#dcdde0",
+					"accent": "#5d0f2e",
+					"stripe": "#dcdde0",
+					"struts": "#dcdde0"
+				},
+				"c208": {
+					"body": "#dcdde0",
+					"accent": "#5d0f2e",
+					"stripe": "#dcdde0",
+					"struts": "#dcdde0"
+				},
+				"a320": {
+					"body": "#dcdde0",
+					"fin": "#5d0f2e",
+					"cheat": "#dcdde0",
+					"wings": "#d6d8db",
+					"engines": "#dcdde0"
+				}
+			}
+		},
+		{
+			"key": "dusk",
+			"name": "Golden Dusk",
+			"note": "White with navy and gold lines",
+			"colors": {
+				"c172": {
+					"body": "#faf9f6",
+					"accent": "#14213f",
+					"stripe": "#faf9f6",
+					"struts": "#faf9f6"
+				},
+				"c208": {
+					"body": "#faf9f6",
+					"accent": "#14213f",
+					"stripe": "#faf9f6",
+					"struts": "#faf9f6"
+				},
+				"a320": {
+					"body": "#faf9f6",
+					"fin": "#14213f",
+					"cheat": "#faf9f6",
+					"wings": "#e9e8e4",
+					"engines": "#14213f"
+				}
+			}
+		}
+	]
+}
