@@ -116,7 +116,10 @@ func test_airport_ops_plans_the_airport_near_the_camera() -> String:
 	var planned := CorridorBook.pending().has("VAPO") or CorridorBook.registered().has("VAPO")
 	ops.free()
 	cam.free()
-	Props.set_v("fdm/position_enu", keep)
+	if keep == null:
+		Props.erase("fdm/position_enu")  # back to unset: a null there broke the wind in the suites after this one
+	else:
+		Props.set_v("fdm/position_enu", keep)
 	return "" if planned else "a camera 10 km from Pune should start Pune's plan (pending %s)" % [CorridorBook.pending()]
 
 

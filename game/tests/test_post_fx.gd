@@ -125,20 +125,28 @@ func test_post_fx_near_cutoff_from_aircraft_size() -> String:
 
 ## A free camera far from the aircraft: the ground in between is world, so its motion stays capped by the camera's own
 ## (it smeared under a still camera). Close by, the airframe keeps its own motion.
-func test_ground_before_a_far_aircraft_is_world() -> String:
-	var ext := 11.0
-	if PostFxRules.aircraft_from_m(0.0, ext) != 0.0 or PostFxRules.aircraft_from_m(8.0, ext) != 0.0:
-		return "from the cockpit or beside it nothing nearer is world"
-	if PostFxRules.aircraft_from_m(100.0, ext) != 89.0:
-		return "at 100 m the ground up to 89 m is world"
-	for depth: float in [1500.0, -400.0, -INF]:
-		if PostFxRules.aircraft_from_m(depth, ext) < 1e8:
-			return "aircraft depth %s m: every pixel is world" % depth
+func test_ground_beside_a_far_aircraft_is_world() -> String:
+	# looking along -z from (10, 5, 0); the aircraft stands 40 m ahead and 270 m to the side, out of the picture
+	var cam := Transform3D(Basis.IDENTITY, Vector3(10.0, 5.0, 0.0))
+	var ball := PostFxRules.aircraft_sphere(cam, Vector3(280.0, 1.0, -40.0), 11.0)
+	if not ball.is_equal_approx(Vector4(270.0, -4.0, -40.0, 11.0)):
+		return "the aircraft in view space, got %s" % ball
+	var turned := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3.ZERO)  # looking along -x
+	if not PostFxRules.aircraft_sphere(turned, Vector3(-30.0, 0.0, 0.0), 11.0).is_equal_approx(Vector4(0.0, 0.0, -30.0, 11.0)):
+		return "view space should turn with the camera"
+	var world := func(p: Vector3) -> bool: return p.distance_to(Vector3(ball.x, ball.y, ball.z)) > ball.w  # as in the shader
+	for p: Vector3 in [Vector3(0, -5, -20), Vector3(0, -5, -45), Vector3(0, -5, -280)]:  # the last two were "the aircraft"
+		if not world.call(p):
+			return "ground at %s is world" % p
+	if world.call(Vector3(272.0, -4.0, -36.0)):
+		return "the aircraft itself is not"
+	if PostFxRules.NO_AIRCRAFT.w >= 0.0:
+		return "without an aircraft every pixel is world"
 	var src := FileAccess.get_file_as_string("res://world/postfx/motion_blur.glsl")
-	if src.count("is_world(") != 4 or not src.contains("dist < pc.ac_from"):
-		return "the shader should cap the ground nearer than the aircraft"
-	if not FileAccess.get_file_as_string("res://world/postfx/motion_blur_effect.gd").contains("cam_px.y, aircraft_from,"):
-		return "the effect should pass aircraft_from"
+	if src.count("is_world(") != 3 or not src.contains("distance(v.xyz / v.w, rp.aircraft.xyz) > rp.aircraft.w"):
+		return "the shader should tell the aircraft from the ground by position"
+	if not FileAccess.get_file_as_string("res://world/postfx/motion_blur_effect.gd").contains("[aircraft.x, aircraft.y, aircraft.z, aircraft.w]"):
+		return "the effect should pass the sphere"
 	return ""
 
 

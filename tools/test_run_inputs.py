@@ -10,6 +10,7 @@ are left out: they are rebuilt only by hand. Also: every local import in tools/ 
 every OSM extract lists each far region's own one.
 Standard library only (check_requirements.py, next to this file, does the import reading).
 """
+import ast
 import json
 import os
 import re
@@ -91,6 +92,21 @@ class RunInputs(unittest.TestCase):
                 readers.add(step)
                 problems += [f"step {step} reads {f} but IN[{step}] does not list it" for f in sorted(far - set(lists[step].split()))]
         self.assertLessEqual({"04", "13", "17", "20", "27"}, readers)  # guards the search
+        self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_each_step_tracks_the_reference_tables_it_reads(self):
+        """A committed table (tools/ref/*.json) named in a step's code, not only in its comments, is in its IN list."""
+        tables = {p.name for p in (HERE / "ref").glob("*.json")}
+        self.assertIn("obstacles_aip.json", tables)
+        problems = []
+        for step, entries in sorted(cr.in_entries(HERE.parent / "run.sh").items()):
+            if step in SKIP_STEPS:
+                continue
+            listed = {e.rsplit("/", 1)[-1] for e in entries if e.startswith("tools/ref/")}
+            for p in sorted(closure({p for e in entries for p in cr.expand_entry(e)})):
+                names = {n.value for n in ast.walk(ast.parse(p.read_text())) if isinstance(n, ast.Constant) and isinstance(n.value, str)}
+                used = {t for t in tables for n in names if n == t or n.endswith("/" + t)}
+                problems += [f"step {step}: {pkg(p)} reads tools/ref/{t} but IN[{step}] does not list it" for t in sorted(used - listed)]
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
 
     def test_a_layout_change_re_records_the_hashes_and_rebuilds_nothing(self):

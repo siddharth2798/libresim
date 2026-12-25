@@ -283,7 +283,7 @@ func _reposition() -> void:
 
 
 ## Start position on a runway: returns {pos: Vector2 ENU, heading_deg} or {}.
-func runway_start(airport: String, ident: String) -> Dictionary:
+func runway_start(airport: String, ident: String, use := "takeoff") -> Dictionary:
 	if data == null:
 		return {}
 	var rwys: Array = data.runways.filter(func(r): return r.airport == airport)
@@ -291,7 +291,7 @@ func runway_start(airport: String, ident: String) -> Dictionary:
 	for r in rwys:
 		for i in 2:
 			var e: Dictionary = r.ends[i]
-			if ident == "" or e.ident == ident:
+			if e.ident == ident or (ident == "" and AtcAerodrome.runway_allowed(airport, use, str(e.ident))):  # Leh is one-way
 				var hd := deg_to_rad(float(e.heading_true))
 				var fwd := Vector2(sin(hd), cos(hd))
 				var p := Vector2(e.x, e.y) + fwd * 25.0

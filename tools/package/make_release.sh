@@ -61,6 +61,7 @@ pack_scenery() {
 	cp "$DATA/airports.json" "$DATA/navaids.json" "$DATA/runways.json" "$DATA/airport_ops.json" "$DATA/ils.json" "$S/"
 	if [ -f "$DATA/airways.json" ]; then cp "$DATA/airways.json" "$S/"; fi
 	if [ -f "$DATA/procedures.json" ]; then cp "$DATA/procedures.json" "$S/"; fi  # SIDs and STARs (step 31; optional: the game runs without them)
+	if [ -f "$DATA/obstacles.json" ]; then cp "$DATA/obstacles.json" "$S/"; fi  # red obstacle lights (step 10; optional too)
 	mkdir -p "$S/terminals"  # landmark terminal models (not the OSM extracts)
 	cp "$DATA"/terminals/*.glb "$DATA"/terminals/*_model.json "$S/terminals/" 2>/dev/null || true
 	cp "$ROOT/packaging/DATA-LICENSES.txt" "$S/"

@@ -123,12 +123,11 @@ static func near_cutoff_m(cam_to_aircraft_m: float, extent_m: float) -> float:
 	return cam_to_aircraft_m + extent_m
 
 
-## Pixels nearer than this (m) are world too: the ground between a far camera and the aircraft. Without it a free camera
-## 1.5 km away took all the ground in front of the aircraft for the aircraft, dropped the cap on its motion and smeared it.
-## depth_m = the aircraft's depth along the view. ALL_WORLD when nothing of it is in front of the camera, or it is so far (20
-## times its size) that its own blur cannot be seen: then every pixel is world.
-const ALL_WORLD := 1e9
-static func aircraft_from_m(depth_m: float, extent_m: float) -> float:
-	if depth_m < -extent_m or depth_m > 20.0 * extent_m:
-		return ALL_WORLD
-	return maxf(depth_m - extent_m, 0.0)
+## The sphere the aircraft fits in, in the camera's view space: xyz = its middle, w = its size (m; its radius is half of that,
+## so a frame of lag between the threads does no harm). For the motion blur every pixel outside it is world, whose motion is
+## capped at what the camera explains. A band of depths did this before: from a camera beside or far from the aircraft
+## all the ground at those depths counted as the aircraft, lost the cap and smeared while nothing moved.
+const NO_AIRCRAFT := Vector4(0.0, 0.0, 0.0, -1.0)
+static func aircraft_sphere(cam: Transform3D, at: Vector3, extent_m: float) -> Vector4:
+	var p := cam.affine_inverse() * at
+	return Vector4(p.x, p.y, p.z, extent_m)

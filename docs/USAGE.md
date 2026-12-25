@@ -310,7 +310,7 @@ If something looks wrong, the button reads **Fly anyway** and the game asks befo
 
 - **Runway:** engine running. Tick "cold & dark" to start with everything off.
 - **Stand or gate:** always cold and dark, with the parking brake set.
-- **In the air:** on final approach at the aircraft's own height, distance and speed. With a route you can start on one of its legs instead.
+- **In the air:** on final approach at the aircraft's own height, distance and speed. With a route you can start on one of its legs instead. A start that would lie in the ground (straight in to Leh's runway 25) begins 150 m above it. With no runway chosen, Leh starts on 07, the only end open for landing.
 
 **Call sign.** It is painted on the aircraft and used on the radio. The defaults are VT-LBR (Cessna 172), VT-CVN (Caravan) and VT-ZZA (A320).
 
@@ -1122,7 +1122,7 @@ Most picture scenes of the menus take `FREESIM_SHOTS=<dir>`, `FREESIM_SIZE` and 
 
 `--at` is metres east, north and up. W A S D and E / Q move, Shift is 10 times faster, G drops to 50 m, R resets.
 
-**End-to-end test.** `tools/e2e.sh <run>` flies a set of scripted flights and writes a report to `/tmp/e2e/<run>`. It backs up your own files and puts them back. Add `menu` to test only the start screen. On macOS it needs Homebrew's bash, and the report needs the Python venv.
+**End-to-end test.** `tools/e2e.sh <run>` flies a set of scripted flights and writes a report to `/tmp/e2e/<run>`. It opens game windows for about 15 minutes. It backs up your own files and puts them back. Add `menu` to test only the start screen. On macOS it needs Homebrew's bash, and the report needs the Python venv.
 
 **Screenshots.** `tools/make_screenshots.sh [scene ...]` takes pictures from scenes listed in `tests/showcase_scenes.gd` and the other `tests/showcase_*_scenes.gd` files. For one scene:
 
@@ -1650,6 +1650,7 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 - The AIP gives a position, a top and whether it is lit or marked. The plan of a missing building, the width of a mast and the roof under a rod are estimates.
 - Lit obstacles get red lights at night (`obstacles.json`, `world/obstacle_lights.gd`): steady below 45 m, flashing from 45 m, after Annex 14 Chapter 6. The AIP does not say which kind. They are part of the airport's lights, so they appear and go with them.
 - Without `obstacles.json` (older scenery) there are no obstacle lights and nothing else changes.
+- `run.sh` rebuilds step 10 when the extract or the stands (step 13) change or the file is missing, and `tools/package/make_release.sh` packs it into the starter region (Mumbai–Pune). Players get the masts and the lights with the next scenery upload.
 - Tests: `tools/test_aip_obstacles.py`, `test_aip_lights.gd`, `test_aip_runway_data.gd`.
 
 ### Godot quirks
