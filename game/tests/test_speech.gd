@@ -239,6 +239,55 @@ func test_speech_voice_choice_and_pitch() -> String:
 	return res
 
 
+## The A320's callouts (common/callout_voice.gd): American Reed when he is installed (the r of RETARD is sounded), each call with its own
+## pitch and loudness, two-part calls said one after the other. Before: the first English voice at one pitch for everything.
+func test_speech_a320_callout_voice() -> String:
+	var be := FakeBackend.new()
+	be.warmup = false
+	be.voice_list = ["com.apple.voice.compact.en-US.Samantha", "com.apple.eloquence.en-GB.Reed", "com.apple.eloquence.en-US.Reed"]
+	var saved := _sound({}, {})
+	SpeechService.reset(be)
+	var gain := {}
+	for k in ["h50", "retard", "pull_up", "terrain_pull_up"]:
+		CalloutVoice.say(k, true)
+		gain[k] = be.volume
+	SpeechService.speak("tower", SpeechService.Kind.CONTROLLER)
+	var res := ""
+	if be.said.map(func(s): return s[0]) != ["Fifty", "Retard", "Pull up", "Terrain ahead", "Pull up", "tower"]:
+		res = "said %s" % [be.said]
+	elif be.said.slice(0, 5).any(func(s): return s[1] != be.voice_list[2]) or be.said[5][1] != be.voice_list[0]:
+		res = "American Reed says the callouts, the controller keeps the first voice: %s" % [be.said]
+	elif not be.said[3][4] or be.said[4][4]:
+		res = "the second part of a call must not cut off the first"
+	elif float(be.said[2][2]) < 1.3 * float(be.said[0][2]) or int(gain.pull_up) <= int(gain.h50) or int(gain.pull_up) > 100:
+		res = "PULL UP is higher and louder than a height: %s, %s" % [be.said, gain]
+	be.said.clear()
+	be.voice_list = ["only"]
+	SpeechService.reset(be)
+	CalloutVoice.say("retard", false)
+	if res == "" and (be.said.size() != 1 or be.said[0][1] != "only"):
+		res = "without Reed the first voice speaks: %s" % [be.said]
+	_sound_restore(saved)
+	SpeechService.reset()
+	return res
+
+
+## Every spoken call has words, the same ones as the arbiter's, and the arbiter waits long enough for them.
+func test_speech_a320_callout_words() -> String:
+	for k in CalloutVoice.PARTS:
+		if not VoiceArbiter.ALERTS.has(k):
+			return "no such call: " + k
+		var said := ", ".join(CalloutVoice.parts(k).map(func(p): return str(p[0]))).to_lower()
+		if said != VoiceArbiter.words(k).to_lower():
+			return "%s: the voice says '%s', the call is '%s'" % [k, said, VoiceArbiter.words(k)]
+	if HeightCalls.words("h2500") != "Twenty five hundred":
+		return "2,500 ft is TWENTY FIVE HUNDRED"
+	for c in [["h20", 0.6], ["speed", 1.6], ["too_low_terrain", 1.5], ["windshear", 2.3]]:  # seconds, measured with Reed
+		if VoiceArbiter.seconds(c[0]) < float(c[1]):
+			return "%s needs %.1f s, the arbiter waits %.2f" % [c[0], c[1], VoiceArbiter.seconds(c[0])]
+	return "" if VoiceArbiter.seconds("retard") < HeightCalls.RETARD_S and VoiceArbiter.seconds("pull_up") < 1.3 else "RETARD and PULL UP must end before they repeat"
+
+
 ## A muted run (--audio-driver Dummy) must not reach the OS speech engine, which bypasses Godot's audio driver.
 func test_speech_backend_silent_on_dummy_audio_driver() -> String:
 	if AudioServer.get_driver_name() != "Dummy":

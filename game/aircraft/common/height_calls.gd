@@ -15,7 +15,7 @@ extends RefCounted
 ##   active and an autopilot in LAND), kt (ground speed), alt (ft, on the pilot's altimeter), minimum (ft on it, NAN = none set)
 
 const HEIGHTS := [2500, 1000, 500, 400, 300, 200, 100, 50, 40, 30, 20, 10, 5]
-const WORDS := {2500: "Two thousand five hundred", 2000: "Two thousand", 1000: "One thousand", 500: "Five hundred", 400: "Four hundred",
+const WORDS := {2500: "Twenty five hundred", 2000: "Two thousand", 1000: "One thousand", 500: "Five hundred", 400: "Four hundred",
 	300: "Three hundred", 200: "Two hundred", 100: "One hundred", 50: "Fifty", 40: "Forty", 30: "Thirty", 20: "Twenty", 10: "Ten", 5: "Five"}
 const REARM := 1.25  # climbing this much above a height arms it again
 const REPEAT_S := 4.0

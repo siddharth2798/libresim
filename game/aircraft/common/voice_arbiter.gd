@@ -51,7 +51,7 @@ static func words(key: String) -> String:
 
 ## About how long a message takes to say.
 static func seconds(key: String) -> float:
-	return 0.15 + 0.3 * words(key).split(" ").size()
+	return CalloutVoice.seconds(key)
 
 
 func step(alerts: Dictionary, calls: Array, dt: float) -> String:

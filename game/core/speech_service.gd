@@ -80,8 +80,18 @@ static func voice_for(kind: Kind) -> String:
 	return str(_voices[1]) if kind == Kind.PILOT and _voices.size() > 1 else str(_voices[0])
 
 
+## The first installed voice whose id contains one of `prefer` (lower case, the best first), or "".
+static func pick(prefer: Array) -> String:
+	for want in prefer:
+		for v in _voices:
+			if str(v).to_lower().contains(str(want)):
+				return str(v)
+	return ""
+
+
 ## Say a line. Silent when no voice is ready (also during the first moments of the warm-up), and while hushed.
-static func speak(text: String, kind := Kind.CALLOUT, interrupt := false, rate := 1.05) -> void:
+## tone: pitch; gain: loudness, 1.0 = the usual level (it never passes 100); prefer: voices to look for first (pick()).
+static func speak(text: String, kind := Kind.CALLOUT, interrupt := false, rate := 1.05, tone := 1.0, gain := 1.0, prefer: Array = []) -> void:
 	if text == "" or _hush:
 		return
 	request()
@@ -89,10 +99,11 @@ static func speak(text: String, kind := Kind.CALLOUT, interrupt := false, rate :
 		return
 	var pitch := 0.88 if kind == Kind.PILOT and _voices.size() < 2 else 1.0  # same voice: pilot a little lower
 	var be := _be()
-	be.volume = AudioSettings.speech_volume(bus_for(kind))  # the OS voice bypasses the audio buses: follow the sliders here
+	be.volume = mini(roundi(AudioSettings.speech_volume(bus_for(kind)) * gain), 100)  # the OS voice bypasses the audio buses: follow the sliders here
 	if be.volume <= 0:
 		return  # muted or turned right down
-	be.say(text, voice_for(kind), pitch, rate, interrupt)
+	var voice := pick(prefer)
+	be.say(text, voice if voice != "" else voice_for(kind), pitch * tone, rate, interrupt)
 
 
 ## The Sound options slider a kind of speaker follows: the controller and the pilot are the radio, callouts the cockpit.

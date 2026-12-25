@@ -3,7 +3,7 @@ extends Node
 ## The voice and warning tones of the A320 cockpit (callout_feed.gd decides, this plays). AircraftAudio adds it when aircraft.json
 ## "audio.gpws" is true. Heard in the cockpit view only, on the Cockpit bus.
 ## A callout is, in this order: sounds/voice/<key>.wav when the aircraft has one; the system's own voice
-## (core/speech_service.gd) with the "cockpit_voice" option on; a short tone (heights: gpws_alt.wav, warnings: gpws_sink.wav),
+## (common/callout_voice.gd) with the "cockpit_voice" option on; a short tone (heights: gpws_alt.wav, warnings: gpws_sink.wav),
 ## so nothing is lost on a computer without a voice. docs/A320-CALLOUTS.md.
 
 const TICK_HZ := 30.0  # docs/USAGE.md "Tick rates"
@@ -13,7 +13,6 @@ const TONES := {  # name: [file, gain, loop]
 	"height": ["gpws_alt.wav", 0.5, false], "alert": ["gpws_sink.wav", 0.7, false],
 }
 const VOICE_GAIN := 0.8
-const RATE := 1.15  # of the system voice
 const PATIENT := ["h2500", "h2000", "h1000", "glideslope", "windshear_monitor"]  # these wait for a radio call to finish
 
 var feed := CalloutFeed.new()
@@ -94,7 +93,7 @@ func _say(key: String) -> void:
 		_voice.volume_db = linear_to_db(VOICE_GAIN)
 		_voice.play()
 	elif system_voice() and SpeechService.available():
-		SpeechService.speak(VoiceArbiter.words(key), SpeechService.Kind.CALLOUT, not PATIENT.has(key), RATE)
+		CalloutVoice.say(key, not PATIENT.has(key))
 	else:
 		_tone("alert" if VoiceArbiter.ALERTS.has(key) and not key in ["minimum", "hundred_above", "retard"] else "height")
 

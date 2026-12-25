@@ -1,14 +1,14 @@
 # A320 cockpit callouts and warning tones
 
 What the A320 says by itself in the cockpit view, when, and where each rule comes from. Code: `game/aircraft/common/`
-(`callout_feed.gd` reads the property tree and runs the rules, `gpws_player.gd` makes the sound). Tests: `test_gpws.gd` and `test_windshear.gd` (the rules),
+(`callout_feed.gd` reads the property tree and runs the rules, `gpws_player.gd` makes the sound, `callout_voice.gd` sets the voice). Tests: `test_gpws.gd` and `test_windshear.gd` (the rules),
 `test_callout_feed.gd` (property tree to call). To hear or list the calls of a whole flight: `tests/debug_callouts.gd`.
 
 ## What is said
 
 | Call | When | File |
 |---|---|---|
-| Two thousand five hundred, one thousand, five hundred, four, three, two, one hundred, fifty, forty, thirty, twenty, ten, five | radio height on the way down, each a little early (410 for 400, 53 for 50, 22 for 20). Hanging between two heights repeats the present height every 4 s | `height_calls.gd` |
+| Twenty five hundred, one thousand, five hundred, four, three, two, one hundred, fifty, forty, thirty, twenty, ten, five | radio height on the way down, each a little early (410 for 400, 53 for 50, 22 for 20). Hanging between two heights repeats the present height every 4 s | `height_calls.gd` |
 | Hundred above, Minimum | 100 ft above and at threshold elevation + 200 ft on the altimeter, with an ILS tuned | `height_calls.gd` |
 | Retard | with 20 ft (by hand) or 10 ft (autoland with A/THR), again and again until the levers are at idle; not at TOGA | `height_calls.gd` |
 | Sink rate / Pull up | mode 1: descending too fast for the height | `egpws.gd` |
@@ -35,6 +35,14 @@ and minimums are said in the order they came and dropped when more than a second
 In this order: `sounds/voice/<key>.wav` if the aircraft has one (none ships yet), the computer's own voice, a short beep. The switch is
 Options, Training aids, "A320 cockpit callouts" (`cockpit_voice`, on by default). Only in the cockpit view, on the Cockpit volume. The
 training callouts (K) still show their text on the A320, but do not speak the heights and the sink rate a second time.
+
+The computer's voice is set in `callout_voice.gd`: Reed in American English on a Mac, else Reed or Daniel in any English, else the first
+English voice (so Linux keeps its own). The words and stresses follow an A320 pronunciation guide the user supplied: ri-TARD with the r
+sounded, ter-RAYN, WIND-sheer, GLYD-slope, "Twenty five hundred". A British voice drops the r. Each call has its own pitch, speed and
+loudness, after measurements of two compilations of modern Airbus callouts: heights and RETARD low and falling, PULL UP highest (about
+210 Hz) and level. How long a call takes (`CalloutVoice.seconds`) is measured too, so the next one does not cut it off. The radio and the
+training callouts keep the first English voice. Recorded phrases would sound closer, but need a voice whose licence allows shipping them;
+the system voices' does not.
 
 ## Sources
 
