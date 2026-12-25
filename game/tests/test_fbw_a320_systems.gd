@@ -4,6 +4,7 @@ extends RefCounted
 ## pipeline (FdmNode) and a takeoff with the law on.
 
 const B := preload("res://tests/test_fbw_a320.gd")
+const F := preload("res://tests/airliner_fixtures.gd")
 var b := B.new()
 
 
@@ -82,35 +83,36 @@ func test_fbw_each_hydraulic_pair_selects_its_law() -> String:
 
 ## Alternate law takes no roll demand and direct law none at all: an autopilot left engaged would fly nothing.
 func test_fbw_two_lost_hydraulic_systems_disconnect_the_autopilot() -> String:
-	b._reset_props()
-	for k in ["environment/wind_ned", "environment/gust_pqr"]:
-		Props.set_v(k, Vector3.ZERO)
-	var r := AfRig.new(250.0, 10000.0, 0.0, 0, false, FbwLaw.for_def(b._def()))
-	r.run(0.2)
-	var on := []  # AP1 after: normal law, GREEN lost, YELLOW lost too, a press in alternate law, the repair
-	r.fcu("ap1", true)
-	r.run(1.0)
-	on.append(Props.get_b("ap/ap1"))
-	Props.set_v("failures/hyd_G", true)
-	r.run(0.5)
-	on.append(Props.get_b("ap/ap1"))
-	Props.set_v("failures/hyd_Y", true)
-	r.run(0.5)
-	on.append(Props.get_b("ap/ap1"))
-	var warned := Props.get_b("ap/disconnect_warning")
-	r.fcu("ap1", true)
-	r.run(0.5)
-	on.append(Props.get_b("ap/ap1"))
-	b._reset_props()
-	r.run(0.5)
-	r.fcu("ap1", true)
-	r.run(0.5)
-	on.append(Props.get_b("ap/ap1"))
-	r.fcu("ap1", false)
-	r.run(0.1)
-	Props.set_v("ap/disconnect_warning", false)
-	b._reset_props()
-	return "" if on == [true, true, false, false, true] and warned else "AP1 %s, warning %s" % [on, warned]
+	return F.guard(func() -> String:  # the rig publishes a whole flight state: put the Props back after it
+		b._reset_props()
+		for k in ["environment/wind_ned", "environment/gust_pqr"]:
+			Props.set_v(k, Vector3.ZERO)
+		var r := AfRig.new(250.0, 10000.0, 0.0, 0, false, FbwLaw.for_def(b._def()))
+		r.run(0.2)
+		var on := []  # AP1 after: normal law, GREEN lost, YELLOW lost too, a press in alternate law, the repair
+		r.fcu("ap1", true)
+		r.run(1.0)
+		on.append(Props.get_b("ap/ap1"))
+		Props.set_v("failures/hyd_G", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		Props.set_v("failures/hyd_Y", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		var warned := Props.get_b("ap/disconnect_warning")
+		r.fcu("ap1", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		b._reset_props()
+		r.run(0.5)
+		r.fcu("ap1", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		r.fcu("ap1", false)
+		r.run(0.1)
+		Props.set_v("ap/disconnect_warning", false)
+		b._reset_props()
+		return "" if on == [true, true, false, false, true] and warned else "AP1 %s, warning %s" % [on, warned])
 
 
 func test_fbw_protection_props_published() -> String:
