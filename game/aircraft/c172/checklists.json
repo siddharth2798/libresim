@@ -6,7 +6,7 @@
    {"text": "Cabin door — CLOSED and LATCHED", "prop": "controls/door_open", "eq": false},
    {"text": "Seats, belts — ADJUSTED, LOCKED"},
    {"text": "Brakes — TEST and SET (parking brake)", "prop": "controls/parking_brake", "eq": true},
-   {"text": "Circuit breakers — CHECK IN"},
+   {"text": "Circuit breakers — CHECK IN", "all": [{"prop": "controls/electrical/breakers/alt_fld", "eq": 1}, {"prop": "controls/electrical/breakers/flap", "eq": 1}, {"prop": "controls/electrical/breakers/pitot_ht", "eq": 1}, {"prop": "controls/electrical/breakers/inst", "eq": 1}, {"prop": "controls/electrical/breakers/int_lt", "eq": 1}, {"prop": "controls/electrical/breakers/nav_lt", "eq": 1}, {"prop": "controls/electrical/breakers/ldg_lt", "eq": 1}, {"prop": "controls/electrical/breakers/bcn_lt", "eq": 1}, {"prop": "controls/electrical/breakers/strb_lt", "eq": 1}, {"prop": "controls/electrical/breakers/turn_coord", "eq": 1}, {"prop": "controls/electrical/breakers/radio_1", "eq": 1}, {"prop": "controls/electrical/breakers/radio_2", "eq": 1}, {"prop": "controls/electrical/breakers/radio_3", "eq": 1}, {"prop": "controls/electrical/breakers/radio_4", "eq": 1}, {"prop": "controls/electrical/breakers/radio_5", "eq": 1}, {"prop": "controls/electrical/breakers/auto_pilot", "eq": 1}]},
    {"text": "Electrical equipment — OFF (lights, pitot heat)", "all": [{"prop": "controls/lights/landing", "eq": false}, {"prop": "controls/lights/taxi", "eq": false}, {"prop": "controls/lights/strobe", "eq": false}, {"prop": "controls/lights/beacon", "eq": false}, {"prop": "controls/electrical/pitot_heat", "eq": false}]},
    {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
    {"text": "Fuel selector — BOTH", "prop": "controls/fuel/selector", "eq": 3},
@@ -200,10 +200,11 @@
   ]},
   {"name": "EMERGENCY: VOLTS Light", "items": [
    {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
+   {"text": "ALT FLD breaker (ALT PULL OFF) — IN; one reset only", "prop": "controls/electrical/breakers/alt_fld", "eq": 1},
    {"text": "Master switch, both halves — OFF, then ON", "prop": "controls/electrical/master_alt", "eq": true},
    {"text": "VOLTS light — OUT", "prop": "systems/annunciators/volts", "eq": false},
    {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
-   {"text": "If it comes back: ALT — OFF, shed loads, land soon"}
+   {"text": "If it comes back: ALT — OFF, no second reset, shed loads, land soon"}
   ]},
   {"name": "EMERGENCY: L VAC / VAC R Light", "items": [
    {"text": "Suction gauge — in the green (4.5–5.5): one pump carries on", "prop": "instruments/suction_inhg", "range": [4.5, 5.5]},

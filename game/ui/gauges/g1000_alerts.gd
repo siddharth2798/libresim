@@ -37,7 +37,7 @@ static func collect(out: Array) -> void:
 	if Props.has("fuel/reservoir") and Props.get_f("fuel/reservoir") < RSVR_LOW:
 		out.append(["RSVR FUEL LOW", 2])
 	# cautions
-	if starter:
+	if starter and Props.get_b("systems/electrical/starter_ok", true):  # not once the starter has cut out at 46 % Ng
 		out.append(["STARTER ON", 1])
 	if turning and not _generator_on():
 		out.append(["GENERATOR OFF", 1])

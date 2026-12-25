@@ -13,6 +13,10 @@ extends Node
 ## instead of engine/rpm; "starter_generator" true = the generator is the starter, no output while cranking (controls/starter
 ## or controls/starter_motor); "standby_alt_a" > 0 adds a standby alternator on controls/electrical/standby_alt, regulated
 ## standby_drop_v lower: it carries the bus only when the generator cannot, and publishes standby_amps.
+## "starter_cutout_ng" > 0: the generator control unit drops the starter at that % Ng, whatever the switch says, until the switch
+## has been back to OFF; the generator still waits for the switch (POH: it comes on line with the starter OFF).
+## Circuit breakers, short circuits and the over-voltage trip: systems/circuit_breakers.gd (`breakers`), for an aircraft with a
+## breakers.json.
 ## "alt_excite_soc": an alternator that is not running needs at least this battery charge to come on line (its field and the
 ## battery contactor take battery power: C172S manual, sections 3 and 7), so a battery run flat locks it out.
 ## Publishes systems/electrical/{bus_volts, battery_amps, soc, low_volts, powered, avionics_powered, gauges_powered, tc_powered,
@@ -21,6 +25,7 @@ extends Node
 const DEFAULTS := {
 	"alt_source": "rpm",
 	"starter_generator": false,
+	"starter_cutout_ng": 0.0,
 	"standby_alt_a": 0.0,
 	"standby_drop_v": 1.0,
 	"alt_excite_soc": 0.0,
@@ -51,8 +56,10 @@ const TICK_HZ := 60.0  # docs/USAGE.md "Tick rates"
 var soc := 0.9  # battery state of charge 0..1
 var _tick := TickRate.new(TICK_HZ)
 var _crank_s := 0.0  # s of cranking, cooling off at half the rate
+var _starter_cut := false  # the starter was dropped at starter_cutout_ng and its switch is still on
 var _alt_live := false  # the alternator is on line and feeds its own field
 var _p := DEFAULTS.duplicate(true)
+var breakers := CircuitBreakers.new(AircraftDef.make("", {}, ""))  # none until _ready
 
 
 func _ready() -> void:
@@ -62,6 +69,7 @@ func _ready() -> void:
 	_p.merge(mine, true)
 	_p.loads = DEFAULTS.loads.duplicate()
 	_p.loads.merge(mine.get("loads", {}), true)
+	breakers = CircuitBreakers.new(AircraftDef.current())
 	for k in ["master_bat", "master_alt", "avionics"]:
 		if not Props.has("controls/electrical/" + k):
 			Props.set_v("controls/electrical/" + k, true)
@@ -73,12 +81,13 @@ func save_key() -> String:
 
 
 func save_state() -> Dictionary:
-	return {"soc": soc, "alt_live": _alt_live}
+	return {"soc": soc, "alt_live": _alt_live, "breakers": breakers.save_state()}
 
 
 func load_state(d: Dictionary) -> void:
 	soc = float(d.get("soc", soc))
 	_alt_live = bool(d.get("alt_live", soc > 0.0))
+	breakers.load_state(d.get("breakers", {}))
 
 
 func _physics_process(dt: float) -> void:
@@ -91,35 +100,39 @@ func _physics_process(dt: float) -> void:
 
 ## Bus, battery and publishing for `dt`, the true time since the last run (the charge integrates it).
 func update(dt: float) -> void:
+	breakers.begin()
 	var bat_on := Props.get_b("controls/electrical/master_bat") and not Props.get_b("failures/battery")
-	var alt_on := Props.get_b("controls/electrical/master_alt") and bat_on and not Props.get_b("failures/alternator")
+	var alt_on := Props.get_b("controls/electrical/master_alt") and bat_on and breakers.field_in() \
+		and not Props.get_b("failures/alternator")
 	var rpm := Props.get_f("engines/1/ng_pct") if _p.alt_source == "ng" else Props.get_f("engine/rpm")
 	var starter_failed := Props.get_b("failures/starter")
-	var cranking := (Props.get_b("controls/starter") or Props.get_b("controls/starter_motor")) and not starter_failed
+	var selected := Props.get_b("controls/starter") or Props.get_b("controls/starter_motor")
+	_starter_cut = selected and (_starter_cut or (_p.starter_cutout_ng > 0.0 and rpm >= _p.starter_cutout_ng))
+	var cranking := selected and not starter_failed and not _starter_cut
 	var load := 0.0
 	if bat_on:
-		load += _p.loads.base
+		load += breakers.draw("base", _p.loads.base)
 		if Props.get_b("controls/electrical/avionics"):
-			load += _p.loads.avionics
+			load += breakers.draw("avionics", _p.loads.avionics)
 		if Props.get_b("controls/electrical/pitot_heat"):
-			load += _p.loads.pitot_heat
+			load += breakers.draw("pitot_heat", _p.loads.pitot_heat)
 		for l in ["nav", "beacon", "strobe", "taxi", "landing", "panel"]:
 			if Props.get_b("controls/lights/" + l):
-				load += _p.loads[l]
+				load += breakers.draw(l, _p.loads[l])
 		if cranking:
 			load += _p.starter_a
 		if Props.get_b("systems/electrical/flap_motor_running"):
-			load += _p.flap_motor_a
+			load += breakers.draw("flap_motor", _p.flap_motor_a)
 	_crank_s = _crank_s + dt if cranking and bat_on else maxf(_crank_s - 0.5 * dt, 0.0)
 	Props.set_v("systems/electrical/starter_hot", _crank_s > _p.starter_max_s)
 	var ramp := clampf((rpm - _p.alt_rpm_min) / _p.alt_rpm_ramp, 0.0, 1.0)
-	var alt_avail: float = _p.alt_max_a * ramp if alt_on and not (_p.starter_generator and cranking) else 0.0
+	var alt_avail: float = _p.alt_max_a * ramp if alt_on and not (_p.starter_generator and (cranking or _starter_cut)) else 0.0
 	if not _alt_live and soc <= _p.alt_excite_soc:
 		alt_avail = 0.0
 	_alt_live = alt_avail > 0.0
 	if _p.starter_generator:
 		Props.set_v("systems/electrical/generator_online", alt_avail > 0.0)
-	var regulated: float = _p.bus_volts
+	var regulated := breakers.regulated(_p.bus_volts)
 	if _p.standby_alt_a > 0.0:
 		var ready := bat_on and Props.get_b("controls/electrical/standby_alt") and not Props.get_b("failures/standby_alt")
 		var standby: float = _p.standby_alt_a * ramp if ready and alt_avail < load else 0.0
@@ -140,6 +153,7 @@ func update(dt: float) -> void:
 		soc = clampf(soc + bat_amps * dt / 3600.0 / _p.battery_ah, 0.0, 1.0)
 		if soc <= 0.0:
 			volts = 0.0
+	breakers.finish(dt, volts)
 	var powered: bool = volts > _p.powered_volts
 	var avionics := powered and Props.get_b("controls/electrical/avionics")
 	Props.set_v("systems/electrical/bus_volts", volts)
@@ -148,7 +162,7 @@ func update(dt: float) -> void:
 	Props.set_v("systems/electrical/low_volts", bat_on and volts < _p.low_volts)
 	Props.set_v("systems/electrical/powered", powered)
 	Props.set_v("systems/electrical/avionics_powered", avionics)
-	Props.set_v("systems/electrical/gauges_powered", powered)
-	Props.set_v("systems/electrical/tc_powered", powered)
-	Props.set_v("systems/electrical/flaps_powered", powered)
-	Props.set_v("systems/electrical/starter_ok", bat_on and volts > _p.starter_min_volts and not starter_failed)
+	Props.set_v("systems/electrical/gauges_powered", powered and CircuitBreakers.feed("gauges"))
+	Props.set_v("systems/electrical/tc_powered", powered and CircuitBreakers.feed("turn_coordinator"))
+	Props.set_v("systems/electrical/flaps_powered", powered and CircuitBreakers.feed("flaps"))
+	Props.set_v("systems/electrical/starter_ok", bat_on and volts > _p.starter_min_volts and not starter_failed and not _starter_cut)

@@ -93,6 +93,8 @@ const AIRLINER_HIDDEN := ["mag_left", "mag_right", "vacuum_pump", "ai", "hi", "t
 ##   flameout, fuel_valve_left / _right  systems/fuel.gd (a flame-out cuts the fuel for FuelSystem.FLAMEOUT_S: the engine stays
 ##                                       out until the igniters relight it; a stuck valve stops that wing tank feeding)
 ##   starter, standby_alt                systems/electrical.gd (the starter contactor never closes; the standby alternator is off)
+##   overvoltage, overvoltage_spike,     systems/circuit_breakers.gd: listed by the aircraft's breakers.json "failures", which adds to
+##   short_*                             "failures.add"; its "faults" and "overvoltage" say which breaker opens
 ##   vacuum_pump_2                       systems/vacuum.gd (the second of two pumps; aircraft.json systems.vacuum "pumps": 2)
 ##   chip_detector                       ui/notifications.gd: the CHIP DETECT caution (metal in the oil; the engine keeps running)
 ##   oil_pressure, itt_hot,              fdm/turboprop_faults.gd through fdm/fdm_turboprop_props.gd (oil loss: feathering and
@@ -111,6 +113,12 @@ const OPTIONAL := [
 	["Fuel", "fuel_valve_right", "Right tank fuel valve stuck closed"],
 	["Electrical", "starter", "Starter (will not crank)"],
 	["Electrical", "standby_alt", "Standby alternator"],
+	["Electrical", "overvoltage", "Voltage regulator (over-voltage, ALT FLD trips again)"],
+	["Electrical", "overvoltage_spike", "Over-voltage, passing (ALT FLD trips, one reset cures it)"],
+	["Electrical", "short_flap", "Short circuit: flap motor (FLAP breaker trips)"],
+	["Electrical", "short_pitot_ht", "Short circuit: pitot heat (PITOT HT breaker trips)"],
+	["Electrical", "short_ldg_lt", "Short circuit: landing light (LDG LT breaker trips)"],
+	["Electrical", "short_radio_1", "Short circuit: COM1 / NAV1 (RADIO 1 breaker trips)"],
 	["Vacuum & gyros", "vacuum_pump_2", "Right vacuum pump"],
 	["Avionics", "ahrs", "AHRS (attitude and heading on the PFD)"],
 	["Autopilot", "ap", "Autopilot (disconnects, cannot be engaged)"],
@@ -136,7 +144,7 @@ static func categories() -> Array:
 	var off: Array = sec.get("disabled", [])
 	var names: Dictionary = sec.get("labels", {})
 	var out := []
-	for c in _with_optional(_base(airliner, n), sec.get("add", [])):
+	for c in _with_optional(_base(airliner, n), sec.get("add", []) + CircuitBreakers.data(def).get("failures", [])):
 		var items := []
 		for f in c[1]:
 			if not (f[0] in off):

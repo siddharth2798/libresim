@@ -245,3 +245,34 @@ func test_c208_afcs_hover_notes() -> String:
 	if not knob.begins_with("Heading bug") or not knob.contains("sync") or not knob.ends_with("045°"):
 		return "HDG knob note: %s" % knob
 	return ""
+
+
+## Cabin bleed heat: a hotspot on the panel's CABIN HEAT knob (its mesh does not move), picked from the pilot's seat.
+func test_c208_cabin_heat_knob_is_clickable() -> String:
+	_keep(["controls/cabin_heat"])
+	var e: Array = AircraftDef.load_def("c208").section("cockpit").eye
+	var eye := Vector3(e[0], e[2], -e[1])
+	Props.set_v("controls/cabin_heat", false)
+	var r := _rig()
+	var lv: CockpitLevers = r[1]
+	var it := _item(lv, "cabin_heat")
+	if it.is_empty():
+		r[0].free()
+		return "no cabin heat control"
+	var at := (it.node as Node3D).global_position
+	var near := INF
+	for m in (r[0] as Node).find_children("*", "MeshInstance3D", true, false):
+		var box: AABB = m.global_transform * m.get_aabb()
+		if box.grow(0.01).has_point(at):
+			for v in m.mesh.get_faces():
+				near = minf(near, (m.global_transform * v).distance_to(at))
+	var hit := _picked(CockpitPick.pick(lv._items, eye, (at - eye).normalized()))
+	CockpitPick.commit(it)
+	var on := Props.get_b("controls/cabin_heat")
+	r[0].free()
+	if near > 0.013:
+		return "the hotspot is %.0f mm from any drawn part" % (near * 1000.0)
+	if hit != "cabin_heat" or not on:
+		return "a click from the seat picked %s, heat on: %s" % [hit, on]
+	var card := CockpitTipText.card("cabin_heat", "controls/cabin_heat", true, KeyBindings.defaults())
+	return "" if card.begins_with("Cabin bleed heat") and card.ends_with("On") else "hover note: %s" % card

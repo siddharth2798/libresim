@@ -47,6 +47,7 @@ const LABELS := {
 	"seatbelt_signs": "Seat belt signs",
 	"no_smoking_signs": "No smoking signs",
 	"rudder_trim_left": "Rudder trim left", "rudder_trim_right": "Rudder trim right",
+	"aileron_trim_left": "Aileron trim left", "aileron_trim_right": "Aileron trim right",
 	"fcu_ap1": "Autopilot 1", "fcu_ap2": "Autopilot 2", "fcu_athr": "Autothrust", "fcu_loc": "FCU LOC", "fcu_appr": "FCU APPR",
 	"fcu_spd_up": "FCU speed up", "fcu_spd_down": "FCU speed down", "fcu_hdg_right": "FCU heading right",
 	"fcu_hdg_left": "FCU heading left", "fcu_alt_up": "FCU altitude up", "fcu_alt_down": "FCU altitude down",
@@ -75,6 +76,7 @@ const LABELS := {
 	"starter_motor": "Starter MOTOR (hold; no ignition)", "ignition": "Ignition switch ON / NORM",
 	"firewall_shutoff": "Fuel firewall shutoff", "fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",
 	"inertial_separator": "Inertial separator BYPASS / NORMAL", "standby_alt": "Standby alternator",
+	"cabin_heat": "Cabin bleed heat ON / OFF", "breakers_in": "Circuit breakers: push all in",
 	# GFC 700 AFCS (C208B)
 	"afcs_ap": "AFCS: AP (autopilot on / off)", "afcs_fd": "AFCS: FD (flight director)", "afcs_yd": "AFCS: YD (yaw damper)",
 	"afcs_hdg": "AFCS: HDG", "afcs_nav": "AFCS: NAV", "afcs_apr": "AFCS: APR", "afcs_bc": "AFCS: BC (back course)",

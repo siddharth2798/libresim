@@ -83,6 +83,7 @@ static func _action_props(a: String) -> Array:
 		"reverse": out += ["controls/reverse_1", "controls/reverse_2"]
 		"apu_start": out.append("controls/apu_start")
 		"starter": out.append("controls/starter")
+		"breakers_in": out += CircuitBreakers.defaults(AircraftDef.load_def("c172")).keys()
 		"nd_range_up", "nd_range_down": out.append("controls/nd/range_nm")
 	return out
 
