@@ -95,13 +95,16 @@
    {"id": "fuselage", "texture": "models/exterior_fuselage.png"},
    {"id": "engine", "texture": "models/exterior_engine.png"}],
   "regions": [
-   {"key": "body", "label": "Fuselage paint", "default": [0.957, 0.957, 0.957], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.936}]},
-   {"key": "fin", "label": "Fin", "default": [0.09, 0.173, 0.365], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_fin.png", "luma": 0.171}]},
-   {"key": "cheat", "label": "Cheat line", "default": [0.259, 0.322, 0.408], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_cheat.png", "luma": 0.314}]},
+   {"key": "body", "label": "Fuselage paint", "under_art": true, "default": [0.957, 0.957, 0.957], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.936}]},
+   {"key": "fin", "label": "Fin", "under_art": true, "default": [0.09, 0.173, 0.365], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_fin.png", "luma": 0.171}]},
+   {"key": "cheat", "label": "Cheat line", "under_art": true, "default": [0.259, 0.322, 0.408], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_cheat.png", "luma": 0.314}]},
+   {"key": "wings", "label": "Wings and tailplane", "default": [0.902, 0.902, 0.902], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_wings.png", "luma": 0.908}]},
    {"key": "engines", "label": "Engines", "default": [1.0, 1.0, 1.0], "masks": [{"atlas": "engine", "mask": "livery/engine_engines.png", "luma": 0.976}]}],
   "stickers": [
    {"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [880, 434, 480, 106], "mirror_box": [880, 1245, 480, 106], "mirror_turn": 180},
-   {"key": "fin", "label": "Fin", "atlas": "fuselage", "box": [3630, 2150, 150, 150], "mirror_box": [3480, 1820, 220, 210], "mirror_turn": 0}]
+   {"key": "fin", "label": "Fin", "atlas": "fuselage", "box": [3630, 2150, 150, 150], "mirror_box": [3480, 1820, 220, 210], "mirror_turn": 180}],
+  "view": {"x": [-18.8, 18.8], "y": [-2.65, 7.85], "crown": 1.98, "root": [[10.0, 1.97], [18.8, 1.5]],
+   "parts": {"fuselage": {"body": 2.3, "Rudder": 0.4, "MLGGearDoorL": 2.3, "MLGGearDoorR": 2.3, "NLGAftDoorL": 1.0, "NLGAftDoorR": 1.0, "NLGForewardDoorL": 1.0, "NLGForewardDoorR": 1.0}}}
  },
  "registration": {
   "source": "callsign",

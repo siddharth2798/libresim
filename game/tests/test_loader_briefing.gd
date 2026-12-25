@@ -35,6 +35,23 @@ func test_briefing_reads_the_setup() -> String:
 	return ""
 
 
+func test_briefing_names_the_city() -> String:
+	var b: LoaderBriefing = _keep(LoaderBriefing.new())
+	var s: Dictionary = Session.DEFAULT.duplicate(true)
+	for c in [["VAPO", "Pune"], ["VAJJ", "Mumbai (Juhu)"], ["VILH", "Leh"], ["VOCC", "Kochi (Willingdon Island)"]]:
+		s.airport = c[0]
+		b.show_setup(s)
+		if b.title.text != c[0] or b.city.text != c[1]:
+			return "the city beside the code: '%s' / '%s'" % [b.title.text, b.city.text]
+	b.place(Vector2(1280, 720))
+	if b.size.x > LoaderBriefing.W + 0.5 or b.city.autowrap_mode != TextServer.AUTOWRAP_OFF:
+		return "the longest city keeps the card's width and one line: %s" % b.size
+	var apts := [{"icao": "", "ident": "IN-1", "name": "Hill Strip"}, {"icao": "VXXX", "ident": "VXXX", "name": "Lake Field"}]
+	if AirportData.name_in(apts, "VXXX") != "Lake Field" or AirportData.name_in(apts, "IN-1") != "Hill Strip" or AirportData.name_in(apts, "VZZZ") != "":
+		return "no city listed: the airport's own name"
+	return ""
+
+
 func test_stages_follow_the_work() -> String:
 	var b: LoaderBriefing = _keep(LoaderBriefing.new())
 	b.set_progress(false, 0.0, 0.0)

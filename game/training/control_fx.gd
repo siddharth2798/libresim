@@ -107,6 +107,8 @@ func show_control(control: Dictionary) -> void:
 	signed = 0.0
 	for n in look.get("pivots", []):
 		for m in _model.pivot_meshes(n):
+			if m.name.begins_with("prop_disc"):
+				continue  # the see-through sweep has its own material; painted, it is a solid square
 			m.material_override = _hot
 			_part.append(m)
 	_air.visible = look.has("flow")

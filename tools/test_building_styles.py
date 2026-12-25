@@ -1,11 +1,12 @@
 """Self-check for the region style cards (docs/BUILDINGS-PLAN.md B5, tools/ref/building_styles.json): every data region
-has a card, the first matching card wins, the palette list twins the shader, and the card's roof weights, tower share
+has a card, places get the look of their own region (tile centre against latitude, longitude and the Ghats line),
+the look list twins the game's colours, and the card's roof weights, tower share
 and height factors are what the pipeline uses (the code used to hard-code them).
 No data/ files needed. Run: python3 tools/test_building_styles.py
 """
 import dataclasses
+import json
 import math
-import re
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from building import tags as BT  # noqa: E402
 import common as c  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
+FWD = c.transformer()
 SQ = np.array([[0, 0], [12, 0], [12, 9], [0, 9]], float)
 
 
@@ -33,30 +35,72 @@ def test_every_region_has_a_card():
             assert 0 <= BS.style_for(r.id, y).palette < len(BS.table()["palettes"])
 
 
-def test_first_match_and_latitude():
-    kerala_y = (12.79 - 18.75) * BS.M_PER_DEG_LAT
-    assert BS.style_for("mumbai_pune", 0.0).id == "city"
-    assert BS.style_for("konkan_kerala", kerala_y + 5.0).id == "konkan"
-    assert BS.style_for("konkan_kerala", kerala_y - 5.0).id == "kerala"
+def at(lon, lat):
+    """World metres of a place, by the pipeline's own projection."""
+    return FWD(lon, lat)
+
+
+def style_at(region, lon, lat):
+    """The style of the level-0 tile holding a place (10_buildings.py asks for the tile's centre)."""
+    x, y = at(lon, lat)
+    mid = [(math.floor(v / c.TILE_SIZE) + 0.5) * c.TILE_SIZE for v in (x, y)]
+    return BS.style_for(region, mid[1], mid[0]).id
+
+
+# airports and towns (lon, lat) and the look they must get
+PLACES = [("mumbai_pune", 72.868, 19.089, "mumbai"), ("mumbai_pune", 72.834, 19.098, "mumbai"),  # VABB, VAJJ
+          ("mumbai_pune", 73.070, 18.990, "mumbai"), ("mumbai_pune", 73.919, 18.582, "pune"),  # Navi Mumbai, VAPO
+          ("mumbai_pune", 73.380, 18.610, "pune"), ("leh", 77.546, 34.136, "ladakh"),  # Aamby Valley, Leh
+          ("konkan_kerala", 74.289, 16.665, "deccan"), ("konkan_kerala", 74.618, 15.859, "deccan"),  # Kolhapur, Belagavi
+          ("konkan_kerala", 75.610, 13.855, "deccan"), ("konkan_kerala", 74.890, 12.961, "konkan"),  # Shivamogga, Mangaluru
+          ("konkan_kerala", 73.328, 17.013, "konkan"), ("konkan_kerala", 73.529, 16.001, "konkan"),  # Ratnagiri, Sindhudurg
+          ("konkan_kerala", 73.860, 15.744, "goa"), ("konkan_kerala", 73.831, 15.380, "goa"),  # Mopa, Dabolim
+          ("konkan_kerala", 73.827, 15.497, "goa"), ("konkan_kerala", 74.130, 14.813, "konkan"),  # Panaji, Karwar
+          ("konkan_kerala", 75.547, 11.918, "kerala"), ("konkan_kerala", 75.955, 11.137, "kerala"),  # Kannur, Kozhikode
+          ("konkan_kerala", 76.402, 10.152, "kerala")]  # Kochi
+
+
+def test_places_get_their_own_look():
+    got = {(lon, lat): style_at(r, lon, lat) for r, lon, lat, _ in PLACES}
+    wrong = [(lon, lat, want, got[lon, lat]) for _, lon, lat, want in PLACES if got[lon, lat] != want]
+    assert not wrong, wrong
     assert BS.style_for("unknown_region", 0.0).id == BS.cards()[-1][1].id  # fallback: the last card
 
 
-def test_palettes_twin_the_shader():
-    inc = (ROOT / "game" / "world" / "building_palette.gdshaderinc").read_text()
-    for i, name in enumerate(BS.table()["palettes"]):
-        m = re.search(rf"REGION_{name.upper()}\s*=\s*([0-9.]+)", inc)
-        if i == 0:
-            assert m is None or float(m.group(1)) == 0.0  # palette 0 is the shader's default (no constant needed)
-        else:
-            assert m and float(m.group(1)) == i, name
-    assert bc.LOOK_REGIONS == BS.table()["palettes"]
+def test_lon_of_matches_the_projection():
+    for _, lon, lat, _ in PLACES[:3] + PLACES[6:]:
+        x, y = at(lon, lat)
+        assert abs(BS.lon_of(x, y) - lon) < 0.02, (lon, lat, BS.lon_of(x, y))
+
+
+def test_line_is_interpolated_and_held_at_its_ends():
+    pts = BS.table()["lines"]["ghats"]
+    assert all(a[1] > b[1] for a, b in zip(pts, pts[1:])), "north to south"
+    assert BS.line_lon("ghats", 30.0) == pts[0][0] and BS.line_lon("ghats", 5.0) == pts[-1][0]
+    mid = (pts[3][1] + pts[4][1]) / 2
+    assert abs(BS.line_lon("ghats", mid) - (pts[3][0] + pts[4][0]) / 2) < 1e-9
+
+
+def test_looks_twin_the_game():
+    t = BS.table()
+    looks = json.loads((ROOT / "game/world/building_looks.json").read_text())["looks"]
+    assert [k["id"] for k in looks] == t["palettes"] == bc.LOOKS
+    assert len(t["legacy_regions"]) == len(looks) and set(t["legacy_regions"]) <= {0, 1, 2}
+    assert len({s.palette for _, s in BS.cards()}) == len(looks), "every look is used"
+    for k in looks:
+        for row in ("walls", "informal_walls", "flat", "informal_flat", "tile", "sheet"):
+            if row in k or not row.startswith("informal_"):
+                assert 1 <= len(k[row]) <= 5 and abs(sum(q[0] for q in k[row]) - 1.0) < 1e-6, (k["id"], row)
+                assert all(0.0 <= v <= 1.0 for q in k[row] for v in q[1:]), (k["id"], row)
+    assert len({json.dumps(k["walls"]) for k in looks}) == len(looks), "two regions share their walls"
 
 
 def test_bad_cards_are_refused():
-    d = {"id": "x", "palette": "mars", "roof": {"pitch_prob": 0.5, "house_forms": [["gabled", 1.0]],
-                                             "house_tile_share": 0.5, "informal_slab_share": 0.5}, "tower_share": 0.0}
-    for bad, msg in ((d, "palette"), ({**d, "palette": "city", "roof": {**d["roof"], "house_forms": [["gabled", 0.4]]}},
-                                      "sum to 1")):
+    d = {"id": "x", "palette": "mars", "roof": {"pitch_prob": 0.5, "forms": [["gabled", 1.0]],
+                                             "tile_share": 0.5, "metal_share": 0.2}, "tower_share": 0.0}
+    for bad, msg in ((d, "palette"), ({**d, "palette": "goa", "roof": {**d["roof"], "forms": [["gabled", 0.4]]}},
+                                      "sum to 1"), ({**d, "palette": "goa", "roof": {**d["roof"], "metal_share": 0.6}},
+                                                    "exceed 1")):
         try:
             BS._card(bad, BS.table()["palettes"])
         except ValueError as e:
@@ -66,22 +110,26 @@ def test_bad_cards_are_refused():
 
 
 def test_roof_weights_come_from_the_card():
-    city = BS.by_id("city")
-    gable_only = dataclasses.replace(city, house_forms=(("gabled", 1.0),), house_tile_share=0.0)
+    city = BS.by_id("mumbai")
+    gable_only = dataclasses.replace(city, forms=(("gabled", 1.0),), tile_share=0.0, metal_share=0.0)
     forms = {br.choose("house", None, SQ, 108, 1.0, rnd_of(s), gable_only).form for s in range(80)}
     assert forms == {"gabled"}
     kinds = {br.choose("house", None, SQ, 108, 1.0, rnd_of(s), gable_only).kind for s in range(80)}
     assert kinds == {br.KIND_CEMENT}
-    all_slab = dataclasses.replace(city, informal_slab_share=1.0)
+    all_slab = dataclasses.replace(city, pitch_prob=0.0)
     assert all(br.choose("informal", None, SQ, 108, 1.0, rnd_of(s), all_slab) is None for s in range(40))
-    # the default (no card) is the city card, which keeps the B2 mix
+    # informal housing takes the card's materials too: Mumbai's is mostly metal sheet
+    inf = [br.choose("informal", None, SQ, 108, 1.0, rnd_of(s), city) for s in range(400)]
+    metal = sum(r is not None and r.kind == br.KIND_METAL for r in inf) / max(sum(r is not None for r in inf), 1)
+    assert 0.6 < metal < 0.85, metal
+    # the default (no card) is Mumbai's
     a = [br.choose("house", None, SQ, 108, 1.0, rnd_of(s)) for s in range(60)]
     b = [br.choose("house", None, SQ, 108, 1.0, rnd_of(s), city) for s in range(60)]
-    assert a == b and {r.form for r in a} >= {"hipped", "gabled"}
+    assert a == b and {r.form for r in a} == {"skillion", "gabled"}
 
 
 def test_tower_share_and_height_scale_come_from_the_card():
-    city = BS.by_id("city")
+    city = BS.by_id("mumbai")
     f = dict(area=1200.0, aspect=1.4, corners=4, builtup=0.95, cover=0.2, grid=True)
     b = BT.Bld()
     keys = range(4000)
@@ -112,8 +160,8 @@ def test_leh_height_limit_holds_untagged_heights_only():
     assert max(heights(leh, apartment)) == 15.0 and max(heights(leh, commercial)) == 18.0
     assert min(heights(leh, apartment)) == min(heights(free, apartment)), "lower ones are not touched"
     assert set(heights(leh, apartment, BT.Bld(height=27.0))) == {27.0}, "an OSM height is real"
-    assert BS.table()["styles"][1]["height_max_source"], "the limit names its source"
-    assert max(heights(BS.by_id("city"), apartment)) > 30.0, "Mumbai has no such limit"
+    assert next(s for s in BS.table()["styles"] if s["id"] == "ladakh")["height_max_source"], "the limit names its source"
+    assert max(heights(BS.by_id("mumbai"), apartment)) > 30.0, "Mumbai has no such limit"
 
 
 def main():

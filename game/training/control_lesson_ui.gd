@@ -1,24 +1,25 @@
 class_name ControlLessonUi
 extends Control
-## The controls lesson on screen (training/control_lesson.gd drives it): the list of controls at the left (control_list.gd), the
-## practise card along the bottom (control_card.gd), "On your <device>" at the top right (control_device_picture.gd), the
-## banner or the "<device> found" notice along the top (control_notice.gd), and the labels on the aircraft (the part, the push,
-## the reference line). free_rect() is what the panels leave for the aircraft. The panels only take the mouse on themselves,
-## so a drag elsewhere turns the camera.
+## The controls lesson on screen (training/control_lesson.gd drives it), kept to what is needed now: the slim bar at the bottom
+## centre (control_card.gd), the pill that unfolds the list of controls at the top left (control_list.gd), the drag hint at the
+## top right (control_banner.gd), "On your joystick" there too when a pad is used (control_device_picture.gd), the "<device>
+## found" notice (control_notice.gd), and the labels on the aircraft: the part always, the push and the reference line only while
+## Why? is open. free_rect() is what the panels leave for the aircraft. The panels only take the mouse on themselves, so a drag
+## elsewhere turns the camera.
 
 signal picked(id: String)
 signal finish
 
 const SIDE := 16.0
+const TOP := 68.0  # the pills along the top end above this
 const BOTTOM := ScenicTheme.ATTRIBUTION_BAND + 2.0  # the map data credit along the bottom edge stays readable
-const LIST_W := [232.0, 212.0]  # normal, compact
-const COMPACT := Vector2(1100, 640)  # UI units: smaller than this is compact (no tip, no picture, smaller text)
+const COMPACT := Vector2(1100, 640)  # UI units: smaller than this is compact (no picture, smaller rows)
 
 var checks: ControlChecks
 var card := ControlCard.new()
 var pad := ControlDevicePicture.new()
 var notice := ControlNotice.new()
-var banner := PanelContainer.new()
+var banner := ControlBanner.new()
 var list := ControlList.new()
 var compact := false
 var _tags := {}
@@ -32,18 +33,17 @@ func setup(c: ControlChecks) -> void:
 	for t in [["part", ControlFx.PART, ScenicTheme.ACCENT_INK], ["force", Color("0b4f9e"), Color.WHITE], ["level", Color(1, 1, 1, 0.72), Color("10263a")]]:
 		_tags[t[0]] = _tag(t[1], t[2])
 	list.build(c)
-	add_child(list)
 	list.picked.connect(func(id): picked.emit(id))
 	list.finish.connect(func(): finish.emit())
-	banner.add_theme_stylebox_override("panel", ScenicTheme.glass(false, ScenicTheme.RADIUS_PILL, 16.0))
-	banner.mouse_filter = MOUSE_FILTER_IGNORE
-	var b := ControlCard._text(banner, ScenicTheme.SIZE_HINT + 1, ScenicTheme.TEXT)
-	b.autowrap_mode = TextServer.AUTOWRAP_OFF
-	b.text = "Held still in the sky. Nothing can go wrong."
-	for p in [banner, notice, pad, card]:
+	for p in [banner, notice, pad, card, list]:  # the unfolded list over the rest
 		add_child(p)
-	card.set_anchors_and_offsets_preset(PRESET_BOTTOM_WIDE)
-	card.grow_vertical = GROW_DIRECTION_BEGIN  # it grows upward to fit its wrapped text, never measured by hand
+	card.set_anchors_preset(PRESET_CENTER_BOTTOM)  # as wide as what it says, growing upward from the bottom centre
+	card.grow_horizontal = GROW_DIRECTION_BOTH
+	card.grow_vertical = GROW_DIRECTION_BEGIN
+	card.offset_left = 0.0  # the preset above kept the old place in the offsets
+	card.offset_right = 0.0
+	card.offset_top = -BOTTOM
+	card.offset_bottom = -BOTTOM
 	_show_top()
 
 
@@ -65,17 +65,39 @@ func _tag(bg: Color, ink: Color) -> Label:
 	return l
 
 
-## The list's marks and the card's Next button for the control `current`.
+## The list's marks and the bar's state for the control `current`.
 func refresh(current: String) -> void:
 	list.refresh(checks, current, compact)
 	if not checks.control(current).is_empty():
-		card.set_done(checks.is_tried(current), checks.next_open(current) == "")
+		card.set_done(checks.is_tried(current), str(checks.control(checks.next_open(current)).get("short", "")))
 
 
-## The banner, or the notice while it is up (it takes the banner's place).
+## The moves of `device` for control `c` ({} before the first one).
+func show_device(device: ControlDevice, c: Dictionary, keys: Dictionary) -> void:
+	list.show_device(device)
+	if not c.is_empty():
+		card.show_control(c, keys, device)
+		pad.show_control(device, c)
+	_show_top()
+
+
+## The picture only for a pad (the chips are the keys), the drag hint, or the notice while it is up (it takes its place).
 func _show_top() -> void:
-	pad.visible = not compact
-	banner.visible = not compact and not notice.visible
+	pad.visible = not compact and pad.kind != ControlDevice.KEYBOARD
+	banner.visible = banner.wanted() and not notice.visible
+
+
+## The pilot turned the view by a drag of `px`: once found, the hint goes.
+func dragged(px: float) -> void:
+	if banner.dragged(px):
+		_show_top()
+
+
+## The lesson begins (again): the drag hint is back.
+func restart() -> void:
+	banner.restart()
+	list.unfold(false)
+	_show_top()
 
 
 func tick(dt: float) -> void:
@@ -95,48 +117,37 @@ func close_notice() -> void:
 	_show_top()
 
 
-## Lay out on a `vs` screen (UI units); does nothing when the size is the same.
+## Lay out on a `vs` screen (UI units); only the top row when the size is the same.
 func place(vs: Vector2) -> void:
-	if vs == _vs:
-		_place_top()
-		return
-	_vs = vs
-	var small := vs.x < COMPACT.x or vs.y < COMPACT.y
-	compact = small
-	card.set_compact(small)
-	list.set_compact(small)
-	_show_top()
-	var w: float = LIST_W[int(small)]
-	list.position = Vector2(SIDE, SIDE)
-	list.custom_minimum_size.x = w
-	list.reset_size()
-	card.offset_left = SIDE + w + 14.0
-	card.offset_right = -SIDE
-	card.offset_bottom = -BOTTOM
+	if vs != _vs:
+		_vs = vs
+		compact = vs.x < COMPACT.x or vs.y < COMPACT.y
+		card.set_room(vs.x - 2.0 * SIDE)
+		list.set_compact(compact)
+		_show_top()
 	_place_top()
 
 
 func _place_top() -> void:
-	if list.size.y > list.get_combined_minimum_size().y + 0.5:  # a wrapped line measured before it had a width
-		list.reset_size()
-	for p: Control in [pad, notice]:
+	for p: Control in [list, pad, notice, banner]:  # they follow what they say, wider or narrower
 		if p.size != p.get_combined_minimum_size():
 			p.reset_size()
+	list.position = Vector2(SIDE, SIDE)
 	pad.position = Vector2(_vs.x - SIDE - pad.size.x, SIDE)
-	var mid := free_rect().get_center().x
-	banner.position = Vector2(mid - banner.size.x * 0.5, SIDE)
-	notice.position = Vector2(clampf(mid - notice.size.x * 0.5, SIDE + float(LIST_W[int(compact)]) + 14.0, maxf(_vs.x - SIDE - notice.size.x, 0.0)), SIDE)
+	var right := _pad_left()
+	banner.position = Vector2(right - banner.size.x, SIDE)
+	var left := SIDE + list.head.size.x + 24.0
+	notice.position = Vector2(clampf(_vs.x * 0.5 - notice.size.x * 0.5, left, maxf(right - notice.size.x, left)), SIDE)
+
+
+## Where the device picture begins, or the screen's margin without one.
+func _pad_left() -> float:
+	return _vs.x - SIDE - (pad.get_combined_minimum_size().x + 8.0 if pad.visible else 0.0)
 
 
 ## The part of the screen between the panels: where the aircraft is framed (left of the device picture when it shows).
 func free_rect() -> Rect2:
-	var x := SIDE + float(LIST_W[int(compact)]) + 14.0
-	var top := SIDE if compact else 56.0
-	var right := _vs.x - SIDE
-	if pad.visible:
-		right = _vs.x - SIDE - pad.get_combined_minimum_size().x - 8.0
-	var bottom := card.position.y - 8.0
-	return Rect2(x, top, maxf(right - x, 80.0), maxf(bottom - top, 80.0))
+	return Rect2(SIDE, TOP, maxf(_pad_left() - SIDE, 80.0), maxf(card.position.y - 8.0 - TOP, 80.0))
 
 
 ## Put the label `kind` ("part" | "force" | "level") at a screen point, inside the free part; "" hides it. The part's label
@@ -158,6 +169,15 @@ func pin(kind: String, text: String, at: Vector2) -> void:
 		if o.visible and mine.intersects(Rect2(o.position, o.size)):
 			p.y = o.position.y + o.size.y + 6.0
 	l.position = p.round()
+
+
+## The labels' texts that show now, by kind.
+func tags_shown() -> Dictionary:
+	var out := {}
+	for k in _tags:
+		if (_tags[k] as Label).visible:
+			out[k] = (_tags[k] as Label).text
+	return out
 
 
 func hide_tags() -> void:

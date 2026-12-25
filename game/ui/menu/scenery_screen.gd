@@ -26,6 +26,7 @@ static func detour(tree: SceneTree) -> bool:
 func _ready() -> void:
 	BusyOverlay.dismiss(get_tree())
 	AudioSettings.apply()
+	MenuMusic.play_in(get_tree())
 	set_anchors_preset(PRESET_FULL_RECT)
 	theme = MenuTheme.make()
 	MenuBackdrop.add(self)

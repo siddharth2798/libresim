@@ -1,8 +1,8 @@
 class_name ControlDevicePicture
 extends PanelContainer
 ## "On your joystick" in the controls lesson (training/control_lesson_ui.gd, top right): a small 2D drawing of the device the lesson
-## shows (control_device.gd), the part the current control uses lit in the accent colour. Keyboard: the control's keys as big key
-## caps, filled while held. Joystick: stick with hat, trigger and buttons, a throttle and pedals. Captain Pack: the sidestick (its
+## shows (control_device.gd), the part the current control uses lit in the accent colour. Not shown for the keyboard: the bar's
+## chips are its keys. Joystick: stick with hat, trigger and buttons, a throttle and pedals. Captain Pack: the sidestick (its
 ## twist is the rudder) and the throttle quadrant (thrust levers, flaps lever). The stick, levers and pedals follow the aircraft's
 ## controls (HeldAircraft.value). Drawn with CanvasItem calls, no image assets; redrawn only when something shown changed.
 
@@ -12,8 +12,6 @@ const BASE := Color("3a4652")
 
 var kind := ControlDevice.KEYBOARD
 var part := ""  # the lit part
-var keys: Array = []  # [[key text, dir]] on the keyboard
-var down: Array = []  # directions held now
 var _v := {}
 var _head: Label
 var _caption: Label
@@ -42,14 +40,11 @@ func _init() -> void:
 	v.add_child(_caption)
 
 
-func show_control(device: ControlDevice, c: Dictionary, table: Dictionary) -> void:
+func show_control(device: ControlDevice, c: Dictionary) -> void:
 	kind = device.kind
 	part = device.part_of(c)
-	keys = []
-	for p in ControlCard.by_dir(c.get("parts", [])):
-		keys.append([KeyText.of(p.action, table), int(p.dir)])
 	_head.text = "ON YOUR %s" % device.title().to_upper()
-	_caption.text = "Press and hold the keys" if kind == ControlDevice.KEYBOARD else "Use %s" % _part_words()
+	_caption.text = "Use %s" % _part_words()
 	_pic.queue_redraw()
 
 
@@ -59,14 +54,13 @@ func _part_words() -> String:
 		"trigger": "the trigger"}.get(part, "the pad")
 
 
-## The controls' values (HeldAircraft.value, trim -1..1) and the directions held now; redraws on a change only.
-func show_values(values: Dictionary, held: Array) -> void:
-	var changed: bool = held != down or _v.is_empty()
+## The controls' values (HeldAircraft.value, trim -1..1); redraws on a change only.
+func show_values(values: Dictionary) -> void:
+	var changed := _v.is_empty()
 	for k in values:
 		changed = changed or absf(float(values[k]) - float(_v.get(k, 0.0))) > 0.01
 	if changed:
 		_v = values.duplicate()
-		down = held.duplicate()
 		_pic.queue_redraw()
 
 
@@ -80,24 +74,8 @@ func _f(k: String) -> float:
 
 func _draw_device() -> void:
 	match kind:
-		ControlDevice.KEYBOARD: _keyboard()
 		ControlDevice.JOYSTICK: _joystick()
 		ControlDevice.CAPTAIN: _captain()
-
-
-func _keyboard() -> void:
-	var f := ScenicTheme.font("semibold")
-	var w := 64.0
-	var x := (SIZE.x - keys.size() * w - (keys.size() - 1) * 14.0) * 0.5
-	for k in keys:
-		var on: bool = int(k[1]) in down
-		var r := Rect2(x, 22.0, w, 64.0)
-		_pic.draw_rect(Rect2(r.position + Vector2(0, 4), r.size), Color("8a96a3"))
-		_pic.draw_rect(r, ScenicTheme.ACCENT if on else ScenicTheme.TEXT)
-		var s := 26 if str(k[0]).length() <= 2 else 14
-		var tw := f.get_string_size(str(k[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-		_pic.draw_string(f, Vector2(r.get_center().x - tw * 0.5, r.get_center().y + s * 0.36), str(k[0]), HORIZONTAL_ALIGNMENT_LEFT, -1, s, ScenicTheme.ACCENT_INK)
-		x += w + 14.0
 
 
 ## A stick on a base at `at`: tilted by roll, leaning by pitch; hat on top, trigger in front.

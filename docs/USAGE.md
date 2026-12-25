@@ -140,15 +140,18 @@ This takes about 40 minutes and can be resumed. It downloads about 1.1 GB of hei
 
 ### Loader films
 
-The short films on the loading screen (118 MB) are not in git. `run.sh` downloads them from a GitHub release, checks their hash and unpacks them into `game/ui/loader/`. They are optional: without them the loading screen is a dark backdrop with a spinner. `LOADER_FILMS=0 ./run.sh` skips them.
+The short films on the loading screen (199 MB) are not in git. `run.sh` downloads them from a GitHub release, checks their hash and unpacks them into `game/ui/loader/`. They are optional: without them the loading screen is a dark backdrop with a spinner. `LOADER_FILMS=0 ./run.sh` skips them.
 
 By hand: download the URL in `tools/loader_films.env` and unzip it into `game/`. Every frame also needs a `.import` file containing `[remap]`, an empty line and `importer="keep"`. Without it Godot imports each frame as a lossless texture, 484 MB in all.
 
 To publish new films:
 
-1. Shoot them with `tools/shoot_loader_films.sh [scene ...]`. It needs a visible window.
-2. Run `python3 tools/pack_loader_films.py --version N` with a new number. It writes the zip, updates `tools/loader_films.env` and prints the `gh release create` command.
-3. Publish the release before you push the commit.
+1. Shoot them with `tools/shoot_loader_films.sh [clip ...]` (`c172_gate`, `a320_ghats` ...). It needs a visible window. The scenes are in `game/tests/showcase_film_scenes.gd`: Max preset, motion blur and depth of field off, 1920x1080. The aircraft stays in the left third, clear of the briefing card.
+2. Run `tools/.venv/bin/python tools/check_loader_films.py`. It looks at every frame for blur, stutter, repeated frames and things that pop in, and exits with 1 when it finds any. Look at the frames it names, and shoot that clip again. A set with an unexplained finding is not published. Saving the frames again at JPG quality 80 takes a set from 241 to 198 MB with no visible loss (39.5 to 40 dB); run the check again afterwards.
+3. Run `python3 tools/pack_loader_films.py --version N` with a new number. It writes the zip, updates `tools/loader_films.env` and prints the `gh release create` command.
+4. Publish the release before you push the commit.
+
+The loading screen uses filmed frames, not a live 3D scene: a live scene would need the very terrain, aircraft and shaders that are being loaded, and would slow the load. A frame costs about 10 ms on a worker thread and one texture upload.
 
 ## 3. Building the game data
 
@@ -212,7 +215,7 @@ taxi guidance to an end closed to take-off. Checks: `tools/.venv/bin/python tool
 Things to know when changing the pipeline:
 
 - **World frame.** Positions are metres east and north of 18.75° N, 73.40° E. Map metres and game metres are the same. Mumbai (VABB) is at about (-55997, 37576) and Pune (VAPO) at (54856, -18505).
-- **Script numbers are unique.** A new script takes the next free number, now 41. `tools/test_script_numbers.py` checks it.
+- **Script numbers are unique.** A new script takes the next free number, now 43. `tools/test_script_numbers.py` checks it.
 - **Helper packages.** `tools/building/`, `tools/terminal/` and `tools/airport/` hold shared modules. Run one with `PYTHONPATH=tools python3 -m building.stats`. `tools/test_run_inputs.py` fails if `run.sh` does not track a module that a step imports.
 - **Corridor.** Steps 02, 03 and 11 take `--region` and `--workers N`. After running 09 again, run 02, 03 and 11 again for the corridor, because they flatten ground using its runways.
 - **Jet bridges.** After changing them, check with `godot --headless --audio-driver Dummy --path game res://tests/debug_jetway_audit.tscn`.
@@ -238,9 +241,9 @@ tools/.venv/bin/python tools/03_imagery_tiles.py --region leh
 tools/.venv/bin/python tools/11_landclass.py --region leh
 ```
 
-then 13, 17, 09, 14, 16, 19, 10, 20, 21 and 27 as usual (19, WorldCover, before 10: the buildings read its classes). Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
+then `./run.sh --setup-only --force-step=19` for the rest. It sees the region's new OSM file and runs the steps that read it (04, 13, 17, 20, 27) and those that follow from them. It does not see that you ran 11 by hand, so 19 (WorldCover) is forced; the buildings read its classes. Step 40 is not part of `run.sh`, which is why the list above is run by hand. Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
 
-The look of its buildings is a style card in `tools/ref/building_styles.json`. Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
+The look of its buildings is a style card in `tools/ref/building_styles.json`, with its colours in `game/world/building_looks.json` (BUILDINGS-PLAN.md "Regional looks"). Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
 
 ### A320 data
 
@@ -335,7 +338,7 @@ Home → Training, or `--lesson=<id>`. Lessons do not change your Free flight se
 | Cessna 172 | The controls (`controls`), The dials (`dials`), Straight and level (`level`), Turns, climbs and descents (`turns`), Cruise practice (`cruise`), Takeoff (`takeoff`), Landing (`landing`) |
 | Caravan | Turboprop start (`c208_start`), Taxi with beta (`c208_taxi`), Takeoff (`c208_takeoff`), Circuit (`c208_circuit`), Landing with reverse (`c208_landing`), Engine failure and glide (`c208_engine_failure`) |
 
-**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves. Holding it each way for 2 seconds ticks that way off; when every way is held, **Next control** (or Enter) moves on, and only when you press it. All seven held gives three stars. The lesson shows the moves of the device that is plugged in (keyboard, joystick or gamepad, or the Thrustmaster Captain Pack once its profile is applied), with a picture of it; **Change** in the list overrides the choice.
+**The controls** is for someone who has never flown. The aircraft hangs still in the air and cannot crash. You try each control and see what it moves. A bar at the bottom shows only the keys to hold; each fills over 2 seconds. When every way is held, the bar says what the control is for, **Why?** opens the steps from the input to the aircraft, and **Next** (or Enter) moves on, only when you press it. **Skip** leaves a control for later. All seven held gives three stars. "The controls, 1 of 7" at the top left opens the list of controls. The lesson shows the moves of the device that is plugged in (keyboard, joystick or gamepad, or the Thrustmaster Captain Pack once its profile is applied), with a picture of a joystick or Captain Pack; **Change** in the list overrides the choice.
 
 **The dials**, **Straight and level** and **Turns, climbs and descents** follow on from it, in still air. At Full guidance a card explains each new idea while the flight waits (Enter goes on), a ring marks the dial to look at, and a live copy of that dial sits beside the instruction. The reason for each step is written under it, and after 25 seconds a hint takes its place. Keys are shown as you have set them. The dials ends with a check: point at the dial that answers each question.
 
@@ -374,7 +377,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 
 | Tab | Contents |
 |---|---|
-| Sound | Volume and mute for each group. The sliders follow loudness (50 % is −12 dB, 25 % is −24 dB). Changed while paused in flight, a group plays for 2.5 s so you can hear it. Master, Radio (ATC) and Cockpit (callouts) also set the spoken voices |
+| Sound | Volume and mute for each group. The sliders follow loudness (50 % is −12 dB, 25 % is −24 dB). Changed while paused in flight, a group plays for 2.5 s so you can hear it. Master, Radio (ATC) and Cockpit (callouts) also set the spoken voices. Music is the piece in the menus and on the loading screen: one player (`ui/menu_music.gd`) carries on from screen to screen and fades out when the flight appears. The piece is generated by `tools/sound/make_menu_music.py` |
 | Graphics | Preset, renderer, render resolution, edge smoothing, effects |
 | Display & units | UI size, units |
 | Screen layout | Your own arrangement of instruments for the outside views |
@@ -994,7 +997,7 @@ Code: `core/leaderboard.gd`, `training/challenge_card*.gd`, `ui/menu/leaderboard
 
 ### Lesson data
 
-Lessons are in `training/lessons.json`: steps, conditions, gauges, grades and `abort` rules. The format is described in the file's `_doc`. "The controls" has its own code (`training/control_*.gd`), and its steps are data in the same file.
+Lessons are in `training/lessons.json`: steps, conditions, gauges, grades and `abort` rules. The format is described in the file's `_doc`. "The controls" has its own code (`training/control_*.gd`), and its steps are data in the same file. Its screen is kept to one thing at a time (`training/control_lesson_ui.gd`): the bar (`control_card.gd`), the pill that unfolds the list (`control_list.gd`), and "Drag to look around" (`control_banner.gd`), which goes once the learner has dragged and returns when the lesson restarts. The texts are in the aircraft's `controls_lesson.json`; `use` is two lines of at most 36 letters, and `tests/test_controls_lesson_panel.gd` fails when more than 24 words are on screen. To see it: `tests/debug_controls_lesson.tscn` (needs a display).
 
 Five optional step keys are for beginners, run by `training/lesson_guide.gd`; a lesson without them is unchanged. `why` is the reason under the instruction. `look` is the panel item to ring (`look_marker.gd`) and copy live (`dial_view.gd`). `idea` is a card that holds the flight first (`idea_card.gd`). `quiz` is the dial check (`dial_quiz.gd`). `{pitch_up}` in a text becomes the pilot's key. `look` and `idea` need Full guidance, `why` is left out at Minimal, and `quiz` is always part of the lesson.
 
@@ -1289,16 +1292,19 @@ Lights at the start: by day, only the beacon. At night, nav and beacon, plus str
 
 ### Aircraft data: livery
 
-`livery` lists the painted textures (`atlases`), up to four colour `regions` per texture with a mask image each, and boxes for pictures (`stickers`).
+`livery` lists the painted textures (`atlases`), up to four colour `regions` per texture with a mask image each, boxes for pictures (`stickers`), and the side `view` that covering pictures and ready-made designs are painted through.
 
 - Masks are made by `tools/37_livery_masks.py` (C172) and `tools/25_a320_livery_masks.py` (A320). White in a mask is recoloured.
 - The new colour is multiplied by the original brightness, so panel lines and dirt stay visible.
-- The order is fixed: colours, pictures, registration, mipmaps. Do not change it.
+- The order is fixed: art over whole regions, colours, badges, registration, mipmaps. Do not change it.
+- **Pictures over a whole side or fin** (`aircraft/common/livery_view.gd`, `livery_art.gd`): the skin's triangles are sorted by the side they face and drawn into the texture with the picture projected from the side, so doors, belly and fin line up without a seam. `view` holds the extent of the side view in metres, the line where the fin meets the fuselage (`root`), and per texture the parts that take the picture with their half width. A slot holds `fit: "cover"` for this; without it the picture is a badge in its box.
+- **Ready-made liveries** (`livery_ready.gd`, `livery_ready.json`): one side-view picture per design and aircraft in `aircraft/<id>/livery/ready/`, plus colours for the parts a side view does not show. `tools/42_ready_liveries.py [key...]` draws them; `tests/debug_livery_thumbs.tscn -- --aircraft=<id>` makes the gallery thumbnails (then import). The designs are original: no airline name, logo or tail mark may go in, and a test looks for the names. A region with `under_art: true` is hidden from the colour list while a design covers it.
+- The registration turns white or dark by itself when the paint behind it is too close to its own colour (`registration_paint.gd`, `readable`).
 - The choice is kept in `Session.setup.livery`, and presets in `user://liveries/<aircraft>/`.
-- The A320's wings and tailplane always stay white, because their top and bottom share the same part of the texture.
+- The A320's wings and tailplane are one region, because their top and bottom share the same part of the texture. `tools/41_a320_atlas_fix.py` removes two black patches and stray fin blue from the shipped texture and the one inside `exterior.glb`; `tools/35_a320_textures.py` has the same fix for a rebuild.
 - If you change a mask or the colour rule, raise `KEY_VERSION` in `aircraft/common/livery.gd`.
 
-Check the result with `tests/debug_livery.tscn` (textures) and `tests/debug_livery_flight.tscn` (in flight). More in [LIVERY-PLAN.md](LIVERY-PLAN.md).
+Check the result with `tests/debug_livery.tscn` (textures), `tests/debug_livery_thumbs.tscn -- --aircraft=<id> --out=<dir> [--picture=<png>]` (four views of every design, or of one picture over both sides and the fin) and `tests/debug_livery_flight.tscn` (in flight). More in [LIVERY-PLAN.md](LIVERY-PLAN.md).
 
 ### Displays
 
@@ -1599,11 +1605,11 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 **Buildings.** 579,000 footprints around Mumbai and Pune and 1.8 million in the corridor, from OpenStreetMap. They are hidden above 2,500 ft.
 
 - Each gets a class, such as house, apartment, tower or warehouse, from its tags, or from its size and surroundings if it has none.
-- The class decides height, roof shape and colours. Regional style cards are in `tools/ref/building_styles.json`.
+- The class decides height, roof shape and colours. Seven regional looks (Mumbai, Pune, Deccan, Konkan, Goa, Kerala, Ladakh) set roof forms in `tools/ref/building_styles.json` and colours in `game/world/building_looks.json`. A colour change needs no rebuild; a change to the cards needs step 10.
 - A card can hold `height_max` (metres per class) with its source: a published local limit on heights OSM does not give. Leh uses 15 m, and 18 m for commercial buildings, from a 2022 draft of the Ladakh bye-laws (the ones in force were not found). OSM heights are never changed.
 - Near runways, a height the class invented (no OSM `height` or `building:levels`) is capped under the runway's approach and transitional surfaces, never below one storey (`tools/building/ols.py`, Annex 14 Table 4-1; checks: `tools/test_ols.py`). Tagged heights stay as mapped.
 - 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`.
-- Water tanks and air conditioners appear close up, from Medium.
+- Water tanks and air conditioners appear close up, from Medium. So do verandahs in Goa, the Konkan and Kerala, and upper rooms in Ladakh.
 
 More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 

@@ -15,8 +15,9 @@ Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32
           wall height fraction),
         nidx * u32 indices (walls, parapet, flat or pitched roofs, domes, rooftop boxes and tanks).
         Layout: see building/geom.py (BLD3 = BLD2 + class in the low 4 bits of the wall height; BLD4 = BLD3 +
-        look region in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
-        The game still reads BLD2 and the old BLD1 (no CUSTOM1).
+        colour set in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
+        The game still reads BLD2 and the old BLD1 (no CUSTOM1). After the indices: b"LOOK", u8 regional look
+        (game/world/building_looks.json index); older games stop reading before it.
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
 Footprints in terminals/landmarks.json (16_terminal_models.py) are skipped in the mesh but kept
@@ -49,7 +50,7 @@ from building import footprints as bf
 from building import geom as bg
 from building import landmarks as BL
 from building import massing as bm
-from building import mast_mesh, obstacle_lights
+from building import mast_mesh, obstacle_lights, shapes as bs
 from building import ols as OLS
 from building import roofs as br
 from building import stats as building_stats
@@ -191,11 +192,9 @@ def build_tile(path):
     hts = Heights(tx, ty)
     img, res = roof_colours(tx, ty)
     x0, y0 = hts.x0, hts.y0
-    card = BS.style_for(R.tile_region(tx, ty), y0 + c.TILE_SIZE * 0.5)  # B5 region style card
-    region = card.palette  # B4 palettes: city, Konkan, Kerala
+    card = BS.style_for(R.tile_region(tx, ty), y0 + c.TILE_SIZE * 0.5, x0 + c.TILE_SIZE * 0.5)  # B5 region style card
     acc = bg.Acc()
-    cells = cl.Cells(x0, y0)
-    vols = []  # collision volumes (ring, z bottom, z top)
+    cells, shapes, vols = cl.Cells(x0, y0), bs.Shapes(x0, y0), []  # vols: collision (ring, z bottom, z top)
     pitch_prob = card.pitch_prob  # share of pitched house roofs (building_roofs.choose)
     items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
     aip = AT.plan(AT.cached(AIP_REF, c.OUT), items, hts.at, x0, y0, c.TILE_SIZE)  # V11: the AIP's real obstacles
@@ -218,7 +217,7 @@ def build_tile(path):
             cls, h = aip.apply(k, cls, OLS.cap(h, base, OLS.ring_limit(near, ring)), base)
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
         pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
-        look = cls | (region << 4)  # BLD4: class and look region in the wall-height field (B4 palettes)
+        look = cls | (card.legacy_region << 4)  # BLD4: class and the older games' colour set in the wall-height field
         rcol, wcol = (tagged_rgb(b.rcol), tagged_rgb(b.bcol))  # OSM roof:colour, building:colour or None
         col = [(ring, base, base + h)]
         def rnd(j, cx=cx, cy=cy):
@@ -234,11 +233,14 @@ def build_tile(path):
                 col.append((p.ring, base + lo, base + hi + rise))
         elif not is_landmark(ring, cx, cy):  # else drawn by the landmark terminal model (still collides)
             roof = br.choose(bc.CLASS_NAMES[cls], b, ring, a, pitch_prob, rnd, card)  # B2 roof form, None = flat
+            v0 = len(acc.pos)
             _rise, col = bm.build(acc, ring, x0, y0, base, h, rgb, pid, rnd, roof, a, term, look,
                                   bc.CLASS_NAMES[cls], f.holes, rcol, None if term else wcol)
             if term is None:  # near-detail clutter on the top section (.det)
                 cl.add(cells, bc.CLASS_NAMES[cls], col[-1][0], a, base, h, rnd, roof is None,
                        holes=f.holes, facades=len(col) == 1)
+                if not f.holes and len(col) == 1 and len(acc.pos) > v0:  # verandah, upper room (near only)
+                    bs.add(shapes, card, bc.CLASS_NAMES[cls], ring, a, base, h, roof, crowd[k], rnd, acc.c0[v0], acc.c1[v0])
         vols += col
     for s in AT.structures(aip, ST.read_tile(SRC_ST / path.name), hts.at):  # B3b tagged (building/structure_mesh.py), AIP
         vols += sm.build(acc, s, hts.at, x0, y0)
@@ -247,17 +249,16 @@ def build_tile(path):
     if vols:  # also for a tile of landmark footprints only (they collide though drawn by their models)
         write_atomic(DST / f"{path.stem}.col", gzip.compress(obstacle_lights.pack_col(vols), 6))
     det = DST / f"{path.stem}.det"
-    if cells.cells:
-        write_atomic(det, gzip.compress(cl.pack(cells)[0], 6))
+    if cells.cells or shapes.groups:
+        write_atomic(det, gzip.compress(cl.pack(cells)[0] + bs.pack(shapes, card.palette), 6))
     elif det.exists():
         det.unlink()
     names = [m.name for m in marks.values()]
     if not acc.pos:
         return path.stem, 0, 0, names
-    p = np.asarray(acc.pos, "<f4")
-    ix = np.asarray(acc.idx, "<u4")
+    p, ix = np.asarray(acc.pos, "<f4"), np.asarray(acc.idx, "<u4")
     data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
-            + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes())
+            + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes() + b"LOOK" + bytes([card.palette]))
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
     return path.stem, len(p), len(ix), names
 
@@ -274,10 +275,9 @@ def main():
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 12) as ex:
         for name, nv, ni, marks in ex.map(build_tile, files):
             built += marks
+            tv += max(nv, 0)
             if nv < 0:
                 skipped.append(name)
-            else:
-                tv += nv
     lit = obstacle_lights.write(AIP_REF, DST, Heights, c.TILE_SIZE, c.OUT / "obstacles.json")
     print("obstacle lights", {k: len(v) for k, v in lit.items()})
     missed = [m.name for m in BL.load() if m.name not in built]

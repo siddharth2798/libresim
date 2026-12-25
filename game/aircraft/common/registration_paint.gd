@@ -20,6 +20,7 @@ extends RefCounted
 
 const FONT_PX := 200
 const ABORTED := &"registration_aborted"  # host meta: it left the tree during a glyph render
+const CONTRAST := 0.5  # least difference in luminance between the number and the paint
 const SHEAR := 0.22  # synthetic italic (x += SHEAR * y) when the font has no italic of its own
 
 static var _cache := {}  # "<aircraft id>|<TEXT>[|<atlas>]" -> ImageTexture (registration only; PaintPipeline has its own cache)
@@ -176,12 +177,28 @@ static func glyph_set(host: Node, text: String, steps: Array, glyphs: Dictionary
 
 ## The registration on an image: every old number wiped first, then every new one stamped (the wipe reads the rows and columns
 ## around the number, so whatever was painted on the image before, such as the livery, carries through). No mipmaps here.
-static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary) -> void:
+## `wiped`: the old numbers are gone already (art over the region wiped them). `painted`: the pilot chose the colours, so the
+## number changes to white or dark where its own colour would not be read.
+static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary, wiped := false, painted := false) -> void:
 	for s in steps:
-		erase(img, s.erase, s.erase_axis)
+		if not wiped:
+			erase(img, s.erase, s.erase_axis)
 	for s in steps:
 		var g := turned(glyphs[s.italic], int(s.get("rotate", 0)))
-		stamp(img, g, fit(s.box, s.align, g.get_size()), s.color)
+		var where := fit(s.box, s.align, g.get_size())
+		stamp(img, g, where, readable(img, where, s.color) if painted else s.color)
+
+
+## `color` when it stands out from the paint under the number, else white on dark paint and near-black on light paint.
+static func readable(img: Image, r: Rect2i, color: Color) -> Color:
+	var sum := 0.0
+	for i in 32:
+		var p := r.position + Vector2i(r.size.x * (i % 8) / 8, r.size.y * (i / 8) / 4)
+		sum += LiveryRecolor.luma(img.get_pixelv(p.clamp(Vector2i.ZERO, img.get_size() - Vector2i.ONE)))
+	var under := sum / 32.0
+	if absf(under - LiveryRecolor.luma(color)) >= CONTRAST:
+		return color
+	return Color(0.96, 0.96, 0.96) if under < 0.55 else Color(0.08, 0.1, 0.14)
 
 
 ## White text on transparent, cropped to the glyphs, drawn once with the engine's default font

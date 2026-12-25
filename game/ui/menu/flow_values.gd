@@ -127,6 +127,9 @@ static func _paint(s: Dictionary, short: bool) -> String:
 		return "No paint" if short else "Nothing to paint"
 	if not _paint_custom(s):
 		return "Factory"
+	var design := LiveryReady.name_of(id, Livery.entry(s.get("livery"), id))
+	if design != "":
+		return design + (", stickers" if _has_stickers(s) else "")
 	var colors := Livery.colors_of(lv, Livery.entry(s.get("livery"), id))
 	var n := 0
 	for r in lv.regions:
@@ -149,7 +152,7 @@ static func _paint_custom(s: Dictionary) -> bool:
 	if lv.regions.is_empty() and lv.stickers.is_empty():
 		return false
 	var e := Livery.entry(s.get("livery"), id)
-	return not Livery.is_identity(lv, Livery.colors_of(lv, e)) or _has_stickers(s)
+	return e.has("ready") or not Livery.is_identity(lv, Livery.colors_of(lv, e)) or _has_stickers(s)
 
 
 static func _has_stickers(s: Dictionary) -> bool:

@@ -23,6 +23,7 @@ import numpy as np
 import check_requirements as cr
 import code_hash
 import common as c
+import osm_regions as R
 
 STAMPS = c.ROOT / "data" / ".stamps"
 REGION_FILES = sorted((c.ROOT / "tools" / "regions").glob("*.json"))  # what the OSM extracts are cut to
@@ -102,8 +103,10 @@ class Made:
         return gone
 
 
-def extract_is_current(name, script, dst, sources):
-    """For one kept file made from big sources (the ways of the OSM extract): (is it current, call this when it is written)."""
+def extract_is_current(name, script, dst):
+    """For one kept file read from the OSM extracts (osm_regions.iter_osm): (is it current, call this when it is written).
+    It is made from every extract iter_osm may read, a far region's own one too, whether or not that is fetched yet: until
+    2026-12-25 the callers named the files and left those out, so Ladakh came out without roads."""
     made = Made(name, script)
-    now = fingerprint(files(sources))
+    now = fingerprint(files(R.PBFS + R.REGION_PBFS + REGION_FILES))
     return unchanged(made.before(dst.name), now, dst), lambda: made.done({dst.name: (now, True)})

@@ -6,7 +6,8 @@ Per vertex: position, CUSTOM0 = (roof rgb from imagery, style), CUSTOM1 = (heigh
            window style and so on (places of worship: religion x 8 + hash, B4).
   height = wall height incl. parapet in cm (16 bit); the shader lays floors out from the ground.
            BLD3: the low 4 bits hold the building class (building/classes.py, 0 = unclassified); BLD4 also
-           the look region in bits 4-5 (0 city, 1 Konkan, 2 Kerala), so the shader reads the height in
+           the B4 colour set in bits 4-5 (0 city, 1 Konkan, 2 Kerala; only games before the regional looks
+           read it, newer ones take the look from the file's LOOK trailer), so the shader reads the height in
            64 cm steps (+32 cm, off by at most 32 cm); class = byte 0 & 15 on every vertex.
   band   = 0..200 across a roof's parapet strip (0 outer edge, 200 inside), 250 rooftop box, 253 water tank;
            on pitched roof and dome vertices (roof type 1) the roof material: kind x 40 (building/roofs.py:

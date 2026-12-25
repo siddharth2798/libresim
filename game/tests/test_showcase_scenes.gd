@@ -6,6 +6,8 @@ extends RefCounted
 
 const Showcase := preload("res://tests/debug_showcase.gd")
 const Aim := preload("res://tests/showcase_camera.gd")
+const Film := preload("res://tests/showcase_film.gd")
+const FilmScenes := preload("res://tests/showcase_film_scenes.gd")
 
 
 func test_every_scene_camera_is_finite_and_above_ground() -> String:
@@ -37,6 +39,35 @@ func test_scene_check_catches_bad_cameras() -> String:
 		if Aim.def_error(d) == "":
 			return "accepted %s" % d
 	return "" if Aim.def_error({"setup": {"start": "air", "air_ft": 450.0}, "cam": [-22.0, -9.0, 5.0], "aim": [60.0, 0.0, -8.0], "fov": 62.0}) == "" else "refused low_ground's camera"
+
+
+## The loader films near Kochi, 950 km from the origin: the camera once sat on a 6 cm grid (a Vector3 of world metres) and
+## the picture hopped several pixels every few frames. Now each step of a slow drift is the same size.
+func test_the_film_camera_moves_evenly_at_kochi() -> String:
+	var old := FloatingOrigin.origin
+	FloatingOrigin.set_origin(Vector2(330000.0, -950000.0))
+	var pose := Transform3D(Basis(), FloatingOrigin.to_render_d(330812.337, -950431.771, 9.4))
+	FloatingOrigin.set_origin(old)
+	var was := Film.view(pose, 8.0, [8.0, 9.5, 2.1], [0.0, 0.0, 1.7]).origin
+	for i in range(1, 50):
+		var at := Film.view(pose, 8.0, [8.0 + 0.017 * i, 9.5, 2.1], [0.0, 0.0, 1.7]).origin
+		if absf(at.distance_to(was) - 0.017) > 0.001:
+			return "step %d is %.4f m, not 0.017" % [i, at.distance_to(was)]
+		was = at
+	var v := Film.view(Transform3D(), NAN, [10.0, 0.0, 0.0], [0.0, 0.0, 0.0])
+	return "" if (-v.basis.z).is_equal_approx(Vector3(0.0, 0.0, 1.0)) and v.origin.is_equal_approx(Vector3(0.0, 0.0, -10.0)) else "ahead of the nose, looking back: %s" % v
+
+
+func test_every_film_is_shot_without_blur() -> String:
+	var films := FilmScenes.scenes()
+	for a in LoaderFilm.FILMED:
+		for p in LoaderFilm.PLACES:
+			var d: Dictionary = films.get("film_%s_%s" % [a, p], {})
+			if not d.has("cam_end") or not d.has("aim_end"):
+				return "film_%s_%s has no camera move" % [a, p]
+			if d.get("options", {}).get("motion_blur", true) or d.options.get("depth_of_field", true):
+				return "film_%s_%s is shot with motion blur or depth of field" % [a, p]
+	return ""
 
 
 func test_screenshot_check_refuses_unplaced_camera() -> String:

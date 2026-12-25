@@ -1,14 +1,18 @@
 extends VBoxContainer
-## One block per sticker slot. The picture shows in a thumbnail at once, and scale, slide and mirror
-## edit the same fields the aircraft is painted with. The mirror toggle is a checkbox, not a filled bar.
+## One block per picture slot. The picture shows in a thumbnail at once, and cover, scale, slide and mirror
+## edit the same fields the aircraft is painted with. "Cover the whole side" paints the picture over the region
+## (livery_art.gd), otherwise it is a badge in a box. The mirror toggle is a checkbox, not a filled bar.
 
 signal edited(key: String, fields: Dictionary)
 signal load_asked(key: String)
+signal redraw  # the sliders of a slot changed their range
 
 var _guard := false
+var _can_cover := false
 
 
-func bind(slots: Array, placed: Dictionary) -> void:
+func bind(slots: Array, placed: Dictionary, can_cover := false) -> void:
+	_can_cover = can_cover
 	_guard = true
 	for c in get_children():
 		# A button in this list may be the one emitting right now (Remove -> edited -> bind),
@@ -52,19 +56,29 @@ func _block(slot: Dictionary, cur: Variant) -> Control:
 	remove.pressed.connect(func(): edited.emit(str(slot.key), {}))
 	row.add_child(remove)
 	if not has:
-		col.add_child(MenuTheme.note("PNG, JPG or WebP, up to 4 MB. It appears on the aircraft as you place it."))
+		col.add_child(MenuTheme.note("PNG, JPG or WebP, up to 20 MB. A photo can cover the whole region."))
 		return card
+	var fill := _can_cover and LiveryArt.covers(st)
+	var lo := 1.0 if fill else 0.25
+	var hi := LiveryArt.ZOOM_MAX if fill else 1.0
 	var fields := {
 		"image": str(st.image),
-		"scale": clampf(float(st.get("scale", 1.0)), 0.25, 1.0),
+		"scale": clampf(float(st.get("scale", 1.0)), lo, hi),
 		"dx": clampf(float(st.get("dx", 0.0)), -1.0, 1.0),
 		"dy": clampf(float(st.get("dy", 0.0)), -1.0, 1.0),
 		"mirror": bool(st.get("mirror", true)),
 	}
+	if fill:
+		fields["fit"] = LiveryArt.FILL
 	var key := str(slot.key)
-	card.add_child(_slider("Size", 0.25, 1.0, fields.scale, "scale", _apply.bind(key, fields, "scale")))
+	if _can_cover:
+		var cover := _check("Cover the whole %s" % ("fin" if key == "fin" else "side"), fill)
+		cover.name = "Cover"
+		cover.toggled.connect(_set_cover.bind(key, fields))
+		card.add_child(cover)
+	card.add_child(_slider("Size", lo, hi, fields.scale, "scale", _apply.bind(key, fields, "scale")))
 	card.add_child(_slider("Sideways", -1.0, 1.0, fields.dx, "dx", _apply.bind(key, fields, "dx")))
-	card.add_child(_slider("Up", -1.0, 1.0, fields.dy, "dy", _apply.bind(key, fields, "dy")))
+	card.add_child(_slider("Up", -1.0, 1.0, -fields.dy, "dy", func(v: float) -> void: _apply(-v, key, fields, "dy")))
 	if slot.has("mirror_box"):
 		var mirror := _check("Also on the other side", fields.mirror)
 		mirror.toggled.connect(_set_mirror.bind(key, fields))
@@ -128,6 +142,19 @@ func _apply(value: float, key: String, fields: Dictionary, field: String) -> voi
 	_send(key, fields)
 
 
+## A badge and a covering picture have different sizes, so the size and place start over; the page redraws the sliders.
+func _set_cover(on: bool, key: String, fields: Dictionary) -> void:
+	fields.scale = 1.0
+	fields.dx = 0.0
+	fields.dy = 0.0
+	if on:
+		fields["fit"] = LiveryArt.FILL
+	else:
+		fields.erase("fit")
+	_send(key, fields)
+	redraw.emit()
+
+
 func _set_mirror(on: bool, key: String, fields: Dictionary) -> void:
 	fields.mirror = on
 	_send(key, fields)
@@ -152,7 +179,7 @@ func _slider(label: String, lo: float, hi: float, value: float, field: String, o
 	num.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	num.add_theme_color_override("font_color", MenuTheme.DIM)
 	var show := func(v: float) -> void:
-		num.text = "%d%%" % int(round(v * 100.0)) if field == "scale" else "%+.1f" % v
+		num.text = "%d%%" % int(round(v * 100.0)) if field == "scale" else ("%+.1f" % v if absf(v) > 0.049 else "0")
 	show.call(value)
 	sl.value_changed.connect(func(v: float) -> void:
 		show.call(v)

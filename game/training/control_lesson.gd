@@ -4,10 +4,10 @@ extends Node
 ## the sky (HeldAircraft) and the pilot learns one control at a time. Moving a control shows the part, the air, the push and
 ## what the aircraft does; moving another control switches to it. A direction is ticked off when the pilot holds it for
 ## ControlHold.HOLD_S without a break, from any device (ControlHand.holding()); when every direction is, the control is done,
-## the card says what it is for and Next control lights up. Nothing moves on by itself. Who moves the controls is in
+## the bar says what it is for and Next lights up. Nothing moves on by itself; Skip leaves one for later. Who moves the controls is in
 ## ControlHand, what was done in ControlChecks, which device's moves the lesson shows in ControlDevice (found again on every
 ## joypad (dis)connection), the picture in ControlPicture, the panels in ControlLessonUi, the end in ControlResult.
-## Keys: Enter = Next control (once done); Space = Show me; the flight controls as bound. While it runs, the camera rig's own
+## Keys: Enter = Next (once done); Space = Show me; the flight controls as bound. While it runs, the camera rig's own
 ## code, the flight data and the 2D panel are off; leaving the lesson always loads a scene, so nothing is put back.
 
 var session: TrainingSession
@@ -41,6 +41,7 @@ func restart() -> void:
 	if ui == null:
 		_build(session.get_parent())
 	checks.tried.clear()
+	ui.restart()
 	held = HeldAircraft.new(checks.data.get("tilt", {}))
 	held.begin(fdm_node)
 	fdm_node.held = held
@@ -96,7 +97,7 @@ func pads_changed() -> void:
 		else:
 			ui.close_notice()
 	elif cur == "":
-		ui.list.show_device(device)
+		_show_device()
 
 
 ## A pick from the Change menu or the notice's Use keyboard instead.
@@ -107,11 +108,7 @@ func choose_device(what: String) -> void:
 
 
 func _show_device() -> void:
-	ui.list.show_device(device)
-	if cur != "":
-		var c := checks.control(cur)
-		ui.card.show_control(c, hand.keys, device)
-		ui.pad.show_control(device, c, hand.keys)
+	ui.show_device(device, checks.control(cur), hand.keys)
 
 
 ## Practise control `id`; it shows itself once, unless the pilot's hand is on it already (`moved`).
@@ -123,15 +120,16 @@ func learn(id: String, moved := false) -> void:
 	var c := checks.control(id)
 	hand.take(c, moved)
 	picture.show_control(c)
+	ui.card.begin()
 	_show_device()
 	ui.refresh(id)
 	if not moved:
 		hand.show_me()
 
 
-## Next control, once this one is done: the next one not done yet, or the result when it was the last.
+## The next control not done yet (Next, or Skip before this one is done), or the result when no other one is open.
 func next() -> void:
-	if mode != "learn" or not checks.is_tried(cur):
+	if mode != "learn":
 		return
 	var n := checks.next_open(cur)
 	if n == "":
@@ -202,7 +200,7 @@ func _process(dt: float) -> void:
 	hand.step(dt)
 	if mode == "learn":
 		_learn_step(dt)
-	picture.update(dt, held, hand.dir, down, mode == "result")
+	picture.update(dt, held, hand.dir, mode == "result")
 
 
 func _input(e: InputEvent) -> void:
@@ -225,3 +223,4 @@ func _unhandled_input(e: InputEvent) -> void:
 		_drag = e.pressed
 	elif e is InputEventMouseMotion and _drag:
 		picture.view.drag(e.relative)
+		ui.dragged(e.relative.length())
