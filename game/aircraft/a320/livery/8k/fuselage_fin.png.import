@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7intbs7g5eh8"
+path="res://.godot/imported/fuselage_fin.png-96f985928ecc85ad19159176ccaddc95.image"
+
+[deps]
+
+source_file="res://aircraft/a320/livery/8k/fuselage_fin.png"
+dest_files=["res://.godot/imported/fuselage_fin.png-96f985928ecc85ad19159176ccaddc95.image"]
+
+[params]
+

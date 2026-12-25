@@ -1,5 +1,5 @@
 extends RefCounted
-## One engine out on the A320 with the thrust line at the model's engines (config.json engines pos_m, y +-5.63 m;
+## One engine out on the A320 with the thrust line at the model's engines (config.json engines pos_m, y +-5.755 m;
 ## JSBSim's upstream FDE had y +-2.8775 m) and the rudder terms of aero.json x RUDDER_K (docs/A320-STATUS.md): the
 ## rudder (pilot pedal holding zero sideslip, the FBW law and its yaw damper in normal law) must hold the aircraft
 ## at V2 after an engine failure and in a one-engine go-around from the approach, with pedal to spare. Each case is
@@ -121,11 +121,11 @@ func _check(r: Dictionary) -> String:
 ## Engine failure at V2 + 5 kt (70 t, CONF 1+F, gear up, 1,500 ft).
 func test_a320_engine_out_at_v2() -> String:
 	var up := _engine_out([], 70000.0, 150.0, 1500.0, 2, 18.0, 10.0, false, 30.0, _upstream_def())
-	var arm := _engine_out([5.62977, -2.26943], 70000.0, 150.0, 1500.0, 2, 18.0, 10.0, false, 30.0, _arm_only_def())
+	var arm := _engine_out([5.755, -2.26943], 70000.0, 150.0, 1500.0, 2, 18.0, 10.0, false, 30.0, _arm_only_def())
 	var now := _engine_out([], 70000.0, 150.0, 1500.0, 2, 18.0, 10.0, false)
 	print("    V2 engine out, upstream data (y 2.88 m)   " + _line("", up))
-	print("    V2 engine out, y 5.63 m, upstream rudder  " + _line("", arm))
-	print("    V2 engine out, y 5.63 m, rudder x%.0f      " % RUDDER_K + _line("", now))
+	print("    V2 engine out, y 5.755 m, upstream rudder  " + _line("", arm))
+	print("    V2 engine out, y 5.755 m, rudder x%.0f      " % RUDDER_K + _line("", now))
 	return _check(now)
 
 

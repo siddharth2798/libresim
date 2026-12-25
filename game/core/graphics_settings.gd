@@ -17,7 +17,8 @@ extends Node
 ## apron floodlights, world/apron_lamps.gd; Mobile lights a mesh with 8 spots, so Mobile is held to 4),
 ## apron_shadows (how many of them cast shadows, Forward+ only), vfog (volumetric fog level 0..3, Forward+ only,
 ## world/vfog_rules.gd), post_aa (edge filter when neither TAA nor FSR2 runs, core/screen_aa.gd), finish (aircraft paint
-## 0 plain, 1 clearcoat + weathering, 2 glossy clearcoat; aircraft/common/finish_tiers.gd).
+## 0 plain, 1 clearcoat + weathering, 2 glossy clearcoat; aircraft/common/finish_tiers.gd),
+## aircraft_tex (what "Aircraft textures" Auto means here: 8K, or Standard without the key; aircraft/common/paint_hd.gd).
 const PRESETS := {
 	"low": {"renderer": "mobile", "scale": 0.7, "fsr": true, "msaa": 0, "post_aa": "smaa", "shadow": 0.0, "pssm": 0,
 		"atlas": 2048, "soft": 1, "pos_soft": 1, "glow": false, "lod_k": 1.2, "bld": 4000.0, "trees": 1200.0,
@@ -34,11 +35,11 @@ const PRESETS := {
 	"ultra": {"renderer": "forward_plus", "scale": 1.0, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 4000.0, "pssm": 2,
 		"atlas": 8192, "soft": 4, "pos_soft": 3, "glow": true, "lod_k": 2.0, "bld": 12000.0, "trees": 3000.0,
 		"tree_density": 1.2, "tree_lod": 150.0, "clouds": 40, "cloud_light": 3, "cloud_detail_3d": true, "cloud_adaptive": false, "cloud_towers": 20, "wisps": 120, "rain": 8000,
-		"ssao": true, "ssil": false, "ssr": 48, "taa": true, "ae": true, "real_lights": 16, "apron_shadows": 1, "vfog": 2, "finish": 2},
+		"ssao": true, "ssil": false, "ssr": 48, "taa": true, "ae": true, "real_lights": 16, "apron_shadows": 1, "vfog": 2, "finish": 2, "aircraft_tex": "8K"},
 	"max": {"renderer": "forward_plus", "scale": 1.25, "fsr": false, "msaa": 2, "post_aa": "smaa", "shadow": 6000.0, "pssm": 2,
 		"atlas": 8192, "soft": 5, "pos_soft": 4, "glow": true, "lod_k": 2.4, "bld": 16000.0, "trees": 4000.0,
 		"tree_density": 1.4, "tree_lod": 250.0, "clouds": 64, "cloud_light": 4, "cloud_detail_3d": true, "cloud_adaptive": false, "cloud_towers": 24, "wisps": 160, "rain": 10000,
-		"ssao": true, "ssil": true, "ssr": 64, "taa": true, "ae": true, "real_lights": 24, "apron_shadows": 2, "cloud_dist": 60000.0, "vfog": 3, "finish": 2},
+		"ssao": true, "ssil": true, "ssr": 64, "taa": true, "ae": true, "real_lights": 24, "apron_shadows": 2, "cloud_dist": 60000.0, "vfog": 3, "finish": 2, "aircraft_tex": "8K"},
 }
 const ORDER := ["low", "medium", "high", "ultra", "max"]
 const SPLIT1 := 0.03  # world/flight.tscn Sun: the first split's share of the shadow distance

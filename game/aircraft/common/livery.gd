@@ -14,7 +14,7 @@ extends RefCounted
 
 const GAIN_MAX := LiveryRecolor.GAIN_MAX
 const MAX_SLOTS := 4  # regions per atlas the shader takes in one pass (livery.gdshader)
-const KEY_VERSION := 2  # bump when masks or the rule change: old cached textures are then not reused
+const KEY_VERSION := 3  # bump when masks or the rule change: old cached textures are then not reused
 
 
 ## The tolerant parse of the "livery" section: {"atlases": {id: texture}, "regions": [{key, label, default: Color,

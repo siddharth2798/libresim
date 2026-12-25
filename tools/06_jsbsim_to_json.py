@@ -105,10 +105,13 @@ SPECS = {
                          "static_friction": 0.8, "dynamic_friction": 0.5, "pos_m": [-1.1393, -3.795, -4.35908]},
             "RIGHT_MLG": {"damping_n_s_per_m": 10000.0, "damping_quad_n_s2_per_m2": 60000.0,
                           "static_friction": 0.8, "dynamic_friction": 0.5, "pos_m": [-1.1393, 3.795, -4.35908]},
+            "ENG_1": {"pos_m": [-5.35132, -5.755, -3.2689]},
+            "ENG_2": {"pos_m": [-5.35132, 5.755, -3.2689]},
         },
         # Deviation (docs/A320-STATUS.md): upstream puts the thrusters at y +-2.8775, z -1.048 m; the
-        # model's fans (models/exterior_pivots.json fan_L / fan_R) are at y +-5.63, z -2.269. Thrust acts there.
-        "thrust_pos_m": [[-5.34904, -5.62977, -2.26943], [-5.34904, 5.62977, -2.26943]],
+        # model's fans (models/exterior_pivots.json fan_L / fan_R) are at y +-5.755 (EASA: 11.51 m between the axes),
+        # z -2.26. Thrust acts there; the nacelle contacts ENG_1 / ENG_2 move with it.
+        "thrust_pos_m": [[-5.34904, -5.755, -2.26943], [-5.34904, 5.755, -2.26943]],
         # Not in the upstream FDM (its reverser pushes as hard at a standstill as at 100 kt: full reverse drove the aircraft
         # backwards past 100 kt), merged into every engine: the share of the reverse thrust that still pushes on the ground
         # over forward ground speed (m/s; fdm/powerplant.gd reverse_share): full from 60 kt, falling as the reversed flow

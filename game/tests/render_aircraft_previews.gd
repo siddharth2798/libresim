@@ -41,6 +41,7 @@ func _render(def: AircraftDef, out_dir: String) -> void:
 	root.add_child(model)
 	AircraftModel.fix_glass(model, false)
 	AircraftModel.matte_tyres(model)
+	MaterialFinish.stamp_surfaces(model, def.id, true)  # the paint's gloss, and the airliner's signs
 	var box := _bounds(model)
 	var centre := box.get_center()
 	var radius := box.size.length() * 0.5

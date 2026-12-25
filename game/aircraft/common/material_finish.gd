@@ -84,10 +84,10 @@ static func bind_maps(mat: BaseMaterial3D, tex: Texture2D = null, exterior: bool
 	mat.normal_texture = nrm
 	mat.normal_scale = float(spec.scale)
 
-## <stem>_rm.png (R roughness, G metal; tools/a320_rough_metal.py) when it is in the repo: the map holds the absolute values,
+## <stem>_rm.png (R roughness, G metal; tools/a320_surface_maps.py, in the strength the player chose: FinishDetail) when it is in the repo: the map holds the absolute values,
 ## so the material's numbers become 1.0 multipliers.
 static func _bind_scalar_maps(mat: BaseMaterial3D, stem: String) -> void:
-	var rm := _load_tex(_MODEL + stem + "_rm.png") if stem != "" else null
+	var rm := _load_tex(FinishDetail.rm_path(stem)) if stem != "" else null
 	if rm == null:
 		return
 	mat.roughness_texture = rm
@@ -98,9 +98,7 @@ static func _bind_scalar_maps(mat: BaseMaterial3D, stem: String) -> void:
 	mat.metallic = 1.0
 
 static func _load_tex(path: String) -> Texture2D:
-	if path == "" or not ResourceLoader.exists(path):
-		return null
-	return load(path) as Texture2D
+	return FinishMaps.of(path)
 
 static func restamp(mat: BaseMaterial3D) -> void:
 	if mat == null or mat.resource_name == "wheel_mat":
@@ -134,6 +132,9 @@ static func stamp_surfaces(root: Node, aircraft_id: String, exterior: bool) -> v
 				if not made.has("a320_fan"):
 					made["a320_fan"] = _fan_blade(mi as MeshInstance3D, i)
 				(mi as MeshInstance3D).set_surface_override_material(i, made["a320_fan"])
+				continue
+			if src_name == FinishDetail.DECALS:
+				FinishDetail.dress(mi as MeshInstance3D, i)
 				continue
 			if not _wants(src_name, spec, exterior):
 				continue
@@ -201,7 +202,7 @@ static func _cabin_glass(mat: BaseMaterial3D) -> void:
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mat.emission = CABIN_COLOR
 	mat.emission_enabled = false
-	mat.emission_energy_multiplier = 0.0
+	FinishDetail.shades(mat)
 	if mat.next_pass == null:
 		var drops := ShaderMaterial.new()
 		drops.shader = RAIN
@@ -212,6 +213,7 @@ static func _weather_mat() -> ShaderMaterial:
 		_weather = ShaderMaterial.new()
 		_weather.shader = WEATHER
 		_weather.set_shader_parameter("amount", 0.0)
+		FinishDetail.push(_weather)
 	return _weather
 
 static func _glow_now() -> float:
@@ -223,12 +225,15 @@ static func _glow_now() -> float:
 
 func follow(glb: Node, cg: Vector3, def: AircraftDef) -> void:
 	_glb = glb
+	_def = def
 	_cg = cg
 	_model = get_parent() as Node3D
 	_weather_mat()  # made even on Low, so a preset raised in flight finds the exhausts bound
 	FinishTiers.bind_exhaust(_weather, def)
 	_weather.set_shader_parameter("cg", cg)
 	_weather.set_shader_parameter("amount", 1.0)
+	FinishDetail.push(_weather)
+	add_to_group(&"aircraft_finish")
 	_push_frame()
 	_paint_glass(_glow_now() * CABIN_GLOW_MAX)
 	_tier = FinishTiers.level()
@@ -236,11 +241,19 @@ func follow(glb: Node, cg: Vector3, def: AircraftDef) -> void:
 	if g != null and g.has_signal("changed"):
 		g.changed.connect(_on_preset)
 
+## The player changed the strength of the surface detail or the wear (FinishDetail.changed).
+func refresh() -> void:
+	if _glb != null:
+		FinishTiers.retier(_glb, _tier)
+		FinishDetail.push(_weather)
+		PaintHd.on_preset(self, _glb, _def)
+
 func _on_preset(_p: String) -> void:
 	var t := FinishTiers.level()
 	if t != _tier and _glb != null:
 		_tier = t
 		FinishTiers.retier(_glb, t)
+	PaintHd.on_preset(self, _glb, _def)
 
 func _process(_dt: float) -> void:
 	var e := _glow_now() * CABIN_GLOW_MAX
@@ -278,6 +291,7 @@ func _paint_glass(energy: float) -> void:
 			live.emission_energy_multiplier = energy
 
 var _glb: Node
+var _def: AircraftDef
 var _model: Node3D
 var _cg := Vector3.ZERO
 var _glow := -1.0

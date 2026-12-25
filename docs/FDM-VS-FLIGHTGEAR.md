@@ -159,7 +159,7 @@ Where `config.json` applies each engine's thrust compared with the engine on the
 
 | Aircraft | JSBSim thruster | Model | Now in config.json |
 |---|---|---|---|
-| A320 | [-5.349, +-2.8775, -1.048] | fan centres [-6.668, +-5.630, -2.269] (`exterior_pivots.json` fan_L / fan_R) | [-5.349, +-5.630, -2.269]: **deliberate deviation** |
+| A320 | [-5.349, +-2.8775, -1.048] | fan centres [-6.668, +-5.755, -2.269] (`exterior_pivots.json` fan_L / fan_R) | [-5.349, +-5.755, -2.269]: **deliberate deviation** |
 | C172 | [-0.958, 0, 0.676] (the same point as JSBSim's NOSE_SKID contact) | propeller hub [-0.879, 0.001, 0.926] (`prop` pivot + VRP, = `damage.prop_hubs_m`) | unchanged |
 
 - **A320:** the thrust now acts on the engines' centrelines. This doubles the engine-out yaw moment, and JSBSim's rudder could not hold it, so its three rudder terms are x3 as well. Numbers, reasons and effects: `docs/A320-STATUS.md` (FDM, "Deliberate deviation") and `tests/test_a320_engine_out.gd`. The JSBSim oracle runs keep the upstream data.

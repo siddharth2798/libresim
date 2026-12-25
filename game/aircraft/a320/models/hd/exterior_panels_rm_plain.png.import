@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bo1xr6p6vcqp4"
+path="res://.godot/imported/exterior_panels_rm_plain.png-6f9bfc8b1ee6e52da3ede95e7f2e91aa.image"
+
+[deps]
+
+source_file="res://aircraft/a320/models/hd/exterior_panels_rm_plain.png"
+dest_files=["res://.godot/imported/exterior_panels_rm_plain.png-6f9bfc8b1ee6e52da3ede95e7f2e91aa.image"]
+
+[params]
+

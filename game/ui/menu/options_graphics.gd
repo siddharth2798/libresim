@@ -11,12 +11,17 @@ const PRESET_NOTES := {
 	"low": "Mobile renderer. 70 % render scale, SMAA edge smoothing, no shadows, short scenery range. For integrated graphics.",
 	"medium": "Mobile renderer. 85 % render scale, MSAA 2x + SMAA, shadows to 700 m, medium scenery range.",
 	"high": "Forward+ renderer: ambient occlusion, more apron lights. Full resolution, MSAA 2x + SMAA, shadows to 1.8 km, long scenery range.",
-	"ultra": "Forward+: ambient occlusion, screen-space reflections on water and wet runways, TAA. MSAA 4x, shadows to 4 km, denser trees and buildings, more cloud steps.",
+	"ultra": "Forward+: ambient occlusion, screen-space reflections on water and wet runways, TAA. MSAA 4x, shadows to 4 km, denser trees and buildings, more cloud steps, 8K airliner paint.",
 	"max": "Everything in Ultra plus indirect light (SSIL), 125 % supersampling, shadows to 6 km, 16 km buildings, the finest clouds. For a strong dedicated GPU.",
 }
 const RESTART_NOTE := "Restart libresim to apply: the next start uses the %s renderer."
 const RENDERERS := {"Mobile": "mobile", "Forward+": "forward_plus"}
 const EDGE_TIP := "Smooths jagged edges after the picture is drawn. Auto uses the preset's choice (SMAA: sharp, slightly slower than FXAA). Not used while TAA or FSR upscaling runs (Ultra, Max, or a render resolution below 100 % on Forward+): they already smooth edges."
+const PAINT_ROWS := [
+	["Aircraft textures", "aircraft_textures", "Airliner (A320): how sharp the paint is close up. High: engines, landing gear and gloss at 4K. 8K: also the whole fuselage, wings and tail. Auto: 8K on Ultra and Max, Standard below. 8K needs up to 340 MB more video memory than Standard. The Compatibility renderer always uses Standard."],
+	["Surface detail", "aircraft_detail", "Airliner (A320): how much the gloss differs from panel to panel, and how clearly rivets show up close. Rivets need Medium or higher."],
+	["Wear and dirt", "aircraft_wear", "Airliner (A320): streaks, exhaust soot, belly grime and worn leading edges. Needs Medium or higher."],
+]
 
 var restart_note: Label
 var advice_note: Label  # the preset is designed for the other renderer (Graphics.renderer_note)
@@ -79,6 +84,11 @@ func _ready() -> void:
 	advice_note = MenuTheme.note("")
 	add_child(advice_note)
 	_refresh_restart()
+	add_child(MenuTheme.heading("Aircraft paint"))
+	for r in PAINT_ROWS:
+		add_child(OptionRows.choice(r[0], r[1], func(_x):
+			FinishDetail.changed(get_tree())
+			changed.emit(), r[2]))
 	add_child(MenuTheme.heading("Post effects"))
 	var fx := PostFxToggles.new()
 	fx.cols = 2

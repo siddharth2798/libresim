@@ -9,6 +9,7 @@ extends RefCounted
 ## are outside every livery mask and the wipe reads the recoloured rows; mipmaps last so no level shows the old paint.
 ## Cache key: aircraft | TEXT | atlas | livery key of the regions on that atlas (Livery.cache_key). Nothing to do (factory
 ## colours and no registration, or the number is baked in, RegistrationPaint.is_baked) = no override.
+## With "Aircraft textures" High or 8K the plan is changed to the big sheets of the aircraft, where it has them (paint_hd.gd).
 ## While atlases paint (a frame or two the first time) the exterior is hidden. A headless run does not paint; a renderer
 ## with no pixels, or a timeout, shows the factory look.
 
@@ -73,11 +74,14 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 
 ## Called from AircraftModel.build() once the exterior glb is in the tree. Cached atlases are swapped in at once (this returns
 ## without waiting); otherwise it awaits the GPU frames, with the exterior hidden meanwhile.
-static func apply(host: Node, glb_root: Node, def: AircraftDef) -> void:
+static func apply(host: Node, glb_root: Node, def: AircraftDef, hide := true) -> void:
 	MaterialFinish.stamp_surfaces(glb_root, def.id, true)  # roughness / metal before the albedo copy (restamp repeats it on the copy)
 	var text := RegistrationPaint.text_for(def.section("registration"))
 	var todo := []
-	for a in plan(def, text, Livery.entry(Session.setup.get("livery"), def.id)):
+	var hd := PaintHd.level()
+	glb_root.set_meta(&"paint_hd", hd)
+	var jobs := plan(def, text, Livery.entry(Session.setup.get("livery"), def.id))
+	for a in PaintHd.upgrade(def, jobs, PaintHd.offers(def, hd)) if hd > 0 else jobs:
 		if _cache.has(a.key):
 			override(glb_root, a.path, _cache[a.key])
 		else:
@@ -87,7 +91,7 @@ static func apply(host: Node, glb_root: Node, def: AircraftDef) -> void:
 	if DisplayServer.get_name() == "headless" and not test_compose.is_valid():
 		return  # no renderer: no frame is ever drawn to wait for, the model keeps the factory look (and is never hidden)
 	var root := glb_root as Node3D
-	if root != null:
+	if root != null and hide:
 		root.visible = false
 		if host.is_inside_tree():
 			host.get_tree().create_timer(WATCHDOG_S).timeout.connect(_show.bind(root))
@@ -98,6 +102,8 @@ static func apply(host: Node, glb_root: Node, def: AircraftDef) -> void:
 		var tex: Texture2D = await build(host, def, a, text, glyphs)
 		if tex == null:
 			continue  # nothing could be drawn: that atlas keeps the factory look
+		if is_instance_valid(glb_root) and glb_root.get_meta(&"paint_hd") != hd:
+			break  # the sheet size changed meanwhile: a newer pass paints
 		_remember(a.key, tex)
 		if is_instance_valid(glb_root):
 			override(glb_root, a.path, tex)
@@ -111,9 +117,20 @@ static func _show(root: Variant) -> void:
 
 static func _remember(key: String, tex: Texture2D) -> void:
 	_cache.erase(key)
+	for k in _cache.keys():
+		if str(k).ends_with(PaintHd.SUFFIX) and key.ends_with(PaintHd.SUFFIX) and str(k).split("|")[2] == key.split("|")[2]:
+			_cache.erase(k)  # one big sheet of an atlas at a time (85 MB at 8192 px)
 	_cache[key] = tex
 	while _cache.size() > MAX_CACHE:
 		_cache.erase(_cache.keys()[0])
+
+
+## Forgets the big sheets of `def` but those of the atlases `kept`: the setting went down.
+static func drop_big(def: AircraftDef, kept: Array) -> void:
+	var files := kept.map(func(id): return Livery.of(def).atlases.get(id, ""))
+	for k: String in _cache.keys():
+		if k.ends_with(PaintHd.SUFFIX) and k.begins_with(def.id + "|") and not files.has(k.split("|")[2]):
+			_cache.erase(k)
 
 
 ## One atlas through the pipeline (an entry of plan): the finished texture, or null when nothing could be drawn (no pixels from the
@@ -122,9 +139,12 @@ static func build(host: Node, def: AircraftDef, a: Dictionary, text: String, gly
 	var atlas := load(a.path) as Texture2D if ResourceLoader.exists(a.path) else null
 	if atlas == null:
 		return null
+	var hd: Dictionary = a.get("hd", {})
 	var img: Image = null
 	if a.livery:
 		img = await _compose(host, def, a, atlas)
+	if img == null and not hd.is_empty():
+		img = (await PaintHd.fetch(host, hd))[0]
 	var wiped: bool = img != null and not a.get("layers", []).is_empty()
 	var stickers: Array = a.get("stickers", [])
 	if not stickers.is_empty() and img == null:
@@ -142,8 +162,14 @@ static func build(host: Node, def: AircraftDef, a: Dictionary, text: String, gly
 			return null
 	if drawn:
 		RegistrationPaint.stamp_steps(img, a.steps, glyphs, wiped, a.livery)
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+	var tex: Texture2D
+	if hd.is_empty():
+		img.generate_mipmaps()
+		tex = ImageTexture.create_from_image(img)
+	else:
+		tex = await PaintHd.finish(host, img)
+	tex.set_meta(&"atlas", a.path)
+	return tex
 
 
 ## The colours and the art of an entry of plan. Art also wipes the baked markings it runs over: the old number of the atlas and
@@ -159,7 +185,7 @@ static func _compose(host: Node, def: AircraftDef, a: Dictionary, atlas: Texture
 		if layers.any(func(l): return l.part != LiveryView.SIDE):
 			for r in Livery.of(def).view.covers.get(a.atlas, []):
 				wipes.append({"rect": r, "axis": "y"})
-	return await LiveryPaint.compose(host, def, a.atlas, atlas, a.colors, layers, wipes)
+	return await LiveryPaint.compose(host, def, a.atlas, atlas, a.colors, layers, wipes, a.get("hd", {}))
 
 
 ## Clears paint overrides and restamps roughness before a turntable pass. The mockup calls this when the
@@ -234,6 +260,11 @@ static func _glyphs(host: Node, text: String, steps: Array, glyphs: Dictionary) 
 	return true
 
 
+## The atlas file a texture comes from: its own path, or for painted copies the one they were made from.
+static func source_of(tex: Texture2D) -> String:
+	return str(tex.get_meta(&"atlas")) if tex.has_meta(&"atlas") else tex.resource_path
+
+
 ## Every surface of the glb whose albedo texture file is `tex_path` gets a copy of its material with `tex`.
 static func override(glb_root: Node, tex_path: String, tex: Texture2D) -> void:
 	for mi in glb_root.find_children("*", "MeshInstance3D", true, false):
@@ -241,8 +272,9 @@ static func override(glb_root: Node, tex_path: String, tex: Texture2D) -> void:
 		if m.mesh == null:
 			continue
 		for i in m.mesh.get_surface_count():
+			FinishDetail.repaint_sign(m.get_active_material(i), tex_path, tex)
 			var mat := m.get_active_material(i) as BaseMaterial3D
-			if mat != null and mat.albedo_texture != null and mat.albedo_texture.resource_path == tex_path:
+			if mat != null and mat.albedo_texture != null and source_of(mat.albedo_texture) == tex_path:
 				var d := mat.duplicate() as BaseMaterial3D
 				d.albedo_texture = tex
 				d.next_pass = mat.next_pass  # stain / rain stay; a deep duplicate would otherwise drop the shared pass

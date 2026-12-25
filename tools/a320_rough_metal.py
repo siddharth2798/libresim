@@ -1,8 +1,5 @@
-#!/usr/bin/env python3
-"""Roughness / metal map for the A320 fuselage atlas (exterior_fuselage.png, not modified).
-
-Writes exterior_panels_rm.png (1024 px, R = roughness, G = metallic, B = 0), read by
-aircraft/common/material_finish.gd on the a320_fuselage material (one texture, two channels).
+"""Roughness and metal of the regions of the A320 fuselage atlas (R = roughness, G = metallic): the base that
+tools/a320_surface_maps.py puts detail on and writes as exterior_panels_rm*.png. No program of its own.
 The atlas regions are the same for every livery (the paint pipeline changes colour only), so
 the map is made from the layout, with the albedo only telling windows and dark trim apart:
 
@@ -11,20 +8,9 @@ the map is made from the layout, with the albedo only telling windows and dark t
   slat strips (left 10.5 %)       painted metal leading edges 0.32, metal 0.55
   small dark marks (windows)      glass 0.06
   large dark areas (fairing gaps) matte 0.72
-
-    tools/.venv/bin/python tools/a320_rough_metal.py
 """
-import hashlib
-from pathlib import Path
-
 import numpy as np
 from PIL import Image, ImageFilter
-
-ROOT = Path(__file__).resolve().parents[1]
-MODELS = ROOT / "game/aircraft/a320/models"
-SRC = MODELS / "exterior_fuselage.png"
-DST = MODELS / "exterior_panels_rm.png"
-SIZE = 1024
 
 FUSELAGE_V = 0.43   # image rows above this fraction are the fuselage band
 SLAT_U = 0.105      # columns left of this fraction (below the band) are the slat strips
@@ -62,18 +48,3 @@ def rough_metal(rgb: np.ndarray) -> np.ndarray:
     out[..., 1] = np.clip(metal * 255.0 + 0.5, 0, 255).astype(np.uint8)
     return out
 
-
-def main() -> None:
-    before = hashlib.md5(SRC.read_bytes()).hexdigest()
-    img = Image.open(SRC).convert("RGB").resize((SIZE, SIZE), Image.BOX)
-    out = rough_metal(np.asarray(img, np.float32) / 255.0)
-    Image.fromarray(out, "RGB").save(DST, optimize=True)
-    if hashlib.md5(SRC.read_bytes()).hexdigest() != before:
-        raise SystemExit("source atlas was modified")
-    r = out[..., 0] / 255.0
-    print("%s: %d px, roughness %.2f..%.2f (mean %.2f), metal on %.1f %%" % (
-        DST.name, SIZE, r.min(), r.max(), r.mean(), 100.0 * (out[..., 1] > 0).mean()))
-
-
-if __name__ == "__main__":
-    main()

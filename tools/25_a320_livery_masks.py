@@ -12,6 +12,8 @@ and the wings the remaining light paint of their islands (smooth ramps, so panel
 and markings keep their colour). Each island is padded GUTTER px into empty atlas space so mipmaps do not
 bleed unpainted texels along the UV seams. Registration boxes stay at 0 (the number is stamped
 after the paint). Writes the masks and the "luma"/"default" of each region into aircraft.json.
+The same masks at 8192 px, from exterior_fuselage_8k.png, go to livery/8k/ for "Aircraft textures" 8K, and the engine mask at 4096 px,
+from hd/exterior_engine.png, to livery/4k/ for High and 8K (common/paint_hd.gd).
 Needs Pillow + numpy. Usage: tools/.venv/bin/python -I tools/25_a320_livery_masks.py [--preview <dir>]
 """
 import json
@@ -107,10 +109,10 @@ def raster(parts, h, w):
     return np.asarray(img.resize((w, h), Image.BOX), np.float32) / 255.0
 
 
-def pad(field, blocked):
+def pad(field, blocked, k=1):
     """Grow `field` GUTTER px into pixels no other island uses (max filter), keeping its own values."""
     img = Image.fromarray((field * 255).astype(np.uint8))
-    grown = np.asarray(img.filter(ImageFilter.MaxFilter(2 * GUTTER + 1)), np.float32) / 255.0
+    grown = np.asarray(img.filter(ImageFilter.MaxFilter(2 * GUTTER * k + 1)), np.float32) / 255.0
     return np.maximum(field, grown * (blocked < 0.02))
 
 
@@ -127,22 +129,22 @@ def luma_of(rgb, mask):
     return round(float(lum.mean()), 3), [round(float(v), 3) for v in med]
 
 
-def to8(m):
+def to8(m, k=1):
     m8 = np.round(np.clip(m, 0, 1) * 255).astype(np.uint8)
     for x, y, w, h in REG:
-        m8[y:y + h, x:x + w] = 0
+        m8[y * k:(y + h) * k, x * k:(x + w) * k] = 0
     return m8
 
 
-def fuselage_masks(rgb, isl):
+def fuselage_masks(rgb, isl, k=1):
     r, g, b = (rgb[..., i].astype(np.float32) for i in range(3))
     luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
     chroma = np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b)
     blocked_tube = np.maximum(isl["fin"], isl["other"])
     blocked_fin = np.maximum(isl["tube"], isl["other"])
-    tube = pad(isl["tube"], blocked_tube)
-    fin_isl = pad(isl["fin"], blocked_fin)
-    wing_isl = pad(isl["other"], np.maximum(isl["tube"], isl["fin"]))
+    tube = pad(isl["tube"], blocked_tube, k)
+    fin_isl = pad(isl["fin"], blocked_fin, k)
+    wing_isl = pad(isl["other"], np.maximum(isl["tube"], isl["fin"]), k)
     # Fin blue (24, 46, 96) wherever it is: the fin, its fillet on the crown and the tailplane tips. Taking only the fin
     # island left those strips factory blue under any other fin colour. Panel lines are darker blue, still fin.
     fin = np.maximum(np.maximum(fin_isl, tube), wing_isl) * smooth(b - r, 25.0, 45.0) * smooth(58.0 - r, 0.0, 14.0)
@@ -200,9 +202,20 @@ def main():
         save(m8, f"fuselage_{key}.png")
         values[key] = luma_of(fuse, m8)
         masks[key] = m8
+    big = AC / "models/exterior_fuselage_8k.png"
+    if big.exists():
+        (OUT / "8k").mkdir(exist_ok=True)
+        k = 2
+        isl = {n: raster(v, h * k, w * k) for n, v in classify(js, blob).items()}
+        for key, m in fuselage_masks(np.array(Image.open(big).convert("RGB")), isl, k).items():
+            save(to8(m, k), f"8k/fuselage_{key}.png")
     e8 = np.round(np.clip(engine_mask(eng), 0, 1) * 255).astype(np.uint8)  # no registration on this atlas
     save(e8, "engine_engines.png")
     values["engines"] = luma_of(eng, e8)
+    big = AC / "models/hd/exterior_engine.png"
+    if big.exists():
+        (OUT / "4k").mkdir(exist_ok=True)
+        save(np.round(np.clip(engine_mask(np.array(Image.open(big).convert("RGB"))), 0, 1) * 255).astype(np.uint8), "4k/engine_engines.png")
     print(json.dumps(values))
     write_json(values)
     if preview:
