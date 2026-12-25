@@ -16,7 +16,7 @@ Aircraft are folders under game/aircraft/<id>/ (c172, c208, a320: aircraft.json,
 
 ## Status
 What is done and what is next: docs/STATUS.md (read it before choosing what to work on; add a line there when a milestone lands). How things work: docs/USAGE.md; plans: docs/.
-Next in short: release 0.4.2, ATC A3 (recorded voices), the beginner plan (docs/BEGINNER-PLAN.md), dawn mist. Set aside: the rest of graphics G7–G10 and the A320 (docs/A320-FINISH-PLAN.md).
+Next in short: release 0.5.0, ATC A3 (recorded voices), the beginner plan (docs/BEGINNER-PLAN.md), dawn mist. Set aside: the rest of graphics G7–G10 and the A320 (docs/A320-FINISH-PLAN.md).
 
 Standing reqs: PLAN.md §8b.
 

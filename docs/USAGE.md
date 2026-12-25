@@ -1794,11 +1794,11 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 
 **What you get in `build/`:**
 
-| File | Size (0.4.2) | For |
+| File | Size (0.5.0) | For |
 |---|---|---|
-| `libresim-<v>-linux-x86_64.tar.gz` | about 330 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
-| `libresim-<v>-x86_64.AppImage` | about 325 MB | Any Linux: `chmod +x`, then run |
-| `libresim-<v>-macos-universal.zip` | about 360 MB | macOS 14 or later: unzip, move to Applications |
+| `libresim-<v>-linux-x86_64.tar.gz` | about 380 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
+| `libresim-<v>-x86_64.AppImage` | about 375 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-macos-universal.zip` | about 410 MB | macOS 14 or later: unzip, move to Applications |
 | `libresim-scenery-<region>-<id>.tar.gz` | 170 to 760 MB each | The scenery, one file per region. The game installs them |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
 | `libresim-<v>-source.tar.gz` | 168 MB in 0.4.1 | Source code, required by the GPL |

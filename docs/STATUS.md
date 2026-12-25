@@ -2,7 +2,7 @@
 
 What is done, what is open and what is next. How things work is in [USAGE.md](USAGE.md); each plan is in `docs/`. Add a line here when a milestone lands, and move an item out of "Open" when it is settled.
 
-State on 2026-12-25: the latest public release is 0.4.1 (2026-12-20). The notes ([releases/0.4.2.md](releases/0.4.2.md)) and the five scenery packs for 0.4.2 are ready; the release is not drafted yet. The packs were made again on 2026-12-25 from maps rebuilt after pull request 64, so they hold the AIP obstacles with their red lights (`obstacles.json`), the Leh building heights and the landing Ts.
+State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next is 0.5.0; 0.4.2 was prepared but never released, and its changes are part of 0.5.0. The notes ([releases/0.5.0.md](releases/0.5.0.md)) and the five scenery packs are ready; the release is not drafted yet. The packs were made again on 2026-12-25 from maps rebuilt after pull request 64, so they hold the AIP obstacles with their red lights (`obstacles.json`), the Leh building heights and the landing Ts.
 
 ## Done
 
@@ -48,6 +48,7 @@ State on 2026-12-25: the latest public release is 0.4.1 (2026-12-20). The notes 
 
 ### Tests
 - The full suite passed 2,479 of 2,479 on 2026-12-25 (commit 69acd76). CI runs it on Linux x86_64 without the tests that need `data/`.
+- On 2026-12-26 GitHub's test steps passed in a clean checkout of 3e1c9f8 without `data/`: 33 of 33 Python test files and 2,396 of 2,396 game tests. Run on a Mac, not on Linux.
 - End-to-end re-run on 2026-12-25 (`tools/e2e.sh`): 1,442 of 1,470 checks passed. One was a fault in the game, an air start inside the mountain at Leh, now fixed. The rest were outdated checks, since corrected, and a broken `ffprobe` on the test machine.
 
 ## Open
@@ -75,7 +76,7 @@ Known gaps:
 
 ## Next
 
-1. Release 0.4.2: draft it, try the draft, then the owner signs.
+1. Release 0.5.0: draft it, try the draft, then the owner signs.
 2. ATC A3: phrases recorded with Piper and real radio sounds, with the same voice for the A320 callouts.
 3. Beginner plan: the Teach me level, the controls box, the glossary and lessons 5 to 9.
 4. Dawn mist: two tries failed ([GRAPHICS-PLAN.md](GRAPHICS-PLAN.md) G5).

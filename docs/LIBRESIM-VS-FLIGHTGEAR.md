@@ -17,7 +17,7 @@ A factual comparison, not a ranking. FlightGear is a mature, general-purpose ope
 | User interface | Legacy PUI, a Qt launcher (Qt5/Qt6), Canvas | Godot start screen (free flight setup, training, saved flights, options, controls), in-sim HUD, F10 settings, F12 credits |
 | Official platforms | Windows 10/11 x86_64, macOS 11+ (universal), Linux x86_64 AppImage; also on Flathub | Developed on Linux and macOS (Apple silicon). The Linux AppImage and the macOS app come from `make_release.sh`, and the release workflow starts both once. No Windows package |
 | Mobile | No iOS or Android builds offered | None yet (a mobile/tablet port is an optional later phase) |
-| Download size | Data package 1.9 GB compressed; AppImage 329 MB (2024.1.7) | Package 245–280 MB (0.4.1), 325–360 MB (0.4.2); scenery in five regions of 0.2 to 0.8 GB, of which only Mumbai–Pune (0.7 GB) is needed; all five are about 2.2 GB, 2.8 GB on disk |
+| Download size | Data package 1.9 GB compressed; AppImage 329 MB (2024.1.7) | Package 245–280 MB (0.4.1), 375–410 MB (0.5.0); scenery in five regions of 0.2 to 0.8 GB, of which only Mumbai–Pune (0.7 GB) is needed; all five are about 2.2 GB, 2.8 GB on disk |
 
 ## World and scenery
 
