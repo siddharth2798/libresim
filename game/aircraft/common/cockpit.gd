@@ -54,29 +54,31 @@ func build(model: AircraftModel, fallback_eye: Vector3) -> void:
 			add_child(levers)
 			levers.build(interior, cfg.levers)
 	if interior != null and not spots.is_empty():
+		var drawn := model.drawn_transform()  # quads are laid out upright in the drawing, then turned with it
 		var front := _panel_front()
+		var eye_d := drawn.affine_inverse() * eye
 		for k in spots:
 			var item := str(spots[k].get("item", k))  # "item": the panel item a second spot (the first officer's) shows
 			if not rects.has(item):
 				continue
 			var r: Rect2 = rects[item]
 			var w: float = spots[k].size
-			var pos := model.fg_to_local(_vec(spots[k].pos)) + Vector3(0, 0, 0.004)
+			var pos := _dir(spots[k].pos) + Vector3(0, 0, 0.004)
 			var s := 1.0
 			if spots[k].get("round", false) and not is_nan(front) and front + FACE_GAP > pos.z:
 				# the panel's bezels stand proud of the nominal face plane and would clip the gauge:
 				# lift the quad clear of them and shrink it so it looks the same size from the eye
 				var lifted := Vector3(pos.x, pos.y, front + FACE_GAP)
-				s = (eye - lifted).length() / (eye - pos).length()
+				s = (eye_d - lifted).length() / (eye_d - pos).length()
 				pos = lifted
 			var sc = cfg.get("screens", {}).get(str(spots[k].get("screen", k)))
 			if sc is Dictionary:
 				var u := _dir(sc.u_dir)
 				var v := _dir(sc.v_dir)
 				var n := _dir(sc.normal)
-				_add_quad(model.fg_to_local(_vec(sc.centre)) + n * 0.003, Vector2(sc.width, sc.height), r, Basis(u, v, n))
+				_add_quad(drawn * Transform3D(Basis(u, v, n), _dir(sc.centre) + n * 0.003), Vector2(sc.width, sc.height), r)
 				continue
-			_add_quad(pos, Vector2(w, w * r.size.y / r.size.x) * s, r, Basis())
+			_add_quad(drawn * Transform3D(Basis(), pos), Vector2(w, w * r.size.y / r.size.x) * s, r)
 	else:
 		_build_placeholder(fallback_eye)
 	var lighting := CockpitLighting.new()
@@ -112,7 +114,7 @@ func _vec(a: Array) -> Vector3:
 	return Vector3(a[0], a[1], a[2])
 
 
-## Local z of the frontmost (toward the pilot) point of the gauge panel mesh, NAN if there is none.
+## Drawing-frame z of the frontmost (toward the pilot) point of the gauge panel mesh, NAN if there is none.
 func _panel_front() -> float:
 	var best := NAN
 	if _panel_mesh == "":
@@ -123,12 +125,12 @@ func _panel_front() -> float:
 		while p != null and p != interior:
 			t = (p as Node3D).transform * t
 			p = p.get_parent()
-		var z := (interior.transform * t * (mi as MeshInstance3D).get_aabb()).end.z
+		var z := (Transform3D(AircraftModel.glb_basis({})) * t * (mi as MeshInstance3D).get_aabb()).end.z
 		best = z if is_nan(best) else maxf(best, z)
 	return best
 
 
-func _add_quad(pos: Vector3, size: Vector2, r: Rect2, b: Basis) -> void:
+func _add_quad(at: Transform3D, size: Vector2, r: Rect2) -> void:
 	var q := QuadMesh.new()
 	q.size = size
 	var mi := MeshInstance3D.new()
@@ -141,7 +143,7 @@ func _add_quad(pos: Vector3, size: Vector2, r: Rect2, b: Basis) -> void:
 	m.uv1_offset = Vector3(r.position.x / vs.x, r.position.y / vs.y, 0)
 	m.uv1_scale = Vector3(r.size.x / vs.x, r.size.y / vs.y, 1)
 	mi.material_override = m
-	mi.transform = Transform3D(b, pos)
+	mi.transform = at
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	_quads.append([mi, r])
@@ -150,7 +152,7 @@ func _add_quad(pos: Vector3, size: Vector2, r: Rect2, b: Basis) -> void:
 func _build_placeholder(e: Vector3) -> void:
 	var vs := InstrumentPanel.natural_size()
 	var w := 1.05
-	_add_quad(e + Vector3(0.12, -0.27, -0.72), Vector2(w, w * vs.y / vs.x), Rect2(Vector2.ZERO, vs), Basis(Vector3.RIGHT, deg_to_rad(-12.0)))
+	_add_quad(Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-12.0)), e + Vector3(0.12, -0.27, -0.72)), Vector2(w, w * vs.y / vs.x), Rect2(Vector2.ZERO, vs))
 	_frame.albedo_color = Color(0.11, 0.11, 0.12)
 	_box(e + Vector3(0.0, -0.27 + 0.22 + 0.04, -0.82), Vector3(1.3, 0.06, 0.32))
 	for s in [-1.0, 1.0]:

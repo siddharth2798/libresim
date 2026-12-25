@@ -24,11 +24,11 @@ func _c172_layout() -> Dictionary:
 	return InstrumentPanel.normalize(JSON.parse_string(FileAccess.get_file_as_string("res://aircraft/c172/panel.json")))
 
 
-func test_disp_c172_panel_unchanged() -> String:
+func test_disp_c172_panel_layout() -> String:
 	var l := _c172_layout()
 	var r := InstrumentPanel.rects_of(l)
 	var want := {"asi": Rect2(12, 12, 190, 190), "ai": Rect2(202, 12, 190, 190), "vor2": Rect2(582, 214, 190, 190),
-		"tach": Rect2(12, 416, 190, 190), "adf": Rect2(582, 416, 190, 190), "strip": Rect2(202, 416, 380, 190),
+		"tach": Rect2(392, 416, 190, 190), "adf": Rect2(582, 416, 190, 190), "strip": Rect2(202, 416, 190, 190), "clock": Rect2(12, 416, 184, 90), "compass": Rect2(12, 516, 184, 90),
 		"radios": Rect2(784, 12, 380, 594), "switches": Rect2(12, 618, 1152, 64),
 		"annunciators": Rect2(12, 696, 576, 60)}
 	for k in want:
@@ -36,7 +36,7 @@ func test_disp_c172_panel_unchanged() -> String:
 			return "%s: %s, was %s" % [k, r.get(k), want[k]]
 	if InstrumentPanel.natural_size_of(l) != Vector2(1176, 768):
 		return "natural size %s" % InstrumentPanel.natural_size_of(l)
-	return "" if r.size() == 14 else "item count %d" % r.size()
+	return "" if r.size() == 16 else "item count %d" % r.size()
 
 
 func test_disp_panel_schema() -> String:

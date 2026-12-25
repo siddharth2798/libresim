@@ -1275,7 +1275,9 @@ This is the section other documents call "Aircraft data: model, cockpit, lights,
 
 **Model normals.** Every vertex normal must point to the side its face is on. If not, the pixel turns black on the Mobile renderer and pale on the others. To repair a part, run `tools/blender/crease_normals_glb.py <glb> <node>` and import again. `tests/test_exterior_normals.gd` checks all three aircraft.
 
-**C172 exterior.** `tools/blender/c172_hires/` rebuilds `exterior.glb` from the converted FlightGear model: it smooths the skin and replaces the gear, propeller, spinner, lamps and small parts, with sizes from [c172_exterior.md](knowledge/aircraft/c172_exterior.md). Node and pivot names stay the same. What was changed is listed in `third_party/c172p/SOURCE.md`.
+**C172 exterior.** `tools/blender/c172_hires/` rebuilds `exterior.glb` from the converted FlightGear model: it smooths the skin and replaces the gear, propeller, spinner, lamps and small parts, with sizes from [c172_exterior.md](knowledge/aircraft/c172_exterior.md). Node and pivot names stay the same; `span.py` brings the wing to the published span, and the propeller is built square to the thrust line, which is 5.2° off the drawing's own axis (`model.pitch_deg`). `test_c172_stance.gd` checks attitude, span and the stance on the ground against the manual. What was changed is listed in `third_party/c172p/SOURCE.md`.
+
+**C172 panel.** `tools/blender/c172_interior_pivots.py` adds the pivots of `interior.glb`, the 16 circuit breakers (`brk_<id>`) included, and the plates that close unused holes. Places are in `aircraft.json` `cockpit.spots`; `test_c172_panel.gd` checks them against the manual's drawing and the holes in the panel mesh. The engine dials are `ui/gauges/engine_strip.gd`, with `clock_gauge.gd` and `compass_gauge.gd`.
 
 **High-detail A320 exterior.** `models/exterior.glb` is built by `tools/blender/a320_hires/` from the coarse glb kept in git (about 15 seconds; needs the A320 models in `data/raw`):
 
@@ -1894,7 +1896,7 @@ If you distribute a package, you must follow the GPL and include the source. The
 
 **Using your own model**
 
-1. Model in Blender in metres with x aft, y right, z up, and export a `.glb`. `model.origin_m` in `aircraft.json` says where its origin is. See [Model, cockpit, lights and audio](#model-cockpit-lights-and-audio).
+1. Model in Blender in metres with x aft, y right, z up, and export a `.glb`. `model.origin_m` in `aircraft.json` says where its origin is, and `model.pitch_deg` (optional, + = nose up) turns a model that was not drawn level: places in the glb's own frame (cockpit eye, spots, levers, exhausts) turn with it, structural ones (lights, hull, propeller hub) do not. See [Model, cockpit, lights and audio](#model-cockpit-lights-and-audio).
 2. Name each moving part `pivot_<name>`, with its origin on the hinge line.
 3. Save it as `models/exterior.glb` or `models/interior.glb` in the aircraft's folder.
 4. Connect the pivots in `aircraft.json`.

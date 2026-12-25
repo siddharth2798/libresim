@@ -7,6 +7,8 @@ extends Node3D
 ## reflection probe. The glb frame is FlightGear's model frame (x aft, y right, z up) exported Y-up.
 ## aircraft.json "model" (code defaults match a glb with FlightGear-style pivot names):
 ##   origin_m    [x, y, z] structural position of the glb origin (default metrics.vrp_m)
+##   pitch_deg   turn of the glb about that origin, deg, + = nose up (default 0). The c172p is drawn 5.2 deg nose-up
+##               against its own flight model, so the C172 has -5.2; glb-frame data (eye, spots, exhausts) turns with it
 ##   surfaces    {pivot name: {"drive": fcs field, "sign": 1 | -1}}; glb nodes are "pivot_<name>" (hinge on +X,
 ##               positive moves the trailing edge down). drive = elevator | aileron | rudder (rad) or flap_deg.
 ##               Airliner drives are in aircraft/model_drives.gd; "slide" {dir, map} also moves the pivot along dir
@@ -190,14 +192,29 @@ func _origin() -> Vector3:
 	return Vector3(v[0], v[1], v[2])
 
 
+## The glb's turn against the airframe (model.pitch_deg), in render axes.
+static func drawn_turn(model: Dictionary) -> Basis:
+	return Basis(Vector3.RIGHT, deg_to_rad(float(model.get("pitch_deg", 0.0))))
+
+
+## Basis of a FlightGear-frame glb in the aircraft's render axes: x aft, y right, z up exported Y-up, then the turn.
+static func glb_basis(model: Dictionary) -> Basis:
+	return drawn_turn(model) * Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0))
+
+
 ## Transform placing a FlightGear-frame glb (origin = VRP) in this node.
 func fg_transform() -> Transform3D:
-	return Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), _s(_origin()))
+	return Transform3D(glb_basis(_model), _s(_origin()))
+
+
+## The drawing's own frame (render axes, from the glb origin, not turned) -> local.
+func drawn_transform() -> Transform3D:
+	return Transform3D(drawn_turn(_model), _s(_origin()))
 
 
 ## FlightGear model-frame point (x aft, y right, z up, from VRP) -> local.
 func fg_to_local(p: Vector3) -> Vector3:
-	return _s(p + _origin())
+	return drawn_transform() * Vector3(p.y, p.z, p.x)
 
 
 ## JSBSim structural point -> local render offset from the CG.

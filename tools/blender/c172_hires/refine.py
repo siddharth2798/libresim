@@ -12,6 +12,7 @@ import caps  # noqa: E402
 import parts  # noqa: E402
 import pins  # noqa: E402
 import skins  # noqa: E402
+import span  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 GLB = "game/aircraft/c172/models/exterior.glb"
@@ -63,6 +64,7 @@ def main(dst=None):
         if o.name.startswith(("SeatMounts", "VHF", "TieDown", "ruddercable", "Beacon")):
             continue
         print("PART", o.name, *skins.refine([o], cap=joint["cowl"] if o in cowl else 0.03))
+    print("SPAN", span.narrow(bpy), "vertices drawn in")
     bpy.ops.export_scene.gltf(filepath=dst or os.path.join(ROOT, GLB), export_format="GLB", export_yup=True, export_apply=True,
                               export_cameras=False, export_lights=False, export_image_format="AUTO")
 
