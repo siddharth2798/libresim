@@ -299,6 +299,13 @@ challenge landing numbers (`aircraft.json` 407 m = 1,335 ft, 175 m = 575 ft); de
     the model. Clean VLS ~6 kt low and the αprot / αmax angles: the Vs1g table and the angle rows come from the CLmax
     change the A320 handling and stall tests are tuned to; a change needs the A320 work (paused, docs/A320-PLAN.md).
     Elevator nose-down 15°, no VLE Mach, no SPEED SPEED SPEED: not done in this pass.
+- **A320, 2026-12-25:**
+  - **A320-2 fixed:** RAT and emergency generator (`airliner_hydraulics.gd`, `airliner_electrical.gd`). Test: `test_airliner_rat.gd`.
+  - **Clean VLS fixed:** clean Vs1g 160.2 kt at 64 t, so 204 kt at 68.6 t; clean CLmax and αprot (9.4°) retuned with it.
+    Test: `test_fdm_a320_stall.gd`. αmax clean stays 13.56° (recorded 11°).
+  - SPEED SPEED SPEED exists since the callout work (docs/A320-CALLOUTS.md).
+  - **Open, found on the way:** the failure list sets `failures/hyd_G|B|Y`, `fbw_reversion.gd` reads `hyd_g|b|y`, so a
+    hydraulic failure armed in the game never changes the control law.
 - Correct (A320): VMO/MMO; VFE; FBW load-factor, pitch and bank limits; flap detents; managed F and green dot; thrust
   120.1 kN; N1/N2 limits; cruise fuel flow +0.5 %; autobrake rates; electrical, hydraulic and fuel basics; MTOW 73,500;
   MAC; nose steering 75°; geometry.
