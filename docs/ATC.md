@@ -83,6 +83,8 @@ One to four light aircraft (the Caravan's exterior) fly the left-hand circuit an
 
 **The player comes first.** Nobody enters or lands while the player is on the runway, holds a line-up or take-off clearance, or is within 90 s of landing: one on final goes around on the dead side, one on downwind extends. On the ground they stop for the player or move over; in the air they pass 130 m above or below. In an emergency (not 7500) they leave and the taxiing ones stop. They are not solid: the crash check does not know them.
 
+**Cost** (2026-12-25, measured on an Apple M5 Max only, 1280x720, all the traffic parked 45 m in front of the camera, shown and hidden in turns): GPU 3.45 against 3.41 ms on Low (one aircraft), 5.81 against 5.76 ms on Medium (two), no difference above the noise on High (three). The logic takes 32 to 40 microseconds a tick. Each aircraft has 46 surfaces and added about 60 draw calls on Medium and 110 on High (it casts no shadows). Draw calls count for more on an integrated GPU, and that is not measured. The Compatibility fallback draws it too (seen, no GPU times there).
+
 **What the tower does with it** (`w.traffic`, `w.rwy_free`):
 
 | Situation | Call |

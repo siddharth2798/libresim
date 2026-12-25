@@ -91,7 +91,7 @@ func _ready() -> void:
 	_apt = apt
 	if airports.data:
 		$RunwayLights.build(airports.data, terrain)
-	_start = airports.runway_start(apt, rwy)
+	_start = airports.runway_start(apt, rwy, "land" if _air_ft > 0.0 else "takeoff")
 	if _start.is_empty():
 		_start = airports.runway_start(apt, "")  # unknown runway ident: the longest one
 	if _start.is_empty():
@@ -137,7 +137,7 @@ func _reset() -> void:
 	if _air_ft > 0.0:
 		if not RouteAirStart.place(self):  # on a leg of the planned route (core/route_air_start.gd), else on final
 			var q := AirOffset.place(p, hdg, _air_nm, Session.setup.get("air_offset", {}))  # on final, or a challenge's offset leg
-			fdm_node.place_airborne(q.pos.x, q.pos.y, terrain.height_at(p.x, p.y) + _air_ft * 0.3048, q.hdg, _air_kt, $Weather.wind_at(_air_ft * 0.3048), _air_flaps)
+			fdm_node.place_airborne(q.pos.x, q.pos.y, AirOffset.clear_alt(terrain.height_at(p.x, p.y) + _air_ft * 0.3048, q, terrain.height_at), q.hdg, _air_kt, $Weather.wind_at(_air_ft * 0.3048), _air_flaps)
 	elif _stand_ref != "":
 		var st: Dictionary = $AirportOps.find_stand(_apt, "" if _stand_ref == "*" else _stand_ref)
 		if not st.is_empty():

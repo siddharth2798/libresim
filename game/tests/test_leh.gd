@@ -43,6 +43,28 @@ func test_offset_start_lies_off_the_line_and_heads_for_the_join() -> String:
 	return "" if r.pos.dot(right) > 0.0 and r.hdg < hdg else "a right offset is the mirror image"
 
 
+## Air start on runway 25: the ground 4 nm out on its approach is above the start height, so the aircraft began inside it.
+func test_an_air_start_is_lifted_out_of_the_ground() -> String:
+	var q := {"pos": Vector2(0.0, -8000.0), "hdg": 0.0}
+	if AirOffset.clear_alt(3700.0, q, func(_x: float, _y: float) -> float: return 3300.0) != 3700.0:
+		return "clear of the ground the start keeps its height"
+	if AirOffset.clear_alt(3700.0, q, func(_x: float, _y: float) -> float: return 4100.0) != 4100.0 + AirOffset.LIFT_M:
+		return "a start inside a mountain must be lifted above it"
+	if AirOffset.clear_alt(3700.0, q, func(_x: float, y: float) -> float: return 3900.0 if y > -7600.0 else 3300.0) != 3900.0 + AirOffset.LIFT_M:
+		return "a ridge just ahead counts too"
+	return ""
+
+
+## Landing only on 07, take-off only on 25 (AIP): with no runway chosen each start takes the end that is open for it.
+func test_a_start_without_a_runway_follows_the_one_way_rule() -> String:
+	var b := AirportBuilder.new()
+	b.data = {"runways": [{"airport": "VILH", "length": 2752.0, "ends": [
+		{"ident": "25", "x": 0.0, "y": 0.0, "heading_true": 248.5}, {"ident": "07", "x": -2560.0, "y": -1008.0, "heading_true": 68.5}]}]}
+	var got := [b.runway_start("VILH", "", "land").ident, b.runway_start("VILH", "").ident, b.runway_start("VILH", "25", "land").ident]
+	b.free()
+	return "" if got == ["07", "25", "25"] else "land, take-off, chosen: %s, want 07, 25 and the chosen 25" % [got]
+
+
 func test_bad_offsets_are_refused() -> String:
 	for bad in [[], {"deg": 120.0}, {"side": "up"}, {"deg": 20.0, "join_nm": -1.0}, {"angle": 20.0}]:
 		if AirOffset.error(bad) == "":

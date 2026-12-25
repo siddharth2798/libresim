@@ -49,6 +49,31 @@ def assets(files):
     return {"assets": [{"name": f["name"], "size": f["size"], "state": "uploaded", "digest": "sha256:" + f["sha256"]} for f in files]}
 
 
+class SceneryFiles(unittest.TestCase):
+    """pack_scenery of make_release.sh, on a small stand-in for data/processed (the packing itself is test_scenery_pack.py)."""
+
+    def test_the_optional_files_travel_when_they_exist(self):
+        text = (Path(__file__).parent / "make_release.sh").read_text()
+        body = text[text.index("pack_scenery() {"):]
+        body = body[:body.index("\n}\n") + 3]
+        optional = {"airways.json", "procedures.json", "obstacles.json"}  # the game runs without them, and shows less
+        for there in (True, False):
+            with self.subTest(there=there), tempfile.TemporaryDirectory() as tmp:
+                w = Path(tmp)
+                data = w / "processed"
+                for rel in ["terrain/meta.json", "buildings/0_0.col", "terminals/VABB_model.json", "airports.json", "navaids.json",
+                            "runways.json", "airport_ops.json", "ils.json", *(optional if there else [])]:
+                    (data / rel).parent.mkdir(parents=True, exist_ok=True)
+                    (data / rel).write_text("{}")
+                (w / "out/scenery/data").mkdir(parents=True)
+                head = f'set -euo pipefail; python3() {{ :; }}; DATA="{data}"; B="{w}/out"; ROOT="{ROOT}"; PUBLISHED=/dev/null; V=0\n'
+                r = subprocess.run(["bash", "-c", head + body + "pack_scenery\n"], capture_output=True, text=True)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                got = {p.name for p in (w / "out/scenery/data").iterdir()}
+                self.assertEqual(got & optional, optional if there else set())
+                self.assertIn("runways.json", got)
+
+
 class Version(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

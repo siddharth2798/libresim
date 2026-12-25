@@ -20,7 +20,7 @@ var shutter := PostFxRules.SHUTTER
 var max_px := PostFxRules.MAX_BLUR_PX
 var samples := PostFxRules.BLUR_SAMPLES
 var near_cut := 20.0  # m, PostFxRules.blur_near_param: negative in the cockpit view (nearer pixels never blur)
-var aircraft_from := 0.0  # m, PostFxRules.aircraft_from_m: nearer pixels are ground, not the aircraft
+var aircraft := PostFxRules.NO_AIRCRAFT  # PostFxRules.aircraft_sphere: every pixel outside it is world
 var frame_dt := 1.0 / 60.0
 var reset := false
 
@@ -79,13 +79,14 @@ func _render_callback(callback_type: int, render_data: RenderData) -> void:
 	dispatch(blur, [u_sampled(0, lin, color), u_sampled(1, near, depth), u_sampled(2, near, vel if has_vel else depth),
 		u_image(3, temp), u_buffer(4, _ubo)],
 		PackedFloat32Array([size.x, size.y, scale, max_px, samples, near_cut, 1.0 if has_vel else 0.0, 1.0 if FLIP_Y else 0.0,
-			cam_px.x, cam_px.y, aircraft_from, 0.0]), size)
+			cam_px.x, cam_px.y, 0.0, 0.0]), size)
 	dispatch(copy, [u_image(0, temp), u_image(1, color)], PackedFloat32Array([size.x, size.y, 0.0, 0.0]), size)
 
 
 func _update_ubo(inv_proj: Projection, to_prev: Projection) -> void:
 	var data := mat_floats(inv_proj)
 	data.append_array(mat_floats(to_prev))
+	data.append_array(PackedFloat32Array([aircraft.x, aircraft.y, aircraft.z, aircraft.w]))
 	var bytes := data.to_byte_array()
 	if not _ubo.is_valid():
 		_ubo = own(rd.uniform_buffer_create(bytes.size(), bytes))

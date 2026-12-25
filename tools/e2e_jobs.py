@@ -31,7 +31,7 @@ def jobs():
             out.append(("par", f"stand_{apt}", "normal", [f"--airport={apt}", "--stand", "--e2e=spawn"]))
     b27 = ["--airport=VABB", "--runway=27"]
     out.append(("par", "views_VABB", "normal", b27 + ["--e2e=views"]))
-    for name, tod, exp in [("dawn", 6.5, "normal"), ("noon", 12, "normal"), ("dusk", 18.6, "dark"), ("night", 21, "dark")]:
+    for name, tod, exp in [("dawn", 7.4, "normal"), ("noon", 12, "normal"), ("dusk", 18.6, "dark"), ("night", 21, "dark")]:
         out.append(("par", f"tod_{name}", exp, b27 + [f"--tod={tod}", "--e2e=spawn", "--e2e_shot=tod"]))
     for wx in ["Clear", "Fair", "Scattered", "Broken", "Overcast", "Winter haze", "Monsoon"]:
         exp = "grey" if wx in ("Overcast", "Monsoon", "Winter haze", "Broken") else "normal"
@@ -51,8 +51,8 @@ def jobs():
         ("par", "replay", "normal", b27 + ["--air=1500", "--e2e=replay"]),
         ("par", "record", "normal", b27 + ["--air=1500", "--e2e=record"]),
         ("par", "failures_VAPO", "normal", ["--airport=VAPO", "--runway=28", "--air=3000", "--e2e=failures", "--e2e_timeout=500"]),
-        ("par", "nav_VABB27", "normal", b27 + ["--air=1500", "--e2e=nav"]),
-        ("par", "nav_VAPO28", "normal", ["--airport=VAPO", "--runway=28", "--air=1500", "--e2e=nav"]),
+        ("par", "nav_VABB27", "normal", b27 + ["--air=1500", "--air-nm=5", "--e2e=nav"]),
+        ("par", "nav_VAPO28", "normal", ["--airport=VAPO", "--runway=28", "--air=1500", "--air-nm=5", "--e2e=nav"]),
     ]
     # the Cessna 208B Caravan: the generic scenarios (no piston cold start: sc_flight.coldstart works the mixture and magnetos)
     c208 = ["--aircraft=c208", "--airport=VAPO", "--runway=28"]
