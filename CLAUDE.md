@@ -1,5 +1,5 @@
 # libresim — Claude guide
-Local desktop C172 flight sim, Mumbai–Pune region, Godot 4 (Mobile renderer), GDScript. Full plan: PLAN.md.
+Local desktop flight sim in Godot 4 and GDScript (Mobile renderer; Forward+ on High and above). Three aircraft: Cessna 172S, Cessna 208B Grand Caravan EX, A320. Five scenery regions in India: Mumbai–Pune (every install has it), Konkan and Goa, Karnataka coast, Kerala, Ladakh. Full plan: PLAN.md.
 
 ## Conventions
 - Files < 300 lines, one responsibility each. snake_case files/functions, PascalCase class_name.
@@ -11,12 +11,12 @@ Local desktop C172 flight sim, Mumbai–Pune region, Godot 4 (Mobile renderer), 
 - Heavy data work = Python in tools/, run locally. Never read files in data/ into context.
 
 ## Layout
-tools/ offline pipeline · data/raw, data/processed (gitignored) · game/{core,fdm,systems,avionics,instruments,world,aircraft,input,ui,atc,tests}
-Aircraft are folders under game/aircraft/<id>/ (aircraft.json, config.json, aero.json, ...) read through AircraftDef; generic aircraft code is in game/aircraft/common/ (docs/USAGE.md, "Adding an aircraft").
+tools/ offline pipeline · data/raw, data/processed (gitignored) · game/{core,fdm,systems,avionics,instruments,world,aircraft,input,ui,atc,training,tests}
+Aircraft are folders under game/aircraft/<id>/ (c172, c208, a320: aircraft.json, config.json, aero.json, ...) read through AircraftDef; generic aircraft code is in game/aircraft/common/ (docs/USAGE.md, "Adding an aircraft").
 
 ## Status
 What is done and what is next: docs/STATUS.md (read it before choosing what to work on; add a line there when a milestone lands). How things work: docs/USAGE.md; plans: docs/.
-Next in short: ATC A2 and A3, the e2e re-run, graphics G7–G10. The A320 is paused (docs/A320-PLAN.md).
+Next in short: release 0.4.2, ATC A3 (recorded voices), the beginner plan (docs/BEGINNER-PLAN.md), dawn mist. Set aside: the rest of graphics G7–G10 and the A320 (docs/A320-FINISH-PLAN.md).
 
 Standing reqs: PLAN.md §8b.
 

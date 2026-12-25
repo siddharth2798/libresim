@@ -2,7 +2,7 @@
 
 What is done, what is open and what is next. How things work is in [USAGE.md](USAGE.md); each plan is in `docs/`. Add a line here when a milestone lands, and move an item out of "Open" when it is settled.
 
-State on 2026-12-25: the latest public release is 0.4.1 (2026-12-20). The notes ([releases/0.4.2.md](releases/0.4.2.md)) and the five scenery packs for 0.4.2 are ready; the release is not drafted yet.
+State on 2026-12-25: the latest public release is 0.4.1 (2026-12-20). The notes ([releases/0.4.2.md](releases/0.4.2.md)) and the five scenery packs for 0.4.2 are ready; the release is not drafted yet. The packs were made again on 2026-12-25 from maps rebuilt after pull request 64, so they hold the AIP obstacles with their red lights (`obstacles.json`), the Leh building heights and the landing Ts.
 
 ## Done
 
@@ -55,7 +55,6 @@ Not tried:
 - Lessons 1 to 4 with real beginners.
 
 Known gaps:
-- **Scenery packs for 0.4.2** were built and uploaded before pull request 64 was merged: they have neither the AIP obstacles and Leh heights in the building tiles nor `obstacles.json` (red obstacle lights), nor the landing Ts of that change. They have to be made again; `make_release.sh` includes the file since a21087b.
 - **Leh:** the taxi route still picks the into-wind runway, although the field is one-way. No simulated ILS.
 - **C172:** tightest ground turn 9.4 to 9.9 m (book 8.37), from the low-speed tyre model. The Caravan's braked pivot sticks or slides for the same reason.
 - **Caravan:** the take-off roll is 16 % shorter than Textron's figure. The card's lift-off speed is not published, so it is not tuned.
