@@ -5,7 +5,7 @@ A realistic, lightweight desktop flight simulator in the style of MSFS and Real 
 
 - Free tools only. Runs locally and offline. Three exceptions, all asked first: the scenery regions of a packaged game (`docs/USAGE.md` "Scenery in a package"; they can also be brought as files), live weather (`docs/LIVE-WEATHER-PLAN.md`) and the look for new versions (`docs/USAGE.md` "Updates").
 - Light: integrated GPU and keyboard first; dedicated GPU and joystick next.
-- Small first install: the 0.4.2 package is 325 to 360 MB and the Mumbai–Pune region (~140 × 110 km) under 1 GB on disk. Konkan and Goa, the Karnataka coast, Kerala and Ladakh are four more regions the player can add or remove.
+- Small first install: the 0.5.0 package is 375 to 410 MB and the Mumbai–Pune region (~140 × 110 km) under 1 GB on disk. Konkan and Goa, the Karnataka coast, Kerala and Ladakh are four more regions the player can add or remove.
 - Three aircraft: Cessna 172S (the main one, as realistic as possible), Cessna 208B Grand Caravan EX and an A320-family airliner.
 - Heavy data and art work runs as local scripts or in free GUI tools, not inside Claude chats.
 

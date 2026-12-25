@@ -49,7 +49,7 @@ The start screen, at 1920x1080 with the Forward+ renderer:
 
 ## Install a package
 
-Packages for macOS and Linux are on the [releases page](https://github.com/siddharth2798/libresim/releases), 325 to 360 MB each as of 0.4.2. There is no Windows build.
+Packages for macOS and Linux are on the [releases page](https://github.com/siddharth2798/libresim/releases), 375 to 410 MB each as of 0.5.0. There is no Windows build.
 
 - **macOS 14 or later:** unzip `libresim-<version>-macos-universal.zip`, move libresim to Applications and open it. macOS blocks it the first time; allow it in System Settings → Privacy & Security → **Open Anyway**.
 - **Linux, one file:** `chmod +x libresim-<version>-x86_64.AppImage`, then open it.
