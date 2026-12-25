@@ -15,6 +15,10 @@ const EXP := G0 / (R * L)  # 5.2559
 var delta_t := 0.0     # K, ISA deviation (hot Pune afternoon ~ +15)
 var humidity_k := 0.0  # virtual-temperature extra, applied to density only (not to the temperature icing reads)
 var qnh_pa := P0       # sea-level pressure
+## Elevation (m) of the station the QNH was measured at. Up to there QNH is reduced through the ISA (that is what QNH means, so
+## the altimeter reads the elevation on the ground); above it the pressure falls through the real air, slower when it is warm: a
+## warm day's altimeter under-reads and a cold day's over-reads (F-03). NAN = heights are pressure altitudes (book cards, FDM rigs).
+var station_m := NAN
 
 # outputs of update()
 var temperature := T0  # K
@@ -26,9 +30,28 @@ var sound_speed := 340.294
 func update(h: float) -> void:
 	var t_std := T0 - L * h
 	temperature = t_std + delta_t
-	pressure = qnh_pa * pow(t_std / T0, EXP)
+	pressure = qnh_pa * pow(1.0 - L * altimeter_m(h, station_m, delta_t) / T0, EXP)
 	density = pressure / (R * (temperature + maxf(humidity_k, 0.0)))
 	sound_speed = sqrt(GAMMA * R * temperature)
+
+
+## What an altimeter set to the QNH reads (m) at true altitude `h`, with the station at `station` and the air `dt` K off the ISA.
+## Hydrostatics above the station: p = p_s ((T0 + dt - L h) / (T0 + dt - L s))^EXP, with p_s = QNH ((T0 - L s) / T0)^EXP. The
+## exponents cancel in the altimeter's own formula, which leaves the height above the station times the ratio of ISA to real
+## temperature there: about 4 % per 10 K. NAN station: h itself.
+static func altimeter_m(h: float, station: float, dt: float) -> float:
+	if is_nan(station):
+		return h
+	var ts := T0 - L * station
+	return station + (h - station) * ts / maxf(ts + dt, 1.0)
+
+
+## The true altitude (m) at which that altimeter reads `ind`.
+static func true_m(ind: float, station: float, dt: float) -> float:
+	if is_nan(station):
+		return ind
+	var ts := T0 - L * station
+	return station + (ind - station) * maxf(ts + dt, 1.0) / ts
 
 
 ## Pressure altitude (m) for a static pressure, standard datum.

@@ -92,8 +92,7 @@ func place_airborne(east: float, north: float, alt: float, heading_deg: float, k
 		fdm.gear.gear_cmd = 0
 	for u in fdm.units:
 		u.engine.failed = false
-	fdm.atmo.qnh_pa = Props.get_f("weather/qnh_hpa", 1013.25) * 100.0
-	fdm.atmo.delta_t = Props.get_f("weather/temp_c", 15.0) - 15.0
+	FdmAir.set_at(fdm, Vector2(east, north))
 	fdm.wind_ned = wind_ned
 	if flaps != fdm.fcs.flap_cmd:
 		fdm.fcs.flap_cmd = flaps

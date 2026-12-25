@@ -23,6 +23,8 @@ var _t_td := -1.0
 var _t_lined := -1.0
 var _on_rwy := false
 var _com_failed := false
+var _squawk := AtcSquawk.new()
+var _traffic := AtcTraffic.new()
 
 
 func _init(ctl: AtcController) -> void:
@@ -51,11 +53,14 @@ func step(w: Dictionary, now: float) -> void:
 		c.system("com_failed", w, now)
 	_com_failed = failed
 	_follow_airport(w)
+	if not silent:
+		_squawk.step(self, w, now)
+		_traffic.watch(self, w, now)
 	if bool(w.wow):
 		_ground(w, now)
 	else:
 		_air(w, now)
-	_handoff_watch(w, now)
+	AtcHandoff.watch(self, w, now)
 	if AtcProfile.is_airline(c.profile) and not silent:
 		AtcAirline.step(self, w, now)
 	if silent:  # lesson: clearances are implicit, nothing is ever pending
@@ -64,14 +69,14 @@ func step(w: Dictionary, now: float) -> void:
 		c.s.handoff = ""
 
 
-func _controlled(w: Dictionary) -> bool:
+func controlled(w: Dictionary) -> bool:
 	return str(w.get("ctl", "")) in ["published", "any"]
 
 
 ## An unprompted call from the unit that answers `service`, if COM1 is tuned to it (else nobody
 ## hears it). The pilot reads it back if there is a readback phrase for it.
 func _tell(service: String, key: String, w: Dictionary, now: float, extra := {}, then := Callable()) -> bool:
-	if silent or not _controlled(w) or not bool(w.com1_ok) or not AtcFacilities.handles(w, service):
+	if silent or not controlled(w) or not bool(w.com1_ok) or not AtcFacilities.handles(w, service):
 		return false
 	var role := AtcFacilities.role_for(w, service)
 	var x := extra.duplicate()
@@ -81,21 +86,6 @@ func _tell(service: String, key: String, w: Dictionary, now: float, extra := {},
 	c.say("controller", key, role, sl, at, then, true)
 	if c.phr.has("readback", key, c.profile):
 		c.say("readback", key, "*", sl, at + c.readback_gap)
-	return true
-
-
-## The unit COM1 is tuned to hands the pilot over to another unit of the airport.
-func _handoff_to(w: Dictionary, now: float, to_role: String) -> bool:
-	var t := AtcFacilities.tuned(w)
-	if silent or t.role == "" or not AtcFacilities.has_role(w, to_role):
-		return false
-	var x := {"fac": t.name, "fac2": AtcFacilities.name_of(w, to_role), "freq": AtcFacilities.freq_of(w, to_role)}
-	var sl := c.slots(w, x)
-	var then := func():
-		c.s.handoff = to_role
-		c.s.handoff_at = now
-	c.say("controller", "handoff", t.role, sl, now + CALL_GAP, then, true)
-	c.say("readback", "handoff", "*", sl, now + CALL_GAP + c.readback_gap)
 	return true
 
 
@@ -152,19 +142,21 @@ func _departure_side(w: Dictionary, now: float, st_in: String) -> void:
 		c.set_state("hold_short")
 		st = "hold_short"
 	if st == "hold_short":
-		_tower_handover(w, now)
-	if on and not _on_rwy and _controlled(w) and not s.lineup_ok and not s.cleared_takeoff and not c.flag("adv_hold"):
+		AtcHandoff.at_hold(self, w, now)
+		AtcTraffic.at_hold(self, w, now)
+	if on and not _on_rwy and controlled(w) and not s.lineup_ok and not s.cleared_takeoff and not c.flag("adv_hold"):
 		c.set_flag("adv_hold")
 		_advisory("hold_crossed", w, now)
 	if on and bool(w.aligned) and gs < 3.0 and st != "lined_up":
 		c.set_state("lined_up")
 		st = "lined_up"
 		_t_lined = now
-	if st == "lined_up" and s.lineup_ok and not s.cleared_takeoff and _t_lined >= 0.0 and now - _t_lined > 3.0:
+	if st == "lined_up" and s.lineup_ok and not s.cleared_takeoff and bool(w.rwy_free) \
+			and (_t_lined >= 0.0 and now - _t_lined > 3.0 or c.flag("st_wait_to")):
 		_takeoff_clear(w, now)  # "line up and wait" was given; the runway is free
 	if on and bool(w.aligned) and gs > ROLL_MPS:
-		if _controlled(w) and not s.cleared_takeoff:
-			if s.lineup_ok:
+		if controlled(w) and not s.cleared_takeoff:
+			if s.lineup_ok and bool(w.rwy_free):
 				_takeoff_clear(w, now)  # rolling start after line-up: cleared as it goes
 			elif not c.flag("adv_takeoff"):
 				c.set_flag("adv_takeoff")
@@ -180,27 +172,14 @@ func _takeoff_clear(w: Dictionary, now: float) -> void:
 		c.set_flag("st_tc")
 
 
-## At the holding point: the unit COM1 is tuned to says "contact Tower", or the radio says what to tune.
-func _tower_handover(w: Dictionary, now: float) -> void:
-	if silent or c.flag("st_ho") or str(w.ctl) != "published" or AtcFacilities.role_for(w, "tower") == "":
-		return
-	c.set_flag("st_ho")
-	if AtcFacilities.handles(w, "tower") or _handoff_to(w, now, "TWR"):
-		return
-	if c.assist:
-		return  # the next call tunes COM1 by itself (atc_assist.gd)
-	var f := AtcFacilities.facility_for(w, "tower")
-	c.system("tune_hint", w, now, {"fac2": f.name, "freq2": f.mhz})
-
-
 func _after_landing(w: Dictionary, now: float) -> void:
 	if not c.flag("st_vacate") and (float(w.gs) < VACATE_MPS or now - _t_td > 6.0):
+		if AtcEmergency.after_landing(self, w, now):
+			c.set_flag("st_vacate")
+			return
 		var sep := AtcFacilities.separate(w, "GND")
 		var x := {"fac2": AtcFacilities.name_of(w, "GND"), "freq": AtcFacilities.freq_of(w, "GND")} if sep else {}
-		var then := func():
-			c.s.handoff = "GND"
-			c.s.handoff_at = now
-		if _tell("tower", "vacate" if sep else "vacate_nofreq", w, now, x, then if sep else Callable()):
+		if _tell("tower", "vacate" if sep else "vacate_nofreq", w, now, x, AtcHandoff.pending(c, "GND", now) if sep else Callable()):
 			c.set_flag("st_vacate")
 	if not bool(w.on_runway) and float(w.gs) < 15.0:
 		c.set_state("vacated")
@@ -208,6 +187,7 @@ func _after_landing(w: Dictionary, now: float) -> void:
 
 func _park(w: Dictionary) -> void:
 	var s := c.s
+	AtcEmergency.parked(self, w, float(w.t))
 	c.set_state("parked")
 	for k in ["arrived", "cleared", "cleared_takeoff", "cleared_land", "lineup_ok", "pushed"]:
 		s[k] = false
@@ -239,58 +219,24 @@ func _air(w: Dictionary, now: float) -> void:
 		return
 	var st: String = s.state
 	var agl := float(w.agl)
-	if st == "departed":
+	if AtcEmergency.air_step(self, w, now):
+		pass
+	elif st == "departed":
 		if agl > 150.0 and not c.flag("st_dep_ho"):
-			_departure_handoff(w, now, agl)
+			AtcHandoff.departure(self, w, now, agl)
 		if str(w.apt) == "" or float(w.apt_dist) > 15000.0:
 			c.set_state("enroute")
 	elif st == "inbound":
 		if float(w.apt_dist_nm) <= 5.5 and not c.flag("st_rf"):
-			if _tell("tower", "report_final", w, now, {"rwy": c.runway_for(w)}) or _handoff_to(w, now, "TWR"):
+			if _tell("tower", "report_final", w, now, {"rwy": c.runway_for(w)}) or AtcHandoff.to(self, w, now, "TWR"):
 				c.set_flag("st_rf")
-	elif st == "final" and c.flag("land_wait") and bool(w.rwy_free):
-		var then := func():
-			c.s.cleared_land = true
-			c.clear_flag("land_wait")
-		_tell("tower", "land_clear", w, now, {"rwy": c.runway_for(w)}, then)
+	elif st == "final" and c.flag("land_wait"):
+		AtcTraffic.on_final(self, w, now)
 	if st in ["inbound", "final"] and (str(w.apt) == "" or float(w.apt_dist) > 90000.0):
 		c.set_state("enroute")
-	if _controlled(w) and not s.cleared_land and agl < GO_AGL_M and float(w.vs) < -0.3 \
+	if controlled(w) and not s.cleared_land and agl < GO_AGL_M and float(w.vs) < -0.3 \
 			and not (w.appr as Dictionary).is_empty() and not c.flag("adv_land"):
 		c.set_flag("adv_land")
 		_advisory("land_no_clr", w, now)
 	if silent and st in ["enroute", "departed", "inbound"] and agl < 500.0 and float(w.vs) < -0.5 and not (w.appr as Dictionary).is_empty():
 		c.set_state("final")  # lesson: the approach is followed without calls
-
-
-func _departure_handoff(w: Dictionary, now: float, agl: float) -> void:
-	if agl > 900.0 or not _controlled(w):
-		c.set_flag("st_dep_ho")  # too late / nobody to hand over
-		return
-	if AtcFacilities.separate(w, "APP"):
-		var x := {"fac2": AtcFacilities.name_of(w, "APP"), "freq": AtcFacilities.freq_of(w, "APP")}
-		var then := func():
-			c.s.handoff = "APP"
-			c.s.handoff_at = now
-		if _tell("tower", "handoff", w, now, x, then):
-			c.set_flag("st_dep_ho")
-	elif _tell("tower", AtcAirline.depart_key(c.profile), w, now):
-		c.set_flag("st_dep_ho")
-
-
-# ---- handover follow-up ----
-
-## A handover is pending until COM1 handles the next unit; after 25 s the radio says what to tune.
-func _handoff_watch(w: Dictionary, now: float) -> void:
-	var h := str(c.s.handoff)
-	if h == "" or silent:
-		return
-	var svc: String = {"TWR": "tower", "GND": "ground", "APP": "approach"}.get(h, "")
-	if svc == "" or AtcFacilities.handles(w, svc):
-		c.s.handoff = ""
-		c.rev += 1
-	elif now - float(c.s.handoff_at) > 25.0 and not c.flag("st_hint_" + h) and bool(w.com1_ok) and not c.assist:
-		c.set_flag("st_hint_" + h)
-		var f := AtcFacilities.facility_for(w, svc)
-		if float(f.mhz) > 0.0:
-			c.system("tune_hint", w, now, {"fac2": f.name, "freq2": f.mhz})

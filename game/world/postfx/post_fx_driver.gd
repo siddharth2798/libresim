@@ -84,6 +84,7 @@ func _process(dt: float) -> void:
 	var near_cut := PostFxRules.near_cutoff_m(to_ac, extent)
 	motion_blur.frame_dt = dt
 	motion_blur.near_cut = PostFxRules.blur_near_param(near_cut, view)
+	motion_blur.aircraft = PostFxRules.aircraft_sphere(cam.global_transform, model.global_position, extent) if model else PostFxRules.NO_AIRCRAFT
 	var w := _weather(cam)
 	_update_shafts(cam, w)
 	var we := _root.get_node_or_null("WorldEnvironment") as WorldEnvironment

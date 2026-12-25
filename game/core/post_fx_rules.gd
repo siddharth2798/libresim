@@ -121,3 +121,13 @@ static func blur_near_param(near_cut_m: float, view: int) -> float:
 ## Pixels nearer than this (m) never get the camera-only reprojection: the aircraft and its cockpit, whichever view.
 static func near_cutoff_m(cam_to_aircraft_m: float, extent_m: float) -> float:
 	return cam_to_aircraft_m + extent_m
+
+
+## The sphere the aircraft fits in, in the camera's view space: xyz = its middle, w = its size (m; its radius is half of that,
+## so a frame of lag between the threads does no harm). For the motion blur every pixel outside it is world, whose motion is
+## capped at what the camera explains. A band of depths did this before: from a camera beside or far from the aircraft
+## all the ground at those depths counted as the aircraft, lost the cap and smeared while nothing moved.
+const NO_AIRCRAFT := Vector4(0.0, 0.0, 0.0, -1.0)
+static func aircraft_sphere(cam: Transform3D, at: Vector3, extent_m: float) -> Vector4:
+	var p := cam.affine_inverse() * at
+	return Vector4(p.x, p.y, p.z, extent_m)

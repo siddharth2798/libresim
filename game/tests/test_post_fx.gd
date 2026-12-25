@@ -123,6 +123,33 @@ func test_post_fx_near_cutoff_from_aircraft_size() -> String:
 	return "" if PostFxRules.aircraft_extent_m(fake) >= 60.0 else "the extent follows the wingspan"
 
 
+## A free camera far from the aircraft: the ground in between is world, so its motion stays capped by the camera's own
+## (it smeared under a still camera). Close by, the airframe keeps its own motion.
+func test_ground_beside_a_far_aircraft_is_world() -> String:
+	# looking along -z from (10, 5, 0); the aircraft stands 40 m ahead and 270 m to the side, out of the picture
+	var cam := Transform3D(Basis.IDENTITY, Vector3(10.0, 5.0, 0.0))
+	var ball := PostFxRules.aircraft_sphere(cam, Vector3(280.0, 1.0, -40.0), 11.0)
+	if not ball.is_equal_approx(Vector4(270.0, -4.0, -40.0, 11.0)):
+		return "the aircraft in view space, got %s" % ball
+	var turned := Transform3D(Basis(Vector3.UP, PI / 2.0), Vector3.ZERO)  # looking along -x
+	if not PostFxRules.aircraft_sphere(turned, Vector3(-30.0, 0.0, 0.0), 11.0).is_equal_approx(Vector4(0.0, 0.0, -30.0, 11.0)):
+		return "view space should turn with the camera"
+	var world := func(p: Vector3) -> bool: return p.distance_to(Vector3(ball.x, ball.y, ball.z)) > ball.w  # as in the shader
+	for p: Vector3 in [Vector3(0, -5, -20), Vector3(0, -5, -45), Vector3(0, -5, -280)]:  # the last two were "the aircraft"
+		if not world.call(p):
+			return "ground at %s is world" % p
+	if world.call(Vector3(272.0, -4.0, -36.0)):
+		return "the aircraft itself is not"
+	if PostFxRules.NO_AIRCRAFT.w >= 0.0:
+		return "without an aircraft every pixel is world"
+	var src := FileAccess.get_file_as_string("res://world/postfx/motion_blur.glsl")
+	if src.count("is_world(") != 3 or not src.contains("distance(v.xyz / v.w, rp.aircraft.xyz) > rp.aircraft.w"):
+		return "the shader should tell the aircraft from the ground by position"
+	if not FileAccess.get_file_as_string("res://world/postfx/motion_blur_effect.gd").contains("[aircraft.x, aircraft.y, aircraft.z, aircraft.w]"):
+		return "the effect should pass the sphere"
+	return ""
+
+
 ## Cockpit view: the panel rides with the camera and is never blurred (the velocity buffer smeared it every ~10
 ## frames at speed). Outside views keep the aircraft's own motion.
 func test_cockpit_is_never_motion_blurred() -> String:

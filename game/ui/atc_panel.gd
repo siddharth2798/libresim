@@ -1,7 +1,7 @@
 extends Control
 ## The radio (docs/ATC.md): a slim bar at the top-left in free flight (COM1 frequency and unit, suggested next call, latest
 ## controller message). ` or a click opens a short call list (suggested first): Up/Down or 1-4 choose, Enter calls, Esc or `
-## closes, A says again, H history, V toggles the voice. Incoming messages are a card in the notification stack
+## closes, A says again, H history, V toggles the voice, E the emergency calls. Incoming messages are a card in the notification stack
 ## (ui/atc_card.gd). In a lesson the bar stays hidden: only ` opens it. While open, arrow keys do not pitch (Props ui/radio_open).
 ## This node is keys and wiring; logic is in atc/ (atc_session.gd, atc_assist.gd, atc_card_logic.gd), drawing in atc_box.gd,
 ## placement in atc/atc_layout.gd. flight.gd sets ground_ops and fdm_node.
@@ -15,6 +15,7 @@ var _cards := AtcCardLogic.new()
 var _card: AtcCard
 var _open := false
 var _history := false
+var _emergency := false  # the emergency page (E) is shown instead of the normal calls
 var _sel := 0
 var _actions: Array = []
 var _serial := 0
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_box.history_toggled.connect(_toggle_history)
 	_box.again_requested.connect(_say_again)
 	_box.voice_toggled.connect(_toggle_voice)
+	_box.emergency_toggled.connect(_toggle_emergency)
 
 
 func _exit_tree() -> void:
@@ -131,7 +133,7 @@ func _input(e: InputEvent) -> void:
 	if key == KEY_UP or key == KEY_DOWN:
 		_move(-1 if key == KEY_UP else 1)  # also while a key is held
 	elif e.echo:
-		handled = key in [KEY_ESCAPE, KEY_QUOTELEFT, KEY_ENTER, KEY_H, KEY_V, KEY_A, KEY_1, KEY_2, KEY_3, KEY_4]
+		handled = key in [KEY_ESCAPE, KEY_QUOTELEFT, KEY_ENTER, KEY_H, KEY_V, KEY_A, KEY_E, KEY_1, KEY_2, KEY_3, KEY_4]
 	elif key == KEY_ESCAPE or key == KEY_QUOTELEFT:
 		_set_open(false)
 	elif not plain:
@@ -148,6 +150,8 @@ func _input(e: InputEvent) -> void:
 		_toggle_voice()
 	elif key == KEY_A:
 		_say_again()
+	elif key == KEY_E:
+		_toggle_emergency()
 	else:
 		handled = false
 	if handled:
@@ -157,6 +161,7 @@ func _input(e: InputEvent) -> void:
 func _set_open(on: bool) -> void:
 	_open = on
 	_history = false
+	_emergency = false
 	_sel = 0
 	Props.set_v("ui/radio_open", on)
 	_refresh()
@@ -189,6 +194,14 @@ func _toggle_history() -> void:
 	_refresh()
 
 
+## MAYDAY, PAN PAN and the special squawks are always one key away, without a place in the normal list.
+func _toggle_emergency() -> void:
+	_emergency = not _emergency
+	_history = false
+	_sel = 0
+	_refresh()
+
+
 func _toggle_voice() -> void:
 	UserOptions.set_v("atc_voice", not AtcVoice.enabled())
 	if AtcVoice.enabled():
@@ -207,7 +220,7 @@ func _refresh() -> void:
 		_box.visible = false
 		return
 	var c := session.c
-	_actions = session.actions() if _open else []
+	_actions = [] if not _open else (AtcEmergency.page(c, session.w) if _emergency else session.actions())
 	_sel = clampi(_sel, 0, maxi(_actions.size() - 1, 0))
 	_box.show_model(_model(c, session.w))
 	_box.reset_size()
@@ -227,7 +240,7 @@ func _model(c: AtcController, w: Dictionary) -> Dictionary:
 		"freq": "%.3f" % float(w.get("com1_mhz", 118.1)), "unit": str(sm.text), "tone": str(sm.tone),
 		"hint": hint, "msg": _cards.bar_line(), "taxi": str(Props.get_v("ops/taxi_hint", "")), "actions": labels, "sel": _sel,
 		"note": AtcAssist.tune_note(c, w, _actions[_sel]) if _open and not _actions.is_empty() else "",
-		"log": c.log, "can_again": c.s.last_instr != "" and bool(w.get("com1_ok", true)), "voice": voice,
+		"log": c.log, "can_again": c.s.last_instr != "" and bool(w.get("com1_ok", true)), "voice": voice, "emergency": _emergency,
 		"keys": "H  back to calls     ↑ ↓  scroll     Esc  close" if _history
 			else "↑ ↓  choose     Enter or 1-4  call     Esc  close"}
 

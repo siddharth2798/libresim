@@ -108,6 +108,13 @@ func _aids() -> Control:
 		changed.emit()))
 	v.add_child(cv_note)
 	v.add_child(MenuTheme.note("Airspeed alive, Rotate, Positive rate; 500 / 100 / 50 / 30 / 20 / 10 ft on the approach; sink rate, low airspeed and bank angle warnings. Off by default: a real C172 has none."))
+	v.add_child(MenuTheme.heading("A320 cockpit callouts"))
+	var a_note := SpeechNote.new("cockpit_voice")
+	v.add_child(OptionRows.switch("Speak the A320 callouts (system voice)", "cockpit_voice", func(_on):
+		a_note.refresh()
+		changed.emit()))
+	v.add_child(a_note)
+	v.add_child(MenuTheme.note("The aircraft's own voice, in the cockpit view: heights, minimum, RETARD, stall, terrain, windshear. Off: a short tone instead of each."))
 	v.add_child(MenuTheme.heading("Lesson coaching"))
 	v.add_child(OptionRows.choice("Coaching", "coaching_style", func(_x): changed.emit()))
 	v.add_child(MenuTheme.note("Subtitles: one instruction at a time above the panel, the step dots and short side cues. Card: the full lesson card. F4 shows the card in a lesson either way."))

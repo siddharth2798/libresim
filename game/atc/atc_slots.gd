@@ -23,7 +23,9 @@ static func build(c: AtcController, w: Dictionary, extra := {}) -> Dictionary:
 		"opt_info": ("information %s, " % c.info_word()) if c.s.info_heard else "",
 		"opt_route": ("via %s, " % routes[w.get("apt", "")]) if routes.get(w.get("apt", ""), "") != "" else "",
 		"opt_wx": _wx(w), "opt_dew": _dew(w), "dest": AtcProfile.dest_text(w), "alt_init": AtcAerodrome.initial_ft(w), "alt_next": AtcAerodrome.approach_ft(w),
-		"fl": AtcAerodrome.climb_fl(w), "tl": AtcAerodrome.transition_level_fl(w), "obs": AtcAerodrome.obs_time(w), "stand": "the apron", "appr": AtcProfile.approach_kind(w, rwy)}
+		"fl": AtcAerodrome.climb_fl(w), "tl": AtcAerodrome.transition_level_fl(w), "obs": AtcAerodrome.obs_time(w), "stand": "the apron", "appr": AtcProfile.approach_kind(w, rwy),
+		"nature": "", "intent": "", "opt_fuel": "", "opt_rest": "", "opt_sq": "", "xpdr": str(w.get("xpdr", "")), "rel": rel_text(w), "traffic": "", "seq": 1, "opt_seq": "", "clock": "",
+		"hdg": MagField.mag_from_true(float(w.get("hdg", 0.0)), w.get("pos", Vector2.ZERO))}
 	if c.type_name != "":
 		sl["type"] = c.type_name
 	sl.merge(extra, true)
@@ -65,3 +67,14 @@ static func pos_text(w: Dictionary) -> String:
 	var brg := fposmod(rad_to_deg(atan2(d.x, d.y)), 360.0)  # from the airport to the aircraft
 	var n := int(round(nm))
 	return "%d mile%s %s of the field" % [n, "" if n == 1 else "s", DIRS[int(round(brg / 45.0)) % 8]]
+
+
+## Where the field is from the aircraft: "6 miles east of you" / "right below you".
+static func rel_text(w: Dictionary) -> String:
+	var d: Vector2 = Vector2(w.get("apt_pos", Vector2.ZERO)) - Vector2(w.get("pos", Vector2.ZERO))
+	var nm := d.length() / 1852.0
+	if nm < 1.0:
+		return "right below you"
+	var n := int(round(nm))
+	var brg := fposmod(rad_to_deg(atan2(d.x, d.y)), 360.0)
+	return "%d mile%s %s of you" % [n, "" if n == 1 else "s", DIRS[int(round(brg / 45.0)) % 8]]

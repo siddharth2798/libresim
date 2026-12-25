@@ -107,6 +107,38 @@ func test_unlit_runway_and_beacons() -> String:
 	return ""
 
 
+## Red lights on the AIP's lit obstacles (V11): steady low intensity, flashing from 45 m up, in the stop group, which is on
+## at night only; also at an airport with a dark runway (VOSH), with its landing T (V9).
+func test_obstacle_lights() -> String:
+	var rows := [[500.0, 400.0, 30.0, 0], [900.0, -200.0, 95.0, 1]]
+	var s := LightSet.new()
+	ObstacleLights.add(rows, s)
+	if s.count != 2 or s.pos(0) != Vector3(500, 400, 30) or s.color(0) != RunwayLightLayout.RED or s.color(1) != RunwayLightLayout.RED:
+		return "two red lights where the file puts them: %d, %s" % [s.count, s.pos(0)]
+	for k in 40:
+		var p := ObstacleLights.phase(k * 137.0, k * -59.0)
+		if p < 0.0 or p >= 1.0:
+			return "a flasher's phase stays in its second: %f" % p
+	var nil := {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false,
+		"end": false}
+	var dark := _rec(1128.0, {"lights": nil}, {"lights": nil})
+	var facts := {"ldi": {"lit": false, "x": 150.0, "y": 300.0, "est": "'Available'"}}
+	var got := []
+	for case in [["VOSH", dark, facts], ["VXXX", _rec(3000.0), {}]]:
+		for obstacles in [[], rows]:
+			var al := AirportLights.new()
+			var mats := {}
+			for g in RunwayLights.GROUPS:
+				mats[g] = null
+			var root := al.build(case[0], [case[1]], [], [], {}, _flat, mats, case[2], obstacles)
+			got.append([al.counts.get("stop", 0), root.get_node_or_null("landing_t") != null])
+			al.release()
+			root.free()
+	if got[1][0] - got[0][0] != 2 or got[3][0] - got[2][0] != 2:
+		return "the obstacle lights join the stop group, lit runway or not: %s" % [got]
+	return "" if got[0][1] and got[1][1] and not got[3][1] else "VOSH has its landing T over a dark runway: %s" % [got]
+
+
 func test_centreline_tdz_wing_bars() -> String:
 	var r := AirportLights.describe(_rec(3000.0, {"lights": {"centre_m": 30, "tdz": false, "wing": false}},
 		{"lights": {"centre_m": 30, "tdz": true}}, 60.0), ["36"])
@@ -181,7 +213,9 @@ func test_landing_t() -> String:
 	if site.is_empty() or site[0] != Vector2(100, 1950) or site[1].distance_to(Vector2(1, 0)) > 1e-4:
 		return "the T where the AIP places it, landing east: %s" % [site]
 	if not LandingT.site({"lit": true}, [rw]).is_empty():
-		return "no position in the AIP: no T"
+		return "no position in the AIP and none estimated: no T"
+	if LandingT.site({"lit": true, "x": 9.0, "y": 8.0, "est": "'near the tower'"}, [rw]).is_empty():
+		return "an estimated site is drawn too"
 	var bars := LandingT.bars(site[0], site[1])
 	if bars[0][0].x <= bars[1][0].x:
 		return "the cross bar is at the head (aircraft land along the stem toward it)"

@@ -58,8 +58,8 @@ OUT[06a]="game/aircraft/a320/aero.json game/aircraft/a320/config.json"
 IN[06a]="tools/06_jsbsim_to_json.py tools/jsb_expr.py tools/jsb_turbine.py tools/jsb_a320.py data/raw/fg/a320/FDE/*.xml data/raw/fg/a320/FDE/Config/*.xml data/raw/fg/a320/Engines/*.xml data/raw/fg/a320/Systems/*.xml"
 OUT[09]="data/processed/runways.json"
 IN[09]="tools/09_runways.py tools/flatten.py tools/ref/aerodromes_aip.json";  DEP[09]="02 04 05 17"
-OUT[10]="data/processed/buildings"
-IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 09 16 17 19"  # 09: runways.json caps generated heights under the runway surfaces
+OUT[10]="data/processed/buildings data/processed/obstacles.json"
+IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/ref/obstacles_aip.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 09 13 16 17 19"  # 09: runways.json caps generated heights under the runway surfaces; 13: airport_ops.json
 OUT[11]="data/processed/terrain/lc/0"
 IN[11]="tools/11_landclass.py tools/building/tags.py tools/water_polys.py tools/raw_heights.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"

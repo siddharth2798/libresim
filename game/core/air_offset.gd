@@ -11,6 +11,8 @@ extends RefCounted
 
 const NM := 1852.0
 const JOIN_NM := 1.5
+const CLEAR_M := 30.0
+const LIFT_M := 150.0
 
 
 ## {pos: Vector2 (east, north m), hdg: degrees} of the start. thr: the threshold, hdg: the runway heading (degrees).
@@ -24,6 +26,16 @@ static func place(thr: Vector2, hdg: float, nm: float, offset: Dictionary) -> Di
 	var join := thr + _dir(back) * float(offset.get("join_nm", JOIN_NM)) * NM
 	var to := join - pos
 	return {"pos": pos, "hdg": fposmod(rad_to_deg(atan2(to.x, to.y)), 360.0)}
+
+
+## The start height `alt` (m), or LIFT_M above the ground when the first kilometre ahead of the start `q` (place()) rises to
+## within CLEAR_M of it: straight in to Leh's runway 25 the start lay inside the mountain. ground: Callable(east, north) -> m.
+static func clear_alt(alt: float, q: Dictionary, ground: Callable) -> float:
+	var top := -INF
+	for d: float in [0.0, 250.0, 500.0, 750.0, 1000.0]:
+		var at: Vector2 = q.pos + _dir(q.hdg) * d
+		top = maxf(top, float(ground.call(at.x, at.y)))
+	return alt if alt - top >= CLEAR_M else top + LIFT_M
 
 
 ## The parts of an offset that are wrong ("" = fine): for the challenge checks.

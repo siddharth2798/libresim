@@ -28,7 +28,8 @@ height / building:levels when tagged. Prints a per-tile vertex budget summary. R
 via terminal/ref.py, matched to terminals/<ICAO>.json) take the reference height and roof colour
 and a terminal look (roof type 2, see building/geom.py).
 Untagged (class-rule) heights are capped under the runways' approach and transitional surfaces (building/ols.py,
-reads runways.json from 09_runways.py).
+reads runways.json from 09_runways.py). Near the AIP aerodromes the published obstacles (tools/ref/obstacles_aip.json) set
+heights and add masts, stacks and blocks (building/aip_tops.py); their red lights go to data/processed/obstacles.json.
 """
 import gzip
 import json
@@ -41,6 +42,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from osgeo import gdal
 
+from building import aip_tops as AT
 from building import classes as bc
 from building import clutter as cl
 from building import context as bx
@@ -48,9 +50,9 @@ from building import footprints as bf
 from building import geom as bg
 from building import landmarks as BL
 from building import massing as bm
+from building import mast_mesh, obstacle_lights, shapes as bs
 from building import ols as OLS
 from building import roofs as br
-from building import shapes as bs
 from building import stats as building_stats
 from building import styles as BS
 import common as c
@@ -63,6 +65,7 @@ gdal.UseExceptions()
 SRC = c.OUT / "osm" / "buildings"
 SRC_ST = c.OUT / "osm" / "structures"
 DST = c.OUT / "buildings"
+AIP_REF = c.ROOT / "tools" / "ref" / "obstacles_aip.json"
 GRID = R.grid_tiles()  # tiles of the grid regions: imagery that is always there, no "imagery gap" check
 
 
@@ -191,15 +194,16 @@ def build_tile(path):
     x0, y0 = hts.x0, hts.y0
     card = BS.style_for(R.tile_region(tx, ty), y0 + c.TILE_SIZE * 0.5, x0 + c.TILE_SIZE * 0.5)  # B5 region style card
     acc = bg.Acc()
-    cells, shapes = cl.Cells(x0, y0), bs.Shapes(x0, y0)
-    colrec = []
+    cells, shapes, vols = cl.Cells(x0, y0), bs.Shapes(x0, y0), []  # vols: collision (ring, z bottom, z top)
     pitch_prob = card.pitch_prob  # share of pitched house roofs (building_roofs.choose)
     items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
+    aip = AT.plan(AT.cached(AIP_REF, c.OUT), items, hts.at, x0, y0, c.TILE_SIZE)  # V11: the AIP's real obstacles
+    items = items + aip.blocks
+    near = OLS.tile_runways(OLS.cached(c.OUT / "runways.json"), x0, y0, c.TILE_SIZE)  # surfaces over this tile
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
     crowd = bx.crowding([f.ring for f in items])  # B4b ambient occlusion level per footprint
     classes = bf.classify(tx, ty, items, (tx, ty) in GRID, on_airfield, card)
     marks = BL.match(BL.in_tile(x0, y0), [f.ring for f in items])  # B5 researched landmarks on their footprints
-    near = OLS.tile_runways(OLS.cached(c.OUT / "runways.json"), x0, y0, c.TILE_SIZE)  # surfaces over this tile
     for k, (f, (cls, h)) in enumerate(zip(items, classes)):
         b, ring, a, (cx, cy) = f.b, f.ring, f.area, f.c
         base = float(hts.at(ring[:, 0], ring[:, 1]).min()) - 0.3
@@ -209,8 +213,8 @@ def build_tile(path):
         term = None
         if (ov := terminal_override(cx, cy)) is not None:  # researched terminal: reference height, roof, facade
             h, rgb, term = ov[0], imagery_to_srgb(rgb) if ov[1] is None else ov[1], ov[2]
-        elif near and k not in marks and k not in covered and not tagged_h(b):  # V10: under the runways' surfaces
-            h = OLS.cap(h, base, OLS.ring_limit(near, ring))
+        elif k not in marks and k not in covered and (not tagged_h(b) or aip.beats(k, base + h)):  # V10 surfaces, V11 AIP
+            cls, h = aip.apply(k, cls, OLS.cap(h, base, OLS.ring_limit(near, ring)), base)
         style = int((math.sin(cx * 3.1 + cy * 7.7) * 9999.0) % 1.0 * 255)
         pid = bc.pid_of(style >> 2, crowd[k], b.religion if bc.CLASS_NAMES[cls] == "worship" else None)
         look = cls | (card.legacy_region << 4)  # BLD4: class and the older games' colour set in the wall-height field
@@ -237,13 +241,13 @@ def build_tile(path):
                        holes=f.holes, facades=len(col) == 1)
                 if not f.holes and len(col) == 1 and len(acc.pos) > v0:  # verandah, upper room (near only)
                     bs.add(shapes, card, bc.CLASS_NAMES[cls], ring, a, base, h, roof, crowd[k], rnd, acc.c0[v0], acc.c1[v0])
-        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes() for r, z0, z1 in col)
-    for s in ST.read_tile(SRC_ST / path.name):  # B3b tagged structures (building/structure_mesh.py)
-        colrec.extend(struct.pack("<Hff", len(r), z0, z1) + r.astype("<f4").tobytes()
-                      for r, z0, z1 in sm.build(acc, s, hts.at, x0, y0))
-    cdata = b"COL1" + struct.pack("<I", len(colrec)) + b"".join(colrec)
-    if colrec:  # also for a tile of landmark footprints only (they collide though drawn by their models)
-        write_atomic(DST / f"{path.stem}.col", gzip.compress(cdata, 6))
+        vols += col
+    for s in AT.structures(aip, ST.read_tile(SRC_ST / path.name), hts.at):  # B3b tagged (building/structure_mesh.py), AIP
+        vols += sm.build(acc, s, hts.at, x0, y0)
+    for t in AT.thin(aip, vols, hts.at):  # the AIP's masts, pylons and poles
+        vols += mast_mesh.build(acc, t, x0, y0)
+    if vols:  # also for a tile of landmark footprints only (they collide though drawn by their models)
+        write_atomic(DST / f"{path.stem}.col", gzip.compress(obstacle_lights.pack_col(vols), 6))
     det = DST / f"{path.stem}.det"
     if cells.cells or shapes.groups:
         write_atomic(det, gzip.compress(cl.pack(cells)[0] + bs.pack(shapes, card.palette), 6))
@@ -252,8 +256,7 @@ def build_tile(path):
     names = [m.name for m in marks.values()]
     if not acc.pos:
         return path.stem, 0, 0, names
-    p = np.asarray(acc.pos, "<f4")
-    ix = np.asarray(acc.idx, "<u4")
+    p, ix = np.asarray(acc.pos, "<f4"), np.asarray(acc.idx, "<u4")
     data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
             + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes() + b"LOOK" + bytes([card.palette]))
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
@@ -272,10 +275,11 @@ def main():
     with ProcessPoolExecutor(int(sys.argv[1]) if len(sys.argv) > 1 else 12) as ex:
         for name, nv, ni, marks in ex.map(build_tile, files):
             built += marks
+            tv += max(nv, 0)
             if nv < 0:
                 skipped.append(name)
-            else:
-                tv += nv
+    lit = obstacle_lights.write(AIP_REF, DST, Heights, c.TILE_SIZE, c.OUT / "obstacles.json")
+    print("obstacle lights", {k: len(v) for k, v in lit.items()})
     missed = [m.name for m in BL.load() if m.name not in built]
     print(f"landmarks built {len(built)} of {len(BL.load())}" + (f"; not built (no footprint of at most "
                                                                  f"max_area_m2 holds the point): {', '.join(missed)}"

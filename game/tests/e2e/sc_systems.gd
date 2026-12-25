@@ -2,6 +2,8 @@ extends RefCounted
 ## E2E scenarios: every failure in the catalogue shows its effect; nav receivers
 ## (VOR, ILS, ADF, DME, GPS); frame-time performance.
 
+const Turboprop := preload("res://tests/e2e/sc_turboprop.gd")  # the Caravan's own failures
+
 
 func _avg(r, prop: String, seconds: float) -> float:
 	var s := 0.0
@@ -65,15 +67,21 @@ func failures(r) -> void:
 	var gy: Node = r.f.get_node("Instruments/Gyros")
 	var radios := _find_script(r.f, "radio_stack.gd")
 	var order := FailureCatalog.all_ids()
-	order.erase("engine")
-	order.append("engine")  # last: it may not come back
+	for id in ["flameout", "engine"]:  # last: the engine may not come back
+		if id in order:
+			order.erase(id)
+			order.append(id)
 	for id in order:
 		var pre := {}
+		if id in Turboprop.IDS:
+			var res: Array = await Turboprop.try_failure(r, fm, id)
+			r.check("failure " + id, res[0] and not bool(r.p("failures/" + id, false)), res[1])
+			continue
 		match id:
 			"engine", "engine_partial": pre.v = await _avg(r, "engine/power_w", 1.5)
 			"mag_left", "mag_right": pre.v = await _avg(r, "engine/rpm", 1.5)
 			"alternator": pre.v = r.p("systems/electrical/battery_amps")
-			"pitot_blocked": pre.v = r.p("systems/pitot_static/pitot_pa")
+			"flaps": pre.v = r.p("fdm/flap_deg")
 			"static_blocked": pre.v = r.p("instruments/altimeter_ft")
 			"trim": pre.v = r.f.get_node("Fdm").fdm.fcs.pitch_trim
 			"nav1", "nav2", "adf", "gps": pre.v = r.p("avionics/%s/valid" % id, false)
@@ -95,12 +103,15 @@ func failures(r) -> void:
 				var side: String = id.get_slice("_", 2)
 				var k0: float = r.p("fuel/%s_kg" % side)
 				await r.wait(3.0)
-				ok = float(r.p("fuel/leak_%s_kgs" % side)) > 0.0 and float(r.p("fuel/%s_kg" % side)) < k0
-				det = "leak %.4f kg/s, %s tank %.2f -> %.2f kg" % [r.p("fuel/leak_%s_kgs" % side), side, k0, r.p("fuel/%s_kg" % side)]
+				var leak: Array = r.p("fuel/leak_kgs", [0.0, 0.0])  # per tank, left first
+				var rate: float = leak[0 if side == "left" else -1]
+				ok = rate > 0.0 and float(r.p("fuel/%s_kg" % side)) < k0
+				det = "leak %.4f kg/s, %s tank %.2f -> %.2f kg" % [rate, side, k0, r.p("fuel/%s_kg" % side)]
 			"alternator":
 				await r.wait(2.0)
-				ok = float(r.p("systems/electrical/battery_amps")) < 0.0
-				det = "battery %.1f -> %.1f A, bus %.1f V" % [pre.v, r.p("systems/electrical/battery_amps"), r.p("systems/electrical/bus_volts")]
+				var amps: float = r.p("systems/electrical/battery_amps")  # a standby alternator (Caravan) takes the load over
+				ok = amps < 0.0 or (bool(r.p("controls/electrical/standby_alt", false)) and not bool(r.p("systems/electrical/generator_online", true)))
+				det = "battery %.1f -> %.1f A, bus %.1f V, generator online %s" % [pre.v, amps, r.p("systems/electrical/bus_volts"), r.p("systems/electrical/generator_online", "-")]
 			"battery":
 				await r.wait(1.0)
 				ok = float(r.p("systems/electrical/bus_volts")) < 1.0
@@ -120,11 +131,14 @@ func failures(r) -> void:
 				ok = bool(r.p("instruments/tc_flag", false))
 				det = "tc_flag=%s" % r.p("instruments/tc_flag", false)
 			"pitot_blocked":
+				var held: float = r.p("systems/pitot_static/pitot_pa")
 				var k0: float = r.kias()
 				Props.set_v("controls/throttle", 0.0)
-				await r.wait(5.0)
-				ok = absf(float(r.p("systems/pitot_static/pitot_pa")) - pre.v) < 5.0 and absf(float(r.p("instruments/asi_kt")) - r.kias()) > 3.0
-				det = "true IAS %.0f -> %.0f kt, ASI %.0f kt, pitot %.0f -> %.0f Pa" % [k0, r.kias(), r.p("instruments/asi_kt"), pre.v, r.p("systems/pitot_static/pitot_pa")]
+				await r.wait(8.0)
+				var now_pa: float = r.p("systems/pitot_static/pitot_pa")
+				var want := Units.mps_to_kt(sqrt(2.0 * maxf(held - float(r.p("systems/pitot_static/static_pa")), 0.0) / 1.225))
+				ok = absf(now_pa - held) < 0.5 and absf(float(r.p("instruments/asi_kt")) - want) < 3.0  # the trapped pressure, today's static
+				det = "true IAS %.0f -> %.0f kt, ASI %.0f kt (trapped pressure gives %.0f), pitot %.0f -> %.0f Pa" % [k0, r.kias(), r.p("instruments/asi_kt"), want, held, now_pa]
 				Props.set_v("controls/throttle", 0.75)
 			"static_blocked":
 				var a0: float = r.alt_ft()
@@ -137,10 +151,11 @@ func failures(r) -> void:
 				ok = absf(float(r.p("instruments/altimeter_ft")) - pre.v) < 10.0 and absf(r.alt_ft() - a0) > 30.0
 				det = "true alt %.0f -> %.0f ft, altimeter %.0f -> %.0f ft" % [a0, r.alt_ft(), pre.v, r.p("instruments/altimeter_ft")]
 			"flaps":
-				Props.set_v("controls/flaps", 1)
+				var to := 0 if float(pre.v) > 5.0 else 1  # an air start on final has them out
+				Props.set_v("controls/flaps", to)
 				await r.wait(4.0)
-				ok = float(r.p("fdm/flap_deg")) < 1.0
-				det = "flaps commanded 10 deg, at %.1f deg" % r.p("fdm/flap_deg")
+				ok = absf(float(r.p("fdm/flap_deg")) - float(pre.v)) < 0.5
+				det = "lever to position %d, flaps %.1f -> %.1f deg" % [to, pre.v, r.p("fdm/flap_deg")]
 				Props.set_v("controls/flaps", 0)
 			"trim":
 				Props.set_v("controls/pitch_trim", float(pre.v) + 0.3)

@@ -35,7 +35,8 @@ func _ready() -> void:
 			"mcdu/scratch": "VABB/GOLDI/IGARI/LUMAN/NOLIX/PAVLO/TATIK/VOPC"}],
 		["mcdu_long_fpln", {"mcdu/page": "FPLN", "controls/gps/target": "GOLDI",
 			"controls/gps/route_next": ["IGARI", "LUMAN", "NOLIX", "PAVLO", "TATIK", "VOPC27", "VOPC"], "mcdu/fpln_top": 2}],
-		["cstr", _cstr()]]
+		["cstr", _cstr()],
+		["windshear", {"gpws/windshear": "WINDSHEAR", "gpws/windshear_red": true}], ["ws_ahead", {"gpws/windshear": "W/S AHEAD", "gpws/windshear_red": false}]]
 
 
 ## A STAR ahead with one limit met and one missed: the ND circles (CSTR on: the values), the MCDU F-PLN SPD/ALT lines.

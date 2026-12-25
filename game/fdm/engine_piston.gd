@@ -22,7 +22,12 @@ const BREAKAWAY_FRAC := 0.9  # a stopped engine needs 0.9 of the starter's torqu
 const FIRE_RPM := 60.0
 const FIRE_DELAY_S := 1.0  # it turns over this long before it catches (a windmilling engine, above WINDMILL_RPM, restarts at once)
 const WINDMILL_RPM := 300.0
-const MAP_ZERO := 4.0 * 3386.389  # IMEP ~ k * (MAP - MAP_ZERO): low-MAP inefficiency
+## Low-MAP inefficiency, IMEP ~ k * (MAP - MAP_ZERO * p_amb / P0): exhaust gas left in the cylinder grows as the
+## manifold falls below the exhaust (ambient) pressure, so the loss follows the ratio p_amb / MAP, not MAP itself.
+## 4 inHg at sea level, as before. Before (C172-4): an absolute 4 inHg, which also cut full-throttle power at altitude
+## (71 % at 8,000 ft, 2,700 RPM; book 77 %, [IM] Fig 5-8).
+const MAP_ZERO := 4.0 * 3386.389
+const P0 := 101325.0
 
 var displacement: float  # m^3
 var _k_power: float  # W per (kg/s air) at best power
@@ -90,7 +95,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	var can_fire := spark > 0.0 and fuel_ok and not failed and mf > 0.0 and rpm > FIRE_RPM
 	_fire_t = _fire_t + dt if can_fire else 0.0
 	running = can_fire and (rpm > WINDMILL_RPM or _fire_t >= FIRE_DELAY_S)
-	var p_ind := _k_power * mdot_air * mf * spark * maxf(1.0 - MAP_ZERO / map_pa, 0.0) if running else 0.0
+	var p_ind := _k_power * mdot_air * mf * spark * maxf(1.0 - MAP_ZERO * p_amb / (P0 * map_pa), 0.0) if running else 0.0
 	if partial:
 		p_ind *= lerpf(0.9, 0.55, throttle) * (1.0 + randf_range(-0.12, 0.12))  # misfiring: power drops (most at high power) and shakes
 	fuel_flow_kgs = mdot_air * far * power_scale if running else 0.0

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Original A320 stall horn and lite GPWS tones. Libresim's own work.
+"""Original A320 warning tones: stall cricket, autopilot-off gallop, triple click, altitude chord, two fallback
+beeps for a computer without a voice. Libresim's own work.
 
 Writes 16-bit mono WAVs into game/aircraft/a320/sounds/ using the stdlib only
 (wave + math). No upstream audio, and not a copy of a Honeywell or Airbus GPWS
-voice or the Airbus autopilot cavalry charge: a beating two-tone loop, one soft
-blip, and two double beeps at different pitches.
+voice or of the Airbus sound files: only the patterns are alike (a chirping cricket, a
+galloping call, three clicks, a C major chord), written here from sine waves.
 
   python3 tools/a320_tones.py
 """
@@ -23,10 +24,9 @@ MAX_BYTES = 100 * 1024
 
 
 def _stall(t):
-    # 0.40 s holds an integer number of cycles of each tone, so the loop joins.
-    return (math.sin(2.0 * math.pi * 480.0 * t)
-            + math.sin(2.0 * math.pi * 487.5 * t)
-            + 0.22 * math.sin(2.0 * math.pi * 960.0 * t))
+    # A cricket: two chirps in 0.40 s, each of four short pulses of a high tone. Silent at both ends, so the loop joins.
+    gate = sum(_env(t, c + 0.032 * k, 0.022, 0.004, 0.012) for c in (0.01, 0.21) for k in range(4))
+    return gate * (math.sin(2.0 * math.pi * 2600.0 * t) + 0.35 * math.sin(2.0 * math.pi * 3900.0 * t))
 
 
 def _env(t, t0, dur, attack, release):
@@ -55,8 +55,24 @@ def _sink(t):
 
 
 def _ap(t):
-    gate = _env(t, 0.012, 0.046, 0.004, 0.008) + _env(t, 0.088, 0.046, 0.004, 0.008)
-    return gate * math.sin(2.0 * math.pi * 1480.0 * t)
+    # A gallop: short-short-long on rising notes, twice.
+    out = 0.0
+    for start in (0.0, 0.42):
+        for at, dur, freq in ((0.01, 0.06, 660.0), (0.09, 0.06, 660.0), (0.17, 0.09, 880.0), (0.28, 0.11, 1100.0)):
+            out += _env(t, start + at, dur, 0.004, 0.015) * _odd(t, freq)
+    return out
+
+
+def _click(t):
+    return sum(_env(t, 0.005 + 0.13 * k, 0.018, 0.001, 0.014) * (math.sin(2.0 * math.pi * 1900.0 * t)
+               + 0.6 * math.sin(2.0 * math.pi * 3150.0 * t)) for k in range(3))
+
+
+def _chord(t):
+    # C5, E5 and G5 rounded to whole cycles in 1 s, so the loop joins.
+    # Each note starts at another phase: no peak and no steep slope where they would all start together.
+    return sum(math.sin(2.0 * math.pi * f * t + a) + 0.2 * math.sin(4.0 * math.pi * f * t + a)
+               for f, a in ((523.0, 1.3), (659.0, 3.4), (784.0, 5.2)))
 
 
 def _render(seconds, fn):
@@ -91,10 +107,13 @@ def main():
         "stall_horn_loop.wav": _render(0.40, _stall),
         "gpws_alt.wav": _render(0.20, _alt),
         "gpws_sink.wav": _render(0.28, _sink),
-        "gpws_ap.wav": _render(0.16, _ap),
+        "gpws_ap.wav": _render(0.84, _ap),
+        "gpws_click.wav": _render(0.32, _click),
+        "gpws_chord_loop.wav": _render(1.0, _chord),
     }
-    if _seam(tones["stall_horn_loop.wav"]) > 3.0:
-        raise SystemExit("stall loop does not join")
+    for name in ("stall_horn_loop.wav", "gpws_chord_loop.wav"):
+        if _seam(tones[name]) > 3.0:
+            raise SystemExit("%s does not join" % name)
     digests = set()
     for name, samples in tones.items():
         path = _write(name, samples)

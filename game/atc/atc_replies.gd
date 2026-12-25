@@ -62,7 +62,15 @@ static func _exchange(c: AtcController, id: String, w: Dictionary, now: float, r
 					c.set_state("taxi")
 		"ready":
 			x.rwy = c.runway_for(w)
-			if c.s.state == "lined_up":
+			var wait_for := AtcTraffic.hold_for(w, x.rwy)
+			if c.s.state == "lined_up" and not bool(w.get("rwy_free", true)):
+				key = "wait_traffic"
+				rb = key
+				x.traffic = AtcTraffic.text(AtcTraffic.occupier(w))
+				then = func():
+					c.s.lineup_ok = true
+					c.set_flag("st_wait_to")  # the monitor clears it to go
+			elif c.s.state == "lined_up":
 				key = "takeoff_clear"
 				rb = key
 				then = func():
@@ -70,6 +78,13 @@ static func _exchange(c: AtcController, id: String, w: Dictionary, now: float, r
 					c.s.lineup_ok = true
 			elif float(w.get("rwy_dist", 1e9)) > AtcState.NEAR_RWY:
 				key = "ready_far"
+			elif not wait_for.is_empty():
+				key = "hold_traffic"
+				rb = key
+				x.traffic = AtcTraffic.text(wait_for)
+				then = func():
+					c.set_state("hold_short")
+					c.set_flag("st_wait_lineup")  # the monitor lines it up
 			else:
 				key = "lineup"
 				rb = key
@@ -79,6 +94,7 @@ static func _exchange(c: AtcController, id: String, w: Dictionary, now: float, r
 			var handoff := role == "APP" and AtcFacilities.differs(w, "APP", "TWR")
 			x.rwy = rwy
 			x.join = join_text(w, rwy)
+			x.opt_seq = AtcTraffic.seq_text(w, rwy)
 			if handoff:
 				x.fac2 = AtcFacilities.name_of(w, "TWR")
 				x.freq = AtcFacilities.freq_of(w, "TWR")
@@ -94,7 +110,8 @@ static func _exchange(c: AtcController, id: String, w: Dictionary, now: float, r
 		"final":
 			var rwy2 := c.runway_for(w) if c.s.state == "inbound" else arrival_runway(c, w)
 			x.rwy = rwy2
-			if bool(w.get("rwy_free", true)):
+			var first := AtcTraffic.ahead(w, rwy2)
+			if bool(w.get("rwy_free", true)) and first.is_empty():
 				key = "land_clear"
 				rb = key
 				then = func():
@@ -103,7 +120,11 @@ static func _exchange(c: AtcController, id: String, w: Dictionary, now: float, r
 					c.s.handoff = ""
 					c.set_state("final")
 			else:
-				key = "land_wait"
+				key = "land_wait" if first.is_empty() else "land_seq"
+				if not first.is_empty():
+					x.seq = first.size() + 1
+					x.traffic = AtcTraffic.text(first[-1])
+					rb = key
 				then = func():
 					c.s.cleared_land = false
 					c.s.runway = rwy2

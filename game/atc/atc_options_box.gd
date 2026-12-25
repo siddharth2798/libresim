@@ -16,6 +16,8 @@ func _ready() -> void:
 	add_child(a)
 	add_child(MenuTheme.note("Assist on: a call tunes COM1 to the right unit by itself and the radio bar suggests what to call next. Off: you tune COM1 yourself, as in a real aircraft; nothing is suggested."))
 	add_child(OptionRows.switch("Auto-tune ILS (NAV2 follows the ILS you fly to; the A320 always does)", "ils_autotune", func(_on): changed.emit()))
+	add_child(OptionRows.switch("Circuit traffic (light aircraft at smaller airports)", "ai_traffic", func(_on): changed.emit()))
+	add_child(MenuTheme.note("One to four light aircraft, by graphics preset, fly the circuit and taxi at the airport you are at; the tower fits you in between them. Never in lessons and challenges, at large airports or in bad weather."))
 	var v_note := SpeechNote.new("atc_voice")
 	var v := OptionRows.switch("ATC voice (system text-to-speech)", "atc_voice", func(_on):
 		v_note.refresh()

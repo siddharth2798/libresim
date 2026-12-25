@@ -31,6 +31,7 @@ var _airports := {}  # icao -> {center, runways, taxiways}
 var _ils: Array = []
 var _ops := {}
 var _aero := {}  # icao -> AD 2.15 facts (runways.json "aerodromes")
+var _obstacles := {}  # icao -> lit obstacles (ObstacleLights)
 var _built := {}  # icao -> AirportLights
 var _timer := 0.0
 var _lamps: ApronLamps
@@ -50,6 +51,7 @@ func build(data: Dictionary, t: TerrainQuadtree) -> void:
 	_ils = il if il is Array else []
 	var op = Paths.load_json("airport_ops.json")
 	_ops = op if op is Dictionary else {}
+	_obstacles = ObstacleLights.load_all()
 	_make_materials()
 	for rw in data.runways:
 		var icao: String = rw.airport
@@ -221,7 +223,8 @@ func _update_built(c: Vector2) -> void:
 			var t0 := Time.get_ticks_usec()
 			var al := AirportLights.new()
 			var a: Dictionary = _airports[icao]
-			add_child(al.build(icao, a.runways, a.taxiways, _ils, _ops.get(icao, {}), _h, mats, _aero.get(icao, {})))
+			add_child(al.build(icao, a.runways, a.taxiways, _ils, _ops.get(icao, {}), _h, mats, _aero.get(icao, {}),
+				_obstacles.get(icao, [])))
 			_built[icao] = al
 			_reposition()
 			if _debug:

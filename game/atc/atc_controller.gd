@@ -12,7 +12,7 @@ var s := {}  # published state, see blank()
 var log: Array = []  # [{kind, who, text, spoken, t}]; kind = pilot | atc | system | advisory
 var rev := 0  # bumped on every change (the session publishes /atc/* when it moves)
 var tx_serial := 0  # counts released transmissions (the panel shows itself when it moves)
-var hooks := {}  # name -> Callable: start_pushback, request_taxi, taxi_to_stand, tune
+var hooks := {}  # name -> Callable: start_pushback, request_taxi, taxi_to_stand, tune, squawk
 var assist := false  # radio assist (atc_assist.gd): calls retune COM1 themselves, the next call is suggested
 var delay := Vector2(0.6, 1.5)  # s between a call and the reply
 var readback_gap := 1.3  # s between the reply and the pilot's readback
@@ -37,11 +37,10 @@ func _init(callsign := "VT-FSM", p: AtcPhraseology = null, rng_seed := -1) -> vo
 ## A discrete SSR code for the departure (F-12): first digit 2-6 (never a 7xxx special code), and never 2000, the code of an
 ## aircraft with no code assigned (AIP India ENR 1.6 §13.7.1).
 static func draw_squawk(rng: RandomNumberGenerator) -> String:
-	while true:
-		var code := "%d%d%d%d" % [rng.randi_range(2, 6), rng.randi_range(0, 7), rng.randi_range(0, 7), rng.randi_range(0, 7)]
-		if code != "2000":
-			return code
-	return ""
+	var code := "2000"
+	while code == "2000":
+		code = "%d%d%d%d" % [rng.randi_range(2, 6), rng.randi_range(0, 7), rng.randi_range(0, 7), rng.randi_range(0, 7)]
+	return code
 
 
 func blank(callsign: String) -> Dictionary:
@@ -49,7 +48,7 @@ func blank(callsign: String) -> Dictionary:
 		"info_i": 0, "info_sig": "", "info_heard": false, "cleared": false, "cleared_takeoff": false,
 		"cleared_land": false, "lineup_ok": false, "pushed": false, "arrived": false, "handoff": "",
 		"handoff_at": 0.0, "last_instr": "", "last_instr_spoken": "", "last_who": "", "last_tx": "",
-		"flags": {}, "park_e": 0.0, "park_n": 0.0}
+		"flags": {}, "park_e": 0.0, "park_n": 0.0, "emergency": ""}
 
 
 static func initial_state(w: Dictionary) -> String:
@@ -126,8 +125,7 @@ func info_word() -> String:
 	return AtcSpeech.NATO.values()[int(s.info_i) % 26]
 
 
-## The ATIS letter moves on when the weather changes materially (wind 10 deg / 4 kt,
-## QNH 1 hPa, visibility 5 km, rain 1/3).
+## The ATIS letter moves on when the weather changes materially (wind 10 deg / 4 kt, QNH 1 hPa, visibility 5 km, rain 1/3).
 func refresh_info(w: Dictionary) -> void:
 	var sig := "%d/%d/%d/%d/%d" % [int(round(float(w.get("wind_dir", 0.0)) / 10.0)) % 36, int(float(w.get("wind_kt", 0.0)) / 4.0),
 		int(round(float(w.get("qnh", 1013.0)))), int(float(w.get("vis", 20000.0)) / 5000.0), int(float(w.get("precip", 0.0)) * 3.0)]
@@ -154,8 +152,7 @@ func menu(w: Dictionary) -> Array:
 	return AtcMenu.build(self, w)
 
 
-## The short list for the radio (at most 4, the suggested call first), the suggested call ({} with
-## assist off) and the bar's "Next: ..." text. See atc_assist.gd.
+## The short list for the radio (at most 4), the suggested call ({} with assist off), the "Next: ..." text (atc_assist.gd).
 func actions(w: Dictionary) -> Array:
 	return AtcAssist.actions(self, w)
 
@@ -172,8 +169,7 @@ func next_hint(w: Dictionary) -> String:
 func request(id: String, w: Dictionary, now: float, mhz := 0.0, unit := "") -> void:
 	if id == "tune":
 		hook("tune", mhz)
-		var sl := slots(w, {"fac2": unit, "freq2": mhz})
-		say("system", "tuned", "*", sl, now, Callable(), false)
+		system("tuned", w, now, {"fac2": unit, "freq2": mhz})
 	elif id == "say_again":
 		AtcReplies.say_again(self, w, now)
 	elif AtcState.INTENTS.has(id):
@@ -181,6 +177,8 @@ func request(id: String, w: Dictionary, now: float, mhz := 0.0, unit := "") -> v
 			system(com_key(w), w, now)
 		else:
 			AtcReplies.run(self, id, AtcAssist.tune_for(self, id, w, now), now)  # assist: tuned to the right unit first
+	elif id in AtcEmergency.CALLS:
+		AtcEmergency.handle(self, id, w, now)
 
 
 ## Which note a dead radio gets: no power (switch the avionics on) or a real failure (lost communications).

@@ -33,9 +33,13 @@ class Style:
     verandah: float         # detached houses with a verandah (building/shapes.py)
     upper_room: float       # small flat-roofed houses with a set-back room on the roof (building/shapes.py)
     height_scale: tuple     # ((class name, factor), ...) on untagged heights
+    height_max: tuple = ()  # ((class name, metres), ...): a published local limit on untagged heights (Leh)
 
     def scale(self, cls_name):
         return dict(self.height_scale).get(cls_name, 1.0)
+
+    def cap(self, cls_name):
+        return dict(self.height_max).get(cls_name, float("inf"))
 
 
 @lru_cache(maxsize=1)
@@ -57,7 +61,8 @@ def _card(d, palettes, legacy=None):
                  tile_share=float(r["tile_share"]), metal_share=float(r["metal_share"]),
                  tower_share=float(d["tower_share"]), verandah=float(sh.get("verandah", 0.0)),
                  upper_room=float(sh.get("upper_room", 0.0)),
-                 height_scale=tuple(sorted((k, float(v)) for k, v in d.get("height_scale", {}).items())))
+                 height_scale=tuple(sorted((k, float(v)) for k, v in d.get("height_scale", {}).items())),
+                 height_max=tuple(sorted((k, float(v)) for k, v in d.get("height_max", {}).items())))
 
 
 @lru_cache(maxsize=1)

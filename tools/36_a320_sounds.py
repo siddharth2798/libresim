@@ -33,7 +33,8 @@ SOURCES_MD = os.path.join(OUT, "SOURCES.md")
 RATE = 44100
 MAX_BYTES = 30 * 1024 * 1024
 # Original tones from tools/a320_tones.py. Not recordings, so not in manifest.json.
-GENERATED = {"stall_horn_loop.wav", "gpws_alt.wav", "gpws_sink.wav", "gpws_ap.wav"}
+GENERATED = {"stall_horn_loop.wav", "gpws_alt.wav", "gpws_sink.wav", "gpws_ap.wav",
+             "gpws_click.wav", "gpws_chord_loop.wav"}
 C = "https://upload.wikimedia.org/wikipedia/commons/"
 
 # id -> where the original comes from. Licence read on the file's own page on 2026-10-28.

@@ -109,7 +109,9 @@ class Swap(unittest.TestCase):
                 if kind != "appimage":
                     self.assertEqual((t / self.data(kind) / "tile.bin").read_text(), "old scenery")
                 self.assertEqual(self.leftovers(t), [])
-                time.sleep(0.5)
+                end = time.monotonic() + 10.0  # it starts in the background: 0.2 to 0.6 s on macOS, which checks a new program first
+                while time.monotonic() < end and not self.log.read_text().strip().endswith("run 0.1.0 none"):
+                    time.sleep(0.05)
                 self.assertTrue(self.log.read_text().strip().endswith("run 0.1.0 none"), "the old version opens again")
 
     def test_on_quit_swaps_without_starting(self):

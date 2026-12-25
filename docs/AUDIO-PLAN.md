@@ -13,11 +13,11 @@ Code: `game/aircraft/common/` (`aircraft_audio.gd`, `audio_layers.gd`, `audio_cu
 - **C172**: a hard-coded path in `aircraft_audio.gd` (173 lines of formulas and a list of watched switches), with only the
   engine and wind numbers in `aircraft.json`. Against the project rule "aircraft behaviour is data".
 - **A320**: the data-driven layer engine (`audio_layers.gd` + pure `audio_curves.gd`), 24 layers in `aircraft.json`
-  "audio.layers", plus `gpws_player.gd` (stall horn, three GPWS tones). A copy of the layers sat in
+  "audio.layers", plus `gpws_player.gd` (the A320's callouts and warning tones, docs/A320-CALLOUTS.md). A copy of the layers sat in
   `a320/audio_section.json`, marked "DRAFT, not wired", although the same list was wired in `aircraft.json`.
 - **Touchdown squeal**: positional (`AudioStreamPlayer3D` per wheel, `world/tyre_squeal.gd`). The only 3D sound.
 - **Assets**: C172 = real recordings from c172p / FlightGear fgdata (GPL-2.0+, CC0, CC-BY); A320 = cuts of CC0 / CC-BY
-  recordings (`tools/36_a320_sounds.py`) and four original tones (`tools/a320_tones.py`). All credited in `SOURCES.md`.
+  recordings (`tools/36_a320_sounds.py`) and six original tones (`tools/a320_tones.py`). All credited in `SOURCES.md`.
 
 ### What had sound
 
@@ -26,7 +26,7 @@ Code: `game/aircraft/common/` (`aircraft_audio.gd`, `audio_layers.gd`, `audio_cu
 | Engine / propeller / fans | idle + run loops by RPM, crank loop, start / cut one-shots, windmill | per-engine idle / power by N1, whine by N2, start / shutdown / reverse one-shots, panned L / R |
 | APU | n/a | stand-in: the jet idle / start / shutdown cuts pitched up |
 | Avionics | gyro by vacuum, avionics fan (fixed level) | none |
-| Warnings | stall horn (on / off) | stall horn loop, altitude / sink / AP-disconnect tones |
+| Warnings | stall horn (on / off) | spoken callouts, stall cricket, cavalry charge, triple click, altitude chord (docs/A320-CALLOUTS.md) |
 | Hydraulics, pumps | n/a | one pump loop "any engine running" |
 | Flaps / gear motors | flap motor (electric), trim wheel | flap / slat hydraulic whine while moving, gear transit loop and lock clunk |
 | Tyres | roll + rumble by ground speed, touchdown squeal (3D) | same |
