@@ -2,7 +2,9 @@
 
 Source: **[IM]** 172S NAV III Information Manual 172SIMAUS-03 (Sections 2, 3, 4, 6 equipment list, 7, 8). The NAV III
 electrical system (two buses, standby battery, G1000) differs from the steam-gauge 172S the sim models; NAV III-only
-facts are marked. Nav I/II electrical details: not found (manual not obtained).
+facts are marked.
+Corrected in the second pass (Dec 2026): steam-panel facts now come from **[R-IM]**, the 172R steam-gauge manual (same cockpit
+family; SOURCES_c172_2.md). More on the panel, lamps and avionics: c172_handling.md. Checklists: c172_procedures.md.
 
 ## Electrical ([IM] Sec 7 Electrical System; Sec 6 equipment list)
 
@@ -18,18 +20,25 @@ facts are marked. Nav I/II electrical details: not found (manual not obtained).
 | Ammeter sign | positive = battery charging, negative (amber) = discharging | [IM] Sec 7 Ammeter |
 | Alternator check | at 1,800 RPM with all needed equipment ON: ammeter zero or positive, volts 27–29, no annunciations; reduce the load before idling so the battery does not discharge at idle | [IM] Sec 4 Alternator Check |
 
+Steam panel ([R-IM] Sec 6, 7): the same 28 V, 60 A, 12.75 Ah set, no standby battery. A split primary bus plus an essential bus
+(master, annunciators, interior lights) and two avionics buses behind one avionics master. The overvoltage trip is near 31.5 V and opens
+the ALT FLD breaker; reset it once. Flying with the alternator half off for long can drain the battery until its contactor opens; the
+alternator then **cannot be restarted**. Pitot heat is on a 5 A switch-breaker (10 A in NAV III), flaps on 10 A.
+Amps for each consumer: not published.
+
 Endurance on battery alone: not published. Derived: 12.75 Ah at about 10 A load ≈ 1.2 h to empty from full (a lead-acid
 battery gives less at high current; treat as an upper bound).
 
 ## Vacuum ([IM] Sec 2, 7)
 
-Engine-driven vacuum pump; suction green arc 4.5–5.5 inHg. (NAV III has a standby attitude indicator on vacuum; the
+The steam panel has **two** engine-driven pumps with check valves on one manifold ([R-IM] Sec 7; the first pass said one). If one
+fails the suction stays normal and its lamp lights (L VAC or VAC R, below 3.0 inHg). Suction green arc 4.5–5.5 inHg. (NAV III has a standby attitude indicator on vacuum; the
 steam-gauge 172S has attitude and heading indicators on vacuum, turn coordinator electric.) RPM at which full suction is
 reached: not found.
 
 ## Pitot-static ([IM] Sec 7 Pitot-Static System; Sec 3; Sec 5 Fig 5-1)
 
-Heated pitot (PITOT HEAT switch), static ports; ALT STATIC AIR valve next to the throttle takes static from the cabin.
+Heated pitot tube (PITOT HEAT switch). The single static port, low on the left forward fuselage, is **not** heated [R-IM]; ALT STATIC AIR valve next to the throttle takes static from the cabin.
 With it ON the airspeed changes by up to 11 kt and the altimeter by less than 50 ft (windows closed); the alternate-static
 calibration table is in c172_performance.md. Position error (normal static) is the Fig 5-1 table.
 
@@ -96,11 +105,12 @@ for visibility.
 
 ## Sim implementation (read)
 
-- `game/systems/electrical.gd` DEFAULTS and `aircraft.json` systems.electrical: battery_ah 35, alt_max_a 60 (correct),
+- `game/systems/electrical.gd` DEFAULTS and `aircraft.json` systems.electrical: battery_ah 12.75, alt_max_a 60 (both correct),
   alternator ramps in from 700 to 1,300 RPM, bus 28.5 V regulated (book "about 28"), low_volts 24.5 (correct).
-- `game/systems/vacuum.gd`: suction = min(RPM/1200, 1) × 5.0 inHg (inside the green arc).
-- `game/systems/pitot_static.gd`: position error from aircraft.json `pos_err_kcas / pos_err_dkt` (flaps up only), then
-  IAS × cos² α; alternate static = static − 0.1 inHg.
+- `game/systems/vacuum.gd`: suction = min(RPM/1200, 1) × 5.0 inHg (inside the green arc); one pump only
+  (FINDINGS_c172_2.md C172-21).
+- `game/systems/pitot_static.gd`: position error from aircraft.json `pos_err_kcas / pos_err_dkt` and
+  `pos_err_flaps` (10° and 30°); alternate static = 5 % of the impact pressure below ambient.
 - `game/fdm/aero.gd` stall_warning_alpha: the C172 aero.json has no `stall_warning` table, so the warning is at
   0.85 × alpha_max (0.28 rad).
 - `game/fdm/gear_ground.gd`: castoring nose wheel (config castor_deg 30, breakout 0.3 × load), max_steer 10°, BRAKE_MU 0.45,

@@ -16,7 +16,7 @@ import c208_lib as L
 import c208_sidewall as SW
 import c208_text as T
 from c208_fuselage import tube
-from c208_gear import lathe
+from c208_lib import lathe
 
 PX0, PZ0, PZ1, LEAN = 3.56, 1.50, 2.06, 0.055  # panel face: x at the bottom, z range, lean forward at the top
 NRM = np.array((PZ1 - PZ0, 0.0, LEAN)) / math.hypot(PZ1 - PZ0, LEAN)   # face normal (toward the pilot)

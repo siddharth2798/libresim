@@ -23,6 +23,7 @@ const DEFAULTS := {
 	"power_loss_k": 0.25,  # power (piston) or thrust (turbine) lost at full inlet ice
 	"egt_k": 0.0,  # EGT rise at full inlet ice, K (turbines)
 	"pitot_heat_prop": "controls/electrical/pitot_heat",
+	"static_heated": true,  # false: the switch heats the pitot tube only (C172S), a blocked static port needs the alternate source
 	"wing_anti_ice_prop": "controls/anti_ice/wing",  # only with protection "wing_and_engine"
 	"engine_anti_ice_prop": "controls/alt_air",  # "%d" = engine number (bleed anti-ice); else the piston alt-air lever
 	"alt_air_auto_at": 0.0,  # piston: inlet ice at which the alternate air door opens by itself (C172S); 0 = a lever only
@@ -136,9 +137,11 @@ func update(dt: float) -> void:
 	# probes: heated (switch on and powered) clear in seconds, otherwise ice faster than the airframe and melt faster
 	if _pitot_heated():
 		pitot = maxf(pitot - dt / HEAT_CLEAR_S, 0.0)
-		static_ice = maxf(static_ice - dt / HEAT_CLEAR_S, 0.0)
 	else:
 		pitot = clampf(pitot + (rate * PITOT_K - melt * 3.0) * dt, 0.0, 1.0)
+	if _pitot_heated() and bool(_p.static_heated):
+		static_ice = maxf(static_ice - dt / HEAT_CLEAR_S, 0.0)
+	else:
 		static_ice = clampf(static_ice + (rate * PITOT_K * STATIC_K - melt * 3.0) * dt, 0.0, 1.0)
 	_pitot_blocked = _latch(_pitot_blocked, pitot, PITOT_BLOCK)
 	_static_blocked = _latch(_static_blocked, static_ice, STATIC_BLOCK)

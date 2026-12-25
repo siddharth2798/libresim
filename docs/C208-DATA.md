@@ -88,7 +88,7 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 - Climb (POH Fig 5-14, flaps UP, 104 KIAS): 8,750 lb SL 925 fpm, 8,000 ft ISA 785 fpm; 7,300 lb SL 1,240 fpm. EX (CARD): 1,275 fpm SL, 8,807 lb.
 - Cruise (POH Fig 5-19, 8,750 lb): 2,000 ft 10 C 1,865 ft-lb 433 pph 168 KTAS; 10,000 ft 0 C 1,580 ft-lb 364 pph 170 KTAS; 18,000 ft -30 C 1,361 ft-lb 311 pph 167 KTAS. EX (CARD): 185 KTAS at 10,000 ft.
 - Landing (POH Fig 5-26, 8,500 lb, flaps FULL, 78 KIAS at 50 ft): SL 15 C 915 / 1,740 ft; 4,000 ft 20 C 1,075 / 1,970 ft. EX (AOPA15): 1,004 / 1,836 ft.
-- Glide (POH Fig 3-1): best glide 95 KIAS at 8,750 lb (87 at 7,500); about 37.5 nm from 20,000 ft with the pod = 11.4 : 1 (read off the chart; AOPA15 says 14 : 1, secondary).
+- Glide (POH Fig 3-1): best glide 95 KIAS at 8,750 lb (87 at 7,500); 42.1 to 43.5 nm from 20,000 ft with the pod = 13.0 : 1 (read off the enlarged chart; an earlier reading of 37.5 nm = 11.4 : 1 was wrong).
 - Speeds (POH p. 4-3): rotate 70, Vx 72, Vy 104 KIAS (87 at 20,000 ft), approach flaps FULL 75-85, short final 78.
 
 ## Sim against the book
@@ -103,24 +103,24 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 | Stall FULL | 60 | 59.0 | -1.7 % (was 57.6, -4.0 %) | POH |
 | Stall UP, forward CG | 78 | 75.4 | -3.4 % | POH |
 | Stall FULL, forward CG | 61 | 60.5 | -0.8 % (was 58.0, -4.9 %) | POH |
-| Stall UP / FULL, 6,250 lb | 65.9 / 50.7 (√W) | 66.7 / 53.2 | +1.2 / +4.9 % | POH, scaled |
+| Stall UP / FULL, 6,250 lb | 65.9 / 50.7 (√W) | 66.9 / 53.2 | +1.5 / +4.9 % | POH, scaled |
 | Stalls in a turn, horn, spin | see "Stalls and spins" below | | | |
-| Cruise 2,000 ft, 1,865 ft-lb | 168 KTAS | 170.6 | +1.6 % | POH |
-| Cruise 10,000 ft, 1,580 ft-lb | 170 | 173.1 | +1.8 % | POH |
-| Cruise 18,000 ft, 1,361 ft-lb | 167 | 169.0 | +1.2 % | POH |
-| EX max cruise 10,000 ft, 8,807 lb (805 C ITT: about 690 shp) | 185 KTAS, about 430 pph | 188.1, 419 pph | +1.7 %, -2.5 % | CARD, AOPA15 |
-| Climb SL, 1,865 ft-lb | 925 fpm | 958 | +3.6 % | POH |
-| Climb 8,000 ft, 1,865 ft-lb | 785 or more (ITT-limited in the book) | 915 | +16.6 % (band -5..+20) | POH |
-| Climb SL 7,300 lb | 1,240 | 1,316 | +6.2 % | POH |
-| EX climb SL 8,807 lb, full power | 1,275 | 1,388 | +8.8 % | CARD |
-| Take-off SL, roll / 50 ft (flaps 20) | 1,405 / 2,500 ft | 1,358 / 2,549 | -3.4 / +2.0 % | POH |
-| Take-off 4,000 ft | 1,730 / 3,050 | 1,599 / 2,963 | -7.6 / -2.9 % | POH |
+| Cruise 2,000 ft, 1,865 ft-lb | 168 KTAS | 169.5 | +0.9 % | POH |
+| Cruise 10,000 ft, 1,580 ft-lb | 170 | 172.9 | +1.7 % | POH |
+| Cruise 18,000 ft, 1,361 ft-lb | 167 | 170.6 | +2.2 % | POH |
+| EX max cruise 10,000 ft, 8,807 lb (805 C ITT: about 690 shp) | 185 KTAS, about 430 pph | 187.0, 419 pph | +1.1 %, -2.5 % | CARD, AOPA15 |
+| Climb SL, 1,865 ft-lb | 925 fpm | 967 | +4.6 % | POH |
+| Climb 8,000 ft, 1,865 ft-lb | 785 or more (ITT-limited in the book) | 919 | +17.1 % (band -5..+20) | POH |
+| Climb SL 7,300 lb | 1,240 | 1,296 | +4.5 % | POH |
+| EX climb SL 8,807 lb, full power | 1,275 | 1,377 | +8.0 % | CARD |
+| Take-off SL, roll / 50 ft (flaps 20) | 1,405 / 2,500 ft | 1,357 / 2,554 | -3.4 / +2.2 % | POH |
+| Take-off 4,000 ft | 1,730 / 3,050 | 1,599 / 2,979 | -7.6 / -2.3 % | POH |
 | Take-off SL 7,300 lb | 880 / 1,540 | 900 / 1,767 | +2.3 / +14.7 % | POH |
-| Take-off 4,000 ft 7,300 lb | 1,080 / 1,855 | 1,061 / 2,037 | -1.8 / +9.8 % | POH |
-| EX take-off SL 8,807 lb (flaps 15) | 1,399 / 2,160 | 1,177 / 2,127 | -15.8 / -1.5 % | CARD (lift-off speed not published; see the note below) |
-| Landing SL 8,500 lb (HIGH IDLE), roll / total | 915 / 1,740 | 897 / 1,842 | -1.9 / +5.9 % | POH |
-| Landing 4,000 ft 20 C | 1,075 / 1,970 | 1,025 / 2,044 | -4.7 / +3.8 % | POH |
-| Glide ratio, feathered, 95 KIAS | 11.4 | 11.6 | +2.1 % | POH chart |
+| Take-off 4,000 ft 7,300 lb | 1,080 / 1,855 | 1,061 / 2,039 | -1.8 / +9.9 % | POH |
+| EX take-off SL 8,807 lb (flaps 15) | 1,399 / 2,160 | 1,178 / 2,131 | -15.8 / -1.3 % | CARD (lift-off speed not published; see the note below) |
+| Landing SL 8,500 lb (HIGH IDLE), roll / total | 915 / 1,740 | 883 / 1,828 | -3.5 / +5.0 % | POH |
+| Landing 4,000 ft 20 C | 1,075 / 1,970 | 1,008 / 2,027 | -6.2 / +2.9 % | POH |
+| Glide ratio, feathered, 95 KIAS | 13.0 | 13.1 | +1.1 % | POH chart |
 | Idle descent, flaps FULL, 78 KCAS, 8,500 lb: HIGH / LOW IDLE | about 1,400 fpm (derived, ±20 %) | 1,199 / 1,303 fpm, propeller drag 97 / 590 N | -14 % | POH Fig 5-26 + p. 4-29 (see below) |
 | Take-off at full power on the roll | right rudder | mean +0.03 (right) | - | real aircraft |
 | Hands off at 140 KIAS, 6,000 ft, 90 s | stable | within 126 ft, 0.4 kt | - | - |
@@ -131,7 +131,9 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 
 ## What was tuned, and to what
 
-- **Drag** (`CDo` 0.024 + `CDpod` 0.007): the three POH cruise points at their own torque. Induced drag: the C172 table × AR 7.37 / 9.71.
+- **Drag** (`CDo` 0.024 + `CDpod` 0.007): the three POH cruise points at their own torque. Induced drag: the C172 table × AR 7.37 / 9.71; flaps up also × 0.80 (`K_CLEAN`) for the 13.0 : 1 glide, fading back to 1 between 0.15 and 0.24 rad so that the stall warning margin and the spin entry stay right.
+- **Rudder trim** (`controls.rudder_trim` in `config.json`): the wheel holds up to 35 % of the rudder travel. An estimate; no figure is published. Aileron trim is not modelled.
+- **Inertial separator** (`bypass_power` 0.94): about 19 ft-lb at the 400 ft-lb check (POH about 25).
 - **Lift**: clean CLmax and the Fowler flap lift per detent: the POH stall table (both CGs, two weights). The full-flap increment (0.98) fades between 12 and 16 deg alpha to 0.64 (`aero.json` CLDf is alpha x flap; `FLAP_FADE_ALPHA`, `FLAP_STALL_K` in `tools/33_c208_fdm_data.py`): a flapped wing stalls at a lower alpha, so its CLmax gain is smaller than its lift gain at the approach alpha (Raymer, *Aircraft Design*, 12.6: dCLmax of slotted / Fowler flaps below the low-alpha dCL; estimate of the amount). Nothing below 12 deg changes (approach, flare, landing cards); the full-flap stall went from 57.6 / 58.0 KCAS (aft / forward CG, -4.0 / -4.9 %) to 59.0 / 60.9 (book 60 / 61). The forward CG still stalls higher, as in the POH (sim +1.9 kt, book +1 kt): the elevator's tail download and the lift's shorter arm to the CG.
 - **Flap drag**: 20 deg by the POH take-off distance to 50 ft, FULL by the POH landing air distance (an L/D near 6 with full flaps); not reduced by ground effect (profile drag).
 - **Pitch**: Cmq, Cmα̇, Cmδe × 1.5 (tail volume 0.98 vs the C172's 0.64, FGA geometry): the elevator reaches the full-flap stall at the forward CG limit, as the POH's forward-CG row needs. **Yaw**: Cnβ, Cnr, Cnδr × 1.31 (fin volume).
@@ -160,10 +162,10 @@ Before this work the 45 and 60 deg turns pitched up past the stall to 50-70 deg 
 
 | Flaps | wings level: horn / stall / margin | 45 deg bank |
 |---|---|---|
-| UP | 81.6 / 75.3 / 6.3 kt | 100.2 / 92.8 / 7.4 kt |
-| 10 | 73.5 / 68.2 / 5.3 kt | 90.7 / 82.4 / 8.2 kt |
-| 20 | 69.6 / 63.1 / 6.5 kt | 83.3 / 75.0 / 8.3 kt |
-| FULL | 68.4 / 61.1 / 7.3 kt | 81.2 / 74.8 / 6.3 kt |
+| UP | 83.6 / 75.4 / 8.2 kt | 100.9 / 92.5 / 8.4 kt |
+| 10 | 73.8 / 68.1 / 5.6 kt | 90.9 / 83.2 / 7.8 kt |
+| 20 | 69.9 / 63.1 / 6.8 kt | 84.9 / 75.6 / 9.3 kt |
+| FULL | 68.4 / 61.3 / 7.1 kt | 81.7 / 74.1 / 7.6 kt |
 
 Before: one angle (0.85 alpha_max = 0.238 rad) for every flap: about 6 kt flaps up but 0.4 kt with full flaps.
 

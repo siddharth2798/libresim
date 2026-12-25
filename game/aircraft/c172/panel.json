@@ -16,7 +16,8 @@
     "vsi": {"script": "res://ui/gauges/vsi_gauge.gd", "cell": [2, 1]},
     "vor2": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 1], "meta": {"nav": 2, "gs": false}},
     "tach": {"script": "res://ui/gauges/tach_gauge.gd", "cell": [0, 2]},
-    "adf": {"script": "res://ui/gauges/adf_gauge.gd", "cell": [3, 2]}
+    "adf": {"script": "res://ui/gauges/adf_gauge.gd", "cell": [3, 2]},
+    "annunciators": {"script": "res://ui/gauges/annunciator_strip.gd", "rect": [12, 696, 576, 60]}
   },
   "strip": {"script": "res://ui/gauges/engine_strip.gd", "cell": [1, 2], "span": [2, 1]},
   "switches": {"script": "res://ui/gauges/switch_row.gd"},
@@ -27,10 +28,11 @@
     "minimap": {"label": "Mini-map", "items": ["minimap"], "anchor": "tr", "height": 0.32, "on": true},
     "engine": {"label": "Engine (tach and gauges)", "items": ["tach", "strip"], "anchor": "bc", "height": 0.14, "on": false},
     "radios": {"label": "Radio stack", "items": ["radios"], "anchor": "rc", "height": 0.40, "on": false},
+    "annunciators": {"label": "Warning lights", "items": ["annunciators"], "anchor": "tc", "height": 0.03, "on": false},
     "switches": {"label": "Switch row", "items": ["switches"], "anchor": "bc", "height": 0.07, "on": false}
   },
   "overlay": {
-    "Full": [{"items": ["asi", "ai", "alt", "vor1", "tc", "hi", "vsi", "vor2", "tach", "strip", "adf", "radios", "switches"], "anchor": "bc", "height": 0.42}],
+    "Full": [{"items": ["asi", "ai", "alt", "vor1", "tc", "hi", "vsi", "vor2", "tach", "strip", "adf", "radios", "switches", "annunciators"], "anchor": "bc", "height": 0.45}],
     "Split": [{"items": ["asi", "ai", "alt", "tc", "hi", "vsi"], "anchor": "bl", "height": 0.30}, {"items": ["vor1", "vor2", "adf"], "anchor": "br", "height": 0.42}, {"items": ["minimap"], "anchor": "tr", "height": 0.32}],
     "Compact": [{"items": ["asi", "ai", "alt", "tc", "hi", "vsi"], "anchor": "bl", "height": 0.22}],
     "Minimal": [{"items": ["asi", "ai", "alt"], "anchor": "tr", "height": 0.12}]

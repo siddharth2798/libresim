@@ -1,6 +1,8 @@
 # Cessna 208B Grand Caravan EX: engine and propeller
 
 Source keys: see the end of `c208_weights.md`. "not found" = no source found in this research.
+**Corrected December 2026** where SD-EX or POH (675 shp manual, read directly) is the better source; keys in `SOURCES_c208_2.md`.
+Lever use, separator and heater losses: `c208_handling.md`. Starting faults and air starts: `c208_abnormal.md`.
 
 ## Engine identity
 
@@ -11,7 +13,7 @@ Source keys: see the end of `c208_weights.md`. "not found" = no source found in 
 | Dry weight | 189 kg | not recorded | TCDS-E |
 | Length / diameter | 1,629 mm / 727 mm | not recorded | TCDS-E |
 | Fuel control | hydromechanical | - | TCDS-E |
-| TBO | 3,600 h | - | AOPA15 (secondary) |
+| TBO | 4,000 h (2021 aircraft; AOPA15 gave 3,600 h in 2015) | - | SD-EX |
 | Thermodynamic rating | about 1,075 shp: seen only in a search excerpt of a P&WC press release (unconfirmed) | - | C208DATA |
 
 ## Operating limits, airframe TCDS (the cockpit limits)
@@ -62,6 +64,8 @@ BAT AMPS, BUS VOLTS; System page adds the totalizer (LB REM / LB USED), GEN AMPS
 Colour bands of the EX EIS (green / yellow / red per gauge): not found. The TCDS numbers above are the limits the
 markings must represent; red at the max values (2,397 ft-lb, 103.7 % Ng, 1,900 rpm) follows from TCDS-A, but where the
 EX ITT red line sits (820, 825 or a transient band to 905) is not found.
+675 shp bands (POH p. 2-8 on): oil pressure green 85 to 105 psi, amber 40 to 85, red below 40; oil temperature green 10 to 99 °C,
+104 °C for 10 min at most, 74 to 80 °C recommended; propeller green 1,600 to 1,900 rpm, red from 1,910.
 
 ## Propeller
 
@@ -88,7 +92,7 @@ configurations of the type; which one a given EX has depends on the airframe (th
 | 4,500 ft, 1,600 rpm, 2,145 ft-lb | 420 lb/h, 157 KIAS / 170 KTAS | TNT |
 | 10,000 ft cruise | about 360 lb/h | TNT |
 | Take-off (as flown) | about 2,200 ft-lb; propeller 1,800 rpm in the climb | TNT |
-| Fuel flow during the start | 90-140 lb/h | EX POH, search excerpt only (unverified copy) |
+| Fuel flow during the start | 90-140 lb/h | POH p. 3-11, 4-18 (675 shp); an EX excerpt agrees (unverified) |
 | Low-idle fuel flow, SFC | not found | - |
 | ITT at max cruise torque | about 740-750 °C | flight-sim forum report (secondary, weak) |
 
@@ -101,8 +105,10 @@ configurations of the type; which one a given EX has depends on the airframe (th
 ## Start (see c208_procedures.md for the sequence)
 
 - Fuel (condition lever to LOW IDLE) at 12 % Ng or above [TNT; EX POH excerpt "minimum 12 %"].
-- Starter off at 52 % Ng on the EX [TNT]. The 675 shp figure (46 %?) was not found in a primary source.
+- Starter off at 52 % Ng on the EX [TNT] and on the 675 shp aircraft (POH p. 4-18). The 46 % figure is where the generator
+  control unit cuts the starter out by itself (POH sec. 7).
 - Abort: no ITT rise within 10 s, or ITT rapidly approaching 1,090 °C: condition lever CUTOFF, then a clearing run
   [EX POH excerpt, unverified].
-- Starter duty cycle limits: not found.
+- Starter duty cycle (POH sec. 2, 675 shp): on battery 30 s on / 60 s off, twice, then 30 s on / 30 min off; on external power
+  20 s / 120 s, twice, then 20 s / 60 min. Battery at least 24 V before a start.
 - Generator: comes on line automatically when the starter switch goes off [TNT].

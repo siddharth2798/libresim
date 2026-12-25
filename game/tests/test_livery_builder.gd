@@ -172,6 +172,24 @@ func test_livery_mirror_is_not_a_filled_bar() -> String:
 	return err
 
 
+## The paint page drew the C172's panes with their opaque mint stand-in: a new paint took the clear glass off again.
+func test_livery_new_paint_keeps_the_clear_glass() -> String:
+	var def := AircraftDef.load_def("c172")
+	var root := (load(def.path("exterior")) as PackedScene).instantiate()
+	AircraftModel.fix_glass(root)
+	PaintPipeline.begin_preview(root, def)
+	var clear := 0
+	var err := ""
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			if mi.mesh.surface_get_material(i).resource_name.to_lower().contains("glas"):
+				clear += 1
+				if not mi.get_active_material(i) is ShaderMaterial:
+					err = "%s is opaque on the paint page" % mi.name
+	root.free()
+	return "no panes found" if clear == 0 else err
+
+
 func test_livery_preview_texture_has_mipmaps() -> String:
 	var paint = load("res://ui/menu/livery_preview_paint.gd")
 	var img := Image.create(64, 32, false, Image.FORMAT_RGBA8)

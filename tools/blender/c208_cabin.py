@@ -15,7 +15,7 @@ import c208_shape as S
 import c208_text as T
 import c208_windows as W
 
-X0, X1 = 3.00, 9.20      # room from the firewall side of the footwell to the aft bulkhead
+X0, X1 = 3.00, 9.54      # room from the firewall side of the footwell to the aft bulkhead
 INSET = 0.035
 FLOOR_Z = 1.06
 
@@ -54,7 +54,8 @@ def floor(md, mat):
     for x in np.arange(X0, X1 + 1e-6, 0.31):
         t = S.theta_for_z(np.array(x), np.array(FLOOR_Z + 0.02))
         w = float(S.fuse_point(np.array(x), t, 1.0, INSET)[1])
-        rows.append([(x, -w, FLOOR_Z), (x, w, FLOOR_Z)])
+        z = max(FLOOR_Z, float(S.section(x)["zb"]) + INSET + 0.02)  # the floor climbs with the belly at the back
+        rows.append([(x, -w, z), (x, w, z)])
     md.grid(rows, None, mat)
 
 

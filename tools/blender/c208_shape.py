@@ -1,83 +1,110 @@
 """Cessna 208B Grand Caravan EX: the shape numbers every c208_*.py script shares (no bpy; numpy only).
 
-Frame (exterior.glb, interior.glb, aircraft.json lights / hull / ramp): metres, x aft from the POH datum (2.54 m = 100 in
-ahead of the firewall front face), y right, z up from the ground with the aircraft standing on its gear. The flight
-model (config.json) sits 0.58 m further forward, so aircraft.json model.origin_m = ORIGIN_M and the structural
-positions in aircraft.json lights / hull.json / ramp are this frame + ORIGIN_M.
-Public figures (docs/C208-PLAN.md): span 15.88, length 12.67, height 4.71, propeller about 2.54 m. The rest (stations,
-heights, sections) is drawn from side and plan views and is approximate.
+Frame (exterior.glb, interior.glb, aircraft.json lights / hull / ramp): metres, x aft, y right, z up from the ground with
+the aircraft standing on its gear. Fuselage station FS (inches, POH datum) -> x = fs(FS): the same mapping as config.json,
+which sits 0.58 m further forward, so aircraft.json model.origin_m = ORIGIN_M and the structural positions in aircraft.json
+lights / hull.json / ramp are this frame + ORIGIN_M.
+Figures and sources: docs/knowledge/aircraft/c208_exterior.md. Differences kept on purpose, because the cabin is built round
+them: the roof is 9 cm lower and the belly 17 cm lower than on the drawings, and the windscreen is steeper.
 """
 import math
 
 import numpy as np
 
+import c208_foil
+
+
+def fs(station):
+    """Fuselage station (in) -> model x (m)."""
+    return station * 0.0254 + 0.098
+
+
 SPINNER_TIP_X = 0.24          # length 12.67 -> rudder trailing edge at 12.91
-PROP_X = 0.62                 # propeller disc
-THRUST_Z = 1.80               # propeller axis height (tip clearance 0.53 m)
-PROP_R = 1.27
-FIREWALL_X = 2.54
+SPINNER_L, SPINNER_R = 0.53, 0.245
+PROP_X = 0.60                 # propeller disc
+THRUST_Z = 1.65               # propeller axis height (drawings 1.63 to 1.70)
+PROP_R = 1.295                # McCauley 102 in
+FIREWALL_X = fs(100)
 TAIL_END_X = 12.91
 
 # Fuselage sections: x, half width, z bottom, z of the widest line, z top, exponent bottom, exponent top.
 # A side point at angle t (0 top .. pi bottom): y = w sin(t)^(2/n), z = zm + (zt - zm) cos(t)^(2/n) (bottom half mirrored).
 SECTIONS = np.array([
-    [0.66, 0.27, 1.38, 1.80, 2.06, 2.2, 2.1],
-    [0.80, 0.36, 1.26, 1.78, 2.10, 2.4, 2.3],
-    [1.05, 0.44, 1.14, 1.72, 2.11, 2.6, 2.5],
-    [1.60, 0.54, 1.04, 1.68, 2.12, 2.9, 2.6],
-    [2.30, 0.62, 0.99, 1.66, 2.15, 3.1, 2.7],
-    [2.95, 0.72, 0.96, 1.68, 2.21, 3.3, 2.8],
-    [3.40, 0.81, 0.95, 1.72, 2.47, 3.5, 3.0],
-    [3.85, 0.86, 0.95, 1.78, 2.64, 3.6, 3.8],
-    [4.40, 0.875, 0.95, 1.80, 2.68, 3.6, 5.0],
-    [7.40, 0.875, 0.95, 1.80, 2.68, 3.6, 5.0],
-    [8.10, 0.83, 1.01, 1.84, 2.66, 3.4, 4.0],
-    [9.00, 0.70, 1.22, 1.92, 2.60, 3.0, 2.8],
-    [10.0, 0.54, 1.52, 2.03, 2.52, 2.7, 2.6],
-    [11.0, 0.38, 1.82, 2.13, 2.45, 2.5, 2.5],
-    [12.0, 0.23, 2.05, 2.22, 2.39, 2.4, 2.4],
-    [12.62, 0.12, 2.18, 2.27, 2.35, 2.3, 2.3],
-    [12.74, 0.06, 2.24, 2.29, 2.33, 2.2, 2.2],
+    [0.86, 0.520, 1.28, 1.65, 2.020, 2.2, 2.2],   # nose ring, oval 1.04 x 0.74
+    [1.00, 0.565, 1.16, 1.66, 2.075, 2.4, 2.3],
+    [1.30, 0.610, 1.06, 1.66, 2.120, 2.6, 2.5],
+    [1.80, 0.655, 1.01, 1.66, 2.160, 2.9, 2.6],
+    [2.20, 0.685, 1.00, 1.66, 2.185, 3.1, 2.7],
+    [2.53, 0.730, 1.00, 1.68, 2.220, 3.3, 2.8],
+    [2.98, 0.810, 1.01, 1.72, 2.470, 3.5, 3.0],
+    [3.43, 0.860, 1.02, 1.78, 2.640, 3.6, 3.8],
+    [3.98, 0.875, 1.02, 1.80, 2.680, 3.6, 5.0],
+    [6.32, 0.875, 1.02, 1.80, 2.680, 3.6, 5.0],   # roof flat to FS 245
+    [7.34, 0.865, 1.02, 1.81, 2.665, 3.6, 4.6],   # belly level to FS 285
+    [8.23, 0.760, 1.10, 1.86, 2.640, 3.3, 3.8],
+    [9.14, 0.655, 1.30, 1.95, 2.590, 3.0, 2.9],
+    [10.1, 0.515, 1.57, 2.04, 2.535, 2.7, 2.6],
+    [11.1, 0.365, 1.84, 2.15, 2.480, 2.5, 2.5],
+    [12.1, 0.215, 2.07, 2.26, 2.430, 2.4, 2.4],
+    [12.6, 0.120, 2.18, 2.30, 2.410, 2.2, 2.2],
+    [12.82, 0.045, 2.255, 2.30, 2.345, 2.0, 2.0],  # tail stinger, below the rudder
 ])
 FUSE_X0, FUSE_X1 = float(SECTIONS[0, 0]), float(SECTIONS[-1, 0])
+# The cockpit scripts (c208_interior.py and its parts) were drawn when the cabin sat 0.42 m further aft. They keep their own x
+# and set DX = CABIN_DX: section() then reads the skin at x + DX, and c208_interior.py moves the finished cabin by it.
+CABIN_DX = -0.42
+DX = 0.0
 
-# Wing: root chord constant out to the taper break, LE straight, TE moving forward outboard; 3 deg dihedral.
-WING_LE_X = 4.51              # POH MAC leading edge FS 177.6 in
-WING_ROOT_C = 1.90
-WING_TIP_C = 1.15
-WING_BREAK_Y = 3.20
-WING_TIP_Y = 7.70             # tip cap out to 7.94 (span 15.88)
-WING_SPAN_HALF = 7.94
+# Wing: one straight taper, chord 2.09 at the centreline to 1.22 at the tip (MAC 1.687 with its leading edge at FS 177.57).
+WING_LE_X, WING_LE_SLOPE = 4.419, 0.054
+WING_ROOT_C, WING_C_SLOPE = 2.09, -0.1125
+WING_TIP_Y = 7.50             # the moulded tip cap runs from here to the half span
+WING_SPAN_HALF = 7.935
 WING_ROOT_Z = 2.62            # chord line at the centreline (lower skin sits on the cabin roof)
+FILLET = (0.80, 1.45, 0.34)   # root fillet ahead of the leading edge: full to |y|, gone at |y|, forward reach
 DIHEDRAL = math.radians(3.0)
-INCIDENCE_ROOT, INCIDENCE_TIP = math.radians(2.6), math.radians(-0.6)
-FLAP_Y = (0.92, 5.55)         # Fowler flap span
-AIL_Y = (5.62, 7.62)          # aileron span
-FLAP_CF, AIL_CF = 0.30, 0.26  # control chord fractions
-STRUT_WING_Y = 4.30           # strut on the wing (and the fuselage end below)
-STRUT_FUSE = (5.05, 0.80, 1.08)
+INCIDENCE_ROOT, INCIDENCE_TIP = math.radians(2.62), math.radians(-0.6)
+FLAP_Y = (0.90, 5.77)         # BL 35 to 227.5
+AIL_Y = (5.79, 7.50)          # BL 227.5 to 304 less the tip cap
+FLAP_CF, AIL_CF = 0.30, 0.27  # control chord fractions on the lower skin
+FLAP_SHROUD = 0.115           # flap chord left visible behind the upper skin
+STRUT_WING_Y = 3.15           # strut on the wing (BL 124; and the fuselage end below)
+STRUT_FUSE = (fs(190), 0.82, 1.14)
 
-# Tail.
-STAB_Z = 2.42
-STAB_HALF = 3.12
-STAB_ROOT = (11.12, 1.42)     # LE x, chord at the centreline
-STAB_TIP = (11.52, 0.92)
-ELEV_CF = 0.40
-FIN = {"root": (10.85, 2.36, 1.80), "tip": (12.05, 4.66, 0.92)}  # (LE x, z, chord)
-RUDDER_CF = 0.38
-RUDDER_Z0 = 2.08              # rudder bottom (below the tail cone top)
+# Tail: hinge lines straight; the tailplane's leading edge and the fin sweep back.
+STAB_Z = 2.44
+STAB_HALF = 3.045             # tip cap out to 3.125 (span 6.25)
+STAB_ROOT = (11.38, 1.32)     # LE x, chord at the centreline
+STAB_TIP = (11.737, 0.77)
+STAB_HORN_Y = 2.90            # outboard of this the elevator reaches the leading edge (balance horn)
+ELEV_CF = 0.35
+TAB_Y = (1.12, 2.64)          # elevator trim tab, both sides
+FIN = {"root": (11.15, 2.42, 1.76), "tip": (12.26, 4.64, 0.65)}  # (LE x, z, chord)
+FIN_HORN_Z = 4.24             # above this the rudder reaches the leading edge
+RUDDER_CF = (0.369, 0.43)     # at the fin's root and tip
+RUDDER_Z0 = 2.46              # rudder bottom, on the tail cone
 FIN_TOP_Z = 4.71
+DORSAL_X = fs(366)
 
-# Gear (static: tyres on the ground).
-NOSE_WHEEL = (1.93, 0.0, 0.26)   # axle; tyre radius 0.26, width 0.18
+# Gear (static: tyres on the ground): track 3.56, wheelbase 4.06.
+NOSE_R, NOSE_W, MAIN_R, MAIN_W = 0.28, 0.203, 0.326, 0.221   # 22x8.00-8 and 8.50-10
+NOSE_WHEEL = (1.52, 0.0, NOSE_R)
 # config.json (flight model) uses x 0.58 m further forward: its main contacts are at x 5.0, ours at 5.58
 ORIGIN_M = (-0.58, 0.0, 0.0)     # aircraft.json model.origin_m: structural position of this frame's origin
-EYE = (4.30, -0.42, 2.28)        # pilot eye (cockpit.eye)
+EYE = (4.30, -0.42, 2.28)        # pilot eye (cockpit.eye), in the cockpit scripts' x
 MAIN_WHEEL_X, MAIN_TRACK_Y = 5.58, 1.78
-MAIN_R, MAIN_W, NOSE_R, NOSE_W = 0.33, 0.23, 0.26, 0.17
 
-# Cargo pod (belly): x range, bottom z, half width.
-POD = {"x0": 2.80, "x1": 8.70, "z_bot": 0.50, "z_top": 0.97, "w": 0.62}
+# Cargo pod (belly): FS 100 to 366, bottom z, half width.
+POD = {"x0": fs(100), "x1": fs(366), "z_bot": 0.70, "w": 0.65}
+
+
+def wing_le(y):
+    """Leading-edge x, chord and chord-line z at half span |y| (wing reference), with the root fillet ahead of it."""
+    a = abs(y)
+    le, c = WING_LE_X + WING_LE_SLOPE * a, WING_ROOT_C + WING_C_SLOPE * a
+    f = min(max((FILLET[1] - a) / (FILLET[1] - FILLET[0]), 0.0), 1.0)
+    g = FILLET[2] * f * f * (3 - 2 * f)
+    return le - g, c + g, WING_ROOT_Z + a * math.tan(DIHEDRAL)
 
 
 def _pchip(xs, ys, x):
@@ -102,6 +129,7 @@ def _pchip(xs, ys, x):
 def section(x):
     """Section values at x (scalar or array): dict of w, zb, zm, zt, nb, nt."""
     keys = ("w", "zb", "zm", "zt", "nb", "nt")
+    x = np.asarray(x, float) + DX
     return {k: _pchip(SECTIONS[:, 0], SECTIONS[:, i + 1], x) for i, k in enumerate(keys)}
 
 
@@ -138,31 +166,8 @@ def theta_for_y(x, y):
     return 0.5 * (lo + hi)
 
 
-def airfoil(n, t_c, camber=0.02):
-    """Closed airfoil (upper TE -> LE -> lower TE): arrays (x/c, z/c), cosine spaced, n points per side."""
-    b = 0.5 * (1 - np.cos(np.linspace(0, math.pi, n)))
-    yt = 5 * t_c * (0.2969 * np.sqrt(b) - 0.126 * b - 0.3516 * b ** 2 + 0.2843 * b ** 3 - 0.1036 * b ** 4)
-    p = 0.3
-    yc = np.where(b < p, camber / p ** 2 * (2 * p * b - b ** 2), camber / (1 - p) ** 2 * (1 - 2 * p + 2 * p * b - b ** 2))
-    up = np.stack([b, yc + yt], 1)[::-1]
-    lo = np.stack([b, yc - yt], 1)[1:]
-    return np.vstack([up, lo])
-
-
-def wing_le(y):
-    """Leading-edge x, chord and chord-line z at half span |y| (wing reference)."""
-    a = abs(y)
-    if a <= WING_BREAK_Y:
-        c, le = WING_ROOT_C, WING_LE_X
-    else:
-        f = (a - WING_BREAK_Y) / (WING_TIP_Y - WING_BREAK_Y)
-        c = WING_ROOT_C + f * (WING_TIP_C - WING_ROOT_C)
-        le = WING_LE_X + f * 0.40
-    return le, c, WING_ROOT_Z + a * math.tan(DIHEDRAL)
-
-
 def wing_twist(y):
-    f = min(abs(y) / WING_TIP_Y, 1.0)
+    f = min(abs(y) / WING_SPAN_HALF, 1.0)
     return INCIDENCE_ROOT + f * (INCIDENCE_TIP - INCIDENCE_ROOT)
 
 
@@ -177,4 +182,69 @@ def wing_point(y, xc, zc_over_c):
 
 
 def wing_tc(y):
-    return 0.170 + (0.120 - 0.170) * min(abs(y) / WING_TIP_Y, 1.0)
+    """Thickness ratio: NACA 23017 at the root to 23012 at the tip (the fillet's longer chord keeps the wing's depth)."""
+    a = abs(y)
+    c0 = WING_ROOT_C + WING_C_SLOPE * a
+    return (0.174 - 0.054 * min(a / WING_SPAN_HALF, 1.0)) * c0 / wing_le(y)[1]
+
+
+def wing_z(y, xc, upper=True):
+    """Upper or lower skin height z/c at chord fraction(s) xc."""
+    camber, half = c208_foil.camber230(xc), c208_foil.thickness(xc, wing_tc(y))
+    return camber + half if upper else camber - half
+
+
+ARC_HALF = 1.80   # metres of skin either side of the widest line that the paint islands hold
+
+
+def _arc_table():
+    """Distance along the skin (m) from the widest line, up negative, on a grid of stations and angles."""
+    q = 0.5 * (1 - np.cos(np.linspace(0, math.pi, 121)))            # close together where the section turns sharply
+    t = np.concatenate([q * math.pi / 2, math.pi / 2 + q[1:] * math.pi / 2])
+    x = np.linspace(FUSE_X0, FUSE_X1, 300)
+    p = fuse_point(*np.meshgrid(x, t, indexing="ij"))
+    d = np.concatenate([np.zeros((len(x), 1)), np.cumsum(np.linalg.norm(np.diff(p[..., 1:], axis=1), axis=-1), axis=1)], 1)
+    return x, t, d - d[:, 120:121]
+
+
+_ARC = []
+
+
+def arc(x, t):
+    """Skin distance v (m) of angle t from the widest line at station x; runs on past the centre lines."""
+    if not _ARC:
+        _ARC.extend(_arc_table())
+    gx, gt, gv = _ARC
+    x, t = np.broadcast_arrays(np.asarray(x, float), np.asarray(t, float))
+    m = np.where(t < 0, -t, np.where(t > math.pi, 2 * math.pi - t, t))
+    i = np.clip((x - gx[0]) / (gx[1] - gx[0]), 0, len(gx) - 1.001)
+    j = np.clip(np.searchsorted(gt, m) - 1, 0, len(gt) - 2)
+    a, b, i = i - i.astype(int), (m - gt[j]) / (gt[j + 1] - gt[j]), i.astype(int)
+
+    def row(k):
+        return gv[k, j] * (1 - b) + gv[k, j + 1] * b
+    v = row(i) * (1 - a) + row(i + 1) * a
+    top, bot = (gv[i, c] * (1 - a) + gv[i + 1, c] * a for c in (0, -1))
+    return np.where(t < 0, 2 * top - v, np.where(t > math.pi, 2 * bot - v, v))
+
+
+def angle_at(x, v):
+    """Inverse of arc for a station x and an array of skin distances v (clamped to the section)."""
+    if not _ARC:
+        arc(FUSE_X0, 0.0)
+    gx, gt, gv = _ARC
+    k = min(max((float(x) - gx[0]) / (gx[1] - gx[0]), 0), len(gx) - 1.001)
+    i, a = int(k), k - int(k)
+    return np.interp(v, gv[i] * (1 - a) + gv[i + 1] * a, gt)
+
+
+def even_angles(x, n):
+    """n + 1 angles from top to bottom at station x, evenly spaced along the skin, a little closer at the corners."""
+    t = angle_at(x, np.linspace(float(arc(x, 0.0)), float(arc(x, math.pi)), 400))
+    p = fuse_point(np.full(400, float(x)), t)[:, 1:]
+    e = np.diff(p, axis=0)
+    d = np.linalg.norm(e, axis=1)
+    h = np.unwrap(np.arctan2(e[:, 1], e[:, 0]))
+    w = d / max(d.sum(), 1e-9) + 0.35 * np.abs(np.gradient(h)) / math.pi
+    c = np.concatenate([[0], np.cumsum(w)])
+    return np.interp(np.linspace(0, c[-1], n + 1), c, t)

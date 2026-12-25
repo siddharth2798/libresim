@@ -54,6 +54,7 @@
 		"stickers": [{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [1050, 215, 270, 190], "mirror_box": [560, 1315, 270, 190], "mirror_turn": 0}, {"key": "fin", "label": "Fin", "atlas": "tail", "box": [1080, 40, 280, 220], "mirror_box": [36, 870, 280, 220], "mirror_turn": 0}],
 		"view": {"x": [-1.77, 6.09], "y": [-0.87, 1.06], "crown": 0.53, "root": [[4.45, 0.14], [5.7, 0.02]], "parts": {"fuselage": {"fuselage": 0.62, "fuselage_cowling": 0.62, "fuselage_cowling_top": 0.62, "leftdoor": 0.62, "rightdoor": 0.62, "baggagedoorexterior": 0.62, "oildoor": 0.62, "windowframeleftext": 0.62, "windowframerightext": 0.62}, "tail": {"vstab.001": 0.1, "rudder_1": 0.1}}, "covers": {"tail": [[1125, 86, 60, 56], [955, 280, 125, 30], [208, 918, 60, 58], [314, 1114, 125, 32]]}}
 	},
+	"failures": {"_doc": "Two engine-driven vacuum pumps (systems/vacuum.gd): one alone keeps the gyros running.", "add": ["vacuum_pump_2"], "labels": {"vacuum_pump": "Left vacuum pump"}},
 	"start": {"pitch_trim": -0.05,
 		"air": {"alt_ft": 900, "dist_nm": 3.0, "kias": 70, "gear": "down", "flaps": 3,
 			"limits": {"alt_ft": [300, 12000], "dist_nm": [1, 25]}}},
@@ -66,7 +67,7 @@
 			"aileron_R": {"drive": "aileron", "sign": 1, "map": [[-0.34906585, 15.0], [0.0, 0.0], [0.26179939, -20.0]]},
 			"elevator_L": {"drive": "elevator", "sign": -1},
 			"elevator_R": {"drive": "elevator", "sign": -1},
-			"trim": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 13.0], [0.0, 0.0], [1.0, -28.0]]},
+			"trim": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 22.0], [0.0, 0.0], [1.0, -19.0]]},
 			"rudder": {"drive": "rudder", "sign": -1},
 			"flaps": {"drive": "flap_deg", "sign": 1},
 			"steer_nose": {"drive": "nose_steer_deg", "sign": -1},
@@ -79,7 +80,7 @@
 			"LEFT_MAIN": ["pivot_wheel_main_L", "LeftWheelBrake", "LeftWheelStrut", "fairing2"],
 			"RIGHT_MAIN": ["pivot_wheel_main_R", "RightWheelBrake", "RightWheelStrut", "fairing3"]
 		},
-		"wheel_radius_m": {"wheel_nose_rad": 0.179, "wheel_main_l_rad": 0.179, "wheel_main_r_rad": 0.179},
+		"wheel_radius_m": {"wheel_nose_rad": 0.179, "wheel_main_l_rad": 0.213, "wheel_main_r_rad": 0.213},
 		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13,
 			"disc": {"_doc": "aircraft/common/prop_disc.gd: the faint disc of the turning two-blade prop (dark blade backs); hub = the Spinner mesh", "color": [0.06, 0.06, 0.06], "blades": 2}}]
 	},
@@ -99,6 +100,7 @@
 			"adf": {"pos": [-0.3639, -0.0412, -0.0765], "size": 0.080, "round": true},
 			"radios": {"pos": [-0.354, 0.1165, 0.047], "size": 0.16},
 			"strip": {"pos": [-0.362, 0.33, 0.06], "size": 0.16},
+			"annunciators": {"pos": [-0.340, -0.1324, 0.1785], "size": 0.135},
 			"switches": {"pos": [-0.352, -0.19, -0.168], "size": 0.40}
 		},
 		"levers": {
@@ -130,22 +132,22 @@
 		}
 	},
 	"lights": {
-		"_doc": "Structural metres (x aft, y right, z up), measured on the exterior glb with tools/glb_probe.py: nav + strobe in the wingtip fairings (tips at y +-5.636), white nav on the rudder's lower trailing edge, beacon on BeaconMount atop the fin, landing (outboard) and taxi (inboard) lamps behind landinglightcover in the left wing leading edge (C172S).",
+		"_doc": "Structural metres (x aft, y right, z up), measured on the exterior glb with tools/glb_probe.py: nav + strobe in the wingtip fairings (tips at y +-5.636), white nav at the top of the rudder's trailing edge, beacon in BeaconLens atop the fin (both as on the 172S: docs/knowledge/aircraft/c172_exterior.md), landing (outboard) and taxi (inboard) lamps behind landinglightcover in the left wing leading edge (C172S).",
 		"nav": [
-			{"pos": [1.1, -5.645, 1.55], "side": "left", "color": "red", "size": 1.0, "range": 2.6, "bulb": 0.035, "omni_off": [0.25, 0.1, 0]},
-			{"pos": [1.1, 5.645, 1.55], "side": "right", "color": "green", "size": 1.0, "range": 2.6, "bulb": 0.035, "omni_off": [-0.25, 0.1, 0]},
-			{"pos": [6.68, 0.0, 0.45], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.03, "omni_off": [0, 0.15, 0.1], "parent": "rudder"}
+			{"pos": [1.105, -5.641, 1.545], "side": "left", "color": "red", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [0.25, 0.1, 0]},
+			{"pos": [1.105, 5.641, 1.545], "side": "right", "color": "green", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [-0.25, 0.1, 0]},
+			{"pos": [7.125, 0.0, 1.86], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.009, "omni_off": [0, 0.15, 0.1], "parent": "rudder"}
 		],
 		"beacon": [
-			{"pos": [6.58, 0.0, 2.06], "color": "red", "size": 1.2, "range": 2.5, "bulb": 0.04, "omni_off": [0, 0.15, 0]}
+			{"pos": [6.579, 0.0, 2.056], "color": "red", "size": 1.2, "range": 2.5, "bulb": 0.018, "omni_off": [0, 0.15, 0]}
 		],
 		"strobe": [
-			{"pos": [1.2, -5.645, 1.555], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.03, "omni_off": [0.6, 0.4, 0]},
-			{"pos": [1.2, 5.645, 1.555], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.03, "omni_off": [-0.6, 0.4, 0]}
+			{"pos": [1.175, -5.639, 1.545], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [0.6, 0.4, 0]},
+			{"pos": [1.175, 5.639, 1.545], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [-0.6, 0.4, 0]}
 		],
 		"lamps": [
-			{"switch": "landing", "pos": [0.98, -2.94, 1.48], "energy": 20, "range": 900, "angle": 11, "beam": 26, "tilt": 9, "bulb": 0.04},
-			{"switch": "taxi", "pos": [0.98, -2.78, 1.48], "energy": 8, "range": 300, "angle": 28, "beam": 14, "tilt": 14, "bulb": 0.04}
+			{"switch": "landing", "pos": [1.0, -2.94, 1.48], "energy": 20, "range": 900, "angle": 11, "beam": 26, "tilt": 9, "bulb": 0.011},
+			{"switch": "taxi", "pos": [1.0, -2.78, 1.48], "energy": 8, "range": 300, "angle": 28, "beam": 14, "tilt": 14, "bulb": 0.011}
 		]
 	},
 	"audio": {
@@ -199,7 +201,7 @@
 	"damage": {
 		"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.6, "collapse_drop_m": 0.35,
 		"side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6,
-		"prop_hubs_m": [[-0.88, 0.0, 0.926]]
+		"prop_hubs_m": [[-0.744, 0.0, 0.926]]
 	},
 	"systems": {
 		"pitot_static": {
@@ -212,11 +214,13 @@
 			]
 		},
 		"electrical": {
-			"battery_ah": 12.75, "alt_max_a": 60.0, "alt_rpm_min": 700.0, "alt_rpm_ramp": 600.0, "bus_volts": 28.5,
+			"battery_ah": 12.75, "alt_max_a": 60.0, "alt_rpm_min": 450.0, "alt_rpm_ramp": 850.0, "bus_volts": 28.5,
 			"bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.05, "charge_gain": 40.0, "charge_min_a": 0.5,
-			"starter_a": 150.0, "flap_motor_a": 15.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0,
-			"loads": {"base": 3.0, "avionics": 6.0, "pitot_heat": 10.0, "nav": 2.0, "beacon": 1.5, "strobe": 2.5, "taxi": 4.0, "landing": 7.0, "panel": 1.0}
-		}
+			"starter_a": 150.0, "flap_motor_a": 8.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0, "alt_excite_soc": 0.02,
+			"loads": {"base": 3.0, "avionics": 6.0, "pitot_heat": 4.5, "nav": 2.0, "beacon": 1.5, "strobe": 2.5, "taxi": 4.0, "landing": 7.0, "panel": 1.0}
+		},
+		"vacuum": {"pumps": 2},
+		"annunciators": {"_doc": "C172S information manual, section 7: below about 5 US gal for 60 s, below 20 psi, below 3.0 inHg per pump, below 24.5 V; flashing for 10 s, then steady.", "low_fuel_kg": 13.6, "low_fuel_s": 60.0, "oil_psi": 20.0, "flash_s": 10.0}
 	},
 	"ground": {"tow_ahead_m": 3.2, "ahead_m": 3.3, "behind_m": 7.4, "across_m": 6.7, "height_m": 2.5, "min_runway_m": 175.3},
 	"pushback": {"straight_m": 30.0, "radius_m": 18.0, "speed_mps": 1.4},
@@ -234,14 +238,14 @@
 	},
 	"icing": {
 		"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.25, "egt_k": 0.0,
-		"pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/alt_air",
+		"pitot_heat_prop": "controls/electrical/pitot_heat", "static_heated": false, "engine_anti_ice_prop": "controls/alt_air",
 		"alt_air_auto_at": 0.2
 	},
 	"exhausts": {
 		"_doc": "Heat shimmer at the exhaust stub under the cowling, lower right (world/postfx/heat_shimmer.gd). Model frame: x aft, y right, z up from the VRP (structural vrp_m [1.08, 0, 0.98]).",
 		"strength": 1.0,
 		"list": [
-			{"pos": [-1.15, 0.22, -0.55], "dir": [0.6, 0.0, -0.8], "radius": 0.04, "kind": "piston", "engine": 1}
+			{"pos": [-1.33, 0.3, -0.74], "dir": [0.6, 0.2, -0.77], "radius": 0.04, "kind": "piston", "engine": 1}
 		]
 	},
 	"payload": {

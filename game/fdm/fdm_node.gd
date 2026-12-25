@@ -155,6 +155,7 @@ func _read_controls(dt: float) -> void:
 	c.yaw = lerpf(c.yaw, yaw, k)
 	if not Props.get_b("failures/trim"):  # jammed trim stays where it was
 		c.pitch_trim = Props.get_f("controls/pitch_trim")
+	c.yaw_trim = Props.get_f("controls/rudder_trim")
 	c.flap_cmd = Props.get_v("controls/flaps", 0)
 	if c is AirlinerControls:  # the lever setting moves too (A320 1+F -> 1 above 210 kt), so the panel and ECAM follow
 		var to := AirlinerControls.auto_retract(c.auto_retract_rule(), c.flap_cmd, Units.mps_to_kt(Props.get_f("fdm/cas_mps")), Props.get_b("fdm/wow", true))

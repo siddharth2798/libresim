@@ -3,10 +3,9 @@ extends Powerplant
 ## Free-turbine turboprop (PT6A-140 class) driving a PropellerGoverned. The gas generator (Ng) follows a schedule set by the
 ## condition lever (LOW / HIGH IDLE floor) and the power lever; the power turbine is not tied to Ng, so the propeller turns
 ## at the speed its governor holds.
-##   Start: the starter (controls/starter START, or starter_motor MOTOR without igniters) spins Ng toward ng_starter; fuel
-##   (condition >= LOW IDLE, fuel_ok) lights above ng_light when the igniters are on (START, or the ignition switch ON). Fuel
-##   let in below ng_fuel_ok, or sprayed in with no ignition (wet), adds start heat: ITT over 1,090 C is a hot start.
-##   Above ng_self the engine accelerates to idle by itself; below it without the starter it hangs.
+##   Start (fdm/turboprop_start.gd): the starter spins Ng to ng_starter; fuel (condition >= LOW IDLE, fuel_ok) lights above
+##   ng_light with the igniters on. Fuel below ng_fuel_ok, or sprayed in unlit (wet), adds start heat: ITT over 1,090 C is a
+##   hot start. Below ng_self it hangs without the starter (or the ram air of an air start).
 ##   Gas power: thermo_shp * delta * sqrt(theta) * g(Ng corrected), g = ((Ngc - ng_zero) / (1 - ng_zero))^ng_power_exp. The lever
 ##   schedules g linearly from idle to the top: the lesser of Ng max (ng_max) and the flat rating (rated_shp), so full
 ##   lever is 867 shp low down and the thermodynamic limit higher up (a torque limiter; the real aircraft relies on the pilot).
@@ -63,6 +62,7 @@ var prop_lever := 1.0  # 0 FEATHER, 0.1 MIN 1,600 rpm, 1 MAX 1,900 rpm
 var condition := 1.0  # 0 CUTOFF, 1 LOW IDLE, 2 HIGH IDLE (float: saves round-trip through JSON)
 var reverse := 0.0  # 0 idle .. 0.5 beta .. 1 full reverse
 var starter_motor := false
+var starter_volts := TurbopropStart.STARTER_VOLTS  # bus volts while cranking
 var ignition := false
 var sep_bypass := false
 # state
@@ -87,8 +87,7 @@ var fault_seized: bool:
 	get: return faults.seized
 	set(v): faults.seized = v
 
-## Propeller governor state carried with the engine's in saved situations (core/situation_fdm.gd saves engine extra keys,
-## plain values only).
+## Propeller governor state saved with the engine's (core/situation_fdm.gd: extra keys, plain values only).
 var prop_blade_deg: float:
 	get:
 		return prop.blade_deg if prop != null else 0.0
@@ -171,7 +170,7 @@ func ng_command(delta: float, theta: float) -> float:
 	var sq := sqrt(theta)
 	var idle := idle_ng()
 	var g_idle := _g(idle / sq)
-	var scale := power_scale * (bypass_power if sep_bypass else 1.0)
+	var scale := power_scale * (lerpf(1.0, bypass_power, TurbopropStart.separator_makeup(throttle)) if sep_bypass else 1.0)
 	var g_top := minf(_g(ng_max / sq), rated_w / maxf(thermo_w * delta * sq * maxf(scale, 0.05), 1.0))
 	var p := lerpf(g_idle, g_top, clampf(throttle, 0.0, 1.0))
 	if reverse > 0.5:
@@ -185,19 +184,19 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	var sq := sqrt(theta)
 	var fuel_on := condition >= 0.5 and fuel_ok and not failed
 	igniters = ignition or starter
-	var cranking := starter or starter_motor
 	if running and (not fuel_on or faults.seized):
 		running = false  # cut-off, starvation, failure: flame-out; or the gas generator seized
 	elif not running and fuel_on and ng >= ng_light and igniters and not faults.seized:
 		running = true  # light-off
 		hot_start = false
-		_start_heat = start_heat_k + hot_k_per_ng * maxf(ng_fuel_ok - ng, 0.0) + wet_k_per_s * _wet_s
+		var cold_ng := 0.0 if TurbopropStart.airstart_ok(airspeed) else maxf(ng_fuel_ok - ng, 0.0)  # ram air cools an air start
+		_start_heat = start_heat_k * (TurbopropStart.weak_heat(starter_volts) if starter else 1.0) + hot_k_per_ng * cold_ng + wet_k_per_s * _wet_s
 		_wet_s = 0.0
 	if not running and fuel_on and ng > 0.04:
 		_wet_s += dt  # the fuel control sprays fuel in, nothing lights it
 	elif not fuel_on:
 		_wet_s = maxf(_wet_s - 0.2 * dt, 0.0)  # drains
-	_spool(dt, delta, theta, cranking, airspeed)
+	_spool(dt, delta, theta, starter or starter_motor, airspeed)
 	var ngc := ng / sq
 	gas_w = 0.0
 	if running:
@@ -211,7 +210,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	var nr := clampf(rpm / rpm_ref, 0.0, 2.0)
 	torque = gas_w / (rpm_ref * TAU / 60.0) * (2.0 - nr) - PT_FRICTION_NM * nr
 	power_w = torque * rpm * TAU / 60.0
-	fuel_flow_kgs = (fuel_k_per_w * gas_w +fuel_core_kgs * delta / sq * ngc) * (0.55 if partial else 1.0) if running else 0.0
+	fuel_flow_kgs = (fuel_k_per_w * gas_w + fuel_core_kgs * delta / sq * ngc) * (0.55 if partial else 1.0) if running else 0.0
 	_temps(dt, t_amb, ngc)
 	faults.update(dt, running, oil_press_pa, gas_w / rated_w)
 	map_pa = p_amb
@@ -223,8 +222,9 @@ func _spool(dt: float, delta: float, theta: float, cranking: bool, airspeed: flo
 	if running:
 		var cmd := ng_command(delta, theta)
 		if ng < ng_self:
-			target = idle_ng() if cranking else ng - 0.02  # below self-sustaining speed: hangs without the starter
-			tau = start_tau
+			var ram := not cranking and TurbopropStart.airstart_ok(airspeed)
+			target = idle_ng() if cranking or ram else ng - 0.02
+			tau = start_tau * (TurbopropStart.AIRSTART_SLOWER if ram else 1.0)
 		elif ng < idle_ng() - 0.01:
 			target = cmd
 			tau = start_tau
@@ -232,8 +232,8 @@ func _spool(dt: float, delta: float, theta: float, cranking: bool, airspeed: flo
 			target = cmd
 			tau = spool_up_s if cmd > ng else spool_down_s
 	else:
-		var wind := clampf(airspeed / 100.0, 0.0, 1.0) * 0.08  # ram air turns the gas generator a little
-		target = 0.0 if faults.seized else maxf(ng_starter if cranking else 0.0, wind)
+		var wind := TurbopropStart.windmill_ng(airspeed)
+		target = 0.0 if faults.seized else maxf(TurbopropStart.starter_ng(ng_starter, starter_volts) if cranking else 0.0, wind)
 		tau = 0.5 if faults.seized else (starter_tau if target > ng else rundown_tau)
 	ng = clampf(ng + (target - ng) * minf(dt / tau, 1.0), 0.0, ng_max + 0.01)
 
@@ -254,8 +254,7 @@ func _temps(dt: float, t_amb: float, ngc: float) -> void:
 	var k_oil := dt / TurbopropFaults.OIL_TAU_S if faults.oil_pressure else dt * 2.0
 	oil_press_pa = lerpf(oil_press_pa, press, clampf(k_oil, 0.0, 1.0))
 	var load := clampf(gas_w / rated_w, 0.0, 1.2)
-	var oil_target := t_amb + (45.0 + 30.0 * load) * clampf(ng / 0.5, 0.0, 1.0)
-	oil_temp_k = lerpf(oil_temp_k, oil_target, clampf(dt * 0.01, 0.0, 1.0))
+	oil_temp_k = lerpf(oil_temp_k, TurbopropStart.oil_target(t_amb, load, ng), clampf(dt * 0.01, 0.0, 1.0))
 
 
 ## A running engine (airborne and ground starts): idle, or near cruise Ng for fraction 1 (= cruise rpm / max rpm).

@@ -46,16 +46,16 @@
 			"fuel_gal": {"min": 0.0, "max": 168.0, "green": [25.0, 168.0]}
 		}
 	},
-	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.04, 0.0, 1.8]]},
+	"damage": {"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.8, "collapse_drop_m": 0.4, "side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6, "prop_hubs_m": [[0.02, 0.0, 1.65]]},
 	"systems": {
-		"_doc": "Electrical (systems/electrical.gd): 28 V starter-generator, 200 A, online above ~46 % Ng (alt_source ng: alt_rpm_* are % Ng), nothing while cranking; 75 A standby alternator (controls/electrical/standby_alt); 24 V 42 Ah battery. Fuel (systems/fuel.gd): both wing tanks feed through their valves and the firewall shutoff; the reservoir keeps the engine running about 2 minutes. Vacuum: bleed-air ejector, full suction from 50 % Ng (the standby attitude indicator). Approx.",
+		"_doc": "Electrical (systems/electrical.gd): 28 V starter-generator, 200 A, online above ~46 % Ng (alt_source ng: alt_rpm_* are % Ng), nothing while cranking; 75 A standby alternator (controls/electrical/standby_alt), 1 V lower, so it carries the bus only when the generator cannot; 24 V 38 Ah battery. Fuel (systems/fuel.gd): both wing tanks feed through their valves and the firewall shutoff; the reservoir (21 lb) keeps the engine running for as long as its fuel flow allows: about 3 minutes at high power, much longer at idle. Vacuum: bleed-air ejector, full suction from 50 % Ng (the standby attitude indicator). Approx.",
 		"cas_aural": true,
 		"pitot_static": {"_doc": "Position error KIAS - KCAS against KCAS, the 208B POH Fig 5-1 airspeed calibration (normal static source, 8,750 lb, all flap settings read together): 85 KCAS = 80 KIAS flaps up, 74 KCAS = 70 KIAS flaps 20, 100 KCAS and above read true.", "pos_err_kcas": [50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 180.0], "pos_err_dkt": [-8.0, -7.0, -5.0, -2.0, -1.0, 0.0, 0.0]},
-		"electrical": {"alt_source": "ng", "starter_generator": true, "standby_alt_a": 75.0, "battery_ah": 42.0, "alt_max_a": 200.0, "alt_rpm_min": 46.0, "alt_rpm_ramp": 4.0, "bus_volts": 28.5, "bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.02, "charge_gain": 60.0, "charge_min_a": 1.0, "starter_a": 300.0, "flap_motor_a": 20.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0, "loads": {"base": 8.0, "avionics": 25.0, "pitot_heat": 12.0, "nav": 3.0, "beacon": 2.0, "strobe": 4.0, "taxi": 6.0, "landing": 10.0, "panel": 2.0}},
-		"fuel": {"feed": "tank_valves", "line_s": 120.0, "unusable_kg_per_tank": 5.8, "leak_kg_per_h": 20.0},
+		"electrical": {"alt_source": "ng", "starter_generator": true, "standby_alt_a": 75.0, "battery_ah": 38.0, "alt_max_a": 200.0, "alt_rpm_min": 46.0, "alt_rpm_ramp": 4.0, "bus_volts": 28.5, "bat_v_empty": 23.2, "bat_v_full": 25.6, "bat_ohm": 0.02, "charge_gain": 60.0, "charge_min_a": 1.0, "starter_a": 300.0, "flap_motor_a": 20.0, "low_volts": 24.5, "powered_volts": 20.0, "starter_min_volts": 15.0, "loads": {"base": 8.0, "avionics": 25.0, "pitot_heat": 12.0, "nav": 3.0, "beacon": 2.0, "strobe": 4.0, "taxi": 6.0, "landing": 10.0, "panel": 2.0}},
+		"fuel": {"feed": "tank_valves", "line_kg": 9.5, "unusable_kg_per_tank": 5.8, "leak_kg_per_h": 20.0},
 		"vacuum": {"source": "ng"}
 	},
-	"icing": {"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.2, "egt_k": 40.0, "pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/inertial_separator", "alt_air_auto_at": 0.0, "_doc": "The inertial separator (BYPASS) is the engine's ice protection: it clears inlet ice like the C172's alternate air; in BYPASS it costs about 3 % power and 10 C ITT (fdm/engine_turboprop.gd). No airframe protection (no TKS)."},
+	"icing": {"protection": "pitot_only", "drag_k": 0.011, "clmax_k": 0.22, "power_loss_k": 0.2, "egt_k": 40.0, "pitot_heat_prop": "controls/electrical/pitot_heat", "engine_anti_ice_prop": "controls/inertial_separator", "alt_air_auto_at": 0.0, "_doc": "The inertial separator (BYPASS) is the engine's ice protection: it clears inlet ice like the C172's alternate air; in BYPASS it costs about 6 % power and 10 C ITT (fdm/engine_turboprop.gd). No airframe protection (no TKS)."},
 	"payload": {
 		"_doc": "Jet-A 6.7 lb/gal (3.04 kg/gal). cruise_gph 62: about 415 pph, between the sim's max cruise (430 pph at 10,000 ft) and normal cruise. Station limits (208B POH p. 2-41, 6-22): cargo pod 1,090 lb (494 kg) in 4 compartments; cabin zones 1-3 (Cabin Forward / Middle / Aft) far above the weight limit; Aft Cargo = zones 4-6 (behind the cargo barrier, limited here to 300 kg so the aft CG limit stays reachable but not trivially passed). Stations and their x: config.json _doc.mass.",
 		"fuel_kg_per_gal": 3.04, "cruise_gph": 62.0, "reserve_gal": 25.0,
@@ -81,7 +81,7 @@
 		"cold_props": {"controls/condition": 0, "controls/ignition": false, "controls/starter": false, "controls/starter_motor": false, "controls/prop_lever": 1.0, "controls/reverse_1": 0.0, "controls/electrical/standby_alt": false}
 	},
 	"controls": {
-		"actions": ["throttle", "reverse", "prop_lever", "condition", "trim", "flaps", "brakes", "parking_brake", "starter", "turboprop_start", "turboprop_fuel", "inertial_separator", "standby_alt", "alternate_static", "afcs", "cas"],
+		"actions": ["throttle", "reverse", "prop_lever", "condition", "trim", "rudder_trim", "flaps", "brakes", "parking_brake", "starter", "turboprop_start", "turboprop_fuel", "inertial_separator", "standby_alt", "alternate_static", "afcs", "cas"],
 		"levers": {"throttle": {"reverse": true, "reverse_frac": 0.25, "detents": [{"name": "REV", "pos": -1.0}, {"name": "BETA", "pos": -0.5}, {"name": "IDLE", "pos": 0.0, "zone": 0.03}, {"name": "MAX", "pos": 1.0}]}},
 		"defaults": {"controls/prop_lever": 1.0, "controls/condition": 1, "controls/ignition": false, "controls/starter_motor": false, "controls/inertial_separator": false, "controls/fuel/firewall_shutoff": false, "controls/fuel/left_tank": true, "controls/fuel/right_tank": true, "controls/electrical/standby_alt": true}
 	},
@@ -138,8 +138,8 @@
 			"aileron_R": {"drive": "aileron", "sign": -1},
 			"elevator_L": {"drive": "elevator", "sign": -1},
 			"elevator_R": {"drive": "elevator", "sign": -1},
-			"trim_L": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -25.0]]},
-			"trim_R": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -25.0]]},
+			"trim_L": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -15.0]]},
+			"trim_R": {"drive": "pitch_trim", "sign": 1, "map": [[-1.0, 15.0], [0.0, 0.0], [1.0, -15.0]]},
 			"rudder": {"drive": "rudder", "sign": -1},
 			"flap_L": {"drive": "flap_deg", "sign": 1},
 			"flap_R": {"drive": "flap_deg", "sign": 1},
@@ -149,17 +149,17 @@
 			"wheel_main_R": {"drive": "wheel_main_r_rad", "sign": 1}
 		},
 		"wheels": {
-			"NOSE": ["pivot_steer_nose"],
+			"NOSE": ["pivot_steer_nose", "nose_drag_link"],
 			"LEFT_MAIN": ["pivot_wheel_main_L", "brake_L", "main_leg_L"],
 			"RIGHT_MAIN": ["pivot_wheel_main_R", "brake_R", "main_leg_R"]
 		},
-		"wheel_radius_m": {"wheel_nose_rad": 0.26, "wheel_main_l_rad": 0.33, "wheel_main_r_rad": 0.33},
+		"wheel_radius_m": {"wheel_nose_rad": 0.28, "wheel_main_l_rad": 0.326, "wheel_main_r_rad": 0.326},
 		"propellers": [{"pivot": "prop", "engine": 0, "sign": -1, "visual_rate": 0.13,
-			"disc": {"_doc": "aircraft/common/prop_disc.gd: the faint disc of the turning four-blade prop, black with white tips (c208_prop / c208_prop_tip, the outer 0.11 m), hub = the spinner (0.27 m)", "color": [0.04, 0.04, 0.04], "tip": [0.92, 0.92, 0.92], "tip_from": 0.913, "blades": 4, "hub_m": 0.27}}]
+			"disc": {"_doc": "aircraft/common/prop_disc.gd: the faint disc of the turning four-blade prop, black with white, red, white tips (tools/blender/c208_prop.py, the outer 0.16 m), hub = the spinner (0.245 m)", "color": [0.04, 0.04, 0.04], "tip": [0.88, 0.70, 0.69], "tip_from": 0.876, "blades": 4, "hub_m": 0.245}}]
 	},
 	"cockpit": {
-		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l (left of centre) and screen_mfd (right of it) in interior.glb, the audio panel's key strip between them (the radios spot). Levers and pivots: tools/blender/c208_controls.py, c208_overhead.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Switches on the overhead console above the windscreen (c208_overhead.py), left to right in groups: ENGINE starter, ignition; MASTER battery, generator, standby alternator; AVIONICS; FUEL PUMP (a static boost switch at NORM, no system behind it); LIGHTS beacon, landing, taxi, nav, strobe; ANTI ICE pitot heat. A bat tipped aft, toward its label, is ON. Starter OFF / START (aft) / MOTOR (forward): the bat follows both props, hotspots aft and forward of it toggle them. The PANEL lights dimmer is the left knob on the strip under the console's front edge (drag or wheel); FLOOD, OVHD and CABIN there are static. GFC 700 mode controller (tools/blender/c208_afcs.py, across the centre under the displays): afcs_<key> are momentary keys of kind pulse, a click adds 1 to controls/afcs/<key> as the 2D strip (ui/gauges/g1000_afcs_keys.gd), the keyboard and the joystick do; no lamps (the real keys have none; the PFD shows the modes). Its knobs turn with a drag or the wheel: HDG the heading bug (click = HDG sync, push_pulse controls/afcs/hdg_sync), CRS the CDI source's course (controls/afcs/crs_turn), ALT SEL the preselect in 100 ft. AP DISC (red, top of each yoke's left horn) and GA (left end of the power lever handle) bump controls/afcs/disc and ga. Not in 3D: CWS (held; key or button only), circuit breakers (on the pilot's side wall; no system behind them), rudder trim (the flight model has no rudder trim tab: controls/rudder_trim moves nothing, so no wheel is modelled). No \"switches\" spot: every c208_switch_row item is a 3D control here. G1000 bezels (tools/blender/c208_bezel.py), on the PFD: the NAV (left column) and COM (right) dual knobs tune NAV 1 / COM 1 standby, outer whole MHz and inner kHz, each wrapping on its own as the real knobs do (CockpitKnob digit); the <-> key above each swaps active and standby (kind swap); CRS/BARO: outer ring BARO (instruments/altimeter/kollsman_inhg, 0.01 inHg a detent, a click sets 29.92), inner CRS as the GFC 700 CRS knob; RANGE steps the map range, as does the MFD's RANGE knob. The MFD's own NAV / COM knobs, the volume, HDG, ALT and FMS knobs and the softkeys are static. Toe brakes tip the pedal plates forward (pedal_*_brake, controls/brake_left / right); trim_pos is the pointer beside the trim wheel on the pedestal's left face (up = nose down).",
-		"eye": [4.17, -0.42, 2.27],
+		"_doc": "Model frame (see model._doc). Displays: screen_pfd_l (left of centre) and screen_mfd (right of it) in interior.glb, the audio panel's key strip between them (the radios spot). Levers and pivots: tools/blender/c208_controls.py, c208_overhead.py, models/interior_pivots.json. Quadrant levers turn about -y (+ = forward): power lever IDLE 0, MAX +38, full reverse -22 (controls/throttle - controls/reverse_1); prop FEATHER -18, MIN -6, MAX +34; condition CUTOFF -20, LOW IDLE 0, HIGH IDLE +25. Switches on the overhead console above the windscreen (c208_overhead.py), left to right in groups: ENGINE starter, ignition; MASTER battery, generator, standby alternator; AVIONICS; FUEL PUMP (a static boost switch at NORM, no system behind it); LIGHTS beacon, landing, taxi, nav, strobe; ANTI ICE pitot heat. A bat tipped aft, toward its label, is ON. Starter OFF / START (aft) / MOTOR (forward): the bat follows both props, hotspots aft and forward of it toggle them. The PANEL lights dimmer is the left knob on the strip under the console's front edge (drag or wheel); FLOOD, OVHD and CABIN there are static. GFC 700 mode controller (tools/blender/c208_afcs.py, across the centre under the displays): afcs_<key> are momentary keys of kind pulse, a click adds 1 to controls/afcs/<key> as the 2D strip (ui/gauges/g1000_afcs_keys.gd), the keyboard and the joystick do; no lamps (the real keys have none; the PFD shows the modes). Its knobs turn with a drag or the wheel: HDG the heading bug (click = HDG sync, push_pulse controls/afcs/hdg_sync), CRS the CDI source's course (controls/afcs/crs_turn), ALT SEL the preselect in 100 ft. AP DISC (red, top of each yoke's left horn) and GA (left end of the power lever handle) bump controls/afcs/disc and ga. Not in 3D: CWS (held; key or button only), circuit breakers (on the pilot's side wall; no system behind them), rudder trim (controls/rudder_trim works from the keys or an axis; no wheel is modelled). No \"switches\" spot: every c208_switch_row item is a 3D control here. G1000 bezels (tools/blender/c208_bezel.py), on the PFD: the NAV (left column) and COM (right) dual knobs tune NAV 1 / COM 1 standby, outer whole MHz and inner kHz, each wrapping on its own as the real knobs do (CockpitKnob digit); the <-> key above each swaps active and standby (kind swap); CRS/BARO: outer ring BARO (instruments/altimeter/kollsman_inhg, 0.01 inHg a detent, a click sets 29.92), inner CRS as the GFC 700 CRS knob; RANGE steps the map range, as does the MFD's RANGE knob. The MFD's own NAV / COM knobs, the volume, HDG, ALT and FMS knobs and the softkeys are static. Toe brakes tip the pedal plates forward (pedal_*_brake, controls/brake_left / right); trim_pos is the pointer beside the trim wheel on the pedestal's left face (up = nose down).",
+		"eye": [3.75, -0.42, 2.27],
 		"panel_mesh": "panel",
 		"surface_detail": {
 			"_doc": "aircraft/common/cockpit_precision.gd + cockpit_surface.gd (CKPT_DETAIL): per interior material a tiling detail map (models/detail_*.png from tools/blender/c208_detail_maps.py: RG normal, B albedo, A roughness variation) on UV2 in metres, `tiles` a metre; normal = map depth, albedo / rough = how much of the map's variation shows; grime and wear scale the masks baked into the AO atlas (G, B; tools/blender/c208_interior_masks.py); a worn spot takes wear_color and wear_rough.",
@@ -185,16 +185,16 @@
 			"c208_ck_seat_insert": {"map": "models/detail_leather.png", "tiles": 18.0, "normal": 0.5, "albedo": 0.25, "rough": 0.3, "grime": 0.3, "wear": 0.3, "wear_color": [0.1, 0.1, 0.105], "wear_rough": 0.4}
 		},
 		"screens": {
-			"pfd_l": {"centre": [3.5451, -0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
-			"mfd": {"centre": [3.5451, 0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]}
+			"pfd_l": {"centre": [3.1251, -0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]},
+			"mfd": {"centre": [3.1251, 0.215, 1.9428], "width": 0.208, "height": 0.156, "u_dir": [0.0, 1.0, 0.0], "v_dir": [-0.0977, 0.0, 0.9952], "normal": [0.9952, 0.0, 0.0977]}
 		},
 		"spots": {
-			"pfd_l": {"pos": [3.5451, -0.215, 1.9428], "size": 0.208, "screen": "pfd_l"},
-			"mfd": {"pos": [3.5451, 0.215, 1.9428], "size": 0.208, "screen": "mfd"},
-			"sby_asi": {"pos": [3.5207, -0.425, 2.0181], "size": 0.064},
-			"sby_ai": {"pos": [3.5282, -0.425, 1.9411], "size": 0.064},
-			"sby_alt": {"pos": [3.5358, -0.425, 1.8641], "size": 0.064},
-			"radios": {"pos": [3.5377, 0.0, 1.9421], "size": 0.06}
+			"pfd_l": {"pos": [3.1251, -0.215, 1.9428], "size": 0.208, "screen": "pfd_l"},
+			"mfd": {"pos": [3.1251, 0.215, 1.9428], "size": 0.208, "screen": "mfd"},
+			"sby_asi": {"pos": [3.1007, -0.425, 2.0181], "size": 0.064},
+			"sby_ai": {"pos": [3.1082, -0.425, 1.9411], "size": 0.064},
+			"sby_alt": {"pos": [3.1158, -0.425, 1.8641], "size": 0.064},
+			"radios": {"pos": [3.1177, 0.0, 1.9421], "size": 0.06}
 		},
 		"levers": {
 			"yoke_L_pitch": {"drive": "controls/pitch", "map": [[-1.0, -0.1], [1.0, 0.1]], "move": "translate", "lag": 0.05, "pick": false},
@@ -221,8 +221,8 @@
 			"ignition": {"drive": "controls/ignition", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"standby_alt": {"drive": "controls/electrical/standby_alt", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"starter": {"drive": "controls/starter - controls/starter_motor", "map": [[-1.0, 18.0], [0.0, 0.0], [1.0, -18.0]], "rate": 400.0, "pick": false},
-			"starter_start": {"at": [3.967, -0.4, 2.5192], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
-			"starter_motor": {"at": [3.9246, -0.4, 2.5073], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
+			"starter_start": {"at": [3.547, -0.4, 2.5192], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
+			"starter_motor": {"at": [3.5046, -0.4, 2.5073], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
 			"beacon": {"drive": "controls/lights/beacon", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"landing_light": {"drive": "controls/lights/landing", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"taxi_light": {"drive": "controls/lights/taxi", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
@@ -268,51 +268,52 @@
 		}
 	},
 	"lights": {
-		"_doc": "Structural metres (x aft, y right, z up) = model frame + model.origin_m (tools/blender/c208_details.py LIGHTS): nav and strobe in the wing-tip lenses, white tail light on the tail-cone tip, beacon on the fin top; landing light in the left wing leading edge, taxi light in the right (both lenses at |y| 4.75-5.15).",
+		"_doc": "Structural metres (x aft, y right, z up) = model frame + model.origin_m (tools/blender/c208_details.py LIGHTS): nav and strobe in the moulded wing tips, white tail light on the stinger, beacon on the fin's front corner; a landing and a taxi lamp in each wing's leading-edge window, the taxi lamp inboard (POH 7-80).",
 		"nav": [
-			{"pos": [4.40, -7.95, 3.03], "side": "left", "color": "red", "size": 1.0, "range": 2.8, "bulb": 0.035, "omni_off": [-0.25, 0.1, 0]},
-			{"pos": [4.40, 7.95, 3.03], "side": "right", "color": "green", "size": 1.0, "range": 2.8, "bulb": 0.035, "omni_off": [0.25, 0.1, 0]},
-			{"pos": [12.20, 0.0, 2.29], "side": "tail", "color": "white", "size": 0.9, "range": 2.0, "bulb": 0.03, "omni_off": [0, 0.15, 0.1]}
+			{"pos": [4.31, -7.66, 3.02], "side": "left", "color": "red", "size": 1.0, "range": 2.8, "bulb": 0.022, "omni_off": [-0.25, 0.1, 0]},
+			{"pos": [4.31, 7.66, 3.02], "side": "right", "color": "green", "size": 1.0, "range": 2.8, "bulb": 0.022, "omni_off": [0.25, 0.1, 0]},
+			{"pos": [12.285, 0.0, 2.30], "side": "tail", "color": "white", "size": 0.9, "range": 2.0, "bulb": 0.022, "omni_off": [0, 0.15, 0.1]}
 		],
 		"beacon": [
-			{"pos": [11.84, 0.0, 4.77], "color": "red", "size": 1.2, "range": 3.0, "bulb": 0.04, "omni_off": [0, 0.15, 0]}
+			{"pos": [11.936, 0.0, 4.755], "color": "red", "size": 1.2, "range": 3.0, "bulb": 0.035, "omni_off": [0, 0.15, 0]}
 		],
 		"strobe": [
-			{"pos": [4.50, -7.95, 3.04], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.03, "omni_off": [-0.6, 0.4, 0]},
-			{"pos": [4.50, 7.95, 3.04], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.03, "omni_off": [0.6, 0.4, 0]}
+			{"pos": [4.569, -7.81, 3.03], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.018, "omni_off": [-0.6, 0.4, 0]},
+			{"pos": [4.569, 7.81, 3.03], "color": "strobe", "size": 1.2, "range": 8.0, "bulb": 0.018, "omni_off": [0.6, 0.4, 0]}
 		],
 		"lamps": [
-			{"switch": "landing", "pos": [4.08, -4.95, 2.88], "energy": 22, "range": 1000, "angle": 11, "beam": 26, "tilt": 6, "bulb": 0.045},
-			{"switch": "taxi", "pos": [4.08, 4.95, 2.88], "energy": 9, "range": 320, "angle": 28, "beam": 14, "tilt": 12, "bulb": 0.045}
+			{"switch": "landing", "pos": [4.115, -5.03, 2.869], "energy": 12, "range": 1000, "angle": 11, "beam": 26, "tilt": 6, "bulb": 0.045},
+			{"switch": "landing", "pos": [4.115, 5.03, 2.869], "energy": 12, "range": 1000, "angle": 11, "beam": 26, "tilt": 6, "bulb": 0.045},
+			{"switch": "taxi", "pos": [4.105, -4.85, 2.86], "energy": 5, "range": 320, "angle": 28, "beam": 14, "tilt": 12, "bulb": 0.045},
+			{"switch": "taxi", "pos": [4.105, 4.85, 2.86], "energy": 5, "range": 320, "angle": 28, "beam": 14, "tilt": 12, "bulb": 0.045}
 		]
 	},
 	"cameras": {"chase": [23.0, 5.5], "wing": [-8.3, 1.7, 2.0], "tail": [0.0, 4.0, 10.5], "orbit_m": 26.0},
 	"exhausts": {
-		"_doc": "The two PT6 stacks just behind the propeller, one each side, blowing out, aft and a little up (model frame, tools/blender/c208_fuselage.py exhausts). Kind jet: turbine exhaust is hot and fairly fast and leaves a long plume; strength turned down because the stacks are short and diffuse.",
+		"_doc": "The single exhaust duct on the right, out of the lower cowl and blowing aft, out and down (POH 7-54; model frame, tools/blender/c208_cowl.py EXHAUST_TIP and EXHAUST_DIR). Kind jet: turbine exhaust is hot and fairly fast and leaves a long plume; strength turned down because the duct is short and diffuse.",
 		"strength": 0.8,
 		"list": [
-			{"pos": [1.58, -0.67, 1.94], "dir": [0.92, -0.28, 0.28], "radius": 0.08, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.6},
-			{"pos": [1.58, 0.67, 1.94], "dir": [0.92, 0.28, 0.28], "radius": 0.08, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.6}
+			{"pos": [1.98, 0.79, 0.86], "dir": [0.84, 0.35, -0.38], "radius": 0.11, "kind": "jet", "engine": 1, "length_m": 3.0, "strength": 0.7}
 		]
 	},
-	"ground": {"tow_ahead_m": 5.0, "ahead_m": 5.8, "behind_m": 9.2, "across_m": 9.2, "height_m": 4.8, "min_runway_m": 290.0, "nose_gear_m": 2.95, "stand_class": "ga"},
+	"ground": {"tow_ahead_m": 5.0, "ahead_m": 5.8, "behind_m": 9.2, "across_m": 9.2, "height_m": 4.8, "min_runway_m": 290.0, "nose_gear_m": 3.36, "stand_class": "ga"},
 	"pushback": {"straight_m": 30.0, "radius_m": 22.0, "speed_mps": 1.4},
 	"ramp": {
 		"_doc": "[forward, right] m about the CG (structural x 4.3) on the stand: external power on the left forward fuselage, overwing filler cap on the left wing, crew loads cargo at the aft left double door, passengers board by the airstair door aft right; towed with a bar (no tug ahead of the nose).",
 		"fuselage_half_m": 0.9,
-		"wing": {"outline": [[0.37, 0.88], [-0.05, 7.94], [-1.18, 7.94], [-1.53, 0.88]], "low_m": [2.55, 2.95]},
-		"tailplane": {"outline": [[-6.24, 0.15], [-6.64, 3.2], [-7.56, 3.2], [-7.66, 0.15]], "low_m": [2.35, 2.35]},
-		"engines": [{"at": [4.26, 0.0], "length_m": 2.3, "radius_m": 1.27, "intake_m": 3.0, "exhaust_m": 1.5}],
-		"gpu": [2.2, -0.75],
+		"wing": {"outline": [[0.74, 0.88], [0.03, 7.94], [-1.16, 7.94], [-1.58, 0.88]], "low_m": [2.55, 2.95]},
+		"tailplane": {"outline": [[-6.52, 0.15], [-6.87, 3.12], [-7.64, 3.12], [-7.82, 0.15]], "low_m": [2.35, 2.35]},
+		"engines": [{"at": [4.28, 0.0], "length_m": 2.3, "radius_m": 1.295, "intake_m": 3.0, "exhaust_m": 1.5}],
+		"gpu": [2.45, -0.75],
 		"refuel": [0.3, -3.6],
 		"cargo": [[-2.75, -0.9]],
 		"doors": [[-2.57, 0.9]],
 		"tug": false
 	},
 	"registration": {"source": "callsign", "text": "VT-CVN", "texture": "models/exterior_fuselage.png", "targets": [
-		{"erase": [1289, 237, 334, 88], "text": [1319, 246, 298, 70], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
-		{"erase": [424, 877, 334, 88], "text": [430, 886, 298, 70], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
-		{"texture": "models/exterior_wing.png", "erase": [380, 294, 992, 116], "text": [386, 300, 980, 104], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false}]},
+		{"erase": [1445, 270, 289, 60], "text": [1453, 277, 273, 46], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"erase": [312, 910, 289, 60], "text": [320, 917, 273, 46], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false},
+		{"texture": "models/exterior_wing.png", "erase": [381, 324, 992, 102], "text": [387, 330, 980, 90], "align": "center", "color": [0.05, 0.16, 0.38], "italic": false}]},
 	"livery": {
 		"_doc": "Masks made with the atlases by tools/blender/c208_exterior.py (c208_paint.py): body white, accent band and wing / stabiliser tips blue, pin stripe red, wing struts and main gear legs.",
 		"atlases": [
@@ -320,14 +321,14 @@
 			{"id": "wing", "texture": "models/exterior_wing.png"},
 			{"id": "tail", "texture": "models/exterior_tail.png"}],
 		"regions": [
-			{"key": "body", "label": "Body paint", "default": [0.93, 0.93, 0.925], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.921}, {"atlas": "wing", "mask": "livery/wing_body.png", "luma": 0.926}, {"atlas": "tail", "mask": "livery/tail_body.png", "luma": 0.93}]},
+			{"key": "body", "label": "Body paint", "default": [0.93, 0.93, 0.925], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.923}, {"atlas": "wing", "mask": "livery/wing_body.png", "luma": 0.926}, {"atlas": "tail", "mask": "livery/tail_body.png", "luma": 0.929}]},
 			{"key": "accent", "label": "Main accent", "default": [0.05, 0.16, 0.38], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_accent.png", "luma": 0.152}, {"atlas": "wing", "mask": "livery/wing_accent.png", "luma": 0.152}, {"atlas": "tail", "mask": "livery/tail_accent.png", "luma": 0.153}]},
 			{"key": "stripe", "label": "Pin stripe", "default": [0.70, 0.12, 0.10], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_stripe.png", "luma": 0.241}, {"atlas": "tail", "mask": "livery/tail_stripe.png", "luma": 0.242}]},
 			{"key": "struts", "label": "Struts and gear legs", "default": [0.902, 0.902, 0.897], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_struts.png", "luma": 0.902}]}],
 		"stickers": [
-			{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [769, 297, 272, 117], "mirror_box": [1007, 937, 272, 117], "mirror_turn": 0},
-			{"key": "fin", "label": "Fin", "atlas": "tail", "box": [237, 646, 139, 87], "mirror_box": [650, 646, 138, 87], "mirror_turn": 0}],
-		"view": {"x": [0.66, 12.98], "y": [0.5, 4.71], "crown": 2.69, "root": [[9.35, 2.58], [12.9, 2.35]],
-			"parts": {"fuselage": {"fuselage": 0.95, "cargo_pod": 0.95}, "tail": {"tail": 0.15, "rudder": 0.15}}}
+			{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [743, 296, 282, 124], "mirror_box": [1023, 936, 282, 124], "mirror_turn": 0},
+			{"key": "fin", "label": "Fin", "atlas": "tail", "box": [314, 666, 97, 64], "mirror_box": [613, 666, 97, 64], "mirror_turn": 0}],
+		"view": {"x": [0.80, 12.92], "y": [0.69, 4.71], "crown": 2.69, "root": [[9.39, 2.58], [12.91, 2.42]],
+			"parts": {"fuselage": {"fuselage": 0.95, "cargo_pod": 0.95, "cowl_chin": 0.95}, "tail": {"tail": 0.15, "rudder": 0.15}}}
 	}
 }

@@ -4,7 +4,7 @@ extends Node
 ##   godot --path game --resolution 1680x350 --windowed --audio-driver Dummy res://tests/render_aircraft_previews.tscn [-- --ids=c172,a320] [--out=<dir>]
 ## --out writes <dir>/<id>.jpg instead (to compare a new look first). Every aircraft's picture comes from here, so they match
 ## (tests/test_aircraft_previews.gd checks size and sky). Factory paint: the glb's own atlases, no livery pass.
-## Frame of the glb: x aft, y right, z up (AircraftModel.fg_transform basis). Needs a window (the GPU renders it).
+## Frame of the glb: x aft, y right, z up (AircraftModel.fg_transform basis). Needs a GPU (not --headless).
 
 const SIZE := Vector2i(1680, 350)
 const AZIMUTH_DEG := 38.0  # camera to the front-left of the nose
@@ -28,8 +28,14 @@ func _ready() -> void:
 
 
 func _render(def: AircraftDef, out_dir: String) -> void:
+	var view := SubViewport.new()  # its own size, whatever the window (or none, --embedded) gives
+	view.size = SIZE
+	view.own_world_3d = true
+	view.msaa_3d = Viewport.MSAA_4X
+	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(view)
 	var root := Node3D.new()
-	add_child(root)
+	view.add_child(root)
 	var model := (load(def.path("exterior")) as PackedScene).instantiate() as Node3D
 	model.transform = Transform3D(Basis(Vector3(0, 0, 1), Vector3(0, 1, 0), Vector3(-1, 0, 0)), Vector3.ZERO)
 	root.add_child(model)
@@ -84,12 +90,12 @@ func _render(def: AircraftDef, out_dir: String) -> void:
 	cam.current = true
 	for i in 8:
 		await get_tree().process_frame
-	var img := get_viewport().get_texture().get_image()
+	var img := view.get_texture().get_image()
 	img.convert(Image.FORMAT_RGB8)
 	var out := ProjectSettings.globalize_path(def.dir + "/preview.jpg") if out_dir == "" else out_dir.path_join(def.id + ".jpg")
 	var err := img.save_jpg(out, 0.88)
 	print("PREVIEW %s -> %s (%s) %dx%d" % [def.id, out, error_string(err), img.get_width(), img.get_height()])
-	root.queue_free()
+	view.queue_free()
 	await get_tree().process_frame
 
 

@@ -10,16 +10,18 @@ import numpy as np
 
 import c208_atlas as A
 import c208_shape as S
+from c208_fuselage import POD_DOORS, pod_point
 
 WHITE = np.array([0.93, 0.93, 0.925])
 ACCENT = np.array([0.05, 0.16, 0.38])
 STRIPE = np.array([0.70, 0.12, 0.10])
-REG_X, REG_Z = (8.30, 10.20), (1.95, 2.27)
+RIBS = (0.9, 1.5, 2.1, 2.7, 3.15, 3.8, 4.4, 5.0, 5.78, 6.4, 7.0)
+REG_X, REG_Z = (9.35, 10.95), (2.02, 2.28)       # behind the last cabin window
 
 
 def accent_z(x):
     """Top of the accent band along the fuselage side (it rises along the tail cone)."""
-    return np.where(x < 8.2, 1.62, 1.62 + (np.minimum(x, 11.8) - 8.2) / 3.6 * 0.43)
+    return np.where(x < 8.2, 1.62, 1.62 + (np.minimum(x, 12.4) - 8.2) / 4.2 * 0.42)
 
 
 def _band(z, z0, z1, dz):
@@ -30,6 +32,12 @@ def _band(z, z0, z1, dz):
 
 def _line(v, at, half, dv):
     return np.clip(1.0 - (np.abs(v - at) - half) / np.maximum(dv, 1e-4), 0, 1)
+
+
+def _dots(x, z, pitch, rad, dx, dz, column=False):
+    """A row of rivets along x at z = 0, or a column along z at x = 0 (soft dots)."""
+    a, b = ((x + 0.5 * pitch) % pitch - 0.5 * pitch, z) if not column else (x, (z + 0.5 * pitch) % pitch - 0.5 * pitch)
+    return np.clip(1.0 - (np.hypot(a, b) - rad) / np.maximum(np.maximum(dx, dz), 1e-4), 0, 1)
 
 
 def _rect_lines(x, z, dx, dz, x0, x1, z0, z1, w=0.008):
@@ -46,10 +54,13 @@ def _fuse_grid(side):
     t = (np.arange(h) + 0.5) / h
     f = s if side < 0 else 1.0 - s
     x = S.FUSE_X0 + f * (S.FUSE_X1 - S.FUSE_X0)
-    th = t * (math.pi + 2 * A.T_PAD) - A.T_PAD
-    th = np.abs(th)
-    th = np.where(th > math.pi, 2 * math.pi - th, th)
-    X, TH = np.meshgrid(x, th)
+    v = (t - 0.5) * 2 * S.ARC_HALF
+    X = np.repeat(x[None, :], h, 0)
+    TH = np.empty((h, w))
+    for i, xx in enumerate(x):
+        top, bot = float(S.arc(xx, 0.0)), float(S.arc(xx, math.pi))
+        m = np.where(v < top, 2 * top - v, np.where(v > bot, 2 * bot - v, v))      # past a centre line: mirrored
+        TH[:, i] = S.angle_at(xx, m)
     P = S.fuse_point(X, TH)
     return X, P[..., 1], P[..., 2]
 
@@ -64,34 +75,43 @@ def fuselage():
         dx = (S.FUSE_X1 - S.FUSE_X0) / w
         dz = np.abs(np.gradient(Z, axis=0)) + 1e-4
         za = accent_z(X)
-        acc = _band(Z, za - 0.22, za, dz) * (X > 0.95)
+        acc = _band(Z, za - 0.22, za, dz) * (X > 0.99)
         pin = _band(Z, za + 0.03, za + 0.065, dz) * (X > 1.10)
         col = WHITE * (1 - acc - pin)[..., None] + ACCENT * acc[..., None] + STRIPE * pin[..., None]
         shade = np.ones_like(Z)
         lines = np.zeros_like(Z)
-        upper = Z > 1.3
-        lines = np.maximum(lines, _line(X, S.FIREWALL_X, 0.006, dx))                       # cowl to firewall
-        lines = np.maximum(lines, _line(X, 1.58, 0.006, dx) * (Z > 1.2))                    # cowl panels
-        lines = np.maximum(lines, _line(Z, 1.72, 0.005, dz) * (X < S.FIREWALL_X) * (X > 0.9))
-        lines = np.maximum(lines, _rect_lines(X, Z, dx, dz, 1.75, 2.30, 2.02, 2.20) * upper)  # oil access door
-        lines = np.maximum(lines, _rect_lines(X, Z, dx, dz, 3.74, 4.86, 1.12, 2.52))         # crew door
-        if side < 0:
-            lines = np.maximum(lines, _rect_lines(X, Z, dx, dz, 6.95, 8.32, 1.04, 2.48))     # cargo door (two leaves)
-            lines = np.maximum(lines, _line(X, 7.62, 0.006, dx) * _band(Z, 1.04, 2.48, dz))
-        else:
-            lines = np.maximum(lines, _rect_lines(X, Z, dx, dz, 7.05, 7.86, 1.04, 2.48))     # airstair door
-            lines = np.maximum(lines, _line(Z, 1.84, 0.006, dz) * _band(X, 7.05, 7.86, dx))
-        for fx in np.arange(3.0, 12.5, 0.55):                                               # frame rivet lines
-            shade *= 1.0 - 0.05 * _line(X, fx, 0.003, dx)
-        soot = np.clip(1 - np.abs(Z - 1.92) / 0.16, 0, 1) * np.clip(1 - (X - 1.55) / 1.3, 0, 1) * (X > 1.5)
-        shade *= 1.0 - 0.28 * soot ** 1.5
+        jz = 1.74 - 0.10 * (X - S.FUSE_X0)                                                    # as c208_cowl.joint_z
+        cowl = _band(X, 0, S.FIREWALL_X, dx)
+        def box(x0, x1, z0, z1, w=0.005):
+            return _rect_lines(X, Z, dx, dz, x0, x1, z0, z1, w)
+        for l in (_line(X, S.FIREWALL_X, 0.006, dx), _line(X, 1.09, 0.005, dx), _line(Z, jz, 0.005, dz) * cowl,
+                  _line(X, 1.62, 0.004, dx) * (Z < jz) * 0.7, box(1.95, 2.18, 1.90, 2.06, 0.004), box(2.02, 2.42, 1.16, 1.36, 0.004)):
+            lines = np.maximum(lines, l)
+        shade *= 1.0 - 0.30 * _dots(X, Z - jz, 0.055, 0.0045, dx, dz) * cowl                    # fasteners by the joint
+        f0 = S.fs(126) + np.clip((Z - 1.60) / 0.85, 0, 1) * 0.30                               # crew door: raked front edge
+        zr = np.where(X > S.fs(154), 1.18 + (X - S.fs(154)) * 0.9, 1.18)                       # and a cut lower rear corner
+        zb, zt, x1 = zr, 2.46, S.fs(163)
+        inx, inz = (X > f0) * (X < x1), (Z > zb) * (Z < zt)
+        for l in (_line(X, f0, 0.007, dx) * inz, _line(X, x1, 0.007, dx) * inz, _line(Z, zb, 0.007, dz) * inx, _line(Z, zt, 0.007, dz) * inx):
+            lines = np.maximum(lines, l)
+        if side < 0:                                                                            # cargo door, two leaves
+            lines = np.maximum(lines, box(S.fs(282), S.fs(332), 1.18, 2.45, 0.007))
+            lines = np.maximum(lines, _line(Z, 1.79, 0.007, dz) * _band(X, S.fs(282), S.fs(332), dx))
+        else:                                                                                   # passenger door, airstair below
+            lines = np.maximum(lines, box(S.fs(306), S.fs(331.5), 1.18, 2.45, 0.007))
+            lines = np.maximum(lines, _line(Z, 1.76, 0.007, dz) * _band(X, S.fs(306), S.fs(331.5), dx))
+        for st in (143, 163, 187, 217, 233, 251, 268, 294, 319, 332, 356, 376, 396, 416, 436, 456, 476, 494):   # frames
+            shade *= 1.0 - 0.10 * _dots(X - S.fs(st), Z, 0.045, 0.004, dx, dz, column=True)
+        for zz in (1.55, 2.38):                                                                 # skin laps
+            shade *= 1.0 - 0.08 * _dots(X, Z - zz, 0.045, 0.004, dx, dz) * (X > S.FIREWALL_X) * (X < 9.2)
+        if side > 0:                                                                            # soot behind the exhaust duct
+            soot = np.clip(1 - np.abs(Z - 1.12) / 0.16, 0, 1) * np.clip(1 - (X - 1.75) / 1.6, 0, 1) * (X > 1.6)
+            shade *= 1.0 - 0.30 * soot ** 1.5
         shade *= 1.0 - 0.45 * lines
-        reg = _band(X, *REG_X, dx) * _band(Z, *REG_Z, dz)
         rgb[y0:y0 + h, x0:x0 + w] = col * shade[..., None]
         masks["accent"][y0:y0 + h, x0:x0 + w] = acc
         masks["stripe"][y0:y0 + h, x0:x0 + w] = pin
         masks["body"][y0:y0 + h, x0:x0 + w] = np.clip(1 - acc - pin, 0, 1)
-        del reg
     for side in (-1, 1):  # cargo pod: white, panel lines of its four doors
         x0, y0, w, h = A.POD_RECT[side]
         s = (np.arange(w) + 0.5) / w
@@ -100,9 +120,16 @@ def fuselage():
         X, T = np.meshgrid(xs, t)
         dx = (S.POD["x1"] - S.POD["x0"]) / w
         lines = np.zeros_like(X)
-        for a, b in ((3.35, 4.45), (4.65, 5.75), (6.05, 7.05), (7.25, 8.05)):
-            lines = np.maximum(lines, (_line(X, a, 0.006, dx) + _line(X, b, 0.006, dx)) * (T > 0.25) * (T < 0.62))
-            lines = np.maximum(lines, (_line(T, 0.25, 0.004, 1 / h) + _line(T, 0.62, 0.004, 1 / h)) * (X > a) * (X < b))
+        if side < 0:                                                                            # four doors, left side only
+            Z = np.stack([pod_point(np.array(xx), t * math.pi, -1)[..., 2] for xx in xs], 1)
+            dz = np.abs(np.gradient(Z, axis=0)) + 1e-4
+            for a, b, h0, h1 in POD_DOORS:
+                f = np.clip((X - a) / (b - a), 0, 1)
+                z0 = 0.765 + 0.09 * np.clip(f, 0, 1) * (h1 < h0)
+                z1 = z0 + (h0 + (h1 - h0) * f) * 0.70                                            # the opening on a round side
+                inx, inz = (X > a) * (X < b), (Z > z0) * (Z < z1)
+                for l in (_line(X, a, 0.005, dx) * inz, _line(X, b, 0.005, dx) * inz, _line(Z, z0, 0.005, dz) * inx, _line(Z, z1, 0.005, dz) * inx):
+                    lines = np.maximum(lines, l)
         rgb[y0:y0 + h, x0:x0 + w] = WHITE * (1 - 0.45 * np.clip(lines, 0, 1))[..., None]
         masks["body"][y0:y0 + h, x0:x0 + w] = 1.0
     for rects in (A.STRUT_RECT, A.LEG_RECT):
@@ -121,12 +148,24 @@ def wing():
         t = (np.arange(h) + 0.5) / h
         Y, X = np.meshgrid(s * S.WING_SPAN_HALF, A.WING_X0 + t * (A.WING_X1 - A.WING_X0))
         dy, dx = S.WING_SPAN_HALF / w, (A.WING_X1 - A.WING_X0) / h
-        tip = _band(Y, 7.64, 9.0, dy)
+        tip = _band(Y, S.WING_TIP_Y + 0.004, 9.0, dy)
         le = np.vectorize(lambda yy: S.wing_le(yy)[0])(Y[0])[None, :]
         c = np.vectorize(lambda yy: S.wing_le(yy)[1])(Y[0])[None, :]
-        lines = np.maximum(_line(X, le + 0.25 * c, 0.004, dx), _line(X, le + 0.62 * c, 0.004, dx)) * 0.4
-        for ry in (0.9, 2.2, 3.2, 4.3, 5.55, 6.6):
-            lines = np.maximum(lines, _line(Y, ry, 0.004, dy) * 0.5)
+        q = (X - le) / c
+        rows = [_dots(Y, (q - f) * c, 0.05, 0.004, dy, dx) for f in (0.10, 0.25, 0.45, 0.62)]
+        rows += [_dots(Y - ry, X, 0.05, 0.004, dy, dx, column=True) for ry in RIBS]
+        lines = 0.45 * np.max(rows, axis=0)
+        lines = np.maximum(lines, _line(Y, S.WING_TIP_Y, 0.004, dy))
+        if top > 0:                                                                            # spoiler ahead of the flap
+            sp = 1 - S.FLAP_SHROUD - 0.012
+            inx, iny = _band((q - sp) * c, -0.20, 0.0, dx), _band(Y, 4.318, 5.76, dy)
+            for l in (_line(Y, 4.318, 0.005, dy) * inx, _line(Y, 5.76, 0.005, dy) * inx, _line((q - sp) * c, -0.20, 0.005, dx) * iny):
+                lines = np.maximum(lines, l)
+        tab = _band(Y, 6.70, 7.48, dy)                                                         # aileron tab
+        lines = np.maximum(lines, np.maximum(_line((q - 1) * c, -0.14, 0.004, dx) * tab, _line(Y, 6.70, 0.004, dy) * (q > 1 - 0.14 / c)))
+        if top < 0:                                                                            # inspection plates
+            for ry in RIBS:
+                lines = np.maximum(lines, 0.8 * np.clip(1 - np.abs(np.hypot(Y - ry - 0.25, (q - 0.45) * c) - 0.055) / dx, 0, 1))
         col = WHITE * (1 - tip)[..., None] + ACCENT * tip[..., None]
         rgb[y0:y0 + h, x0:x0 + w] = col * (1 - 0.35 * lines)[..., None]
         masks["accent"][y0:y0 + h, x0:x0 + w] = tip
@@ -141,8 +180,11 @@ def tail():
     for (side, top), (x0, y0, w, h) in A.STAB_RECT.items():
         s = (np.arange(w) + 0.5) / w
         Y = np.tile(s * A.STAB_Y1, (h, 1))
-        tip = _band(Y, S.STAB_HALF - 0.25, 9.0, A.STAB_Y1 / w)
-        rgb[y0:y0 + h, x0:x0 + w] = WHITE * (1 - tip)[..., None] + ACCENT * tip[..., None]
+        tip = _band(Y, S.STAB_HORN_Y, 9.0, A.STAB_Y1 / w)
+        X = np.repeat((A.STAB_X0 + (np.arange(h) + 0.5) / h * (A.STAB_X1 - A.STAB_X0))[:, None], w, 1)
+        d = A.STAB_Y1 / w, (A.STAB_X1 - A.STAB_X0) / h
+        riv = np.max([_dots(Y - v, X, 0.05, 0.004, *d, column=True) for v in (0.45, 0.95, 1.45, 1.95, 2.45)], axis=0)
+        rgb[y0:y0 + h, x0:x0 + w] = (WHITE * (1 - tip)[..., None] + ACCENT * tip[..., None]) * (1 - 0.14 * riv)[..., None]
         masks["accent"][y0:y0 + h, x0:x0 + w] = tip
         masks["body"][y0:y0 + h, x0:x0 + w] = 1 - tip
     for side, (x0, y0, w, h) in A.FIN_RECT.items():
@@ -158,9 +200,6 @@ def tail():
         masks["accent"][y0:y0 + h, x0:x0 + w] = acc
         masks["stripe"][y0:y0 + h, x0:x0 + w] = pin
         masks["body"][y0:y0 + h, x0:x0 + w] = np.clip(1 - acc - pin, 0, 1)
-    for x0, y0, w, h in A.VENT_RECT.values():
-        rgb[y0:y0 + h, x0:x0 + w] = WHITE
-        masks["body"][y0:y0 + h, x0:x0 + w] = 1.0
     return rgb, masks
 
 
@@ -184,7 +223,7 @@ def reg_boxes():
         out.append({"text": [int(cols[0]), int(rows[0]), int(cols[1] - cols[0]), int(rows[1] - rows[0])]})
     r = A.WING_RECT[(-1, -1)]
     c0, c1 = 1.5 / S.WING_SPAN_HALF * r[2], 5.3 / S.WING_SPAN_HALF * r[2]
-    t0, t1 = ((4.80 - A.WING_X0) / (A.WING_X1 - A.WING_X0) * r[3] + r[1], (5.78 - A.WING_X0) / (A.WING_X1 - A.WING_X0) * r[3] + r[1])
+    t0, t1 = ((4.78 - A.WING_X0) / (A.WING_X1 - A.WING_X0) * r[3] + r[1], (5.66 - A.WING_X0) / (A.WING_X1 - A.WING_X0) * r[3] + r[1])
     out.append({"text": [int(c0), int(t0), int(c1 - c0), int(t1 - t0)], "texture": "models/exterior_wing.png"})
     return out
 

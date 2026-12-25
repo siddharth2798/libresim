@@ -90,6 +90,7 @@ func show_aircraft(def: AircraftDef) -> void:
 	_note.visible = false
 	_root = (load(path) as PackedScene).instantiate()
 	_holder.add_child(_root)
+	load("res://aircraft/aircraft_model.gd").fix_glass(_root)  # clear panes as in flight; loaded here, not with the menu
 	_frame()
 
 

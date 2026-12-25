@@ -48,7 +48,6 @@ func _rot_index(it: Array) -> int:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.12, 0.13))
-	var low := Props.get_b("systems/electrical/low_volts")
 	for i in ITEMS.size():
 		var it: Array = ITEMS[i]
 		var r := _cell(i).grow(-4)
@@ -76,8 +75,6 @@ func _draw() -> void:
 			draw_line(c + Vector2(0, -4), c + Vector2(0, -4) + Vector2(sin(a), -cos(a)) * 13, Color.WHITE, 3)
 			_text(c + Vector2(0, 22), opts[idx], 10, Color(1, 0.85, 0.4))
 		_text(Vector2(c.x, r.end.y - 4), it[0], 10, Color(0.85, 0.85, 0.8))
-	if low:
-		_text(Vector2(size.x - 40, 12), "VOLTS", 11, Color(1, 0.2, 0.15))
 
 
 func _text(p: Vector2, t: String, fs: int, col: Color) -> void:

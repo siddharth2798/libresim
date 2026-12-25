@@ -15,20 +15,28 @@ WS_R = 0.80   # metres per radian over the windshield (approximate skin radius t
 ARC_N = 8     # points per rounded corner
 EDGE_STEP = 0.06  # longest straight piece of an outline (m)
 # name, space, side (+1 right / -1 left / 0 both), core polygon (convex, counter-clockwise in its 2D space), radius, glass
-_SIDE_CABIN_X = (5.18, 5.93, 6.68, 7.43)
+_CABIN = ((167, 183), (191, 211), (223, 243), (258, 278), (284, 304), (309, 329), (334, 354))  # fuselage stations W1..W7
+_R, _Z0, _Z1 = 0.065, 1.985, 2.305     # corner radius and height of the cabin windows
+
+
+def _at_cabin(core):
+    """The windscreen and door windows are drawn in the cockpit scripts' x."""
+    return [(x + S.CABIN_DX, v) for x, v in core]
+
+
 WINDOWS = [
     {"name": "windshield", "space": "top", "side": 0, "r": 0.10, "glass": True,
-     "core": [(3.10, -0.72), (3.62, -0.58), (3.62, 0.58), (3.10, 0.72)]},
+     "core": _at_cabin([(3.10, -0.72), (3.62, -0.58), (3.62, 0.58), (3.10, 0.72)])},
 ]
 for _s in (-1, 1):
     _n = "L" if _s < 0 else "R"
     WINDOWS.append({"name": "door_" + _n, "space": "side", "side": _s, "r": 0.07, "glass": True,
-                    "core": [(3.86, 1.93), (4.72, 1.93), (4.72, 2.40), (3.98, 2.40)]})
-    for _i, _x in enumerate(_SIDE_CABIN_X):
-        WINDOWS.append({"name": "cabin_%s%d" % (_n, _i + 1), "space": "side", "side": _s, "r": 0.09, "glass": False,
-                        "core": [(_x - 0.14, 1.98), (_x + 0.14, 1.98), (_x + 0.14, 2.24), (_x - 0.14, 2.24)]})
-    WINDOWS.append({"name": "cabin_%s5" % _n, "space": "side", "side": _s, "r": 0.08, "glass": False,
-                    "core": [(8.08, 2.00), (8.26, 2.00), (8.22, 2.20), (8.08, 2.20)]})
+                    "core": _at_cabin([(3.86, 1.93), (4.49, 1.93), (4.49, 2.40), (3.98, 2.40)])})
+    for _i, (_a, _b) in enumerate(_CABIN):
+        _xa, _xb = S.fs(_a) + _R, S.fs(_b) - _R
+        _low = [(_xa, _Z0 + _R), (_xb, _Z0 + _R + (0.05 if _i == 6 else 0.0))]  # the last one's lower edge slants
+        WINDOWS.append({"name": "cabin_%s%d" % (_n, _i + 1), "space": "side", "side": _s, "r": _R, "glass": False,
+                        "core": _low + [(_xb, _Z1 - _R), (_xa, _Z1 - _R)]})
 
 
 def rounded(core, r):
@@ -63,7 +71,7 @@ def _ccw(core):
 
 def outline(win, grow=0.0):
     """Window outline in (x, signed angle) on the skin, grown by `grow` metres (negative shrinks, down to -r)."""
-    p = rounded(_ccw(win["core"]), max(win["r"] + grow, 0.004))
+    p = rounded(_ccw([(x - S.DX, v) for x, v in win["core"]]), max(win["r"] + grow, 0.004))
     if win["space"] == "top":
         return _ccw(np.stack([p[:, 0], p[:, 1] / WS_R], 1))
     t = S.theta_for_z(p[:, 0], p[:, 1])

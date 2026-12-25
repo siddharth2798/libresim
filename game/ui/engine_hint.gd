@@ -2,9 +2,10 @@ class_name EngineHint
 extends RefCounted
 ## Texts of the in-flight engine banners (ui/notifications.gd): the "engine stopped" hint line, by engine type and by
 ## ground or air (a turboprop relights in the air with its igniters, a piston restarts by windmilling or the starter), and the
-## chip-detector caution card (failures/chip_detector).
+## chip-detector and starter caution cards (failures/chip_detector, systems/electrical/starter_hot).
 
 const CHIP := ["CHIP DETECT","Metal in the engine oil: land as soon as practical, low power changes, ready for an engine failure"]
+const STARTER := ["Starter overheating", "Let go of the starter and rest it for a minute before the next try"]
 
 
 ## The hint while every engine is stopped. `airborne`: not on the ground; `engine_master`: the aircraft has engine master
@@ -14,7 +15,9 @@ static func text(def: AircraftDef, airborne: bool, engine_master := false) -> St
 		return "Engines stopped — set the engine mode to IGN/START, then switch the engine masters on (J: controls)"
 	match def.engine_type():
 		"piston":
-			return "Engine stopped — mixture rich, magnetos BOTH (M), hold S to start"
+			if airborne:
+				return "Engine stopped — mixture rich, fuel selector BOTH, magnetos BOTH (M); hold S if the propeller has stopped"
+			return "Engine stopped — mixture cut-off, magnetos BOTH (M), hold S, then move the mixture to rich"
 		"turboprop":
 			if airborne:
 				var vg := int(def.section("limits").get("vg_kias", 95.0))

@@ -18,13 +18,12 @@ STRUT_RECT = {-1: [0, 1600, 1024, 200], 1: [1024, 1600, 1024, 200]}  # wing stru
 LEG_RECT = {-1: [0, 1820, 1024, 200], 1: [1024, 1820, 1024, 200]}    # main gear legs (along, around)
 WING_RECT = {(-1, 1): [0, 0, 2048, 256], (-1, -1): [0, 256, 2048, 256],   # (side, top +1 / bottom -1)
              (1, 1): [0, 512, 2048, 256], (1, -1): [0, 768, 2048, 256]}
-WING_X0, WING_X1 = 4.38, 6.78
+WING_X0, WING_X1 = 4.05, 6.55
+SPARE = (0.80, 0.93, 6.24, 6.46)   # a corner of the lower islands behind the outer wing: y / half span, x: hidden faces
 STAB_RECT = {(-1, 1): [0, 0, 512, 200], (1, 1): [512, 0, 512, 200], (-1, -1): [0, 200, 512, 200], (1, -1): [512, 200, 512, 200]}
-STAB_X0, STAB_X1, STAB_Y1 = 11.02, 12.55, 3.25
+STAB_X0, STAB_X1, STAB_Y1 = 11.33, 12.78, 3.25
 FIN_RECT = {-1: [0, 420, 512, 400], 1: [512, 420, 512, 400]}
 FIN_X0, FIN_X1, FIN_Z0, FIN_Z1 = 9.30, 12.98, 2.00, 4.76
-VENT_RECT = {-1: [0, 840, 512, 170], 1: [512, 840, 512, 170]}
-VENT_X0, VENT_X1, VENT_Z0, VENT_Z1 = 10.9, 12.7, 1.55, 2.35
 
 
 def uv(rect, size, s, t):
@@ -32,13 +31,11 @@ def uv(rect, size, s, t):
     return ((x + s * w) / size[0], 1.0 - (y + t * h) / size[1])
 
 
-T_PAD = 0.15  # the islands cover angles -0.15 .. pi + 0.15: a face across the top or bottom centre line stays on one
-
-
 def fuse_st(x, theta, side):
-    """Fuselage skin (x, angle on this side; may run T_PAD past 0 or pi) -> island (s, t) in 0..1."""
+    """Fuselage skin (x, angle on this side; may run a little past 0 or pi) -> island (s, t) in 0..1. t follows the
+    distance along the skin, so paint keeps its shape and sharpness on the flat sides and the roof alike."""
     f = (x - S.FUSE_X0) / (S.FUSE_X1 - S.FUSE_X0)
-    return (f if side < 0 else 1.0 - f), (theta + T_PAD) / (math.pi + 2 * T_PAD)
+    return (f if side < 0 else 1.0 - f), 0.5 + float(S.arc(x, theta)) / (2 * S.ARC_HALF)
 
 
 def fuse_param_uv(params):
@@ -66,9 +63,9 @@ def wing_uv(x, y, top):
     return uv(WING_RECT[(-1 if y < 0 else 1, 1 if top else -1)], WING, s, t)
 
 
-def stab_uv(x, y, top):
+def stab_uv(x, y, top, side):
     s, t = min(abs(y) / STAB_Y1, 1.0), (x - STAB_X0) / (STAB_X1 - STAB_X0)
-    return uv(STAB_RECT[(-1 if y < 0 else 1, 1 if top else -1)], TAIL, s, t)
+    return uv(STAB_RECT[(side, 1 if top else -1)], TAIL, s, t)
 
 
 def fin_st(x, z, side):
@@ -81,6 +78,9 @@ def fin_uv(x, z, side):
     return uv(FIN_RECT[side], TAIL, s, t)
 
 
-def vent_uv(x, z, side):
-    f = (x - VENT_X0) / (VENT_X1 - VENT_X0)
-    return uv(VENT_RECT[side], TAIL, f if side < 0 else 1.0 - f, (VENT_Z1 - z) / (VENT_Z1 - VENT_Z0))
+
+def spare_uv(x, y):
+    """Wing faces nobody sees with the flaps up (flap nose, cove): one small patch of body paint."""
+    s0, s1, x0, x1 = SPARE
+    a, b = (abs(y) * 0.37) % 1.0, (x * 1.9) % 1.0
+    return uv(WING_RECT[(-1 if y < 0 else 1, -1)], WING, s0 + a * (s1 - s0), (x0 + b * (x1 - x0) - WING_X0) / (WING_X1 - WING_X0))

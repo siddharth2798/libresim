@@ -33,6 +33,7 @@ var powered := true
 var ahrs_ok := true
 var ap_failed := false
 var trim_jammed := false
+var stall := false  # the stall vane
 var hdg_bug := 0.0  # true rad
 var mag_off := 0.0  # deg, grid -> magnetic at pos (MagField)
 var alt_sel := 0.0  # m
@@ -57,6 +58,7 @@ func read(delta: float, db: NavDatabase) -> void:
 	gs_mps = Props.get_f("fdm/groundspeed_mps")
 	pos = Props.get_v("fdm/position_enu", Vector3.ZERO)
 	wow = Props.get_b("fdm/wow")
+	stall = Props.get_b("fdm/stall_warning") and not wow
 	alt = indicated_alt_m()
 	powered = Props.get_b("systems/electrical/avionics_powered", true)
 	ahrs_ok = not Props.get_b("failures/ahrs")

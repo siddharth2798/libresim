@@ -6,16 +6,17 @@ extends Node
 ## RIGHT picks the tanks by side; the separate red shutoff knob cuts the fuel) or "all" (every tank with
 ## fuel feeds, no selector) or "tank_valves" (C208B: each wing tank's valve controls/fuel/left_tank / right_tank, true = on,
 ## and the firewall shutoff controls/fuel/firewall_shutoff, true = closed), "line_s", "unusable_kg_per_tank" and
-## "leak_kg_per_h" (what a leaking tank loses).
+## "leak_kg_per_h" (what a leaking tank loses). "line_kg" > 0 is a reservoir of that much fuel instead of line_s seconds: it
+## lasts as long as the engine's own fuel flow lets it (C208B: about 3 min at high power, POH 3-34).
 ## Inputs: controls/fuel/selector (1 left, 2 right, 3 both; the dial order is ORDER), controls/fuel/shutoff
 ##         (true = closed), fuel/tank_kg (per tank, from the FDM),
 ##         failures/fuel_leak_left / _right (true -> the tanks on that side drain extra),
 ##         failures/fuel_valve_left / _right (with "tank_valves": that wing's valve stays closed whatever its switch),
 ##         failures/flameout (rising edge: no fuel reaches the engine for FLAMEOUT_S, past the line fuel, so the flame goes
 ##         out; a turboprop then relights only with its igniters on, ignition ON or the starter; the flag stays set until repaired).
-## Outputs: fuel/feed (per tank, fractions summing to 1), fuel/leak_kgs (per tank), fuel/available.
+## Outputs: fuel/feed (per tank, fractions summing to 1), fuel/leak_kgs (per tank), fuel/available, fuel/reservoir (0..1 full, only with line_kg).
 
-const DEFAULTS := {"feed": "selector", "line_s": 6.0, "unusable_kg_per_tank": 4.08, "leak_kg_per_h": 13.6}
+const DEFAULTS := {"feed": "selector", "line_s": 6.0, "unusable_kg_per_tank": 4.08, "leak_kg_per_h": 13.6, "line_kg": 0.0}
 
 const TICK_HZ := 60.0  # docs/USAGE.md "Tick rates"
 const ORDER := [1, 3, 2]  # selector values in dial order, left to right: LEFT, BOTH, RIGHT
@@ -25,7 +26,7 @@ const FLAMEOUT_S := 1.0  # fuel interruption of a flame-out (failures/flameout)
 var _p := DEFAULTS.duplicate()
 var _tick := TickRate.new(TICK_HZ)
 var _sides: Array[String] = []  # per tank: left | right | centre
-var _line := 0.0
+var _line := 0.0  # s, or kg with line_kg
 var _flameout_was := false
 var _flameout_t := 0.0  # s of fuel interruption left
 
@@ -38,7 +39,7 @@ func _ready() -> void:
 	for t in def.config().tanks:
 		var y: float = t.pos_m[1]
 		_sides.append("left" if y < -0.1 else ("right" if y > 0.1 else "centre"))
-	_line = _p.line_s
+	_line = _full()
 	if not Props.has("controls/fuel/selector"):
 		Props.set_v("controls/fuel/selector", 3)
 	if not Props.has("controls/fuel/shutoff"):
@@ -51,6 +52,14 @@ func _physics_process(dt: float) -> void:
 	var h := _tick.step(dt)
 	if h > 0.0:
 		update(h)
+
+
+func _reservoir() -> bool:
+	return float(_p.line_kg) > 0.0
+
+
+func _full() -> float:
+	return _p.line_kg if _reservoir() else _p.line_s
 
 
 ## Tank feed for `dt`, the true time since the last run (the line fuel counts it down).
@@ -74,11 +83,13 @@ func update(dt: float) -> void:
 		total += w
 		leak.append(leak_kgs if _sides[i] != "centre" and Props.get_b("failures/fuel_leak_" + _sides[i]) else 0.0)
 	if total > 0.0:
-		_line = _p.line_s
+		_line = _full()
 		for i in feed.size():
 			feed[i] /= total
 	else:
-		_line = maxf(_line - dt, 0.0)
+		_line = maxf(_line - dt * (Props.get_f("engine/fuel_flow_kgs") if _reservoir() else 1.0), 0.0)
+	if _reservoir():
+		Props.set_v("fuel/reservoir", _line / _full())
 	Props.set_v("fuel/feed", feed)
 	Props.set_v("fuel/leak_kgs", leak)
 	var flameout := Props.get_b("failures/flameout")
@@ -86,7 +97,8 @@ func update(dt: float) -> void:
 		_flameout_t = FLAMEOUT_S
 	_flameout_was = flameout
 	_flameout_t = maxf(_flameout_t - dt, 0.0) if _flameout_t > 0.0 else 0.0
-	Props.set_v("fuel/available", (total > 0.0 or _line > 0.0) and _flameout_t <= 0.0)
+	var reach := total > 0.0 or (_line > 0.0 and not (closed and _reservoir()))  # the shutoff is after the reservoir
+	Props.set_v("fuel/available", reach and _flameout_t <= 0.0)
 
 
 ## Saved props from before the selector lost its OFF position (value 0): the selector goes to BOTH and the
@@ -107,5 +119,5 @@ func save_state() -> Dictionary:
 
 
 func load_state(d: Dictionary) -> void:
-	_line = float(d.get("line", _line))
+	_line = minf(float(d.get("line", _line)), _full())  # a save from before the reservoir holds seconds
 	_flameout_was = bool(d.get("flameout", Props.get_b("failures/flameout")))

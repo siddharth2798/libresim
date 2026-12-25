@@ -16,7 +16,7 @@ import c208_panel as P
 import c208_text as T
 import c208_yoke as Y
 from c208_controls import GA_AT, _pivot
-from c208_gear import lathe
+from c208_lib import lathe
 
 BLOCK_Y, BLOCK_Z, BLOCK_W, BLOCK_H, BLOCK_D = 0.01, 1.781, 0.39, 0.086, 0.012   # just under the display bezels
 KEY_W, KEY_H, KEY_D = 0.026, 0.013, 0.007

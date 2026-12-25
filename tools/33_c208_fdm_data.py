@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Flight-model data of the Cessna 208B Grand Caravan EX (aircraft id c208), derived here, not converted from any model.
 
-1. game/aircraft/c208/aero.json: the C172 coefficient set (game/aircraft/c172/aero.json, JSBSim form, nondimensional)
+1. game/aircraft/c208/aero.json: the C172 coefficient set (tools/c208_base_aero.json, JSBSim form, nondimensional)
    carried over to the Caravan geometry (metrics in config.json) with these changes, each documented in the file's _doc:
    higher aspect ratio (9.71 vs 7.37: induced part of CDwbh x 7.37 / 9.71, lift slope x 1.067), wing incidence (CL0),
    a clean CLmax tuned to the 78 KIAS stall, the cargo pod (CDpod), Fowler flaps (CLDf / CDDf / Cmdf, tuned to the
@@ -26,7 +26,9 @@ from pathlib import Path
 import c208_handling  # roll control and the slipstream on the tail (tools/c208_handling.py)
 
 ROOT = Path(__file__).resolve().parent.parent
-C172_AERO = ROOT / "game" / "aircraft" / "c172" / "aero.json"
+# The C172 set as it was when the Caravan was fitted to its own handbook. The C172's live file has since been refitted to the
+# C172's handbook (drag, climb), which must not move the Caravan.
+C172_AERO = ROOT / "tools" / "c208_base_aero.json"
 AERO = ROOT / "game" / "aircraft" / "c208" / "aero.json"
 CONFIG = ROOT / "game" / "aircraft" / "c208" / "config.json"
 
@@ -35,6 +37,12 @@ AR_C172 = 10.91184 ** 2 / 16.16512896
 AR_C208 = 15.88 ** 2 / 25.96
 K_INDUCED = AR_C172 / AR_C208  # induced drag ~ 1 / AR
 K_SLOPE = (AR_C208 / (2.0 + math.sqrt(AR_C208 ** 2 + 4.0))) / (AR_C172 / (2.0 + math.sqrt(AR_C172 ** 2 + 4.0)))
+# Clean wing only: the glide with the propeller feathered (POH Fig 3-1: 42.1 to 43.5 nm from 20,000 ft with the pod, 13.0 : 1
+# at 95 KIAS; 37.5 nm = 11.4 : 1 was a misreading) needs CD 0.079 at CL 1.02, a span efficiency near 0.75; the C172 table gave
+# 0.62. The flapped columns stay: they carry the POH take-off and landing distances.
+K_CLEAN = 0.80
+K_CLEAN_FADE = (0.15, 0.24)  # rad: up to the glide; toward the stall the wing's drag rises back to the full value (deceleration,
+#   stall warning margin and spin entry: tests/test_c208_stalls.gd)
 CL0_C172 = 0.25
 CL0 = 0.30  # wing incidence about 2.6 deg (C172 1.5 deg)
 CLMAX_K = 0.985  # the clean stall: ~78 KIAS at 3,995 kg
@@ -53,7 +61,7 @@ FLAP_STALL_K = [1.0, 1.0, 1.0, 0.65]
 # (1 + about 5 kt / Vs)^2, so the horn comes 5-10 kt above the stall (FAR 23.207(c): at least 5 kt) once the dynamic
 # entry is added; the leading-edge vane sees the flapped wing's earlier stall, so the angle falls with flap. Flaps 10:
 # 0.19 (0.20 gave 4.8 kt once Cmdf made flaps 10 pitch-neutral; tests/test_c208_stalls.gd).
-STALL_WARN_ALPHA = [0.215, 0.19, 0.18, 0.10]
+STALL_WARN_ALPHA = [0.215, 0.188, 0.15, 0.10]
 # 20 deg: the POH take-off distances to 50 ft; 30 deg: the POH short-field landing air distance (50 ft to touchdown
 # needs (D - T) / W about 0.17 on average, an L/D near 6 with full flaps)
 CD_FLAP = [0.0, 0.010, 0.030, 0.14]
@@ -110,7 +118,8 @@ def aero() -> dict:
     # the Fowler flap's increment is mostly profile drag: ground effect (kCDge) only reduces the induced part (CDwbh)
     cddf["f"]["args"] = [a for a in cddf["f"]["args"] if a != {"p": "aero/function/kCDge"}]
     t = table_of(find(drag, "aero/coefficient/CDwbh"))
-    t["data"] = [[round(v * K_INDUCED, 5) for v in row] for row in t["data"]]
+    t["data"] = [[round(v * K_INDUCED * (K_CLEAN + (1.0 - K_CLEAN) * smoothstep(*K_CLEAN_FADE, al) if i == 0 else 1.0), 5)
+                  for i, v in enumerate(row)] for al, row in zip(t["rows"], t["data"])]
     t = table_of(find(lift, "aero/coefficient/CLwbh"))
     t["data"] = [[round((CL0 + (v - CL0_C172) * K_SLOPE) * (1.0 + (CLMAX_K - 1.0) * smoothstep(0.10, 0.26, al)), 4)
                   for v in row] for al, row in zip(t["rows"], t["data"])]
@@ -137,7 +146,8 @@ def aero() -> dict:
                "torque (Fig 5-19: 168 KTAS at 2,000 ft / 1,865 ft-lb, 170 at 10,000 ft / 1,580, 167 at 18,000 ft / 1,361).",
         "CDpod": f"{CD_POD} cargo pod (standard on the EX; FGAddon Cessna-208B uses +0.005, the POH's pod / no-pod cruise "
                  "difference, about 9 KTAS at 10,000 ft, suggests about 0.007).",
-        "CDwbh": f"C172 table x {K_INDUCED:.3f} (= AR 7.37 / 9.71: induced drag).",
+        "CDwbh": f"C172 table x {K_INDUCED:.3f} (= AR 7.37 / 9.71: induced drag); flaps up also x {K_CLEAN} below the stall: the feathered glide, "
+                 "13.0 : 1 at 95 KIAS (POH Fig 3-1).",
         "CLwbh": f"CL0 {CL0} (incidence), slope x {K_SLOPE:.3f} (aspect ratio), top x {CLMAX_K}: POH Fig 5-6 clean stall "
                  "78 KCAS at 8,750 lb.",
         "flaps": f"Fowler flaps UP / 10 / 20 / 30: CLDf {CL_FLAP} up to alpha {FLAP_FADE_ALPHA[0]} rad, x {FLAP_STALL_K} "
