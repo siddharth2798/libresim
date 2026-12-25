@@ -2,6 +2,7 @@
 glb frame + ORIGIN): propeller, spinner, main gear legs, exhaust stub, beacon, tip lights, landing and taxi lamps, static
 wicks. Wheel fairings: fairings.py."""
 import numpy as np
+from mathutils import Matrix, Vector
 
 import fairings
 import objs
@@ -17,6 +18,7 @@ SPINNER_TIP, SPINNER_BASE, SPINNER_R = -1.075, -0.699, 0.142
 MAIN_Y, AXLE_X, AXLE_Z = 1.277, 1.612, -0.169   # wheel centre: track 2.553 m
 LAMP_Z = 1.480
 TIP = (1.135, 5.630, 1.545)             # middle of the lens on the tip's leading corner
+DRAWN_PITCH = 5.2                       # deg nose-up of the whole drawing; aircraft.json model.pitch_deg takes it out
 
 
 def mats(bpy):
@@ -159,6 +161,16 @@ def build(bpy):
     fairings.build(M, mk, BODY_UV, rubber(ob["NoseWheel"]), (AXLE_X, MAIN_Y, AXLE_Z))
     wicks(bpy, M, mk)
     tail_light(bpy, M, mk)
+    aim_prop(bpy)
+
+
+def aim_prop(bpy):
+    """Propeller, spinner and their pivot stand along the drawn airframe (the thrust line), not along the drawing's x axis."""
+    c = Vector((SPINNER_BASE - 0.045, AXIS[1], AXIS[2])) - Vector(ORIGIN)
+    turn = Matrix.Translation(c) @ Matrix.Rotation(np.radians(DRAWN_PITCH), 4, "Y") @ Matrix.Translation(-c)
+    p = bpy.data.objects["pivot_prop"]
+    p.matrix_world = turn @ p.matrix_world
+    bpy.context.view_layer.update()
 
 
 def tail_light(bpy, M, mk):

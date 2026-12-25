@@ -8,7 +8,7 @@ Book keys: [IM] 172S NAV III, [R-IM] 172R steam gauges, [3A12] FAA data sheet, [
 
 ## Status (25 December 2026)
 
-Tests: `game/tests/test_c172_audit2.gd`, and `test_ga_exterior_detail.gd` for the model.
+Tests: `game/tests/test_c172_audit2.gd`, and `test_ga_exterior_detail.gd` for the model. 26, 29 and 38 (26 December): `test_c172_stance.gd` and `test_c172_panel.gd`.
 
 | Id | Now |
 |---|---|
@@ -17,10 +17,10 @@ Tests: `game/tests/test_c172_audit2.gd`, and `test_ga_exterior_detail.gd` for th
 | 22, 23 | Fixed: start order, run-up, short and soft field, descent, balked landing, nine emergency lists. Priming and flooding are not modelled |
 | 24 | Fixed: pitot heat no longer clears the static port |
 | 25 | Fixed: track 2.553 m, in the flight model and the picture |
-| 26 | **Open.** The strike hub matches the drawn propeller; both follow the model's 5° nose-up attitude (C172-38) |
-| 27 | Partly: a flat battery locks the alternator out. Circuit breakers and the overvoltage trip are not modelled |
+| 26 | Fixed with 38: at rest at 2,550 lb the tip clearance is 0.287 m (book 0.286), the axis 1.238 m (1.251), 3.3° nose-up. The gear legs are 0.10 m (nose) and 0.09 m (mains) longer on the same springs |
+| 27 | Fixed: a flat battery locks the alternator out; 16 circuit breakers on the panel cut their circuits, trip on an overload, and the alternator field's opens above 31.5 V (`breakers.json`, `test_c172_breakers.gd`). Flap 10 A and pitot heat 5 A are published; the other ratings, the trip times and which radio is on which breaker are estimates |
 | 28 | Measured, not changed. One turn: at 8.2 s, 183 m lost; rotation stops 0.15 turn after the recovery inputs, 221 m lost in all, 105 KCAS. Two turns: 0.73 turn to stop, 305 m, 111 KCAS. Held in, the speed passes 107 KCAS by 12 s, the spiral the book describes |
-| 29 | **Open.** Needs a new layout of the cockpit panel |
+| 29 | Fixed: engine dials two by two left of the airspeed indicator, clock above, tachometer below the vertical speed indicator, compass on the glareshield. Every round face was also 2.8 cm above its hole in the panel; they are centred now |
 | 30 | Fixed: flap motor 8 A, pitot heat 4.5 A (estimates below their breakers) |
 | 31 | Fixed: tab 22° up, 19° down |
 | 32 | Fixed with the model: mains 0.213 m, nose 0.179 m |
@@ -29,13 +29,20 @@ Tests: `game/tests/test_c172_audit2.gd`, and `test_ga_exterior_detail.gd` for th
 | 35 | Fixed: 193 °C in cruise, 222 °C in a climb, 107 °C at idle |
 | 36 | Fixed: a caution after 30 s of cranking |
 | 37 | Fixed: strut measured from the model |
-| 38 | **Open, new.** See below |
+| 38 | Fixed: see below |
 
 **C172-38 The model is drawn about 5° nose-up (m).** Measured on `exterior.glb`. Against the flight model's level line, the wing chord
 stands at 9.2 to 9.6° (real incidence about 1.5 to 2°) and the tailplane at +2.7° (about −3.4° derived from [DWG]). Outside and inside
 models share the error, which comes from the FlightGear original. Effects: the propeller tip is too low (C172-26), and the fin top is at
 about 2.1 m against 2.36 to 2.6 m. The span over the wingtip lights is 11.31 m against 11.00. The gear also stands about 11 cm forward and the tail end is about 14 cm long. The fix is to turn
-both models and move the eye point, cameras, gauges, lights, hull points and sounds with them, so it is a job of its own.
+both models and move the eye point, cameras, gauges, lights, hull points and sounds with them.
+
+**How it was fixed.** `aircraft.json` `model.pitch_deg` −5.2 turns both glbs, with `origin_m` fitted together with it to the stations of
+[DWG]: the hub, both axles, cowl, belly, wing leading edge and tail agree within about 3 cm; the wing's trailing edge and the tail tie-down
+are 0.2 to 0.28 m off and were left. Data in the glb's own frame (eye, gauge places, levers, exhausts) turns with it; lights, hull points and the propeller hub are
+structural and were moved. The propeller and spinner were turned back onto the thrust line. The wing outboard of the struts was squeezed to a half span
+of 5.499 m (`tools/blender/c172_hires/span.py`). Now: span 10.998 m, fin top 2.49 m above the reference line. **Left:** the wing still
+stands 5.1° nose-up from leading-edge corner to trailing edge, about 3° too much, and that is in the drawing's own wing, not in its attitude.
 
 ## Ranked
 

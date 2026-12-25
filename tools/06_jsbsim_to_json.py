@@ -35,11 +35,13 @@ SPECS = {
         "gear_damping": 0.2,
         # extra keys merged into a contact by name: the nose wheel castors (swings to its track, up to
         # castor_deg) once its side force at the pedal angle passes castor_breakout x its load (gear_ground.gd)
-        # Main gear track: upstream has the c172p's 2.18 m; the 172S has 2.553 m (docs/knowledge/aircraft/c172_exterior.md)
+        # Main gear track: upstream has the c172p's 2.18 m; the 172S has 2.553 m (docs/knowledge/aircraft/c172_exterior.md).
+        # Leg lengths: upstream (z -0.4953 nose, -0.3937 mains) leaves the propeller 0.17 m off the ground at 2,550 lb;
+        # these stand it as Fig 1-1 of the manual does (axis 1.251 m, tip 0.286 m, 3.4 deg nose-up) on the same springs.
         "gear_extra": {
-            "NOSE": {"castor_deg": 30.0, "castor_breakout": 0.3},
-            "LEFT_MAIN": {"pos_m": [1.47828, -1.2765, -0.3937]},
-            "RIGHT_MAIN": {"pos_m": [1.47828, 1.2765, -0.3937]},
+            "NOSE": {"pos_m": [-0.17272, 0.0, -0.6], "castor_deg": 30.0, "castor_breakout": 0.3},
+            "LEFT_MAIN": {"pos_m": [1.47828, -1.2765, -0.487]},
+            "RIGHT_MAIN": {"pos_m": [1.47828, 1.2765, -0.487]},
         },
         # prop_75in2f mirrors its tables about J = 1.2 (Cp stays positive, the propeller can never windmill):
         # tools/prop_windmill.py replaces the rows above J = 1.1 with a windmilling branch

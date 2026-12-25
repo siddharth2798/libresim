@@ -9,6 +9,7 @@ extends RefCounted
 ##            notches than the sim has settings (A320: notches 0 1 2 3 FULL = settings 0 1 3 4 5, notch 1 on the ground =
 ##            setting 2); absent = notch i is setting i (control_steps.gd flap_setting)
 ##   defaults {"controls/gear": 1, ...} initial Props, over ControlActions.SEEDS
+## An aircraft with a breakers.json also gets the "breakers" group and its breakers in at a flight's start.
 ## Which axis drives which prop: InputBindings.AXES; flap positions: fdm/flap_detents.
 ## Actions not offered are hidden from the controls page and help, not dropped from the saved profile.
 
@@ -24,7 +25,13 @@ var _offered := {}  # action -> true, for the listed groups
 
 static func for_def(def: AircraftDef) -> AircraftControls:
 	var sec := def.section("controls")
-	return _build(def.id, sec.get("actions", ControlActions.DEFAULT_GROUPS), def.engine_count(), sec)
+	var fuses := CircuitBreakers.defaults(def)
+	var listed = sec.get("actions", ControlActions.DEFAULT_GROUPS)
+	if not fuses.is_empty() and listed is Array:
+		listed = listed + ["breakers"]
+	var c := _build(def.id, listed, def.engine_count(), sec)
+	c.defaults = fuses.merged(c.defaults, true)
+	return c
 
 
 static func current() -> AircraftControls:

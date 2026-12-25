@@ -13,6 +13,7 @@ var pitch := 0.0
 var roll := 0.0
 var yaw := 0.0
 var pitch_trim := 0.0
+var roll_trim := 0.0  # -1..1, + = roll right; moves the ailerons by aileron_trim of their travel
 var yaw_trim := 0.0  # -1..1, + = right rudder; moves the rudder by rudder_trim of its travel
 var flap_cmd := 0  # detent index
 var aileron_rigging := 0.0  # fixed trim tab (config)
@@ -22,6 +23,7 @@ var airborne := false  # set by the FDM each step
 var flaps_powered := true
 var flap_motor_running := false
 var rudder_rigging := 0.0
+var aileron_trim := 0.0  # share of the full aileron the trim wheel can hold (config; 0 = no aileron trim)
 var rudder_trim := 0.0  # share of the full rudder the trim wheel can hold (config; 0 = no rudder trim)
 ## Control law seam (fly-by-wire): an object with update(dt: float, fdm: FDM), called by FDM.step; AirlinerControls then
 ## takes its surface commands from the law (fcs.cmd). null = direct control (all the C172 has).
@@ -42,6 +44,7 @@ func _init(cfg: Dictionary) -> void:
 	aileron_rigging = cfg.controls.get("aileron_rigging", 0.0)
 	rudder_rigging = cfg.controls.get("rudder_rigging", 0.0)
 	rudder_trim = cfg.controls.get("rudder_trim", 0.0)
+	aileron_trim = cfg.controls.get("aileron_trim", 0.0)
 	roll_stability = cfg.controls.get("roll_stability", 0.0)
 	var ft: Dictionary = cfg.controls.get("full_travel_s", {})
 	for k in ft:
@@ -82,7 +85,7 @@ func update(dt: float) -> void:
 	act_yaw = move_toward(act_yaw, yaw, _rate.yaw * dt)
 	var e := clampf(-(act_pitch + pitch_trim), -1.0, 1.0)
 	elevator = _scale(e, _surf.elevator)
-	aileron = _scale(clampf(act_roll + aileron_rigging + _wings_level(), -1.0, 1.0), _surf["left-aileron"])
+	aileron = _scale(clampf(act_roll + aileron_rigging + roll_trim * aileron_trim + _wings_level(), -1.0, 1.0), _surf["left-aileron"])
 	rudder = _scale(clampf(-(act_yaw + rudder_rigging + yaw_trim * rudder_trim), -1.0, 1.0), _surf.rudder)
 	var target: float = _flap_detents[clampi(flap_cmd, 0, _flap_detents.size() - 1)]
 	flap_motor_running = flaps_powered and not is_equal_approx(flap_deg, target)

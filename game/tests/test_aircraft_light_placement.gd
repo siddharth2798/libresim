@@ -51,8 +51,8 @@ func test_lights_lie_on_every_exterior_model() -> String:
 		var o := _origin(def)
 		for e in _lights(def):
 			var p: Array = e[1].pos
-			var q := Vector3(p[0], p[1], p[2]) - o
-			if not box.has_point(Vector3(q.x, q.z, -q.y)):
+			var q := AircraftModel.glb_basis(def.section("model")).inverse() * Vector3(p[1] - o.y, p[2] - o.z, p[0] - o.x)
+			if not box.has_point(q):
 				return "%s %s light at %s is off the model (bounds %s, glb frame)" % [id, e[0], p, box]
 			checked += 1
 	return "" if checked >= 10 else "only %d lights checked" % checked

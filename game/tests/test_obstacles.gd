@@ -280,7 +280,7 @@ func test_hull_covers_the_airframe() -> String:
 	for need in ["propeller", "nose", "right wingtip", "left wingtip", "tail fin", "right stabilizer", "right main wheel", "left main wheel", "nose wheel", "wing strut"]:
 		if not parts.contains(need):
 			return "hull has no '%s'" % need
-	if hi.x - lo.x < 11.0 or hi.y - lo.y < 8.0 or r < 6.0 or r > 8.5:
+	if hi.x - lo.x < 10.95 or hi.x - lo.x > 11.1 or hi.y - lo.y < 8.0 or r < 5.8 or r > 8.5:
 		return "hull span %.1f x length %.1f radius %.1f" % [hi.x - lo.x, hi.y - lo.y, r]
 	return ""
 

@@ -1,0 +1,29 @@
+{
+ "_doc": "Circuit breakers of the steam-panel C172S, one per button printed on the panel (systems/circuit_breakers.gd; contract: controls/electrical/breakers/<id>, 1 = in, 0 = out). Published: flap motor 10 A (C172S information manual section 7), pitot heat 5 A (steam-panel manual; 10 A on the NAV III aircraft), the over-voltage trip near 31.5 V that opens ALT FLD, and one reset of it. Everything marked estimate is not in the manuals: the other ratings, which radio sits on which RADIO breaker, how the avionics and the small base load divide, and the size of the short circuits. loads: share of a load in aircraft.json systems.electrical (flap_motor = flap_motor_a). The base load that is on no breaker here (0.4) is the contactors, clock and alternator field. The sim's C172 has no autopilot: AUTO PILOT feeds nothing.",
+ "breakers": [
+  {"id": "alt_fld", "label": "ALT PULL OFF", "amps": 5, "feeds": ["alternator_field"], "source": "function: manual; amps: estimate"},
+  {"id": "flap", "label": "FLAP", "amps": 10, "feeds": ["flaps"], "loads": {"flap_motor": 1.0}, "source": "manual"},
+  {"id": "pitot_ht", "label": "PITOT HT", "amps": 5, "feeds": ["pitot_heat"], "loads": {"pitot_heat": 1.0}, "source": "manual (steam panel)"},
+  {"id": "inst", "label": "INST", "amps": 5, "feeds": ["gauges", "annunciators"], "loads": {"base": 0.4}, "source": "estimate"},
+  {"id": "int_lt", "label": "INT LT", "amps": 5, "feeds": ["panel"], "loads": {"panel": 1.0}, "source": "estimate"},
+  {"id": "nav_lt", "label": "NAV LT", "amps": 5, "feeds": ["nav"], "loads": {"nav": 1.0}, "source": "estimate"},
+  {"id": "ldg_lt", "label": "LDG LT", "amps": 15, "feeds": ["landing", "taxi"], "loads": {"landing": 1.0, "taxi": 1.0}, "source": "estimate; the taxi light shares it, no TAXI button is printed"},
+  {"id": "bcn_lt", "label": "BCN LT", "amps": 5, "feeds": ["beacon"], "loads": {"beacon": 1.0}, "source": "estimate"},
+  {"id": "strb_lt", "label": "STRB LT", "amps": 5, "feeds": ["strobe"], "loads": {"strobe": 1.0}, "source": "estimate"},
+  {"id": "turn_coord", "label": "TURN COORD", "amps": 5, "feeds": ["turn_coordinator"], "loads": {"base": 0.2}, "source": "estimate"},
+  {"id": "radio_1", "label": "RADIO 1", "amps": 5, "feeds": ["com1", "nav1"], "loads": {"avionics": 0.3}, "source": "estimate"},
+  {"id": "radio_2", "label": "RADIO 2", "amps": 5, "feeds": ["com2", "nav2"], "loads": {"avionics": 0.3}, "source": "estimate"},
+  {"id": "radio_3", "label": "RADIO 3", "amps": 5, "feeds": ["gps"], "loads": {"avionics": 0.15}, "source": "estimate"},
+  {"id": "radio_4", "label": "RADIO 4", "amps": 5, "feeds": ["adf", "dme"], "loads": {"avionics": 0.1}, "source": "estimate"},
+  {"id": "radio_5", "label": "RADIO 5", "amps": 5, "feeds": ["xpdr"], "loads": {"avionics": 0.15}, "source": "estimate"},
+  {"id": "auto_pilot", "label": "AUTO PILOT", "amps": 5, "feeds": [], "source": "estimate; nothing behind it"}
+ ],
+ "faults": [
+  {"id": "short_flap", "breaker": "flap", "load": "flap_motor", "amps": 40},
+  {"id": "short_pitot_ht", "breaker": "pitot_ht", "load": "pitot_heat", "amps": 40},
+  {"id": "short_ldg_lt", "breaker": "ldg_lt", "load": "landing", "amps": 60},
+  {"id": "short_radio_1", "breaker": "radio_1", "load": "avionics", "amps": 40}
+ ],
+ "overvoltage": {"breaker": "alt_fld", "trip_v": 31.5, "volts": 32.5, "stays": "overvoltage", "once": "overvoltage_spike"},
+ "failures": ["overvoltage", "overvoltage_spike", "short_flap", "short_pitot_ht", "short_ldg_lt", "short_radio_1"]
+}
