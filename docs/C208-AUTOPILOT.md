@@ -81,5 +81,6 @@ manual electric trim switch.
 
 **Not modelled / simplified:** VNV / VPTH / ALTV and the WAAS glidepath; ESP and underspeed / overspeed protection; the
 preflight test; the servo clutch forces and the aural "trim in motion" clicks; rudder and aileron mistrim; a VOR station
-passage (the course line is flown through the station); the FD in a dual-cue mode; the Caravan's real AFCS bezel keys in the
-3D cockpit (the cockpit model has no separate key meshes: use the keys, the joystick or the 2D AFCS strip).
+passage (the course line is flown through the station); the FD in a dual-cue mode.
+
+The AFCS keys and knobs, AP DISC and GA are clickable in the 3D cockpit (`tools/blender/c208_afcs.py`, `afcs_*` in `aircraft.json`).

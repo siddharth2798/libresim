@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-ac="both">
+<html lang="en" data-ac="all">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>libresim Handbook</title>
 <style>
 /* Pilot handbook. Sticky contents, one reading column, chart-paper by day and a night panel
-   after dark. Both aircraft live in the same book: the switch hides the one you are not flying. */
+   after dark. All three aircraft live in the same book: the switch shows one of them. */
 :root {
   --paper: #f4f6f5;
   --sheet: #ffffff;
@@ -28,6 +28,8 @@
   --focus: #1b5596;
   --c172: #1b5596;
   --c172-bg: #e7eef7;
+  --c208: #1d6b3a;
+  --c208-bg: #e6f2ea;
   --a320: #9c1f63;
   --a320-bg: #f7e9f1;
   --font-body: "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
@@ -57,6 +59,8 @@
     --focus: #f2b33d;
     --c172: #8ec4ff;
     --c172-bg: #152433;
+    --c208: #8fd0a8;
+    --c208-bg: #13261c;
     --a320: #f2b33d;
     --a320-bg: #2a2112;
     color-scheme: dark;
@@ -83,6 +87,8 @@
   --focus: #f2b33d;
   --c172: #8ec4ff;
   --c172-bg: #152433;
+  --c208: #8fd0a8;
+  --c208-bg: #13261c;
   --a320: #f2b33d;
   --a320-bg: #2a2112;
   color-scheme: dark;
@@ -140,7 +146,7 @@ a:hover { text-decoration-thickness: 2px; }
   min-width: 0;
 }
 .rail-tools { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.85rem; }
-.seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule-strong); border-radius: 4px; overflow: hidden; background: var(--sheet); }
+.seg { display: grid; grid-template-columns: 0.8fr 1fr 1.35fr 1fr; border: 1px solid var(--rule-strong); border-radius: 4px; overflow: hidden; background: var(--sheet); }
 .seg button, .theme {
   font: inherit;
   font-size: 0.86rem;
@@ -212,13 +218,19 @@ a:hover { text-decoration-thickness: 2px; }
 .toc a:hover { background: var(--tint-link); }
 .toc a[aria-current="true"] { background: var(--tint-accent); }
 .toc-empty { color: var(--muted); font-style: italic; margin: 0.6rem 0 0; font-size: 0.9rem; }
-html[data-ac="c172"] .only-a320, html[data-ac="a320"] .only-c172 { display: none !important; }
-html[data-ac="c172"] .toc li:has(> a[data-ac="a320"]),
-html[data-ac="a320"] .toc li:has(> a[data-ac="c172"]) { display: none !important; }
-html[data-ac="a320"] :is(p, li):has(> .badge.c172),
-html[data-ac="c172"] :is(p, li):has(> .badge.a320) { display: none !important; }
-html[data-ac="a320"] table.cmp > :is(thead, tbody) > tr > :nth-child(2),
-html[data-ac="c172"] table.cmp > :is(thead, tbody) > tr > :nth-child(3) { display: none; }
+/* The switch. .only-prop is for the Cessna and the Caravan. Columns of table.cmp: label, C172, Caravan, A320. */
+html[data-ac="c172"] :is(.only-c208, .only-a320),
+html[data-ac="c208"] :is(.only-c172, .only-a320),
+html[data-ac="a320"] :is(.only-c172, .only-c208, .only-prop) { display: none !important; }
+html[data-ac="c172"] .toc li:has(> a:is([data-ac="c208"], [data-ac="a320"])),
+html[data-ac="c208"] .toc li:has(> a:is([data-ac="c172"], [data-ac="a320"])),
+html[data-ac="a320"] .toc li:has(> a:is([data-ac="c172"], [data-ac="c208"], [data-ac="prop"])) { display: none !important; }
+html[data-ac="c172"] :is(p, li):has(> .badge):not(:has(> .badge.c172)),
+html[data-ac="c208"] :is(p, li):has(> .badge):not(:has(> .badge.c208)),
+html[data-ac="a320"] :is(p, li):has(> .badge):not(:has(> .badge.a320)) { display: none !important; }
+html[data-ac="c172"] table.cmp > :is(thead, tbody) > tr > :is(:nth-child(3), :nth-child(4)),
+html[data-ac="c208"] table.cmp > :is(thead, tbody) > tr > :is(:nth-child(2), :nth-child(4)),
+html[data-ac="a320"] table.cmp > :is(thead, tbody) > tr > :is(:nth-child(2), :nth-child(3)) { display: none; }
 .rail-tools { position: sticky; top: 0; z-index: 2; background: var(--paper); }
 
 main { min-width: 0; padding-block: 1.15rem 0; }
@@ -317,6 +329,7 @@ strong { font-weight: 650; }
   margin-right: 0.3rem;
 }
 .badge.c172 { color: var(--c172); background: var(--c172-bg); }
+.badge.c208 { color: var(--c208); background: var(--c208-bg); }
 .badge.a320 { color: var(--a320); background: var(--a320-bg); }
 h2 .badge, h3 .badge { vertical-align: 0.25em; }
 
@@ -434,7 +447,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 @media print {
   .rail, .skip, .copy, .subnav, .jumps, .theme { display: none !important; }
   .page { display: block; max-width: none; }
-  html[data-ac] .only-c172, html[data-ac] .only-a320,
+  html[data-ac] :is(.only-c172, .only-c208, .only-a320, .only-prop),
   html[data-ac] :is(p, li):has(> .badge) { display: revert !important; }
   html[data-ac] table.cmp th, html[data-ac] table.cmp td { display: table-cell !important; }
   a { color: inherit; text-decoration: none; }
@@ -448,8 +461,9 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <aside class="rail" aria-label="Contents">
   <div class="rail-tools">
     <div class="seg" role="group" aria-label="Which aircraft to show">
-      <button type="button" data-ac-btn="both" aria-pressed="true">Both</button>
+      <button type="button" data-ac-btn="all" aria-pressed="true">All</button>
       <button type="button" data-ac-btn="c172" aria-pressed="false">C172</button>
+      <button type="button" data-ac-btn="c208" aria-pressed="false">Caravan</button>
       <button type="button" data-ac-btn="a320" aria-pressed="false">A320</button>
     </div>
     <button type="button" class="theme" id="theme">Theme: match system</button>
@@ -460,18 +474,18 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
       <p class="rail-brand">libresim Handbook</p>
       <label for="toc-filter">Find a topic</label>
       <input type="search" id="toc-filter" placeholder="ILS, flaps, live weather" autocomplete="off">
-      <p class="hint">Press / to search. The switch above hides the other aircraft.</p>
+      <p class="hint">Press / to search. The switch above shows one aircraft only.</p>
       <ol class="toc" id="toc">
         <li class="part">GEN · Getting started</li>
         <li><a href="#quickstart" data-k="quick start first flight juhu takeoff landing circuit beginner tutorial"><span class="no">GEN 1</span><span>Quick start</span></a></li>
         <li><a href="#glance" data-k="controls keys one page card reference keyboard cheat sheet"><span class="no">GEN 2</span><span>Controls at a glance</span></a></li>
-        <li><a href="#overview" data-k="about region mumbai pune kochi aircraft c172 a320 buildings"><span class="no">GEN 3</span><span>Overview</span></a></li>
+        <li><a href="#overview" data-k="about region mumbai pune kochi leh ladakh aircraft c172 c208 caravan a320 buildings"><span class="no">GEN 3</span><span>Overview</span></a></li>
         <li><a href="#install" data-k="install run.sh macos linux apple silicon download package requirements gpu"><span class="no">GEN 4</span><span>Install and run</span></a></li>
         <li><a href="#start-screen" data-k="start screen home free flight livery registration fly anyway airport stand runway air start weather failures recording"><span class="no">GEN 5</span><span>Set up a flight</span></a></li>
         <li class="part">OPS · Flying</li>
         <li><a href="#controls" data-k="keyboard mouse joystick gamepad cameras pause thrustmaster captain pack map bind rebind feel smoothing views tab"><span class="no">OPS 1</span><span>Controls, views, pause</span></a></li>
         <li><a href="#c172" data-ac="c172" data-k="cessna 172 skyhawk start to finish cold start mixture magnetos starter taxi takeoff landing shutdown speeds panel radio stack abnormal engine failure"><span class="no">OPS 2</span><span>Cessna 172S</span></a></li>
-        <li><a href="#c208" data-k="cessna 208 caravan grand caravan ex turboprop pt6 beta reverse propeller lever condition lever feather torque itt ng g1000 glass"><span class="no">OPS 2b</span><span>Grand Caravan EX</span></a></li>
+        <li><a href="#c208" data-ac="c208" data-k="cessna 208 caravan grand caravan ex turboprop pt6 beta reverse propeller lever condition lever feather torque itt ng g1000 glass"><span class="no">OPS 2b</span><span>Grand Caravan EX</span></a></li>
         <li><a href="#a320" data-ac="a320" data-k="a320 airliner start to finish cold start apu engine taxi takeoff landing autopilot ap1 ap2 fcu fma autothrust flight director managed selected mcdu autoland speedbrake"><span class="no">OPS 3</span><span>A320-family</span></a></li>
         <li><a href="#systems" data-k="systems failures electrical fuel hydraulics f9 pitot vacuum apu"><span class="no">OPS 4</span><span>Systems and failures</span></a></li>
         <li><a href="#weather" data-k="weather live metar wind turbulence rain icing night moon sun dawn presets"><span class="no">OPS 5</span><span>Weather, time and night</span></a></li>
@@ -482,8 +496,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
         <li><a href="#saving" data-k="save load quick save replay recording f8 f11 restart pilots logbook flight hours landings"><span class="no">OPS 11</span><span>Saves, replay, recording</span></a></li>
         <li class="part">PRA · Practice</li>
-        <li><a href="#training" data-ac="c172" data-k="training lessons controls dials level turns climb descent beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
-        <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
+        <li><a href="#training" data-ac="prop" data-k="training lessons caravan controls dials level turns climb descent beginner first takeoff cruise landing stars check"><span class="no">PRA 1</span><span>Training</span></a></li>
+        <li><a href="#challenges" data-k="challenges leaderboard result card personal best a320 hand flown vapp stable approach crab score crosswind ils monsoon spot landing short field konkan juhu pune mumbai aamby leh ladakh caravan valley mountain strip density altitude"><span class="no">PRA 2</span><span>Challenges</span></a></li>
         <li class="part">SET · Settings and help</li>
         <li><a href="#settings" data-k="options settings sound audio volume display units ui size screen layout radio voice training aids internet update new version offline privacy"><span class="no">SET 1</span><span>Options and sound</span></a></li>
         <li><a href="#graphics" data-k="graphics preset low medium high ultra max fps blurry auto resolution motion blur renderer restart edge smoothing smaa fxaa shadows trees"><span class="no">SET 2</span><span>Graphics</span></a></li>
@@ -499,14 +513,15 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </aside>
 
 <main id="content">
-<div class="masthead"><span>LIBRESIM · PILOT HANDBOOK</span><span>6 DEC 2026</span></div>
+<div class="masthead"><span>LIBRESIM · PILOT HANDBOOK</span><span>25 DEC 2026</span></div>
 <div class="brandrow"><svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" role="img" aria-label="libresim logo" viewBox="0 0 512 512" style="border-radius:16px;outline:1px solid var(--rule-strong)"><defs><clipPath id="rwy"><rect width="512" height="512" rx="104"/></clipPath></defs><g clip-path="url(#rwy)"><rect width="512" height="512" fill="#16191d"/><rect x="66" y="0" width="8" height="512" fill="#ffffff" opacity="0.9"/><rect x="438" y="0" width="8" height="512" fill="#ffffff" opacity="0.9"/><rect x="247" y="40" width="18" height="56" rx="2" fill="#ffffff"/><rect x="247" y="136" width="18" height="56" rx="2" fill="#ffffff"/><path d="M140.74 254C123.51 254 114.47 267.3 114.47 291.34C114.47 315.27 123.51 328.78 140.74 328.78C158.08 328.78 167.12 315.27 167.12 291.34C167.12 267.3 158.08 254 140.74 254ZM140.74 265.28C148.19 265.28 151.59 271.45 151.59 291.34C151.59 311.12 148.19 317.4 140.74 317.4C133.3 317.4 130 310.8 130 291.34C130 271.87 133.3 265.28 140.74 265.28Z M203.82 254C189.46 254 178.08 263.47 178.08 278.47C178.08 293.04 187.23 301.98 198.4 301.98C205.31 301.98 210.1 299 213.5 294.64C211.16 308.25 201.48 314.74 183.4 319.21L186.59 329.95C216.27 323.36 229.67 311.12 229.67 281.76C229.67 265.38 220.95 254 203.82 254ZM202.76 291.12C197.44 291.12 193.19 287.72 193.19 278.04C193.19 269.42 197.33 264.96 203.82 264.96C211.38 264.96 214.46 270.06 214.25 284.32C211.27 288.68 207.33 291.12 202.76 291.12Z M270.31 240.49 245.31 335.7 258.5 338.78 283.39 243.47Z M320.3 254C309.99 254 302.11 258.47 296.37 266.02L305.41 273.25C309.77 268.04 313.5 265.7 318.92 265.7C324.77 265.7 328.71 269.42 328.71 275.59C328.71 285.17 322.86 291.76 298.5 316.12V327.08H344.13L345.83 315.38H315.73C337.96 294.53 344.24 285.91 344.24 274.32C344.24 263.15 335.62 254 320.3 254Z M399.77 255.38H354.56V266.87H384.13L359.66 324.1L373.39 328.68L399.77 265.81Z" fill="#ffb81c"/><rect x="91.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="129.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="167.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="205.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="283.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="321.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="359.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/><rect x="397.0" y="388" width="24" height="68" rx="3" fill="#ffffff"/></g></svg><h1>libresim Handbook</h1></div>
-<p class="lead">A pilot's manual for the Cessna 172S and an A320-family airliner, flown over Mumbai, Pune, the Western Ghats and the coast down to Kochi. <kbd>F2</kbd> opens the same checklists in the cockpit.</p>
-<p class="reading" id="reading">Showing both aircraft. Use the switch beside the contents to hide the one you are not flying.</p>
+<p class="lead">A pilot's manual for the Cessna 172S, the Grand Caravan EX and an A320-family airliner, flown over Mumbai, Pune, the Western Ghats, the coast down to Kochi, and Leh in Ladakh. <kbd>F2</kbd> opens the checklists in the cockpit.</p>
+<p class="reading" id="reading">Showing all three aircraft. Use the switch beside the contents to show only the one you fly.</p>
 <nav class="jumps" aria-label="Start here">
   <a href="#quickstart"><strong>Quick start</strong><small>Your first flight in ten minutes</small></a>
   <a href="#glance"><strong>Controls at a glance</strong><small>One page of keys</small></a>
   <a class="only-c172" href="#c172-walk"><strong>Fly the Cessna</strong><small>Cold start to shutdown</small></a>
+  <a class="only-c208" href="#c208"><strong>Fly the Caravan</strong><small>Levers, start, reverse, autopilot</small></a>
   <a class="only-a320" href="#a320-walk"><strong>Fly the airliner</strong><small>Gate to gate</small></a>
   <a class="only-a320" href="#a320-ap"><strong>The A320 autopilot</strong><small>FCU, FMA, a flight step by step</small></a>
   <a href="#ils"><strong>Fly an ILS approach</strong><small>Beams, runways, autoland</small></a>
@@ -514,27 +529,27 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#faq"><strong>Troubleshooting</strong><small>If something does not work</small></a>
 </nav>
 <dl class="facts">
-  <div><dt>Aircraft</dt><dd>Cessna 172S and an A320-family twin-jet</dd></div>
-  <div><dt>Region</dt><dd>Mumbai–Pune and the Konkan–Kerala coast</dd></div>
+  <div><dt>Aircraft</dt><dd>Cessna 172S, Grand Caravan EX, A320-family twin-jet</dd></div>
+  <div><dt>Region</dt><dd>Mumbai–Pune, the coast to Kochi, and Ladakh as an add-on</dd></div>
   <div><dt>Starts</dt><dd>Runway, stand or gate, or in the air</dd></div>
   <div><dt>Weather</dt><dd>Presets, or a live report if you ask</dd></div>
   <div><dt>Online</dt><dd>No multiplayer, no live traffic</dd></div>
   <div><dt>Licence</dt><dd>GPL-2.0-or-later</dd></div>
 </dl>
-<p class="note"><span class="label">Units</span>This book and the cockpits use kt, ft, ft/min, nm, in Hg and IST (UTC+5:30). Menus show QNH in hPa. Fuel is US gal on the Cessna and kg on the airliner.</p>
-<p class="note"><span class="label">How to read this book</span>Steps are numbered and in flight order. <kbd>Keys</kbd> are shown as keycaps. A <span class="label" style="margin:0">Note</span> adds information. A <span class="label" style="margin:0">Caution</span> marks something that can end a flight or waste your time. Switch the contents to one aircraft to hide the other's pages.</p>
+<p class="note"><span class="label">Units</span>This book and the cockpits use kt, ft, ft/min, nm, in Hg and IST (UTC+5:30). Menus show QNH in hPa. Fuel is US gal on the Cessna and the Caravan, and kg on the airliner. "The Cessna" means the 172S.</p>
+<p class="note"><span class="label">How to read this book</span>Steps are numbered and in flight order. <kbd>Keys</kbd> are shown as keycaps. A <span class="label" style="margin:0">Note</span> adds information. A <span class="label" style="margin:0">Caution</span> marks something that can end a flight or waste your time.</p>
 
 <p class="part-head">Part GEN · Getting started</p>
 
 <section id="quickstart">
 <h2><span class="no">GEN 1</span>Quick start</h2>
-<p>One flight from the home screen to a landing. The Cessna is the easy aircraft to start with. If you want the airliner, use the second list.</p>
+<p>One flight from the home screen to a landing. The Cessna is the easiest to start with. <span class="only-c208">For the Caravan, start on a runway and follow <a href="#c208-fly">Takeoff, cruise, landing</a>.</span></p>
 
 <h3 id="qs-setup">Set up</h3>
 <ol class="steps">
   <li><span><strong>Free flight.</strong> On the home screen press <kbd>1</kbd> or click <strong>Free flight</strong>.</span></li>
-  <li><span><strong>Aircraft.</strong> <span class="only-c172">Leave it on the Cessna 172S.</span><span class="only-a320">Choose the A320-family.</span> Leave fuel and payload as they are.</span></li>
-  <li><span><strong>Airport and start.</strong> <span class="only-c172">Search <code>VAJJ</code> (Juhu), click a runway end, and under Start at choose <strong>Runway</strong>.</span><span class="only-a320">Search <code>VABB</code> (Mumbai), click runway 27, and under Start at choose <strong>Runway</strong>.</span> A runway start has the engine running.</span></li>
+  <li><span><strong>Aircraft.</strong> <span class="only-c172">For the Cessna, leave it on the 172S.</span> <span class="only-c208">For the Caravan, choose the Grand Caravan EX.</span> <span class="only-a320">For the airliner, choose the A320-family.</span> Leave fuel and payload as they are.</span></li>
+  <li><span><strong>Airport and start.</strong> <span class="only-prop">Cessna or Caravan: search <code>VAJJ</code> (Juhu) and click a runway end.</span> <span class="only-a320">Airliner: search <code>VABB</code> (Mumbai) and click runway 27.</span> Under Start at choose <strong>Runway</strong>. A runway start has the engine running.</span></li>
   <li><span><strong>Fly.</strong> Press <strong>Fly</strong> in the bar at the bottom (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> from any tab). A short film plays while the world loads, with a briefing card on the right: where you start (the airport's code and its city), the aircraft, time, wind, sky, fuel and how far the loading has got. The first flight after an install, an update or a change of renderer takes longer, up to a few minutes on a slow computer: the card then says <em>Preparing graphics for the first flight</em>. Time you spend in the menu shortens it.</span></li>
 </ol>
 
@@ -561,7 +576,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span>To land, see <a href="#ils-a320">Flying an ILS in the airliner</a>. The complete gate-to-gate flight is in <a href="#a320-walk">Flying the A320, start to finish</a>.</span></li>
 </ol>
 
-<p>Next: <a href="#glance">Controls at a glance</a>, then the aircraft chapter. For guided practice, try <a href="#training">Training</a> (Cessna) and <a href="#challenges">Challenges</a> (Cessna, and the A320 on two of them).</p>
+<p>Next: <a href="#glance">Controls at a glance</a>, then the aircraft chapter. For guided practice, try <a href="#training">Training</a> (Cessna and Caravan) and <a href="#challenges">Challenges</a> (all three aircraft).</p>
 </section>
 
 <section id="glance">
@@ -584,6 +599,12 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-c172"><td><kbd>'</kbd> <kbd>;</kbd></td><td>Mixture rich, lean (hold)</td></tr>
     <tr class="only-c172"><td><kbd>M</kbd> · <kbd>S</kbd></td><td>Magnetos OFF, L, R, BOTH · starter (hold)</td></tr>
     <tr class="only-c172"><td><kbd>Shift</kbd>+<kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Fuel selector · fuel shutoff</td></tr>
+    <tr class="group only-c208"><td colspan="2">Caravan</td></tr>
+    <tr class="only-c208"><td><kbd>S</kbd></td><td>Starter (hold)</td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>Home</kbd> <kbd>End</kbd></td><td>Condition lever up, down: CUTOFF, LOW IDLE, HIGH IDLE</td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Propeller lever forward, back (FEATHER fully back)</td></tr>
+    <tr class="only-c208"><td><kbd>Alt</kbd>+<kbd>−</kbd> · <kbd>Ctrl</kbd>+<kbd>X</kbd></td><td>Power lever into beta · reverse (hold)</td></tr>
+    <tr class="only-c208"><td><kbd>Alt</kbd>+<kbd>A</kbd> · <kbd>Alt</kbd>+<kbd>K</kbd></td><td>Autopilot · disconnect</td></tr>
     <tr class="group only-a320"><td colspan="2">Airliner</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>=</kbd> <kbd>−</kbd></td><td>Thrust lever detent up, down: IDLE, CL, FLX/MCT, TOGA</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>G</kbd> · <kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Gear · autobrake OFF, LO, MED, MAX</td></tr>
@@ -617,36 +638,40 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ul>
   <li><strong>Detailed area.</strong> About 145 × 115 km around Mumbai, Navi Mumbai, Thane Creek, the Western Ghats and Pune. Terrain is 30 m, imagery 10 m, with roads, rivers, trees and 3D buildings from OpenStreetMap.</li>
   <li><strong>Corridor.</strong> A coastal strip to Kochi (30 m terrain, 20 m imagery) with Goa, Mangaluru, Kannur, Kozhikode, Kochi and 13 more airfields.</li>
+  <li><strong>Ladakh.</strong> Leh and the Indus valley, among peaks of 18,000 to 20,000 ft. In a packaged game it is an <a href="#install-scenery">add-on</a>.</li>
   <li><strong>Beyond.</strong> 90 m terrain out to about 245 km (Nashik, Satara, Kolhapur, the Konkan coast). Further out, to about 490 km, the ground is filled from the nearest real data, so the world has no edge.</li>
-  <li><strong>Buildings</strong> follow their map tags: houses, apartment blocks, towers, shops, sheds, factories and places of worship each get their own height and roof. Close up (1 to 2.5 km, by graphics preset; off on Low) roofs carry water tanks, air conditioners and masts. Where the map tags them, tank farms, silos, water towers, chimneys and fuel-station canopies are built in their real shape. Each region looks like itself: blue tarpaulin and sheet roofs in Mumbai, cream flats in Pune, dark stone houses on the Deccan, red tiled roofs with verandahs along the Konkan and in Goa, white and pastel houses in Kerala, and flat mud roofs with a dark edge and an upper room in Leh. Verandahs and upper rooms show close up, like the water tanks. Temples, mosques and churches take their customary colours (their domes and spires are floodlit at night). Twenty-two famous buildings are built to their published heights, with their domes, minarets, towers or stands: in Mumbai the Taj Mahal Palace, the Gateway of India, Rajabai Tower, Haji Ali, Siddhivinayak, Mount Mary, the Afghan Church, Wankhede Stadium, Antilia, World One, Palais Royale and the Vipassana Pagoda; the cricket stadium near Pune; Bom Jesus and the Se Cathedral in Old Goa; and in Kochi the Santa Cruz Basilica, St. Francis Church, Mattancherry Palace, the Paradesi Synagogue with its clock tower, St. Mary's Basilica, the domed St. George's at Edappally and the stadium.</li>
+  <li><strong>Buildings</strong> follow their map tags: houses, apartment blocks, towers, shops, sheds, factories and places of worship each get their own height and roof. Close up (1 to 2.5 km, by graphics preset; off on Low) roofs carry water tanks, air conditioners and masts. Where the map tags them, tank farms, silos, water towers, chimneys and fuel-station canopies are built in their real shape. Temples, mosques and churches take their customary colours, and their domes and spires are floodlit at night.</li>
+  <li><strong>Regional looks.</strong> Blue tarpaulin and sheet roofs in Mumbai, cream flats in Pune, dark stone houses on the Deccan, red tiled roofs with verandahs along the Konkan and in Goa, white and pastel houses in Kerala, and flat mud roofs with a dark edge and an upper room in Leh. Verandahs and upper rooms show close up, from Medium.</li>
+  <li><strong>Landmarks.</strong> Twenty-two famous buildings are built to their published heights, with their domes, minarets, towers or stands: in Mumbai the Taj Mahal Palace, the Gateway of India, Rajabai Tower, Haji Ali, Siddhivinayak, Mount Mary, the Afghan Church, Wankhede Stadium, Antilia, World One, Palais Royale and the Vipassana Pagoda; the cricket stadium near Pune; Bom Jesus and the Se Cathedral in Old Goa; and in Kochi the Santa Cruz Basilica, St. Francis Church, Mattancherry Palace, the Paradesi Synagogue with its clock tower, St. Mary's Basilica, the domed St. George's at Edappally and the stadium.</li>
 </ul>
 
-<h3 id="overview-aircraft">The two aircraft</h3>
+<h3 id="overview-aircraft">The aircraft</h3>
 <div class="tbl"><table class="cmp">
   <caption>At a glance</caption>
-  <thead><tr><th></th><th>Cessna 172S</th><th>A320-family</th></tr></thead>
+  <thead><tr><th></th><th>Cessna 172S</th><th>Grand Caravan EX</th><th>A320-family</th></tr></thead>
   <tbody>
-    <tr><td>You fly it as</td><td>A steam-gauge trainer, no autopilot</td><td>A fly-by-wire twin-jet with two autopilots</td></tr>
-    <tr><td>Engines</td><td>Lycoming IO-360, 180 hp</td><td>Two CFM56-5B4-class turbofans</td></tr>
-    <tr><td>Max takeoff weight</td><td>1,157 kg (2,550 lb)</td><td>73,500 kg</td></tr>
-    <tr><td>Typical cruise</td><td>124 KTAS at 75 %</td><td>Mach 0.78, about 450 KTAS</td></tr>
-    <tr><td>Registration</td><td>VT-LBR</td><td>VT-ZZA</td></tr>
-    <tr><td>Radio call sign</td><td>The registration</td><td>Skyline 123</td></tr>
-    <tr><td>Needs</td><td>Any runway, GA parking</td><td>Gates and runways of about 1,800 m</td></tr>
-    <tr><td>Air start</td><td>900 ft, 3 nm, 70 KIAS, flaps 30</td><td>2,200 ft, 7 nm, 160 KIAS, gear down, CONF 2</td></tr>
+    <tr><td>You fly it as</td><td>A steam-gauge trainer, no autopilot</td><td>A single-engine turboprop with a glass panel and an autopilot</td><td>A fly-by-wire twin-jet with two autopilots</td></tr>
+    <tr><td>Engines</td><td>Lycoming IO-360, 180 hp</td><td>PT6A-140, 867 shp</td><td>Two CFM56-5B4-class turbofans</td></tr>
+    <tr><td>Max takeoff weight</td><td>1,157 kg (2,550 lb)</td><td>3,995 kg (8,807 lb)</td><td>73,500 kg</td></tr>
+    <tr><td>Typical cruise</td><td>124 KTAS at 75 %</td><td>Up to 185 KTAS at 10,000 ft</td><td>Mach 0.78, about 450 KTAS</td></tr>
+    <tr><td>Registration</td><td>VT-LBR</td><td>VT-CVN</td><td>VT-ZZA</td></tr>
+    <tr><td>Radio call sign</td><td>The registration</td><td>The registration</td><td>Skyline 123</td></tr>
+    <tr><td>Needs</td><td>Any runway, GA parking</td><td>Any runway, GA parking</td><td>Gates and runways of about 1,800 m</td></tr>
+    <tr><td>Air start</td><td>900 ft, 3 nm, 70 KIAS, flaps 30</td><td>1,300 ft, 4 nm, 90 KIAS, flaps 15</td><td>2,200 ft, 7 nm, 160 KIAS, gear down, CONF 2</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><span class="badge c172">C172</span>The Cessna uses the FlightGear c172p model and cockpit. Its flight model is checked against the Pilot's Operating Handbook. Procedures: <a href="#c172">OPS 2</a>.</p>
+<p class="only-c208"><span class="badge c208">Caravan</span>The Caravan's model, cockpit, flight data and sounds are libresim's own, made from public figures. Procedures: <a href="#c208">OPS 2b</a>.</p>
 <p class="only-a320"><span class="badge a320">A320</span>The airliner uses the FlightGear A320-family model and data. It has normal law, FADEC, an FCU, a lite MCDU and glass displays. It is not an Airbus product. Procedures: <a href="#a320">OPS 3</a>. What is simplified: <a href="#a320-ap-limits">Limits</a>.</p>
 
-<h3 id="overview-shared">What both share</h3>
+<h3 id="overview-shared">What they share</h3>
 <ul>
   <li>The same world: OpenStreetMap runways and taxiways, stands, follow-me, pushback, ground vehicles, night lighting and landmark terminals.</li>
   <li>Runways painted to the ICAO pattern for their size, each worn in its own way. Your landings leave fresh tyre marks that stay in saved flights and clear on a new flight or Restart.</li>
   <li>Weather from a preset or a live report. Ridge lift, thermals, storms, rain and icing act on the aircraft.</li>
   <li>A radio with a controller that follows the flight, checklists, failures, saves, a 10-minute replay and video recording.</li>
   <li>VOR, NDB, DME and ILS navigation. Sixteen runway ends at ten airports have the published ILS: <a href="#ils">OPS 7</a>.</li>
-  <li>Paint: each aircraft has its own colours and picture slots.</li>
+  <li>Twelve ready-made liveries, or your own colours and pictures: <a href="#ss-livery">Livery</a>.</li>
 </ul>
 </section>
 
@@ -669,7 +694,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <h4 id="install-scenery">The first start: the scenery</h4>
-<p>The download is small (about 200 MB) because the scenery comes separately, in four regions. The first time you open the game it asks <strong>Where do you want to fly?</strong></p>
+<p>The game is a download of 325 to 360 MB. The scenery comes separately, in four regions and one add-on. The first time you open the game it asks <strong>Where do you want to fly?</strong></p>
 <div class="tbl"><table>
   <thead><tr><th>Region</th><th>Airports</th><th>Download</th><th>On disk</th></tr></thead>
   <tbody>
@@ -679,7 +704,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Kerala</td><td>Kannur, Kozhikode, Kochi</td><td>0.8 GB</td><td>0.9 GB</td></tr>
   </tbody>
 </table></div>
-<p><strong>Ladakh</strong> (Leh and the Indus valley) is an add-on: it is not offered here, nor by Download everything. It comes when you pick the Leh challenge (its button reads <strong>Get Ladakh</strong>) or from its own row in Options, Scenery. If your version came out before the Ladakh scenery did, it says <strong>not out yet</strong> and the next update brings it.</p>
+<p><strong>Ladakh</strong> (Leh and the Indus valley, 0.2 GB) is an add-on: it is not offered here, nor by Download everything. It comes when you pick the Leh challenge (its button reads <strong>Get Ladakh</strong>) or from its own row in Options, Scenery. If your version came out before the Ladakh scenery did, it says <strong>not out yet</strong> and the next update brings it.</p>
 <ul>
   <li><strong>Saves to</strong> shows the whole path of the folder the scenery goes into. To keep it somewhere else, such as a second drive, press <strong>Change…</strong> and pick a folder; the game makes a <code>libresim-scenery</code> folder inside it.</li>
   <li>Tick what you want and press <strong>Download</strong>. It comes from github.com, which sees your IP address. You can pause or quit; it carries on from there next time. While it installs you need room for the download as well.</li>
@@ -719,7 +744,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td><code>--yes</code>, <code>-y</code></td><td>Answer yes to every prompt</td></tr>
   </tbody>
 </table></div>
-<p>Both aircraft are already in the project. Building the data, developer tools and tests are described in <code>docs/USAGE.md</code>.</p>
+<p>All three aircraft are already in the project. Building the data, developer tools and tests are described in <code>docs/USAGE.md</code>.</p>
 
 <h3 id="install-req">Requirements</h3>
 <div class="tbl"><table>
@@ -764,12 +789,13 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span><strong>Extras.</strong> Failures and recording, both optional.</span></li>
 </ol>
 <p>A step that needs a look, or has a problem, carries a ▲. Top left, the pill says <strong>Ready to fly</strong> or how many things to check; click it for the list, and each line opens the tab that fixes it. The bar at the bottom left says your setup in one sentence, and its bold parts open their tab. <strong>Fly</strong> is beside it at every step: outlined until the last step, filled there. <kbd>1</kbd>–<kbd>4</kbd> open the tabs, <kbd>Page Up</kbd> / <kbd>Page Down</kbd> or <kbd>Ctrl</kbd>+<kbd>Tab</kbd> step through them, <kbd>Ctrl</kbd>+<kbd>Enter</kbd> flies and <kbd>Esc</kbd> goes back. On a small window the panel takes the screen and <strong>Map</strong> shows the map.</p>
-<p class="caution"><span class="label">Fly anyway</span>Fly turns amber and asks before it starts when the aircraft is over maximum takeoff weight, the centre of gravity is outside the envelope, the runway is shorter than the aircraft needs (runway starts), the tailwind is above 5 kt, or the crosswind is above the limit (C172 15 kt, A320 33 kt). Gusts do not count. Wind is checked for runway and air starts, not for a stand. Visibility under 1.6 km is only a warning. It never blocks you. The question lists the reasons; Fly anyway is the top button, Go back (or Esc) is under it. Lessons and saved flights skip the question.</p>
+<p class="caution"><span class="label">Fly anyway</span>Fly turns amber and asks before it starts when the aircraft is over maximum takeoff weight, the centre of gravity is outside the envelope, the runway is shorter than the aircraft needs (runway starts), the tailwind is above 5 kt, or the crosswind is above the limit (C172 15 kt, Caravan 20 kt, A320 33 kt). Gusts do not count. Wind is checked for runway and air starts, not for a stand. Visibility under 1.6 km is only a warning. It never blocks you. The question lists the reasons; Fly anyway is the top button, Go back (or Esc) is under it. Lessons and saved flights skip the question.</p>
 
 <h3 id="ss-aircraft">Aircraft and call sign</h3>
 <ul>
-  <li><strong>Registration</strong> is painted on the aircraft. Left alone it follows the aircraft (VT-LBR, VT-ZZA). A registration you type (3 to 7 letters or digits, one optional dash, such as <span class="mono">VT-ABC</span> or <span class="mono">N172SP</span>) stays when you change aircraft. <span class="only-c172">On the Cessna it is also the radio call sign.</span> <span class="only-a320">On the airliner the radio call stays Skyline 123 unless you type an airline call such as Skyline 456.</span> The same field is in Options, Radio / ATC.</li>
+  <li><strong>Registration</strong> is painted on the aircraft. Left alone it follows the aircraft (VT-LBR, VT-CVN, VT-ZZA). A registration you type (3 to 7 letters or digits, one optional dash, such as <span class="mono">VT-ABC</span> or <span class="mono">N172SP</span>) stays when you change aircraft. <span class="only-prop">On the Cessna and the Caravan it is also the radio call sign.</span> <span class="only-a320">On the airliner the radio call stays Skyline 123 unless you type an airline call such as Skyline 456.</span> The same field is in Options, Radio / ATC.</li>
   <li><span class="badge c172">C172</span>Fuel per tank (default 17 US gal each), front seats, rear seats and baggage (up to 54 kg). The pilot weighs 81.6 kg. The chart shows the normal and utility envelopes in inches and pounds. Landing is plotted with 5 gal a tank.</li>
+  <li><span class="badge c208">Caravan</span>Fuel per tank (default 100 US gal each), co-pilot, cabin passengers or cargo, aft cabin cargo and the cargo pod.</li>
   <li><span class="badge a320">A320</span>Fuel is one total in kilograms. Cabin and cargo are separate. The chart is in kilograms and percent of mean aerodynamic chord, and is approximate.</li>
 </ul>
 
@@ -777,7 +803,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p><strong>Paint</strong>, on the Aircraft tab, opens the paint shop over the setup; <strong>Done</strong> or <kbd>Esc</kbd> closes it. Paint is per aircraft and is saved with the setup. Presets are kept on your computer.</p>
 <p><strong>Ready-made liveries.</strong> Click one of the twelve pictures and the whole aircraft wears it: Monsoon, Vermilion, Sunset, Scarlet, Plum and Brass, Desert Ribbon, Midnight, Harbour, Lagoon, Prairie Sky, Burgundy or Golden Dusk. They are libresim's own designs in airline style, not the livery of any airline. You can still change the colours that are listed below them and add a badge. <strong>Factory</strong> brings the original paint back.</p>
 <ul>
-  <li><span class="badge c172">C172</span><span class="badge">Caravan</span>Body, main accent, pin stripe and struts. Two picture slots: fuselage side and fin.</li>
+  <li><span class="badge c172">C172</span><span class="badge c208">Caravan</span>Body, main accent, pin stripe and struts (on the Caravan with the gear legs). Two picture slots: fuselage side and fin.</li>
   <li><span class="badge a320">A320</span>Fuselage (nose to tail, belly and gear doors included), fin and rudder, cheat line, engines, and the wings with the tailplane. Picture slots: fuselage side and fin.</li>
 </ul>
 <p>A picture can be PNG, JPG or WebP up to 20 MB. A photo covers the whole side or fin; a picture with see-through parts starts as a badge. <strong>Cover the whole side</strong> switches between the two. Resize it, slide it, and show it on the other side too (it reads the right way round there). The registration stays on top and turns white on dark paint. Reset returns the factory paint. <code>--livery=</code> paints one command-line flight and does not save.</p>
@@ -787,7 +813,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Departure airport</strong> is a drop-down: click it for the full list (your airport is ticked), or type an ICAO code, name or city to narrow it. Every word must match. Airports too short for the aircraft are dimmed. A download symbol with a size means the scenery there is not installed (<a href="#install-scenery">The scenery</a>).</li>
   <li>The map is north-up. Click an airport to start there (hover names it and its longest runway). Zoom in (wheel, <kbd>+</kbd>) and the airport's runways and stands appear: click a runway end or a stand. <kbd>Home</kbd> brings the map back to your airport; with the keyboard, <kbd>Enter</kbd> picks what is under the cross in the middle.</li>
   <li><strong>Runway.</strong> The engine is running (both engines on the airliner). One chip per end shows its length and the wind, and turns red when Fly would ask. Tick <em>cold and dark</em> to start with everything off.</li>
-  <li><strong>Stand or gate.</strong> Always cold and dark, parking brake set. Stands keep their OpenStreetMap numbers; one without a number becomes Gate n or Bay n. Gates are listed first for the airliner, bays and tie-downs first for the Cessna.</li>
+  <li><strong>Stand or gate.</strong> Always cold and dark, parking brake set. Stands keep their OpenStreetMap numbers; one without a number becomes Gate n or Bay n. Gates are listed first for the airliner, bays and tie-downs first for the Cessna and the Caravan.</li>
   <li><strong>In the air.</strong> Height and distance on final start at the aircraft's own approach (<a href="#overview-aircraft">table</a>) and stay linked to it until you edit one. <strong>Default</strong> restores them. The speed has no slider: it is the aircraft's own unless <code>--air-kt</code> or a lesson sets it. At Leh, choose runway 07: it is the only end open for landing. A start on 25 is raised to clear the mountain.</li>
 </ul>
 
@@ -797,7 +823,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="ss-rest">Failures and recording</h3>
 <p><strong>Failures.</strong> Pick an area, arm a failure, and choose a trigger: at start, after a number of minutes, above an altitude, or above an airspeed. Random failures hide which ones are armed. <em>Tell me when something fails</em> is optional. The lists are in <a href="#systems-fail">OPS 4</a>.</p>
 <p><strong>Recording.</strong> Tick <em>Record this flight</em>, then choose the folder, 720p, 1080p or native resolution, and 24, 30 or 60 fps. <kbd>F8</kbd> records in flight even if you left the tick off. Files are <span class="mono">libresim_&lt;date&gt;_&lt;time&gt;.mkv</span> (MJPEG video, 16-bit PCM sound), written by the game itself, so no extra software is needed; with ffmpeg installed an MP4 is made when you stop. If ffmpeg is missing or does not run, the message at the stop says the recording is kept as MKV. The file is written as a stream, so it stays playable even if the game is killed. Frames are encoded on worker threads, so the frame rate barely drops, though capturing costs most at 1080p and 60 fps. A read-only install saves to the game's user-data folder, in <span class="mono">recordings/</span>.</p>
-<p><strong>The wait.</strong> Opening a flight plays a short film: your aircraft at a gate in Kochi for a stand start, over the Western Ghats otherwise. The flight loads while you are still choosing, so the film holds until the ground and runway are in, at most 12 seconds. Quiet music plays in the menus and through the wait, and fades out as the flight begins (<strong>Music</strong> under <a href="#settings">Options &gt; Sound</a>). The film is a separate download that <code>./run.sh</code> fetches (199 MB); if it could not be downloaded, the wait shows a dark screen with the spinner instead.</p>
+<p><strong>The wait.</strong> Opening a flight plays a short film: your aircraft at a gate in Kochi for a stand start, over the Western Ghats otherwise. The flight loads while you are still choosing, so the film holds until the ground and runway are in, at most 12 seconds. Quiet music plays in the menus and through the wait, and fades out as the flight begins (<strong>Music</strong> under <a href="#settings">Options &gt; Sound</a>). Packages contain the films. From the project folder <code>./run.sh</code> downloads them (199 MB); without them the wait shows a dark screen with a spinner.</p>
 
 <h3 id="ss-saved">Saved flights</h3>
 <p>Saved flights are cards, newest first. <strong>Fly from this save</strong> resumes exactly there. <strong>Delete</strong> asks first. Make a save with <kbd>F11</kbd> or <kbd>Esc</kbd>, Save flight (<a href="#saving">OPS 11</a>). A save someone else gave you is safe to fly: it brings their flight, but your own recording settings stay as they are.</p>
@@ -815,7 +841,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#controls-views">Cameras</a>
   <a href="#controls-pause">Pause and messages</a>
 </nav>
-<p>The same keys, stick and cameras fly both aircraft. What a control does depends on the aircraft: mixture and magnetos exist on the Cessna, engine masters and the gear lever on the airliner. The key card is <a href="#glance">GEN 2</a>; the complete list is <a href="#keys">REF 1</a>.</p>
+<p>The same keys, stick and cameras fly every aircraft. Some controls belong to one: mixture and magnetos to the Cessna, the propeller and condition levers to the Caravan, engine masters and the gear lever to the airliner. The key card is <a href="#glance">GEN 2</a>; the complete list is <a href="#keys">REF 1</a>.</p>
 
 <h3 id="controls-keys">Keyboard</h3>
 <ul>
@@ -837,12 +863,12 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="controls-hardware">Joystick, gamepad and the Captain Pack</h3>
 <p>Connected devices are listed on <strong>Controls, Joystick and gamepad</strong>, and hot-plugging works. Press <strong>Bind</strong> beside an action and move an axis or press a button; <kbd>Esc</kbd> cancels. A bound axis takes over from the keyboard, and unbound actions stay on the keys. <strong>Tune</strong> sets invert, range, deadzone and curve for an axis. A latching switch has its own <strong>Invert</strong>.</p>
 <p>The default gamepad layout: left stick for roll and pitch, right stick for yaw, triggers as toe brakes, shoulder buttons for flaps, face buttons for brakes, parking brake and views.</p>
-<p>If a Thrustmaster TCA Captain Pack is plugged in, the start screen offers its profile once. Set the switch on the back of the sidestick to PC and plug the quadrant into the computer, not into the stick. On macOS, move each lever once after launch or it stays unread. One profile serves both aircraft: the flaps lever means 0 to 30° on the Cessna and 0, 1, 2, 3, FULL on the airliner. Button numbers on Linux are not verified: press Bind and the page records what it sees.</p>
+<p>If a Thrustmaster TCA Captain Pack is plugged in, the start screen offers its profile once. Set the switch on the back of the sidestick to PC and plug the quadrant into the computer, not into the stick. On macOS, move each lever once after launch or it stays unread. One profile serves every aircraft: the flaps lever means 0 to 30° on the Cessna and the Caravan, and 0, 1, 2, 3, FULL on the airliner. Button numbers on Linux are not verified: press Bind and the page records what it sees.</p>
 
 <h3 id="controls-map">The Captain Pack map</h3>
 <p>The <strong>Captain Pack map</strong> button on the Joystick page (also on the pause screen and with <kbd>J</kbd> in flight) opens a picture of the sidestick and quadrant. Without the pack it shows the default mapping as a preview.</p>
 <ul>
-  <li>Every key, lever and switch has a number and a row saying what it does now. <strong>Aircraft</strong> at the top chooses the Cessna or the airliner.</li>
+  <li>Every key, lever and switch has a number and a row saying what it does now. <strong>Aircraft</strong> at the top chooses the aircraft.</li>
   <li>Move a control or press a button and its number lights up. Use this to check that the pack, the PC switch and the profile agree.</li>
   <li><strong>To bind:</strong> click a number, press <strong>Choose action…</strong>, search, and click the action. It is saved at once. If the action was on another control, a line tells you which. <strong>Clear</strong> unbinds. <strong>Reset to the Airbus Captain Pack profile</strong> (press twice) restores the defaults.</li>
   <li>A <strong>?</strong> and a dashed ring mark a control whose button number is not confirmed. Switch <strong>Identify</strong> on and press that control: if the map does not know it, pick it from the list and Save.</li>
@@ -972,8 +998,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>Defaults: COM1 118.10 / 121.90, NAV1 116.60 / 113.90, NAV2 108.10 / 109.30, ADF 381, squawk 7000. For an ILS, tune NAV2 and read the ident under its dial; see <a href="#ils-tune-c172">Tuning the radios</a>. In outside views the stack is on the Full layout; Split shows the mini-map instead. Navigation, the map and ATC are shared with the airliner (<a href="#navigation">OPS 6</a>).</p>
 </section>
 
-<section id="c208">
-<h2><span class="no">OPS 2b</span>Cessna 208B Grand Caravan EX</h2>
+<section id="c208" class="only-c208">
+<h2><span class="no">OPS 2b</span><span class="badge c208">Caravan</span>Cessna 208B Grand Caravan EX</h2>
 <nav class="subnav" aria-label="In this chapter">
   <a href="#c208-speeds">Speeds and limits</a>
   <a href="#c208-levers">The three levers</a>
@@ -981,8 +1007,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#c208-fly">Takeoff, cruise, landing</a>
   <a href="#c208-panel">The glass panel</a>
   <a href="#c208-autopilot">The autopilot</a>
+  <a href="#c208-lessons">Lessons and challenges</a>
 </nav>
-<p class="note"><span class="label">From version 0.2.0</span>The downloaded packages have the Caravan, its lessons and its challenges from version 0.2.0 on. Version 0.1.0 does not have them.</p>
 <p>A single-engine turboprop utility aircraft: a PT6A-140 of 867 shp, a four-blade reversing propeller, a high strut-braced wing with Fowler flaps, a cargo pod and fixed gear. Choose it on the start screen or with <code>--aircraft=c208</code>. The 3D model, cockpit and sounds are libresim's own, made from public figures; it is not a Textron or Garmin product. <kbd>F2</kbd> is the checklist; items the sim can read tick themselves.</p>
 
 <h3 id="c208-speeds">Speeds and limits</h3>
@@ -997,10 +1023,10 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Idle descent, flaps FULL, 78 KIAS</td><td>about 1,200 fpm: plan a normal 3° approach with some power</td></tr>
     <tr><td>Engine limits</td><td>Torque 2,397 ft-lb, ITT 850 °C (1,090 °C for 2 s in a start), Ng 103.7 %, prop 1,900 rpm</td></tr>
     <tr><td>Max takeoff weight</td><td>3,995 kg (8,807 lb)</td></tr>
-    <tr><td>Fuel</td><td>Jet-A, 332 US gal usable in two wing tanks</td></tr>
+    <tr><td>Fuel</td><td>Jet-A, 335 US gal usable in two wing tanks</td></tr>
   </tbody>
 </table></div>
-<p>Engine limits marked here are typical published figures, not checked against the flight manual.</p>
+<p>The engine limits are typical published figures, not checked against the flight manual.</p>
 
 <h3 id="c208-levers">The three levers</h3>
 <ul>
@@ -1055,7 +1081,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Engine failure <code>c208_engine_failure</code></td><td>The engine stops 15 s into the lesson at 4,000 ft: lower the nose for 95 kt, condition lever CUTOFF (<kbd>Ctrl</kbd>+<kbd>End</kbd>), propeller lever to FEATHER (hold <kbd>Ctrl</kbd>+<kbd>PgDn</kbd>), hold a stable glide for 20 s</td></tr>
   </tbody>
 </table></div>
-<p>Challenges in the Caravan: the crosswind at Pune, the spot landing at Juhu, the Konkan short strip and the Aamby Valley mountain strip (not the night ILS into Mumbai, which is A320 only). The approach speed, stop line and score bands come from the Caravan's own landing numbers, so they differ from the Cessna 172's; on the short strips use BETA and REVERSE as soon as the nose wheel is down.</p>
+<p>The Caravan flies five of the six <a href="#challenges">challenges</a>: the Pune crosswind, the Juhu spot landing, the Konkan short strip, Aamby Valley and Leh. The night ILS into Mumbai is for the A320 only. The approach speed, stop line and score bands come from the Caravan's own landing numbers, so they differ from the Cessna 172's; on the short strips use BETA and REVERSE as soon as the nose wheel is down.</p>
 <p>In flight: if the engine flames out the hint line says what to do (ignition ON to relight; if it will not, condition CUTOFF, feather and glide at 95 kt). In icing conditions a card reminds you to set the inertial separator to BYPASS. <kbd>F1</kbd> lists the propeller and condition levers and the turboprop switches.</p>
 </section>
 
@@ -1181,7 +1207,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Engine generators.</strong> GEN 1 and GEN 2 come online once their engine passes about 50 % N2 and take over the AC buses. Check that neither shows an OFF light after engine start.</li>
   <li><strong>APU generator.</strong> APU GEN feeds the AC buses once the APU is running (<a href="#a320-start">Cold start</a>).</li>
 </ul>
-<p class="note"><span class="label">Not modelled</span>There is no emergency generator or RAT. If both engine generators are lost, the batteries carry on, and a failed generator is one of the failures you can arm (<a href="#systems-fail">the failure list</a>).</p>
+<p class="note"><span class="label">Emergency power</span>If both main AC buses die in flight, the ram air turbine and its emergency generator take over above 100 kt, and the batteries below that. You can arm generator failures from <a href="#systems-fail">the failure list</a>.</p>
 
 <h3 id="a320-ewd">The engine and warning display</h3>
 <p>The E/WD is the upper centre screen. The left two thirds show the engines, the right the memo and warning lines.</p>
@@ -1381,11 +1407,11 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Pitch, pitch</td><td>The nose is so high that the tail may touch the runway</td><td>Lower the nose a little</td></tr>
   </tbody>
 </table>
-<p>Tones: a galloping call when the autopilot goes off, three clicks when the approach capability drops, and a steady chord near or away from the altitude on the FCU (<kbd>Ctrl</kbd>+<kbd>M</kbd> stops it). The voice is your computer's own. To have short beeps instead, turn off <strong>Options, Training aids, A320 cockpit callouts</strong>. There are no traffic (TCAS) calls.</p>
+<p>Tones: a galloping call when the autopilot goes off, three clicks when the approach capability drops, and a steady chord near or away from the altitude on the FCU (<kbd>Ctrl</kbd>+<kbd>M</kbd> stops it). The voice is your computer's own. To have short beeps instead, turn off <strong>Speak the A320 callouts</strong> in Options, Training aids. There are no traffic (TCAS) calls.</p>
 
 <h3 id="a320-ap-limits">What the autopilot does not do</h3>
 <ul>
-  <li><strong>Autoland is simplified.</strong> It needs both autopilots, the ILS, gear down and CONF 3 or FULL. The real aircraft also lands with one autopilot, checks the runway's ILS category and runs many monitors; the sim checks none of these and does not enforce the autoland wind limits (20 kt crosswind, 30 head, 10 tail). The flare shape and heights are the sim's own tuning from a simulator guide, not Airbus data. The autopilot lets go below 20 kt where the real one waits for you. There is no RETARD voice call and no CAT 2 or DH line.</li>
+  <li><strong>Autoland is simplified.</strong> It needs both autopilots, the ILS, gear down and CONF 3 or FULL. The real aircraft also lands with one autopilot, checks the runway's ILS category and runs many monitors; the sim checks none of these and does not enforce the autoland wind limits (20 kt crosswind, 30 head, 10 tail). The flare shape and heights are the sim's own tuning from a simulator guide, not Airbus data. The autopilot lets go below 20 kt where the real one waits for you. There is no CAT 2 and no decision height to set: MINIMUM is always called 200 ft above the threshold.</li>
   <li><strong>The flight computer is simple.</strong> It flies the published SIDs and STARs of Mumbai and Navi Mumbai and the SIDs of Pune, with their limits. There is no predicted climb and descent path: between limits the aircraft climbs at climb thrust and descends at idle. Managed speed is a schedule: about 250 kt below 10,000 ft, then about 300 kt in a climb or 280 otherwise, never above Mach 0.78, green dot in the approach phase. Where a Mumbai STAR ends in radar vectors the sim flies a "vectors" point (<span class="mono">VABB27V</span>), then the final fix. The final fix and base fix are the sim's own points.</li>
   <li><strong>Not modelled:</strong> EXPED, the automatic knots-to-Mach changeover, thrust lock and the A/THR LIMITED caution, the changed-mode white box, and a master warning light that flashes. Disconnecting autothrust gives no warning.</li>
   <li><strong>Taken from training references, not Airbus text:</strong> the 10 s speed and 45 s heading windows, a second press of LOC or APPR disarming, and the autothrust arming rules. AP2 pressed while AP1 is on keeps both. Pushing ALT with no route engages a managed climb or descent anyway.</li>
@@ -1419,22 +1445,22 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </ul>
 
 <h3 id="systems-fail">The failure list</h3>
-<p>Arm failures on the Set up page or with <code>--fail=</code>. In flight, <kbd>F9</kbd> shows every system as OK, failed or armed, and can fail or repair one at once. Random failures pick a time inside the window you set (default 2 to 30 minutes) and do not tell you which. With the notice card off, you diagnose from the instruments and the way the aircraft flies.</p>
+<p>Arm failures on the Extras tab or with <code>--fail=</code>. In flight, <kbd>F9</kbd> shows every system as OK, failed or armed, and can fail or repair one at once. Random failures pick a time inside the window you set (default 2 to 30 minutes) and do not tell you which. With the notice card off, you diagnose from the instruments and the way the aircraft flies.</p>
 <div class="tbl"><table class="cmp">
   <caption>What can fail</caption>
-  <thead><tr><th>Area</th><th>Cessna</th><th>Airliner, in addition or instead</th></tr></thead>
+  <thead><tr><th>Area</th><th>Cessna</th><th>Caravan</th><th>Airliner</th></tr></thead>
   <tbody>
-    <tr><td>Engines</td><td>Total, partial, left and right magneto</td><td>Each engine, total and partial. No magnetos</td></tr>
-    <tr><td>Fuel</td><td>Left or right tank leak</td><td>Those, plus left, centre and right pumps</td></tr>
-    <tr><td>Electrical</td><td>Alternator, battery</td><td>Generator 1, generator 2, APU generator, battery</td></tr>
-    <tr><td>Vacuum and gyros</td><td>Pump, attitude, heading, turn coordinator</td><td>Not fitted</td></tr>
-    <tr><td>Pitot-static</td><td>Pitot blocked, static blocked</td><td>The same, plus air-data 1, 2 and 3</td></tr>
-    <tr><td>Controls</td><td>Flaps jammed, trim jammed, either brake</td><td>The same, plus gear and spoilers</td></tr>
-    <tr><td>Other</td><td>COM, NAV, ADF, DME, transponder, GPS</td><td>The same avionics, plus hydraulics, APU and an engine fire</td></tr>
-    <tr class="only-a320"><td>Autopilot</td><td>Not fitted</td><td>Both autopilots lost: they drop with the AP OFF warning and will not engage. The flight director and autothrust keep working. Not ticked by default</td></tr>
+    <tr><td>Engines</td><td>Total, partial, left and right magneto</td><td>Total (no relight), partial, flame-out, chip detector, oil pressure, hot section, propeller governor (fine or coarse)</td><td>Each engine, total and partial</td></tr>
+    <tr><td>Fuel</td><td>Left or right tank leak</td><td>Tank leaks, either tank valve stuck closed</td><td>Tank leaks; left, centre and right pumps</td></tr>
+    <tr><td>Electrical</td><td>Alternator, battery</td><td>Starter-generator, starter, standby alternator, battery</td><td>Generator 1, generator 2, APU generator, battery</td></tr>
+    <tr><td>Vacuum and gyros</td><td>Pump, attitude, heading, turn coordinator</td><td>Vacuum ejector, standby attitude, AHRS</td><td>Not fitted</td></tr>
+    <tr><td>Pitot-static</td><td>Pitot blocked, static blocked</td><td>Pitot blocked, static blocked</td><td>The same, plus air-data 1, 2 and 3</td></tr>
+    <tr><td>Controls</td><td>Flaps jammed, trim jammed, either brake</td><td>Flaps jammed, trim jammed, either brake</td><td>The same, plus gear and spoilers</td></tr>
+    <tr><td>Avionics and other</td><td>COM, NAV, ADF, DME, transponder, GPS</td><td>The same</td><td>The same, plus hydraulics, APU and an engine fire</td></tr>
+    <tr><td>Autopilot</td><td>Not fitted</td><td>Autopilot lost</td><td>Both autopilots lost: they drop with the AP OFF warning and will not engage. The flight director and autothrust keep working. Not ticked by default</td></tr>
   </tbody>
 </table></div>
-<p><strong>Caravan.</strong> No magnetos, heading indicator or turn coordinator (the glass panel's AHRS draws attitude and heading). Instead: engine flame-out (it relights with the ignition ON, or the starter at low Ng), total engine failure (no relight), partial power, the CHIP DETECT caution (a caution card even with the notices off; land soon), either tank's fuel valve stuck closed, the starter-generator, the starter, the standby alternator, the battery, the vacuum ejector and the standby attitude gyro, the AHRS (red X over attitude and heading on the PFD: fly the standby gauges) and the autopilot. Oil-pressure loss, ITT overtemperature and a propeller governor failure are not modelled yet.</p>
+<p class="only-c208"><span class="badge c208">Caravan</span>After a flame-out the engine relights with the ignition ON, or with the starter at low Ng. CHIP DETECT shows a card even with the notices off: land soon. An oil-pressure loss feathers the propeller and seizes the engine later. With the AHRS failed the PFD shows a red X over attitude and heading: fly the standby gauges.</p>
 <p>Icing can block the pitot or static port on its own: <a href="#weather-ice">Icing</a>.</p>
 </section>
 
@@ -1447,7 +1473,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#weather-ice">Icing</a>
   <a href="#weather-time">Sun, moon, night</a>
 </nav>
-<p>Set the weather on the Set up page, with <kbd>F10</kbd> in flight, or on the command line. A change you make by hand eases in over about three seconds. Pause freezes the weather, the clouds, the clock and any ice.</p>
+<p>Set the weather on the Conditions tab, with <kbd>F10</kbd> in flight, or on the command line. A change you make by hand eases in over about three seconds. Pause freezes the weather, the clouds, the clock and any ice.</p>
 
 <h3 id="weather-presets">Presets</h3>
 <div class="tbl"><table>
@@ -1483,7 +1509,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Rain</strong> falls below the cloud tops, beads on the windshield and darkens the ground. Wheels throw spray from a wet runway, and heavy rain lengthens a braked stop to about 1.8 times the dry distance. Below a rain setting of 0.3 it falls only as showers under the biggest clouds. Outside views show light, thin streaks, and no heat shimmer behind the engines while it rains; raindrops on the camera lens are an option in Graphics, off by default.</li>
   <li><strong>Sea.</strong> Glassy in calm air, rougher with more whitecaps as the wind and gusts rise, building and easing over about a minute. Sheltered backwaters and rivers stay calmer.</li>
   <li>QNH and temperature change the density altitude. The altimeter starts at the QNH you chose. The temperature setting is the sea-level value; the air at a high airport is cooler by about 2 °C per 1,000 ft.</li>
-  <li>The <strong>cloud base</strong> on the Set up page and in the presets is the height above your departure airport, as a weather report gives it: Monsoon's 1,200 ft deck is 1,200 ft above Pune or Leh too. The <kbd>F10</kbd> slider in flight is the height above the departure airport too.</li>
+  <li>The <strong>cloud base</strong> on the Conditions tab and in the presets is the height above your departure airport, as a weather report gives it: Monsoon's 1,200 ft deck is 1,200 ft above Pune or Leh too. The <kbd>F10</kbd> slider in flight is the height above the departure airport too.</li>
   <li>The altimeter has the real <strong>temperature error</strong>. On the ground, set to the QNH, it reads the airport's elevation. In the air it reads too high when it is colder than standard and too low when it is warmer, by about 4 % of your height above the airport for every 10 °C. At Leh in winter you are lower than it says, so leave more room over the hills.</li>
 </ul>
 
@@ -1509,12 +1535,12 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </nav>
 
 <h3 id="nav-radio">VOR, NDB, DME and ILS</h3>
-<p>Range depends on altitude and terrain line of sight, so low behind the Western Ghats you lose the Pune VOR. The receivers need avionics power. <span class="only-c172">On the Cessna you tune them on the radio stack.</span> <span class="only-a320">On the airliner the route uses the same database through the MCDU and the map.</span> ILS has its own chapter: <a href="#ils">OPS 7</a>. The map draws every ILS as two green lines with a label such as <em>ICIL 110.30 CAT I</em> (a simulated one ends in a star).</p>
+<p>Range depends on altitude and terrain line of sight, so low behind the Western Ghats you lose the Pune VOR. The receivers need avionics power. <span class="only-c172">On the Cessna you tune them on the radio stack.</span> <span class="only-c208">On the Caravan you tune them with the knobs on the PFD (<a href="#c208-levers">OPS 2b</a>).</span> <span class="only-a320">On the airliner the route uses the same database through the MCDU and the map.</span> ILS has its own chapter: <a href="#ils">OPS 7</a>. The map draws every ILS as two green lines with a label such as <em>ICIL 110.30 CAT I</em> (a simulated one ends in a star).</p>
 
 <h3 id="nav-map">The moving map</h3>
 <p><kbd>N</kbd> opens it, centred on you and about 20 nm across (wider if a route needs the room). It shows imagery, airports, runways, VOR and NDB, ILS feathers, your track and the weather-radar sweep.</p>
 <ul>
-  <li>A route planned on the Set up page is already drawn. Click an airport or navaid for a direct-to. <kbd>Shift</kbd>+click adds a leg. On the airliner it is the route the MCDU files.</li>
+  <li>A route planned on the Where tab is already drawn. Click an airport or navaid for a direct-to. <kbd>Shift</kbd>+click adds a leg. On the airliner it is the route the MCDU files.</li>
   <li><strong>Edit route</strong> (or <kbd>E</kbd> while the map is open) changes the route in flight: <a href="#route-edit">Changing the route in flight</a>.</li>
   <li>The wheel zooms around the cursor, from 0.3 to 300 nm. While the map is open <kbd>=</kbd> and <kbd>−</kbd> zoom instead of moving the throttle; <kbd>Page Up</kbd> and <kbd>Page Down</kbd> still do.</li>
   <li>Drag to pan. <kbd>Space</kbd> follows again. <kbd>O</kbd> swaps north-up and heading-up. <kbd>G</kbd> fits the route. <kbd>Backspace</kbd> clears it.</li>
@@ -1522,7 +1548,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The Split panel in outside views shows a small round copy of the map centred on you. Drag it anywhere. The wheel zooms, <kbd>Shift</kbd>+wheel resizes, right-click swaps north-up and heading-up, and a double-click opens the full map. Where you leave it is remembered.</p>
 
 <h3 id="nav-radar">Weather radar</h3>
-<p>On the airliner's ND, and on the moving map for either aircraft, the radar is a nose sweep of ±60° with a 3° beam, one colour per cell: green, then amber, then red as the return strengthens. Dry cloud stays black. A red cell blacks out the rest of that radial. Clear air is blank. The ND marks WX when it has a return.</p>
+<p>On the airliner's ND, and on the moving map in any aircraft, the radar is a nose sweep of ±60° with a 3° beam, one colour per cell: green, then amber, then red as the return strengthens. Dry cloud stays black. A red cell blacks out the rest of that radial. Clear air is blank. The ND marks WX when it has a return.</p>
 
 <h3 id="nav-atc">ATC</h3>
 <p>Press <kbd>`</kbd> or click the bar at the top left. The bar shows COM1, who would answer, and the suggested next call. The list holds at most four plain calls. <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Enter</kbd> or <kbd>1</kbd>–<kbd>4</kbd> sends, <kbd>A</kbd> says again, <kbd>H</kbd> shows the last 30 transmissions, <kbd>V</kbd> switches the voice. The controller's words arrive as a card.</p>
@@ -1537,7 +1563,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li>ATIS and the tower give the airport's own temperature and the cloud height above the airport, rounded down to 100 ft. Visibility and QNH are rounded down. The wind is calm below 1 kt, and a gust is said when it is 10 kt or more above the mean.</li>
   <li>Leh lands on runway 07 and takes off from 25, whatever the wind, as its AIP requires.</li>
 </ul>
-<p><span class="badge c172">C172</span>The flight is VFR. Parked: ATIS, clearance, then pushback and taxi. At the holding point: Tower. After landing: vacate, Ground, taxi to parking.</p>
+<p><span class="badge c172">C172</span><span class="badge c208">Caravan</span>The flight is VFR. Parked: ATIS, clearance, then pushback and taxi. At the holding point: Tower. After landing: vacate, Ground, taxi to parking.</p>
 <p><span class="badge a320">A320</span>You are Skyline 123, a medium aircraft, on an IFR-style phrase set. The controller does not assign a SID or STAR, gives no speed instructions and no wake separation. The route you fly is the one you filed.</p>
 <p>Phraseology follows ICAO and Indian AIP practice. The text uses written numbers; the optional voice speaks them the ICAO way.</p>
 
@@ -1553,6 +1579,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#ils-see">What you see</a>
   <a href="#ils-tune">Tuning</a>
   <a class="only-c172" href="#ils-c172">In the Cessna</a>
+  <a class="only-c208" href="#c208-autopilot">In the Caravan</a>
   <a class="only-a320" href="#ils-a320">In the airliner</a>
   <a class="only-a320" href="#ils-a320-high">From 10,000 ft</a>
   <a class="only-a320" href="#ils-autoland">Autoland</a>
@@ -1654,7 +1681,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><span><strong>Join the localizer.</strong> When the vertical needle comes alive and moves toward the centre, start the turn to the runway heading at about two dots. Then correct small errors: if the needle drifts left, turn left 2 to 5° and come back to the runway heading when it centres. The needle is more sensitive close in.</span></li>
   <li><span><strong>Wait for the glide slope.</strong> Within 10 nm the horizontal needle shows, high at first. Stay level until it centres. Slow to about 70 kt, take flaps 20 and trim.</span></li>
   <li><span><strong>Go down the path.</strong> As the needle centres, reduce power to about 1,700 RPM and hold 65 to 70 kt: about 350 ft/min in still air (ground speed times 5.3, table below). Needle above centre: you are below the path, so reduce the descent. Needle below centre: descend faster. Use power for the rate and small pitch changes for the speed.</span></li>
-  <li><span><strong>At the decision height</strong> look up. The approach lights, then the runway and PAPI appear. If you see the runway and can land, continue. If not, go around. The sim does not call minimums.</span></li>
+  <li><span><strong>At the decision height</strong> look up. The approach lights, then the runway and PAPI appear. If you see the runway and can land, continue. If not, go around. Nothing calls minimums in the Cessna.</span></li>
   <li><span><strong>Land.</strong> Cross the threshold near 60 kt, close the throttle, flare, and land on the main wheels. Brake with <kbd>B</kbd>. The beam leads to the touchdown zone, a few hundred metres past the threshold.</span></li>
   <li><span><strong>Go around</strong> if you are not stable or cannot see the runway: full throttle, nose up for 74 kt, flaps up in steps once climbing.</span></li>
 </ol>
@@ -1795,7 +1822,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="ils-atc">ATC and the route planner</h3>
 <ul>
   <li><span class="badge a320">A320</span>You call <em>request ILS approach runway 27</em>. If that runway has no ILS in the sim, the call and reply say visual instead. The controller answers with a descent, the pressure setting and the clearance: <em>descend 3000 feet, QNH 1012, cleared ILS approach runway 27, contact Tower</em>. The tower says <em>continue approach runway 27, report established</em>. You call <em>established ILS runway 27</em> and hear <em>cleared to land</em> with the wind. After a go-around: <em>climb straight ahead 3000 feet, expect vectors for another approach</em>. There are no radar vectors or speed instructions, and the altitudes are generic.</li>
-  <li><span class="badge c172">C172</span>The flight is VFR. The controller gives a runway, the pressure setting and a way to join, then <em>report final</em> and <em>cleared to land</em>. It never says ILS: that is for you to fly.</li>
+  <li><span class="badge c172">C172</span><span class="badge c208">Caravan</span>The flight is VFR. The controller gives a runway, the pressure setting and a way to join, then <em>report final</em> and <em>cleared to land</em>. It never says ILS: that is for you to fly.</li>
   <li><strong>The route planner.</strong> The runway chips next to <strong>To</strong> pick the arrival runway. The chips do not show which ends have an ILS, so use the <a href="#ils-where">table</a>. On the airliner the chosen runway fills ARR RWY and the computer tunes its ILS once you are within 100 nm. See <a href="#route">Route planning</a>.</li>
 </ul>
 
@@ -1826,11 +1853,11 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Auto-route.</strong> <em>Direct</em> flies straight there. <em>VOR to VOR</em> hops between radio beacons (a short trip stays direct). <em>Airways</em> takes the shortest path along published airways and respects one-way airways. Airways near Mumbai and Pune are few, so on a short trip Direct or VOR to VOR is usually right. An amber line says why a route cannot be built. <strong>Clear</strong> starts again.</li>
   <li><strong>Type a route</strong> in the box and press <kbd>Enter</kbd>: <span class="mono">VABB DCT PAPRI W15 GOA VAPO</span>. Use spaces or slashes; <span class="mono">DCT</span> is ignored; an airway between two of its fixes is filled in. A mistake keeps the old route.</li>
   <li><strong>On the map</strong> click an airport, beacon or fix to add it. Click empty map for your own waypoint (WPT01, WPT02, …). <kbd>Shift</kbd>+click an airport to make it the destination. Drag a waypoint to move it, or drag the middle of a leg to add one there. Right-click a waypoint to remove it. The wheel zooms, dragging empty map pans, <kbd>F</kbd> fits the route.</li>
-  <li><strong>Nav log:</strong> course, distance, time at the aircraft's cruise speed (C172 124 kt, A320 450 kt), a running total and an altitude for every waypoint. ▲ ▼ reorder and × deletes. The total is in still air.</li>
-  <li><strong>Fuel</strong>, under the total: <span class="mono">Trip 5 gal + reserve 3 gal · on board 34 gal</span>. Trip is the time at cruise speed times the cruise burn (<span class="only-c172">9 gal an hour, 3 gal reserve</span><span class="only-a320">2,500 kg an hour, 1,800 kg reserve</span>). Red means your fuel does not cover trip and reserve; amber means you would land with less than twice the reserve. It is still air with no climb allowance, so keep a margin.</li>
+  <li><strong>Nav log:</strong> course, distance, time at the aircraft's cruise speed (C172 124 kt, Caravan 185 kt, A320 450 kt), a running total and an altitude for every waypoint. ▲ ▼ reorder and × deletes. The total is in still air.</li>
+  <li><strong>Fuel</strong>, under the total: <span class="mono">Trip 5 gal + reserve 3 gal · on board 34 gal</span>. Trip is the time at cruise speed times the cruise burn and reserve: <span class="only-c172">C172 9 gal an hour, 3 gal reserve.</span> <span class="only-c208">Caravan 62 gal an hour, 25 gal reserve.</span> <span class="only-a320">A320 2,500 kg an hour, 1,800 kg reserve.</span>. Red means your fuel does not cover trip and reserve; amber means you would land with less than twice the reserve. It is still air with no climb allowance, so keep a margin.</li>
   <li><strong>Vertical profile</strong> (the strip under the map): the ground along the route and the altitude planned for each leg. A leg less than 1,000 ft above the ground turns red. The first and last 2 nm are not judged. The caption gives the highest ground and your lowest clearance.</li>
   <li><strong>Plans.</strong> <em>Save plan…</em> keeps the route, altitudes and departure under a name. <em>Load plan…</em> lists your plans; loading one that starts at another airport moves your departure there. <em>Import .PLN…</em> opens a flight plan from Microsoft Flight Simulator or Little Navmap: beacons and fixes libresim knows become those points, other points inside the map become your own waypoints, and points outside the map are left out with a note. The departure must be an airport libresim has. <em>Export .PLN…</em> writes your route for those programs.</li>
-  <li><strong>Start on a leg.</strong> With an In the air start, choose <strong>On final</strong> or <strong>On leg N</strong>. On a leg you start 2 nm past its first point, heading along it, at its altitude (at least 1,000 ft above the ground ahead), clean, at cruise speed (C172 110 kt, A320 280 kt above 10,000 ft). The airliner starts with levers in CL and autothrust on, so engaging the autopilot flies the route.</li>
+  <li><strong>Start on a leg.</strong> With an In the air start, choose <strong>On final</strong> or <strong>On leg N</strong>. On a leg you start 2 nm past its first point, heading along it, at its altitude (at least 1,000 ft above the ground ahead), clean, at cruise speed (C172 110 kt, Caravan 150 kt, A320 280 kt above 10,000 ft). The airliner starts with levers in CL and autothrust on, so engaging the autopilot flies the route.</li>
 </ul>
 <p>The Where tab is marked red, and the Fly bar reads <strong>Fly anyway</strong> and asks first, when a leg is planned below the ground or the fuel will not cover trip and reserve. It turns amber for a leg less than 1,000 ft above the ground, a thin fuel margin, or a destination runway too short for the aircraft.</p>
 
@@ -1838,7 +1865,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>Under the destination row you can pick a published departure (SID) for your start runway and a published arrival (STAR) for your arrival runway, from the Airports Authority of India's 2026 data. Mumbai and Navi Mumbai have both. Pune has SIDs only, because its arrivals are radar vectored; the sim keeps its own arrival points there. A SID needs a runway start. Their fixes join the route with their altitude and speed limits, which the airliner's managed climb and descent respect (<a href="#a320-auto">MCDU route</a>). <strong>None</strong> keeps the sim's own runway fixes. For example, from Pune runway 28 the SID <span class="mono">OPAKA2A</span> and Mumbai's STAR <span class="mono">OPAKA3K</span> to runway 27 chain into one published route.</p>
 
 <h3 id="route-inflight">In the flight</h3>
-<p>The route is your GPS route: on the moving map, the mini-map and the airliner's F-PLN and ND. The next waypoint becomes active within 1 nm. <span class="only-c172">The Cessna has no autopilot: follow the magenta line and the GPS bearing.</span> <span class="only-a320">On the airliner the MCDU INIT page is already filled with the route, runways and cruise level, the FCU altitude is set and NAV is selected, so the autopilot flies it once you engage it.</span> The controller's clearance names your destination. Saves keep the route and Restart (<kbd>F5</kbd>) starts it again. Training and Challenges never use it.</p>
+<p>The route is your GPS route: on the moving map, the mini-map and the airliner's F-PLN and ND. The next waypoint becomes active within 1 nm. <span class="only-c172">The Cessna has no autopilot: follow the magenta line and the GPS bearing.</span> <span class="only-c208">In the Caravan, set the CDI to GPS and press NAV on the autopilot to fly it.</span> <span class="only-a320">On the airliner the MCDU INIT page is already filled with the route, runways and cruise level, the FCU altitude is set and NAV is selected, so the autopilot flies it once you engage it.</span> The controller's clearance names your destination. Saves keep the route and Restart (<kbd>F5</kbd>) starts it again. Training and Challenges never use it.</p>
 
 <h3 id="route-edit">Changing the route in flight</h3>
 <p>Two ways. Both start from where you are, at the start of the leg you are flying:</p>
@@ -1873,7 +1900,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </table></div>
 <ul>
   <li>The apron is flattened so a gate is somewhere you can park.</li>
-  <li>At a jetway gate: a ground power unit, a baggage tug, and sometimes a fuel truck. The jetway meets the airliner and stays short of the terminal for the Cessna. Elsewhere there are fuel trucks, apron buses and a fire truck by the tower. Only the pushback tug and the follow-me car drive.</li>
+  <li>At a jetway gate: a ground power unit, a baggage tug, and sometimes a fuel truck. The jetway meets the airliner and stays short of the terminal for the smaller aircraft. Elsewhere there are fuel trucks, apron buses and a fire truck by the tower. Only the pushback tug and the follow-me car drive.</li>
   <li>A control-tower cab stands at each published tower, with the aerodrome beacon on the roof.</li>
 </ul>
 
@@ -1901,19 +1928,19 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>The oleo strokes on touchdown and stays there rather than bouncing you into the air. Each main wheel that lands squeals once, throws a puff of white smoke and leaves a tyre mark. There is none on takeoff or taxi. Wheels kick up dust on dry grass or dirt. After every landing a debrief shows sink rate, g, airspeed, pitch, bank, centreline offset and distance past the threshold, and a grade: BUTTER (under 120 ft/min), SMOOTH (under 300), FIRM (under 600), HARD (under 900), DAMAGED.</p>
 <div class="tbl"><table class="cmp">
   <caption>Limits, about</caption>
-  <thead><tr><th></th><th>Cessna 172S</th><th>A320-family</th></tr></thead>
+  <thead><tr><th></th><th>Cessna 172S</th><th>Grand Caravan EX</th><th>A320-family</th></tr></thead>
   <tbody>
-    <tr><td>Hard landing</td><td>Sink past about 590 ft/min</td><td>Sink past about 590 ft/min</td></tr>
-    <tr><td>Gear collapse</td><td>About 900 ft/min, or about 510 on the nosewheel</td><td>About 890 ft/min, or about 490 on the nosewheel</td></tr>
-    <tr><td>Sideways drift (angle between nose and track at touchdown)</td><td>Damage past about 8°, collapse past about 10° (the Caravan too)</td><td>Damage past about 6°, collapse past about 12°</td></tr>
-    <tr><td>Never exceed / V<sub>MO</sub></td><td>Over 163 KIAS for 2 s: an inspection note. Airframe damage over 185 (V<sub>D</sub>), breakup over 222</td><td>Over 350 KIAS for 2 s: an inspection note. Damage over 381 (V<sub>D</sub>), breakup over 438</td></tr>
-    <tr><td>Flaps</td><td>Over 110 kt at 10°, 85 kt beyond: a note. The flaps jam about 20 % above that (132 and 102 kt)</td><td>Over the detent's V<sub>FE</sub> (CONF 1 230, 1+F 215, 2 200, 3 185, FULL 177): a note. They jam about 20 % above (276, 258, 240, 222, 212 kt)</td></tr>
-    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it. With any flap out the limit is +3.0 / 0 g</td><td>About +2.5 / −1.0 g</td></tr>
+    <tr><td>Hard landing</td><td>Sink past about 590 ft/min</td><td>Sink past about 590 ft/min</td><td>Sink past about 590 ft/min</td></tr>
+    <tr><td>Gear collapse</td><td>About 900 ft/min, or about 510 on the nosewheel</td><td>About 900 ft/min, or about 550 on the nosewheel</td><td>About 890 ft/min, or about 490 on the nosewheel</td></tr>
+    <tr><td>Sideways drift (angle between nose and track at touchdown)</td><td>Damage past about 8°, collapse past about 10°</td><td>Damage past about 8°, collapse past about 10°</td><td>Damage past about 6°, collapse past about 12°</td></tr>
+    <tr><td>Never exceed / V<sub>MO</sub></td><td>Over 163 KIAS for 2 s: an inspection note. Airframe damage over 185 (V<sub>D</sub>), breakup over 222</td><td>Over 175 KIAS for 2 s: an inspection note. Damage over 215 (V<sub>D</sub>), breakup over 258</td><td>Over 350 KIAS for 2 s: an inspection note. Damage over 381 (V<sub>D</sub>), breakup over 438</td></tr>
+    <tr><td>Flaps</td><td>Over 110 kt at 10°, 85 kt beyond: a note. The flaps jam about 20 % above that (132 and 102 kt)</td><td>Over 150 kt at 15°, 125 kt at 30°: a note. They jam about 20 % above that (180 and 150 kt)</td><td>Over the detent's V<sub>FE</sub> (CONF 1 230, 1+F 215, 2 200, 3 185, FULL 177): a note. They jam about 20 % above (276, 258, 240, 222, 212 kt)</td></tr>
+    <tr><td>Load factor</td><td>+3.8 / −1.52 g, and 1.5× that breaks it. With any flap out the limit is +3.0 / 0 g</td><td>+3.8 / −1.52 g. With any flap out +2.4 / 0 g</td><td>About +2.5 / −1.0 g</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><span class="badge c172">C172</span>A prop strike destroys the engine, and above about 25 kt the aircraft noses over. A wingtip strike above 10 kt is a crash. A tail strike damages the airframe. Ditching is a crash. A couple of seconds over V<sub>NE</sub> or the flap limit is only written up for inspection. The panel airspeed indicator has a red line at each flap limit: 110 kt for 10°, 85 kt for 20 to 30°. The sim's test cards put the takeoff roll near 1,000 ft (lifting off at the book's 51 KIAS) against a handbook figure of 960 ft, and a full-flap braked landing roll near 610 ft against 575 ft.</p>
 <p class="only-a320"><span class="badge a320">A320</span>OVERSPEED shows on the E/WD, with the master warning, 4 kt over the red band: V<sub>MO</sub>, M<sub>MO</sub>, the flap detent's V<sub>FE</sub>, or the gear limit with the gear down. Above 210 kt in flight 1+F retracts to CONF 1 by itself; the slats stay out, so select flaps 0 by S speed, or CONF 1's 230 kt limit applies. Red lines on the speed tape mark every detent's V<sub>FE</sub>. There is no propeller to strike.</p>
-<p>Not modelled on either aircraft: tyre bursts, bird strikes, and engine damage from temperature or RPM.</p>
+<p>Not modelled on any aircraft: tyre bursts, bird strikes, and engine damage from temperature or RPM.</p>
 
 <h3 id="limits-hit">What you can hit</h3>
 <p>Touching a solid with any part of the airframe ends the flight, in the air or on the ground, at any speed. The card names the part and the thing. Solids are trees as drawn, 3D buildings, landmark terminals, retracted jetways, parked vehicles, floodlight masts and windsock poles. You can taxi under an 8 m canopy; you cannot taxi through a wall.</p>
@@ -1928,7 +1955,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <ul>
   <li><strong>Quick-save</strong> is <kbd>F11</kbd>; <kbd>Shift</kbd>+<kbd>F11</kbd> loads it. <kbd>Esc</kbd>, Save / Load is the named list. A save keeps the aircraft, place, motion, engines, fuel, damage, switches, radios, failures, weather, time and paint.</li>
   <li><strong>Replay</strong> (<kbd>R</kbd>) is the last 10 minutes from any camera. <kbd>Space</kbd> plays, the arrows seek 5 seconds, <kbd>[</kbd> <kbd>]</kbd> change speed from 0.25× to 4×, and you can scrub the timeline. <strong>Take control</strong> resumes from that moment. <strong>Exit</strong> returns you to where you were.</li>
-  <li><strong>Recording</strong> (<kbd>F8</kbd>, or the tick on the Set up page) writes an MKV with picture and sound, playable in VLC and mpv even if the game is killed. About 5 MB/s at 720p30. ffmpeg, if installed, makes an MP4 when you stop.</li>
+  <li><strong>Recording</strong> (<kbd>F8</kbd>, or the tick on the Extras tab) writes an MKV with picture and sound, playable in VLC and mpv even if the game is killed. About 5 MB/s at 720p30. ffmpeg, if installed, makes an MP4 when you stop.</li>
   <li><kbd>F5</kbd> restarts at the original start, including the start of a lesson, and puts the cockpit controls back to what that start uses. An airborne restart also tunes COM1 to approach, or to the tower if there is no approach.</li>
 </ul>
 <h3 id="pilots">Pilots</h3>
@@ -1952,9 +1979,10 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <p class="part-head">Part PRA · Practice</p>
 
-<section id="training" class="only-c172">
-<h2><span class="no">PRA 1</span><span class="badge c172">C172</span>Training</h2>
-<p>Seven short Cessna lessons in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, take the first four in order.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>dials</code>, <code>level</code>, <code>turns</code>, <code>cruise</code>, <code>takeoff</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
+<section id="training" class="only-prop">
+<h2><span class="no">PRA 1</span><span class="badge c172">C172</span><span class="badge c208">Caravan</span>Training</h2>
+<p>The Cessna has seven lessons, described here. The Caravan has six: <a href="#c208-lessons">Caravan lessons</a>. The airliner has none.</p>
+<p>The Cessna lessons are short and flown in calm, clear weather: the first hangs in the sky off Juhu beach, the others fly at Pune. They do not change your free-flight setup and do not use live weather. <strong>If you have never flown, take the first four in order.</strong> Start them from the Training card or with <code>--lesson=controls</code>, <code>dials</code>, <code>level</code>, <code>turns</code>, <code>cruise</code>, <code>takeoff</code> or <code>landing</code>, optionally followed by <code>,full</code>, <code>,light</code> or <code>,off</code>. If the airliner was selected, the lesson switches to the Cessna.</p>
 <p>The Training screen is the region map with the lessons listed on the right. Choose one (click it, or walk the list with <kbd>↑</kbd> / <kbd>↓</kbd>) and the map shows where you start: on the runway, close in on the airport, or in the air with the dashed line to the runway. Pick how much help you want under the list, then press <strong>Start lesson</strong> in the bar at the bottom, <kbd>Enter</kbd> on the lesson, or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <strong>◀ Main menu</strong> or <kbd>Esc</kbd> goes back.</p>
 <div class="tbl"><table>
   <thead><tr><th>Lesson</th><th>You practise</th></tr></thead>
@@ -1997,30 +2025,30 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </section>
 
 <section id="challenges">
-<h2><span class="no">PRA 2</span><span class="badge c172">C172</span><span class="badge a320">A320</span>Challenges</h2>
+<h2><span class="no">PRA 2</span><span class="badge c172">C172</span><span class="badge c208">Caravan</span><span class="badge a320">A320</span>Challenges</h2>
 <p>Hard situations with no help and a score out of 1,000 to beat. Start them from the Challenges card (<kbd>3</kbd> on the home screen) or with <code>--challenge=</code> and an id from the table. They do not change your free-flight setup and never use live weather.</p>
 <p>The Challenges screen works like Training: an amber pin with a number marks each airport challenges start from (click one to choose its first challenge), the list is on the right, and the map shows where you start. Under the list, the chosen challenge is a briefing you can read at a glance: its length in minutes, the runway and time of day, the aircraft choice, a wind card, three tiles (sky, time, where you start), <strong>To score well</strong> with the goal and the scored items in order, and your best score. The wind card draws the runway and the wind on a compass and gives the crosswind (or headwind or tailwind) in large figures with the gusts; its bar shows the steady wind, the gusts, and a red mark at the chosen aircraft's crosswind limit. Press <strong>Start challenge</strong>.</p>
 <div class="tbl"><table>
   <thead><tr><th>Challenge</th><th>Situation</th><th>Scored on</th></tr></thead>
   <tbody>
-    <tr><td>Crosswind at Pune <code>xwind_pune</code><br><small>Cessna and A320</small></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon (Cessna; the A320's is below)</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
+    <tr><td>Crosswind at Pune <code>xwind_pune</code><br><small>All three aircraft</small></td><td>Runway 28, 15 kt gusting 20 straight across from the right, a hot afternoon (Cessna; the A320's is below)</td><td>Centreline, nose along the runway and no drift at touchdown, sink rate, roll-out</td></tr>
     <tr><td>Monsoon ILS into Mumbai <code>ils_mumbai_night</code><br><small>A320 only</small></td><td>Runway 27 at night in heavy rain, cloud base 600 ft. NAV1 is already on the ILS; you start below the glide slope at 9 nm. Get both needles within one dot before 1,000 ft above the runway; losing the signal, or a needle at full scale below 1,000 ft, is a go-around</td><td>Localizer and glide slope in dots (average and worst), approach speed, touchdown</td></tr>
-    <tr><td>Spot landing at Juhu <code>spot_juhu</code></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
-    <tr><td>Short field in the Konkan <code>short_konkan</code></td><td>A 992 m strip in the Raigad hills, runway 18. You start at 75 kt with flaps up: set full flaps and 61 kt, then stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
-    <tr><td>Mountain strip at Aamby Valley <code>strip_aamby</code></td><td>Runway 32 of VAAV, 1,200 m long at 2,260 ft on the Sahyadri plateau. Late afternoon, 14 kt gusting 22 from the north-west, 34 °C at the strip. Density altitude is about 5,100 ft: the engine gives less, true airspeed is about 8 % above indicated, and the last two kilometres sink down the plateau's lee slope with thermals and gusts. The red line is 650 m in</td><td>Stopping point, touchdown point (first 250 m), staying on the 3° path, approach and touchdown speed, centreline, sink rate</td></tr>
-    <tr><td>Down the Indus valley into Leh <code>valley_leh</code><br><small>A320, Caravan and Cessna; needs the Ladakh scenery</small></td><td>Runway 07 of Leh (VILH) at 10,700 ft, among snow-capped peaks of 18,000 to 20,000 ft. Hills block a straight-in final, so you start 8 nm out over the Indus valley, west of the field and north of the runway line, about 2,650 ft above the runway. Follow the valley floor east, descend on about 3° and turn left onto final by 2 nm. A clear February morning at 9:30, -14 °C at the field, a light easterly breeze: density altitude about 9,300 ft, so true airspeed is about 17 % above indicated. Leh has no ILS: fly it by eye. The runway climbs about 3 %, so the ground comes up to meet you: flare a little earlier than at home. Below 250 ft over the valley floor before final, or not lined up by 300 ft (500 ft in the A320), costs points</td><td>Touchdown point, staying on the 3° path on final, approach speed, centreline, sink rate</td></tr>
+    <tr><td>Spot landing at Juhu <code>spot_juhu</code><br><small>Cessna and Caravan</small></td><td>Runway 08, in from the sea. Touch down on a white bar 150 m past the threshold</td><td>Distance from the bar (short counts worse than long), centreline, sink rate</td></tr>
+    <tr><td>Short field in the Konkan <code>short_konkan</code><br><small>Cessna and Caravan</small></td><td>A 992 m strip in the Raigad hills, runway 18. You start at 75 kt with flaps up: set full flaps and 61 kt, then stop before the red line at 450 m</td><td>Stopping point, touchdown point and speed, approach speed</td></tr>
+    <tr><td>Mountain strip at Aamby Valley <code>strip_aamby</code><br><small>All three aircraft</small></td><td>Runway 32 of VAAV, 1,200 m long at 2,260 ft on the Sahyadri plateau. Late afternoon, 14 kt gusting 22 from the north-west, 34 °C at the strip. Density altitude is about 5,100 ft: the engine gives less, true airspeed is about 8 % above indicated, and the last two kilometres sink down the plateau's lee slope with thermals and gusts. The red line is 650 m in</td><td>Stopping point, touchdown point (first 250 m), staying on the 3° path, approach and touchdown speed, centreline, sink rate</td></tr>
+    <tr><td>Down the Indus valley into Leh <code>valley_leh</code><br><small>All three aircraft; needs the Ladakh scenery</small></td><td>Runway 07 of Leh (VILH) at 10,700 ft, among snow-capped peaks of 18,000 to 20,000 ft. Hills block a straight-in final, so you start 8 nm out over the Indus valley, west of the field and north of the runway line, about 2,650 ft above the runway. Follow the valley floor east, descend on about 3° and turn left onto final by 2 nm. A clear February morning at 9:30, -14 °C at the field, a light easterly breeze: density altitude about 9,300 ft, so true airspeed is about 17 % above indicated. Leh has no ILS: fly it by eye. The runway climbs about 3 %, so the ground comes up to meet you: flare a little earlier than at home. Below 250 ft over the valley floor before final, or not lined up by 300 ft (500 ft in the A320), costs points</td><td>Touchdown point, staying on the 3° path on final, approach speed, centreline, sink rate</td></tr>
   </tbody>
 </table></div>
 <p class="only-c172"><strong>Aamby Valley tip:</strong> set flaps 20° and 65 kt plus half the gust (about 69) before 600 m out, add power early when the sink starts, close the throttle over the threshold and brake hard once the nose wheel is down.</p>
-<p><strong>The Caravan</strong> flies the same four as the Cessna 172, each with its own approach speed, stop line and bands (<a href="#c208-lessons">Caravan lessons and challenges</a>).</p>
-<p><strong>Which aircraft.</strong> The Cessna flies four of the five: Pune, Juhu, the Konkan strip and Aamby Valley. The Monsoon ILS into Mumbai is flown in the A320 only, so the page shows no Cessna choice for it, and the Leaderboard page lists it under the A320. Scores you set in the Cessna on the Mumbai ILS before this are kept in your pilot's file but no longer shown or counted. The A320 is offered on the Pune crosswind, the Mumbai ILS and, as a light short-field exercise, the Aamby Valley strip. The page says why an aircraft is not offered on the others: at Juhu (1,128 m) and the Konkan strip (992 m) the airliner would need about 2,500 m and 2,600 m, allowing for the thin air, the margin airlines keep and a dry runway. At Aamby Valley the loaded airliner would need about 2,750 m, so the A320 version is flown light (about 46.5 tonnes) and its fit was measured in the sim instead of taken from the airline rule. The game works this out from the runway and the weather, so a challenge written for several aircraft offers each one that fits and greys the others with the reason. Pick the aircraft in the row under the challenge's title; the card then shows that aircraft's own weather, goal and scoring. A choice applies to that challenge only and never changes your free-flight setup. Each aircraft keeps its own best score for a challenge.</p>
+<p><strong>Which aircraft.</strong> The table names the aircraft for each challenge. Pick yours in the row under the challenge's title: the card then shows that aircraft's own weather, goal and scoring. An aircraft that does not fit is greyed, with the reason: at Juhu (1,128 m) and the Konkan strip (992 m) the airliner would need about 2,500 m and 2,600 m. Your choice applies to that challenge only and does not change your free-flight setup. Each aircraft keeps its own best score for a challenge.</p>
 <div class="only-a320">
-<h3><span class="badge a320">A320</span>The A320 on Pune, Mumbai and Aamby Valley</h3>
-<p>All three are flown <strong>by hand</strong>. Engaging an autopilot is a big mistake and costs points (see below), but you can keep flying. The autothrust and the flight director may stay on, as on a real approach.</p>
+<h3><span class="badge a320">A320</span>The A320 at Pune, Mumbai, Aamby Valley and Leh</h3>
+<p>All four are flown <strong>by hand</strong>. Engaging an autopilot is a big mistake and costs points (see below), but you can keep flying. The autothrust and the flight director may stay on, as on a real approach.</p>
 <ul>
   <li><strong>Pune.</strong> 22 kt straight across from the right, gusting 28 (the A320's crosswind limit is about 33 kt), a hot afternoon, about 59.7 tonnes. You start 5 nm out at 1,650 ft and 160 kt, CONF 2, gear down, on the 3° path: set CONF 3 and CONF FULL and the approach speed before 500 ft.</li>
   <li><strong>Mumbai.</strong> Runway 27 at night in heavy rain, 17 kt of headwind and 9.5 kt of crosswind from the left, gusting 26, about 62.8 tonnes. You start 9 nm out at 2,500 ft and 160 kt, below the glide slope. Capture both needles, be stable by 1,000 ft, fly to 200 ft, then land when the lights appear.</li>
   <li><strong>Aamby Valley.</strong> No airline could use this 1,196 m strip: this is a short-field exercise with a light airliner, about 46.5 tonnes. You start 4 nm out at 1,320 ft and 160 kt on the 3° path in gusty, thermal air, 5,100 ft density altitude. Be stable by 500 ft at about 120 kt, aim for the first 150 to 400 m, then <strong>select autobrake MAX before landing and full reverse</strong> as soon as the spoilers are out. The red line is 1,000 m in; stopping before 900 m scores full marks, and with no brakes the airliner runs off the end or stops only metres before it.</li>
+  <li><strong>Leh.</strong> You start 8 nm out, 2,650 ft above the runway, at 170 kt. Fly CONF 3 down the valley and take CONF FULL by about 1,500 ft above the runway. Be on final by 2 nm, wings level and stable by 500 ft. In the thin air the engines take longer to answer.</li>
   <li><strong>Approach speed (Vapp).</strong> The card gives it: Vls plus a third of the headwind, at least 5 kt and at most 15 kt (135 kt at Pune, 139 at Mumbai, about 120 kt at Aamby at its light weight). The airliner's managed speed adds only 5 kt, so set the speed yourself on the FCU. Be stable by 500 ft at Pune and Aamby Valley and 1,000 ft at Mumbai: CONF FULL, within 15 kt above or 8 kt below Vapp, sinking no faster than 1,000 ft a minute.</li>
   <li><strong>Crosswind technique.</strong> Crab into the wind on final and keep the track on the centreline. At about 30 ft start the flare, line the nose up with the runway using the rudder, and hold the sidestick into the wind to stop the drift. Thrust levers to idle at 20 ft. The gear takes a few degrees of crab at touchdown: more than about 6° between the nose and the track damages it, and more than about 12° folds it, so the nose-off-the-line score is full inside 1.5°.</li>
   <li><strong>Roll-out.</strong> Arm the ground spoilers on final (<kbd>/</kbd> with the speedbrake in); they then come out by themselves with the thrust levers at idle. Select idle reverse and autobrake MED, keep straight with the rudder and the sidestick, and bring the aircraft to a stop: the challenge ends when you do. Taxiing off at a walking pace after you leave the runway is not a mistake. Stopping distance is not scored at Pune and Mumbai (the runways are very long); at Aamby Valley it is the main score.</li>
@@ -2050,7 +2078,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <a href="#settings-layout">Screen layout</a>
   <a href="#controls-sound">Sound</a>
 </nav>
-<p>Options is on the home screen and in the pause menu. It has eight tabs and saves at once. <strong>Controls</strong> (home screen, or <kbd>J</kbd> in flight) is separate and is described in <a href="#controls">OPS 1</a>.</p>
+<p>Options is on the home screen and in the pause menu. It has nine tabs and saves at once. <strong>Controls</strong> (home screen, or <kbd>J</kbd> in flight) is separate and is described in <a href="#controls">OPS 1</a>.</p>
 
 <h3 id="settings-tabs">The tabs</h3>
 <div class="tbl"><table>
@@ -2182,7 +2210,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <div class="tbl"><table>
   <thead><tr><th>Key</th><th>Action</th></tr></thead>
   <tbody>
-    <tr class="group"><td colspan="2">Both aircraft</td></tr>
+    <tr class="group"><td colspan="2">Every aircraft</td></tr>
     <tr><td><kbd>↓</kbd> <kbd>↑</kbd></td><td>Pitch up / down. Also numpad 2 / 8</td></tr>
     <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Roll. Also numpad 4 / 6</td></tr>
     <tr><td><kbd>Z</kbd> <kbd>X</kbd></td><td>Rudder. Also numpad 0 / Enter</td></tr>
@@ -2197,6 +2225,14 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-c172"><td><kbd>'</kbd> <kbd>;</kbd></td><td>Mixture rich / lean</td></tr>
     <tr class="only-c172"><td><kbd>M</kbd> · <kbd>S</kbd></td><td>Magnetos OFF, L, R, BOTH · starter (hold)</td></tr>
     <tr class="only-c172"><td><kbd>Shift</kbd>+<kbd>F</kbd> · <kbd>Ctrl</kbd>+<kbd>F</kbd></td><td>Fuel selector · fuel shutoff</td></tr>
+    <tr class="group only-c208"><td colspan="2">Caravan</td></tr>
+    <tr class="only-c208"><td><kbd>S</kbd></td><td>Starter (hold)</td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>Home</kbd> <kbd>End</kbd></td><td>Condition lever up / down</td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Propeller lever forward / back</td></tr>
+    <tr class="only-c208"><td><kbd>Alt</kbd>+<kbd>=</kbd> <kbd>−</kbd></td><td>Power lever detent up / down (BETA is one below IDLE)</td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>X</kbd> or <kbd>Num *</kbd></td><td>Reverse (hold)</td></tr>
+    <tr class="only-c208"><td><kbd>Alt</kbd>+letter</td><td>Autopilot keys: <a href="#c208-autopilot">The autopilot</a></td></tr>
+    <tr class="only-c208"><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Acknowledge warnings (WARNING softkey)</td></tr>
     <tr class="group only-a320"><td colspan="2">Airliner</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Engine 1 thrust. Engine 2 is <kbd>Alt</kbd>+<kbd>Home</kbd> <kbd>End</kbd></td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>=</kbd> <kbd>−</kbd></td><td>Thrust detent up / down</td></tr>
@@ -2211,7 +2247,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>W</kbd> · <kbd>Alt</kbd>+<kbd>E</kbd> <kbd>D</kbd></td><td>Wing anti-ice · engine anti-ice</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+<kbd>T</kbd> <kbd>R</kbd> <kbd>W</kbd> <kbd>O</kbd></td><td>Take-off light, turn-off lights, wing lights, logo lights</td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>1</kbd> … <kbd>5</kbd></td><td>AP1, AP2, autothrust, LOC, APPR</td></tr>
-    <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Acknowledge warnings and cautions: silence the chime (A320 MASTER WARN / CAUT, Caravan WARNING softkey)</td></tr>
+    <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Acknowledge warnings and cautions: silence the chime (MASTER WARN / CAUT)</td></tr>
     <tr class="only-a320"><td><kbd>Alt</kbd>+arrows</td><td>FCU heading and altitude. Speed is <kbd>Alt</kbd>+<kbd>[</kbd> <kbd>]</kbd>. V/S is <kbd>Alt</kbd>+<kbd>'</kbd> <kbd>;</kbd>. Add <kbd>Shift</kbd> to pull (turn-up key) or push (turn-down key): see <a href="#a320-ap">Flying with the autopilot</a></td></tr>
     <tr class="only-a320"><td><kbd>Ctrl</kbd>+<kbd>Backspace</kbd> · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Backspace</kbd></td><td>Autopilot disconnect (again to cancel the warning) · autothrust disconnect</td></tr>
     <tr class="only-a320"><td>No default key</td><td>FD, LS, BARO STD, SPD/MACH, HDG V/S - TRK FPA, METRIC ALT, ALT 100 / 1000, ND mode, range and filter. Bind them on the Controls page (<kbd>J</kbd>) or click them in the cockpit</td></tr>
@@ -2245,13 +2281,13 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <tbody>
     <tr class="group"><td colspan="2">Where and what</td></tr>
     <tr><td><code>--airport=ICAO</code></td><td>Any airport in the runway data. Default VAJJ</td></tr>
-    <tr><td><code>--aircraft=c172|a320</code></td><td>Default the Cessna</td></tr>
+    <tr><td><code>--aircraft=c172|c208|a320</code></td><td>Default the Cessna</td></tr>
     <tr><td><code>--runway=NN</code></td><td>Runway end. Default the longest that fits</td></tr>
     <tr><td><code>--stand[=REF]</code></td><td>Cold and dark at a stand. Default a jetway gate</td></tr>
     <tr><td><code>--cold</code></td><td>Cold and dark on a runway start</td></tr>
-    <tr><td><code>--air[=ft]</code></td><td>On final. With no number, the aircraft's own height (C172 900 ft, A320 2,200 ft)</td></tr>
-    <tr><td><code>--air-nm=N</code></td><td>Distance out. C172 3, A320 7</td></tr>
-    <tr><td><code>--air-kt=N</code></td><td>Speed. C172 70, A320 160. At 200 kt or more an airliner start raises the gear and cleans up</td></tr>
+    <tr><td><code>--air[=ft]</code></td><td>On final. With no number, the aircraft's own height (C172 900 ft, Caravan 1,300 ft, A320 2,200 ft)</td></tr>
+    <tr><td><code>--air-nm=N</code></td><td>Distance out. C172 3, Caravan 4, A320 7</td></tr>
+    <tr><td><code>--air-kt=N</code></td><td>Speed. C172 70, Caravan 90, A320 160. At 200 kt or more an airliner start raises the gear and cleans up</td></tr>
     <tr><td><code>--callsign=</code></td><td>Painted on the aircraft and used on the radio</td></tr>
     <tr><td><code>--livery=</code></td><td>Colours for this flight only. <span class="mono">body=#c8102e</span> or <span class="mono">c172:body=#c8102e,a320:fin=#102030</span></td></tr>
     <tr class="group"><td colspan="2">Weather</td></tr>
@@ -2264,7 +2300,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="group"><td colspan="2">Session</td></tr>
     <tr><td><code>--fail=ID[,ID]</code> <code>--fail=ID@min</code></td><td>Failures at start, or after N minutes</td></tr>
     <tr><td><code>--random-failures</code></td><td>One random failure between 2 and 30 minutes</td></tr>
-    <tr><td><code>--lesson=</code></td><td>takeoff, cruise or landing, then optional ,full ,light or ,off</td></tr>
+    <tr><td><code>--lesson=</code></td><td>controls, dials, level, turns, cruise, takeoff or landing; for the Caravan c208_start, c208_taxi, c208_takeoff, c208_circuit, c208_landing or c208_engine_failure. Then optional ,full ,light or ,off</td></tr>
     <tr><td><code>--challenge=ID</code></td><td>xwind_pune, ils_mumbai_night, spot_juhu, short_konkan, strip_aamby or valley_leh. With <code>--aircraft=</code> the aircraft must be one the challenge offers; if not, the reason is printed and nothing starts</td></tr>
     <tr><td><code>--menu</code></td><td>Open the start screen filled with these options</td></tr>
     <tr><td><code>--view=</code></td><td>cockpit, chase, orbit, free, tower, wing, tail, flyby</td></tr>
@@ -2301,10 +2337,10 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   </tbody>
 </table></div>
 <p class="caution"><span class="label">Non-commercial imagery</span>The satellite imagery is CC BY-NC-SA 4.0. A pack that contains it cannot be sold. The attribution line stays on screen.</p>
-<p>Cessna and Skyhawk are trademarks of Textron Aviation. Airbus and A320 are trademarks of Airbus. libresim is not affiliated with or endorsed by either of them, or by FlightGear.</p>
+<p>Cessna, Skyhawk and Caravan are trademarks of Textron Aviation. Airbus and A320 are trademarks of Airbus. libresim is not affiliated with or endorsed by either of them, or by FlightGear.</p>
 </section>
 
-<footer>libresim Handbook · 6 December 2026 · GPL-2.0-or-later · imagery CC BY-NC-SA 4.0 EOX · © OpenStreetMap contributors · Copernicus DEM · ESA WorldCover</footer>
+<footer>libresim Handbook · 25 December 2026 · GPL-2.0-or-later · imagery CC BY-NC-SA 4.0 EOX · © OpenStreetMap contributors · Copernicus DEM · ESA WorldCover</footer>
 </main>
 </div>
 <script>
@@ -2317,24 +2353,27 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   var buttons = Array.prototype.slice.call(document.querySelectorAll("[data-ac-btn]"));
   var reading = document.getElementById("reading");
   var themeBtn = document.getElementById("theme");
-  var names = { both: "both aircraft", c172: "the Cessna 172S", a320: "the A320-family" };
+  var names = { c172: "the Cessna 172S", c208: "the Grand Caravan EX", a320: "the A320-family" };
+  // Is content marked `need` shown while the switch is on `cur`? "prop" is the Cessna and the Caravan.
+  function fits(need, cur) {
+    return !need || cur === "all" || need === cur || (need === "prop" && cur !== "a320");
+  }
 
   function setAc(which) {
     root.setAttribute("data-ac", which);
     try { localStorage.setItem("hb-ac", which); } catch (err) {}
     buttons.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-ac-btn") === which ? "true" : "false"); });
-    reading.textContent = which === "both"
-      ? "Showing both aircraft. Use the switch beside the contents to hide the one you are not flying."
-      : "Showing " + names[which] + ". Choose Both to bring the other aircraft back.";
+    reading.textContent = which === "all"
+      ? "Showing all three aircraft. Use the switch beside the contents to show only the one you fly."
+      : "Showing " + names[which] + ". Choose All to bring the others back.";
     filter();
   }
 
   function acOf(el) {
     var n = el;
-    while (n) {
-      if (n.classList && n.classList.contains("only-c172")) return "c172";
-      if (n.classList && n.classList.contains("only-a320")) return "a320";
-      if (n.getAttribute && n.getAttribute("data-ac") && n.getAttribute("data-ac") !== "both") return n.getAttribute("data-ac");
+    while (n && n !== root) {
+      var m = /(?:^|\s)only-(\w+)/.exec(n.className);
+      if (m) return m[1];
       n = n.parentElement;
     }
     return null;
@@ -2350,8 +2389,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     var el = document.getElementById(a.getAttribute("href").slice(1));
     if (!el) return;
     var need = acOf(el);
-    var cur = root.getAttribute("data-ac");
-    if (need && cur !== "both" && cur !== need) setAc(need);
+    if (!fits(need, root.getAttribute("data-ac"))) setAc(need === "prop" ? "c172" : need);
   });
 
   function filter() {
@@ -2366,7 +2404,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
       var itemAc = a.getAttribute("data-ac");
       var text = (a.textContent + " " + (a.getAttribute("data-k") || "")).toLowerCase();
       var hit = (q === "" || q.split(/\s+/).every(function (w) { return text.indexOf(w) !== -1; }))
-        && !(itemAc && ac !== "both" && itemAc !== ac);
+        && fits(itemAc, ac);
       li.hidden = !hit;
       if (hit) { shown++; partHasHit = true; }
     });
@@ -2429,7 +2467,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
   try {
     var savedAc = localStorage.getItem("hb-ac");
-    if (savedAc === "c172" || savedAc === "a320" || savedAc === "both") setAc(savedAc);
+    if (names[savedAc]) setAc(savedAc);
     var savedTheme = localStorage.getItem("hb-theme");
     if (savedTheme === "light" || savedTheme === "dark") {
       root.setAttribute("data-theme", savedTheme);

@@ -1,12 +1,14 @@
 # A320: body and flight-deck finish: plan
 
-Goal: make the A320 look like a finished airliner up close and from the chase view. Keyed FCU, overhead and pedestal controls already move with the property tree (see A320-STATUS). Mouse picking and the remaining unkeyed overhead buttons stay out of this plan, as do FDM changes. Shading, the small external parts, and the flight-deck seats are in.
+Status: the items below are done, with their limits noted in each. Further A320 work is paused. Current state: [A320-STATUS.md](A320-STATUS.md).
+
+Goal: make the A320 look like a finished airliner up close and from the chase view. Mouse picking, the overhead buttons and FDM changes were outside this plan.
 
 Everything stays generic (shared code in `game/aircraft/common/`, per-aircraft data in `aircraft.json`), so the C172 and future aircraft gain wherever the feature applies.
 
 ## Today
 - `exterior.glb`: 75.7k triangles (75,662), 12 materials, a second UV and a 2048 px occlusion map. Panel-line normals sit on the fuselage and engine atlases. Roughness, clearcoat and the night cabin glow are applied at runtime. Probes, antennas, wicks, the APU exhaust, a drain mast, a metal inlet lip, gear-door hinges, spinner swirls and fan-blur discs are in the glb.
-- `interior.glb`: 95.7k triangles (95,715), with the same kind of UV2 occlusion map. Captain, first-officer and jump seats, and a rear door, are in. Legend textures glow at night.
+- `interior.glb`: 95.9k triangles (95,907), with the same kind of UV2 occlusion map. Captain, first-officer and jump seats, and a rear door, are in. Legend textures glow at night.
 - The jetway support already stands on the ground, and the fly-by camera already scales with the aircraft. No cabin beyond the door. The upstream model is not on this machine; further Blender work starts from these glbs.
 
 ## Exterior (biggest gain and least risk first)
@@ -26,11 +28,11 @@ Everything stays generic (shared code in `game/aircraft/common/`, per-aircraft d
 3. **Night panel lighting.** Done: `a320_fd_buttons`, `a320_fcu` and `a320_radio` use their albedo as a dim emission when the bus is powered and the sun is down. The C172 glareshield flood stays off on this deck so it does not wash the displays. No separate dome light.
 4. **Windscreen.** `a320_glass` roughness 0.08 and metallic 0.05, rain drops unchanged. No extra reflection pass.
 
-Out of scope: mouse picking and the unkeyed overhead buttons, cabin interior beyond the window effect, FDM changes.
+Also out of scope: a cabin interior beyond the window effect.
 
 ## Checks
 - Before/after renders: a320_gate, a320_chase, a320_final, a320_cockpit, plus close-ups (nose, wing root, engine, main gear, tail) by day and night, Ultra and Medium.
-- Record the triangle and texture budget (now 75.7k exterior / 95.7k flight deck, 4096 px atlas, 2048 px occlusion).
+- Record the triangle and texture budget (now 75.7k exterior / 95.9k flight deck, 4096 px atlas, 2048 px occlusion).
 - Headless tests and the A320 suite stay green. Log any new texture in the `third_party/a320-family/SOURCE.md` change log (derived files stay GPL-2.0).
 
-The render pass was run on the current model (there is no saved "before" frame): `a320_gate`, `a320_chase`, `a320_final` and `a320_cockpit` at Ultra and Medium, plus nose, wing root, engine, main gear and tail by day and night at both presets. Output: `/tmp/libresim-finish/`.
+The render pass was run on the current model (there is no saved "before" frame): `a320_gate`, `a320_chase`, `a320_final` and `a320_cockpit` at Ultra and Medium, plus nose, wing root, engine, main gear and tail by day and night at both presets.

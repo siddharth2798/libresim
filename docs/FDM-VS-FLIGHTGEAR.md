@@ -4,6 +4,8 @@ Our flight model runs the JSBSim c172p aerodynamics (`tools/06_jsbsim_to_json.py
 - **JSBSim c172p**: the standalone model in `data/raw/jsbsim/src`.
 - **FlightGear's c172p**: the c172p-team aircraft, sparse-cloned to `data/raw/fg/c172p-team`.
 
+The comparison runs are from November 2026. On 2026-12-21 and 12-24 the C172's drag, propeller thrust and rigging tabs were retuned to the C172S handbook (USAGE "Tuning"), so the takeoff, climb, glide and hands-off numbers below are older than the current model. The runs have not been repeated.
+
 Reproduce it with:
 ```bash
 tools/.venv/bin/python tools/18_compare_fdm.py   # plots + metrics.md in /tmp/fdm_compare
@@ -23,7 +25,7 @@ tools/.venv/bin/python tools/18_compare_fdm.py   # plots + metrics.md in /tmp/fd
 | Surface actuators | Rate limits from c172p's FCS: elevator 0.30 s, aileron 0.15 s and rudder 0.15 s for full −1..1 travel | c172p-team `<kinematic>` filters with the same times. Stock JSBSim c172p has none |
 | Auto-coordination | Option (off by default): rudder += 0.5 × aileron | Option (off by default), factor 0.5 |
 | Pitch trim | Keys/buttons slew at 0.15/s; trim axis supported | Slews at TRIM_RATE 0.045/s × speed |
-| Aileron/rudder trim | Fixed rigging tabs: aileron 0.0277, rudder 0.0701 with our slipstream term (0.033 / 0.004 without it, the values used against JSBSim below; no cockpit control) | c172p sets aileron-trim 0.022 and rudder-trim 0.02 (it uses a different aero model) |
+| Aileron/rudder trim | Fixed rigging tabs: aileron 0.0283, rudder 0.0768 with our slipstream term (0.033 / 0.004 without it, the values used against JSBSim below; no cockpit control) | c172p sets aileron-trim 0.022 and rudder-trim 0.02 (it uses a different aero model) |
 | Brakes | Keys are on/off (B both, `,` `.` per side), with a parking brake; joystick brake axes | `applyBrakes` ramps to full in 0.5 s |
 | Flaps | Detents 0/10/20/30, electric travel 2 s / 1 s / 1 s, needs the bus | Same `<kinematic>` traverse |
 
@@ -88,7 +90,7 @@ Hands-off versus speed (3000 ft, ISA+15, calm, solo; bank / heading change after
 
 ### Since the slipstream term (2026-11-29)
 
-`aircraft/c172/aero_extra.json` adds the spiral slipstream on the fin, which JSBSim's c172p does not have, so the tabs were re-solved (`game/tests/debug_rigging.tscn`) to **0.0277 / 0.0701**: about 1.2° of rudder, what a real C172's bent tab gives. The comparison above (and `tools/18_compare_fdm.py`) is ours without the term against JSBSim with 0.033 / 0.004: run it with `--rig=0.033,0.004` and the `slipstream` section removed. With the term and the new tabs (pure FDM, 3000 ft, calm, solo, 60 s hands off, no wings-level pull): 100 KCAS +0.3° / +1° (was +1.0° / +6°), 90 KCAS −11.1° / −83° (JSBSim −10.7° / −76°). Climb at Vy with no rudder 645 fpm (663 without the term; POH card 730 at gross).
+`aircraft/c172/aero_extra.json` adds the spiral slipstream on the fin, which JSBSim's c172p does not have, so the tabs were re-solved (`game/tests/debug_rigging.tscn`) to 0.0277 / 0.0701: about 1.2° of rudder, what a real C172's bent tab gives. (The December retune solved them again: **0.0283 / 0.0768** now. The numbers in this section are with the November tabs.) The comparison above (and `tools/18_compare_fdm.py`) is ours without the term against JSBSim with 0.033 / 0.004: run it with `--rig=0.033,0.004` and the `slipstream` section removed. With the term and the new tabs (pure FDM, 3000 ft, calm, solo, 60 s hands off, no wings-level pull): 100 KCAS +0.3° / +1° (was +1.0° / +6°), 90 KCAS −11.1° / −83° (JSBSim −10.7° / −76°). Climb at Vy with no rudder 645 fpm (663 without the term; POH card 730 at gross).
 
 ## Beyond JSBSim's tables: post-stall and spins
 
@@ -149,7 +151,7 @@ An open throttle pumps less, so it windmills faster (1,020 rpm at 85 KIAS). A st
 
 - Default solo load (1880 lb), ISA+15, sea level, full throttle: 834 / 953 / 1102 / 1188 / 1139 fpm at 62 / 68 / 74 / 84 / 94 KIAS.
 - The POH gives 710 fpm at 2550 lb and 20 °C. Scaled to 1880 lb with the C172 drag polar (CD0 0.031, k 0.058) we expect about 1100–1150 fpm. Ours is within 6 %.
-- At gross weight the test card gives 663 fpm against the POH's 730 (−9 %), so the propeller boost stays.
+- At gross weight the test card gave 663 fpm in November against the POH's 730 (−9 %), so the propeller boost stayed. Since the December retune it gives 742.
 
 ## Thrust points against the models
 

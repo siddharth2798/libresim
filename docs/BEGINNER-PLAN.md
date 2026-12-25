@@ -1,14 +1,15 @@
 # Beginner plan: controls and lessons for someone who has never flown
 
-Status: lesson 1, The controls (4.1), is **built** (2026-12-15; docs/USAGE.md "Training mode"), with the trim keys for laptops and key names from the bindings
-(`training/key_text.gd`), and so are the opening story and the start-screen tour (U0), the question on the pilot sheet (U1) and Home's "Start here" (U2), and lessons 2 to 4 (section 4).
-Those brought the parts of B2 they need (the reason line, the ringed and copied dial, New idea cards that hold the flight, key names in the texts) at Full guidance
-instead of a separate Teach me level. Everything else here is still a proposal. Open decisions: section 7.
+Status: built in part. Current behaviour: USAGE "Training mode" and "Pilots".
+
+- **Built:** opening story and tour (U0), the question on the pilot sheet (U1), "Start here" (U2), lessons 1 to 4, key names from the bindings (`training/key_text.gd`), trim keys for laptops. Full guidance has the reason line, the ringed and copied dial and the New idea cards that hold the flight (`training/idea_card.gd`, `lesson_guide.gd`).
+- **Changed since:** lesson 1 has no check any more; it is a slim bar with Skip. Section 4.1 describes the first design.
+- **Not built:** the Teach me level, the controls box, the glossary (U8), the Basics tab (U6), lessons 5 to 9 as planned. The files named for them in section 5 do not exist.
 
 Goal: a person who does not know what a throttle is can go from a new pilot to a landing without leaving the game.
 Today's coaching stays as it is for players who choose it.
 
-## 1. What a new player meets today
+## 1. What a new player met before this work
 
 | # | Gap | Where |
 |---|---|---|

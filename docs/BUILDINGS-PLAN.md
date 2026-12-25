@@ -1,11 +1,11 @@
 # Buildings plan: less "every building is the same box"
 
-Status: B0 and B1 implemented 2026-12-04 (see "B0 / B1 results" below); B2 implemented 2026-12-05 (see "B2 results");
-B3, B4 and B5 implemented 2026-12-05 to 2026-12-09 (see their results sections). Written 2026-12-04 from reading the code and from web searches
+Status: B0 to B5 are built (2026-12-04 to 2026-12-09, results sections below), and regional looks were added on 2026-12-25.
+Current behaviour: USAGE "Scenery". Sections 1 and 2 describe the state before the work. Written 2026-12-04 from reading the code and from web searches
 (forum and wiki sources, not official documentation; see "How other sims do it"). No screenshots or
 benchmarks were taken for this plan. Rules: CLAUDE.md "Performance and efficiency rules" 1-42 apply to every step.
 
-## 1. What exists today (verified in code)
+## 1. What existed before (2026-12-04)
 
 Pipeline: `tools/04_osm_extract.py` -> `tools/10_buildings.py` + `tools/building/geom.py` -> `buildings/<tx>_<ty>.bin` (BLD2)
 -> `game/world/buildings.gd` (one MeshInstance3D per level-0 tile, one shared `building.gdshader` material, radius 9 km,
