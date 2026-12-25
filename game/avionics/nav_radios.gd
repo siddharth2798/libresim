@@ -77,7 +77,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 	var pre := "avionics/nav%d/" % i
 	var st := db.nav_station(Props.get_f("controls/nav%d/freq_mhz" % i), Vector2(p.x, p.y)) if powered else {}
 	var out := {"valid": false, "cdi": 0.0, "cdi_raw": 0.0, "to_from": 0, "gs_valid": false, "gs": 0.0, "gs_raw": 0.0, "dme_nm": -1.0,
-		"ident": "", "kind": "", "radial_deg": 0.0}
+		"ident": "", "kind": "", "radial_deg": 0.0, "threshold_m": NAN}
 	if not st.is_empty():
 		var s: Dictionary = st.s
 		var obs := Props.get_f("controls/nav%d/obs_deg" % i)
@@ -122,6 +122,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 					out.gs_raw = clampf((s.gs_deg - ang) / 0.7, -RAW_MAX, RAW_MAX)  # + = needle up (fly up)
 					out.gs = clampf(out.gs_raw, -1.0, 1.0)
 					out.gs_valid = true
+				out.threshold_m = float(s.threshold.h)
 				out.dme_nm = p.distance_to(Vector3(s.threshold.x, s.threshold.y, s.threshold.h)) / NM
 	if i == 1 and Props.get_b("failures/dme"):  # the KI-266 is slaved to NAV1
 		out.dme_nm = -1.0

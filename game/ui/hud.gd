@@ -130,7 +130,7 @@ func _process(dt: float) -> void:
 	var p := Props
 	var agl := Units.m_to_ft(p.get_f("fdm/agl_m"))
 	var ias := float(Units.shown_kt(Units.mps_to_kt(p.get_f("fdm/cas_mps"))))
-	var alt := Units.m_to_ft(p.get_f("fdm/alt_m"))
+	var alt := Altimetry.shown_ft()  # what the altimeter shows on the local QNH
 	var vs := Units.mps_to_fpm(p.get_f("fdm/vs_mps"))
 	var hdg := rad_to_deg(p.get_f("fdm/heading_rad")) + MagField.aircraft_offset()  # magnetic, as the compass
 	if style == "Pill":

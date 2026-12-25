@@ -172,11 +172,11 @@ def classify(b, f):
 
 def height(cls, b, f):
     """Building height in metres (walls, without parapet or roof rise): the tag, else the class table times the
-    region style card's height factor for the class."""
+    region style card's height factor for the class, at most the card's published local limit."""
     t = b.tagged_height()
     if t is not None and 2.0 <= t <= MAX_TAGGED_H:
         return t
-    return _class_height(cls, f) * f.card().scale(CLASS_NAMES[cls])
+    return min(_class_height(cls, f) * f.card().scale(CLASS_NAMES[cls]), f.card().cap(CLASS_NAMES[cls]))
 
 
 def _class_height(cls, f):

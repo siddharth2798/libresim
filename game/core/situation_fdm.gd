@@ -37,6 +37,8 @@ static func capture(f: FDM) -> Dictionary:
 	d.accel_b = vec(f.accel_b)
 	d.qnh_pa = f.atmo.qnh_pa
 	d.delta_t = f.atmo.delta_t
+	if not is_nan(f.atmo.station_m):  # NAN is not JSON
+		d.station_m = f.atmo.station_m
 	d.stall_hyst = f.aero.stall_hyst
 	d.engine = _pick(f.engine, ENGINE_KEYS + f.engine.extra_state_keys())
 	d.prop = _pick(f.prop, PROP_KEYS)
@@ -76,6 +78,7 @@ static func apply(f: FDM, d: Dictionary) -> void:
 	f.accel_b = to_vec(d.get("accel_b", [0.0, 0.0, -FDM.G]))
 	f.atmo.qnh_pa = d.get("qnh_pa", f.atmo.qnh_pa)
 	f.atmo.delta_t = d.get("delta_t", f.atmo.delta_t)
+	f.atmo.station_m = float(d.get("station_m", f.atmo.station_m))  # an older save: the weather node sets it on its next tick
 	f.aero.stall_hyst = d.get("stall_hyst", 0.0)
 	_put(f.engine, d.engine)
 	_put(f.prop, d.prop)

@@ -123,6 +123,25 @@ func test_post_fx_near_cutoff_from_aircraft_size() -> String:
 	return "" if PostFxRules.aircraft_extent_m(fake) >= 60.0 else "the extent follows the wingspan"
 
 
+## A free camera far from the aircraft: the ground in between is world, so its motion stays capped by the camera's own
+## (it smeared under a still camera). Close by, the airframe keeps its own motion.
+func test_ground_before_a_far_aircraft_is_world() -> String:
+	var ext := 11.0
+	if PostFxRules.aircraft_from_m(0.0, ext) != 0.0 or PostFxRules.aircraft_from_m(8.0, ext) != 0.0:
+		return "from the cockpit or beside it nothing nearer is world"
+	if PostFxRules.aircraft_from_m(100.0, ext) != 89.0:
+		return "at 100 m the ground up to 89 m is world"
+	for depth: float in [1500.0, -400.0, -INF]:
+		if PostFxRules.aircraft_from_m(depth, ext) < 1e8:
+			return "aircraft depth %s m: every pixel is world" % depth
+	var src := FileAccess.get_file_as_string("res://world/postfx/motion_blur.glsl")
+	if src.count("is_world(") != 4 or not src.contains("dist < pc.ac_from"):
+		return "the shader should cap the ground nearer than the aircraft"
+	if not FileAccess.get_file_as_string("res://world/postfx/motion_blur_effect.gd").contains("cam_px.y, aircraft_from,"):
+		return "the effect should pass aircraft_from"
+	return ""
+
+
 ## Cockpit view: the panel rides with the camera and is never blurred (the velocity buffer smeared it every ~10
 ## frames at speed). Outside views keep the aircraft's own motion.
 func test_cockpit_is_never_motion_blurred() -> String:

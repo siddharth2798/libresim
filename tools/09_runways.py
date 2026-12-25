@@ -12,7 +12,7 @@ beyond the OSM end moves the paved end out to it (VOGO). Optional end keys (olde
   before it is stopway / blast pad, not runway), tora, lda (declared, m), landing / takeoff (false: not available in
   that direction), lights (AD 2.14 facts: approach, approach_m, papi, papi_deg, papi_m, edge_m, centreline, centre_m,
   tdz, wing, threshold, end, stopway; the key list is in the AIP file's _doc).
-aerodromes: {icao: AD 2.15 facts (beacon {fpm, colours} or null, ldi {lit, thr, along, off}, wdi_lit)} for the AIP
+aerodromes: {icao: AD 2.15 facts (beacon {fpm, colours} or null, ldi {lit, x, y, est, ...}, wdi_lit)} for the AIP
 aerodromes (older files lack the key).
 Run after 02_dem_tiles.py (both regions: re-run once the corridor level-0 heights exist).
 """
@@ -156,7 +156,7 @@ def aip_extend(p0, p1, aip_rw, names, fwd):
 
 def aerodrome_facts(icao, facts, aero, runways, fwd):
     """AD 2.15 facts of one aerodrome for runways.json: the landing T gets x, y (ENU) and heading_true (its landing
-    direction, when the AIP places it from a threshold) where the AIP says where it is; else it keeps only `lit`."""
+    direction, when the AIP places it from a threshold) where a position is known or estimated; else only `lit`."""
     out = json.loads(json.dumps(facts))
     ldi = out.get("ldi")
     if not ldi:
@@ -173,6 +173,9 @@ def aerodrome_facts(icao, facts, aero, runways, fwd):
         x, y = fwd(aero["arp"][1], aero["arp"][0])
         brg = math.radians(ldi["arp_brg"])
         ldi.update(x=round(x + math.sin(brg) * ldi["arp_m"], 1), y=round(y + math.cos(brg) * ldi["arp_m"], 1))
+    elif "at" in ldi:  # published in AD 2.10, or estimated ("est" stays in the output and says from what)
+        x, y = fwd(ldi["at"][1], ldi["at"][0])
+        ldi.update(x=round(x, 1), y=round(y, 1))
     return out
 
 

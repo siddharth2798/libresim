@@ -10,7 +10,9 @@ extends RefCounted
 
 const UNTRACED := {
 	"atc/state": "published with the rest of the controller state as a dictionary, d[\"atc/\" + key] (atc/atc_controller.gd)",
-	"atc/rwy_busy": "an input, not a measurement: set it true to make the runway occupied (docs/ATC.md); nothing sets it until there is traffic (ATC A2) (atc/atc_world.gd)",
+	"atc/lineup_ok": "as atc/state (world/traffic/traffic_site.gd)",
+	"atc/cleared_takeoff": "as atc/state (world/traffic/traffic_site.gd)",
+	"atc/emergency": "as atc/state (world/traffic/traffic_site.gd)",
 	"fcs/law_force": "debug override, absent = automatic law (fdm/fbw_reversion.gd)",
 	"debug/lights_steady": "screenshot switch, absent = normal flashing (aircraft/common/aircraft_lights.gd)",
 	"fdm/aileron_deg": "read with a fallback from the stick; the model does not publish surface deflections (ui/displays/sd_pages.gd)",

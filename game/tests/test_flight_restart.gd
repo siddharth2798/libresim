@@ -42,6 +42,22 @@ func test_restart_clears_a_tiller_the_pilot_set() -> String:
 	return err
 
 
+## 7700 dialled by a MAYDAY used to stay on the transponder: the next flight's tower took it for a new emergency.
+func test_restart_clears_an_emergency_squawk() -> String:
+	var snap := _snap()
+	var got := []
+	for code in [7700, 7600, 7500, 4231]:
+		Props.set_v("controls/xpdr/code", code)
+		AtcSquawk.forget()
+		got.append(int(Props.get_v("controls/xpdr/code")))
+	_restore(snap)
+	if got != [7000, 7000, 7000, 4231]:
+		return "emergency codes go, a given code stays: %s" % [got]
+	var src := FileAccess.get_file_as_string("res://world/flight.gd")
+	var reset := src.substr(src.find("func _reset()"))
+	return "" if reset.left(reset.find("\nfunc ", 5)).contains("AtcSquawk.forget()") else "flight.gd _reset() does not clear it"
+
+
 func _snap() -> Dictionary:
 	var d := Props.dump("controls/")
 	d["systems/alternate_static"] = Props.get_v("systems/alternate_static", null)

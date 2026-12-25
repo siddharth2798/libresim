@@ -45,6 +45,7 @@ func _final(s: Dictionary) -> void:
 	Props.set_v("controls/fcu/ap2", true)
 	Props.set_v("controls/fcu/appr", true)
 	Props.set_v("controls/autobrake", 2)
+	Props.set_v("controls/spoilers_armed", true)  # the autobrake waits for the ground spoilers
 	phase = "approach"
 	say(s.t, "on final %.1f nm out, %.0f ft, %.0f kt, flaps %d: A/THR, AP1 + AP2, APPR" % [s.dest_nm, s.alt_ft, s.ias, _flaps])
 
@@ -114,6 +115,7 @@ func _configure(s: Dictionary) -> void:
 	if _gear == 0 and (gs_near or _flaps >= 3):
 		_set_gear(1, s)
 		Props.set_v("controls/autobrake", 2)
+		Props.set_v("controls/spoilers_armed", true)
 	var next := _flaps + 1 if _flaps < 5 else 5
 	if _flaps == 0:
 		next = 1

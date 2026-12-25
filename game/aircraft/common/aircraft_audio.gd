@@ -4,7 +4,7 @@ extends Node
 ## "audio.layers", with the sounds from the aircraft's sounds/ folder (see its SOURCES.md). A missing sound is silent;
 ## an aircraft with no layers is silent. Every aircraft (C172, A320) is data: engine, propeller or fans, avionics,
 ## warnings, pumps, motors, tyres, wind, rain and switch clicks are layers. The touchdown squeal is per wheel and placed
-## at the wheel (world/tyre_squeal.gd). "audio.gpws": true adds the stall horn and lite GPWS tones (gpws_player.gd).
+## at the wheel (world/tyre_squeal.gd). "audio.gpws": true adds the Airbus callouts and warning tones (gpws_player.gd).
 ## Plan and audit: docs/AUDIO-PLAN.md.
 
 var layers: AudioLayers

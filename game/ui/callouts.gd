@@ -9,12 +9,14 @@ var _state := CalloutLogic.new_state()
 var _label: Label
 var _t := 0.0
 var _limits := {}  # the aircraft's speeds (aircraft.json limits)
+var _auto := false  # the aircraft has its own callouts
 var _own := {}  # aircraft.json "callouts": alive_kt, rotate_kt, v1_kt, low_kt, heights (override the limits-derived inputs)
 
 
 func _ready() -> void:
 	_limits = AircraftDef.current().section("limits")
 	_own = AircraftDef.current().section("callouts")
+	_auto = bool(AircraftDef.current().section("audio").get("gpws", false))
 	add_to_group("callouts")
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
@@ -71,5 +73,10 @@ func _show(text: String, level: int) -> void:
 	_label.text = text.to_upper()
 	_label.add_theme_color_override("font_color", Notifications.COLORS[Notifications.CAUTION] if level == 1 else Color(1, 1, 1))
 	_t = 1.6
-	if _voice_on():
+	if _voice_on() and not (_auto and says_itself(text)):
 		SpeechService.speak(text, SpeechService.Kind.CALLOUT, true, 1.15)
+
+
+## The A320 says the heights and the sink rate itself (aircraft/common/gpws_player.gd): shown here, not spoken twice.
+static func says_itself(text: String) -> bool:
+	return text == "Sink rate" or CalloutLogic.WORDS.values().has(text)

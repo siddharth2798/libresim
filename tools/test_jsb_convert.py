@@ -66,6 +66,7 @@ def test_c172_byte_identical():
     dst = c.ROOT / "game" / "aircraft" / "c172"
     aero = conv.aero(root)
     conv.fix_ground_effect(aero)  # as main() does
+    conv.retune_drag(aero, spec)
     assert json.dumps(aero, indent=1) == (dst / "aero.json").read_text(), "c172 aero.json changed"
     assert json.dumps(conv.config(root, spec), indent=1) == (dst / "config.json").read_text(), "c172 config.json changed"
 

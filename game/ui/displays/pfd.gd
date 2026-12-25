@@ -5,7 +5,8 @@ extends Display
 ## Reads Props only: instruments/adirs/* (attitude, heading), instruments/pfd/* (air data),
 ## controls/fcu/{spd_kt, alt_ft, hdg_deg, spd_managed, hdg_managed}, ap/{ap1, ap2, athr, fd,
 ## fd_pitch_rad, fd_roll_rad (commanded attitude)}, ap/fma/{thrust, vertical, lateral, approach, misc}
-## (strings, "\n" separates lines), avionics/nav{2,1}/* for the ILS (pfd_ils.gd: scales, ident, frequency, DME).
+## (strings, "\n" separates lines), avionics/nav{2,1}/* for the ILS (pfd_ils.gd: scales, ident, frequency, DME),
+## gpws/{windshear, windshear_red}: WINDSHEAR or W/S AHEAD over the attitude (aircraft/common/callout_feed.gd).
 
 const Z := Rect2(104, 62, 352, 318)
 const AP_OFF := "AP OFF"
@@ -37,6 +38,10 @@ func _paint() -> void:
 	var ra := Props.get_f("instruments/pfd/ra_ft", -1.0)
 	if ra >= 0.0 and Props.get_b("instruments/pfd/valid", true):
 		txt(_c + Vector2(0, 118), "%d" % (roundi(ra) if ra < 50.0 else roundi(ra / 10.0) * 10), 24, AMBER if ra < 400.0 else GREEN, 0)
+	var shear := str(Props.get_v("gpws/windshear", ""))
+	if shear != "":
+		fill(Rect2(_c - Vector2(88, 79), Vector2(176, 34)), Color.BLACK)  # red on the blue sky is hard to read
+		txt(_c + Vector2(0, -62), shear, 28, RED if Props.get_b("gpws/windshear_red") else AMBER, 0)
 	if not ok:
 		txt(_c + Vector2(0, -20), "ATT", 30, RED, 0)
 

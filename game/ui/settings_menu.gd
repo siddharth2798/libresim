@@ -1,7 +1,9 @@
 extends PanelContainer
 ## F10: in-flight settings — graphics, weather and time of day. Every control
-## edits a Props path directly, so changes apply immediately.
+## edits a Props path directly, so changes apply immediately. The cloud base is shown as the height above the
+## departure aerodrome, like the start screen's; weather/cloud_base_ft itself is AMSL.
 
+const CLOUD_BASE := "weather/cloud_base_ft"
 const SLIDERS := [
 	# [label, prop, min, max, step, unit]
 	["Time of day (IST)", "weather/time_h", 0.0, 24.0, 0.25, "h"],
@@ -15,7 +17,7 @@ const SLIDERS := [
 	["Thermals", "weather/convection", 0.0, 1.0, 0.05, ""],
 	["Storm cells", "weather/storms", 0.0, 1.0, 0.05, ""],
 	["Visibility", "weather/visibility_m", 500.0, 40000.0, 500.0, "m"],
-	["Cloud base (AMSL)", "weather/cloud_base_ft", 1000.0, 12000.0, 100.0, "ft"],
+	["Cloud base (above departure field)", CLOUD_BASE, 800.0, 12000.0, 100.0, "ft"],  # as on the start screen (menu/weather_choices.gd)
 	["Cloud cover", "weather/cloud_cover", 0.0, 1.0, 0.05, ""],
 	["Rain", "weather/precip", 0.0, 1.0, 0.05, ""],
 	["Icing (supercooled water)", "weather/icing", 0.0, 1.0, 0.05, ""],
@@ -92,7 +94,7 @@ func _ready() -> void:
 		sl.max_value = s[3]
 		sl.step = s[4]
 		sl.custom_minimum_size = Vector2(260, 20)
-		sl.value_changed.connect(func(v): Props.set_v(s[1], v))
+		sl.value_changed.connect(func(v): Props.set_v(s[1], v + datum(s[1])))
 		grid.add_child(sl)
 		var vl := Label.new()
 		vl.custom_minimum_size = Vector2(90, 0)
@@ -127,16 +129,21 @@ func _unhandled_key_input(e: InputEvent) -> void:
 			refresh()
 
 
+## What the property has on top of the slider's value: the departure aerodrome's elevation (ft) for the cloud base, else 0.
+static func datum(p: String) -> float:
+	return FieldElev.ft(str(Session.setup.get("airport", ""))) if p == CLOUD_BASE else 0.0
+
+
 func refresh() -> void:
 	for p in _sliders:
-		(_sliders[p] as HSlider).set_value_no_signal(Props.get_f(p))
+		(_sliders[p] as HSlider).set_value_no_signal(Props.get_f(p) - datum(p))
 
 
 func _process(_dt: float) -> void:
 	if not is_visible_in_tree():
 		return
 	for p in _labels:
-		var v := Props.get_f(p)
+		var v := Props.get_f(p) - datum(p)
 		var unit: String = _labels[p][1]
 		if p == "weather/time_h":
 			_labels[p][0].text = "%02d:%02d" % [int(v), int(fmod(v, 1.0) * 60.0)]

@@ -116,6 +116,7 @@ func _ready() -> void:
 		live.name = "LiveWeather"
 		add_child(live)
 	$AirportOps.corridors_near_aircraft([], fdm_node.position_enu())  # the placed aircraft's airport, before the first physics step
+	CircuitTraffic.add(self)  # light aircraft in the circuit (world/traffic/); not in a lesson or challenge
 
 
 func _reset() -> void:
@@ -125,6 +126,7 @@ func _reset() -> void:
 	fdm_node._defaults()
 	$Avionics/IlsAutotune.restart()
 	AircraftControls.current().restore_defaults()
+	AtcSquawk.forget()
 	($Controls as KeyboardControls).reset_flight()
 	RouteSetup.apply(Session.setup, $Avionics/Nav.db, AirlinerNodes.wanted(AircraftDef.current()))  # the planned route (GPS, MCDU, ATC)
 	var p: Vector2 = _start.pos

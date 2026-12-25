@@ -114,7 +114,55 @@ func test_lights_and_aerodrome_facts_match_the_eaip() -> String:
 	if not aero.get("VOCI", {}).get("ldi", {}).has("x"):
 		return "VOCI's lit landing T has a position (AD 2.15)"
 	var ops: Dictionary = Paths.load_json("airport_ops.json")
+	for icao in aero:  # every landing T of AD 2.15 stands somewhere, off the pavement and, when estimated, off the strip
+		var ldi = aero[icao].get("ldi")
+		if ldi == null:
+			continue
+		if not ldi.has("x"):
+			return "%s: the landing T of AD 2.15 has no site" % icao
+		var bad := _t_in_the_way(Vector2(ldi.x, ldi.y), icao, ldi.has("est"), ops.get(icao, {}))
+		if bad != "":
+			return "%s: the landing T %s" % [icao, bad]
 	for icao in ops:
 		if ops[icao].get("windsocks", []).is_empty() and not _rw.filter(func(x): return x.airport == icao).is_empty():
 			return "%s has a runway but no windsock" % icao
+	return ""
+
+
+static func _off_line(p: Vector2, a: Vector2, b: Vector2) -> float:
+	return p.distance_to(Geometry2D.get_closest_point_to_segment(p, a, b))
+
+
+## What the landing T at p stands on, or "". An estimated one also keeps out of the runway strip (140 m).
+func _t_in_the_way(p: Vector2, icao: String, estimated: bool, ops: Dictionary) -> String:
+	for r in _rw:
+		if r.airport == icao:
+			var d := _off_line(p, Vector2(r.ends[0].x, r.ends[0].y), Vector2(r.ends[1].x, r.ends[1].y))
+			if d < (139.0 if estimated and float(r.length) >= 1200.0 else float(r.width) * 0.5 + 30.0):
+				return "stands %.0f m from the runway centreline" % d
+	for t in Paths.load_json("runways.json").taxiways:
+		for i in range(1, t.pts.size()):
+			if _off_line(p, Vector2(t.pts[i - 1][0], t.pts[i - 1][1]), Vector2(t.pts[i][0], t.pts[i][1])) < 26.0:
+				return "stands in a taxiway strip"
+	for s in ops.get("stands", []):
+		if p.distance_to(Vector2(s.x, s.y)) < 40.0:
+			return "stands on stand %s" % s.get("ref", "?")
+	return ""
+
+
+## The red lights of the AIP's lit obstacles (V11): near their airport, on the ground or above it, both types in use.
+func test_obstacle_lights_of_the_aip() -> String:
+	var all := ObstacleLights.load_all()
+	for icao in ["VABB", "VANM", "VAPO", "VOCL", "VOKN", "VOSH", "VILH"]:
+		if all.get(icao, []).is_empty():
+			return "%s has lit obstacles in AD 2.10 but no obstacle light" % icao
+	var flashing := 0
+	for icao in all:
+		var a: Dictionary = _apt.get(icao, {})
+		for r in all[icao]:
+			if Vector2(r[0], r[1]).distance_to(Vector2(a.x, a.y)) > 60000.0 or float(r[2]) < -5.0 or float(r[2]) > 6000.0:
+				return "%s: an obstacle light at %s" % [icao, r]
+			flashing += int(r[3])
+	if flashing < 50 or all.VABB.size() < 300:
+		return "VABB has %d obstacle lights, %d flash everywhere (45 m and higher)" % [all.VABB.size(), flashing]
 	return ""

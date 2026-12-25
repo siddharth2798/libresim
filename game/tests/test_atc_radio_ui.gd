@@ -210,6 +210,30 @@ func test_atc_panel_keys() -> String:
 	return err
 
 
+func test_atc_panel_emergency_page_is_one_key_away() -> String:
+	var pk := _panel()
+	var p: Control = pk[0]
+	p._unhandled_key_input(_key(KEY_QUOTELEFT))
+	var normal: Array = p._actions.map(func(a): return a.id)
+	p._input(_key(KEY_E))
+	var ids: Array = p._actions.map(func(a): return a.id)
+	var err := ""
+	if normal.has("mayday") or ids.slice(0, 2) != ["mayday", "pan"] or ids.size() > AtcBox.MAX_ROWS:
+		err = "E shows the emergency calls, the normal list does not have them: %s / %s" % [normal, ids]
+	elif not p._box.rows()[0].text.contains("Declare MAYDAY"):
+		err = "first row: " + p._box.rows()[0].text
+	p._input(_key(KEY_E))
+	if err == "" and p._actions.map(func(a): return a.id) != normal:
+		err = "E goes back to the normal calls"
+	if err == "":
+		p._input(_key(KEY_E))
+		p._input(_key(KEY_1))
+		if p._open or p.session.c.pending() == 0:
+			err = "1 makes the call and closes the radio"
+	_done(p, pk[1])
+	return err
+
+
 func test_atc_panel_stays_out_of_lessons_until_opened() -> String:
 	var keep: String = Session.training
 	var pk := _panel()

@@ -34,7 +34,7 @@ layout(push_constant, std430) uniform Params {
 	float flip_y;       // 1: texel row 0 is the top of the view (GL ndc y up)
 	float rot_px;       // camera turn this frame, in pixels at the image centre
 	float move_px;      // camera travel this frame (m) x focal length (px): divided by distance (m) gives pixels
-	float pad0;
+	float ac_from;      // m: nearer than this is world again (ground between a far camera and the aircraft)
 	float pad1;
 } pc;
 
@@ -72,6 +72,11 @@ vec2 reproject(vec2 uv, float d) {
 	return uv - prev_uv;
 }
 
+// World = everything but the aircraft, which fills the depths ac_from .. near_cut.
+bool is_world(float dist) {
+	return dist > abs(pc.near_cut) || dist < pc.ac_from;
+}
+
 // Pixels of motion this frame for a static object at distance dist (m), capped at what the camera explains.
 vec2 capped_px(vec2 vel, float dist, bool world) {
 	vec2 mpx = vel * pc.size;
@@ -107,10 +112,10 @@ void main() {
 		return;
 	}
 	vec2 vel = pc.use_velocity > 0.5 ? texelFetch(velocity_tex, px, 0).xy : vec2(0.0);
-	if (d <= 0.0 || (dot(vel, vel) == 0.0 && dc > near_cut)) {
+	if (d <= 0.0 || (dot(vel, vel) == 0.0 && is_world(dc))) {
 		vel = reproject(uv, d);
 	}
-	vec2 vpx = capped_px(vel, dc, d > 0.0 && dc > near_cut) * pc.scale;
+	vec2 vpx = capped_px(vel, dc, d > 0.0 && is_world(dc)) * pc.scale;
 	float len = length(vpx);
 	if (len < 0.5) {
 		imageStore(out_img, px, c0);
@@ -132,7 +137,7 @@ void main() {
 		float w = 1.0;
 		if (ds < dc - tol) {  // a nearer sample: only if its own motion covers this pixel
 			vec2 sv = pc.use_velocity > 0.5 && !(rigid_near && ds < near_cut) ? textureLod(velocity_tex, suv, 0.0).xy : vec2(0.0);
-			w = step(abs(t) * len, length(capped_px(sv, ds, ds > near_cut) * pc.scale));
+			w = step(abs(t) * len, length(capped_px(sv, ds, is_world(ds)) * pc.scale));
 		}
 		acc += w * textureLod(color_tex, suv, 0.0);
 		wsum += w;

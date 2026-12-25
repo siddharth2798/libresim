@@ -121,3 +121,14 @@ static func blur_near_param(near_cut_m: float, view: int) -> float:
 ## Pixels nearer than this (m) never get the camera-only reprojection: the aircraft and its cockpit, whichever view.
 static func near_cutoff_m(cam_to_aircraft_m: float, extent_m: float) -> float:
 	return cam_to_aircraft_m + extent_m
+
+
+## Pixels nearer than this (m) are world too: the ground between a far camera and the aircraft. Without it a free camera
+## 1.5 km away took all the ground in front of the aircraft for the aircraft, dropped the cap on its motion and smeared it.
+## depth_m = the aircraft's depth along the view. ALL_WORLD when nothing of it is in front of the camera, or it is so far (20
+## times its size) that its own blur cannot be seen: then every pixel is world.
+const ALL_WORLD := 1e9
+static func aircraft_from_m(depth_m: float, extent_m: float) -> float:
+	if depth_m < -extent_m or depth_m > 20.0 * extent_m:
+		return ALL_WORLD
+	return maxf(depth_m - extent_m, 0.0)

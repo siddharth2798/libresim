@@ -8,6 +8,7 @@ const DT := 1.0 / 30.0
 const AdfGauge := preload("res://ui/gauges/adf_gauge.gd")
 const SwitchRow := preload("res://ui/gauges/switch_row.gd")
 const EngineStrip := preload("res://ui/gauges/engine_strip.gd")
+const TachGauge := preload("res://ui/gauges/tach_gauge.gd")
 
 
 static func _guard(f: Callable) -> String:
@@ -163,4 +164,25 @@ func test_c172_oil_pressure_gauge_has_two_red_lines() -> String:
 		return "oil pressure red lines %s, want [20, 115]" % [oil]
 	if temp != [245.0] or not none.is_empty():
 		return "single red %s (want [245]), no red %s" % [temp, none]
+	return ""
+
+
+## POH Sec 2 markings (FINDINGS.md C172-18, -19). Tachometer green 2,100-2,500 RPM to 5,000 ft, to 2,600 above it and
+## to 2,700 above 10,000 ft, drawn as narrower steps; was one green 2,100-2,700. Fuel flow green 0-12 GPH; was 0-20.
+func test_c172_tach_and_fuel_flow_markings_are_the_book() -> String:
+	var lim := AircraftDef.load_def("c172").section("limits")
+	var arcs: Array = TachGauge.green_arcs(lim.tach)
+	var want := [[2100.0, 2500.0], [2500.0, 2600.0], [2600.0, 2700.0]]
+	if arcs.size() != 3:
+		return "tachometer green arcs %s, want %s" % [arcs, want]
+	for i in 3:
+		if arcs[i][0] != want[i][0] or arcs[i][1] != want[i][1]:
+			return "tachometer green arc %d is %s, want %s" % [i, arcs[i], want[i]]
+		if i > 0 and arcs[i][2] >= arcs[i - 1][2]:
+			return "the altitude steps must be drawn narrower than the arc before: %s" % [arcs]
+	if float(lim.tach.red) != 2700.0:
+		return "red line %s, want 2700" % lim.tach.red
+	var ff: Dictionary = lim.gauges.fuel_flow_gph
+	if float(ff.green[0]) != 0.0 or float(ff.green[1]) != 12.0 or float(ff.max) != 20.0:
+		return "fuel flow green %s scale to %s, want 0-12 on 0-20" % [ff.green, ff.max]
 	return ""

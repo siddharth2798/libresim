@@ -141,6 +141,16 @@ from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.j
   the longest runway's end, 120 m off on the side away from the taxiways; 50 m off under 1200 m): IN-0404, VA1M,
   VAAV, IN-0224, VOSH. Tests: test_aip_lights.gd test_landing_t, tools/test_windsock_fill.py, and the windsock check in
   test_aip_runway_data.gd.
+- **Fixed 2026-12-24 (the Ts without a position)**: all 13 Ts of AD 2.15 now have a site. VOML's position is published after
+  all (AD 2.10, "Landing-T Top", 125727.2N 0745321.8E). VAPO, VOBM, VOGA, VOGO, VOKN, VOSR, VOSH, VILH and VANM (its AD 2.15
+  lists one too, north of RWY 08/26 between TWY S6 and S8) are ESTIMATED: `at` with `est` in tools/ref/aerodromes_aip.json,
+  `est` quoting the AIP's words and saying how they were read. Rule: the side and neighbours the words name (VOGO 340 m
+  south of the runway edge abeam the ATC building, VOSR 518 m from the ARP, VOGA between RWY and TWY A at A3/A4), else
+  beside the windsock (VILH, VOSH); outside the strip (140 m from the centreline), 40 m or more from taxiway centrelines
+  and stands, 10 m from buildings, off the aprons. Weakest: VILH (the sim has no tower position), VOSH (the AIP says only
+  "Available"), VOKN (OSM names no taxiway; which link is A4 is inferred). VILH's T is lit ("No LGT" was replaced by
+  "Lighted" in AMDT 06-2026). VOSH's stands beside its dark runway. Tests: test_aip_runway_data.gd (every T has a site clear
+  of strip, taxiways and stands), test_aip_lights.gd test_obstacle_lights (VOSH), tools/test_aip_obstacles.py.
 
 ## V10. Generated buildings pierce the obstacle surfaces — Minor overall, Noticeable for a few in approach paths
 
@@ -208,6 +218,32 @@ from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.j
 
 - 2026-12-21, second look: still open, now as its own task (needs an AD 2.10 extract in tools/ref, a build step, one merged
   mesh and one light set per airport, and visual checks on every preset).
+- **Fixed 2026-12-24**: tools/aip_obstacles.py writes the committed extract tools/ref/obstacles_aip.json (AIRAC 29-10-2026,
+  3,723 rows at 15 aerodromes; the first count above missed VABB's rows in "FEET"). Trees, natural high points, traffic and
+  small fittings are left out and counted there: the sim grows its own trees and the ground is the DEM's. Step 10
+  (tools/building/aip_tops.py) puts them into the building tiles, so they add no draw calls and have collision: the building
+  under an AIP point takes the published roof, one within 8 m is raised, a missing one of 10 m or more becomes a plain block;
+  masts, pylons, poles, stacks and tanks are built (mast_mesh.py). OSM-tagged heights stay, unless the published roof inside
+  that outline is 10 m or more higher; landmarks and terminals are never changed. Published: position, top, lit, marked.
+  Estimated: block plans (12 to 24 m), mast and pylon widths, a roof under a rod with no roof height (3 m below the top).
+- Sim 10 m or more too low (published top against the highest .col volume within 8 m of the point, 20 m where the AIP gives
+  whole seconds, else the ground; same script before and after):
+
+| | VABB | VAJJ | VANM | VAPO | VAKP | VOGO | VOGA | VOML | VOCI | VOCL | VOKN | VOBM | VOSR | VOSH |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| obstacles | 2883 | 191 | 218 | 12 | 68 | 125 | 5 | 42 | 1 | 18 | 18 | 18 | 48 | 9 |
+| before | 1577 | 85 | 196 | 10 | 48 | 27 | 0 | 14 | 1 | 11 | 17 | 3 | 27 | 9 |
+| after | 134 | 3 | 4 | 1 | 1 | 2 | 0 | 2 | 0 | 0 | 1 | 1 | 1 | 0 |
+
+- Left: rods over 30 m above the drawn roof, podium and tower drawn as one footprint, buildings drawn from building:part or
+  as landmarks, points at a tile's rim, and places where the DEM is off. The worst are three VABB buildings, 132, 116 and
+  99 m too low. 10 m or more too high: VABB 53 before, 30 after.
+- Obstacle lights: data/processed/obstacles.json (tools/building/obstacle_lights.py), only where the AIP says lit: VABB 497,
+  VOCL 32, VANM 19, VAPO 15, VOBM 15, VOKN 15, VOGO 12, VOSH 8, VAJJ 7, VOSR 6, VAKP 5, VOML 5, VOGA 4, VILH 1 (Gompa Hill).
+  The AIP does not say what kind, so the type follows A14 6.2/6.3 by height above the sim ground: steady red below 45 m,
+  flashing red from 45 m, with steady ones between on masts and stacks. world/obstacle_lights.gd adds them to the airport's
+  stop-bar light set. Tests: tools/test_aip_obstacles.py, test_aip_lights.gd test_obstacle_lights,
+  test_aip_runway_data.gd test_obstacle_lights_of_the_aip. Not yet looked at on screen.
 
 ## V12. Trees through the transitional surface — Minor
 
@@ -232,6 +268,17 @@ from that. Since 2026-12-21 the AD 2.14/2.15 facts in tools/ref/aerodromes_aip.j
 - 2026-12-21: the V10 cap now holds generated heights under VILH's approach and transitional surfaces (21 through
   before, 7 one-storey stubs after); the blocks 1.2 km north stand under the inner horizontal only, which is not
   applied. Still open: a source for Leh heights.
+- **Fixed 2026-12-24, on a draft source**: the draft Unified Ladakh Building Bye-Laws 2022 (UT of Ladakh, Housing and Urban
+  Development Department, 27-12-2022, published for objections;
+  https://cdnbbsr.s3waas.gov.in/s395192c98732387165bf8e396c0f2dad2/uploads/2022/12/2022122759.pdf, section 7 tables) limit
+  residential plots to 15 m (G+3), institutions to 15 m, and commercial buildings to 18 m in the core area and for starred
+  hotels. The 2025 draft for rural Ladakh gives G+2 or G+3 by road width
+  (https://egazette.ladakh.gov.in/WriteReadData/2025/1609.pdf). The bye-laws in force for the towns (S.O. 121, 20-02-2026)
+  were not found in full, so their table is not checked. Applied as data: `height_max` with its source in the ladakh card of
+  tools/ref/building_styles.json (apartment, tower, institution 15 m, commercial 18 m), on class-rule heights only; an OSM
+  height or levels tag is never changed. It is a legal limit, not a survey: real heights below it are still the class rule's.
+- Within 8 km of VILH: 446 of 5,168 volumes were 20 m or higher (highest 43 m); now 1 of 5,167 (26.7 m, not a class-rule
+  height). Test: tools/test_building_styles.py test_leh_height_limit_holds_untagged_heights_only.
 
 ## Checked and found correct (part 2)
 

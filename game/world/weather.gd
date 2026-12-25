@@ -12,7 +12,7 @@ extends Node
 ## (world/turbulence.gd; its rotary gusts as environment/gust_pqr, sigma_w as environment/turbulence_sigma), the terrain
 ## (world/terrain_flow.gd: ridge lift / lee sink, lee waves, rotor turbulence), rain-shaft downdrafts and the cloud physics
 ## of world/cloud_physics.gd: thermals, cloud / storm turbulence, storm up- and downdrafts and outflow),
-## environment/ac_precip (rain rate at the aircraft, the same field as the drawn rain), qnh_pa, delta_t.
+## environment/ac_precip (rain rate at the aircraft, the same field as the drawn rain), qnh_pa, delta_t, station_m.
 ## The vertical wind tapers to zero over the last 10 m above the wheels. Holds while paused or replaying (SimHold).
 
 const DEFAULTS := {
@@ -38,6 +38,7 @@ var _gust_target := 0.0
 var _gust_timer := 0.0
 var _mean := Vector3.ZERO
 var _mean_set := false
+var _station_at := Vector2.INF  # where environment/station_m was last worked out
 var _rng := RandomNumberGenerator.new()
 var seeded_key := ""  # non-empty while the gusts and turbulence repeat (seed_noise): a challenge's "same wind every attempt"
 
@@ -147,9 +148,20 @@ func _mean_wind(target: Vector3, dt: float) -> Vector3:
 	return _mean
 
 
+## environment/station_m: the elevation the QNH was measured at (FieldElev.around), worked out again every 100 m of travel.
+func _publish_station() -> void:
+	var p: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)
+	var here := Vector2(p.x, p.y)
+	if Props.has("environment/station_m") and here.distance_squared_to(_station_at) < 10000.0:
+		return
+	_station_at = here
+	Props.set_v("environment/station_m", FieldElev.around(here))
+
+
 func _physics_process(dt: float) -> void:
 	Props.set_v("environment/qnh_pa", Props.get_f("weather/qnh_hpa", 1013.25) * 100.0)
 	Props.set_v("environment/delta_t", Props.get_f("weather/temp_c", 15.0) - 15.0)
+	_publish_station()
 	if SimHold.active():  # paused or replaying: the air holds (wind_ned keeps its last value)
 		return
 	var pos: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)

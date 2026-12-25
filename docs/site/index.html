@@ -475,7 +475,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#a320" data-ac="a320" data-k="a320 airliner start to finish cold start apu engine taxi takeoff landing autopilot ap1 ap2 fcu fma autothrust flight director managed selected mcdu autoland speedbrake"><span class="no">OPS 3</span><span>A320-family</span></a></li>
         <li><a href="#systems" data-k="systems failures electrical fuel hydraulics f9 pitot vacuum apu"><span class="no">OPS 4</span><span>Systems and failures</span></a></li>
         <li><a href="#weather" data-k="weather live metar wind turbulence rain icing night moon sun dawn presets"><span class="no">OPS 5</span><span>Weather, time and night</span></a></li>
-        <li><a href="#navigation" data-k="vor ndb dme gps moving map radar atc radio checklist f2 taxi pushback"><span class="no">OPS 6</span><span>Navigation and radio</span></a></li>
+        <li><a href="#navigation" data-k="vor ndb dme gps moving map radar atc radio checklist f2 taxi pushback mayday emergency squawk traffic"><span class="no">OPS 6</span><span>Navigation and radio</span></a></li>
         <li><a href="#ils" data-k="ils instrument landing system approach localizer glide slope loc g/s appr autoland decision height category ident frequency nav2 runway list"><span class="no">OPS 7</span><span>Flying an ILS approach</span></a></li>
         <li><a href="#route" data-k="route planner waypoints sid star airways nav log fuel plan pln import export edit route"><span class="no">OPS 8</span><span>Route planning</span></a></li>
         <li><a href="#airports" data-k="airports stands taxi pushback jetway jet bridge doors terminals lights floodlights"><span class="no">OPS 9</span><span>Airports and the ground</span></a></li>
@@ -890,7 +890,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <div class="tbl"><table>
   <thead><tr><th>Item</th><th class="num">Value</th><th>Meaning</th></tr></thead>
   <tbody>
-    <tr><td>V<sub>R</sub> / V<sub>X</sub> / V<sub>Y</sub></td><td class="num">55 / 62 / 74 kt</td><td>Rotate, best angle, best rate. The sim climbs about 730 fpm at 74 kt at sea level, steepest near 62 to 68 kt</td></tr>
+    <tr><td>V<sub>R</sub> / V<sub>X</sub> / V<sub>Y</sub></td><td class="num">55 / 62 / 74 kt</td><td>Rotate, best angle, best rate. The sim climbs about 730 fpm at 74 kt at sea level, steepest near 62 to 68 kt, and about 400 fpm at 8,000 ft (lean for maximum rpm above 3,000 ft)</td></tr>
     <tr><td>Stall, clean / full flaps</td><td class="num">48 / 40 KIAS</td><td>As published; the sim's test cards are within a few knots</td></tr>
     <tr><td>V<sub>FE</sub></td><td class="num">110 / 85 kt</td><td>Flaps 10°, then beyond 10°</td></tr>
     <tr><td>V<sub>NO</sub> / V<sub>NE</sub></td><td class="num">129 / 163 kt</td><td>Normal operating, never exceed</td></tr>
@@ -942,7 +942,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <div class="tbl"><table>
   <thead><tr><th>What you see</th><th>What to do</th></tr></thead>
   <tbody>
-    <tr><td>Engine loses power or stops</td><td>Pitch for 68 kt. Fuel selector BOTH (<kbd>Shift</kbd>+<kbd>F</kbd>), mixture rich, magnetos BOTH. If it does not recover, choose a landing area into the wind and fly the approach. A starved engine runs about six seconds on the line and restarts while windmilling if fuel returns. With the engine dead the propeller windmills (about 640 rpm at the 68 kt glide, 1,100 rpm at 100 kt) and adds drag; below about 62 kt it stops. A stopped propeller starts turning again at about 90 kt, and an idling engine in a steep dive can push the propeller past its 2,700 rpm limit, so watch the tachometer</td></tr>
+    <tr><td>Engine loses power or stops</td><td>Pitch for 68 kt. Fuel selector BOTH (<kbd>Shift</kbd>+<kbd>F</kbd>), mixture rich, magnetos BOTH. If it does not recover, choose a landing area into the wind and fly the approach. A starved engine runs about six seconds on the line and restarts while windmilling if fuel returns. With the engine dead the propeller windmills (about 640 rpm at the 68 kt glide, 1,100 rpm at 100 kt) and adds drag; below about 62 kt it stops. A stopped propeller starts turning again at about 90 kt, and an idling engine in a steep dive can push the propeller past its 2,700 rpm limit, so watch the tachometer. Declare MAYDAY with <kbd>`</kbd>: it is the first call in the list</td></tr>
     <tr><td>LOW VOLTS, ammeter discharging</td><td>The alternator has failed or is below about 1,000 RPM. Reduce electrical load, and plan to land soon. Flaps and the turn coordinator need the bus</td></tr>
     <tr><td>Attitude and heading gyros flag and spin down</td><td>Vacuum failure. Fly the electric turn coordinator and the compass, avoid cloud, and use the map for position</td></tr>
     <tr><td>Airspeed does not respond, or altimeter and vertical speed are wrong</td><td>Pitot or static blocked, often by ice. Pitot heat on (<kbd>Ctrl</kbd>+<kbd>H</kbd>). For a blocked static port use the alternate static switch (no default key: bind one on the Controls page). On the alternate source the airspeed reads 2 to 5 kt high and the altimeter 20 to 50 ft high, as the book's table says. Fly pitch and power until the readings agree</td></tr>
@@ -952,7 +952,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 </table></div>
 
 <h3 id="c172-panel">The panel</h3>
-<p>Six-pack, tachometer, engine and fuel cluster, and a wet compass. It is on the 3D panel in the cockpit and a 2D strip outside (<kbd>Tab</kbd>). Click the left or right half of a knob, or use the wheel:</p>
+<p>Six-pack, tachometer, engine and fuel cluster, and a wet compass. It is on the 3D panel in the cockpit and a 2D strip outside (<kbd>Tab</kbd>). The tachometer's green arc ends at 2,500 rpm; two narrower steps after it are the limit above 5,000 ft (2,600) and above 10,000 ft (2,700, the red line). Full throttle in level flight near sea level passes the red line, so throttle back once level. The fuel-flow green ends at 12 gallons an hour: a full-rich take-off burns more. Click the left or right half of a knob, or use the wheel:</p>
 <div class="tbl"><table>
   <thead><tr><th>Instrument</th><th>What the click does</th></tr></thead>
   <tbody>
@@ -1362,9 +1362,30 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>By itself.</strong> Loss of avionics power, touchdown (not in an autoland), 50 ft on an ILS without an autoland, a lost signal in LAND or FLARE, and below 20 kt on an autoland roll-out.</li>
 </ul>
 
+<h3 id="a320-callouts">What the A320 says</h3>
+<p>In the cockpit view the aircraft talks to you, as the real one does. You do not have to switch anything on.</p>
+<table>
+  <thead><tr><th>You hear</th><th>It means</th><th>Do this</th></tr></thead>
+  <tbody>
+    <tr><td>Two thousand five hundred … twenty, ten, five</td><td>Height of the wheels above the ground, in feet</td><td>Start the flare at about thirty</td></tr>
+    <tr><td>Hundred above, minimum</td><td>On an ILS: 100 ft above, then at 200 ft over the runway threshold</td><td>Runway in sight: land. If not: go around</td></tr>
+    <tr><td>Retard</td><td>The thrust levers are not at idle yet; it repeats until they are</td><td>Pull both levers to idle</td></tr>
+    <tr><td>Sink rate</td><td>You are descending too fast for this height</td><td>Descend more gently</td></tr>
+    <tr><td>Terrain; terrain ahead; <strong>pull up</strong></td><td>The ground is coming up at you, or is on your path</td><td>Pull up: stick back, TOGA, wings level</td></tr>
+    <tr><td>Too low, gear / flaps / terrain</td><td>Close to the ground and not set up to land</td><td>Go around, or fix it if you are high enough</td></tr>
+    <tr><td>Don't sink</td><td>You are losing height after take-off</td><td>Raise the nose</td></tr>
+    <tr><td>Glide slope</td><td>You are below the ILS beam</td><td>Climb back to it gently</td></tr>
+    <tr><td>Stall, with a cricket</td><td>The wing is about to stop flying</td><td>Nose down first, then thrust</td></tr>
+    <tr><td>Speed, speed, speed</td><td>Too slow and getting slower</td><td>Add thrust</td></tr>
+    <tr><td>Windshear; windshear ahead</td><td>The wind is taking your lift away, or a storm ahead will. The PFD shows it in red or amber</td><td>TOGA and go around; do not change flaps or gear until clear</td></tr>
+    <tr><td>Pitch, pitch</td><td>The nose is so high that the tail may touch the runway</td><td>Lower the nose a little</td></tr>
+  </tbody>
+</table>
+<p>Tones: a galloping call when the autopilot goes off, three clicks when the approach capability drops, and a steady chord near or away from the altitude on the FCU (<kbd>Ctrl</kbd>+<kbd>M</kbd> stops it). The voice is your computer's own. To have short beeps instead, turn off <strong>Options, Training aids, A320 cockpit callouts</strong>. There are no traffic (TCAS) calls.</p>
+
 <h3 id="a320-ap-limits">What the autopilot does not do</h3>
 <ul>
-  <li><strong>Autoland is simplified.</strong> It needs both autopilots, the ILS, gear down and CONF 3 or FULL. The real aircraft also lands with one autopilot, checks the runway's ILS category and runs many monitors; the sim checks none of these and does not enforce the autoland wind limits (20 kt crosswind, 30 head, 10 tail). The flare shape and heights are the sim's own tuning from a simulator guide, not Airbus data. The autopilot lets go below 20 kt where the real one waits for you. There is no RETARD voice call and no CAT 2 or DH line.</li>
+  <li><strong>Autoland is simplified.</strong> It needs both autopilots, the ILS, gear down and CONF 3 or FULL. The real aircraft also lands with one autopilot, checks the runway's ILS category and runs many monitors; the sim checks none of these and does not enforce the autoland wind limits (20 kt crosswind, 30 head, 10 tail). The flare shape and heights are the sim's own tuning from a simulator guide, not Airbus data. The autopilot lets go below 20 kt where the real one waits for you. There is no CAT 2 or DH line.</li>
   <li><strong>The flight computer is simple.</strong> It flies the published SIDs and STARs of Mumbai and Navi Mumbai and the SIDs of Pune, with their limits. There is no predicted climb and descent path: between limits the aircraft climbs at climb thrust and descends at idle. Managed speed is a schedule: about 250 kt below 10,000 ft, then about 300 kt in a climb or 280 otherwise, never above Mach 0.78, green dot in the approach phase. Where a Mumbai STAR ends in radar vectors the sim flies a "vectors" point (<span class="mono">VABB27V</span>), then the final fix. The final fix and base fix are the sim's own points.</li>
   <li><strong>Not modelled:</strong> EXPED, the automatic knots-to-Mach changeover, thrust lock and the A/THR LIMITED caution, the changed-mode white box, and a master warning light that flashes. Disconnecting autothrust gives no warning.</li>
   <li><strong>Taken from training references, not Airbus text:</strong> the 10 s speed and 45 s heading windows, a second press of LOC or APPR disarming, and the autothrust arming rules. AP2 pressed while AP1 is on keeps both. Pushing ALT with no route engages a managed climb or descent anyway.</li>
@@ -1461,7 +1482,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Rain</strong> falls below the cloud tops, beads on the windshield and darkens the ground. Wheels throw spray from a wet runway, and heavy rain lengthens a braked stop to about 1.8 times the dry distance. Below a rain setting of 0.3 it falls only as showers under the biggest clouds. Outside views show light, thin streaks, and no heat shimmer behind the engines while it rains; raindrops on the camera lens are an option in Graphics, off by default.</li>
   <li><strong>Sea.</strong> Glassy in calm air, rougher with more whitecaps as the wind and gusts rise, building and easing over about a minute. Sheltered backwaters and rivers stay calmer.</li>
   <li>QNH and temperature change the density altitude. The altimeter starts at the QNH you chose. The temperature setting is the sea-level value; the air at a high airport is cooler by about 2 °C per 1,000 ft.</li>
-  <li>The <strong>cloud base</strong> on the Set up page and in the presets is the height above your departure airport, as a weather report gives it: Monsoon's 1,200 ft deck is 1,200 ft above Pune or Leh too. The <kbd>F10</kbd> slider in flight sets the base above sea level.</li>
+  <li>The <strong>cloud base</strong> on the Set up page and in the presets is the height above your departure airport, as a weather report gives it: Monsoon's 1,200 ft deck is 1,200 ft above Pune or Leh too. The <kbd>F10</kbd> slider in flight is the height above the departure airport too.</li>
+  <li>The altimeter has the real <strong>temperature error</strong>. On the ground, set to the QNH, it reads the airport's elevation. In the air it reads too high when it is colder than standard and too low when it is warmer, by about 4 % of your height above the airport for every 10 °C. At Leh in winter you are lower than it says, so leave more room over the hills.</li>
 </ul>
 
 <h3 id="weather-ice">Icing</h3>
@@ -1505,6 +1527,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>Press <kbd>`</kbd> or click the bar at the top left. The bar shows COM1, who would answer, and the suggested next call. The list holds at most four plain calls. <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>Enter</kbd> or <kbd>1</kbd>–<kbd>4</kbd> sends, <kbd>A</kbd> says again, <kbd>H</kbd> shows the last 30 transmissions, <kbd>V</kbd> switches the voice. The controller's words arrive as a card.</p>
 <ul>
   <li><strong>Radio assist</strong> (on by default) tunes COM1 when you call and suggests the next call. Off, you tune COM1 yourself, nothing is suggested, and the list offers <em>Tune COM1</em> when you are on the wrong frequency.</li>
+  <li><strong>Emergency:</strong> press <kbd>`</kbd>, then <kbd>E</kbd> for MAYDAY, PAN PAN and the emergency transponder codes. After an engine failure or a fire, "Declare MAYDAY" is the first call in the list. The tower gives you a runway and priority.</li>
+  <li><strong>Other aircraft:</strong> light aircraft fly the circuit at small and medium airports. The tower may tell you to hold short, line up and wait, or continue approach as number two. If the runway is still occupied when you are low, it sends you around. Turn them off in <strong>Options, Radio / ATC, Circuit traffic</strong>.</li>
   <li>Airports with no published frequency answer on any COM1 frequency. Small fields have no ATC, so your calls are blind. A dead COM1 sends nothing.</li>
   <li>Taking off or landing without a clearance draws one note per flight. It never stops you.</li>
   <li>In a lesson the controller says nothing unless you call, and the bar is hidden.</li>
@@ -1763,7 +1787,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Simple system.</strong> 3-light bars every 60 m with one crossbar at 300 m. Elsewhere, without AIP data, a runway of 1,200 m or more gets one out to 420 m, an ILS end a CAT I system.</li>
   <li><strong>Centreline lights</strong> every 15 or 30 m, as published; some runways have none (Kolhapur, Belagavi, Solapur). On an instrument runway the last 600 m of edge lights are amber. Pune's stopways have red lights along their edges.</li>
   <li><strong>PAPI.</strong> Two white and two red lights on the published slope (3°, Mumbai 32 3.26°), visible by day, on the published side: left at most runways, right at Mumbai 09, Pune and Goa (Mopa) 28, both sides at Goa (Dabolim). At Mumbai it stands where the AIP says, and the aiming-point bars are painted level with it. After the decision height, use it to hold the same path.</li>
-  <li><strong>Beacon and landing T.</strong> The airport beacon flashes white and green at the published rate (white only at Solapur; Juhu has none). Kochi, Calicut and Kolhapur show a white landing T, lit at night. The windsocks at Kochi, Goa and Mopa are floodlit.</li>
+  <li><strong>Beacon and landing T.</strong> The airport beacon flashes white and green at the published rate (white only at Solapur; Juhu has none). Thirteen airports show a white landing T, the ones whose AIP lists one; it is lit at night where the AIP says so. At nine of them the exact place is an estimate. The windsocks at Kochi, Goa and Mopa are floodlit.</li>
+  <li><strong>Obstacle lights.</strong> Tall buildings, masts and chimneys that the AIP lists as lit carry red lights at night: steady on lower ones, flashing from 45 m up. Mumbai has the most. Masts, power pylons and chimneys near the airports stand where the AIP puts them, and they are solid.</li>
 </ul>
 
 <h3 id="ils-atc">ATC and the route planner</h3>
@@ -2035,8 +2060,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Display and units</td><td>UI size: Auto, or 100, 125, 150 or 200 percent of the system scale. The 3D view always stays full resolution. <strong>Reduce motion</strong> makes menus appear at once, without fades</td></tr>
     <tr><td>Screen layout</td><td>Your own arrangement for outside views (below), and <strong>Flight data</strong>: a small pill (the default), the full strip, or off (<kbd>H</kbd> cycles them in flight)</td></tr>
     <tr><td>Flight controls</td><td>Yoke keys, smoothing, auto-coordination (<a href="#controls-feel">Control feel</a>)</td></tr>
-    <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
-    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card; the opening story and tour again</td></tr>
+    <tr><td>Radio / ATC</td><td>Call sign, <strong>radio assist</strong> (on by default), <strong>Circuit traffic</strong> (on by default), <strong>Auto-tune ILS</strong> (off by default; the airliner always auto-tunes), ATC voice</td></tr>
+    <tr><td>Training aids</td><td>Callouts (<kbd>K</kbd>) and "Speak them", and lesson <strong>Coaching</strong>: subtitles (the default) or the full card; the opening story and tour again; the A320's own callouts, spoken or as beeps</td></tr>
     <tr><td>Scenery</td><td>Download or remove the regions of a packaged game (<a href="#install-scenery">The scenery</a>)</td></tr>
     <tr><td>Internet</td><td>Internet access, word of new versions, and <strong>Check now</strong> (below)</td></tr>
   </tbody>
@@ -2053,7 +2078,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li>The Mac app, the Linux folder and the AppImage replace themselves, if you may write to the folder they are in. On a Mac, move the app to Applications first. A Flatpak updates through Flatpak, and a game started with <code>run.sh</code> tells you the two commands.</li>
   <li>Switching <strong>Allow internet access</strong> off also blocks live weather.</li>
 </ul>
-<p><strong>Voice</strong> ("Speak them" and "ATC voice", both off by default) uses the speech synthesiser already on your computer. On Linux install <code>speech-dispatcher</code> and a voice such as <code>espeak-ng</code>, then restart. Windows and macOS use their built-in voices. With no voice found it stays silent and says so.</p>
+<p><strong>Voice</strong> ("Speak them" and "ATC voice", both off by default, and "Speak the A320 callouts", on by default) uses the speech synthesiser already on your computer. On Linux install <code>speech-dispatcher</code> and a voice such as <code>espeak-ng</code>, then restart. Windows and macOS use their built-in voices. With no voice found it stays silent and says so.</p>
 
 <h3 id="settings-layout">Screen layout</h3>
 <p>A small picture of the screen has a box for each instrument group, the mini-map and the flight-data bar. Drag a box to move it; drag its corner, or turn the wheel over it, to resize. The switches beside it show or hide each one. Choose the aircraft you are editing at the top. Reset puts everything back. Your layout is the <strong>Custom</strong> entry when you press <kbd>Tab</kbd> in flight, and changing it selects Custom for you. The flight-data bar keeps its place in every layout.</p>
@@ -2145,7 +2170,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3>Where are my files?</h3>
 <p>In the Godot user folder: <code>last_flight.json</code>, key and joystick bindings, <code>options.cfg</code>, <code>audio.cfg</code>, <code>graphics.cfg</code>, <code>saves/</code> and <code>liveries/</code>, and in a packaged game the <code>scenery/</code>. On Linux, <code>~/.local/share/godot/app_userdata/libresim/</code>.</p>
 <h3>What is not in the sim yet?</h3>
-<p>A Cessna autopilot, spoken ATC with real radio sounds, other traffic in the circuit, and parts of the airliner: predicted climb and descent paths (VNAV), EXPED, the automatic knots-to-Mach changeover, and the finer points of the autoland (one-autopilot landings, CAT 2, decision heights and monitors). Instrument approaches other than the ILS (VOR, NDB, RNAV) and approach charts are not in the sim either. Airliner limits: <a href="#a320-ap-limits">OPS 3</a>.</p>
+<p>A Cessna autopilot, spoken ATC with real radio sounds, airliner traffic at the large airports, and parts of the airliner: predicted climb and descent paths (VNAV), EXPED, the automatic knots-to-Mach changeover, and the finer points of the autoland (one-autopilot landings, CAT 2, decision heights and monitors). Instrument approaches other than the ILS (VOR, NDB, RNAV) and approach charts are not in the sim either. Airliner limits: <a href="#a320-ap-limits">OPS 3</a>.</p>
 </section>
 
 <p class="part-head">Part REF · Look-up</p>
