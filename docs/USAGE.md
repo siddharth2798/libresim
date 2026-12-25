@@ -140,7 +140,7 @@ This takes about 40 minutes and can be resumed. It downloads about 1.1 GB of hei
 
 ### Loader films
 
-The short films on the loading screen (118 MB) are not in git. `run.sh` downloads them from a GitHub release, checks their hash and unpacks them into `game/ui/loader/`. They are optional: without them the loading screen is a dark backdrop with a spinner. `LOADER_FILMS=0 ./run.sh` skips them.
+The short films on the loading screen (199 MB) are not in git. `run.sh` downloads them from a GitHub release, checks their hash and unpacks them into `game/ui/loader/`. They are optional: without them the loading screen is a dark backdrop with a spinner. `LOADER_FILMS=0 ./run.sh` skips them.
 
 By hand: download the URL in `tools/loader_films.env` and unzip it into `game/`. Every frame also needs a `.import` file containing `[remap]`, an empty line and `importer="keep"`. Without it Godot imports each frame as a lossless texture, 484 MB in all.
 
