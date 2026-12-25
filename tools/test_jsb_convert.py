@@ -98,6 +98,9 @@ def test_a320():
     assert tab["layers"] == [0.0, 18.0, 22.0, 27.0] and all(v == 0.0 for lay in tab["data"] for row, al in zip(lay, tab["rows"]) if al <= 8.0 for v in row), \
         "no CLmax boost at or below the approach alphas"
     assert max(v for lay in tab["data"] for row in lay for v in row) > 0.3, "a boost near the peak"
+    aero = json.loads((c.ROOT / "game" / "aircraft" / "a320" / "aero.json").read_text())
+    ours = next(f for f in aero["axes"]["LIFT"] if f["name"] == "aero/coefficient/CLmaxfix")["f"]["args"][3]["table"]["data"]
+    assert ours == tab["data"], "the shipped CLmaxfix table is the one the converter makes (SPECS clmax)"
 
 
 if __name__ == "__main__":

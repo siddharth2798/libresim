@@ -198,6 +198,10 @@ func _memo() -> Array:
 		m.append(["PARK BRK", "green"])
 	if Props.get_b("apu/running"):
 		m.append(["APU AVAIL", "green"])
+	if Props.get_b("hyd/rat_out"):
+		m.append(["RAT OUT", "green"])
+	if Props.get_b("systems/electrical/emer_gen_on"):
+		m.append(["EMER GEN", "green"])
 	var anti_ice: bool = Props.get_b("controls/anti_ice/wing") or Props.get_b("controls/anti_ice/eng_1") or Props.get_b("controls/anti_ice/eng_2")
 	if Props.get_b("icing/ice_detected"):  # systems/icing.gd: amber until an anti-ice is on
 		m.append(["ICE DETECTED", "green" if anti_ice else "amber"])

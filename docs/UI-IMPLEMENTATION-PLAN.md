@@ -1,6 +1,8 @@
 # Start-screen rework
 
-Goal: build the chosen design (`docs/ui-rework/final/`, local and gitignored; rules in its `BRIEF.md` and `README.md`) in the game, keeping every function in [USAGE.md](USAGE.md). Status: U0–U8 done.
+Status: built (U0–U8), then replaced. The step-by-step setup described here gave way to the map setup of [UI-PLAN-C.md](UI-PLAN-C.md), which removed `start_flow.gd`, `flow_rail.gd`, `flow_chips.gd` and `status_dot.gd`. Current behaviour: USAGE "Start screen".
+
+Goal: build the chosen design (`docs/ui-rework/final/`, local and gitignored; rules in its `BRIEF.md` and `README.md`) in the game, keeping every function in [USAGE.md](USAGE.md).
 
 ## 1. The design
 

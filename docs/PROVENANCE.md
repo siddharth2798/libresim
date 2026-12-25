@@ -2,6 +2,8 @@
 
 Audit date 2026-10-13, repository at commit `d4641ce` plus the working tree. Read-only audit of the code, using scripts and reading the upstream sources. Scripts and downloaded upstream files were kept outside the repository.
 
+The counts and file names below are from that date. The A320 and the Caravan are not in them, and some files have moved since: `c172_aero.json` is now `aero.json`, `c172_config.json` is `config.json`, and `aircraft_audio.gd` is in `game/aircraft/common/`. Current credits: [CREDITS.md](../CREDITS.md) and [LICENSING.md](LICENSING.md).
+
 ## Verdict
 
 **libresim is not a fork of FlightGear, and it is not a fork or port of JSBSim.** It is a separate program, written in GDScript on the Godot engine. It contains no FlightGear or JSBSim source code (no C++, no Nasal, no SimGear, no shared git history).
@@ -170,7 +172,7 @@ Not determined:
 
 ## Suggested README paragraph
 
-> libresim is not a fork of FlightGear and contains no FlightGear or JSBSim source code. It is a separate simulator written in GDScript on the Godot engine, with its own flight-dynamics integrator, engine, systems, instruments, radios, ATC and world streaming. It does reuse FlightGear-project work as data and assets: the c172p 3D model, cockpit, textures and sounds (GPL-2.0-or-later, by the c172p team) and four fgdata airport models (GPL-2.0), plus JSBSim's c172p aerodynamic, mass and propeller data (LGPL-2.1), which libresim converts to JSON and retunes. By file size most of the repository is those assets; by lines of code essentially none of it is. See [CREDITS.md](CREDITS.md), [docs/PROVENANCE.md](docs/PROVENANCE.md) and [docs/LICENSING.md](docs/LICENSING.md).
+> libresim is not a fork of FlightGear and contains no FlightGear or JSBSim source code. It is a separate simulator written in GDScript on the Godot engine, with its own flight-dynamics integrator, engine, systems, instruments, radios, ATC and world streaming. It does reuse FlightGear-project work as data and assets: the c172p 3D model, cockpit, textures and sounds (GPL-2.0-or-later, by the c172p team) and four fgdata airport models (GPL-2.0), plus JSBSim's c172p aerodynamic, mass and propeller data (LGPL-2.1), which libresim converts to JSON and retunes. By file size most of the repository is those assets; by lines of code essentially none of it is. See [CREDITS.md](../CREDITS.md), [docs/PROVENANCE.md](PROVENANCE.md) and [docs/LICENSING.md](LICENSING.md).
 
 ## Procedural scenery
 

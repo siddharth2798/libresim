@@ -1,6 +1,8 @@
 # Challenges plan (tier 1)
 
-**Status (2026-12-05):** the engine (sections 2.1–2.7) and the four challenges are built. Challenges are the home screen's third mode. Docs are in docs/USAGE.md "Challenges"; tests are `tests/test_challenges.gd` and `test_challenges_page.gd`. Changes from this plan, found by flying each challenge with the scripted pilot (`tests/landing_probe.tscn -- --challenge=ID`):
+**Status:** built. There are six challenges (table below); the sixth, `valley_leh`, came with the Ladakh region. Current behaviour: USAGE "Challenges" and "Challenge data". Tests: `tests/test_challenges.gd`, `test_challenges_page.gd` and the other `test_challenge_*.gd` (not the names planned in section 5). Since 2026-12-18 a broken rule gives part marks instead of no score.
+
+The dated notes below record changes from this plan, found by flying each challenge with the scripted pilot (`tests/landing_probe.tscn -- --challenge=ID`). Aircraft lists in them are as of their dates:
 - **Spot landing** uses VAJJ **08**: a 3° approach to 26 hits a building about 250 m short of the threshold.
 - **Short field** uses IN-0259 **18**: a ridge about 1.5 km short of 36 brings a 3° path down to 99 ft above the ground.
 - **Gear failure ends a challenge.** Any landing-gear failure (for example a side-load fold) ends it "not completed". Before this, a landing that folded both main gears still scored 535.
@@ -19,15 +21,16 @@
 - **Derived, scaled, shared data (2026-12-07, section 3b):** the challenge data says the scenario in real terms (wind as head / cross components, a target density altitude) and `training/challenge_resolve.gd` works out the rest from the sim's own sources (wind direction from the runway heading, `temp_c` from the density altitude, card texts from the resolved setup), expresses speeds and the stop line against the aircraft's `performance` block (Vso, Vref, book landing distance), shares abort rules and grade bands by id and validates everything at load. Motivated by the Aamby card that said 5,100 ft while its setup gave 4,504 ft. A golden test freezes the five C172 challenges (`tests/test_challenge_golden.gd`): the resolved values equal the old file except the listed fixes (`temp_c` / `qnh_hpa` are now always stated, never inherited from the pilot's Free-flight setup; the Aamby card's field elevation is 2,280 ft, was 2,260).
 - Still open: section 4 (fixed weather seed), step 4 (tuning the bands by flying), step 5 (looking at the marks in every graphics form).
 
-Four scored challenges for the C172, built on the Training lesson engine. Each sets a hard situation, gives one goal, turns off the coaching and scores the result out of 1,000 against your personal best.
+Scored challenges on the Training lesson engine (the first plan had four, for the C172). Each sets a hard situation, gives one goal, turns off the coaching and scores the result out of 1,000 against your personal best.
 
 | id | Challenge | Where | Aircraft | Tests |
 |---|---|---|---|---|
-| `xwind_pune` | Crosswind at Pune | VAPO 28 | Cessna 172, A320 | crosswind landing technique |
+| `xwind_pune` | Crosswind at Pune | VAPO 28 | Cessna 172, Caravan, A320 | crosswind landing technique |
 | `ils_mumbai_night` | Monsoon ILS into Mumbai at night | VABB 27 | A320 only | instrument approach in rain and low cloud |
-| `spot_juhu` | Spot landing | VAJJ 26 | Cessna 172 only | landing on a chosen point |
-| `short_konkan` | Short field at a Konkan strip | IN-0259 36 | Cessna 172 only | short-field approach and stopping |
-| `strip_aamby` | Mountain strip at Aamby Valley | VAAV 32 | Cessna 172, A320 (light) | thin air (density altitude about 5,100 ft), a gusty approach with sink in the lee, landing short and stopping (added 2026-12-06, section 3.5) |
+| `spot_juhu` | Spot landing | VAJJ 08 | Cessna 172, Caravan | landing on a chosen point |
+| `short_konkan` | Short field at a Konkan strip | IN-0259 18 | Cessna 172, Caravan | short-field approach and stopping |
+| `strip_aamby` | Mountain strip at Aamby Valley | VAAV 32 | Cessna 172, Caravan, A320 (light) | thin air (density altitude about 5,100 ft), a gusty approach with sink in the lee, landing short and stopping (added 2026-12-06, section 3.5) |
+| `valley_leh` | Down the Indus valley into Leh | VILH 07 | Cessna 172, Caravan, A320 | a curved valley approach and a landing in thin air |
 
 Out of scope here: failures in challenges (not needed by these four; `Session.begin_lesson` clears `setup.failures`, [session.gd:133](../game/core/session.gd)), gates and courses, landing at another airport, ghosts and online leaderboards (tiers 2 and 3).
 

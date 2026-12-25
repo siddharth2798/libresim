@@ -27,7 +27,7 @@ static func node(cls: GDScript, d: AircraftDef) -> Node:
 const NEUTRAL := {
 	"engines/1/ff": 0.0, "engines/2/ff": 0.0, "apu/ff_kgs": 0.0, "apu/running": false, "ground/gpu_connected": false,
 	"systems/electrical/ac1_on": true, "systems/electrical/ac2_on": true, "systems/electrical/gen1_on": true,
-	"systems/electrical/gen2_on": true, "systems/electrical/emer": false, "systems/hydraulics/flaps_ok": true,
+	"systems/electrical/gen2_on": true, "systems/electrical/emer": false, "systems/electrical/emer_gen_on": false, "hyd/rat_out": false, "systems/hydraulics/flaps_ok": true,
 	"hyd/low_g": false, "hyd/low_b": false, "hyd/low_y": false, "fuel/low_left": false, "fuel/low_right": false,
 	"controls/parking_brake": false, "controls/autobrake": 0, "controls/spoilers_armed": false, "controls/throttle_1": 0.0,
 	"controls/throttle_2": 0.0, "controls/speedbrake": 0.0, "controls/engine_master_1": false, "controls/engine_master_2": false,

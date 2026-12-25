@@ -7,6 +7,7 @@ Local desktop C172 flight sim, Mumbai–Pune region, Godot 4 (Mobile renderer), 
 - World frame: local ENU metres, origin 18.75N 73.40E. Data projection = local TM centred there (tools/common.py WORLD_PROJ), so projected metres == ENU. Render = Vector3(e-ox, up, -(n-oy)) via FloatingOrigin autoload (shifts every 5 km).
 - FDM at fixed 120 Hz in _physics_process; rendering interpolates. All sim state lives in the property tree (e.g. /fdm/ias_mps, /systems/electrical/bus_volts); modules talk only via properties.
 - Aircraft behaviour is data (game/aircraft/<id>/*.json, read through AircraftDef), not code.
+- Buildings near an airport look local. For every new airport or region, find out from photos and articles how the towns round it build (walls, roofs, colours, verandahs or upper rooms, heights) and check which look its tiles get (`tools/ref/building_styles.json`, first matching card). Keep an existing look only if it really fits; otherwise add a card, with its colours in `game/world/building_looks.json`: data, not code. Say what is an estimate, and take height limits only from a published source. Add the airport to `tools/test_building_styles.py`. How it works: docs/BUILDINGS-PLAN.md "Regional looks".
 - Heavy data work = Python in tools/, run locally. Never read files in data/ into context.
 
 ## Layout

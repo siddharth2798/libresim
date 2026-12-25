@@ -121,7 +121,7 @@ SPECS = {
         "clmax": {
             "alpha_on_deg": 8.0,
             "detents": {
-                "0": {"slat": 0.0, "flap": 0.0, "shift_deg": 2.0, "clmax_k": 1.195},
+                "0": {"slat": 0.0, "flap": 0.0, "shift_deg": 2.0, "clmax_k": 1.12},
                 "1": {"slat": 18.0, "flap": 0.0, "shift_deg": 3.5, "clmax_k": 1.365},
                 "1+F": {"slat": 18.0, "flap": 10.0, "shift_deg": 3.5, "clmax_k": 1.42},
                 "2": {"slat": 22.0, "flap": 15.0, "shift_deg": 3.5, "clmax_k": 1.425},

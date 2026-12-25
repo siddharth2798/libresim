@@ -2,8 +2,8 @@
 
 The generic city (`tools/10_buildings.py`) extrudes OSM footprints into plain boxes. That is
 fine for houses, but the passenger terminals are what a pilot recognises an airport by. So
-the terminals at Mumbai (VABB), Pune (VAPO), Kochi (VOCI) and Kannur (VOKN) are built as separate
-landmark models. Each one starts from its real OSM footprint and adds a hand-written
+the terminals at Mumbai (VABB), Pune (VAPO), Kochi (VOCI), Kannur (VOKN) and Navi Mumbai (VANM), and with a
+generic recipe Dabolim (VOGO), Mopa (VOGA), Mangaluru (VOML) and Shivamogga (VOSH), are separate landmark models. Each one starts from its real OSM footprint and adds a hand-written
 "recipe" based on published photos and architects' descriptions. Every airport's real terminals are
 recorded in a researched data set, `tools/ref/terminals_reference.json` (§6), which drives the
 heights and colours of the reference-driven recipes and of the generic terminal boxes elsewhere.
@@ -15,7 +15,7 @@ heights and colours of the reference-driven recipes and of the generic terminal 
 | Extract | `tools/15_terminals.py` | OSM → `data/processed/terminals/<ICAO>.json` |
 | Model | `tools/16_terminal_models.py` | `<ICAO>.json` → `<ICAO>.glb`, `<ICAO>_model.json`, `landmarks.json` |
 | Recipes | `tools/terminal/styles.py` | one function per airport (`RECIPES = {VABB, VAPO, VOCI}`) |
-| Reference recipes | `tools/terminal/styles_ref.py` | recipes whose heights / colours come from the reference data (`VOKN`) |
+| Reference recipes | `tools/terminal/styles_ref.py` | recipes whose heights / colours come from the reference data (`VOKN`, `VANM`, and `generic` for `VOGO`, `VOGA`, `VOML`, `VOSH`) |
 | Reference data | `tools/ref/terminals_reference.json` + `tools/terminal/ref.py` | researched facts per ICAO / terminal (§6) |
 | Geometry | `tools/terminal/geom.py` | walls, caps, slabs, hip roofs with gablets, vaults, columns, boxes |
 | Writer | `tools/glb_writer.py` | minimal glTF 2.0 binary: one mesh, one primitive per material |
@@ -107,7 +107,7 @@ material name and keeps the base colour. `glb_writer.py` writes one primitive pe
 
 Any name it does not recognise falls back to kind 1. Every kind fades its fine detail
 out between 600 and 2,200 m and blends into the global haze (`fog_color`,
-`haze_density`). `terminal_geom.vault()` writes plain `glass` end walls (default mullion
+`haze_density`). `vault()` in `terminal/geom.py` writes plain `glass` end walls (default mullion
 1.6 m). The VOKN hall and the generic curved roofs (VOGO) use `vault()`.
 
 ## 3. Per airport
@@ -219,7 +219,7 @@ metal (double-skin aluminium) roofs. The 30 m ATC tower is a separate building.
 
 **Height:** OSM tags the terminal (and every roof part) `height=30`, the published height of the ATC tower, so it is ignored. No published terminal height exists; photos (jet bridges and vehicles for scale) give eaves of about 14 m and gable ridges of 24–28 m.
 
-How it is modelled (`terminal_styles_ref.vokn`, values from the reference entry):
+How it is modelled (`vokn` in `terminal/styles_ref.py`, values from the reference entry):
 - **Body:** glass to 60 % of the 14 m eaves (`glass_share`), blue-grey cladding above, flat white roof.
 - **Hall:** the band of the canopy bays, 60 % of the way back toward the apron, walls to 16 m and a
   vault rising to about 22 m.
@@ -291,8 +291,7 @@ Heights are **low confidence** (photo estimates); the plan and roof form are fro
 
 ## 6. Reference data set (`tools/ref/terminals_reference.json`)
 
-A researched record of the real passenger terminals of every airport in `data/processed/airports.json`
-(18 ICAOs; the heliports have none). Per ICAO: what the field really is (`icao_note`) and whether it has a
+A researched record of the real passenger terminals of 18 airports (Leh is not among them). Per ICAO: what the field really is (`icao_note`) and whether it has a
 passenger terminal. Per terminal: `name`, `osm` (the OSM ids of its footprint, which link the entry to
 `terminals/<ICAO>.json`), `status`, `opened` / `expanded`, `roof_top_m`, `eaves_m`, `storeys`, `plan_shape`,
 `length_m` / `width_m` / `footprint_m2` / `floor_area_m2`, `roof_form`, roof / facade / glass colours as
@@ -323,7 +322,7 @@ storeys × 4.5 m + 1 m; `rgb(t, key, default)`.
   marks them as roof type 2 and gives the walls their own vertex ring carrying the reference cladding colour
   (`facade_colour_hex`, else light grey), the glazing share (`glass_share`, else 0.5) and the glass tone
   (`glass_hex` luminance); the roof keeps `roof_colour_hex` (else the imagery colour as the city shades it)
-  and gets no stairwell box or water tank (`terminal_ref.facade_look`). `world/building_terminal.gdshaderinc`
+  and gets no stairwell box or water tank (`facade_look` in `terminal/ref.py`). `world/building_terminal.gdshaderinc`
   draws a curtain wall: plinth, one tall glazed band with 1.5 m mullions and 4.5 m transoms, a fascia under
   the roof edge and piers every 18 m (less glass = deeper fascia, wider piers, spandrels per storey), a
   standing-seam roof; no storey windows, balconies or shopfronts. At night the glazed hall glows evenly

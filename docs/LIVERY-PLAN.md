@@ -2,11 +2,9 @@
 
 Goal: the pilot picks colours for the main areas of the aircraft and adds a few small images (a logo on the fin, a badge on the fuselage), sees a live 3D preview on the start screen, saves it as a named preset, and flies with it. Everything is local; nothing the pilot adds enters the repository.
 
-Update 2026-12-24: pictures can cover a whole side or fin, twelve ready-made designs, the A320's wings and tailplane are a region, the Caravan has a side picture (docs/USAGE.md "Aircraft data: livery").
+Status: L0 to L5 and the wing registration (§10) are built, for all three aircraft. Current behaviour: USAGE "Aircraft data: livery". Added on 2026-12-24: pictures over a whole side or fin, twelve ready-made designs, the A320's wings and tailplane as a region, a side picture for the Caravan.
 
-Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A320 masks and the docs are in. The wing-underside registration (§10) is done. The turntable preview is windowed only; headless shows a note.
-
-## 1. What the models give us
+## 1. What the models give us (before the work)
 
 - **No paint layer exists.** All paint is baked into atlases with ambient occlusion and dirt in the albedo. Materials have no mask, emissive or ORM map; the glb has no UV2 or vertex colours. No `Decal` or `albedo_color` is used on the aircraft.
 - **C172** (`game/aircraft/c172/models/`): three 2048 px atlases (`exterior_fuselage`, `_wing`, `_tail`). White base with blue and grey stripes; blue is saturated, so a colour threshold (b - r > 40) gives a clean mask. The fuselage atlas is shared with tyres, propeller and struts, so a plain tint is wrong. The fin carries a baked "Cessna" logo and "SKYHAWK".
@@ -20,7 +18,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 
 **Recolour keeps the shading.** For a region with colour C: `out = lerp(orig, C * (luma(orig) / luma_base), mask)`, where `luma_base` is the region's mean luminance under the mask (stored with the mask). Baked AO, panel lines and dirt survive. Stripes, tyres, propeller, glass and the registration box are outside every mask.
 
-**Offline masks.** `tools/37_livery_masks.py` writes one 8-bit grey PNG per region per atlas (`game/aircraft/<id>/livery/*.png`) from colour thresholds (C172) and from the arrays in `tools/35_a320_textures.py` (A320), with soft edges. Hand-authored masks from the Blender UV layout would be cleaner at the edges but cost far more; review each mask visually.
+**Offline masks.** `tools/37_livery_masks.py` (C172, colour thresholds) and `tools/25_a320_livery_masks.py` (A320, by where each triangle sits) write one 8-bit grey PNG per region per atlas (`game/aircraft/<id>/livery/*.png`), with soft edges. Hand-authored masks from the Blender UV layout would be cleaner at the edges but cost far more; review each mask visually.
 
 **One compositor for preview and flight.** A one-shot GPU pass (SubViewport + shader, as `render_glyphs` draws text) takes the atlas, region masks, colours and sticker images and returns one `Image`. Registration text is stamped on the result, mipmaps are generated, and the `ImageTexture` is cached under `aircraft|TEXT|livery-hash`. `Image.blend_rect_mask` places stickers.
 
@@ -37,7 +35,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 ```
 (As built, a region has `masks: [{atlas, mask, luma}]` instead of one `atlas` / `mask` / `luma`; see §6.)
 
-- Regions: C172 fuselage, stripe 1, stripe 2, wings and tail; A320 fuselage, fin and rudder, engines, cheat line. A320 wings are not offered.
+- Regions: C172 fuselage, stripe 1, stripe 2, wings and tail; A320 fuselage, fin, cheat line, engines, wings and tailplane (the last since 2026-12-24).
 - Stickers are fixed slots (2 per aircraft to start: fuselage side pair, fin), each with scale, offset and mirror sliders. Free placement is a later option.
 - `Session.setup.livery` is `{<aircraft id>: {colors: {region: "#rrggbb"}, stickers: {slot: {image, scale, dx, dy}}}}`, small enough for `last_flight.json`. A missing entry is the factory livery.
 - On disk (never in `res://`): `user://liveries/<aircraft>/<preset>.json` and `user://liveries/images/<sha1>.png`.
@@ -51,7 +49,7 @@ Status: L0 to L5 done. Colours, the Livery step, sticker slots, presets, the A32
 | `aircraft/common/livery_store.gd` | presets and images in `user://liveries/`, import and validation of pictures |
 | `ui/menu/livery_page.gd` (+ `livery_regions.gd`) | the start-screen step |
 | `ui/menu/livery_preview.gd` | SubViewport with the exterior glb, drag to turn, debounced live update |
-| `tools/37_livery_masks.py` | masks per aircraft, written next to the textures |
+| `tools/37_livery_masks.py`, `tools/25_a320_livery_masks.py` | masks of the C172 and the A320 |
 
 `RegistrationPaint.texture/apply` runs inside the compositor's pipeline (base atlas, then livery, then registration, over every atlas of the aircraft). Its public behaviour and tests stay.
 
@@ -69,7 +67,7 @@ Picture import: PNG, JPG or WebP from the native file dialog, at most 4 MB, deco
 | L1 | flight integration (one pass with registration), cache key, `Session.setup.livery`, `--livery` for probes | the C172 flies in a chosen colour with the right tail number, parked and in flight. **Done** |
 | L2 | Livery step: preview, colours, presets, Reset | menu tests plus a screenshot; preset round trip |
 | L3 | stickers and picture import | a picture lands in its slot box, mirrored on the right side |
-| L4 | A320: masks from `tools/24`, engine atlas, fin and cheat line | both aircraft pass the same tests |
+| L4 | A320: masks from `tools/25`, engine atlas, fin and cheat line | both aircraft pass the same tests |
 | L5 | docs (`USAGE.md`, `SOURCE.md` change log for derived masks), README images, backup scripts include `liveries/`, e2e | full suite and e2e green |
 
 L0 to L2 give the colour builder; L3 and L4 can be reordered.
@@ -90,9 +88,9 @@ Details and how to run: `docs/USAGE.md` "Aircraft data: livery".
 - Tests: `test_livery.gd`, `test_livery_struts.gd`, `test_paint_pipeline.gd`, `test_livery_session.gd`, `test_registration.gd`. Probes: `tests/debug_livery.tscn` (GPU result equals the CPU rule within 0.5 level), `tests/debug_livery_flight.tscn` (real flight scene, parked and `--air`). The probe window must be in front on macOS.
 
 ### Open
-- Not checked: whether F11 quick-saves and replays carry `Session.setup.livery`.
+- Saved flights carry the livery (`core/situation.gd`). Not checked for replays.
 - The baked grey tip of the pin stripe near the door glows slightly with dark colours.
-- The nose leg stays silver. The A320 tailplane stays the factory white, with the wings.
+- The nose leg stays silver.
 
 ## 7. Tests (planned)
 
@@ -111,7 +109,7 @@ Pure logic in headless suites: defaults and validation; the cache hash changes w
 1. One livery per aircraft type (`Session.setup.livery` is keyed by aircraft id).
 2. Fixed sticker slots (2 per aircraft to start), each with scale, offset and mirror; no free placement.
 3. Presets stay on the machine (`user://liveries/`); no export or import file.
-4. A320 wings stay unpainted (top and bottom share UV space).
+4. A320 wings stay unpainted (top and bottom share UV space). Changed on 2026-12-24: wings and tailplane are one region.
 5. The registration on the wing is replaced when the call sign changes (§10).
 
 ## 10. Registration on the wing (done, independent of the livery)
