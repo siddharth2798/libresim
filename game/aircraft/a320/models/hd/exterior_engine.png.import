@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjhfx6ddpeig4"
+path="res://.godot/imported/exterior_engine.png-316b0d7da2a32b45a416bf4432c9b4ab.image"
+
+[deps]
+
+source_file="res://aircraft/a320/models/hd/exterior_engine.png"
+dest_files=["res://.godot/imported/exterior_engine.png-316b0d7da2a32b45a416bf4432c9b4ab.image"]
+
+[params]
+

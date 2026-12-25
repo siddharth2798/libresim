@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Panel-line and rivet normal maps from the A320 albedo atlases.
+"""Panel-line and rivet normal maps from an A320 albedo atlas.
 
-Reads exterior_fuselage.png and exterior_engine.png (not modified). Writes
-exterior_panels.png and exterior_engine_panels.png at the same pixel size.
+Reads exterior_engine.png (not modified) and writes exterior_engine_panels.png at the
+same pixel size. The fuselage's relief is made by tools/a320_paint_hd.py from its own
+drawing of the joints, with panels_to_normal() from here.
 Luminance minus a small blur keeps only thin marks: dark lines become shallow
 grooves, compact rivet dots become small bumps, and large regions whose blur
 is also dark (windows, the blue fin, registration boxes) stay flat.
@@ -19,7 +20,6 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ROOT / "game/aircraft/a320/models"
 PAIRS = (
-    ("exterior_fuselage.png", "exterior_panels.png"),
     ("exterior_engine.png", "exterior_engine_panels.png"),
 )
 # Residual darker than this, on paint the blur still calls light, is a thin mark.
@@ -45,21 +45,22 @@ def main() -> None:
     return None
 
 
-def panels_to_normal(rgb: np.ndarray) -> np.ndarray:
+def panels_to_normal(rgb: np.ndarray, k: int = 1) -> np.ndarray:
+    """k: how many times larger than the normal sheet of the game; marks keep their width on the aircraft and their slope."""
     lum = 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]
-    radius = 2.2 if lum.shape[0] >= 3000 else 1.8
+    radius = (2.2 if lum.shape[0] // k >= 3000 else 1.8) * k
     blur = _blur(lum, radius)
     # Subtract the blur: broad shapes cancel, a few-pixel mark remains.
     dark = np.clip(blur - lum, 0.0, None)
     dark[blur < BLUR_DARK] = 0.0
     dark[dark < DARK_EPS] = 0.0
     thin = dark > 0.0
-    rivet = _rivets(thin)
+    rivet = _rivets(thin, k)
     height = np.full(lum.shape, 0.5, dtype=np.float32)
     height -= np.clip(dark * 0.22, 0.0, GROOVE)
     height[rivet] = 0.5
     height[rivet] += np.clip(dark[rivet] * 0.16, 0.0, BUMP)
-    return _normals(_smooth(height), STRENGTH)
+    return _normals(_smooth(height), STRENGTH * k)
 
 
 def _blur(lum: np.ndarray, radius: float) -> np.ndarray:
@@ -82,11 +83,11 @@ def _window_sum(mask: np.ndarray, radius: int) -> np.ndarray:
             - ii[y1[:, None], x0[None, :]] + ii[y0[:, None], x0[None, :]])
 
 
-def _rivets(thin: np.ndarray) -> np.ndarray:
+def _rivets(thin: np.ndarray, k: int = 1) -> np.ndarray:
     """Compact dark dots, not strokes. A line still has marks several pixels away."""
-    near = _window_sum(thin, 2)
-    far = _window_sum(thin, 6)
-    return thin & (near >= 2) & (near <= 18) & ((far - near) <= 3)
+    near = _window_sum(thin, 2 * k)
+    far = _window_sum(thin, 6 * k)
+    return thin & (near >= 2 * k * k) & (near <= 18 * k * k) & ((far - near) <= 3 * k * k)
 
 
 def _smooth(height: np.ndarray) -> np.ndarray:

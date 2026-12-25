@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjkd0ihnr83cn"
+path="res://.godot/imported/exterior_fuselage_8k.png-82fd20943d9f933c82673d37e6952a46.image"
+
+[deps]
+
+source_file="res://aircraft/a320/models/exterior_fuselage_8k.png"
+dest_files=["res://.godot/imported/exterior_fuselage_8k.png-82fd20943d9f933c82673d37e6952a46.image"]
+
+[params]
+

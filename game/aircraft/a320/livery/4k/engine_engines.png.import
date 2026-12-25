@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bstuyc1ong6s2"
+path="res://.godot/imported/engine_engines.png-7a52c867f3911e224dc73cc7343c1a05.image"
+
+[deps]
+
+source_file="res://aircraft/a320/livery/4k/engine_engines.png"
+dest_files=["res://.godot/imported/engine_engines.png-7a52c867f3911e224dc73cc7343c1a05.image"]
+
+[params]
+

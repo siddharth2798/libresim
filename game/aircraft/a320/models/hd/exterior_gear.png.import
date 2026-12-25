@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bj47moclaune"
+path="res://.godot/imported/exterior_gear.png-d5c6982630647477b02178cd439e1893.image"
+
+[deps]
+
+source_file="res://aircraft/a320/models/hd/exterior_gear.png"
+dest_files=["res://.godot/imported/exterior_gear.png-d5c6982630647477b02178cd439e1893.image"]
+
+[params]
+

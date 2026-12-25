@@ -45,6 +45,9 @@ const DEFAULTS := {
 	"captain_pack": "",  # offer of the Thrustmaster Captain Pack profile (core/captain_detect.gd): "" ask | "applied" | "declined"
 	"volumetric_fog": true,  # High+, Forward+ only: shafts, rain curtains, mist (world/volumetric_fog.gd)
 	"edge_smoothing": "Auto",  # screen-space AA when neither TAA nor FSR2 runs (core/screen_aa.gd); Auto = the preset's (SMAA)
+	"aircraft_textures": "Auto",  # airliner paint: size of the pictures; Auto = the preset's (aircraft/common/paint_hd.gd)
+	"aircraft_detail": "Normal",  # airliner paint: gloss differences and rivets (aircraft/common/finish_detail.gd)
+	"aircraft_wear": "Light",  # airliner paint: dirt, soot and worn edges
 	"internet": "",  # "Let libresim use the internet?" (core/internet.gd): "" not asked yet | "on" | "off"
 	"update_check": true,  # with internet on: look for a new version once a day (core/update/updates.gd)
 	"flight_log": true,  # write a compact log of each flight to user://flightlogs (core/flight_logger.gd); --no-flightlog turns it off for a run
@@ -57,6 +60,9 @@ const CHOICES := {
 	"control_smoothing": ["off", "light", "strong"],
 	"ui_scale": ["Auto", "100%", "125%", "150%", "200%"],
 	"edge_smoothing": ["Auto", "SMAA", "FXAA", "Off"],
+	"aircraft_textures": ["Auto", "Standard", "High", "8K"],
+	"aircraft_detail": ["Off", "Subtle", "Normal", "Strong"],
+	"aircraft_wear": ["Clean", "Light", "Used", "Heavy"],
 	"flight_data_style": ["Pill", "Strip", "Off"],
 	"coaching_style": ["Subtitles", "Card"],
 }

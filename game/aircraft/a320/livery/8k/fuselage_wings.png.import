@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bletaokig7ha7"
+path="res://.godot/imported/fuselage_wings.png-ff4f1499057dc7bd143a4715d017c1d7.image"
+
+[deps]
+
+source_file="res://aircraft/a320/livery/8k/fuselage_wings.png"
+dest_files=["res://.godot/imported/fuselage_wings.png-ff4f1499057dc7bd143a4715d017c1d7.image"]
+
+[params]
+

@@ -58,7 +58,7 @@ static func crop(iw: int, ih: int, region_aspect: float, l: Dictionary, far: boo
 
 ## The nodes that draw the layers into a sheet of `size` px: for each of eight small offsets and then in place, wipe the
 ## footprint and draw every layer, so the bleed past the island edges holds the same finished art. [] when nothing can be drawn.
-static func nodes(host: Node, def: AircraftDef, lv: Dictionary, atlas_id: String, size: Vector2i, list: Array) -> Array:
+static func nodes(host: Node, def: AircraftDef, lv: Dictionary, atlas_id: String, size: Vector2i, list: Array, scale := 1.0) -> Array:
 	var view: Dictionary = lv.view
 	var sides: Array = await LiveryView.sides(host, def, view, atlas_id, def.dir + "/" + str(lv.atlases[atlas_id]))
 	var meshes := [_mesh(sides[0], size), _mesh(sides[1], size)] if sides.size() == 2 else [null, null]
@@ -77,7 +77,7 @@ static func nodes(host: Node, def: AircraftDef, lv: Dictionary, atlas_id: String
 	wipe.shader = WIPE
 	draws = [[meshes[0], wipe, null], [meshes[1], wipe, null]].filter(func(d): return d[0] != null) + draws
 	for i in 9:
-		var off := Vector2.ZERO if i == 8 else Vector2.from_angle(i * TAU / 8.0) * BLEED
+		var off := Vector2.ZERO if i == 8 else Vector2.from_angle(i * TAU / 8.0) * BLEED * scale
 		var group := Node2D.new()
 		group.position = off
 		for d in draws:

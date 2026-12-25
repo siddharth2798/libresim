@@ -26,6 +26,7 @@ static func assign(root: Node, path: String, tex: Texture2D) -> void:
 		if m.mesh == null:
 			continue
 		for i in m.mesh.get_surface_count():
+			FinishDetail.repaint_sign(m.get_surface_override_material(i), path, tex)
 			var over := m.get_surface_override_material(i) as BaseMaterial3D
 			if over != null and str(over.get_meta("livery_atlas", "")) == path:
 				over.albedo_texture = tex

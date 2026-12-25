@@ -104,6 +104,8 @@ func _build_glb(path: String) -> void:
 		var finish := MaterialFinish.new()
 		add_child(finish)
 		finish.follow(inst, _cg, def)  # cabin-window glow and the fuselage stain; roughness is stamped inside apply()
+		FinishDetail.small_parts(inst)
+		FinishMaps.follow(self, inst)
 		var probe := SkinProbe.make(inst, self, _s)  # the panels lie on the measured skin
 		var doors: PackedScene = ScenePreload.scene(def.path("door_model")) if def.has_file("door_model") else null  # modelled passenger doors
 		for door in CabinDoorPanel.make_all(def.section("ground"), _cg, _s, probe, doors):  # every door painted on the skin

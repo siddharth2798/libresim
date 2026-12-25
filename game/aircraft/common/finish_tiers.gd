@@ -4,7 +4,7 @@ extends RefCounted
 ##   0 Low     plain paint: no clearcoat, no weathering pass (one draw of the fuselage, not two)
 ##   1 Medium  soft clearcoat, leading-edge dirt and exhaust soot (the weathering next pass)
 ##   2 High+   glossy clearcoat that mirrors the sky at grazing angles, like fresh airliner paint
-## The roughness / metal map (tools/a320_rough_metal.py), the panel normals and the AO are bound on every tier: they are
+## The roughness / metal map (tools/a320_surface_maps.py), the panel normals and the AO are bound on every tier: they are
 ## texture reads, not passes. Paint is toned to a real white (TINT, about 0.88 albedo) so a low sun under AgX does not
 ## clip it to a flat white shape.
 

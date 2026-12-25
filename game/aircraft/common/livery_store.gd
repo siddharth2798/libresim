@@ -2,11 +2,11 @@ class_name LiveryStore
 extends RefCounted
 ## Presets and imported pictures, on this computer only (user://liveries/). A preset is one aircraft's
 ## setup entry ({colors, stickers}). A picture is re-encoded as PNG (metadata dropped), long side at
-## most 2048 px (a picture can cover a whole side), and stored by the sha1 of those bytes so the same picture is one file.
+## most 4096 px (a picture can cover a whole side), and stored by the sha1 of those bytes so the same picture is one file.
 
 
 const MAX_BYTES := 20 * 1024 * 1024  # a phone photo is 3 to 12 MB
-const LONG_SIDE := 2048
+const LONG_SIDE := 4096
 const EXTS := ["png", "jpg", "jpeg", "webp"]
 const KEEP := 3  # decoded pictures kept: a slider moves the same picture many times a second
 

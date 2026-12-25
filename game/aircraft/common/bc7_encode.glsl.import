@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://c7uc2gewe5f01"
+path="res://.godot/imported/bc7_encode.glsl-5a26e7a5b8a68d1df60a78f491e02564.res"
+
+[deps]
+
+source_file="res://aircraft/common/bc7_encode.glsl"
+dest_files=["res://.godot/imported/bc7_encode.glsl-5a26e7a5b8a68d1df60a78f491e02564.res"]
+
+[params]
+

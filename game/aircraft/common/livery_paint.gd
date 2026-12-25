@@ -15,15 +15,21 @@ const ABORTED := &"livery_aborted"  # host meta: it left the tree during a pass
 ## without mipmaps. null = "use the original": factory livery, no region on this atlas, a mask missing or of another size, or the
 ## renderer gives no pixels (headless). Awaits one drawn frame.
 ## `layers` is art over whole regions (LiveryArt.layers); `wipes` the baked markings it covers ([{rect, axis}]): they are wiped
+## (`hd`: an entry of PaintHd.offers, the big sheet and its masks instead; the wipes stay in pixels of the normal one)
 ## from the atlas and from the masks first, so the art runs through where the old registration was.
-static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Texture2D, colors: Dictionary, layers := [], wipes := []) -> Image:
+static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Texture2D, colors: Dictionary, layers := [], wipes := [], hd := {}) -> Image:
 	var lv := Livery.of(def)
 	if atlas == null or lv.regions.is_empty() or (Livery.is_identity(lv, colors) and layers.is_empty()):
 		return null
 	var regs := Livery.regions_on(lv, atlas_id)
 	if regs.is_empty() or not is_instance_valid(host) or not host.is_inside_tree() or host.has_meta(ABORTED):
 		return null
-	var src := atlas.get_image()
+	var big: Array = [] if hd.is_empty() else await PaintHd.fetch(host, hd, regs.map(func(r): return hd.masks + str(r.mask).get_file()))
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return null
+	var src: Image = atlas.get_image() if hd.is_empty() else big[0]
+	if not hd.is_empty():
+		wipes = wipes.map(func(w): return {"rect": PaintHd.times(w.rect, hd.scale), "axis": w.axis})
 	if src == null or src.is_empty():
 		return null
 	if src.is_compressed():
@@ -39,7 +45,7 @@ static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Textu
 		var tex: Texture2D = black
 		var col := Vector3.ZERO
 		if i < regs.size():
-			var m := mask_image(def, regs[i].mask)
+			var m := mask_image(def, regs[i].mask) if hd.is_empty() else big[i + 1] as Image
 			if m == null or m.get_size() != src.get_size():
 				push_warning("LiveryPaint: mask %s is missing or not the size of the atlas" % regs[i].mask)
 				return null
@@ -53,7 +59,7 @@ static func compose(host: Node, def: AircraftDef, atlas_id: String, atlas: Textu
 	mat.set_shader_parameter("lumas", lumas)
 	var sheet: SubViewport = null
 	if not layers.is_empty():
-		var nodes: Array = await LiveryArt.nodes(host, def, lv, atlas_id, src.get_size(), layers)
+		var nodes: Array = await LiveryArt.nodes(host, def, lv, atlas_id, src.get_size(), layers, float(hd.get("scale", 1)))
 		if not nodes.is_empty() and is_instance_valid(host) and host.is_inside_tree():
 			sheet = await _frame(host, nodes, src.get_size())
 		if sheet != null:
@@ -74,11 +80,14 @@ static func _wipe(img: Image, wipes: Array) -> void:
 
 ## A region mask as an 8-bit grey image (R8), loaded through the resource loader (so it also works in an export); null if missing.
 static func mask_image(def: AircraftDef, rel: String) -> Image:
-	var p: String = def.dir + "/" + rel
+	return _grey(def.dir + "/" + rel)
+
+
+static func _grey(p: String) -> Image:
 	if not ResourceLoader.exists(p):
 		return null
-	var t := load(p) as Texture2D
-	var img := t.get_image() if t != null else null
+	var r := load(p)
+	var img: Image = r.get_image() if r is Texture2D else (r.duplicate() if r is Image else null)
 	if img == null or img.is_empty():
 		return null
 	if img.is_compressed():

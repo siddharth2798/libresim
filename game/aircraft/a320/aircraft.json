@@ -94,11 +94,12 @@
   "atlases": [
    {"id": "fuselage", "texture": "models/exterior_fuselage.png"},
    {"id": "engine", "texture": "models/exterior_engine.png"}],
+  "hd": [{"atlas": "engine", "level": "High", "texture": "models/hd/exterior_engine.png", "masks": "livery/4k/", "scale": 2}, {"atlas": "fuselage", "level": "8K", "texture": "models/exterior_fuselage_8k.png", "masks": "livery/8k/", "scale": 2}],
   "regions": [
    {"key": "body", "label": "Fuselage paint", "under_art": true, "default": [0.957, 0.957, 0.957], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_body.png", "luma": 0.936}]},
-   {"key": "fin", "label": "Fin", "under_art": true, "default": [0.09, 0.173, 0.365], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_fin.png", "luma": 0.171}]},
+   {"key": "fin", "label": "Fin", "under_art": true, "default": [0.09, 0.173, 0.365], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_fin.png", "luma": 0.172}]},
    {"key": "cheat", "label": "Cheat line", "under_art": true, "default": [0.259, 0.322, 0.408], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_cheat.png", "luma": 0.314}]},
-   {"key": "wings", "label": "Wings and tailplane", "default": [0.902, 0.902, 0.902], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_wings.png", "luma": 0.908}]},
+   {"key": "wings", "label": "Wings and tailplane", "default": [0.902, 0.902, 0.902], "masks": [{"atlas": "fuselage", "mask": "livery/fuselage_wings.png", "luma": 0.909}]},
    {"key": "engines", "label": "Engines", "default": [1.0, 1.0, 1.0], "masks": [{"atlas": "engine", "mask": "livery/engine_engines.png", "luma": 0.976}]}],
   "stickers": [
    {"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [880, 434, 480, 106], "mirror_box": [880, 1245, 480, 106], "mirror_turn": 180},
@@ -1149,8 +1150,8 @@
    {"pos": [-3.965, 0.0, -2.51], "color": "red", "size": 1.6, "range": 4.0, "bulb": 0.07, "omni_off": [0, -0.3, 0]}
   ],
   "strobe": [
-   {"pos": [2.33, -17.09, 0.67], "color": "strobe", "size": 1.6, "range": 9.0, "bulb": 0.05, "omni_off": [0.8, 0.5, 0]},
-   {"pos": [2.33, 17.09, 0.67], "color": "strobe", "size": 1.6, "range": 9.0, "bulb": 0.05, "omni_off": [-0.8, 0.5, 0]},
+   {"pos": [2.33, -17.26, 0.54], "color": "strobe", "size": 1.6, "range": 9.0, "bulb": 0.05, "omni_off": [0.8, 0.5, 0]},
+   {"pos": [2.33, 17.26, 0.54], "color": "strobe", "size": 1.6, "range": 9.0, "bulb": 0.05, "omni_off": [-0.8, 0.5, 0]},
    {"pos": [18.6, 0.0, 1.2], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.05, "omni_off": [0, 0.5, 0.4]}
   ],
   "lamps": [
@@ -1162,8 +1163,8 @@
    {"switch": "rwy_turnoff", "parent": "gear_nose", "gear": true, "pos": [-13.52, 0.27, -2.84], "energy": 10, "range": 250, "angle": 24, "beam": 10, "tilt": 8, "yaw": 55, "bulb": 0.035},
    {"switch": "logo", "skin": true, "parent": "stabilizer", "pos": [15.2, -3.0, 1.1], "aim": [0.8, 3.0, 3.1], "energy": 25, "range": 14, "angle": 35, "beam": 0, "bulb": 0.05, "size": 0.8},
    {"switch": "logo", "skin": true, "parent": "stabilizer", "pos": [15.2, 3.0, 1.1], "aim": [0.8, -3.0, 3.1], "energy": 25, "range": 14, "angle": 35, "beam": 0, "bulb": 0.05, "size": 0.8},
-   {"switch": "wing", "skin": true, "pos": [-9.5, -1.95, 0.3], "aim": [5.5, -6.1, -1.3], "energy": 12, "range": 26, "angle": 22, "beam": 0, "bulb": 0.05, "size": 0.8},
-   {"switch": "wing", "skin": true, "pos": [-9.5, 1.95, 0.3], "aim": [5.5, 6.1, -1.3], "energy": 12, "range": 26, "angle": 22, "beam": 0, "bulb": 0.05, "size": 0.8}
+   {"switch": "wing", "skin": true, "pos": [-10.0, -1.98, -0.2], "aim": [5.5, -6.1, -1.3], "energy": 12, "range": 26, "angle": 22, "beam": 0, "bulb": 0.05, "size": 0.8},
+   {"switch": "wing", "skin": true, "pos": [-10.0, 1.98, -0.2], "aim": [5.5, 6.1, -1.3], "energy": 12, "range": 26, "angle": 22, "beam": 0, "bulb": 0.05, "size": 0.8}
   ]
  },
  "touchdown": {
@@ -1271,14 +1272,14 @@
   "door_h_m": 1.85,
   "door_w_m": 0.9,
   "door_axis_z_m": 0.9,
-  "_doors_doc": "Every door that opens (aircraft/common/cabin_door_panel.gd, world/cabin_door.gd). x_m: door centre, structural x (aft +); side -1 left / +1 right; sill_z_m / h_m: bottom and height (vertical); w_m: width. Passenger doors measured on the painted outlines of models/exterior.glb (orthographic side views, 2026-11); L1 = cg_to_door_m / door_y_m. The glb paints no cargo doors: CF / CA follow the usual A320 layout (lower right, ahead of and behind the wing fairing, 1.82 m wide, hinged at the top) and are approximate.",
+  "_doors_doc": "Every door that opens (aircraft/common/cabin_door_panel.gd, world/cabin_door.gd). x_m: door centre, structural x (aft +); side -1 left / +1 right; sill_z_m / h_m: bottom and height (vertical); w_m: width. Passenger doors measured on the painted outlines of models/exterior.glb (orthographic side views, 2026-11); L1 = cg_to_door_m / door_y_m. CF / CA: 8.16 and 22.69 m aft of the nose and 1.82 m wide (Airbus airport planning manual), hinged at the top. All six openings are cut into models/exterior.glb (tools/blender/a320_hires/doors.py) and must match it (tests/test_a320_exterior_detail.gd).",
   "doors": [
    {"id": "L1", "label": "Door L1 (front left)", "kind": "passenger", "x_m": -13.78, "side": -1, "sill_z_m": -0.58, "w_m": 0.9, "h_m": 1.85},
    {"id": "R1", "label": "Door R1 (front right)", "kind": "passenger", "x_m": -13.76, "side": 1, "sill_z_m": -0.58, "w_m": 0.9, "h_m": 1.85},
    {"id": "L2", "label": "Door L2 (rear left)", "kind": "passenger", "x_m": 10.85, "side": -1, "sill_z_m": -0.5, "w_m": 0.9, "h_m": 1.85},
    {"id": "R2", "label": "Door R2 (rear right)", "kind": "passenger", "x_m": 10.87, "side": 1, "sill_z_m": -0.5, "w_m": 0.9, "h_m": 1.85},
-   {"id": "CF", "label": "Forward cargo door", "kind": "cargo", "x_m": -10.0, "side": 1, "sill_z_m": -1.5, "w_m": 1.82, "h_m": 0.8},
-   {"id": "CA", "label": "Aft cargo door", "kind": "cargo", "x_m": 6.0, "side": 1, "sill_z_m": -1.5, "w_m": 1.82, "h_m": 0.8}
+   {"id": "CF", "label": "Forward cargo door", "kind": "cargo", "x_m": -10.637, "side": 1, "sill_z_m": -2.15, "w_m": 1.82, "h_m": 1.508},
+   {"id": "CA", "label": "Aft cargo door", "kind": "cargo", "x_m": 3.88, "side": 1, "sill_z_m": -2.15, "w_m": 1.82, "h_m": 1.508}
   ],
   "nose_gear_m": 11.1,
   "taxi_half_m": 22.0,
@@ -1300,12 +1301,12 @@
   "wing": {"outline": [[3.4, 1.9], [-4.3, 17.9], [-5.9, 17.9], [-3.4, 6.3], [-3.2, 1.9]], "low_m": [2.3, 4.3]},
   "tailplane": {"outline": [[-15.5, 0.6], [-19.3, 6.2], [-20.7, 6.2], [-19.6, 0.6]], "low_m": [4.6, 5.0]},
   "engines": [
-   {"at": [3.0, -5.63], "length_m": 4.6, "radius_m": 1.15, "intake_m": 3.0, "exhaust_m": 6.0},
-   {"at": [3.0, 5.63], "length_m": 4.6, "radius_m": 1.15, "intake_m": 3.0, "exhaust_m": 6.0}
+   {"at": [3.0, -5.755], "length_m": 4.6, "radius_m": 1.15, "intake_m": 3.0, "exhaust_m": 6.0},
+   {"at": [3.0, 5.755], "length_m": 4.6, "radius_m": 1.15, "intake_m": 3.0, "exhaust_m": 6.0}
   ],
   "gpu": [13.2, 1.0],
   "refuel": [-0.8, 8.9],
-  "cargo": [[6.8, 2.0], [-8.6, 2.0]],
+  "cargo": [[8.16, 2.0], [-6.36, 2.0]],
   "doors": [[11.3, -1.95], [-14.6, -1.95]]
  },
  "icing": {
@@ -1321,11 +1322,11 @@
   "bleed_engine": 0.02
  },
  "exhausts": {
-  "_doc": "Heat shimmer behind the nozzles (world/postfx/heat_shimmer.gd). Model frame of models/*_pivots.json (x aft, y right, z up from the VRP): the fan faces are at x -6.67, y +-5.63, z -2.27, the core nozzle about 4.3 m aft of them.",
+  "_doc": "Heat shimmer behind the nozzles (world/postfx/heat_shimmer.gd). Model frame of models/*_pivots.json (x aft, y right, z up from the VRP): the fan faces are at x -6.67, y +-5.755, z -2.26, the core nozzle about 4.3 m aft of them.",
   "strength": 1.0,
   "list": [
-   {"pos": [-2.4, -5.63, -2.35], "dir": [1.0, 0.0, 0.02], "radius": 0.75, "kind": "jet", "engine": 1},
-   {"pos": [-2.4, 5.63, -2.35], "dir": [1.0, 0.0, 0.02], "radius": 0.75, "kind": "jet", "engine": 2}
+   {"pos": [-2.4, -5.755, -2.34], "dir": [1.0, 0.0, 0.02], "radius": 0.75, "kind": "jet", "engine": 1},
+   {"pos": [-2.4, 5.755, -2.34], "dir": [1.0, 0.0, 0.02], "radius": 0.75, "kind": "jet", "engine": 2}
   ]
  },
  "payload": {
