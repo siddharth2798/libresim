@@ -6,10 +6,12 @@ extends Display
 ## controls/fcu/{spd_kt, alt_ft, hdg_deg, spd_managed, hdg_managed}, ap/{ap1, ap2, athr, fd,
 ## fd_pitch_rad, fd_roll_rad (commanded attitude)}, ap/fma/{thrust, vertical, lateral, approach, misc}
 ## (strings, "\n" separates lines), avionics/nav{2,1}/* for the ILS (pfd_ils.gd: scales, ident, frequency, DME),
+## fcs/law_id: the law's limit marks and trim message (pfd_law.gd),
 ## gpws/{windshear, windshear_red}: WINDSHEAR or W/S AHEAD over the attitude (aircraft/common/callout_feed.gd).
 
 const Z := Rect2(104, 62, 352, 318)
 const AP_OFF := "AP OFF"
+const ROLL_R := 140.0  # px, radius of the roll scale
 const PX_DEG := 7.0  # pitch ladder px per degree
 const FMA_COLORS := {"green": GREEN, "cyan": CYAN, "white": WHITE, "amber": AMBER, "red": RED}  # AfFma.color names
 var _c := Z.get_center()
@@ -28,6 +30,8 @@ func _paint() -> void:
 		_ladder(pitch, roll)
 		_flight_director(pitch, roll)
 	_roll_scale(roll, ok)
+	if ok:
+		PfdLaw.limits(self, Z, _c, ROLL_R, PX_DEG, pitch, roll)
 	PfdIls.draw(self, Z)
 	_symbol()
 	PfdTapes.speed(self)
@@ -35,8 +39,9 @@ func _paint() -> void:
 	PfdTapes.vertical_speed(self)
 	PfdTapes.heading(self)
 	_fma()
+	PfdLaw.fma_message(self)
 	var ra := Props.get_f("instruments/pfd/ra_ft", -1.0)
-	if ra >= 0.0 and Props.get_b("instruments/pfd/valid", true):
+	if ra >= 0.0:  # the radio altimeter does not need the air data
 		txt(_c + Vector2(0, 118), "%d" % (roundi(ra) if ra < 50.0 else roundi(ra / 10.0) * 10), 24, AMBER if ra < 400.0 else GREEN, 0)
 	var shear := str(Props.get_v("gpws/windshear", ""))
 	if shear != "":
@@ -80,7 +85,7 @@ func _ladder(pitch: float, roll: float) -> void:
 
 
 func _roll_scale(roll: float, ok: bool) -> void:
-	var r := 140.0
+	var r := ROLL_R
 	for b in [-45, -30, -20, -10, 0, 10, 20, 30, 45]:
 		var a := deg_to_rad(b)
 		var len := 14.0 if b in [-45, -30, 0, 30, 45] else 8.0

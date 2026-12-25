@@ -42,8 +42,9 @@ func _law(f: FDM) -> FbwLaw:
 
 
 func _reset_props() -> void:
-	for k in ["failures/adr", "failures/adirs", "failures/elac", "failures/hyd_g", "failures/hyd_b", "failures/hyd_y", "failures/fac", "ap/cmd/active"]:
+	for k in ["failures/adr", "failures/adr_1", "failures/adr_2", "failures/adr_3", "failures/adirs", "failures/elac", "failures/hyd_G", "failures/hyd_B", "failures/hyd_Y", "failures/fac", "ap/cmd/active"]:
 		Props.set_v(k, false)
+	Props.set_v("fcs/law_id", 0)  # the autoflight reads it: leave no degraded law behind
 	Props.set_v("fcs/law_force", -1)
 	Props.set_v("ap/cmd/nz_g", 0.0)
 	Props.set_v("ap/cmd/roll_rate_dps", 0.0)

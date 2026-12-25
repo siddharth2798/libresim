@@ -8,7 +8,7 @@ extends RefCounted
 ## Reads fdm/{agl_m, wheel_depth_m, vs_mps, cas_mps, groundspeed_mps, track_rad, roll_rad, pitch_rad, alpha_rad, wow, gear_pos, flap_lever,
 ##   position_enu, stall_warning}, fcs/{stall_warning, alpha_prot_deg, alpha_floor}, controls/throttle[_n], engines/<n>/reverser,
 ##   ap/{ap1, ap2, athr_active, disconnect_warning, fma/vertical, fma/approach}, controls/fcu/alt_ft, controls/ewd/master_ack,
-##   avionics/nav<n>/{kind, valid, gs_valid, gs_raw, cdi_raw, threshold_m}, instruments/pfd/alt_ft, environment/wind_ned.
+##   avionics/nav<n>/{kind, valid, gs_valid, gs_raw, cdi_raw, threshold_m}, instruments/pfd/alt_ft, failures/adr_*, environment/wind_ned.
 
 const IDLE_LEVER := 0.03
 const TOGA_LEVER := 0.95
@@ -30,6 +30,7 @@ var altitude := AltitudeAlert.new()
 var arbiter := VoiceArbiter.new()
 
 var _slow := 0.0
+var _alt_ft := 0.0  # last good indicated altitude
 var _ahead := TerrainAhead.CLEAR
 var _radar := Windshear.CLEAR
 var _field_nm := INF
@@ -98,9 +99,11 @@ func _inputs() -> Dictionary:
 		var lever := Props.get_f(own if Props.has(own) else "controls/throttle")
 		hi = maxf(hi, lever)
 		idle = idle and (lever <= IDLE_LEVER or Props.get_f("engines/%d/reverser" % (n + 1)) > 0.05)
+	if AirDataSource.ok():  # all three lost: the PFD altitude reads 0, which is no loss of height. Hold the last good one
+		_alt_ft = Props.get_f("instruments/pfd/alt_ft", Altimetry.shown_ft())
 	var i := {
 		"ra": Units.m_to_ft(maxf(Props.get_f("fdm/agl_m") - Props.get_f("fdm/wheel_depth_m"), 0.0)),
-		"alt": Props.get_f("instruments/pfd/alt_ft", Altimetry.shown_ft()),
+		"alt": _alt_ft,
 		"vs": Units.mps_to_fpm(Props.get_f("fdm/vs_mps")), "cas": Units.mps_to_kt(Props.get_f("fdm/cas_mps")),
 		"kt": Units.mps_to_kt(Props.get_f("fdm/groundspeed_mps")), "wow": Props.get_b("fdm/wow"),
 		"gear": (gear.min() if gear is Array and not gear.is_empty() else float(gear)) > 0.98,

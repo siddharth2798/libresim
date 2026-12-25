@@ -2,7 +2,7 @@ class_name Adirs
 extends Node
 ## Air data inertial reference system of an airliner: the attitude and heading source of the PFD / ND,
 ## separate from the C172's vacuum gyros (gyro_instruments.gd) and perfect unless failed.
-## In: fdm/{pitch_rad, roll_rad, heading_rad, track_rad, accel_body}; failures/adr or failures/adirs.
+## In: fdm/{pitch_rad, roll_rad, heading_rad, track_rad, accel_body}; failures/adirs (an air data failure, adr_*, leaves attitude and heading).
 ## Out: instruments/adirs/{pitch_rad, roll_rad, heading_deg (magnetic), track_deg (magnetic),
 ## slip (-1..1, + = ball right of centre, 1 = a quarter g sideways), valid}.
 
@@ -23,7 +23,7 @@ static func slip_of(accel_body: Vector3) -> float:
 
 
 func publish() -> void:
-	var ok := not (Props.get_b("failures/adr") or Props.get_b("failures/adirs"))
+	var ok := not Props.get_b("failures/adirs")
 	Props.set_v("instruments/adirs/valid", ok)
 	Props.set_v("instruments/adirs/pitch_rad", Props.get_f("fdm/pitch_rad") if ok else 0.0)
 	Props.set_v("instruments/adirs/roll_rad", Props.get_f("fdm/roll_rad") if ok else 0.0)

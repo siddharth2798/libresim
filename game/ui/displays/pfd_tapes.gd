@@ -53,10 +53,20 @@ static func speed_target() -> float:
 	return Props.get_f("controls/fcu/spd_kt", 0.0)
 
 
+## No air data: an amber box with the red flag `s`, and no scale (a scale round 0 would mislead).
+static func _flag(d: Display, r: Rect2, s: String) -> void:
+	d.fill(r, Color.BLACK)
+	d.frame(r, Display.AMBER, 2.0)
+	d.txt(r.get_center(), s, 22, Display.RED, 0)
+
+
 static func speed(d: Display) -> void:
 	var ias := Props.get_f("instruments/pfd/ias_kt")
 	var ok := Props.get_b("instruments/pfd/valid", true)
 	d.fill(SPD_R, TAPE)
+	if not ok:
+		_flag(d, Rect2(26, CY - 17, 68, 34), "SPD")
+		return
 	for v in DispMath.tape_marks(ias, PX_KT, SPD_R.size.y * 0.5, 10.0):
 		var y := DispMath.tape_y(v, ias, PX_KT, CY)
 		if v < 30.0 or y < SPD_R.position.y or y > SPD_R.end.y:
@@ -97,14 +107,11 @@ static func speed(d: Display) -> void:
 		d.line(Vector2(86, CY), Vector2(86, ty), Display.GREEN, 3.0)
 		d.arrow(Vector2(86, ty), 0.0 if trend > 0 else PI, 9, 6, Display.GREEN)
 	d.fill(Rect2(26, CY - 17, 68, 34), Color.BLACK)
-	d.frame(Rect2(26, CY - 17, 68, 34), Display.AMBER if not ok else Display.GREY, 2.0)
+	d.frame(Rect2(26, CY - 17, 68, 34), Display.GREY, 2.0)
 	d.poly(PackedVector2Array([Vector2(94, CY), Vector2(106, CY - 7), Vector2(106, CY + 7)]), Display.AMBER)
-	if ok:
-		d.txt(Vector2(88, CY), "%d" % int(ias), 26, Display.GREEN, 1)
-	else:
-		d.txt(Vector2(60, CY), "SPD", 22, Display.RED, 0)
+	d.txt(Vector2(88, CY), "%d" % int(ias), 26, Display.GREEN, 1)
 	var mach := Props.get_f("instruments/pfd/mach")
-	if mach >= 0.5 and ok:
+	if mach >= 0.5:
 		d.txt(Vector2(50, 372), ("%.3f" % mach).substr(1), 22, Display.GREEN, 0)
 
 
@@ -112,6 +119,9 @@ static func altitude(d: Display) -> void:
 	var alt := Props.get_f("instruments/pfd/alt_ft")
 	var ok := Props.get_b("instruments/pfd/valid", true)
 	d.fill(ALT_R, TAPE)
+	if not ok:
+		_flag(d, Rect2(ALT_R.position.x - 4, CY - 17, 82, 34), "ALT")
+		return
 	for v in DispMath.tape_marks(alt, PX_FT, ALT_R.size.y * 0.5, 100.0):
 		var y := DispMath.tape_y(v, alt, PX_FT, CY)
 		if y < ALT_R.position.y or y > ALT_R.end.y:
@@ -126,19 +136,15 @@ static func altitude(d: Display) -> void:
 		d.frame(Rect2(ALT_R.position.x - 2, y - 8, 22, 16), Display.CYAN, 3.0)
 		d.txt(Vector2(ALT_R.get_center().x, 71), "%d" % sel, 20, Display.CYAN, 0)
 	d.fill(Rect2(ALT_R.position.x - 4, CY - 17, 82, 34), Color.BLACK)
-	d.frame(Rect2(ALT_R.position.x - 4, CY - 17, 82, 34), Display.AMBER if not ok else Display.GREY, 2.0)
+	d.frame(Rect2(ALT_R.position.x - 4, CY - 17, 82, 34), Display.GREY, 2.0)
 	d.poly(PackedVector2Array([Vector2(ALT_R.position.x - 4, CY), Vector2(ALT_R.position.x - 14, CY - 7), Vector2(ALT_R.position.x - 14, CY + 7)]), Display.AMBER)
-	if ok:
-		var v := DispMath.round_alt(alt)
-		d.txt(Vector2(ALT_R.position.x + 48, CY), "%d" % (v / 100), 26, Display.GREEN, 1)
-		d.txt(Vector2(ALT_R.position.x + 50, CY + 2), "%02d" % absi(v % 100), 18, Display.GREEN)
-	else:
-		d.txt(Vector2(ALT_R.get_center().x, CY), "ALT", 22, Display.RED, 0)
+	var v := DispMath.round_alt(alt)
+	d.txt(Vector2(ALT_R.position.x + 48, CY), "%d" % (v / 100), 26, Display.GREEN, 1)
+	d.txt(Vector2(ALT_R.position.x + 50, CY + 2), "%02d" % absi(v % 100), 18, Display.GREEN)
 	if Props.get_b("controls/fcu/metric_alt"):  # FCU METRIC ALT: selected and present altitude in metres
 		if sel >= 0.0:
 			d.txt(Vector2(ALT_R.get_center().x, 92), "%d M" % roundi(Units.ft_to_m(sel)), 16, Display.CYAN, 0)
-		if ok:
-			d.txt(Vector2(ALT_R.get_center().x, CY - 30), "%d M" % roundi(Units.ft_to_m(alt)), 16, Display.GREEN, 0)
+		d.txt(Vector2(ALT_R.get_center().x, CY - 30), "%d M" % roundi(Units.ft_to_m(alt)), 16, Display.GREEN, 0)
 	var std := Props.get_b("instruments/pfd/baro_std")
 	d.txt(Vector2(ALT_R.get_center().x, 372), "STD" if std else "%d" % roundi(Props.get_f("instruments/pfd/baro_hpa", 1013.25)), 20, Display.CYAN, 0)
 
@@ -152,13 +158,14 @@ static func vertical_speed(d: Display) -> void:
 		d.line(Vector2(VS_R.position.x, y), Vector2(VS_R.position.x + (10 if k % 1000 == 0 else 5), y), Display.WHITE, 1.5)
 		if k != 0 and k % 1000 == 0 and absi(k) <= 6000 and absi(k) != 3000:
 			d.txt(Vector2(VS_R.position.x + 14, y), "%d" % (absi(k) / 1000), 13, Display.WHITE)
+	if not Props.get_b("instruments/pfd/valid", true):
+		d.txt(Vector2(VS_R.get_center().x, CY), "VS", 16, Display.RED, 0)
+		return
 	var yv := CY - DispMath.vs_frac(vs) * half
 	d.line(Vector2(VS_R.end.x, CY), Vector2(VS_R.position.x + 24, yv), Display.GREEN, 3.0)
 	if absf(vs) >= 200.0:
 		var ty := clampf(yv + (-16.0 if vs > 0 else 16.0), VS_R.position.y + 8, VS_R.end.y - 8)
 		d.txt(Vector2(VS_R.end.x - 2, ty), "%d" % (roundi(absf(vs) / 100.0) * 100), 14, Display.GREEN, 1)
-	if not Props.get_b("instruments/pfd/valid", true):
-		d.txt(Vector2(VS_R.get_center().x, CY), "VS", 16, Display.RED, 0)
 
 
 static func heading(d: Display) -> void:

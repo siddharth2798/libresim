@@ -6,14 +6,14 @@ extends Node
 ## gear_warn_ft RA with flaps 3 or more, or thrust at idle), OVERSPEED (4 kt over VMO, VFE or VLE: the PFD's
 ## instruments/pfd/vmax_kt; or MMO + 0.01), AUTO FLT AP OFF (while ap/disconnect_warning lasts:
 ## 1.5 s after a pilot's own disconnect, until the disconnect button is pressed again after any other). Amber: AUTO FLT AP FAULT
-## (failures/ap, in the air: the autopilots cannot be engaged), ENG n FAIL (latched once the engine ran, cleared
+## (failures/ap, in the air: the autopilots cannot be engaged), F/CTL ALTN LAW / DIRECT LAW with their speed limit in cyan, NAV ADR n FAULT, ENG n FAIL (latched once the engine ran, cleared
 ## by its master off), HYD G / B / Y SYS LO PR, ELEC AC BUS n FAULT, ELEC GEN n FAULT, FUEL L / R WING TK LO LVL. Hydraulic and
 ## electrical faults only show with an engine running or in the air.
 ## aircraft.json "systems.warnings" over DEFAULTS: vmo_kt, mmo, takeoff_lever (thrust lever position that counts as take-off
 ## thrust), gear_warn_ft, gen_n2_min (percent), engine_run_n2 (percent).
 ## Reads: engines/<n>/{running, n2}, controls/engine_master_<n>, controls/throttle_1, controls/{parking_brake, autobrake,
 ##   spoilers_armed, signs/seatbelts, signs/no_smoking, lights/landing}, failures/engine_fire[_<n>], fdm/{wow, agl_m, cas_mps,
-##   mach, gear_pos, flap_lever, speedbrake, stall_warning}, ap/disconnect_warning, failures/ap, hyd/low_{g, b, y}, icing/ice_detected, controls/anti_ice/{wing,
+##   mach, gear_pos, flap_lever, speedbrake, stall_warning}, ap/disconnect_warning, failures/{ap, adr_*}, fcs/law_id, hyd/low_{g, b, y}, icing/ice_detected, controls/anti_ice/{wing,
 ##   eng_1, eng_2}, systems/electrical/{ac1_on, ac2_on, gen1_on, gen2_on, emer}, fuel/low_{left, right}, apu/running.
 ## Publishes ewd/warnings and ewd/memo (arrays of [text, colour]), ewd/warnings_text and ewd/memo_text (joined with "\n"),
 ##   ewd/master_warning (a red not yet acknowledged), ewd/master_caution (an amber not yet acknowledged): the MASTER
@@ -139,6 +139,13 @@ func _warnings() -> Array:
 	if live:
 		if Props.get_b("failures/ap") and not Props.get_b("ap/disconnect_warning"):
 			out.append([30, "AUTO FLT AP FAULT", "amber"])
+		var law := int(Props.get_v("fcs/law_id", 0))
+		if law != FbwReversion.NORMAL:
+			out.append([48, "F/CTL DIRECT LAW" if law == FbwReversion.DIRECT else "F/CTL ALTN LAW", "amber"])
+			out.append([47, " MAX SPEED 320/.77" if law == FbwReversion.DIRECT else " MAX SPEED 320 KT", "cyan"])
+		var adr := AirDataSource.lost()
+		if not adr.is_empty():
+			out.append([46, "NAV ADR %s FAULT" % "+".join(adr), "amber"])
 		for k in ["g", "b", "y"]:
 			if Props.get_b("hyd/low_" + k):
 				out.append([40 - "gby".find(k), "HYD %s SYS LO PR" % k.to_upper(), "amber"])
@@ -156,7 +163,7 @@ func _flight_warnings(wow: bool) -> Array:
 	var out := []
 	var cas_kt := Props.get_f("fdm/cas_mps") / Units.KT
 	var vmax := Props.get_f("instruments/pfd/vmax_kt")  # VMO / MMO, VFE of the flap setting, VLE with the gear down
-	if cas_kt > _p.vmo_kt + 4.0 or Props.get_f("fdm/mach") > _p.mmo + 0.01 or (vmax > 0.0 and cas_kt > vmax + 4.0):
+	if AirDataSource.ok() and (cas_kt > _p.vmo_kt + 4.0 or Props.get_f("fdm/mach") > _p.mmo + 0.01 or (vmax > 0.0 and cas_kt > vmax + 4.0)):
 		out.append([70, "OVERSPEED", "red"])
 	var flap := roundi(Props.get_f("fdm/flap_lever"))
 	if wow and Props.get_f("controls/throttle_1") >= _p.takeoff_lever:

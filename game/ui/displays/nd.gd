@@ -236,9 +236,10 @@ func _header() -> void:
 	var gs := Units.mps_to_kt(Props.get_f("fdm/groundspeed_mps"))
 	txt(Vector2(8, 14), "GS", 14, WHITE)
 	txt(Vector2(34, 14), "%d" % gs, 20, GREEN)
+	var air := Props.get_b("instruments/pfd/valid", true)
 	txt(Vector2(92, 14), "TAS", 14, WHITE)
-	txt(Vector2(124, 14), "%d" % Props.get_f("instruments/pfd/tas_kt"), 20, GREEN)
-	var wk := Props.get_f("instruments/nd/wind_kt")
+	txt(Vector2(124, 14), "%d" % Props.get_f("instruments/pfd/tas_kt") if air else "---", 20, GREEN if air else AMBER)
+	var wk := Props.get_f("instruments/nd/wind_kt") if air else 0.0  # the wind is worked out from the TAS
 	if wk >= 1.0:
 		var wd := Props.get_f("instruments/nd/wind_dir_deg")
 		txt(Vector2(592, 14), "%03d/%d" % [roundi(wd), roundi(wk)], 20, GREEN, 1)

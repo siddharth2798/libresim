@@ -5,8 +5,8 @@ extends RefCounted
 ## selected speed is the Mach f.mach_sel instead (AfSpeeds.selected turns it into a CAS at the present pressure).
 ## From Props: fdm/{cas_mps, tas_mps, mach, vs_mps, agl_m, position_enu, pitch_rad, roll_rad, heading_rad (true), track_rad
 ## (true), groundspeed_mps, wow, gear_pos, flap_lever, flap_deg, slat_deg, mass_kg, alpha_rad}, atmosphere/pressure_pa,
-## controls/baro/{hpa, std}, controls/throttle[_n] (the pilot's levers), engines/<n>/lever, controls/flex_temp_c, fcs/alpha_floor
-## and ap/cmd/takeover (from the control law), systems/electrical/avionics_powered, failures/ap, avionics/fms/phase, avionics/nav{1,2}/{kind, valid,
+## controls/baro/{hpa, std}, controls/throttle[_n] (the pilot's levers), engines/<n>/lever, controls/flex_temp_c, fcs/{alpha_floor, law_id}
+## and ap/cmd/takeover (from the control law), systems/electrical/avionics_powered, failures/{ap, hyd_*, adr_*}, avionics/fms/phase, avionics/nav{1,2}/{kind, valid,
 ## gs_valid}, avionics/gps/{valid, brg_mag, dist_nm, xtk_nm}, controls/fcu/*.
 ## The ILS geometry (course, antenna positions, glide path angle) comes from a NavDatabase `db` (set by the wiring, as for Gps);
 ## the radios only say whether the signals are received.
@@ -43,6 +43,8 @@ var alpha_floor := false  # from the control law
 var takeover := false  # from the control law: sidestick moved beyond the threshold
 var powered := true
 var ap_failed := false
+var athr_failed := false  # two air data references lost: the A/THR drops and cannot be armed
+var air_data_ok := true  # false with all three lost: no flight director
 var fms_phase := ""  # avionics/fms/phase: CLB, CRZ, DES, APPR (avionics/vertical_profile.gd) or "" (no managed profile)
 var cstr_ceil_m := 0.0  # avionics/fms/cstr_ceiling_ft: a SID at-or-below limit ahead (managed CLB levels there); 0 = none
 var cstr_floor_m := 0.0  # avionics/fms/cstr_floor_ft: a STAR at-or-above limit ahead (managed DES levels there); 0 = none
@@ -84,7 +86,11 @@ func read(delta: float, db: NavDatabase) -> void:
 	alpha_floor = Props.get_b("fcs/alpha_floor")
 	takeover = Props.get_b("ap/cmd/takeover")
 	powered = Props.get_b("systems/electrical/avionics_powered", true)
-	ap_failed = Props.get_b("failures/ap")
+	var adr_lost := AirDataSource.lost().size()
+	# Alternate and direct law do not follow the AP; two lost hydraulic systems drop it in any law (BLUE + YELLOW stays normal).
+	ap_failed = Props.get_b("failures/ap") or int(Props.get_v("fcs/law_id", 0)) != 0 or FbwReversion.hyd_lost().size() >= 2 or adr_lost >= 2
+	athr_failed = adr_lost >= 2
+	air_data_ok = adr_lost < 3
 	fms_phase = str(Props.get_v("avionics/fms/phase", ""))
 	cstr_ceil_m = Units.ft_to_m(Props.get_f("avionics/fms/cstr_ceiling_ft"))
 	cstr_floor_m = Units.ft_to_m(Props.get_f("avionics/fms/cstr_floor_ft"))

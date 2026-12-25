@@ -5,7 +5,7 @@ extends Node
 ##   ias_kt mach tas_kt trend_kt (speed in 10 s) vls_kt vsw_kt vmax_kt vfe_next_kt alt_ft (baro-corrected)
 ##   vfe_marks ([[kt, detent name], ...]: each flap detent's VFE, the red marks on the speed tape)
 ##   baro_hpa (the setting in use, 1013.25 in STD) baro_std vs_fpm ra_ft (radio altitude, -1 above 2500 ft)
-##   valid (false with Props failures/adr: the PFD shows its red SPD / ALT / V/S flags)
+##   valid (false with all three air data references lost: the PFD shows its red SPD / ALT / V/S flags; AirDataSource)
 ##   vls_shown, alpha_shown: the low-speed strips are off on the ground (FCOM: VLS inhibited from touchdown until 10 s
 ##   after lift-off; the red alpha strip from touchdown until lift-off). Touchdown counts once fdm/wow has held
 ##   TOUCHDOWN_S, so a short bounce does not blink them. A start in the air shows them at once.
@@ -59,7 +59,7 @@ func _physics_process(dt: float) -> void:
 func publish(dt: float) -> void:
 	if _spec.is_empty():
 		_spec = AirSpeeds.spec_of({})
-	var ok := not Props.get_b("failures/adr")
+	var ok := AirDataSource.ok()
 	var ias := Units.mps_to_kt(Props.get_f("fdm/cas_mps"))
 	var tas := Props.get_f("fdm/tas_mps")
 	var p := Props.get_f("atmosphere/pressure_pa", 101325.0)

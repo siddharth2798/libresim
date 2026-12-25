@@ -304,8 +304,12 @@ challenge landing numbers (`aircraft.json` 407 m = 1,335 ft, 175 m = 575 ft); de
   - **Clean VLS fixed:** clean Vs1g 160.2 kt at 64 t, so 204 kt at 68.6 t; clean CLmax and αprot (9.4°) retuned with it.
     Test: `test_fdm_a320_stall.gd`. αmax clean stays 13.56° (recorded 11°).
   - SPEED SPEED SPEED exists since the callout work (docs/A320-CALLOUTS.md).
-  - **Open, found on the way:** the failure list sets `failures/hyd_G|B|Y`, `fbw_reversion.gd` reads `hyd_g|b|y`, so a
-    hydraulic failure armed in the game never changes the control law.
+  - **Fixed, found on the way:** the failure list sets `failures/hyd_G|B|Y`, `fbw_reversion.gd` read `hyd_g|b|y`, so a
+    hydraulic failure armed in the game never changed the control law. The autopilot now disconnects, with its warning,
+    when the law leaves normal. Tests: `test_fbw_a320_systems.gd`.
+  - **Fixed:** `adr_1|2|3` in the failure list had no reader. Now one lost gives a caution, two alternate law without AP and
+    A/THR, three also no speed and altitude. Tests: `test_air_data_failures.gd`.
+  - **Fixed:** BLUE + YELLOW lost gave alternate law; it stays normal, without the autopilot.
 - Correct (A320): VMO/MMO; VFE; FBW load-factor, pitch and bank limits; flap detents; managed F and green dot; thrust
   120.1 kN; N1/N2 limits; cruise fuel flow +0.5 %; autobrake rates; electrical, hydraulic and fuel basics; MTOW 73,500;
   MAC; nose steering 75°; geometry.

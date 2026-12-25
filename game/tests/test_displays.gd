@@ -216,7 +216,7 @@ func test_disp_adirs_and_engines() -> String:
 	Props.set_v("fdm/heading_rad", PI * 0.5)
 	Props.set_v("fdm/track_rad", PI * 0.5 + 0.1)
 	Props.set_v("fdm/accel_body", Vector3(0, 0, -9.81))
-	Props.set_v("failures/adr", false)
+	Props.set_v("failures/adirs", false)
 	Props.set_v("fdm/position_enu", Vector3.ZERO)  # the world origin: magnetic = grid + (0 convergence - local variation)
 	var ad := Adirs.new()
 	ad.publish()
@@ -227,6 +227,10 @@ func test_disp_adirs_and_engines() -> String:
 	elif Props.get_f("instruments/adirs/slip") != 0.0 or Adirs.slip_of(Vector3(0, 1.0, -9.81)) >= 0.0:
 		err = "slip"
 	Props.set_v("failures/adr", true)
+	ad.publish()
+	if err == "" and not Props.get_b("instruments/adirs/valid"):
+		err = "an air data failure must leave the attitude"
+	Props.set_v("failures/adirs", true)
 	ad.publish()
 	if err == "" and (Props.get_b("instruments/adirs/valid") or Props.get_f("instruments/adirs/roll_rad") != 0.0):
 		err = "adirs failure flag"

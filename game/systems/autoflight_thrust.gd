@@ -8,7 +8,7 @@ extends RefCounted
 ## is the most it may command (limit = min(lever, CL)). A lever beyond CL makes it MAN (armed, thrust = lever); back in CL it is
 ## active again. On the ground it never commands. The levers never move by themselves (the engines get `lever_cmd`, the levers keep
 ## the pilot's position). Levers at idle in flight disconnect it (the Flying Engineer autoflight page). The instinctive disconnect
-## (athr_disc) drops it.
+## (athr_disc) drops it, and so do two lost air data references (it cannot be armed again).
 ## Modes (FMA thrust column): SPEED / MACH (hold the target CAS; PI on the lever), THR CLB (limit), THR IDLE (OP DES) / THR DES
 ## (managed DES), THR IDLE (flare, from 30 ft) / RETARD (from 10 ft and on the roll out of an autoland), A.FLOOR (alpha floor from the control law: TOGA whatever the levers
 ## say), TOGA LK (TOGA stays after the alpha floor until A/THR is disconnected). When not active: MAN TOGA / MAN FLX <temp> /
@@ -70,6 +70,8 @@ func drop() -> void:
 ## Sets `mode`, `active`, `lever_cmd`.
 func update(i: AfInputs, vmode: String, target: float, mach: bool, retard := 0, rolling := false) -> void:
 	limit = minf(i.lever, CL)
+	if armed and i.athr_failed:
+		drop()
 	if i.alpha_floor and not i.wow:  # alpha floor arms the A/THR by itself
 		armed = true
 		_toga_lk = true
