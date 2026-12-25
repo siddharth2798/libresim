@@ -44,12 +44,13 @@ extends RefCounted
 ##            rain_cl_k, rain_cd_k, rain_n1_k}; absent = the C172's numbers (systems/icing.gd)
 ##   exhausts optional {strength, list: [{pos [x, y, z], dir [x, y, z], radius, kind: jet | piston,
 ##            engine (1-based), length_m, spread}]}: heat shimmer, model frame (world/postfx/heat_shimmer.gd)
+## breakers.json (optional): circuit breakers, their loads and faults (systems/circuit_breakers.gd).
 ## Flight-model numbers (aero, mass, gear, tanks, engines) are in config.json and aero.json.
 
 const ROOT := "res://aircraft/"
 const DEFAULT_ID := "c172"
 const FILES := {
-	"config": "config.json", "aero": "aero.json", "aero_extra": "aero_extra.json", "hull": "hull.json", "checklists": "checklists.json",
+	"config": "config.json", "aero": "aero.json", "aero_extra": "aero_extra.json", "hull": "hull.json", "checklists": "checklists.json", "breakers": "breakers.json",
 	"panel": "panel.json", "exterior": "models/exterior.glb", "interior": "models/interior.glb",
 	"sounds": "sounds/", "preview": "preview.jpg", "planform": "models/planform.json",
 }

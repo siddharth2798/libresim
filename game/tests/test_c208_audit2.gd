@@ -149,7 +149,7 @@ func _alerts() -> Array:
 func test_reservoir_lasts_by_fuel_flow() -> String:
 	_begin()
 	var got := []
-	for flow in [0.0095, 0.052]:  # LOW IDLE, near maximum continuous (kg/s)
+	for flow in [0.0164, 0.052]:  # LOW IDLE, near maximum continuous (kg/s)
 		var fs := FuelSystem.new()
 		fs._ready()
 		Props.set_v("fuel/tank_kg", [300.0, 300.0])
@@ -178,7 +178,7 @@ func test_reservoir_lasts_by_fuel_flow() -> String:
 	print("    reservoir: %.0f s at idle, %.0f s at power, RSVR FUEL LOW after %.0f / %.0f s" % [got[0][0], got[1][0], got[0][1], got[1][1]])
 	if got.size() > 2:
 		return got[2]
-	if got[0][0] < 300.0 or got[1][0] > 240.0 or got[1][0] < 120.0:
+	if got[0][0] < 480.0 or got[0][0] > 660.0 or got[1][0] > 240.0 or got[1][0] < 120.0:
 		return "should last over 5 min at idle, 2-4 min at power: %s" % [got]
 	return "" if got[0][1] > 0.0 and got[1][1] > 0.0 else "RSVR FUEL LOW never came"
 

@@ -18,7 +18,8 @@ static func sense(airborne: bool) -> Dictionary:
 
 ## The code on the air, "" when the transponder sends nothing (off, standby, no power, failed).
 static func squawk() -> String:
-	if int(Props.get_v("controls/xpdr/mode", 3)) < 2 or Props.get_b("failures/xpdr") or not Props.get_b("systems/electrical/avionics_powered", true):
+	if int(Props.get_v("controls/xpdr/mode", 3)) < 2 or Props.get_b("failures/xpdr") or not Props.get_b("systems/electrical/avionics_powered", true) \
+			or not CircuitBreakers.feed("xpdr"):
 		return ""
 	return "%04d" % int(Props.get_v("controls/xpdr/code", 7000))
 

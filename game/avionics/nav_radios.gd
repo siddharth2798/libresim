@@ -52,8 +52,8 @@ func update(dt: float) -> void:
 	if refresh:
 		_los_t = 0.5
 	for i in [1, 2]:
-		_nav(i, p, powered and not Props.get_b("failures/nav%d" % i), refresh)
-	_adf(p, powered and not Props.get_b("failures/adf"), refresh)
+		_nav(i, p, powered and not Props.get_b("failures/nav%d" % i) and CircuitBreakers.feed("nav%d" % i), refresh)
+	_adf(p, powered and not Props.get_b("failures/adf") and CircuitBreakers.feed("adf"), refresh)
 
 
 func _line_of_sight(key: String, a: Vector3, b: Vector3, refresh: bool) -> bool:
@@ -124,7 +124,7 @@ func _nav(i: int, p: Vector3, powered: bool, refresh: bool) -> void:
 					out.gs_valid = true
 				out.threshold_m = float(s.threshold.h)
 				out.dme_nm = p.distance_to(Vector3(s.threshold.x, s.threshold.y, s.threshold.h)) / NM
-	if i == 1 and Props.get_b("failures/dme"):  # the KI-266 is slaved to NAV1
+	if i == 1 and (Props.get_b("failures/dme") or not CircuitBreakers.feed("dme")):  # the KI-266 is slaved to NAV1
 		out.dme_nm = -1.0
 	for k in out:
 		Props.set_v(pre + k, out[k])

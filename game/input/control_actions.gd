@@ -11,7 +11,7 @@ extends RefCounted
 ##   controls/autobrake 0..3 (off, LO, MED, MAX)
 ##   controls/engine_master_<n> bool     controls/engine_mode 0 NORM / 1 CRANK / 2 IGN-START
 ##   controls/apu_master bool            controls/apu_start bool (held)
-##   controls/rudder_trim -1..1          controls/tiller -1..1 (nosewheel, + = right)
+##   controls/rudder_trim, aileron_trim -1..1 (+ = right)   controls/tiller -1..1 (nosewheel, + = right)
 ##   controls/pedal_disc bool (held: PEDALS DISC on the tiller, the pedals stop steering the nose wheel)
 ##   controls/reverse_<n> 0..1           (per engine n >= 1; reverse thrust selected, fraction of REV MAX)
 ##   controls/throttle, throttle_<n>     see engine_levers.gd (n = 1 mirrors the shared one)
@@ -58,6 +58,7 @@ const GROUPS := {
 	"engine_mode": ["engine_mode_next", "engine_mode_crank", "engine_mode_ign"],
 	"apu": ["apu_master", "apu_start"],
 	"rudder_trim": ["rudder_trim_left", "rudder_trim_right", "rudder_trim_axis"],
+	"aileron_trim": ["aileron_trim_left", "aileron_trim_right", "aileron_trim_axis"],
 	"tiller": ["tiller", "tiller_left", "tiller_right", "pedal_disc"],
 	"doors": ["passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle",
 		"door_cargo_fwd_toggle", "door_cargo_aft_toggle"],  # the doors after L1 (door_toggle, every aircraft)
@@ -79,6 +80,8 @@ const GROUPS := {
 	"turboprop_start": ["starter_motor", "ignition"],
 	"turboprop_fuel": ["firewall_shutoff", "fuel_tank_left", "fuel_tank_right"],
 	"inertial_separator": ["inertial_separator"],
+	"breakers": ["breakers_in"],  # pushes every circuit breaker in (systems/circuit_breakers.gd)
+	"cabin_heat": ["cabin_heat"],  # cabin bleed-air heat: costs torque, a hot start when left on
 	"cas": ["master_warn"],  # acknowledge the crew alerts (A320 MASTER WARN / CAUT, G1000 WARNING / CAUTION softkey)
 	"standby_alt": ["standby_alt"],
 	# GFC 700 AFCS (C208B; systems/gfc700.gd consumes the controls/afcs/* counters, AFCS_PULSES)
@@ -109,6 +112,7 @@ const TOGGLES := {
 	"ignition": "controls/ignition", "firewall_shutoff": "controls/fuel/firewall_shutoff",
 	"fuel_tank_left": "controls/fuel/left_tank", "fuel_tank_right": "controls/fuel/right_tank",
 	"inertial_separator": "controls/inertial_separator", "standby_alt": "controls/electrical/standby_alt",
+	"cabin_heat": "controls/cabin_heat",
 	# airliner overhead ELEC / HYD / FUEL / AIR / SIGNS (systems/airliner_*.gd read them)
 	"elec_bat1": "controls/electrical/bat1",
 	"elec_bat2": "controls/electrical/bat2",
@@ -178,6 +182,7 @@ const INT_STEPS := {"condition_up": ["controls/condition", 1, 0, 2, 1], "conditi
 const RATE_PROPS := [
 	{"prop": "pitch_trim", "neg": "trim_down", "pos": "trim_up", "rate": 0.15, "lo": -1.0, "hi": 1.0},
 	{"prop": "rudder_trim", "neg": "rudder_trim_left", "pos": "rudder_trim_right", "rate": 0.1, "lo": -1.0, "hi": 1.0},
+	{"prop": "aileron_trim", "neg": "aileron_trim_left", "pos": "aileron_trim_right", "rate": 0.1, "lo": -1.0, "hi": 1.0},
 	{"prop": "prop_lever", "neg": "prop_lever_down", "pos": "prop_lever_up", "rate": 0.5, "lo": 0.0, "hi": 1.0},
 ]
 ## FCU knobs (held, repeating): action -> [prop, step, lo, hi, wraps, prop read while unset (optional)].
@@ -222,6 +227,7 @@ const RAMP_SEEDS := {"controls/door_open": false, "systems/door_pos": 0.0, "cont
 const SEEDS := {
 	"speedbrake": {"controls/speedbrake": 0.0, "controls/spoilers_armed": false}, "gear": {"controls/gear": 1}, "autobrake": {"controls/autobrake": 0},
 	"engine_mode": {"controls/engine_mode": 0}, "apu": {"controls/apu_master": false, "controls/apu_start": false},
+	"aileron_trim": {"controls/aileron_trim": 0.0}, "cabin_heat": {"controls/cabin_heat": false},
 	"rudder_trim": {"controls/rudder_trim": 0.0}, "tiller": {"controls/tiller": 0.0, "controls/pedal_disc": false},
 	"anti_ice": {"controls/anti_ice/wing": false, "controls/anti_ice/eng_1": false, "controls/anti_ice/eng_2": false, "controls/anti_ice/probe": true},
 	"fcu": {"controls/fcu/ap1": false, "controls/fcu/ap2": false, "controls/fcu/athr": false, "controls/fcu/loc": false,

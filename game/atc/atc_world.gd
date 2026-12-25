@@ -47,7 +47,7 @@ static func snapshot(env: Dictionary, t: float) -> Dictionary:
 	w.vs = Props.get_f("fdm/vs_mps")
 	w.hdg = fposmod(rad_to_deg(Props.get_f("fdm/heading_rad")), 360.0)
 	w.com1_mhz = Props.get_f("controls/com1/freq_mhz", 118.1)
-	var powered := Props.get_b("systems/electrical/avionics_powered", true)
+	var powered := Props.get_b("systems/electrical/avionics_powered", true) and CircuitBreakers.feed("com1")
 	w.com1_ok = not Props.get_b("failures/com1") and powered
 	w.com1_why = "failed" if Props.get_b("failures/com1") else ("" if powered else "unpowered")
 	for k in [["wind_dir", "wind_dir_deg", 270.0], ["wind_kt", "wind_kt", 0.0], ["gust_kt", "gust_kt", 0.0],

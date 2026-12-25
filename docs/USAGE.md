@@ -529,6 +529,7 @@ Pushback starts only when the jet bridge is away and the doors are shut.
 
 | Key | Action |
 |---|---|
+| Alt+Z / Alt+X, Alt+, / Alt+. | Rudder trim, aileron trim |
 | Ctrl+Page Up / Page Down | Propeller lever |
 | Ctrl+Home / End | Condition lever |
 | Alt+− | Power lever one detent back, into beta |
@@ -1160,6 +1161,7 @@ game/aircraft/<id>/
   hull.json          collision outline (optional)
   checklists.json    (optional)
   panel.json         instrument panel layout (optional)
+  breakers.json      circuit breakers, short circuits, over-voltage trip (optional)
   models/            exterior.glb, interior.glb (optional; a simple placeholder is drawn without them)
   sounds/            (optional)
 ```
@@ -1375,6 +1377,15 @@ Check the result with `tests/debug_livery.tscn` (textures), `tests/debug_livery_
 
 Screens are drawn in code from properties (`ui/displays/` for the A320, `ui/gauges/g1000_*.gd` for the Caravan). They never read the flight model directly.
 
+**Circuit breakers** (`breakers.json`, read by `systems/circuit_breakers.gd`; only the C172 has the file, others behave as before):
+
+- `controls/electrical/breakers/<id>` is 1 when in and 0 when pulled or tripped. Panel buttons only write it. The Controls page action "Circuit breakers: push all in" (no default key) resets them all, and so does a new flight.
+- An open breaker takes its share of the load off the bus and sets `systems/electrical/feeds/<consumer>` false. A module that needs power asks `CircuitBreakers.feed("nav1")`, which is true on aircraft without breakers.
+- Current over the rating trips it: 10 % over in about a minute and a half, a short circuit in a fraction of a second. Pushed in with the fault still there, it trips again.
+- Failures: `overvoltage` (the regulator goes past 31.5 V and ALT FLD opens every time), `overvoltage_spike` (once: one reset cures it), `short_flap`, `short_pitot_ht`, `short_ldg_lt`, `short_radio_1`. A short needs its circuit switched on.
+- Published: flap 10 A, pitot heat 5 A, the 31.5 V trip and one reset. The other ratings and which radio is on which breaker are estimates (`_doc` in the file).
+- A replay does not record the breakers: lamps in it follow the breakers as they are now.
+
 In `panel.json`, each gauge has a `script` and a `cell` in the grid, or a `rect` in pixels. `"kind": "display"` marks a glass screen. Preview them with `tests/debug_displays.tscn`.
 
 **Main properties**
@@ -1498,10 +1509,12 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - Adding fuel below 12 % Ng risks a hot start, which is recorded when ITT passes 1,090 °C.
 - At idle in flight the propeller causes a lot of drag. Land at HIGH IDLE, as the handbook says.
 - The inertial separator (BYPASS) protects the engine from ice, and costs about 6 % power.
-- After the fuel supply stops, the reservoir (9.5 kg) keeps the engine running for as long as its own fuel flow allows: about 3 minutes at high power, longer at idle. The firewall shutoff stops the engine at once.
+- After the fuel supply stops, the reservoir (9.5 kg) keeps the engine running for as long as its own fuel flow allows: about 3 minutes at high power, about 10 at LOW IDLE (130 lb/h, an estimate). The firewall shutoff stops the engine at once.
 - A weak battery cranks slower and starts hotter. In the air the engine can restart without the starter from 100 KIAS (`fdm/turboprop_start.gd`).
 - The standby alternator holds the bus 1 V lower and carries it only when the generator cannot. STBY PWR ON shows above 10 A.
-- Rudder trim: bind it on the Controls page. The autopilot engages from 80 to 175 KIAS, and not in a stall.
+- The starter drops out by itself at 46 % Ng (`starter_cutout_ng`). Switch it OFF at 52 %: the generator comes on line only then.
+- Cabin bleed heat (`controls/cabin_heat`; the CABIN HEAT knob low in the centre of the panel, CABIN HT on the switch row, or a key you bind) costs 65 to 80 ft-lb below the torque limit and raises ITT. Left on for a start it gives a hot start. The knob itself does not move in 3D (`fdm/turboprop_bleed.gd`).
+- Rudder trim is Alt+Z / Alt+X, aileron trim Alt+, / Alt+. ; either can go on an axis. The autopilot engages from 80 to 175 KIAS, and not in a stall.
 
 **Handling** (`tests/test_c208_handling.gd`; numbers and sources in [C208-DATA.md](C208-DATA.md), "Handling"):
 

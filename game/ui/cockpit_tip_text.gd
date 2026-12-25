@@ -14,7 +14,7 @@ const NAMES := {
 	"athr_disc_l": "Autothrust disconnect", "athr_disc_r": "Autothrust disconnect",
 	"speedbrake": "Speedbrake", "flaps_lever": "Flaps", "gear_lever": "Landing gear",
 	"parking_brake": "Parking brake", "engine_master_1": "Engine 1 master", "engine_master_2": "Engine 2 master",
-	"engine_mode": "Engine mode", "pitch_trim": "Pitch trim", "rudder_trim": "Rudder trim",
+	"engine_mode": "Engine mode", "pitch_trim": "Pitch trim", "rudder_trim": "Rudder trim", "cabin_heat": "Cabin bleed heat",
 	"tiller_cpt": "Captain tiller", "tiller_fo": "First officer tiller",
 	"hdg_sel": "Heading", "spd_sel": "Speed", "alt_sel": "Altitude", "vs_sel": "Vertical speed",
 	"ap1": "Autopilot 1", "ap2": "Autopilot 2", "athr": "Autothrust", "loc": "Localiser", "appr": "Approach",
@@ -42,7 +42,7 @@ const KEYS := {
 	"controls/engine_master_1": ["engine_master_1"], "controls/engine_master_2": ["engine_master_2"],
 	"controls/brake_left": ["brake_left"], "controls/brake_right": ["brake_right"],
 	"controls/tiller": ["tiller_left", "tiller_right"],
-	"fdm/stabilizer_deg": ["trim_down", "trim_up"], "controls/rudder_trim": ["rudder_trim_left", "rudder_trim_right"],
+	"fdm/stabilizer_deg": ["trim_down", "trim_up"], "controls/rudder_trim": ["rudder_trim_left", "rudder_trim_right"], "controls/cabin_heat": ["cabin_heat"],
 	"controls/fcu/hdg_deg": ["fcu_hdg_left", "fcu_hdg_right"], "controls/fcu/spd_kt": ["fcu_spd_down", "fcu_spd_up"],
 	"controls/fcu/alt_ft": ["fcu_alt_down", "fcu_alt_up"], "controls/fcu/vs_fpm": ["fcu_vs_down", "fcu_vs_up"],
 	"controls/fcu/ap1": ["fcu_ap1"], "controls/fcu/ap_disc": ["fcu_ap_disc"], "controls/fcu/athr_disc": ["fcu_athr_disc"], "controls/fcu/ap2": ["fcu_ap2"], "controls/fcu/athr": ["fcu_athr"],
@@ -221,7 +221,7 @@ static func _one(path: String, value: Variant) -> String:
 			return _trim(_num(value))
 		"controls/pitch":
 			return _axis(_num(value), "Nose down", "Nose up")
-		"controls/roll", "controls/yaw", "controls/tiller", "controls/rudder_trim":
+		"controls/roll", "controls/yaw", "controls/tiller", "controls/rudder_trim", "controls/aileron_trim":
 			return _axis(_num(value), "Left", "Right")
 		"controls/brake_left", "controls/brake_right":
 			var b := _num(value)

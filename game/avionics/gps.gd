@@ -91,7 +91,7 @@ func update() -> void:
 	var p3: Vector3 = Props.get_v("fdm/position_enu", Vector3.ZERO)
 	var p := Vector2(p3.x, p3.y)
 	_sync(p)
-	var ok := Props.get_b("systems/electrical/avionics_powered", true) and not Props.get_b("failures/gps")
+	var ok := Props.get_b("systems/electrical/avionics_powered", true) and not Props.get_b("failures/gps") and CircuitBreakers.feed("gps")
 	Props.set_v("avionics/gps/valid", ok)
 	if plan.is_empty() or not ok:
 		Props.set_v("avionics/gps/ident", "")
