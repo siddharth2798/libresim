@@ -2,7 +2,7 @@
 
 Goal: for every aircraft (all of `AircraftDef.list_ids()`, now and future), on every surface (runway, taxiway, apron, stand, grass, slope) and at every camera distance, the tyres touch the surface you see. No visible sinking, no floating.
 
-Status: done (§4).
+Status: built (§4). Current behaviour: USAGE "Model, cockpit, lights and audio" (Tyres); check with `debug_tyres.tscn`.
 
 ## 1. Causes
 

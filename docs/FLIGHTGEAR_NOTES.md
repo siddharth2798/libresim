@@ -1,5 +1,7 @@
 # FlightGear: reusable assets, licences and roadmap
 
+Status: early research, kept for its sources. Of the last list, volumetric clouds, guided lessons with debriefs and a small download with regional packs are built. What libresim ships and under which licence: [CREDITS.md](../CREDITS.md), [LICENSING.md](LICENSING.md). Current comparison: [LIBRESIM-VS-FLIGHTGEAR.md](LIBRESIM-VS-FLIGHTGEAR.md).
+
 ## Reusable assets
 - **C172 exterior + cockpit**
   - Source: https://github.com/c172p-team/c172p (tag `version/2024.1.3`). It is a 172**P**; the panel differs from our 172S.

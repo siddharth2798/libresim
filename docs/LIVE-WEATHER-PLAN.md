@@ -1,8 +1,17 @@
 # Live weather plan
 
-An opt-in switch that reads real weather for the chosen airport and feeds it to the sim. Off by default. The game stays fully playable offline. PLAN.md says "live data stay out" (line 107) and "offline" (lines 6, 25): the owner has lifted that for this one opt-in feature (decision 1). When W5 is done, change that line in PLAN.md.
+Status: W0 to W5 are built. Current behaviour: USAGE "Weather". This page keeps the design, the sources and the decisions.
 
-## 1. What the sim takes today
+An opt-in switch that reads real weather for the chosen airport and feeds it to the sim. Off by default; the game stays playable offline.
+
+As built, and what is left:
+- Gaps 1 to 4 and 6 of section 4 are fixed. Gap 5: one cloud layer stays. Gap 7: humidity changes density only, and the turbulence length grows with height.
+- Dawn mist stays off (`VfogRules.MIST_ENABLED`), because the volumetric fog still shows a hard edge a few kilometres out.
+- Since 2026-12-21 the cloud base on the start screen is a height above the departure airport; the flight adds the elevation. Forecast trends (TEMPO, BECMG) and weather in the vicinity are ignored.
+- `tools/check_live_weather.sh` reads VABB, VOCI and VOGO from a METAR plus the model, and Pune from the model alone.
+- The before and after pictures of W4 were not taken.
+
+## 1. What the sim took before this work (2026-11-05)
 
 All weather lives in Props `weather/*`, set from `Session.setup` by `Session.apply_to_props()` (`core/session.gd`). Edited on the Weather step (`ui/menu/conditions_page.gd`, ranges in `weather_choices.gd`) and in F10 (`ui/settings_menu.gd`).
 
@@ -22,7 +31,7 @@ All weather lives in Props `weather/*`, set from `Session.setup` by `Session.app
 
 ATC (`atc/atc_world.gd`) already reads wind, gust, QNH, visibility, temperature, cloud, rain from these keys, so live values reach ATIS and calls with no ATC change. The ATIS letter moves when wind, QNH, visibility or rain change (`atc_controller.gd`).
 
-**What it cannot represent today**
+**What it could not represent then**
 - More than one cloud layer. High cloud is a fixed cirrus (0.6 in `sky_time.gd`). Cloud thickness is fixed (`WeatherFx.CLOUD_THICK`).
 - Dew point or humidity. Cloud base is set by hand, not from the temperature spread.
 - A temperature profile. Only ISA lapse (6.5 K/km) plus one offset.
@@ -111,9 +120,9 @@ Targets and the test that catches an error. All tests are headless and go in `te
 1. Wind table (aloft winds are one number; `apply_to_props` forces x1.6 and +10 deg). Done: `weather/wind_table`, empty for a preset.
 2. METAR visibility double-reduced by rain (`sky_time.gd` line with `rain_visibility`). Done: `weather/visibility_includes_precip`. A hand-set visibility is still the between-showers value.
 3. Cloud base is AMSL in the sim, AGL in METARs (a trap at Pune and Bengaluru). Done in the mapper.
-4. Wet-runway braking missing (`gear_ground.gd`).
+4. Wet-runway braking missing (`gear_ground.gd`). Done.
 5. One cloud layer and a constant cirrus. The one layer stays. `weather/cirrus` replaces the constant 0.6 (a preset still sets 0.6).
-6. Slider limits too narrow for real days (temperature 5-45 C, QNH 990-1035, visibility minimum 800 m): the live path must clamp, and fog under 800 m is not drawn.
+6. Slider limits too narrow for real days (temperature 5-45 C, QNH 990-1035, visibility minimum 800 m): the live path must clamp, and fog under 800 m is not drawn. Done.
 7. Optional: humidity in density, a Dryden length scale that grows with height, mist (`MIST_ENABLED`).
 
 ## 5. Phases
@@ -135,5 +144,3 @@ Targets and the test that catches an error. All tests are headless and go in `te
 4. Training lessons: **always ignore live weather**, so lessons repeat.
 5. One extra attribution line (bottom bar plus credits): **yes**.
 6. Email Open-Meteo about GPL use: **no**. Use the free tier under its published terms; keep the source swappable (see the Licence paragraph). If Open-Meteo ever objects: NOAA METAR plus a simple wind rule, Open-Meteo off.
-
-Status: W0–W5 are in. The Weather step has the switch, the fetch, the cache and the in-flight blend. Gaps 4 and 6 are in (wet braking, clamp, fog floor at 800 m). Gap 7: humidity changes density only, and the turbulence length grows with height. Dawn mist stays off (`VfogRules.MIST_ENABLED`): the volumetric fog notes still show a hard edge a few kilometres out. The section 4 numbers are headless tests, and the headless suite passes. `tools/check_live_weather.sh` reads VABB, VOCI and VOGO from a METAR (plus the model) and Pune from the model alone. Before/after pictures need a display, as does `tools/e2e.sh`; neither was run here.

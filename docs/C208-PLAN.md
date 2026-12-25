@@ -1,5 +1,7 @@
 # Cessna 208B Grand Caravan EX — plan and shared contract
 
+Status: built; the Caravan ships. Current behaviour: USAGE "Cessna 208B Grand Caravan EX", numbers in [C208-DATA.md](C208-DATA.md), autopilot in [C208-AUTOPILOT.md](C208-AUTOPILOT.md).
+
 Aircraft id `c208`, folder `game/aircraft/c208/`. Read through `AircraftDef` like every aircraft (docs/USAGE.md "Adding an aircraft"). Everything here is original work: the 3D model and cockpit are built by scripts in `tools/blender/c208_*.py` (no third-party model), sounds are synthesised by a script in `tools/`, numbers come from public manufacturer data (below) and are marked approximate where the POH was not available.
 
 ## Reference numbers (first plan; superseded by `docs/C208-DATA.md`, which has the TCDS / POH values and sources: e.g. Ng limit 103.7 %, propeller 2.59 m, empty 5,310 lb)
@@ -18,9 +20,9 @@ Aircraft id `c208`, folder `game/aircraft/c208/`. Read through `AircraftDef` lik
 | Vr / Vx / Vy | 70 / 85 / 104 KIAS (approx.) | approx. |
 | Fuel | 2 wing tanks, 335.6 US gal total, 332 usable, Jet-A 6.7 lb/gal (3.04 kg/gal) | public data |
 | Limits (approx.) | Torque 2,397 ft-lb (3,250 N·m) take-off; ITT 850 °C max take-off, 1,090 °C start (2 s); Ng 101.6 %; prop 1,900 rpm (1,600-1,900 governed) | approx. |
-| Flaps | Fowler, UP / 10 / 20 / FULL (30°), electric | public data |
+| Flaps | Fowler, electric. Built as the EX's three detents: UP / TO/APR 15° / LAND 30° (VFE 150 / 125 KIAS) | EX TCDS |
 | Ceiling | 25,000 ft | Textron |
-| Avionics | Garmin G1000 NXi: two PFDs + MFD, GFC 700 autopilot | Textron |
+| Avionics | Garmin G1000 NXi: two PFDs + MFD, GFC 700 autopilot (the sim has one PFD and the MFD) | Textron |
 
 ## Property contract (all SI; convert only at the gauges, `core/units.gd`)
 
@@ -33,7 +35,7 @@ Pilot levers (written by input, cockpit levers, lessons; read by the FDM):
 - `controls/ignition` bool (NORM = false: igniters on only with START; ON = continuous).
 - `controls/fuel/firewall_shutoff` bool (true = closed), `controls/fuel/left_tank`, `controls/fuel/right_tank` bools (tank selectors ON).
 - `controls/inertial_separator` bool (BYPASS = true).
-- Existing ones unchanged: flaps 0..3, pitch_trim, rudder trim if present, brakes, parking brake, electrical masters (`controls/electrical/master_bat`, generator `controls/electrical/master_alt` = GENERATOR, `controls/electrical/avionics`), lights.
+- Existing ones unchanged: flaps (three detents), pitch_trim, rudder trim if present, brakes, parking brake, electrical masters (`controls/electrical/master_bat`, generator `controls/electrical/master_alt` = GENERATOR, `controls/electrical/avionics`), lights.
 
 Engine outputs (FDM publishes; per engine `engines/1/...`, engine 1 also `engine/...` as today):
 - `engines/1/rpm` = PROPELLER rpm (the tachometer), `engines/1/ng_pct` gas generator speed % , `engines/1/itt_k`, `engines/1/torque_nm` (prop shaft), `engines/1/fuel_flow_kgs`, `engines/1/oil_press_pa`, `engines/1/oil_temp_k`, `engines/1/running`, `engines/1/beta` (0..1 blade in beta/reverse), `engines/1/feathered` bool, `engines/1/igniters` bool.

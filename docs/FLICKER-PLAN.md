@@ -1,5 +1,7 @@
 # Flicker plan
 
+Status: phases 0, 1, 3, 4 and the day part of 2 are done (2026-11-10 and 11-11). Open: the night light pools on Forward+ (phase 2), trees (5), frame rate (6). How to run the check: USAGE "Flicker / scenery check".
+
 Fixes for the frame-to-frame flicker seen at a gate (jetbridge, ground vehicles, distant roofs, trees, ND).
 Diagnosis (2026-11-10, A320 at VOCI stand 2, Medium preset, Apple M4): bursts of consecutive frames from a
 still camera were diffed pixel by pixel. Findings, each with its own phase below:
@@ -48,8 +50,8 @@ later phases have a baseline.
 3. FSR2 stays: measured against bilinear 1.0 and TAA on the same still scene, it changes nothing in A (day) or in the
    night item below. It still replaces the preset's MSAA/TAA look on base Apple chips; revisit only for that reason.
 
-Acceptance: a fresh Medium start runs Mobile; `godot --path game -s tests/probe_spec.gd` (Phase 0 helper) prints
-the intended scale/fsr/msaa per preset for the current window.
+Acceptance: a fresh Medium start runs Mobile, with the intended scale/fsr/msaa per preset for the current window
+(the helper planned to print them, `tests/probe_spec.gd`, is not in the repository).
 
 ## Phase 2 - Forward+ silhouette flicker - root cause found and fixed by day (2026-11-11); one night item open
 

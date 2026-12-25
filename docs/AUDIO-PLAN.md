@@ -1,6 +1,7 @@
 # Audio: audit and plan
 
-Status 2026-11-25. Covers every sound in the flight scene: the C172, the A320 and the world around them.
+Status: built 2026-11-25, except the list in section 3. Current behaviour: USAGE "Model, cockpit, lights and audio". The Caravan came later and is not covered here.
+Covers every sound in the flight scene: the C172, the A320 and the world around them.
 Code: `game/aircraft/common/` (`aircraft_audio.gd`, `audio_layers.gd`, `audio_curves.gd`, `audio_space.gd`,
 `gpws_player.gd`), `game/world/tyre_squeal.gd`, `game/core/audio_settings.gd`. Data: `aircraft.json` "audio".
 
@@ -115,5 +116,5 @@ Each step lists its test (`game/tests/test_audio_layers.gd`, `test_audio_space.g
 - Radio bus: radio static / squelch tail for ATC (with ATC A3).
 - A clickable MASTER WARN / CAUT button on the glareshield (the key exists, Ctrl+M; the button's place on the interior
   model still has to be measured).
-- Airport ambience bed (distant jets, apron hum) near terminals; taxiing AI traffic has no sound (there is none yet).
+- Airport ambience bed (distant jets, apron hum) near terminals; the circuit traffic (`world/traffic/`) is silent.
 - Thunder from the actual strike position (WeatherFx has none: the flash lights the whole scene).
