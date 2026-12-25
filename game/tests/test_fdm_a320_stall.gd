@@ -11,7 +11,7 @@ const DT := 1.0 / 60.0
 
 ## detent: [slat deg, flap deg, flap lever index, start KCAS, altitude ft, gear down, Vs1g table at 60 t, at 65 t (kt)]
 const CASES := {
-	"clean": [0.0, 0.0, 0, 190.0, 3000.0, false, 150.81, 156.76],
+	"clean": [0.0, 0.0, 0, 190.0, 3000.0, false, 155.47, 161.60],
 	"1": [18.0, 0.0, 1, 185.0, 8000.0, false, 124.84, 130.17],
 	"1+F": [18.0, 10.0, 2, 170.0, 7000.0, false, 117.97, 122.96],
 	"2": [22.0, 15.0, 3, 160.0, 6000.0, false, 110.94, 115.63],
