@@ -87,7 +87,7 @@ func update(i: AfInputs) -> void:
 	_buttons(i)
 	preview.update(i, vert.mode == "V/S")
 	_protections(i)
-	fd = i.f.fd and i.powered
+	fd = i.f.fd and i.powered and i.air_data_ok
 	var guidance := engaged() or fd
 	_takeoff(i, guidance)
 	var mgd := {"cas": 0.0, "mach": false}

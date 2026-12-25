@@ -4,6 +4,7 @@ extends RefCounted
 ## pipeline (FdmNode) and a takeoff with the law on.
 
 const B := preload("res://tests/test_fbw_a320.gd")
+const F := preload("res://tests/airliner_fixtures.gd")
 var b := B.new()
 
 
@@ -29,7 +30,7 @@ func test_fbw_reversion_to_alternate_and_direct() -> String:
 	f.fcs.roll = 0.5
 	f.fcs.pitch = 0.0
 	b._run(f, 0.5)
-	var alt: bool = Props.get_v("fcs/law") == "ALTERNATE" and Props.get_v("fcs/law_reason") == "ADR"
+	var alt: bool = Props.get_v("fcs/law") == "ALTERNATE" and Props.get_v("fcs/law_reason") == "ADR 1+2+3"
 	var direct_roll: bool = absf(f.fcs.cmd["aileron-l"] - 0.5 * 25.0) < 0.1  # roll is direct in alternate law
 	f.fcs.gear_cmd = 1
 	f.fcs.roll = 0.0
@@ -45,18 +46,73 @@ func test_fbw_reversion_to_alternate_and_direct() -> String:
 func test_fbw_hydraulic_failures_select_law() -> String:
 	b._reset_props()
 	var f := b._cruise(250.0, 10000.0)
-	Props.set_v("failures/hyd_g", true)
-	b._run(f, 0.2)
-	var one: int = Props.get_v("fcs/law_id")
-	Props.set_v("failures/hyd_b", true)
-	b._run(f, 0.2)
-	var two: int = Props.get_v("fcs/law_id")
-	Props.set_v("failures/hyd_y", true)
-	b._run(f, 0.2)
-	var three: int = Props.get_v("fcs/law_id")
+	var ids: Array = []  # the ids the failure list arms, so that the law and the list cannot disagree on the names
+	for group in FailureCatalog.AIRLINER_EXTRA:
+		if group[0] == "Hydraulics":
+			ids = group[1].map(func(e: Array) -> String: return e[0])
+	var laws := []
+	for id: String in ids:
+		Props.set_v("failures/" + id, true)
+		b._run(f, 0.2)
+		laws.append(int(Props.get_v("fcs/law_id")))
+	var why: String = Props.get_v("fcs/law_reason")
+	for id: String in ids:
+		Props.set_v("failures/" + id, false)
 	b._reset_props()
 	b._run(f, 0.2)
-	return "" if one == 0 and two == 1 and three == 2 and Props.get_v("fcs/law_id") == 0 else "law ids %s %s %s then %s" % [one, two, three, Props.get_v("fcs/law_id")]
+	var back: int = Props.get_v("fcs/law_id")
+	return "" if laws == [0, 1, 2] and why == "HYD G+B+Y" and back == 0 else "%s failed one by one: law ids %s (%s) then %s" % [ids, laws, why, back]
+
+
+## GREEN + BLUE and GREEN + YELLOW give alternate law; BLUE + YELLOW stays normal but still costs the autopilot, not the A/THR.
+func test_fbw_each_hydraulic_pair_selects_its_law() -> String:
+	for c in [["G", "B", 1], ["G", "Y", 1], ["B", "Y", 0]]:
+		b._reset_props()
+		for k in [c[0], c[1]]:
+			Props.set_v("failures/hyd_" + k, true)
+		var law: int = FbwReversion.evaluate(0.0)[0]
+		var down: int = FbwReversion.evaluate(1.0)[0]
+		Props.set_v("fcs/law_id", law)
+		var i := AfInputs.new()
+		i.read(0.1, null)
+		b._reset_props()
+		if law != c[2] or down != c[2] * 2 or not i.ap_failed or i.athr_failed:
+			return "%s+%s lost: law %d, gear down %d, AP lost %s, A/THR lost %s" % [c[0], c[1], law, down, i.ap_failed, i.athr_failed]
+	return ""
+
+
+## Alternate law takes no roll demand and direct law none at all: an autopilot left engaged would fly nothing.
+func test_fbw_two_lost_hydraulic_systems_disconnect_the_autopilot() -> String:
+	return F.guard(func() -> String:  # the rig publishes a whole flight state: put the Props back after it
+		b._reset_props()
+		for k in ["environment/wind_ned", "environment/gust_pqr"]:
+			Props.set_v(k, Vector3.ZERO)
+		var r := AfRig.new(250.0, 10000.0, 0.0, 0, false, FbwLaw.for_def(b._def()))
+		r.run(0.2)
+		var on := []  # AP1 after: normal law, GREEN lost, YELLOW lost too, a press in alternate law, the repair
+		r.fcu("ap1", true)
+		r.run(1.0)
+		on.append(Props.get_b("ap/ap1"))
+		Props.set_v("failures/hyd_G", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		Props.set_v("failures/hyd_Y", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		var warned := Props.get_b("ap/disconnect_warning")
+		r.fcu("ap1", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		b._reset_props()
+		r.run(0.5)
+		r.fcu("ap1", true)
+		r.run(0.5)
+		on.append(Props.get_b("ap/ap1"))
+		r.fcu("ap1", false)
+		r.run(0.1)
+		Props.set_v("ap/disconnect_warning", false)
+		b._reset_props()
+		return "" if on == [true, true, false, false, true] and warned else "AP1 %s, warning %s" % [on, warned])
 
 
 func test_fbw_protection_props_published() -> String:

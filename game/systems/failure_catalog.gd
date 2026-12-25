@@ -54,7 +54,7 @@ const CATEGORIES := [
 
 ## Airliner failures (profile "airliner"), merged into CATEGORIES by categories(). Readers: failures/hyd_G|B|Y
 ## airliner_hydraulics, gen1 / gen2 / apu_gen / battery airliner_electrical, fuel_pump_* airliner_fuel, engine_fire[_n] the FDM,
-## apu (airliner_electrical; apu.gd should read it too), adr_* ADIRS, gear and spoilers the gear / flight-control code, ap the
+## apu (airliner_electrical; apu.gd should read it too), adr_* instruments/air_data_source.gd (PFD, control law, autoflight, E/WD), gear and spoilers the gear / flight-control code, ap the
 ## autoflight (both autopilots disconnect with the warning and cannot be engaged; the flight director and A/THR stay).
 const AIRLINER_EXTRA := [
 	["Electrical", [

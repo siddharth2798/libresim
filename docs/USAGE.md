@@ -1353,10 +1353,20 @@ When `config.json` has flap detents, retractable gear or thrust tables, the airc
 | Law | When | What it does |
 |---|---|---|
 | Normal | Usually | Stick asks for load factor and roll rate. Auto-trim. All protections |
-| Alternate | Loss of ADR, ADIRS, ELAC or two hydraulic circuits | No protections, direct roll |
+| Alternate | Loss of two or three air data references, ADIRS, both ELACs, or green hydraulics with blue or yellow | No protections, direct roll |
 | Direct | Loss of ELAC and SEC or of all hydraulics, or alternate law with the gear down | Stick to surface, trim by hand |
 
 The protections cover angle of attack, high speed, bank (67°), pitch (−15° to +30°) and load factor. Every number can be changed in `fcs`; the defaults are in `FbwParams.DEFAULTS`. The current law is in `fcs/law`.
+
+**Seeing the law.** The PFD marks the bank and pitch limits with green `=` in normal law and an amber X in alternate or direct law. Direct law adds USE MAN PITCH TRIM (`ui/displays/pfd_law.gd`). The E/WD shows F/CTL ALTN LAW or F/CTL DIRECT LAW with the speed limit.
+
+**Air data failures** (`adr_1`, `adr_2`, `adr_3` in F9; `instruments/air_data_source.gd`):
+
+| Lost | Effect |
+|---|---|
+| One | NAV ADR FAULT caution. The PFD takes the next reference (1, then 3, then 2) by itself |
+| Two | Alternate law. Autopilots and autothrust off, and they stay off |
+| Three | Also no speed, altitude, V/S, TAS, wind or flight director. Attitude, heading and radio altitude stay |
 
 ### Replay and saved flights
 
@@ -1388,7 +1398,7 @@ The player guide is in the [handbook](site/index.html#a320-ap); change it whenev
 - Phases: LAND below 400 ft, FLARE below 40 ft, RETARD at 10 ft, then ROLL OUT. The autopilot lets go at 20 kt.
 - Without those conditions the autopilot disconnects at 50 ft.
 
-**Disconnect.** Your own disconnect sounds for 1.5 seconds. Any other sounds until you press the button. The Autopilot failure in F9 disconnects both and refuses to engage again.
+**Disconnect.** Your own disconnect sounds for 1.5 seconds. Any other sounds until you press the button. The Autopilot failure in F9 disconnects both and refuses to engage again. So do alternate and direct law, any two hydraulic failures and any two air data failures (the last also drop the autothrust).
 
 **Not modelled:** EXPED, CAT2 and CAT3 SINGLE, decision heights, autoland with one engine out, the autoland warning light, thrust lock, the change-over to Mach.
 

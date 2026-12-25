@@ -55,7 +55,13 @@ Grades: P = primary, A = Airbus document from a third-party host, S = secondary.
 - Reconfiguration triggers listed in [BRF 5.14] A (the arrows to "alternate" or "direct" were lost in the copy): triple IRS,
   double RA (gear down), double hydraulic B+G or Y+G, double aileron failure, all spoilers lost, THS jammed, emergency power,
   double self-detected ADC/IRS, double ELAC, double FAC, triple ADC.
-- Double hydraulic B+Y is not in that list; no source found stating whether it keeps normal law.
+- Double hydraulic B+Y is not in that list, and [A320Q] states that it keeps normal law, S. Training notes seen only as a
+  search excerpt agree: normal law, autopilot lost, FD and A/THR available, S. An Airbus instructor manual (search excerpt,
+  page not readable) says that any two lost hydraulic systems cost the autopilot. FCOM: not checked.
+- One lost ADR: normal law. Two lost: alternate law, AP 1+2 and A/THR lost [PP; A320Q; FBWabn] S. Three lost: alternate law
+  without protection [FBWabn; A320Q] S; [code7700] says direct (A330/A340 text).
+- Speed limit: 320 kt in alternate law, 320 kt / M0.77 in direct law [A320Q; PP] S.
+- PFD: amber X in place of the limit marks when a protection is lost [FBWabn; A320Q] S.
 - Alternate law: protections lost except load-factor protection and low-speed stability; aural stall and overspeed
   warnings remain; reverts to direct law when the landing gear is extended [BRF 5.15] A.
 - Direct law: manual pitch trim, amber "USE MAN PITCH TRIM" on the PFD [BRF 5.16] A.
@@ -86,6 +92,8 @@ Grades: P = primary, A = Airbus document from a third-party host, S = secondary.
 - [SFrud] Airbus Safety First, Apr 2025, "Use of rudder". https://mms-safetyfirst.s3.eu-west-3.amazonaws.com/pdf/safety+first/use-of-rudder.pdf
 - [AAIB 8/2016] AAIB Bulletin 8/2016, G-EZTE.
   https://assets.publishing.service.gov.uk/media/578df05140f0b652dd00014c/Airbus_A320-214_G-EZTE_08-16.pdf
+- [A320Q] https://a320q.com/a320-flight-control-laws.html ; [PP] https://planepilot.wordpress.com/2011/08/26/adr-1-3-failure-a320/ ;
+  [FBWabn] https://docs.flybywiresim.com/pilots-corner/a32nx/a32nx-advanced-guides/protections/abnormallaw/ (all S)
 - S: FlyByWire A32NX protections overview (neo)
   https://docs.flybywiresim.com/pilots-corner/a32nx/a32nx-advanced-guides/protections/overview/ ;
   code7700 Airbus control laws https://code7700.com/airbus_control_laws.htm

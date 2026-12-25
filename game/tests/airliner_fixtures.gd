@@ -33,9 +33,9 @@ const NEUTRAL := {
 	"controls/throttle_2": 0.0, "controls/speedbrake": 0.0, "controls/engine_master_1": false, "controls/engine_master_2": false,
 	"controls/signs/seatbelts": false, "controls/signs/no_smoking": false,
 	"fdm/wow": true, "fdm/agl_m": 0.0, "fdm/alt_m": 0.0, "fdm/cas_mps": 0.0, "fdm/mach": 0.0, "fdm/gear_pos": 1.0,
-	"fdm/flap_lever": 0.0, "fdm/speedbrake": 0.0, "fdm/stall_warning": false, "fcs/stall_warning": false,
+	"fdm/flap_lever": 0.0, "fdm/speedbrake": 0.0, "fdm/stall_warning": false, "fcs/stall_warning": false, "fcs/law_id": 0,
 }
-const NEUTRAL_OFF := ["gen1", "gen2", "apu_gen", "apu", "battery", "battery_1", "battery_2", "hyd_G", "hyd_B", "hyd_Y",
+const NEUTRAL_OFF := ["gen1", "gen2", "apu_gen", "apu", "battery", "battery_1", "battery_2", "hyd_G", "hyd_B", "hyd_Y", "adr", "adr_1", "adr_2", "adr_3",
 	"fuel_pump_left", "fuel_pump_centre", "fuel_pump_right", "fuel_leak_left", "fuel_leak_right", "engine_fire", "engine_fire_2"]
 const LIGHTS := ["landing", "nav", "beacon", "strobe", "taxi", "wing", "logo", "rwy_turnoff", "panel"]
 
