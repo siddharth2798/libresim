@@ -77,8 +77,8 @@ func test_trim_tab_rides_the_elevator_and_follows_trim() -> String:
 	var el_up := _centre(m, "elevatortrim")
 	print("    trim tab: nose-up trim %.1f deg (tab centre %+.3f m), nose-down %.1f deg; elevator up lifts it %+.3f m" % [
 		a_up, up_trim.y - rest.y, a_dn, el_up.y - rest.y])
-	if absf(a_up + 28.0) > 0.5 or absf(a_dn - 13.0) > 0.5:
-		return "tab travel %.1f / %.1f deg, want -28 (down) / +13 (up)" % [a_up, a_dn]
+	if absf(a_up + 19.0) > 0.5 or absf(a_dn - 22.0) > 0.5:
+		return "tab travel %.1f / %.1f deg, want -19 (down) / +22 (up), type certificate 3A12" % [a_up, a_dn]
 	if up_trim.y > rest.y - 0.01:
 		return "nose-up trim did not move the tab down (%+.3f m)" % (up_trim.y - rest.y)
 	if el_up.y < rest.y + 0.05:
@@ -147,11 +147,12 @@ func test_wheels_spin_at_the_c172_radius_and_the_nose_steers() -> String:
 	var f := m.fdm_node.fdm
 	f.v_b = Vector3(5.0, 0.0, 0.0)
 	m._animate_glb(f, 0.1)
-	var want := 5.0 * 0.1 / 0.179
-	for k in ["wheel_nose", "wheel_main_L", "wheel_main_R"]:
+	var tyres := {"wheel_nose": 0.179, "wheel_main_L": 0.213, "wheel_main_R": 0.213}  # 5.00-5 nose, 6.00-6 mains
+	for k: String in tyres:
 		var a := _turn(m, k)
+		var want: float = 5.0 * 0.1 / tyres[k]
 		if absf(a - want) > 0.02:
-			return "%s turned %.3f rad in 0.1 s at 5 m/s, want %.3f (0.179 m tyre)" % [k, a, want]
+			return "%s turned %.3f rad in 0.1 s at 5 m/s, want %.3f (%.3f m tyre)" % [k, a, want, tyres[k]]
 	f.v_b = Vector3.ZERO
 	(f.gear.info["NOSE"] as Dictionary)["steer"] = deg_to_rad(10.0)  # the FDM's wheel angle (castor swing), + right
 	m._animate_glb(f, 0.0)

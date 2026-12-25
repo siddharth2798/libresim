@@ -56,7 +56,7 @@ func test_c208_failure_catalog_is_the_turboprop_set() -> String:
 		return "the Caravan's alternator is its starter-generator: %s" % FailureCatalog.label("alternator")
 	_as("c172")
 	for opt in FailureCatalog.OPTIONAL:
-		if opt[1] in FailureCatalog.all_ids():
+		if opt[1] != "vacuum_pump_2" and opt[1] in FailureCatalog.all_ids():  # the C172S has two pumps
 			return "the C172 must not list the optional %s" % opt[1]
 	return ""
 

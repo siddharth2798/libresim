@@ -5,7 +5,7 @@ import numpy as np
 
 import c208_shape as S
 import c208_text as T
-from c208_gear import lathe
+from c208_lib import lathe
 
 X, Z = 3.71, 1.615            # plate centre (aft of the panel face, forward of the crew door)
 W, H, D = 0.20, 0.13, 0.01    # along x, up, off the wall

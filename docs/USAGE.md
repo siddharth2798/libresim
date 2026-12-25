@@ -624,7 +624,8 @@ Not modelled: tyre bursts, engine damage from heat or overspeed, bird strikes.
 The Cessna 172 has the classic round gauges. Scroll or click the left or right half to turn a knob. Shift turns faster.
 
 - The **heading indicator** drifts about 4° in 15 minutes. Middle-click it to match the compass.
-- The **attitude indicator** is vacuum driven. If the vacuum pump fails, it slowly topples.
+- The **attitude indicator** is vacuum driven. The aircraft has two pumps, and either one is enough. If both fail, it slowly topples.
+- The **warning lights** (`systems/annunciators.gd`, drawn by `ui/gauges/annunciator_strip.gd`) are L / R LOW FUEL, OIL PRESS, L / R VAC and VOLTS. Each flashes for 10 s, then stays on. They are on the 3D panel, in the Full layout, and as the piece "Warning lights" in a custom layout.
 - The **compass** shows real turning and acceleration errors.
 - The **airspeed indicator** follows the handbook's calibration table for each flap setting: it reads 48 KIAS at the clean stall (53 KCAS), 40 KIAS at the flaps-30 stall (48 KCAS), and 3 kt high in cruise (120 KIAS at 117 KCAS).
 
@@ -877,7 +878,7 @@ func _physics_process(dt: float) -> void:
 | 60 Hz | `systems/`: `electrical`, `airliner_electrical`, `fuel`, `airliner_fuel`, `airliner_hydraulics`, `apu`, `icing` | They feed the flight model, but change slowly |
 | 60 Hz | `systems/replay.gd` | Samples at 20 Hz and needs a whole number of ticks per sample |
 | 30 Hz | `avionics/nav_radios.gd`, `avionics/gps.gd`; `instruments/`: `adirs`, `air_data_instruments`, `airliner_air_data`, `airliner_engines`, `engine_instruments`, `gyro_instruments`, `magnetic_compass` | Radios and gauges |
-| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `aircraft/common/gpws_player.gd` (terrain and storm look-ahead once a second); `world/traffic/circuit_traffic.gd`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
+| 30 Hz | `systems/`: `pitot_static`, `vacuum`, `annunciators`, `airliner_cabin`, `airliner_lights`, `failure_manager`, `cas_aural`; `aircraft/common/gpws_player.gd` (terrain and storm look-ahead once a second); `world/traffic/circuit_traffic.gd`; `training/training_session.gd`, `core/flight_logger.gd` | Gauges, lamps, lesson checks, the log |
 | 4 Hz | `avionics/ils_autotune.gd`, `core/logbook_recorder.gd` | |
 | 2 Hz | `instruments/nd_feed.gd`, `systems/airliner_warnings.gd` | Their own half-second timer |
 
@@ -1274,6 +1275,8 @@ This is the section other documents call "Aircraft data: model, cockpit, lights,
 
 **Model normals.** Every vertex normal must point to the side its face is on. If not, the pixel turns black on the Mobile renderer and pale on the others. To repair a part, run `tools/blender/crease_normals_glb.py <glb> <node>` and import again. `tests/test_exterior_normals.gd` checks all three aircraft.
 
+**C172 exterior.** `tools/blender/c172_hires/` rebuilds `exterior.glb` from the converted FlightGear model: it smooths the skin and replaces the gear, propeller, spinner, lamps and small parts, with sizes from [c172_exterior.md](knowledge/aircraft/c172_exterior.md). Node and pivot names stay the same. What was changed is listed in `third_party/c172p/SOURCE.md`.
+
 **Textures.** Import model textures VRAM-compressed with mipmaps. The exceptions are the textures that paint and registration are drawn onto, which stay lossless. If the cockpit and the exterior use the same picture, set `share_textures_import.gd` as the import script of the cockpit, so it is stored once.
 
 **Draw order** of transparent parts (`render_priority`): ground paint 0, light pools 1, light halos 2, canopy glass 3, rain on glass 4, clouds 10, sun glare 20.
@@ -1437,7 +1440,11 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - Nothing stops you from overheating it. At altitude, set torque by watching ITT.
 - Adding fuel below 12 % Ng risks a hot start, which is recorded when ITT passes 1,090 °C.
 - At idle in flight the propeller causes a lot of drag. Land at HIGH IDLE, as the handbook says.
-- The inertial separator (BYPASS) protects the engine from ice, and costs about 3 % power.
+- The inertial separator (BYPASS) protects the engine from ice, and costs about 6 % power.
+- After the fuel supply stops, the reservoir (9.5 kg) keeps the engine running for as long as its own fuel flow allows: about 3 minutes at high power, longer at idle. The firewall shutoff stops the engine at once.
+- A weak battery cranks slower and starts hotter. In the air the engine can restart without the starter from 100 KIAS (`fdm/turboprop_start.gd`).
+- The standby alternator holds the bus 1 V lower and carries it only when the generator cannot. STBY PWR ON shows above 10 A.
+- Rudder trim: bind it on the Controls page. The autopilot engages from 80 to 175 KIAS, and not in a stall.
 
 **Handling** (`tests/test_c208_handling.gd`; numbers and sources in [C208-DATA.md](C208-DATA.md), "Handling"):
 
@@ -1448,6 +1455,8 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - Full flap is unchanged, because the handbook's forward-CG stall speeds bound it.
 
 The handling terms live in `tools/c208_handling.py`, called by `tools/33_c208_fdm_data.py`.
+
+**Exterior model.** `c208_exterior.py` builds it from the published dimensions in [c208_exterior.md](knowledge/aircraft/c208_exterior.md), with the helpers `c208_wing_parts.py`, `c208_cowl.py`, `c208_prop.py`, `c208_foil.py`, `c208_solids.py` and `tools/blender/hires/`. `tests/test_ga_exterior_detail.gd` checks the C172 and the Caravan: triangles, dimensions, glass and names.
 
 **Exterior shading.**
 
@@ -1497,7 +1506,7 @@ tools/.venv/bin/python tools/32_c208_sounds.py       # sounds
 
 `run.sh` does not track these steps, so run them by hand after changing a script.
 
-**Not modelled:** opening doors, rudder trim, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
+**Not modelled:** opening doors, aileron trim, cabin bleed heat, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
 
 ## 7. World and graphics
 

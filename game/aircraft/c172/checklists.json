@@ -1,5 +1,5 @@
 {
- "source": "Abbreviated from the Cessna 172S POH normal procedures (section 4) for simulator use, matched to the switches this sim models (no auxiliary fuel pump, no autopilot). Not for real-world flight.",
+ "source": "Abbreviated in our own words from the Cessna 172S information manual, with the order of the steam-panel steps from the 172R's (docs/knowledge/aircraft/c172_procedures.md), for simulator use and matched to the switches this sim models (no auxiliary fuel pump, no autopilot). Not for real-world flight.",
  "lists": [
   {"name": "Before Starting Engine", "items": [
    {"text": "Preflight inspection — COMPLETE"},
@@ -14,16 +14,19 @@
   ]},
   {"name": "Starting Engine", "items": [
    {"text": "Throttle — OPEN 1/4 INCH", "prop": "controls/throttle", "range": [0.03, 0.2]},
-   {"text": "Mixture — RICH", "prop": "controls/mixture", "range": [0.9, 1.0]},
+   {"text": "Mixture — IDLE CUT-OFF (pulled out)", "prop": "controls/mixture", "range": [0.0, 0.05]},
    {"text": "Master switch (BAT + ALT) — ON", "all": [{"prop": "controls/electrical/master_bat", "eq": true}, {"prop": "controls/electrical/master_alt", "eq": true}]},
    {"text": "Beacon — ON", "prop": "controls/lights/beacon", "eq": true},
    {"text": "Propeller area — CLEAR"},
-   {"text": "Magnetos — START (hold S), release to BOTH when it fires", "prop": "engine/running", "eq": true},
+   {"text": "Magnetos — START (hold S); 10 s at most, then a 20 s rest", "prop": "engine/rpm", "range": [60, 3000]},
+   {"text": "Mixture — move smoothly to RICH as it turns", "prop": "controls/mixture", "range": [0.9, 1.0]},
+   {"text": "Engine — RUNNING, release the key", "prop": "engine/running", "eq": true},
    {"text": "Magnetos — BOTH", "prop": "controls/magnetos", "eq": 3},
    {"text": "Oil pressure — CHECK (green within 30 s)", "prop": "instruments/oil_press_psi", "range": [20, 115]},
    {"text": "Throttle — 1000 RPM", "prop": "engine/rpm", "range": [800, 1200]},
    {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
    {"text": "Ammeter — CHECK charging", "prop": "systems/electrical/battery_amps", "range": [0.0, 60.0]},
+   {"text": "Warning lights — OUT", "prop": "systems/annunciators/oil_press", "eq": false},
    {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]},
    {"text": "Navigation lights — ON (as required)"},
    {"text": "Altimeter — SET (Kollsman to QNH)"}
@@ -36,12 +39,13 @@
    {"text": "Fuel quantity — CHECK"},
    {"text": "Fuel selector — BOTH", "prop": "controls/fuel/selector", "eq": 3},
    {"text": "Mixture — RICH", "prop": "controls/mixture", "range": [0.9, 1.0]},
-   {"text": "Elevator trim — SET for takeoff"},
    {"text": "Throttle — 1800 RPM", "prop": "engine/rpm", "range": [1700, 1900]},
    {"text": "Magnetos — CHECK (drop ≤150 RPM, ≤50 difference), back to BOTH", "prop": "controls/magnetos", "eq": 3},
    {"text": "Vacuum gauge — CHECK (4.5–5.5)", "prop": "instruments/suction_inhg", "range": [4.5, 5.5]},
    {"text": "Engine instruments, ammeter — CHECK"},
+   {"text": "Warning lights — ALL OUT", "all": [{"prop": "systems/annunciators/oil_press", "eq": false}, {"prop": "systems/annunciators/vac_left", "eq": false}, {"prop": "systems/annunciators/vac_right", "eq": false}, {"prop": "systems/annunciators/volts", "eq": false}, {"prop": "systems/annunciators/fuel_left", "eq": false}, {"prop": "systems/annunciators/fuel_right", "eq": false}]},
    {"text": "Throttle — CHECK IDLE, then 1000 RPM"},
+   {"text": "Elevator trim — SET for takeoff"},
    {"text": "Pitot heat — AS REQUIRED (visible moisture, near freezing)"},
    {"text": "Strobes, landing light — ON", "all": [{"prop": "controls/lights/strobe", "eq": true}, {"prop": "controls/lights/landing", "eq": true}]},
    {"text": "Wing flaps — 0°–10°", "prop": "fdm/flap_deg", "range": [0.0, 10.5]},
@@ -53,7 +57,26 @@
    {"text": "Mixture — RICH (above 3000 ft: lean for max RPM)"},
    {"text": "Elevator control — LIFT NOSE WHEEL at 55 KIAS"},
    {"text": "Climb speed — 70–80 KIAS", "prop": "instruments/asi_kt", "range": [70, 80]},
-   {"text": "Wing flaps — RETRACT above 500 ft AGL", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+   {"text": "Wing flaps — UP once clear of obstacles and above 60 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+  ]},
+  {"name": "Short Field Takeoff", "items": [
+   {"text": "Wing flaps — 10°", "prop": "fdm/flap_deg", "range": [9.5, 10.5]},
+   {"text": "Brakes — HOLD"},
+   {"text": "Throttle — FULL", "prop": "controls/throttle", "range": [0.97, 1.0]},
+   {"text": "Mixture — RICH (above 3000 ft: lean for max RPM)"},
+   {"text": "Engine — CHECK 2300–2400 RPM, smooth"},
+   {"text": "Brakes — RELEASE"},
+   {"text": "Lift off — 51 KIAS, slightly tail low"},
+   {"text": "Climb — 56 KIAS until clear of obstacles"},
+   {"text": "Wing flaps — UP slowly above 60 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+  ]},
+  {"name": "Soft Field Takeoff", "items": [
+   {"text": "Wing flaps — 10°", "prop": "fdm/flap_deg", "range": [9.5, 10.5]},
+   {"text": "Yoke — BACK, keep rolling"},
+   {"text": "Throttle — FULL, smoothly", "prop": "controls/throttle", "range": [0.97, 1.0]},
+   {"text": "Lift off — as soon as it flies, tail low"},
+   {"text": "Level off just above the ground — gain speed"},
+   {"text": "Climb — 70–80 KIAS, flaps UP once safe"}
   ]},
   {"name": "Enroute Climb", "items": [
    {"text": "Airspeed — 75–85 KIAS", "prop": "instruments/asi_kt", "range": [75, 85]},
@@ -65,11 +88,18 @@
    {"text": "Elevator trim — ADJUST"},
    {"text": "Mixture — LEAN for cruise"}
   ]},
+  {"name": "Descent", "items": [
+   {"text": "Power — AS DESIRED"},
+   {"text": "Mixture — RICHER for smooth running"},
+   {"text": "Altimeter — SET (QNH)"},
+   {"text": "Fuel selector — BOTH", "prop": "controls/fuel/selector", "eq": 3},
+   {"text": "Wing flaps — AS DESIRED (0°–10° below 110, 10°–30° below 85 KIAS)"}
+  ]},
   {"name": "Before Landing", "items": [
    {"text": "Seats, belts — SECURE"},
    {"text": "Fuel selector — BOTH", "prop": "controls/fuel/selector", "eq": 3},
    {"text": "Mixture — RICH", "prop": "controls/mixture", "range": [0.9, 1.0]},
-   {"text": "Landing light — ON", "prop": "controls/lights/landing", "eq": true}
+   {"text": "Landing and taxi lights — ON", "all": [{"prop": "controls/lights/landing", "eq": true}, {"prop": "controls/lights/taxi", "eq": true}]}
   ]},
   {"name": "Normal Landing", "items": [
    {"text": "Airspeed — 65–75 KIAS (flaps up)"},
@@ -78,6 +108,22 @@
    {"text": "Touchdown — MAIN WHEELS FIRST"},
    {"text": "Landing roll — LOWER NOSE WHEEL GENTLY"},
    {"text": "Braking — MINIMUM REQUIRED"}
+  ]},
+  {"name": "Short Field Landing", "items": [
+   {"text": "Airspeed — 65–75 KIAS (flaps up)"},
+   {"text": "Wing flaps — FULL below 85 KIAS", "prop": "fdm/flap_deg", "range": [29.0, 30.5]},
+   {"text": "Airspeed — 61 KIAS"},
+   {"text": "Throttle — IDLE once clear of the obstacle"},
+   {"text": "Touchdown — MAIN WHEELS FIRST"},
+   {"text": "Brakes — HEAVY, yoke full back"},
+   {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
+  ]},
+  {"name": "Balked Landing", "items": [
+   {"text": "Throttle — FULL", "prop": "controls/throttle", "range": [0.97, 1.0]},
+   {"text": "Wing flaps — 20° at once", "prop": "fdm/flap_deg", "range": [0.0, 20.5]},
+   {"text": "Climb — 60 KIAS"},
+   {"text": "Wing flaps — 10° until clear of obstacles", "prop": "fdm/flap_deg", "range": [0.0, 10.5]},
+   {"text": "Wing flaps — UP at a safe height above 65 KIAS", "prop": "fdm/flap_deg", "range": [0.0, 0.5]}
   ]},
   {"name": "After Landing", "items": [
    {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]},
@@ -96,6 +142,80 @@
    {"text": "Master switch (BAT + ALT) — OFF", "all": [{"prop": "controls/electrical/master_bat", "eq": false}, {"prop": "controls/electrical/master_alt", "eq": false}]},
    {"text": "Control lock — INSTALL"},
    {"text": "Fuel selector — LEFT or RIGHT (prevents cross-feeding)", "prop": "controls/fuel/selector", "range": [1, 2]}
+  ]},
+  {"name": "EMERGENCY: Engine Failure on Takeoff", "items": [
+   {"text": "On the runway: throttle — IDLE, brakes — APPLY, flaps — UP"},
+   {"text": "In the air: lower the nose — 70 KIAS (flaps up), 65 KIAS (flaps down)"},
+   {"text": "Land straight ahead — small turns only"},
+   {"text": "Mixture — IDLE CUT-OFF", "prop": "controls/mixture", "range": [0.0, 0.05]},
+   {"text": "Fuel shutoff valve — OFF (pulled out)", "prop": "controls/fuel/shutoff", "eq": true},
+   {"text": "Magnetos — OFF", "prop": "controls/magnetos", "eq": 0},
+   {"text": "Wing flaps — AS REQUIRED"},
+   {"text": "Master switch — OFF", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Cabin door — UNLATCH"}
+  ]},
+  {"name": "EMERGENCY: Engine Failure in Flight (restart)", "items": [
+   {"text": "Airspeed — 68 KIAS (best glide)", "prop": "instruments/asi_kt", "range": [63, 75]},
+   {"text": "Fuel shutoff valve — ON (pushed in)", "prop": "controls/fuel/shutoff", "eq": false},
+   {"text": "Fuel selector — BOTH", "prop": "controls/fuel/selector", "eq": 3},
+   {"text": "Mixture — RICH", "prop": "controls/mixture", "range": [0.9, 1.0]},
+   {"text": "Magnetos — BOTH (START if the propeller has stopped)", "prop": "controls/magnetos", "eq": 3},
+   {"text": "Engine — RUNNING", "prop": "engine/running", "eq": true}
+  ]},
+  {"name": "EMERGENCY: Forced Landing", "items": [
+   {"text": "Airspeed — 70 KIAS (flaps up), 65 KIAS (flaps down)"},
+   {"text": "Mixture — IDLE CUT-OFF", "prop": "controls/mixture", "range": [0.0, 0.05]},
+   {"text": "Fuel shutoff valve — OFF (pulled out)", "prop": "controls/fuel/shutoff", "eq": true},
+   {"text": "Magnetos — OFF", "prop": "controls/magnetos", "eq": 0},
+   {"text": "Wing flaps — AS REQUIRED (30° recommended)"},
+   {"text": "Master switch — OFF once sure of the field", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Cabin door — UNLATCH"},
+   {"text": "Touchdown — SLIGHTLY TAIL LOW"},
+   {"text": "Brakes — HEAVY"}
+  ]},
+  {"name": "EMERGENCY: Engine Fire in Flight", "items": [
+   {"text": "Mixture — IDLE CUT-OFF", "prop": "controls/mixture", "range": [0.0, 0.05]},
+   {"text": "Fuel shutoff valve — OFF (pulled out)", "prop": "controls/fuel/shutoff", "eq": true},
+   {"text": "Master switch — OFF", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Cabin heat and air — OFF"},
+   {"text": "Airspeed — 100 KIAS, faster if it still burns"},
+   {"text": "Forced landing — do not restart"}
+  ]},
+  {"name": "EMERGENCY: Engine Fire During Start", "items": [
+   {"text": "Keep cranking — hold S"},
+   {"text": "If it starts: 1800 RPM for a few minutes, then shut down"},
+   {"text": "If not: throttle — FULL"},
+   {"text": "Mixture — IDLE CUT-OFF", "prop": "controls/mixture", "range": [0.0, 0.05]},
+   {"text": "Fuel shutoff valve — OFF (pulled out)", "prop": "controls/fuel/shutoff", "eq": true},
+   {"text": "Magnetos — OFF", "prop": "controls/magnetos", "eq": 0},
+   {"text": "Master switch — OFF", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Get out"}
+  ]},
+  {"name": "EMERGENCY: Electrical Fire", "items": [
+   {"text": "Master switch — OFF", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Vents and cabin heat — CLOSED"},
+   {"text": "Avionics master and all switches — OFF", "prop": "controls/electrical/avionics", "eq": false},
+   {"text": "If power is needed: master ON, then one item at a time"},
+   {"text": "Land as soon as possible"}
+  ]},
+  {"name": "EMERGENCY: VOLTS Light", "items": [
+   {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
+   {"text": "Master switch, both halves — OFF, then ON", "prop": "controls/electrical/master_alt", "eq": true},
+   {"text": "VOLTS light — OUT", "prop": "systems/annunciators/volts", "eq": false},
+   {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
+   {"text": "If it comes back: ALT — OFF, shed loads, land soon"}
+  ]},
+  {"name": "EMERGENCY: L VAC / VAC R Light", "items": [
+   {"text": "Suction gauge — in the green (4.5–5.5): one pump carries on", "prop": "instruments/suction_inhg", "range": [4.5, 5.5]},
+   {"text": "Below the green: attitude and heading are lost, fly on the turn coordinator"},
+   {"text": "Out of cloud — standard-rate left turn for 60 s, then level"}
+  ]},
+  {"name": "EMERGENCY: Icing", "items": [
+   {"text": "Pitot heat — ON", "prop": "controls/electrical/pitot_heat", "eq": true},
+   {"text": "Turn back or change level"},
+   {"text": "Throttle — move it for best RPM"},
+   {"text": "Static port blocked: alternate static — ON"},
+   {"text": "Approach — flaps up, 65–75 KIAS, level touchdown"}
   ]}
  ]
 }

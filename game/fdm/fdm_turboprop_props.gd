@@ -5,7 +5,7 @@ extends RefCounted
 ## Reads (engine n >= 2 from controls/<name>_<n> when it exists, else the shared one):
 ##   controls/prop_lever 0..1 (0 FEATHER, 0.1 MIN 1,600 rpm .. 1 MAX 1,900 rpm), controls/condition 0 CUTOFF / 1 LOW IDLE /
 ##   2 HIGH IDLE, controls/reverse_<n> 0..1 (0..0.5 beta, 1 full reverse), controls/starter_motor (MOTOR, no igniters),
-##   controls/ignition (ON = continuous igniters), controls/inertial_separator (BYPASS), systems/electrical/starter_ok,
+##   controls/ignition (ON = continuous igniters), controls/inertial_separator (BYPASS), systems/electrical/{starter_ok, bus_volts},
 ##   failures/oil_pressure, itt_hot, prop_governor_fine, prop_governor_coarse (fdm/turboprop_faults.gd; _<n> for n >= 2).
 ##   (controls/throttle and controls/starter: FdmNode, as for every engine.)
 ## Publishes engines/<n>/: ng_pct, itt_k, torque_nm (propeller shaft), power_w, beta (0..1 blade in beta / reverse),
@@ -15,11 +15,13 @@ extends RefCounted
 
 static func read(f: FDM) -> void:
 	var starter_ok := Props.get_b("systems/electrical/starter_ok", true)
+	var volts := Props.get_f("systems/electrical/bus_volts", TurbopropStart.STARTER_VOLTS)
 	for i in f.units.size():
 		var e := f.units[i].engine
 		if not e is EngineTurboprop:
 			continue
 		var tp := e as EngineTurboprop
+		tp.starter_volts = volts
 		tp.prop_lever = _f("prop_lever", i, 1.0)
 		tp.condition = clampf(_f("condition", i, 1.0), 0.0, 2.0)
 		tp.reverse = clampf(Props.get_f("controls/reverse_%d" % (i + 1)), 0.0, 1.0)

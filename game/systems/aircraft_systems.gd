@@ -33,6 +33,7 @@ func build() -> Array:
 		def = AircraftDef.current()
 	_autopilot()
 	_cas_aural()
+	_annunciators()
 	if profile_of(def) != "airliner":
 		return parts
 	var parent := get_parent()
@@ -75,6 +76,16 @@ func _autopilot() -> void:
 	ap.name = "Gfc700"
 	add_child(ap)
 	parts.append(ap)
+
+
+## aircraft.json "systems.annunciators" adds the steam panel's warning strip (systems/annunciators.gd).
+func _annunciators() -> void:
+	if not def.section("systems").has("annunciators") or get_node_or_null("Annunciators") != null:
+		return
+	var a := Annunciators.new()
+	a.name = "Annunciators"
+	add_child(a)
+	parts.append(a)
 
 
 ## aircraft.json "systems.cas_aural": true adds the G1000 alert chimes (systems/cas_aural.gd).

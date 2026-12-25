@@ -14,7 +14,7 @@ import c208_lib as L
 import c208_panel as P
 import c208_text as T
 from c208_fuselage import tube
-from c208_gear import lathe
+from c208_lib import lathe
 
 QUAD_X, QUAD_Z = 3.80, 1.30          # quadrant lever pivots (inside the pedestal)
 QUAD_TOP = 1.432                     # quadrant plate surface

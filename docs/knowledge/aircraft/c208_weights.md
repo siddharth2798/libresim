@@ -19,8 +19,8 @@ different model [TCDS-A 1]. Many public numbers are for the 675 shp 208B; they a
 | Wing area | 279.4 sq ft (25.96 m²) | POH675 Fig 1-1 via C208DATA |
 | MAC | 66.40 in, leading edge FS 177.57 | POH675 p. 2-13 via C208DATA |
 | Datum | 100 in forward of the nose-gear jack point | TCDS-A 2.2 |
-| Wheel track | 11 ft 8 in (3.56 m) | SD208 (Model 208; the 208B value was not found) |
-| Wheelbase | 11 ft 7.5 in (3.54 m) for the Model 208; 208B / EX: not found | SD208 |
+| Wheel track | 11 ft 8 in (3.56 m), confirmed for the 208B and EX | SD-EX, POH p. 1-3 (corrected Dec 2026, was the Model 208 only) |
+| Wheelbase | 13 ft 4 in (4.06 m) for the 208B and EX; the Model 208's is 11 ft 7.5 in (3.54 m) | SD-EX, POH p. 1-3 (corrected Dec 2026, was "not found") |
 | Cabin cross-section | 54 in high x 64 in wide | CARD (web page) |
 | Cabin length | 21 ft 4 in (product card) and 16 ft 9 in (web page): the two differ, probably different end points | CARD |
 
@@ -85,7 +85,7 @@ In % MAC (MAC 66.40 in from FS 177.57; computed here, arithmetic only): FS 185.0
 | Spoilers (slot-lip, roll) | up 40 | up 40 | up 40 (+5) |
 | Elevator | up 24 (+0/-1), down 20; up 22 with the TKS fairing | up 25, down 20 | up 25 (+2), down 20 (+2); up 18 with the TKS fairing |
 | Rudder | 25 each way | 25 | right 25 (+2), left 25 (+2) |
-| Tabs | not recorded | not recorded | aileron (RH) and elevator up 15 / down 15 (+2) |
+| Tabs | aileron and elevator 15 each way; aileron servo ratio 50 % | not recorded | aileron (RH) and elevator up 15 / down 15 (+2) |
 
 Flap detents on the EX disagree between sources: TCDS-A gives 0 / 15 / 30; TNT (pilot report) says the EX flap handle was
 "simplified to 'app' and 'full', the 20 and 30-degree points". AOPA15 quotes VFE for "0-15" and "15-30" degrees, agreeing
@@ -94,9 +94,12 @@ with the TCDS. The type certificate is the primary source: 0 / 15 / 30.
 ## Load factors
 
 +3.8 / -1.52 g flaps up (SD208 at 8,000 lb, Model 208; POH675 p. 2-14 via C208DATA for the 208B), +2.4 g flaps down
-(POH675 p. 2-14 via C208DATA). EX value: not found separately (TCDS-A does not list load factors).
+(POH675 p. 2-14 via C208DATA). The EX's own specification gives the same three values (SD-EX; corrected Dec 2026, was
+"not found").
 
 ## Sources (keys used in the Cessna 208 files)
+
+SD-EX, POH and AD07 (second pass, Dec 2026) are in `SOURCES_c208_2.md`. POH is the same manual as POH675, now read directly.
 
 - TCDS-A: EASA Type-Certificate Data Sheet IM.A.226, Cessna 208 (Caravan), Issue 15, 18 Sep 2025,
   https://www.easa.europa.eu/en/downloads/7230/en (section 2.2 = EX, 2.1 = 675 shp 208B, 1 = Model 208).

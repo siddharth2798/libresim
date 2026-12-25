@@ -243,7 +243,7 @@ func test_airliner_factory_profile_selection() -> String:
 	var c172 := AircraftSystems.new()
 	c172.def = AircraftDef.load_def("c172")
 	c172.build()
-	var ok := ga.get_child_count() == 0 and unk.get_child_count() == 0 and c172.get_child_count() == 0 \
+	var ok := ga.get_child_count() == 0 and unk.get_child_count() == 0 and c172.get_children().map(func(n): return str(n.name)) == ["Annunciators"] \
 		and AircraftSystems.profile_of(c172.def) == "ga" and AircraftSystems.profile_of(F.def()) == "airliner"
 	# airliner: the six parts + PitotStatic; the C172 siblings go, an existing PitotStatic stays
 	var parent := Node.new()
@@ -264,7 +264,7 @@ func test_airliner_factory_profile_selection() -> String:
 	var again := al.build().size()  # build() is idempotent
 	var bad := ""
 	if not ok:
-		bad = "ga / unknown profile / c172 must create nothing"
+		bad = "ga / unknown profile must create nothing, the c172 only its warning strip"
 	elif names != ["AirlinerElectrical", "AirlinerHydraulics", "AirlinerFuel", "AirlinerLights", "AirlinerCabin", "AirlinerWarnings"]:
 		bad = "airliner parts " + str(names)
 	elif not kept:
@@ -282,7 +282,11 @@ func test_airliner_failure_catalog() -> String:
 	Session.setup.aircraft = "c172"
 	FailureCatalog._cache.clear()
 	var ids := FailureCatalog.categories().map(func(c): return [c[0], c[1].map(func(f): return f[0])])
-	if ids != C172_FAILURES:
+	var want := C172_FAILURES.duplicate(true)
+	for c in want:
+		if c[0] == "Vacuum & gyros":
+			c[1].append("vacuum_pump_2")  # the C172S has two pumps
+	if ids != want:
 		bad = "C172 failure list changed: " + str(ids)
 	elif FailureCatalog.CATEGORIES.map(func(c): return [c[0], c[1].map(func(f): return f[0])]) != C172_FAILURES:
 		bad = "FailureCatalog.CATEGORIES changed"

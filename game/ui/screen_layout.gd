@@ -62,6 +62,7 @@ static func anchor_pos(anchor: String, w: float, h: float, vs: Vector2) -> Vecto
 		"bc": return Vector2((vs.x - w) * 0.5, vs.y - h)
 		"tr": return Vector2(vs.x - w - 8, 30)
 		"tl": return Vector2(8, 30)
+		"tc": return Vector2((vs.x - w) * 0.5, 70)  # under the speed readout
 		"rc": return Vector2(vs.x - w - 8, (vs.y - h) * 0.5)
 	return Vector2.ZERO
 

@@ -3,6 +3,10 @@
 Source keys: see the end of `c208_weights.md`. No EX POH was readable, so this file holds only what the sources below
 state. The checklists here are not complete AFM checklists; steps that no source gives are marked "not found".
 
+**December 2026:** the 675 shp 208B G1000 manual has since been read directly. Every normal checklist in order is in
+`c208_handling.md` section 9; emergencies, air starts, fuel and icing are in `c208_abnormal.md`. Where this file says "not
+found" and those have an answer, use those (675 shp values, marked as such).
+
 ## Engine start (battery start)
 
 From TNT (EX pilot report) and EX POH excerpts seen only as search snippets (unverified copies):
@@ -14,7 +18,7 @@ From TNT (EX pilot report) and EX POH excerpts seen only as search snippets (unv
 4. Starter off at 52 % Ng (TNT, EX). The generator comes on line automatically when the starter switch is turned off (TNT).
 5. Ng stabilises at LOW IDLE: 55 % Ng (EX; TCDS-A minimum 55 %; POH excerpt "55% Ng"). On the 675 shp 208B: 52 %
    minimum [TCDS-A 2.1].
-Starter duty cycle, battery-voltage minimum for a start, GPU start: not found.
+Starter duty cycle, battery minimum (24 V) and external power: `c208_abnormal.md` section 3 (675 shp).
 
 ## Before take-off checks (EX)
 
@@ -57,13 +61,13 @@ Not found for the EX (the sim's checklist has ITT stabilised for 1 minute before
 ## Emergency procedures
 
 Mostly not found (no EX POH Section 3 was readable). What the sources give:
-- Engine failure / glide: best glide 95 KIAS [AOPA15; POH675 at 8,750 lb, 87 KIAS at 7,500 lb]; glide ratio about 11.4:1
-  with the cargo pod and the propeller feathered (POH675 chart via C208DATA) or 14:1 (AOPA15). Feather the propeller
+- Engine failure / glide: best glide 95 KIAS [AOPA15; POH675 at 8,750 lb, 87 KIAS at 7,500 lb]; glide ratio about 13.0:1
+  with the cargo pod and the propeller feathered, 13.7:1 without the pod (POH Fig 3-1, read again Dec 2026; the earlier
+  11.4:1 was a misreading) or 14:1 (AOPA15). Feather the propeller
   (propeller lever to FEATHER) to cut the windmilling drag: the AFM wording was not read.
 - Oil pressure loss: the blades go toward feather and the engine eventually seizes; feather below 15 psi (POH675 p. 3-32,
   3-40 via C208DATA, second-hand).
-- Emergency power lever: a CAS warning EMERG PWR LVR exists [CRG p. 57]; the lever's function, use and limits: not found
-  in a source read here. The sim has no emergency power lever.
-- Air start (with and without the starter), chip detector, fuel reservoir low, generator failure, smoke, ditching:
-  not found in a readable source. RSVR FUEL LOW: about 90 s at max power remains (EX POH excerpt, unverified).
+- Emergency power lever: function, use and limits in `c208_abnormal.md` section 4 (675 shp). The sim has no emergency power
+  lever.
+- Air start, chip detector, reservoir low, generator failure, smoke, ditching: `c208_abnormal.md` (675 shp).
 - Spins: intentional spins prohibited (normal category) (POH675 via C208DATA, not re-read).

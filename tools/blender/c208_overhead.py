@@ -18,7 +18,7 @@ import c208_panel as P
 import c208_text as T
 from c208_controls import _pivot
 from c208_fuselage import tube
-from c208_gear import lathe
+from c208_lib import lathe
 
 F, A = np.array((3.80, 0.0, 2.50)), np.array((4.10, 0.0, 2.585))   # switch face: forward and aft edges (centreline)
 D = (A - F) / np.linalg.norm(A - F)                                   # along the face, aft and up (labels read "up")

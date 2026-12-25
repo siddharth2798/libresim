@@ -13,6 +13,7 @@ const ALTS_DONE_M := 6.0  # ALTS becomes ALT within 20 ft
 const ALTS_CANCEL_M := 15.0  # a selection moved by more than 50 ft while capturing reverts to PIT
 const FLASH_S := 10.0  # a mode reversion / capture flashes this long
 const WARN_S := 5.0  # a normal disconnect: AP flashes amber this long
+const ENGAGE_KIAS := [80.0, 175.0]  # 208B POH section 2: minimum and maximum autopilot speed
 const ENGAGE_BANK := deg_to_rad(45.0)
 const ENGAGE_PITCH := [deg_to_rad(-20.0), deg_to_rad(25.0)]
 
@@ -80,8 +81,14 @@ func press(key: String, i: Gfc700Inputs) -> void:
 
 
 func can_engage(i: Gfc700Inputs) -> bool:
-	return i.powered and i.ahrs_ok and not i.ap_failed and absf(i.roll) <= ENGAGE_BANK \
+	return i.powered and i.ahrs_ok and not i.ap_failed and absf(i.roll) <= ENGAGE_BANK and _speed_ok(i.cas) and not i.stall \
 		and i.pitch >= ENGAGE_PITCH[0] and i.pitch <= ENGAGE_PITCH[1]
+
+
+## In the autopilot's speed range (half a knot of slack for the needle).
+static func _speed_ok(cas: float) -> bool:
+	var kt := cas / 0.514444
+	return kt >= ENGAGE_KIAS[0] - 0.5 and kt <= ENGAGE_KIAS[1] + 0.5
 
 
 func drop_ap(kind: String) -> void:
@@ -105,6 +112,8 @@ func update(i: Gfc700Inputs) -> Array:
 		yd = yd and i.powered and i.ahrs_ok and not i.ap_failed
 		if not i.powered or not i.ahrs_ok:
 			_fd_off()
+	if i.stall:  # the vane trips the servos (208B POH 3-77)
+		drop_ap("abnormal")
 	if not fd:
 		return [i.pitch, i.roll]
 	Gfc700Capture.lateral(self, i)

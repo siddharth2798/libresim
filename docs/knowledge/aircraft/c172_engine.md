@@ -34,10 +34,13 @@ rating Cessna uses in the 172S. The 172R uses the 160 hp rating.
 | Oil pressure (engine TCDS) | min idle 25 psig; normal 55–95; max 115 (start, warm-up, taxi, take-off) | [TCDS-E] — differs from the airframe marking (20 / 50–90); the airframe POH governs the panel |
 | Oil quantity | sump 8 qt (total 9); do not operate below 5 qt | [IM] Sec 2/8 |
 | Tachometer, G1000 (NAV III) | green 2,100–2,500 RPM up to 5,000 ft, to 2,600 from 5,000–10,000 ft, to 2,700 above 10,000 ft; red ≥ 2,700 (G1000 shows red at 2,780) | [IM] Sec 2 markings |
-| Tachometer, steam-gauge 172S | green arcs 2,100–2,500 / 2,500–2,600 / 2,600–2,700 by altitude band, red line 2,700 | Secondary only (Aircraft Spruce part listing). Not verified against a Nav I/II POH. |
+| Tachometer, steam-gauge 172S | green arcs 2,100–2,500 / 2,500–2,600 / 2,600–2,700 by altitude band, red line 2,700 | Parts listing, and a 180 hp supplement for the steam-gauge 172R gives the same arcs (search extract, SOURCES_c172_2.md). Not verified against a Nav I/II POH. |
 | Fuel flow (G1000) | green 0–12 GPH, scale 0–20 | [IM] Sec 2 |
 | EGT (G1000) | scale 1,250–1,650 °F, no limit | [IM] Sec 2 |
 | Vacuum (suction) | green 4.5–5.5 inHg | [IM] Sec 2 |
+
+Normal running (added Dec 2026, from an EAA article on Lycoming cooling, so a guide): oil about 180 °F, 190–200 °F common, at least
+160 °F wanted; cylinder heads 360–400 °F in cruise, below 435 °F for long life.
 
 ## Mixture and leaning ([IM] Sec 4 Leaning)
 
@@ -74,8 +77,8 @@ Specific fuel consumption implied: 10.4 GPH × 6 lb / (0.77 × 180 hp) = 0.45 lb
 - Power from air mass flow × mixture factor (peak at φ 1.18) − friction (10 % of max) − pumping; calibrated to 180 hp at
   29 inHg / 2,700 RPM.
 - Mixture lever: φ = mixture × 1.25 × √(p0/p) — full rich gets richer with altitude, as a fixed-metering injector does.
-- EGT target peaks at φ = 1.0 (stoichiometric, which is where real peak EGT sits) and falls 140 K per unit φ on the rich
-  side, scaled by power; lag time constant 1.25 s.
+- EGT target peaks at φ = 1.0 (stoichiometric, which is where real peak EGT sits) and falls 400 K per unit φ on the rich
+  side, not scaled by power (was 140 K, scaled, before C172-6); lag time constant 1.25 s.
 - Single magneto: spark 0.91 → about 90 RPM drop at run-up (POH allows ≤ 150).
 - idle_rpm 550 (only an air start's RPM; the engine idles at 592 RPM at 15 °C, POH about 600); max_rpm 2,700; maxhp 180;
   displacement 360 in³ (TCDS 361).

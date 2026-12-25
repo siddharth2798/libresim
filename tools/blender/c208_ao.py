@@ -38,6 +38,24 @@ def _world():
     sc.world.light_settings.distance = DIST_M
 
 
+def _joined(objs):
+    """A copy of all the objects as one mesh, in place."""
+    copies = []
+    for o in objs:
+        c = o.copy()
+        c.data = o.data.copy()
+        c.parent = None
+        c.matrix_world = o.matrix_world.copy()
+        bpy.context.scene.collection.objects.link(c)
+        copies.append(c)
+    bpy.ops.object.select_all(action="DESELECT")
+    for c in copies:
+        c.select_set(True)
+    bpy.context.view_layer.objects.active = copies[0]
+    bpy.ops.object.join()
+    return copies[0]
+
+
 def bake(mats):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"
@@ -53,7 +71,8 @@ def bake(mats):
         imgs[k] = img
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     use = [o for o in meshes if any(s.material in targets.values() for s in o.material_slots)]
-    hidden = [o for o in meshes if o.name in SKIP]
+    whole = _joined(use)  # one mesh: a bake of several objects lets each one's margin overwrite its neighbours' islands
+    hidden = [o for o in meshes if o.name in SKIP or o in use]
     for o in hidden:
         o.hide_render = True
     dummy = bpy.data.images.new("ao_dummy", 8, 8, alpha=False)
@@ -65,12 +84,12 @@ def bake(mats):
         nt.nodes.active = n
         nodes.append((mat, n, key))
     bpy.ops.object.select_all(action="DESELECT")
-    for o in use:
-        o.select_set(True)
-    bpy.context.view_layer.objects.active = use[0]
+    whole.select_set(True)
+    bpy.context.view_layer.objects.active = whole
     bpy.ops.object.bake(type="AO", margin=MARGIN_PX, use_clear=True)
     for o in hidden:
         o.hide_render = False
+    bpy.data.objects.remove(whole)
     group = _settings_group()
     for mat, n, key in nodes:
         nt = mat.node_tree

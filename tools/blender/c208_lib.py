@@ -3,11 +3,13 @@
 Every c208 script builds in the model frame of c208_shape.py (x aft, y right, z up); the glTF export turns it Y-up
 (glTF X = x, Y = z, Z = -y), which is what AircraftModel.fg_transform expects.
 """
+import json
 import math
 import sys
 from pathlib import Path
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -167,6 +169,35 @@ def export_glb(path):
                               export_cameras=False, export_lights=False, export_image_format="AUTO")
 
 
+def _frame(axis):
+    a = np.asarray(axis, float)
+    a /= np.linalg.norm(a)
+    ref = np.array((0, 0, 1.0)) if abs(a[2]) < 0.9 else np.array((1.0, 0, 0))
+    u = np.cross(a, ref)
+    u /= np.linalg.norm(u)
+    return a, u, np.cross(a, u)
+
+
+def lathe(md, centre, axis, profile, n, mat, cap_ends=False):
+    """Revolve profile [(radius, offset along axis), ...] about axis through centre. Outward faces for a profile that
+    runs from -axis to +axis over the outside."""
+    a, u, v = _frame(axis)
+    c = np.asarray(centre, float)
+    rings = [[c + a * off + r * (math.cos(t) * u + math.sin(t) * v) for t in np.linspace(0, 2 * math.pi, n + 1)[:-1]]
+             for r, off in profile]
+    ids = [[md.vert(p) for p in rg] for rg in rings]
+    for i in range(len(rings) - 1):
+        for j in range(n):
+            k = (j + 1) % n
+            md.face([ids[i][j], ids[i][k], ids[i + 1][k], ids[i + 1][j]], None, mat)
+    if cap_ends:
+        for i, sg in ((0, -1), (len(rings) - 1, 1)):
+            cc = md.vert(c + a * profile[i][1])
+            for j in range(n):
+                tri = [ids[i][j], ids[i][(j + 1) % n], cc]
+                md.face(tri if sg > 0 else tri[::-1], None, mat)
+
+
 def new_image(name, w, h, rgba):
     """A packed bpy image from a float array (h, w, 4) with row 0 at the TOP (numpy painting order)."""
     img = bpy.data.images.new(name, w, h, alpha=True)
@@ -185,3 +216,16 @@ def save_png(rgba, path, name="tmp"):
     img.file_format = "PNG"
     img.save()
     bpy.data.images.remove(img)
+
+
+def write_images(glb, ending):
+    """Write the pictures of `glb` whose name ends in `ending` beside it as <glb>_<name>.png. Godot extracts a model's
+    pictures only when they are new or it wrote them itself; the ones with their own import settings would stay old."""
+    b = Path(glb).read_bytes()
+    n = int.from_bytes(b[12:16], "little")
+    doc = json.loads(b[20:20 + n])
+    for im in doc.get("images", []):
+        if im["name"].endswith(ending):
+            v = doc["bufferViews"][im["bufferView"]]
+            at = 28 + n + v.get("byteOffset", 0)
+            Path(glb).with_name("%s_%s.png" % (Path(glb).stem, im["name"])).write_bytes(b[at:at + v["byteLength"]])

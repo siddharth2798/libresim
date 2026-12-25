@@ -125,7 +125,10 @@ func _update_temps(dt: float, p_ind: float, phi: float, rpm: float, t_amb: float
 	egt_k = lerpf(egt_k, egt_target, clampf(dt * 0.8, 0.0, 1.0))
 	var heat := p_ind / max_power
 	var cooling := 0.4 + clampf(v / 50.0, 0.0, 1.5)
-	var cht_target := t_amb + 260.0 * heat / cooling * (1.1 if phi < 1.1 else 1.0)
+	# Heads: about 190 C at 70 % and 60 m/s (EAA's Lycoming guide: 182-204 C), some 225 C in a full-power climb kept cool by
+	# a rich mixture, 100 C idling on the ground; under the 260 C limit throughout.
+	var fins := 0.7 + 0.3 * clampf(v / 50.0, 0.0, 1.5)
+	var cht_target := t_amb + 222.0 * sqrt(maxf(heat, 0.0)) / fins * lerpf(1.0, 0.88, clampf((phi - 1.1) / 0.15, 0.0, 1.0))
 	cht_k = lerpf(cht_k, cht_target, clampf(dt * 0.02, 0.0, 1.0))
 	var oil_target := t_amb + 100.0 * clampf(heat + 0.25 * float(running), 0.0, 1.0) / sqrt(cooling)
 	oil_temp_k = lerpf(oil_temp_k, oil_target, clampf(dt * 0.008, 0.0, 1.0))

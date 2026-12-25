@@ -13,7 +13,7 @@ import c208_panel as P
 import c208_text as T
 from c208_controls import PIVOTS, _pivot
 from c208_fuselage import tube
-from c208_gear import lathe
+from c208_lib import lathe
 
 HUB_X, HUB_Y, HUB_Z = 3.75, 0.40, 1.72   # wheel hub (|y|): a short shaft out of the panel under the displays
 GRIP_TOP = (0.012, 0.172, 0.068)  # grip top above the hub (x, |y|, z)

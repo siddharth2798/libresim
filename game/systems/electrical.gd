@@ -11,18 +11,23 @@ extends Node
 ## no cranking load), failures/standby_alt (the standby alternator gives nothing).
 ## Turboprop (C208B): "alt_source" "ng" drives the generator from engines/1/ng_pct (alt_rpm_min / alt_rpm_ramp in % Ng)
 ## instead of engine/rpm; "starter_generator" true = the generator is the starter, no output while cranking (controls/starter
-## or controls/starter_motor); "standby_alt_a" > 0 adds a standby alternator on controls/electrical/standby_alt.
+## or controls/starter_motor); "standby_alt_a" > 0 adds a standby alternator on controls/electrical/standby_alt, regulated
+## standby_drop_v lower: it carries the bus only when the generator cannot, and publishes standby_amps.
+## "alt_excite_soc": an alternator that is not running needs at least this battery charge to come on line (its field and the
+## battery contactor take battery power: C172S manual, sections 3 and 7), so a battery run flat locks it out.
 ## Publishes systems/electrical/{bus_volts, battery_amps, soc, low_volts, powered, avionics_powered, gauges_powered, tc_powered,
-##   flaps_powered, starter_ok} (and generator_online with a starter-generator)
+##   flaps_powered, starter_ok, starter_hot (cranked past starter_max_s)} (and generator_online with a starter-generator)
 
 const DEFAULTS := {
 	"alt_source": "rpm",
 	"starter_generator": false,
 	"standby_alt_a": 0.0,
+	"standby_drop_v": 1.0,
+	"alt_excite_soc": 0.0,
 	"battery_ah": 12.75,  # C172S: 24 V, 12.75 Ah ([IM] Sec 6, 24-02-R)
 	"alt_max_a": 60.0,
-	"alt_rpm_min": 700.0,
-	"alt_rpm_ramp": 600.0,
+	"alt_rpm_min": 450.0,  # some output at idle (592 RPM), all of it from 1,300
+	"alt_rpm_ramp": 850.0,
 	"bus_volts": 28.5,
 	"bat_v_empty": 23.2,  # open-circuit voltage at 0 / 100 % charge
 	"bat_v_full": 25.6,
@@ -30,12 +35,13 @@ const DEFAULTS := {
 	"charge_gain": 40.0,  # charge current = (1 - soc) * gain + min, capped by spare alternator output
 	"charge_min_a": 0.5,
 	"starter_a": 150.0,
-	"flap_motor_a": 15.0,
+	"flap_motor_a": 8.0,  # on a 10 A breaker; the running current is not published
 	"low_volts": 24.5,
 	"powered_volts": 20.0,
+	"starter_max_s": 30.0,  # cranking without a rest before the caution (172S: 10 s on, 20 s off, three times; 208B: 30 s on)
 	"starter_min_volts": 15.0,  # starter contactor drops out below this (flat battery)
 	"loads": {  # amps at 28 V
-		"base": 3.0, "avionics": 6.0, "pitot_heat": 10.0, "nav": 2.0, "beacon": 1.5,
+		"base": 3.0, "avionics": 6.0, "pitot_heat": 4.5, "nav": 2.0, "beacon": 1.5,
 		"strobe": 2.5, "taxi": 4.0, "landing": 7.0, "panel": 1.0,
 	},
 }
@@ -44,6 +50,8 @@ const TICK_HZ := 60.0  # docs/USAGE.md "Tick rates"
 
 var soc := 0.9  # battery state of charge 0..1
 var _tick := TickRate.new(TICK_HZ)
+var _crank_s := 0.0  # s of cranking, cooling off at half the rate
+var _alt_live := false  # the alternator is on line and feeds its own field
 var _p := DEFAULTS.duplicate(true)
 
 
@@ -65,11 +73,12 @@ func save_key() -> String:
 
 
 func save_state() -> Dictionary:
-	return {"soc": soc}
+	return {"soc": soc, "alt_live": _alt_live}
 
 
 func load_state(d: Dictionary) -> void:
 	soc = float(d.get("soc", soc))
+	_alt_live = bool(d.get("alt_live", soc > 0.0))
 
 
 func _physics_process(dt: float) -> void:
@@ -101,18 +110,29 @@ func update(dt: float) -> void:
 			load += _p.starter_a
 		if Props.get_b("systems/electrical/flap_motor_running"):
 			load += _p.flap_motor_a
+	_crank_s = _crank_s + dt if cranking and bat_on else maxf(_crank_s - 0.5 * dt, 0.0)
+	Props.set_v("systems/electrical/starter_hot", _crank_s > _p.starter_max_s)
 	var ramp := clampf((rpm - _p.alt_rpm_min) / _p.alt_rpm_ramp, 0.0, 1.0)
 	var alt_avail: float = _p.alt_max_a * ramp if alt_on and not (_p.starter_generator and cranking) else 0.0
+	if not _alt_live and soc <= _p.alt_excite_soc:
+		alt_avail = 0.0
+	_alt_live = alt_avail > 0.0
 	if _p.starter_generator:
 		Props.set_v("systems/electrical/generator_online", alt_avail > 0.0)
-	if _p.standby_alt_a > 0.0 and bat_on and Props.get_b("controls/electrical/standby_alt") and not Props.get_b("failures/standby_alt"):
-		alt_avail += _p.standby_alt_a * ramp
+	var regulated: float = _p.bus_volts
+	if _p.standby_alt_a > 0.0:
+		var ready := bat_on and Props.get_b("controls/electrical/standby_alt") and not Props.get_b("failures/standby_alt")
+		var standby: float = _p.standby_alt_a * ramp if ready and alt_avail < load else 0.0
+		Props.set_v("systems/electrical/standby_amps", minf(load - alt_avail, standby) if standby > 0.0 else 0.0)
+		if standby > 0.0:
+			alt_avail += standby
+			regulated -= _p.standby_drop_v
 	var bat_v: float = lerpf(_p.bat_v_empty, _p.bat_v_full, soc)
 	var volts := 0.0
 	var bat_amps := 0.0
 	if bat_on:
 		if alt_avail >= load:
-			volts = _p.bus_volts
+			volts = regulated
 			bat_amps = minf((1.0 - soc) * _p.charge_gain + _p.charge_min_a, alt_avail - load)  # charging
 		else:
 			bat_amps = -(load - alt_avail)

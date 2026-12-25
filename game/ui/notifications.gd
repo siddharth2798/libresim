@@ -230,6 +230,8 @@ func _poll_sources() -> void:
 			_failed[id] = true
 		else:
 			_failed.erase(id)
+	if Props.get_b("systems/electrical/starter_hot") and _quiet("starter"):
+		post(EngineHint.STARTER[0], EngineHint.STARTER[1], CAUTION, "starter")
 	var icing := AircraftDef.current().section("icing")
 	for c in _ice.poll(icing.get("protection", "") == "wing_and_engine", str(icing.get("engine_anti_ice_prop", ""))):
 		if tell:

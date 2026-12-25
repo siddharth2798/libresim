@@ -213,7 +213,8 @@ static func _clear_overrides(glb_root: Node) -> void:
 		if m.mesh == null:
 			continue
 		for i in m.mesh.get_surface_count():
-			m.set_surface_override_material(i, null)
+			if not m.get_surface_override_material(i) is ShaderMaterial:  # the panes (AircraftModel.fix_glass) are not paint
+				m.set_surface_override_material(i, null)
 
 
 ## The glyph images the steps need, drawn into `glyphs` (the turntable stamps the number like a flight does).

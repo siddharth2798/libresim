@@ -93,6 +93,7 @@ const AIRLINER_HIDDEN := ["mag_left", "mag_right", "vacuum_pump", "ai", "hi", "t
 ##   flameout, fuel_valve_left / _right  systems/fuel.gd (a flame-out cuts the fuel for FuelSystem.FLAMEOUT_S: the engine stays
 ##                                       out until the igniters relight it; a stuck valve stops that wing tank feeding)
 ##   starter, standby_alt                systems/electrical.gd (the starter contactor never closes; the standby alternator is off)
+##   vacuum_pump_2                       systems/vacuum.gd (the second of two pumps; aircraft.json systems.vacuum "pumps": 2)
 ##   chip_detector                       ui/notifications.gd: the CHIP DETECT caution (metal in the oil; the engine keeps running)
 ##   oil_pressure, itt_hot,              fdm/turboprop_faults.gd through fdm/fdm_turboprop_props.gd (oil loss: feathering and
 ##   prop_governor_fine / _coarse        seizure; hot section: less power, more ITT; governor fails fine: the overspeed
@@ -110,6 +111,7 @@ const OPTIONAL := [
 	["Fuel", "fuel_valve_right", "Right tank fuel valve stuck closed"],
 	["Electrical", "starter", "Starter (will not crank)"],
 	["Electrical", "standby_alt", "Standby alternator"],
+	["Vacuum & gyros", "vacuum_pump_2", "Right vacuum pump"],
 	["Avionics", "ahrs", "AHRS (attitude and heading on the PFD)"],
 	["Autopilot", "ap", "Autopilot (disconnects, cannot be engaged)"],
 ]

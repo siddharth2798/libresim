@@ -16,7 +16,7 @@ import c208_panel as P
 import c208_shape as S
 import c208_text as T
 from c208_fuselage import tube
-from c208_gear import lathe
+from c208_lib import lathe
 
 RIM_R = 0.025
 RIM_Y0 = 0.50          # the lip is level for |y| < RIM_Y0
@@ -65,7 +65,7 @@ def _column(y, z, nout):
     c = np.array((P.face(y, z)[0] + RIM_R + 0.01, y, z))
     roll = [c + RIM_R * (math.cos(a) * nout + math.sin(a) * e1) for a in ANGS]
     f0 = _skin(WS_BASE_X, y, 0.039)
-    f0[2] = min(f0[2], roll[0][2] + 0.12)
+    f0[2] = min(f0[2], roll[0][2] + 0.07)          # low: just under the skin's seal
     top = [f0 + (roll[0] - f0) * f + np.array((0, 0, -0.012 * math.sin(math.pi * f))) for f in np.linspace(0, 1, 7)]
     return roll, top
 

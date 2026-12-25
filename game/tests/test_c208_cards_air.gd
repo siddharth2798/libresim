@@ -78,8 +78,8 @@ func test_c208_card_stall_light_and_forward_cg() -> String:
 	return errs.reduce(func(x, y): return x if x != "" else y, "")
 
 
-## Engine shut down, propeller feathered, flaps up, best glide 95 KIAS at 8,750 lb (POH Fig 3-1): about 11.4 : 1 with
-## the cargo pod (read off the POH glide chart: 37.5 nm from 20,000 ft).
+## Engine shut down, propeller feathered, flaps up, best glide 95 KIAS at 8,750 lb (POH Fig 3-1): 13.0 : 1 with the cargo
+## pod (42.1 to 43.5 nm from 20,000 ft, read off the enlarged chart; the first reading, 37.5 nm = 11.4 : 1, was wrong).
 func test_c208_card_glide() -> String:
 	var r := C208Rig.new(8750.0 * LB)
 	r.airborne(3000.0, 95.0)
@@ -95,7 +95,7 @@ func test_c208_card_glide() -> String:
 	var ratio := Vector2(r.f.pos_n, r.f.pos_e).distance_to(d0) / (a0 - r.f.altitude())
 	print("    feathered: blade %.1f deg, %.0f rpm, %.0f N; %.0f KCAS, %.0f fpm" % [
 		r.prop().blade_deg, r.f.prop.rpm, r.f.prop.thrust, r.h.kcas(), r.h.fpm()])
-	return _check("glide ratio, feathered", ratio, 11.4, 0.10)
+	return _check("glide ratio, feathered", ratio, 13.0, 0.05)
 
 
 ## Steady descent at 78 KCAS, flaps FULL, power lever IDLE, 8,500 lb, 2,000 ft: returns fpm (positive down).

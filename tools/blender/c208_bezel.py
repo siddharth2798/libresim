@@ -13,7 +13,7 @@ import c208_lib as L
 import c208_panel as P
 import c208_text as T
 from c208_controls import _pivot
-from c208_gear import lathe
+from c208_lib import lathe
 
 BEZEL_W, BEZEL_H, BEZEL_D = 0.300, 0.196, 0.028   # GDU 1040A housing 11.8 x 7.7 in; its 10.4 in glass is P.SCREEN_W/H
 BEZEL_DZ = -0.009        # bezel centre below the screen centre: 1 cm of frame over the glass, the softkey row under it

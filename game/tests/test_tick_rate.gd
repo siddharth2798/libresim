@@ -20,7 +20,7 @@ const RATES := {
 	"res://systems/airliner_fuel.gd": 60.0, "res://systems/airliner_hydraulics.gd": 60.0, "res://systems/airliner_lights.gd": 30.0,
 	"res://systems/airliner_warnings.gd": 2.0, "res://systems/apu.gd": 60.0, "res://systems/electrical.gd": 60.0,
 	"res://systems/failure_manager.gd": 30.0, "res://systems/fuel.gd": 60.0, "res://systems/icing.gd": 60.0,
-	"res://systems/pitot_static.gd": 30.0, "res://systems/replay.gd": 60.0, "res://systems/vacuum.gd": 30.0,
+	"res://systems/pitot_static.gd": 30.0, "res://systems/replay.gd": 60.0, "res://systems/vacuum.gd": 30.0, "res://systems/annunciators.gd": 30.0,
 	"res://training/training_session.gd": 30.0, "res://core/flight_logger.gd": 30.0,
 	"res://core/logbook_recorder.gd": 4.0, "res://world/traffic/circuit_traffic.gd": 30.0,
 }

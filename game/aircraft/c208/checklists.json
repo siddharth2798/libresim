@@ -1,5 +1,5 @@
 {
- "source": "Abbreviated normal procedures for a Cessna 208B Grand Caravan EX (PT6A-140), written for simulator use from public type information and matched to the switches this sim models. Numbers are approximate. Not for real-world flight.",
+ "source": "Abbreviated in our own words for a Cessna 208B Grand Caravan EX (PT6A-140), for simulator use, from public type information and, where the EX's is not public, the 675 shp 208B's handbook order (docs/knowledge/aircraft/c208_handling.md, c208_abnormal.md). Icing speeds: AD 2007-10-15, written for the boot-equipped aircraft; the TKS-equipped EX may differ. Matched to the switches this sim models. Not for real-world flight.",
  "lists": [
   {"name": "Before Starting Engine", "items": [
    {"text": "Preflight inspection — COMPLETE (fuel drains, inertial separator, prop)"},
@@ -43,10 +43,16 @@
    {"text": "Flight controls — FREE and CORRECT"},
    {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
    {"text": "Elevator and rudder trim — SET for takeoff"},
+   {"text": "Power lever — 400 FT-LB for the checks", "prop": "engines/1/torque_nm", "range": [480, 610]},
+   {"text": "Voltage — CHECK about 28 V", "prop": "systems/electrical/bus_volts", "range": [27.0, 29.0]},
+   {"text": "Inertial separator — BYPASS (torque drops), then NORMAL", "prop": "controls/inertial_separator", "eq": false},
+   {"text": "Overspeed governor — TEST (1,750 ± 60 RPM)"},
+   {"text": "Standby power — generator OFF (STBY PWR ON shows), then ON", "prop": "controls/electrical/master_alt", "eq": true},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
    {"text": "Fuel condition lever — HIGH IDLE", "prop": "controls/condition", "eq": 2},
    {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
    {"text": "Inertial separator — AS REQUIRED (BYPASS in visible moisture below 5 °C)"},
-   {"text": "Pitot / static heat — ON if icing is possible"},
+   {"text": "Pitot / static, stall and propeller heat — ON below 5 °C"},
    {"text": "Wing flaps — TO/APR (15°)", "prop": "fdm/flap_deg", "range": [14.5, 15.5]},
    {"text": "Strobes, landing and taxi lights — ON", "all": [{"prop": "controls/lights/strobe", "eq": true}, {"prop": "controls/lights/landing", "eq": true}]},
    {"text": "Parking brake — RELEASE", "prop": "controls/parking_brake", "eq": false}
@@ -71,6 +77,12 @@
    {"text": "Trim — ADJUST"},
    {"text": "Fuel balance — MONITOR"}
   ]},
+  {"name": "Descent", "items": [
+   {"text": "Pitot / static heat — ON below 5 °C"},
+   {"text": "Inertial separator — BYPASS in visible moisture below 5 °C"},
+   {"text": "Altimeter — SET (QNH)"},
+   {"text": "Propeller — 1,900 RPM before the approach", "prop": "engines/1/rpm", "range": [1850, 1950]}
+  ]},
   {"name": "Before Landing", "items": [
    {"text": "Seats, belts — SECURE"},
    {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
@@ -89,7 +101,8 @@
    {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]},
    {"text": "Fuel condition lever — LOW IDLE", "prop": "controls/condition", "eq": 1},
    {"text": "Strobes and landing light — OFF", "all": [{"prop": "controls/lights/strobe", "eq": false}, {"prop": "controls/lights/landing", "eq": false}]},
-   {"text": "Pitot / static heat — OFF", "prop": "controls/electrical/pitot_heat", "eq": false}
+   {"text": "Pitot / static heat — OFF", "prop": "controls/electrical/pitot_heat", "eq": false},
+   {"text": "Standby alternator — OFF", "prop": "controls/electrical/standby_alt", "eq": false}
   ]},
   {"name": "Shutdown and Securing", "items": [
    {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
@@ -103,6 +116,83 @@
    {"text": "Generator and battery — OFF", "all": [{"prop": "controls/electrical/master_alt", "eq": false}, {"prop": "controls/electrical/master_bat", "eq": false}]},
    {"text": "Control lock — INSTALL"},
    {"text": "Tie-downs and chocks — SECURE"}
+  ]},
+  {"name": "EMERGENCY: Engine Failure on Takeoff", "items": [
+   {"text": "On the runway: power lever — BETA, brakes — APPLY, flaps — UP"},
+   {"text": "In the air: lower the nose — 85 KIAS"},
+   {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
+   {"text": "Wing flaps — AS REQUIRED"},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Fuel shutoff — OFF (pulled out)", "prop": "controls/fuel/firewall_shutoff", "eq": true},
+   {"text": "Battery — OFF", "prop": "controls/electrical/master_bat", "eq": false},
+   {"text": "Land straight ahead"}
+  ]},
+  {"name": "EMERGENCY: Engine Failure in Flight", "items": [
+   {"text": "Airspeed — 95 KIAS", "prop": "instruments/asi_kt", "range": [88, 102]},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Wing flaps — UP", "prop": "fdm/flap_deg", "range": [0.0, 0.5]},
+   {"text": "Find the cause: fuel, ignition; then an air start or a forced landing"}
+  ]},
+  {"name": "EMERGENCY: Air Start (with starter)", "items": [
+   {"text": "Below 20,000 ft; cooler below 14,000 ft"},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Propeller lever — FEATHER or MAX"},
+   {"text": "Fuel condition lever — CUTOFF"},
+   {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
+   {"text": "Starter — START (hold), 12 % Ng or more"},
+   {"text": "Fuel condition lever — LOW IDLE, light within 10 s", "prop": "controls/condition", "eq": 1},
+   {"text": "Starter — OFF at 52 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]}
+  ]},
+  {"name": "EMERGENCY: Air Start (no starter)", "items": [
+   {"text": "Airspeed — 100 KIAS or more (140 with the propeller feathered)"},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
+   {"text": "Ignition — ON", "prop": "controls/ignition", "eq": true},
+   {"text": "Fuel condition lever — LOW IDLE", "prop": "controls/condition", "eq": 1},
+   {"text": "Ng — RISING to 52 %", "prop": "engines/1/ng_pct", "range": [52, 105]},
+   {"text": "No light in 10 s: CUTOFF, forced landing"}
+  ]},
+  {"name": "EMERGENCY: Forced Landing", "items": [
+   {"text": "Airspeed — 100 KIAS (flaps up), 80 KIAS (full flaps)"},
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Fuel shutoff — OFF (pulled out)", "prop": "controls/fuel/firewall_shutoff", "eq": true},
+   {"text": "Wing flaps — FULL on final"},
+   {"text": "Generator and battery — OFF", "all": [{"prop": "controls/electrical/master_alt", "eq": false}, {"prop": "controls/electrical/master_bat", "eq": false}]},
+   {"text": "Doors — UNLATCH"},
+   {"text": "Touchdown — SLIGHTLY TAIL LOW"}
+  ]},
+  {"name": "EMERGENCY: Engine Fire in Flight", "items": [
+   {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
+   {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
+   {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
+   {"text": "Fuel shutoff — OFF (pulled out)", "prop": "controls/fuel/firewall_shutoff", "eq": true},
+   {"text": "Airspeed — 80–85 KIAS with flaps down"},
+   {"text": "Forced landing — do not restart"}
+  ]},
+  {"name": "EMERGENCY: Oil Pressure Low", "items": [
+   {"text": "Below 40 psi: least power that reaches a field"},
+   {"text": "Below 15 psi: propeller lever — FEATHER, then CUTOFF"},
+   {"text": "Land as soon as possible"}
+  ]},
+  {"name": "EMERGENCY: Generator Failure", "items": [
+   {"text": "Generator — OFF, then ON (one reset)", "prop": "controls/electrical/master_alt", "eq": true},
+   {"text": "Standby alternator — ON (75 A)", "prop": "controls/electrical/standby_alt", "eq": true},
+   {"text": "Load — keep it below 75 A"},
+   {"text": "Bus — about 27.5 V", "prop": "systems/electrical/bus_volts", "range": [26.5, 29.0]}
+  ]},
+  {"name": "EMERGENCY: Icing", "items": [
+   {"text": "Pitot / static, stall and propeller heat — ON", "prop": "controls/electrical/pitot_heat", "eq": true},
+   {"text": "Inertial separator — BYPASS", "prop": "controls/inertial_separator", "eq": true},
+   {"text": "Ignition — ON for 5 minutes", "prop": "controls/ignition", "eq": true},
+   {"text": "Autopilot — OFF, trim by hand"},
+   {"text": "Airspeed — 120 KIAS or more (flaps up), 105 (10°), 95 (20°)"},
+   {"text": "Leave the icing now — change level or turn back"},
+   {"text": "Approach — no more than 20° of flap"}
   ]}
  ]
 }
