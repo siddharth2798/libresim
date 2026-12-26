@@ -144,6 +144,7 @@ func _profile(p: Vector2, alt_m: float, route_ok: bool, caps: Array = []) -> voi
 		_tod_key = ""
 		Props.set_v("avionics/fms/phase", "")
 		Props.set_v("avionics/fms/tod_nm", -1.0)
+		Props.set_v("avionics/fms/to_tod_nm", -1.0)
 		return
 	var cruise := float(Props.get_v("mcdu/init/cruise_fl", 0.0)) * 100.0
 	var dest: Dictionary = plan.wps.back()
@@ -156,12 +157,14 @@ func _profile(p: Vector2, alt_m: float, route_ok: bool, caps: Array = []) -> voi
 	if cruise <= 0.0 or ap.is_empty():
 		Props.set_v("avionics/fms/phase", "")
 		Props.set_v("avionics/fms/tod_nm", -1.0)
+		Props.set_v("avionics/fms/to_tod_nm", -1.0)
 		return
 	var dist_nm := plan.remaining_m(p) / NM
 	var d := VerticalProfile.decide(cruise, Units.m_to_ft(alt_m), dist_nm, Units.m_to_ft(float(ap.get("elev_m", 0.0))),
 		str(Props.get_v("avionics/fms/phase", "")), caps)
 	Props.set_v("avionics/fms/phase", d.phase)
 	Props.set_v("avionics/fms/tod_nm", d.tod_nm)
+	Props.set_v("avionics/fms/to_tod_nm", d.to_tod_nm)
 	var key := "%d|%s" % [int(cruise), ident]
 	if d.descend and _tod_key != key:
 		_tod_key = key
