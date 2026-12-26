@@ -12,7 +12,7 @@ few metres of nearly all of them, so it is a trace of the wall and not only a la
 The wall is closed: it opens only for a gate where a road crosses, a building that is the boundary itself (it ends at its
 face, never inside) and water. A line that runs along a road is moved off its carriageway. A line that would stand on an apron,
 a taxiway or a stand goes round it; one beside an apron stays (satellite pictures of Kannur and Kochi). An estimated stretch inside the graded strip of a runway is left out too (a published or mapped one stays:
-Mumbai's real fence stands inside its strip), unless only a corner of the strip clips the line. An airport without an outline gets no wall.
+Mumbai's real fence stands inside its strip), unless only a corner of the strip clips the line or a picture shows the wall there (in_strip). An airport without an outline gets no wall.
 How each wall looks and how high it is comes from tools/ref/airport_wall_looks.json: dated photos, or marked as an estimate.
 Test: tools/test_airport_walls.py.
 """
@@ -28,8 +28,8 @@ from shapely.geometry.polygon import orient
 ROOT = Path(__file__).parent.parent
 OUT = ROOT / "game" / "world" / "airport_walls.json"
 LOOKS = ROOT / "tools" / "ref" / "airport_wall_looks.json"
-LOOK_KEYS = ("kind", "style", "body", "pier", "coping", "mortar", "bay_m", "rows", "stain", "base_m", "wall_m", "top_m", "coil")
-OUTLINE_WAYS = {"VILH": 104798732, "VOCC": 59097088}  # not in osm/aerodromes.json: Leh's own extract; INS Garuda's naval base
+LOOK_KEYS = ("kind", "style", "body", "body2", "pier", "coping", "mortar", "bay_m", "rows", "stain", "base_m", "wall_m", "top_m", "coil")
+OUTLINE_WAYS = {"VILH": 104798732, "VOCC": 59097088, "VABJ": 768640344}  # not in osm/aerodromes.json: Leh's own extract; the bases of INS Garuda and Bhuj
 NEAR_M = 30.0  # a surveyed point vouches for this much of the line on each side
 ON_M = 8.0  # as near as this, a surveyed point or a tagged barrier is the same wall as the line
 MIN_PIECE = 6.0
@@ -41,7 +41,7 @@ ROAD_KINDS = 8  # ways_extract kinds below this are roads for vehicles (service 
 
 def looks(doc):
     """{airport: look} and {airport: (look, (lat, lon), within_m)} of a front that differs, every value filled in."""
-    fill = lambda v: {k: v.get(k, doc["default"][k]) for k in LOOK_KEYS}
+    fill = lambda v: {k: v.get(k, v.get("body", doc["default"]["body"]) if k == "body2" else doc["default"].get(k)) for k in LOOK_KEYS}
     air = doc["airports"]
     return {k: fill(v) for k, v in air.items()}, {
         k: (fill(v["front"]), v["front"]["at"], v["front"]["within_m"]) for k, v in air.items() if "front" in v}
@@ -62,12 +62,18 @@ def evidence(line, surveyed, tagged):
     return aip, mapped.difference(aip.buffer(0.01)) if not aip.is_empty else mapped
 
 
-def strip_zone(ends):
-    """The graded strip of a runway: 75 m each side (40 m under 1200 m long) and 60 m past the ends."""
+def strip_zone(ends, published=None):
+    """The graded strip of a runway: 75 m each side (40 m under 1200 m long) and 60 m past the ends. published: the width of the
+    whole strip in the AIP; where that is narrower it wins (Agatti: 70 m, its fence stands 31 to 77 m from the centreline)."""
     a, b = np.array(ends[0], float), np.array(ends[1], float)
     u = (b - a) / np.linalg.norm(b - a)
-    half = 75.0 if np.linalg.norm(b - a) >= 1200.0 else 40.0
+    half = min(75.0 if np.linalg.norm(b - a) >= 1200.0 else 40.0, published / 2.0 if published else 1e9)
     return LineString([a - 60.0 * u, b + 60.0 * u]).buffer(half, cap_style="flat")
+
+
+def strip_width(fact, idents):
+    """The published strip width of the runway with these ends, or None."""
+    return next((r["strip"][1] for r in fact.get("runways", []) if r.get("strip") and set(r["ends"]) == set(idents)), None)
 
 
 def gates(line, roads):
@@ -164,8 +170,6 @@ def wall(ring, surveyed, tagged, all_tagged, roads, solid, pavement, strips):
     return [h for h, _ in out], {k: round(v) for k, v in m.items()}
 
 
-# --- reading data/
-
 def barriers(boxes, fresh):
     """Tagged barriers and closed military or aerodrome ways near the runways, cached in osm/airport_barriers.json."""
     import common as c
@@ -232,8 +236,7 @@ def pavement(ops, aero, box):
 
 def main():
     import common as c
-    fwd, osm = c.transformer(), c.OUT / "osm"
-    runways = json.loads((c.OUT / "runways.json").read_text())["runways"]
+    fwd, osm, runways = c.transformer(), c.OUT / "osm", json.loads((c.OUT / "runways.json").read_text())["runways"]
     ops, aero = json.loads((c.OUT / "airport_ops.json").read_text()), json.loads((osm / "aeroways.json").read_text())
     facts = json.loads((ROOT / "tools/ref/aerodromes_india.json").read_text())["aerodromes"]
     outlines = [d["pts"] for d in json.loads((osm / "aerodromes.json").read_text()) if len(d["pts"]) > 3]
@@ -246,10 +249,11 @@ def main():
             b = boxes.setdefault(r["airport"], [1e9, 1e9, -1e9, -1e9])
             b[:] = [min(b[0], e["x"] - 2500), min(b[1], e["y"] - 2500), max(b[2], e["x"] + 2500), max(b[3], e["y"] + 2500)]
     bars = barriers(boxes, "--fresh" in sys.argv)
-    look, fronts = looks(json.loads(LOOKS.read_text()))
+    look, fronts = looks(said := json.loads(LOOKS.read_text()))
     drawn, doc = {}, {}
     for icao in sorted(boxes):
         ends = [[(e["x"], e["y"]) for e in r["ends"]] for r in runways if r["airport"] == icao]
+        widths = [strip_width(facts.get(icao) or {}, [e["ident"] for e in r["ends"]]) for r in runways if r["airport"] == icao]
         mid = MultiLineString(ends)
         rings = [p for p in outlines if Polygon(p).buffer(0).intersects(mid)]
         rings += [b["pts"] for b in bars if b["id"] == OUTLINE_WAYS.get(icao)]
@@ -268,7 +272,7 @@ def main():
             own = any(b["id"] == OUTLINE_WAYS.get(icao) and b["wall"] for b in bars)
             pave = pavement(ops.get(icao, {}), aero, box)
             solid = solids(LineString(go_round(ring, pave)), [w for w in lakes if w.intersects(shapely.box(*box))])
-            got, m = wall(ring, surveyed, tagged, own, ways_in(ways, box), solid, pave, shapely.union_all([strip_zone(e) for e in ends]))
+            got, m = wall(ring, surveyed, tagged, own, ways_in(ways, box), solid, pave, shapely.union_all([strip_zone(e, w) for e, w in zip(ends, widths) if "in_strip" not in said["airports"][icao]]))
             lines += got
             metres = {k: metres[k] + m[k] for k in metres}
         groups = {icao: lines}

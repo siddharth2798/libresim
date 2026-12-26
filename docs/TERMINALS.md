@@ -291,7 +291,7 @@ Heights are **low confidence** (photo estimates); the plan and roof form are fro
 
 ## 6. Reference data set (`tools/ref/terminals_reference.json`)
 
-A researched record of the real passenger terminals of 18 airports (Leh is not among them). Per ICAO: what the field really is (`icao_note`) and whether it has a
+A researched record of the real passenger terminals of 31 airports (Leh is not among them). Per ICAO: what the field really is (`icao_note`) and whether it has a
 passenger terminal. Per terminal: `name`, `osm` (the OSM ids of its footprint, which link the entry to
 `terminals/<ICAO>.json`), `status`, `opened` / `expanded`, `roof_top_m`, `eaves_m`, `storeys`, `plan_shape`,
 `length_m` / `width_m` / `footprint_m2` / `floor_area_m2`, `roof_form`, roof / facade / glass colours as
@@ -340,6 +340,12 @@ storeys × 4.5 m + 1 m; `rgb(t, key, default)`.
 | VOSR | Sindhudurg (`way/890926927`) | 18.3 m synthetic | 9 m | model |
 | VOBM | Belagavi (`way/555353911`) | 13.9 m synthetic | 9 m | model |
 | VOCL | Karipur (`way/254158852`, all blocks) | synthetic | 10 m | 2 storeys (medium) + model |
+
+The Gujarat and Kerala South entries (2026-12-26) come from `docs/research/india/airports/<ICAO>.json`. Full `generic`
+models: **VASU** Surat, **VABO** Vadodara (both terminals), **VAAH** Ahmedabad (T1 and T2), **VAHS** Rajkot Hirasar,
+**VABJ** Bhuj and **VOTV** Thiruvananthapuram (T1 and T2). Boxes with their researched colours: VABV, VAJM, VAPR, VAKS, VAKE
+and VADU. All their heights are estimates from photos. The Bhuj roof pavilions (chhatris), Rajkot's pointed arches and the domes of
+Vadodara's old terminal are not modelled. Agatti has no footprint in OSM, so it has no terminal building.
 
 Not linked on purpose: VAKP (the OSM outline, 1,405 m², looks like the old terminal), VARG (new civil
 terminal under construction; the OSM building is the small existing one), VOBM Terminal 2 (not built in

@@ -83,6 +83,7 @@ class RunInputs(unittest.TestCase):
         run_sh = HERE.parent / "run.sh"
         regions = [json.loads(p.read_text()) for p in sorted((HERE / "regions").glob("*.json"))]
         far = {f"data/raw/{r['osm']}" for r in regions if r.get("osm")}
+        far |= {f"data/raw/osm/{z}-latest.osm.pbf" for r in regions for z in r.get("extracts", ())}
         self.assertTrue(far)
         lists = dict(re.findall(r'^IN\[(\w+)\]="([^"]*)"', run_sh.read_text(), re.M))
         readers, problems = set(), []
@@ -93,6 +94,13 @@ class RunInputs(unittest.TestCase):
                 problems += [f"step {step} reads {f} but IN[{step}] does not list it" for f in sorted(far - set(lists[step].split()))]
         self.assertLessEqual({"04", "13", "17", "20", "27"}, readers)  # guards the search
         self.assertEqual(problems, [], "\n" + "\n".join(problems))
+
+    def test_step_04_tracks_the_open_buildings_of_every_region_that_asks_for_them(self):
+        lists = dict(re.findall(r'^IN\[(\w+)\]="([^"]*)"', (HERE.parent / "run.sh").read_text(), re.M))
+        regions = [json.loads(p.read_text()) for p in sorted((HERE / "regions").glob("*.json"))]
+        want = {f"data/raw/{r['raw_dir']}/open_buildings/*.npz" for r in regions if r.get("open_buildings")}
+        self.assertTrue(want)
+        self.assertEqual(want - set(lists["04"].split()), set(), "new outlines would not rebuild step 04")
 
     def test_each_step_tracks_the_reference_tables_it_reads(self):
         """A committed table (tools/ref/*.json) named in a step's code, not only in its comments, is in its IN list."""

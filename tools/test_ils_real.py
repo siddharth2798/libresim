@@ -35,7 +35,7 @@ def rec(icao, rwy, ident, freq, cat=1, lon=None, lat=None, gs=None):
 def build(rws, recs, pages=(), airports=None):
     r, p = ils_real.records({"cycle": "t", "pages": list(pages), "records": recs}, [])
     ap = airports or {w["airport"]: (w["ends"][0]["x"], w["ends"][0]["y"]) for w in rws}
-    return ils14.build(rws, ap, set(), r, p, fwd)
+    return ils14.build(rws, ap, {}, r, p, fwd)
 
 
 def test_real_replaces_simulated():
@@ -104,9 +104,21 @@ def test_overrides():
     rw = [runway("VAAA", "09", "27", 0.0, 0.0)]
     base = {"cycle": "t", "pages": ["VAAA"], "records": [rec("VAAA", "09", "IOLD", 109.1)]}
     r, _ = ils_real.records(base, [{"airport": "VAAA", "runway": "09", "ident": "INEW", "freq_mhz": 110.5, "category": 3}])
-    assert ils14.build(rw, {"VAAA": (0, 0)}, set(), r, {"VAAA"}, fwd)[0][0]["ident"] == "INEW"
+    assert ils14.build(rw, {"VAAA": (0, 0)}, {}, r, {"VAAA"}, fwd)[0][0]["ident"] == "INEW"
     r, _ = ils_real.records(base, [{"airport": "VAAA", "runway": "09", "remove": True}])
     assert "VAAA" not in {a for a, _ in r}
+
+
+def test_a_new_region_moves_no_simulated_channel():
+    """Gujarat (order 3) sorts before the Konkan strips by ICAO; Shivamogga and Sindhudurg must keep their channels."""
+    old = [runway("VOSH", "08", "26", 0.0, 0.0), runway("VOSR", "09", "27", 90000.0, 0.0), runway("VILH", "07", "25", 0.0, 9e6)]
+    new = [*old, runway("VABJ", "05", "23", 0.0, 5e6), runway("VOTV", "14", "32", 0.0, -9e6)]
+    orders = {"konkan_kerala": 1, "leh": 2, "gujarat": 3, "kerala_south": 4}
+    where = {"VOSH": "konkan_kerala", "VOSR": "konkan_kerala", "VILH": "leh", "VABJ": "gujarat", "VOTV": "kerala_south", "VABB": None}
+    b = ils14.batches([{"icao": k, "ident": k, "region": v} for k, v in where.items()], orders)
+    assert b == {"VOSH": 1, "VOSR": 1, "VILH": 1, "VABJ": 2, "VOTV": 3}
+    freqs = [{(s["airport"], s["runway"]): s["freq_mhz"] for s in ils14.build(rws, {}, b, {}, set(), fwd)[0]} for rws in (old, new)]
+    assert len(freqs[1]) == len(freqs[0]) + 4 and all(freqs[1][k] == f for k, f in freqs[0].items())
 
 
 def test_schema_stays_compatible():

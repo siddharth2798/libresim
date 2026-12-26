@@ -1,6 +1,6 @@
 {
  "about": "Researched passenger terminal buildings of every airport in libresim (docs/TERMINALS.md section 6). Facts from public web sources (URLs + access dates per terminal); null = unknown. confidence per field: high / medium / low. 'model' = values the pipeline builds with where research is null (estimates, basis given). 'osm' = OSM ids of the footprint(s) the entry describes. Colours are approximate sRGB judged from photos/satellite, not measured paint values. Read by tools/terminal_ref.py.",
- "updated": "2026-11-04",
+ "updated": "2026-12-26",
  "others": "Heliports and helipads in airports.json (ident IN-xxxx, e.g. IN-0390 Kannur Heliport) have no passenger terminals and are not listed.",
  "airports": [
   {
@@ -2147,6 +2147,1513 @@
        "used_for": [
         "opened",
         "icao_note"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAAH",
+   "airport": "Sardar Vallabhbhai Patel International Airport, Ahmedabad",
+   "icao_note": "VAAH / IATA AMD. Research of 2026-12-26, docs/research/india/airports/VAAH.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal 1 (domestic)",
+     "osm": [
+      "way/172369023"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long low building along the apron",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 45000,
+     "roof_form": "Flat roofs with a low curved roof over the middle",
+     "roof_colour_hex": "#c9c4a8",
+     "roof_colour": "pale grey-green",
+     "roof_material": null,
+     "facade_colour_hex": "#dcdcda",
+     "facade_colour": "white and light grey panels",
+     "facade_material": "panels and glass",
+     "glass_hex": "#3d4a55",
+     "glass_share": 0.3,
+     "jet_bridges": 4,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "to be demolished after the new terminal opens"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/172369023 18,207 m2, 158 x 116 m.",
+     "model": {
+      "eaves_m": 10.0,
+      "roof_top_m": 14.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "estimate: two tall levels judged from one apron photo"
+     },
+     "confidence": {
+      "floor_area_m2": "low",
+      "jet_bridges": "medium"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Ahmedabad_Airport",
+       "title": "Ahmedabad Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/07/27/work-starts-on-new-integrated-terminal-at-ahmedabad-airport/",
+       "title": "Work starts on new integrated terminal",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/05/08/new-atc-tower-at-ahmedabad-airport-to-be-indias-second-tallest-report/",
+       "title": "New ATC tower",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Terminal 2 (international)",
+     "osm": [
+      "way/172369233"
+     ],
+     "status": "operational",
+     "opened": 2010,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long glazed hall",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 41000,
+     "roof_form": "Broad flat roof cantilevered far over the kerb, with glazed slots",
+     "roof_colour_hex": "#8d857a",
+     "roof_colour": "grey-brown",
+     "roof_material": "metal",
+     "facade_colour_hex": "#c8d0d4",
+     "facade_colour": "glass with silver columns",
+     "facade_material": "glass wall on slanted V struts",
+     "glass_hex": "#7e97a6",
+     "glass_share": 0.75,
+     "jet_bridges": 4,
+     "tower_attached": false,
+     "kerb_canopy": "the main roof itself, about the width of the kerb road",
+     "notable": [
+      "slanted paired struts along the front",
+      "struts wrapped in red fabric in older photos"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/172369233 31,661 m2, 362 x 89 m.",
+     "model": {
+      "eaves_m": 13.0,
+      "roof_top_m": 15.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate: roof height about three times the crowd-level doors in two photos"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Ahmedabad_Airport",
+       "title": "Ahmedabad Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/07/27/work-starts-on-new-integrated-terminal-at-ahmedabad-airport/",
+       "title": "Work starts on new integrated terminal",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/05/08/new-atc-tower-at-ahmedabad-airport-to-be-indias-second-tallest-report/",
+       "title": "New ATC tower",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "New Integrated Terminal",
+     "osm": [],
+     "status": "under construction",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "phased building beside Terminal 1 towards the Terminal 3 side",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: no footprint in OSM, or not open yet.",
+     "model": {
+      "eaves_m": 15.0,
+      "roof_top_m": 20.0,
+      "roof": "curved",
+      "basis": "estimate: nothing published; placeholder for a large modern terminal, do not build until it opens"
+     },
+     "confidence": {},
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Ahmedabad_Airport",
+       "title": "Ahmedabad Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/07/27/work-starts-on-new-integrated-terminal-at-ahmedabad-airport/",
+       "title": "Work starts on new integrated terminal",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/05/08/new-atc-tower-at-ahmedabad-airport-to-be-indias-second-tallest-report/",
+       "title": "New ATC tower",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VABJ",
+   "airport": "Bhuj Airport (Shyamji Krishna Verma), Bhuj",
+   "icao_note": "VABJ / IATA BHJ. Research of 2026-12-26, docs/research/india/airports/VABJ.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal",
+     "osm": [
+      "way/233887368"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long, low and symmetrical: two-storey centre, single-storey wings",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 8064,
+     "roof_form": "flat terraces with balustrade parapets and small domed chhatri kiosks",
+     "roof_colour_hex": "#c5bcab",
+     "roof_colour": "pale flat terrace; kiosk domes pink-red",
+     "roof_material": null,
+     "facade_colour_hex": "#e6dcc3",
+     "facade_colour": "cream with pink-red eave bands",
+     "facade_material": "painted masonry with arched openings",
+     "glass_hex": null,
+     "glass_share": 0.15,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "arched arcade",
+      "several domed chhatris along the roof, the largest at the centre",
+      "name board over the middle",
+      "helipad; apron for two 737-800s"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/233887368 6,625 m2, 126 x 71 m.",
+     "model": {
+      "eaves_m": 8.0,
+      "roof_top_m": 12.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "two storeys with parapet and roof kiosks, judged from 1 apron photo (estimate)"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium"
+     },
+     "conflicts": [
+      "area is from before the 2026 expansion"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Bhuj_Airport",
+       "title": "Bhuj Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/12/16/bhuj-airport-passenger-capacity-doubles-gets-15-check-in-counters-2-vip-lounges/",
+       "title": "DeshGujarat: terminal expansion, December 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Bhuj_Airport.JPG",
+       "title": "Wikimedia Commons: Bhuj terminal from the apron",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VABO",
+   "airport": "Vadodara Airport, Vadodara",
+   "icao_note": "VABO / IATA BDQ. Research of 2026-12-26, docs/research/india/airports/VABO.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "New Integrated Terminal Building",
+     "osm": [
+      "way/911745246"
+     ],
+     "status": "operational",
+     "opened": 2016,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long rectangle with one sweeping roof over its whole length",
+     "length_m": 164,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 18120,
+     "roof_form": "Single arched metal sheet roof, about 164 m long, overhanging the kerb",
+     "roof_colour_hex": "#b9bcc0",
+     "roof_colour": "silver grey",
+     "roof_material": "standing-seam metal sheet on a steel frame",
+     "facade_colour_hex": "#d8dadc",
+     "facade_colour": "white and silver with red behind the kerb",
+     "facade_material": "glass curtain wall under the roof edge",
+     "glass_hex": "#8fa3b0",
+     "glass_share": 0.7,
+     "jet_bridges": 2,
+     "tower_attached": false,
+     "kerb_canopy": "roof overhang and a flat canopy over the kerb",
+     "notable": [
+      "a third jet bridge was planned in 2024",
+      "formal gardens with red and yellow planting in front"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/911745246 15,515 m2, 168 x 94 m.",
+     "model": {
+      "eaves_m": 11.0,
+      "roof_top_m": 16.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "estimate from one city-side photo: tall glazed front of two to three storeys under an arched roof"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium",
+      "length_m": "medium"
+     },
+     "conflicts": [
+      "Floor area given as 18,120 and as 17,500 m²."
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Vadodara_Airport",
+       "title": "Vadodara Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2024/06/11/vadodara-airport-to-add-3rd-aerobridge-replacing-old-atc-tower/",
+       "title": "Third aerobridge and new ATC tower",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Vadodara",
+       "title": "Commons photos of Vadodara buildings and terminals",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "look",
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Old domestic terminal",
+     "osm": [
+      "way/29550512"
+     ],
+     "status": "old, kept",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "symmetrical low block with domed end pavilions",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 4519,
+     "roof_form": "Flat roof with several white domes",
+     "roof_colour_hex": "#e8e6e2",
+     "roof_colour": "white domes",
+     "roof_material": null,
+     "facade_colour_hex": "#9c4a45",
+     "facade_colour": "brick red with white trim and arches",
+     "facade_material": "painted plaster",
+     "glass_hex": null,
+     "glass_share": 0.2,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "distinctive red building with white domes",
+      "whether it still stands is not confirmed"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/29550512 6,591 m2, 108 x 82 m.",
+     "model": {
+      "eaves_m": 9.0,
+      "roof_top_m": 14.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate from two photos: two storeys plus domes"
+     },
+     "confidence": {
+      "floor_area_m2": "medium"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Vadodara_Airport",
+       "title": "Vadodara Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2024/06/11/vadodara-airport-to-add-3rd-aerobridge-replacing-old-atc-tower/",
+       "title": "Third aerobridge and new ATC tower",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Vadodara",
+       "title": "Commons photos of Vadodara buildings and terminals",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "look",
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VABV",
+   "airport": "Bhavnagar Airport, Bhavnagar",
+   "icao_note": "VABV / IATA BHU. Research of 2026-12-26, docs/research/india/airports/VABV.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Passenger terminal",
+     "osm": [
+      "way/440751742"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 1,
+     "plan_shape": "single long low block",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 1617,
+     "roof_form": "Flat concrete roof with parapet, water tanks on top",
+     "roof_colour_hex": "#a8a29a",
+     "roof_colour": "concrete grey",
+     "roof_material": null,
+     "facade_colour_hex": "#e3b9b4",
+     "facade_colour": "pale pink and white with a darker pink band",
+     "facade_material": "painted plaster",
+     "glass_hex": "#3a3f45",
+     "glass_share": 0.25,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": "flat concrete sunshade along the front",
+     "notable": [
+      "110 passenger capacity",
+      "corrugated sheet waiting shelter on the apron side",
+      "reddish paved forecourt"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/440751742 3,006 m2, 119 x 29 m.",
+     "model": {
+      "eaves_m": 4.5,
+      "roof_top_m": 5.5,
+      "roof": "flat",
+      "basis": "estimate: one storey judged from two photos against people"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "storeys": "high"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Bhavnagar_Airport",
+       "title": "Bhavnagar Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Bhavnagar_Airport",
+       "title": "Commons photos of Bhavnagar Airport",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VADU",
+   "airport": "Diu Airport, Diu",
+   "icao_note": "VADU / IATA DIU. Research of 2026-12-26, docs/research/india/airports/VADU.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Passenger terminal",
+     "osm": [
+      "way/897119194"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 1,
+     "plan_shape": "small rectangular block on a concrete forecourt",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": "Flat roof with a red edge, tanks and antennas above",
+     "roof_colour_hex": "#b0aaa0",
+     "roof_colour": "concrete grey",
+     "roof_material": null,
+     "facade_colour_hex": "#ece9e2",
+     "facade_colour": "white with red pilasters and roof band",
+     "facade_material": "painted plaster",
+     "glass_hex": "#26292e",
+     "glass_share": 0.35,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": "small blue-green sheet porch over the departure door",
+     "notable": [
+      "about 100 passengers each in arrivals and departures",
+      "blue name board on the roof",
+      "flag mast in front"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/897119194 1,079 m2, 57 x 19 m.",
+     "model": {
+      "eaves_m": 4.0,
+      "roof_top_m": 4.8,
+      "roof": "flat",
+      "basis": "estimate: one storey judged from one photo with people and a jeep"
+     },
+     "confidence": {
+      "storeys": "high"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Diu_Airport",
+       "title": "Diu Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Diu_Airport",
+       "title": "Commons photo of the Diu terminal",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAHS",
+   "airport": "Rajkot International Airport (Hirasar), Rajkot",
+   "icao_note": "VAHS / IATA HSR. Research of 2026-12-26, docs/research/india/airports/VAHS.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "New integrated terminal",
+     "osm": [
+      "way/1302318065"
+     ],
+     "status": "operational",
+     "opened": 2025,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long rectangle with a deep overhanging roof; central processor with a pier and jet bridges on the air side",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 23000,
+     "roof_form": "flat slab roof with a thick rounded edge, far overhanging the walls",
+     "roof_colour_hex": "#7d3d26",
+     "roof_colour": "dark terracotta rust",
+     "roof_material": null,
+     "facade_colour_hex": "#d9d5ca",
+     "facade_colour": "off-white lattice screen over green-tinted glass",
+     "facade_material": "jali screen and curtain glazing",
+     "glass_hex": "#4f7a74",
+     "glass_share": 0.5,
+     "jet_bridges": 4,
+     "tower_attached": false,
+     "kerb_canopy": "white tensile fabric walkway canopies and peaked tents in front",
+     "notable": [
+      "row of tall pointed arches cut into the white jali screen, round openings above",
+      "names in Gujarati, Hindi and English stand on the roof edge",
+      "design draws on Rajkot's Ranjit Vilas Palace"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/1302318065 15,349 m2, 156 x 114 m.",
+     "model": {
+      "eaves_m": 15.0,
+      "roof_top_m": 17.5,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "two passenger levels and a tall entrance hall; heights judged against cars and doors in 1 photo and 2 design renders (estimate)"
+     },
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "high",
+      "storeys": "medium"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Rajkot_International_Airport",
+       "title": "Rajkot International Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://www.airport-technology.com/projects/hirasar-greenfield-airport-gujarat-india/",
+       "title": "Airport Technology: Hirasar greenfield airport",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2025/02/09/hirasar-based-rajkot-international-airport-new-terminal-opens/",
+       "title": "DeshGujarat: new terminal operational (with photos)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Interim terminal",
+     "osm": [],
+     "status": "old, kept",
+     "opened": 2023,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "small block",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "used for passengers until the new terminal, since for cargo (Wikipedia)"
+     ],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: no footprint in OSM, or not open yet.",
+     "model": {
+      "eaves_m": 5.0,
+      "roof_top_m": 6.5,
+      "roof": "flat",
+      "basis": "temporary building; no photo seen (estimate)"
+     },
+     "confidence": {},
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Rajkot_International_Airport",
+       "title": "Rajkot International Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://www.airport-technology.com/projects/hirasar-greenfield-airport-gujarat-india/",
+       "title": "Airport Technology: Hirasar greenfield airport",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2025/02/09/hirasar-based-rajkot-international-airport-new-terminal-opens/",
+       "title": "DeshGujarat: new terminal operational (with photos)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAJM",
+   "airport": "Jamnagar Airport, Jamnagar",
+   "icao_note": "VAJM / IATA JGA. Research of 2026-12-26, docs/research/india/airports/VAJM.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Civil terminal",
+     "osm": [
+      "way/139750343"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "small block beside an apron for two A320-size aircraft",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": null,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "about 150 passengers at a time",
+      "parking for about 50 cars"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/139750343 2,882 m2, 98 x 30 m.",
+     "model": {
+      "eaves_m": 5.5,
+      "roof_top_m": 7.0,
+      "roof": "flat",
+      "basis": "small single-hall terminal for 150 passengers; no photo seen (estimate)"
+     },
+     "confidence": {},
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Jamnagar_Airport",
+       "title": "Jamnagar Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Jamnagar_Air_Force_Station",
+       "title": "Jamnagar Air Force Station (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAKE",
+   "airport": "Kandla Airport, Gandhidham (Anjar)",
+   "icao_note": "VAKE / IATA IXY. Research of 2026-12-26, docs/research/india/airports/VAKE.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal",
+     "osm": [
+      "way/589341377"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "compact two-storey block with a long lower wing; control tower at one end",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": "flat with parapet",
+     "roof_colour_hex": "#bfb4a2",
+     "roof_colour": "pale flat roof (not seen from above)",
+     "roof_material": null,
+     "facade_colour_hex": "#c99e82",
+     "facade_colour": "salmon tan",
+     "facade_material": "painted render",
+     "glass_hex": null,
+     "glass_share": 0.15,
+     "jet_bridges": 0,
+     "tower_attached": true,
+     "kerb_canopy": null,
+     "notable": [
+      "about 100 passengers at a time",
+      "apron 90 by 60 m for two ATR 72s"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/589341377 668 m2, 44 x 15 m.",
+     "model": {
+      "eaves_m": 7.5,
+      "roof_top_m": 8.5,
+      "roof": "flat",
+      "basis": "two storeys plus parapet, judged from 1 photo (estimate)"
+     },
+     "confidence": {
+      "jet_bridges": "high"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Kandla_Airport",
+       "title": "Kandla Airport (Wikipedia, with building photo)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Kandla_Airport_building.jpg",
+       "title": "Wikimedia Commons: Kandla airport building",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAKS",
+   "airport": "Keshod Airport, Keshod",
+   "icao_note": "VAKS / IATA IXK. Research of 2026-12-26, docs/research/india/airports/VAKS.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Present terminal",
+     "osm": [
+      "way/475257619"
+     ],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "small block",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "airfield little upgraded since 1975 (Business India)"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/475257619 519 m2, 40 x 13 m.",
+     "model": {
+      "eaves_m": 4.0,
+      "roof_top_m": 5.0,
+      "roof": "flat",
+      "basis": "small old building; no photo seen (estimate)"
+     },
+     "confidence": {},
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Keshod_Airport",
+       "title": "Keshod Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://businessindia.co/magazine/aviation/spreading-new-wings",
+       "title": "Business India: Keshod expansion",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/12/21/keshod-airport-runway-extension-68-5-complete-terminal-expansion-at-48-45/",
+       "title": "DeshGujarat: progress, December 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "New terminal",
+     "osm": [],
+     "status": "under construction",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "not published",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 6500,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "apron for three A320-size aircraft"
+     ],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: no footprint in OSM, or not open yet.",
+     "model": {
+      "eaves_m": 8.0,
+      "roof_top_m": 10.0,
+      "roof": "flat",
+      "basis": "6,500 m2 regional terminal; no design image seen (estimate)"
+     },
+     "confidence": {
+      "floor_area_m2": "high"
+     },
+     "conflicts": [
+      "peak-hour capacity given as 800, and as 400 departing plus 400 arriving"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Keshod_Airport",
+       "title": "Keshod Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://businessindia.co/magazine/aviation/spreading-new-wings",
+       "title": "Business India: Keshod expansion",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://deshgujarat.com/2026/12/21/keshod-airport-runway-extension-68-5-complete-terminal-expansion-at-48-45/",
+       "title": "DeshGujarat: progress, December 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VAPR",
+   "airport": "Porbandar Airport, Porbandar",
+   "icao_note": "VAPR / IATA PBD. Research of 2026-12-26, docs/research/india/airports/VAPR.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal (2008)",
+     "osm": [
+      "way/371467855"
+     ],
+     "status": "operational",
+     "opened": 2008,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "symmetrical: taller glazed centre, lower wing on each side",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 4000,
+     "roof_form": "thin flat overhanging slabs, stepped: wings, centre, tower cab",
+     "roof_colour_hex": "#e6e6e2",
+     "roof_colour": "white with a pale tiled edge",
+     "roof_material": null,
+     "facade_colour_hex": "#e4e4e0",
+     "facade_colour": "white columns and frames",
+     "facade_material": "curtain glazing",
+     "glass_hex": "#6f8c94",
+     "glass_share": 0.65,
+     "jet_bridges": 0,
+     "tower_attached": true,
+     "kerb_canopy": null,
+     "notable": [
+      "control tower sits on top of the central hall",
+      "planted forecourt on the apron side"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/371467855 4,498 m2, 74 x 65 m.",
+     "model": {
+      "eaves_m": 7.0,
+      "roof_top_m": 10.0,
+      "roof": "flat",
+      "basis": "judged from 1 photo: tall glazed hall with lower wings, tower cab on top to about 16 m (estimate)"
+     },
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "high"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Porbandar_Airport",
+       "title": "Porbandar Airport (Wikipedia, with terminal photo)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      },
+      {
+       "url": "https://www.oneindia.com/2008/04/23/praful-patel-inaugurates-new-terminal-building-at-porbandar-1208947238.html",
+       "title": "Oneindia: new terminal inaugurated, 2008",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VASU",
+   "airport": "Surat International Airport, Surat",
+   "icao_note": "VASU / IATA STV. Research of 2026-12-26, docs/research/india/airports/VASU.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Integrated Terminal Building (old 2009 terminal expanded on both sides)",
+     "osm": [
+      "way/552223974"
+     ],
+     "status": "operational",
+     "opened": 2009,
+     "expanded": 2023,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long bar parallel to the apron: a curved-roof middle (2009) with wings added both sides",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 25520,
+     "roof_form": "Low flat roof with a deep carved cornice on the city side; the airside keeps a shallow curved dark roof",
+     "roof_colour_hex": "#4a4540",
+     "roof_colour": "dark grey-brown",
+     "roof_material": "double insulated roofing system",
+     "facade_colour_hex": "#6b5a47",
+     "facade_colour": "dark brown",
+     "facade_material": "columns and screens in the style of the carved wooden houses of Rander, with glass and steel",
+     "glass_hex": "#33414f",
+     "glass_share": 0.5,
+     "jet_bridges": 5,
+     "tower_attached": false,
+     "kerb_canopy": "separate white tensile-fabric canopy along the forecourt",
+     "notable": [
+      "GRIHA rated",
+      "airport name in Gujarati, Hindi and English letters on the roof edge",
+      "tall slender brown columns along the whole city front"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/552223974 20,437 m2, 210 x 98 m.",
+     "model": {
+      "eaves_m": 13.0,
+      "roof_top_m": 15.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate: two tall levels judged from one city-side photo and one long airside photo"
+     },
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "high",
+      "storeys": "low",
+      "glass_share": "low"
+     },
+     "conflicts": [
+      "Sources give 3.5 million and 5.5 million passengers a year."
+     ],
+     "sources": [
+      {
+       "url": "https://deshgujarat.com/2023/12/16/pm-modi-to-inaugurate-surat-international-airports-new-integrated-terminal-building/",
+       "title": "Surat airport's new integrated terminal building",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Surat_International_Airport",
+       "title": "Surat Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status",
+        "flying"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOAT",
+   "airport": "Agatti Airport, Agatti",
+   "icao_note": "VOAT / IATA AGX. Research of 2026-12-26, docs/research/india/airports/VOAT.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal",
+     "osm": [],
+     "status": "operational",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 1,
+     "plan_shape": "small single building beside the apron",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": null,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": null,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "handles about 50 passengers at the peak"
+     ],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: no footprint in OSM, or not open yet.",
+     "model": {
+      "eaves_m": 4.0,
+      "roof_top_m": 6.0,
+      "roof": "pitched",
+      "basis": "single-storey island terminal for about 50 people; no clear photo found"
+     },
+     "confidence": {
+      "storeys": "low"
+     },
+     "conflicts": [
+      "A permanent 2,250 m2 terminal begun in 2006 was stopped; it is still described as planned."
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Agatti_Airport",
+       "title": "Agatti Airport - Wikipedia",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "status"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOTV",
+   "airport": "Thiruvananthapuram International Airport, Thiruvananthapuram",
+   "icao_note": "VOTV / IATA TRV. Research of 2026-12-26, docs/research/india/airports/VOTV.json.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal 2 (international, Chacka side)",
+     "osm": [
+      "way/1303676311"
+     ],
+     "status": "operational",
+     "opened": 2011,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 3,
+     "plan_shape": "long curved glass front with a deep metal canopy over the kerb",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 35000,
+     "roof_form": "curved roof behind a flat, deep steel canopy",
+     "roof_colour_hex": "#b9bdc0",
+     "roof_colour": "pale grey metal",
+     "roof_material": "metal sheet",
+     "facade_colour_hex": "#5d7388",
+     "facade_colour": "blue-grey curved curtain wall",
+     "facade_material": "glass on a steel grid",
+     "glass_hex": "#4f6a82",
+     "glass_share": 0.75,
+     "jet_bridges": 4,
+     "tower_attached": false,
+     "kerb_canopy": "deep steel canopy on raked white latticed columns",
+     "notable": [
+      "raked white columns along the kerb",
+      "a footbridge spans the kerb road at one end"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/1303676311 20,747 m2, 221 x 94 m.",
+     "model": {
+      "eaves_m": 15.0,
+      "roof_top_m": 19.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "photos show a tall curved glass wall about three levels high under a deep flat canopy"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium",
+      "storeys": "low"
+     },
+     "conflicts": [
+      "The Wikipedia page also speaks of three further jetways; the basic count of four bridges is used."
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Thiruvananthapuram_International_Airport",
+       "title": "Thiruvananthapuram International Airport - Wikipedia",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "tower",
+        "status"
+       ]
+      },
+      {
+       "url": "https://en.channeliam.com/2026/10/16/thiruvananthapuram-airport-expansion-project-anantha/",
+       "title": "Project Anantha, October 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Trivandrum_International_Airport",
+       "title": "Commons airport photos (viewed)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Terminal 1 (domestic, Shangumugham side)",
+     "osm": [
+      "way/1303676314"
+     ],
+     "status": "old, kept",
+     "opened": 1992,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "low white blocks facing the apron",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 9200,
+     "roof_form": null,
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": "#e6e6e2",
+     "facade_colour": "white render",
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 2,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "handles domestic flights",
+      "two remote gates besides the two bridges"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "OSM way/1303676314 9,179 m2, 131 x 129 m.",
+     "model": {
+      "eaves_m": 8.0,
+      "roof_top_m": 11.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "low white apron-side buildings in one apron photo; storeys not published"
+     },
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium"
+     },
+     "conflicts": [],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Thiruvananthapuram_International_Airport",
+       "title": "Thiruvananthapuram International Airport - Wikipedia",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "tower",
+        "status"
+       ]
+      },
+      {
+       "url": "https://en.channeliam.com/2026/10/16/thiruvananthapuram-airport-expansion-project-anantha/",
+       "title": "Project Anantha, October 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Trivandrum_International_Airport",
+       "title": "Commons airport photos (viewed)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Terminal expansion (Project Anantha, at the international terminal)",
+     "osm": [],
+     "status": "under construction",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": null,
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 92552,
+     "roof_form": "stepped, temple-inspired terraces in published renderings (not seen)",
+     "roof_colour_hex": null,
+     "roof_colour": null,
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": null,
+     "tower_attached": false,
+     "kerb_canopy": null,
+     "notable": [
+      "foundation stone laid October 2026"
+     ],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: no footprint in OSM, or not open yet.",
+     "model": {
+      "eaves_m": 18.0,
+      "roof_top_m": 24.0,
+      "roof": "flat",
+      "basis": "announced size only; design drawings not seen"
+     },
+     "confidence": {
+      "floor_area_m2": "medium"
+     },
+     "conflicts": [
+      "Reports give different sizes and dates for the expansion (44,000 m2 in 2023; 92,552 m2 in October 2026; completion 2027 to 2030)."
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Thiruvananthapuram_International_Airport",
+       "title": "Thiruvananthapuram International Airport - Wikipedia",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals",
+        "tower",
+        "status"
+       ]
+      },
+      {
+       "url": "https://en.channeliam.com/2026/10/16/thiruvananthapuram-airport-expansion-project-anantha/",
+       "title": "Project Anantha, October 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Trivandrum_International_Airport",
+       "title": "Commons airport photos (viewed)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "terminals"
        ]
       }
      ]

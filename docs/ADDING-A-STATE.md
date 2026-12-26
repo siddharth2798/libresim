@@ -5,16 +5,6 @@ The commands run from the project root. `<region>` is a build region such as `gu
 
 Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South Kerala, Lakshadweep). What goes where is in [WORLD-PLAN.md](WORLD-PLAN.md), and how each script works in [USAGE.md](USAGE.md).
 
-> **Not on main yet (2026-12-26).** This page describes the project with the west coast build in it, which is still on the branch `feat/india-maps`, not pushed yet. Until that is merged, main lacks:
->
-> - the scripts `state_check.py`, `aip_aerodromes.py`, `43_open_buildings.py`, `special_buildings.py`, `runway_picture.py` and `mag_grid.py`,
-> - the reading of more OSM extracts than two (`extracts` in a region file),
-> - `"kind": "zones"` with the example `gujarat.json`, and Google's buildings,
-> - the packs by state (`boxes` in `regions.json`), so the game still offers "Konkan and Goa" and "Karnataka coast",
-> - the looks and test names from that build.
->
-> Work on a new state starts from that branch, or from main once it is merged. Remove this note then.
-
 ## The rules
 
 1. **One state, one pack.** A state or union territory is in exactly one download, its own or one shared with a neighbour. The download's name or its line of places names every state in it.
@@ -147,7 +137,7 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
 
 1. Read `docs/knowledge/airports/india_all_aerodromes.md` first. Its section 11 is the order of work.
 2. The command prints the airport's class, its official facts and what is allowed or required: heights, strip and RESA, wall or fence, equipment, lights, fire cover.
-3. Fill its sheet in `tools/ref/airport_sheets.json` (the west coast branch keeps its 14 new airports in `airport_sheets_west_coast.json`: move them there when it merges): `built`, `partial`, `estimate`, `gap` or `not_found` for each item, with sources.
+3. Fill its sheet in `tools/ref/airport_sheets.json`: `built`, `partial`, `estimate`, `gap` or `not_found` for each item, with sources.
 4. A published fact for the airport wins over the general rule. A mapped height is real and stays.
 5. Check these against the build before you write `built`. Each was wrong or missing at some west coast airport:
    - **Wall:** a `gap` until the wall is drawn (row 16 of the build).
@@ -164,8 +154,8 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
 Walls ship in the game, not in the pack, and are not made by `run.sh`. For every new airport with an OSM outline:
 
 1. Look at pictures of the boundary from two or three sides (Street View, then the airport's or the builder's pages). Tagged barriers in OSM can be wrong: Chipi's "fence" is a wall.
-2. Add the airport to `tools/ref/airport_wall_looks.json`: material, colours, wire and height, each picture with its address and date. Without a picture, write `"basis": "estimate"` and why: it then gets the plain wall of the law.
-3. Run the two commands below, after the buildings are built, and look at the line. A real perimeter is closed. Check that the wall stops only at a gate, a building face or water, does not stand on an apron or taxiway, and does not enter a building. Compare any other hole with a satellite picture. In the sheet's `boundary`, write its metres and where a picture shows the wall somewhere else.
+2. Add the airport to `tools/ref/airport_wall_looks.json`: material, colours, wire and height, each picture with its address and date. Without a picture, write `"basis": "estimate"` and why: it then gets the plain wall of the law. If the AIP calls every point a fence, add `official` and `"kind": "fence"` (Agatti).
+3. Run the two commands below, after the buildings are built, and look at the line. A real perimeter is closed. Check that the wall stops only at a gate, a building face or water, does not stand on an apron or taxiway, and does not enter a building. Compare any other hole with a satellite picture: where it shows the wall inside the runway strip, add `in_strip` (Daman, Diu). "No outline", or an outline round the terminal only, often means that the base is mapped as a military area: put that way in `OUTLINE_WAYS` (Bhuj). In the sheet's `boundary`, write its metres and where a picture shows the wall somewhere else.
 
 ```bash
 tools/.venv/bin/python tools/airport_walls.py --fresh
@@ -174,6 +164,8 @@ tools/.venv/bin/python tools/airport_walls.py --fresh
 ```bash
 tools/.venv/bin/python tools/test_airport_walls.py
 ```
+
+Then run `tools/test_all.sh --suite=test_airport_walls`: it measures each wall against the runways. If one is too near, look at AAI's surveyed points and the published strip before you change the wall or the test (Bhavnagar's wall really stands 23 m past the pavement).
 
 How it works: [USAGE.md](USAGE.md) "Perimeter walls".
 

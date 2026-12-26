@@ -197,7 +197,7 @@ def build_tile(path):
     cells, shapes, vols = cl.Cells(x0, y0), bs.Shapes(x0, y0), []  # vols: collision (ring, z bottom, z top)
     pitch_prob = card.pitch_prob  # share of pitched house roofs (building_roofs.choose)
     items, parts = bf.footprints(path) if path.exists() else ([], [])  # a tile may hold structures only
-    aip = AT.plan(AT.cached(AIP_REF, c.OUT), items, hts.at, x0, y0, c.TILE_SIZE)  # V11: the AIP's real obstacles
+    aip = AT.plan(AT.cached(AIP_REF, c.OUT), items := BL.clear(items, BL.in_tile(x0, y0)), hts.at, x0, y0, c.TILE_SIZE)  # V11: the AIP's real obstacles
     items = items + aip.blocks
     near = OLS.tile_runways(OLS.cached(c.OUT / "runways.json"), x0, y0, c.TILE_SIZE)  # surfaces over this tile
     by_parent, covered, _alone = bf.assign_parts(items, parts)  # parts outside any building are not drawn
@@ -223,7 +223,7 @@ def build_tile(path):
         def rnd(j, cx=cx, cy=cy):
             return (math.sin(cx * 12.9898 + cy * 78.233 + j * 37.719) * 43758.5453) % 1.0
         if k in marks:  # a researched landmark: its recipe instead of the generic building (B5)
-            col = BL.build_all(acc, marks[k], ring, x0, y0, base, pid, look, rnd)
+            col = BL.build_all(acc, marks[k], ring, x0, y0, base, pid, look, rnd, hts.at)
         elif k in covered:  # drawn as its building:part volumes (B3); its own ring still collides
             for p in by_parent[k]:
                 lo, hi = bf.part_span(p, h)
@@ -242,6 +242,7 @@ def build_tile(path):
                 if not f.holes and len(col) == 1 and len(acc.pos) > v0:  # verandah, upper room (near only)
                     bs.add(shapes, card, bc.CLASS_NAMES[cls], ring, a, base, h, roof, crowd[k], rnd, acc.c0[v0], acc.c1[v0])
         vols += col
+    vols += BL.build_standalone(acc, BL.in_tile(x0, y0), marks, hts.at, x0, y0, bc.CLS["institution"] | (card.legacy_region << 4))
     for s in AT.structures(aip, ST.read_tile(SRC_ST / path.name), hts.at):  # B3b tagged (building/structure_mesh.py), AIP
         vols += sm.build(acc, s, hts.at, x0, y0)
     for t in AT.thin(aip, vols, hts.at):  # the AIP's masts, pylons and poles
@@ -265,7 +266,7 @@ def build_tile(path):
 
 def main():
     DST.mkdir(parents=True, exist_ok=True)
-    files = [SRC / n for n in sorted({f.name for f in SRC.glob("*.bin")} | {f.name for f in SRC_ST.glob("*.bin")})]
+    files = [SRC / n for n in sorted({f.name for f in (*SRC.glob("*.bin"), *SRC_ST.glob("*.bin"))} | BL.own_tiles())]
     for reg in c.REGISTRY.corridors:  # a missing grid imagery file stays a hard error, as before
         src =c.RAW / reg.img_source
         if not src.exists():

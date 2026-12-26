@@ -1,11 +1,6 @@
 {
- "_doc": "The scenery regions a packaged game installs one by one (core/scenery/scenery_regions.gd, tools/package/scenery_pack.py). A terrain tile listed in terrain/meta.json, every coarse tile and every shared file belong to the starter; the others go to the region whose south_m (metres north of the origin) they are above. The cuts lie on 30,720 m tile borders, so no file is in two regions. Regions are listed from north to south. \"addon\": true (Ladakh) is never offered on the first start: it is fetched when a flight that needs it is chosen (the Leh challenge) or from Options > Scenery. \"inset\": [x, y, w, h] draws a region far off the coast map in a small box at that place on it (ui/menu/coast_map.gd).",
- "grid": [
-  -69120.0,
-  -53760.0,
-  76800.0,
-  61440.0
- ],
+ "_doc": "The scenery packs a packaged game installs one by one (core/scenery/scenery_regions.gd, tools/package/scenery_pack.py), by state: every state or union territory is in ONE pack, its own or one with a neighbour, and the label or the \"about\" line names it. A terrain tile listed in terrain/meta.json, every coarse tile and every shared file belong to the starter; the others go to the region with a box round their middle (\"boxes\": [x0, y0, x1, y1] in metres, the upper edges not in it), else to the first whose south_m (metres north of the origin) they are above. Boxes hold only land that is mostly the pack's own states' (tools/state_check.py boxes prints them); south_m is the fallback for the sea and for states that have no pack yet, so a new state's boxes always win. Boxes and lines lie on 30,720 m tile borders, so a tile and the coarser one over it are in the same pack; only a border with the starter, which is always there, may lie on a 7,680 m one (Mopa in Goa). So a pack follows a state's border to about 15 km. Regions are listed from north to south. The ids are older than the packs by state and stay: installed games and their updater know them. \"addon\": true (Ladakh, Gujarat) is never offered on the first start: it is fetched when a flight that needs it is chosen or from Options > Scenery. \"inset\": [x, y, w, h] draws a region far off the coast map in a small box at that place on it (ui/menu/coast_map.gd).",
+ "grid": [-69120.0, -53760.0, 76800.0, 61440.0],
  "regions": [
   {
    "id": "leh",
@@ -14,311 +9,50 @@
    "addon": true,
    "south_m": 983040.0,
    "inset": [128.0, 8.0, 54.0, 44.0],
-   "outline": [
-    [
-     77.04,
-     34.5
-    ],
-    [
-     78.08,
-     34.5
-    ],
-    [
-     78.08,
-     33.64
-    ],
-    [
-     77.04,
-     33.64
-    ]
-   ]
+   "outline": [[77.04, 34.5], [78.08, 34.5], [78.08, 33.64], [77.04, 33.64]]
+  },
+  {
+   "id": "gujarat",
+   "label": "Gujarat with Daman and Diu",
+   "about": "Ahmedabad, Surat, Vadodara, Rajkot, Bhuj, Daman, Diu and five more.",
+   "addon": true,
+   "south_m": 153600.0,
+   "licence": ["buildings/       In this region also derived from Open Buildings v3 by Google (https://sites.research.google/gr/open-buildings/),", "                 used under the ODbL 1.0 like the OpenStreetMap data they are merged with."],
+   "outline": [[68.5, 23.75], [73.95, 23.75], [73.95, 21.3], [73.25, 20.2], [72.7, 20.2], [72.6, 20.95], [71.0, 20.5], [68.7, 22.0]]
   },
   {
    "id": "mumbai_pune",
-   "label": "Mumbai–Pune",
-   "about": "Juhu, Mumbai, Pune, Aamby Valley. All lessons.",
+   "label": "Maharashtra",
+   "about": "Mumbai, Juhu, Pune, Ratnagiri, Sindhudurg, Kolhapur. All lessons.",
    "starter": true,
-   "south_m": -53760.0,
-   "outline": [
-    [
-     72.8,
-     19.3
-    ],
-    [
-     74.1,
-     19.3
-    ],
-    [
-     74.1,
-     18.28
-    ],
-    [
-     72.8,
-     18.28
-    ]
-   ]
+   "boxes": [[0.0, 153600.0, 768000.0, 215040.0], [61440.0, 215040.0, 768000.0, 245760.0], [30720.0, 245760.0, 583680.0, 276480.0], [614400.0, 245760.0, 768000.0, 337920.0], [61440.0, 276480.0, 552960.0, 307200.0], [30720.0, 307200.0, 184320.0, 337920.0], [337920.0, 307200.0, 552960.0, 337920.0], [61440.0, 337920.0, 122880.0, 368640.0], [399360.0, 337920.0, 430080.0, 368640.0]],
+   "south_m": -337920.0,
+   "licence": ["buildings/       In this region also derived from Open Buildings v3 by Google (https://sites.research.google/gr/open-buildings/),", "                 used under the ODbL 1.0 like the OpenStreetMap data they are merged with."],
+   "outline": [[72.6, 20.13], [73.2, 20.13], [73.25, 19.3], [74.1, 19.3], [74.15, 17.5], [74.4, 16.4], [74.2, 15.86], [73.45, 15.86], [73.33, 16.55], [73.1, 17.5], [72.8, 18.28], [72.75, 19.3]]
   },
   {
    "id": "konkan_goa",
-   "label": "Konkan and Goa",
-   "about": "Ratnagiri, Sindhudurg, Kolhapur, Goa.",
-   "south_m": -430080.0,
-   "outline": [
-    [
-     72.87,
-     18.24
-    ],
-    [
-     72.95,
-     17.95
-    ],
-    [
-     73.1,
-     17.5
-    ],
-    [
-     73.28,
-     17.0
-    ],
-    [
-     73.33,
-     16.55
-    ],
-    [
-     73.47,
-     16.06
-    ],
-    [
-     73.66,
-     15.75
-    ],
-    [
-     73.8,
-     15.45
-    ],
-    [
-     73.95,
-     15.1
-    ],
-    [
-     74.07,
-     14.88
-    ],
-    [
-     75.12,
-     14.88
-    ],
-    [
-     75.0,
-     15.1
-    ],
-    [
-     74.85,
-     15.45
-    ],
-    [
-     74.71,
-     15.75
-    ],
-    [
-     74.52,
-     16.06
-    ],
-    [
-     74.38,
-     16.55
-    ],
-    [
-     74.33,
-     17.0
-    ],
-    [
-     74.15,
-     17.5
-    ],
-    [
-     74.0,
-     17.95
-    ],
-    [
-     73.92,
-     18.24
-    ]
-   ]
+   "label": "Goa",
+   "about": "Dabolim and Mopa, from Terekhol to Canacona.",
+   "boxes": [[30720.0, -337920.0, 61440.0, -330240.0], [-983040.0, -399360.0, 92160.0, -337920.0]],
+   "outline": [[73.66, 15.8], [74.2, 15.8], [74.3, 15.2], [74.1, 14.9], [73.95, 14.9], [73.75, 15.4]]
   },
   {
    "id": "karnataka",
-   "label": "Karnataka coast",
-   "about": "Karwar to Mangaluru, Shivamogga.",
+   "label": "Karnataka",
+   "about": "Mangaluru, Karwar, Shivamogga, Belagavi.",
+   "boxes": [[92160.0, -337920.0, 399360.0, -307200.0], [122880.0, -307200.0, 430080.0, -215040.0], [92160.0, -276480.0, 122880.0, -245760.0], [215040.0, -215040.0, 430080.0, -184320.0], [245760.0, -184320.0, 430080.0, -153600.0], [307200.0, -153600.0, 430080.0, -122880.0], [337920.0, -122880.0, 430080.0, -92160.0], [368640.0, -92160.0, 430080.0, -61440.0], [399360.0, -61440.0, 430080.0, -30720.0], [215040.0, -706560.0, 460800.0, -675840.0], [245760.0, -737280.0, 460800.0, -706560.0], [276480.0, -768000.0, 460800.0, -737280.0], [337920.0, -798720.0, 368640.0, -768000.0]],
    "south_m": -675840.0,
-   "outline": [
-    [
-     74.1,
-     14.84
-    ],
-    [
-     74.12,
-     14.8
-    ],
-    [
-     74.35,
-     14.4
-    ],
-    [
-     74.55,
-     13.97
-    ],
-    [
-     74.7,
-     13.35
-    ],
-    [
-     74.82,
-     12.87
-    ],
-    [
-     74.91,
-     12.66
-    ],
-    [
-     75.96,
-     12.66
-    ],
-    [
-     75.87,
-     12.87
-    ],
-    [
-     75.75,
-     13.35
-    ],
-    [
-     75.6,
-     13.97
-    ],
-    [
-     75.4,
-     14.4
-    ],
-    [
-     75.17,
-     14.8
-    ],
-    [
-     75.15,
-     14.84
-    ]
-   ]
+   "outline": [[74.3, 15.84], [74.45, 16.4], [75.0, 16.3], [75.17, 14.8], [75.6, 13.97], [75.87, 12.87], [75.96, 12.66], [74.91, 12.66], [74.7, 13.35], [74.55, 13.97], [74.12, 14.84], [74.36, 15.2]]
   },
   {
    "id": "kerala",
-   "label": "Kerala",
-   "about": "Kannur, Kozhikode, Kochi.",
+   "label": "Kerala and Lakshadweep",
+   "about": "Kannur, Kozhikode, Kochi, Thiruvananthapuram, Agatti; Kanyakumari in Tamil Nadu.",
    "south_m": -1000000000.0,
-   "outline": [
-    [
-     74.93,
-     12.62
-    ],
-    [
-     74.98,
-     12.5
-    ],
-    [
-     75.2,
-     12.1
-    ],
-    [
-     75.36,
-     11.87
-    ],
-    [
-     75.62,
-     11.5
-    ],
-    [
-     75.77,
-     11.25
-    ],
-    [
-     75.88,
-     10.9
-    ],
-    [
-     76.02,
-     10.55
-    ],
-    [
-     76.17,
-     10.2
-    ],
-    [
-     76.24,
-     9.8
-    ],
-    [
-     77.29,
-     9.8
-    ],
-    [
-     77.22,
-     10.2
-    ],
-    [
-     77.07,
-     10.55
-    ],
-    [
-     76.93,
-     10.9
-    ],
-    [
-     76.82,
-     11.25
-    ],
-    [
-     76.67,
-     11.5
-    ],
-    [
-     76.41,
-     11.87
-    ],
-    [
-     76.25,
-     12.1
-    ],
-    [
-     76.03,
-     12.5
-    ],
-    [
-     75.98,
-     12.62
-    ]
-   ]
+   "licence": ["buildings/       In this region also derived from Open Buildings v3 by Google (https://sites.research.google/gr/open-buildings/),", "                 used under the ODbL 1.0 like the OpenStreetMap data they are merged with."],
+   "outline": [[74.93, 12.62], [74.98, 12.5], [75.2, 12.1], [75.36, 11.87], [75.62, 11.5], [75.77, 11.25], [75.88, 10.9], [76.02, 10.55], [76.17, 10.2], [76.24, 9.8], [76.4, 8.9], [76.75, 8.25], [77.5, 7.95], [77.85, 8.15], [77.29, 9.8], [77.22, 10.2], [77.07, 10.55], [76.93, 10.9], [76.82, 11.25], [76.67, 11.5], [76.41, 11.87], [76.25, 12.1], [76.03, 12.5], [75.98, 12.62]]
   }
  ],
- "towns": [
-  [
-   "Mumbai",
-   72.87,
-   19.09
-  ],
-  [
-   "Goa",
-   73.83,
-   15.4
-  ],
-  [
-   "Mangaluru",
-   74.89,
-   12.96
-  ],
-  [
-   "Kochi",
-   76.39,
-   10.15
-  ]
- ]
+ "towns": [["Ahmedabad", 72.63, 23.07], ["Mumbai", 72.87, 19.09], ["Goa", 73.83, 15.4], ["Mangaluru", 74.89, 12.96], ["Kochi", 76.39, 10.15], ["Trivandrum", 76.92, 8.48], ["Agatti", 72.18, 10.82]]
 }

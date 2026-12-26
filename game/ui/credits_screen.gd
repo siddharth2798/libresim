@@ -2,7 +2,9 @@ extends Control
 ## F12: credits & licences (CREDITS.md + the Godot engine's own licence notices),
 ## plus the always-visible map data attribution line required by the data licences.
 
-const ATTRIBUTION := "Imagery: EOxCloudless (Sentinel-2) cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024) CC BY-NC-SA  ·  Elevation: Copernicus DEM © DLR/Airbus  ·  Land cover: ESA WorldCover 2021 CC BY 4.0  ·  Map data © OpenStreetMap contributors (ODbL)  ·  F12 credits"
+## Keep it short: on a small screen a longer line gets letters too small to read and lifts the panel's middle pieces into the
+## view (test_text_over_panels.gd, test_panel_layouts.gd). The providers' names and licences have to stay.
+const ATTRIBUTION := "Imagery: EOxCloudless (Sentinel-2) cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024) CC BY-NC-SA  ·  Copernicus DEM © DLR/Airbus  ·  ESA WorldCover 2021 CC BY 4.0  ·  Map data © OpenStreetMap contributors, Google Open Buildings (ODbL)  ·  F12 credits"
 const WEATHER_CREDIT := "  ·  Weather: aviationweather.gov, Open-Meteo.com"
 
 

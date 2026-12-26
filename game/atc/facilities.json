@@ -5,14 +5,16 @@
 		"VAPO": "Pune",
 		"VOGO": "Goa",
 		"VOCC": "Garuda",
-		"VANM": "Navi Mumbai"
+		"VANM": "Navi Mumbai",
+		"VAAH": "Ahmedabad",
+		"VOTV": "Thiruvananthapuram"
 	},
 	"controlled_unpublished": ["VAJJ"],
 	"departure_routes": {},
 	"transition_altitude_ft": {
 		"VABB": 6000, "VANM": 6000, "VAJJ": 6000, "VAPO": 7000, "VASD": 7000, "VAKP": 6000, "VARG": 6000, "VOSR": 6000,
 		"VOGO": 6000, "VOGA": 6000, "VOBM": 6000, "VOHB": 6000, "VOBL": 7000, "VOBG": 7000, "VOMY": 6000, "VOML": 9000,
-		"VOKN": 10000, "VOCL": 10000, "VOCI": 11000, "VOTV": 9000, "VILH": 24000
+		"VOKN": 10000, "VOCL": 10000, "VOCI": 11000, "VOTV": 9000, "VASU": 4000, "VABV": 4000, "VABO": 4000, "VAAH": 4000, "VAHS": 4000, "VAPR": 6000, "VAKS": 6000, "VAKE": 4000, "VADN": 4000, "VOAT": 4000, "VILH": 24000
 	},
 	"runway_rules": {
 		"VILH": {"land": ["07"], "takeoff": ["25"]}

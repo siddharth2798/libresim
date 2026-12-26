@@ -29,6 +29,9 @@ func test_species_follow_land_cover_and_region() -> String:
 		return "town trees should be mostly wide mango / peepal / banyan: %s" % [mumbai_town]
 	if mangrove[TreeSpecies.PALM] + mangrove[TreeSpecies.ACACIA] + mangrove[TreeSpecies.SLIM] > 0:
 		return "mangroves get no palms, scrub or casuarina: %s" % [mangrove]
+	var kutch := _mix(500000.0, 30.0, TreeSpecies.WC_CROP)  # dry Gujarat: thorn trees, hardly a palm; Ladakh (3,300 m) as before
+	if kutch[TreeSpecies.ACACIA] < 0.3 * 2500 or kutch[TreeSpecies.PALM] > 0.05 * 2500 or TreeSpecies.dry(1.7e6, 3300.0) > 0.0:
+		return "Kutch: %s" % [kutch]
 	if _mix(-150000.0, 10.0, TreeSpecies.WC_CROP)[TreeSpecies.SLIM] == 0:
 		return "the coastal strip should have some casuarina"
 	return ""

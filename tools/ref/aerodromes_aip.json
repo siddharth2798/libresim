@@ -99,6 +99,76 @@
     "07": {"thr": [34.1315611, 77.5308306], "end": null, "thr_elev_ft": 10571.0, "tora": null, "toda": null, "asda": null, "lda": 2774.0, "takeoff": false, "lights": {"approach": "none", "papi": "right", "edge_m": 2134, "centreline": false, "tdz": false, "threshold": true, "end": false}},
     "25": {"thr": [34.1397222, 77.5591667], "end": null, "thr_elev_ft": 10839.0, "tora": 2774.0, "toda": 3141.0, "asda": 3141.0, "lda": null, "stopway": 367.0, "landing": false, "tora_alt": 3170.0, "lights": {"approach": "none", "papi": "none", "edge_m": 0, "centreline": false, "tdz": false, "threshold": false, "end": false}}
    }}
+  ]},
+  "VASU": {"elev_ft": 25.0, "arp": [21.1161111, 72.7419444], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 2906.0, "width": 45.0, "ends": {
+    "04": {"thr": [21.1062472, 72.7338806], "end": [21.1254528, 72.75295], "thr_elev_ft": 20.0, "tora": 2290.0, "toda": 2290.0, "asda": 2290.0, "lda": 2906.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "22": {"thr": [21.1213806, 72.7489083], "end": [21.1062472, 72.7338806], "thr_elev_ft": 19.0, "tora": 2906.0, "toda": 2906.0, "asda": 2906.0, "lda": 2290.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VABV": {"elev_ft": 43.0, "arp": [21.7544444, 72.1905556], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1921.0, "width": 45.0, "ends": {
+    "07": {"thr": [21.7498167, 72.1793778], "end": [21.7554611, 72.1942583], "thr_elev_ft": 38.0, "tora": 1921.0, "toda": 1921.0, "asda": 1921.0, "lda": 1661.0, "lights": {"approach": "sals", "approach_m": 300, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "25": {"thr": [21.7554611, 72.1942583], "end": [21.7489333, 72.17705], "thr_elev_ft": 22.0, "tora": 1851.0, "toda": 1851.0, "asda": 1851.0, "lda": 1851.0, "lights": {"approach": "sals", "approach_m": 180, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VABO": {"elev_ft": 131.0, "arp": [22.33, 73.2188889], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 2466.0, "width": 45.0, "ends": {
+    "04": {"thr": [22.3296028, 73.2193306], "end": [22.3441806, 73.2346167], "thr_elev_ft": 127.0, "tora": 2466.0, "toda": 2466.0, "asda": 2466.0, "lda": 2255.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "22": {"thr": [22.3441806, 73.2346167], "end": [22.3282389, 73.2179], "thr_elev_ft": 129.0, "tora": 2466.0, "toda": 2466.0, "asda": 2466.0, "lda": 2466.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VAAH": {"elev_ft": 189.0, "arp": [23.0711111, 72.6263889], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 3505.0, "width": 45.0, "ends": {
+    "05": {"thr": [23.0659583, 72.6224056], "end": [23.0884667, 72.6464583], "thr_elev_ft": 180.0, "tora": 3505.0, "toda": 3505.0, "asda": 3505.0, "lda": 3505.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "23": {"thr": [23.0884667, 72.6464583], "end": [23.0659583, 72.6224056], "thr_elev_ft": 189.0, "tora": 3505.0, "toda": 3505.0, "asda": 3505.0, "lda": 3505.0, "lights": {"approach": "cat1", "approach_m": 750, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VAHS": {"elev_ft": 650.0, "arp": [22.3883333, 71.0461111], "lights": {"beacon": {"fpm": 24, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 3040.0, "width": 45.0, "ends": {
+    "05": {"thr": [22.3699694, 71.0287667], "end": [22.3883083, 71.0507333], "thr_elev_ft": 590.0, "tora": 3040.0, "toda": 3040.0, "asda": 3040.0, "lda": 3040.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 15}},
+    "23": {"thr": [22.3883083, 71.0507333], "end": [22.3699694, 71.0287667], "thr_elev_ft": 650.0, "tora": 3040.0, "toda": 3040.0, "asda": 3040.0, "lda": 3040.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": true, "tdz": false, "centre_m": 15}}
+   }}
+  ]},
+  "VAPR": {"elev_ft": 26.0, "arp": [21.6502778, 69.6586111], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1371.0, "width": 45.0, "ends": {
+    "09": {"thr": [21.6493389, 69.64985], "end": [21.6497556, 69.6630972], "thr_elev_ft": 26.0, "tora": 1361.0, "toda": 1361.0, "asda": 1361.0, "lda": 1361.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "27": {"thr": [21.6497556, 69.6630972], "end": [21.6493389, 69.64985], "thr_elev_ft": 17.0, "tora": 1371.0, "toda": 1371.0, "asda": 1371.0, "lda": 1371.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VAKS": {"elev_ft": 168.0, "arp": [21.315, 70.2691667], "lights": {"beacon": {"fpm": 24, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1371.0, "width": 45.0, "ends": {
+    "05": {"thr": [21.3128833, 70.2652944], "end": [21.3209222, 70.2753417], "thr_elev_ft": 167.0, "tora": 1321.0, "toda": 1321.0, "asda": 1321.0, "lda": 1321.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "23": {"thr": [21.3209222, 70.2753417], "end": [21.3128833, 70.2652944], "thr_elev_ft": 162.0, "tora": 1371.0, "toda": 1371.0, "asda": 1371.0, "lda": 1371.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VAKE": {"elev_ft": 97.0, "arp": [23.1122222, 70.1005556], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1524.0, "width": 30.0, "ends": {
+    "05": {"thr": [23.1079972, 70.0946778], "end": [23.1168333, 70.1060806], "thr_elev_ft": 97.0, "tora": 1524.0, "toda": 1524.0, "asda": 1524.0, "lda": 1524.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "23": {"thr": [23.1168333, 70.1060806], "end": [23.1079972, 70.0946778], "thr_elev_ft": 97.0, "tora": 1524.0, "toda": 1524.0, "asda": 1524.0, "lda": 1524.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VADN": {"elev_ft": 42.0, "arp": [20.4338889, 72.8425], "lights": {"beacon": {"fpm": 30, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1801.0, "width": 45.0, "ends": {
+    "03": {"thr": [20.4252944, 72.8388639], "end": [20.4383694, 72.8454028], "thr_elev_ft": 29.4, "tora": 1801.0, "toda": 1801.0, "asda": 1801.0, "lda": 1601.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "21": {"thr": [20.4383694, 72.8454028], "end": [20.4236611, 72.83805], "thr_elev_ft": 41.8, "tora": 1801.0, "toda": 1801.0, "asda": 1801.0, "lda": 1801.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }},
+   {"length": 1035.0, "width": 25.0, "ends": {
+    "10": {"thr": [20.4355528, 72.8360583], "end": [20.4348972, 72.8357056], "thr_elev_ft": 26.3, "tora": 1035.0, "toda": 1035.0, "asda": 1035.0, "lda": 1000.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "28": {"thr": [20.435, 72.8445], "end": [20.4355778, 72.8357333], "thr_elev_ft": 36.4, "tora": 1035.0, "toda": 1035.0, "asda": 1035.0, "lda": 919.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VOTV": {"elev_ft": 17.0, "arp": [8.4794444, 76.92], "lights": {"beacon": {"fpm": 24, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 3374.0, "width": 45.0, "ends": {
+    "14": {"thr": [8.4905583, 76.9117306], "end": [8.4713028, 76.9305306], "thr_elev_ft": 17.0, "tora": 3374.0, "toda": 3374.0, "asda": 3374.0, "lda": 2968.0, "lights": {"approach": "sals", "approach_m": 420, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "32": {"thr": [8.4721778, 76.92965], "end": [8.4931944, 76.9091611], "thr_elev_ft": 16.0, "tora": 3374.0, "toda": 3374.0, "asda": 3374.0, "lda": 3239.0, "lights": {"approach": "cat1", "approach_m": 900, "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
+  ]},
+  "VOAT": {"elev_ft": 12.0, "arp": [10.8241667, 72.1766667], "lights": {"beacon": {"fpm": 24, "colours": "wg"}}, "auto": true, "runways": [
+   {"length": 1204.0, "width": 30.0, "ends": {
+    "04": {"thr": [10.8188639, 72.1721083], "end": [10.8277306, 72.1784889], "thr_elev_ft": 10.0, "stopway": 90.0, "tora": 1204.0, "toda": 1204.0, "asda": 1294.0, "lda": 1204.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}},
+    "22": {"thr": [10.8269722, 72.1779417], "end": [10.8188639, 72.1721083], "thr_elev_ft": 12.0, "stopway": 90.0, "tora": 1204.0, "toda": 1204.0, "asda": 1294.0, "lda": 1101.0, "lights": {"approach": "none", "papi": "left", "papi_deg": 3.0, "centreline": false, "tdz": false}}
+   }}
   ]}
  }
 }

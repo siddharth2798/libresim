@@ -93,7 +93,9 @@ def test_loaded_values():
     import region_defs
     reg = region_defs.default()
     mp, kk = reg["mumbai_pune"], reg["konkan_kerala"]
-    check("kinds/order", [(r.id, r.kind, r.order) for r in reg.regions] == [("mumbai_pune", "grid", 0), ("konkan_kerala", "corridor", 1), ("leh", "grid", 2)])
+    check("kinds/order", [(r.id, r.kind, r.order) for r in reg.regions] == [
+        ("mumbai_pune", "grid", 0), ("konkan_kerala", "corridor", 1), ("leh", "grid", 2),
+        ("gujarat", "zones", 3), ("kerala_south", "zones", 4)])
     check("dem 30 m", mp.dem_res_m == kk.dem_res_m == c.DEM_RES == 30.0)
     check("imagery", (mp.img_source, mp.img_res_m, mp.img_level) == ("imagery/s2.tif", 10.0, 0)
           and (kk.img_source, kk.img_res_m, kk.img_level) == ("imagery/corridor/s2_corridor.vrt", 20.0, 1))
@@ -113,7 +115,27 @@ def test_loaded_values():
           and R.grid_tiles() == set(c.region_tiles("mumbai_pune", 0)) | set(c.region_tiles("leh", 0))
           and all(R.tile_region(*t) == "konkan_kerala" for t in R.corridor_tiles()))
     import building_density
-    check("thinned regions", [r.id for r in building_density.thinned_regions()] == ["konkan_kerala"])
+    check("thinned regions", [r.id for r in building_density.thinned_regions()] == ["konkan_kerala", "gujarat", "kerala_south"])
+
+
+def test_zones():
+    """A "zones" region is circles round airports: inside one is the region, between two is not, tiles never overlap
+    an earlier region's."""
+    import region_defs
+    reg = region_defs.default()
+    for rid, inside, between in (("gujarat", ((72.63, 23.07), (72.74, 21.11), (69.67, 23.29)), (71.6, 23.6)),
+                                 ("kerala_south", ((76.92, 8.48), (72.18, 10.82)), (74.5, 9.6))):
+        check(f"{rid}: its airports are inside", all(reg[rid].contains(*p) and reg.region_of(*p) == rid for p in inside))
+        check(f"{rid}: the land or sea between them is not", not reg[rid].contains(*between))
+        check(f"{rid}: a pad widens the circles", reg[rid].contains(*between, pad=2.0))
+        tiles = set(c.region_tiles(rid, 0))
+        earlier = set().union(*(c.region_tiles(r.id, 0) for r in reg.before(reg[rid])))
+        check(f"{rid}: no tile of an earlier region", tiles and not tiles & earlier)
+        check(f"{rid}: has its own raw folder and coarse ring", bool(reg[rid].raw_dir and reg[rid].outer))
+    west = reg["gujarat"].lonlat_polygon().bounds
+    ring = region_defs._circles([(72.0, 23.0, 110.8)]).bounds
+    check("a circle is round on the ground, not in degrees", abs(ring[3] - 24.0) < 1e-6 and abs(ring[2] - 72.0 - 1.0863604) < 1e-6)
+    check("the union spans every circle", west[0] < 69.0 and west[3] > 23.3)
 
 
 def write_dir(tmp, edits=None, extra=()):
@@ -139,9 +161,9 @@ def common_fields(rid, order, **kw):
     return d
 
 
-THROWAWAY = [common_fields("test_gulf", 3, kind="corridor", sea_deg=0.3, land_deg=0.8,
-                           coast=[[72.60, 22.30], [72.50, 21.00], [72.70, 20.20]]),
-             common_fields("test_chennai", 4, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
+THROWAWAY = [common_fields("test_gulf", 5, kind="corridor", sea_deg=0.3, land_deg=0.8,
+                           coast=[[82.60, 22.30], [82.50, 21.00], [82.70, 20.20]]),  # where no real region is
+             common_fields("test_chennai", 6, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
                            tiles={"x": [88, 95], "y": [-82, -78]})]
 
 
@@ -163,7 +185,8 @@ def test_third_region():
     import region_defs
     with tempfile.TemporaryDirectory() as t:
         reg = region_defs.load(write_dir(Path(t), extra=THROWAWAY))
-        check("five regions in order", reg.ids == ("mumbai_pune", "konkan_kerala", "leh", "test_gulf", "test_chennai"))
+        real = ("mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south")
+        check("the new regions come last, in order", reg.ids == real + ("test_gulf", "test_chennai"))
         for lv in range(3):  # earlier regions are untouched by later ones
             for rid in c.REGIONS:
                 check(f"{rid} L{lv} unchanged", c.region_tiles(rid, lv, reg) == c.region_tiles(rid, lv))
@@ -177,17 +200,17 @@ def test_third_region():
             (x, y) for x in range(88, 95) for y in range(-82, -78)))
         check("test_chennai at L1 is the covering rectangle", c.region_tiles("test_chennai", 1, reg)[0] == (44, -41))
         poly = c.corridor_lonlat("test_gulf", reg)
-        check("test_gulf polygon", abs(poly.bounds[0] - 72.2) < 1e-9 and abs(poly.bounds[3] - 22.3) < 1e-9)
+        check("test_gulf polygon", abs(poly.bounds[0] - 82.2) < 1e-9 and abs(poly.bounds[3] - 22.3) < 1e-9)
         check("corridor_lonlat() unions every corridor", c.corridor_lonlat(regions=reg).area > poly.area + c.corridor_lonlat().area - 1e-9)
-        check("in_regions: gulf, chennai, old regions", reg.contains(72.6, 21.5) and reg.contains(79.8, 13.2)
+        check("in_regions: gulf, chennai, old regions", reg.contains(82.6, 21.5) and reg.contains(79.8, 13.2)
               and reg.contains(76.27, 9.93) and reg.contains(72.87, 19.09) and not reg.contains(80.0, 25.0))
         check("region_of picks the covering region", [reg.region_of(*p) for p in
-              ((72.87, 19.09), (76.27, 9.93), (72.6, 21.5), (79.8, 13.2))] ==
+              ((72.87, 19.09), (76.27, 9.93), (82.6, 21.5), (79.8, 13.2))] ==
               ["mumbai_pune", "konkan_kerala", "test_gulf", "test_chennai"])
         check("region_of outside everything = fallback (first corridor)", reg.region_of(0.0, 0.0) == "konkan_kerala")
         check("icao prefixes union", reg.icao_prefixes() == ("VA", "VO", "VI", "EG"))
         check("only test_gulf is a new corridor", [r.id for r in reg.corridors] == ["konkan_kerala", "test_gulf"])
-        check("default registry untouched", c.REGISTRY.ids == ("mumbai_pune", "konkan_kerala", "leh"))
+        check("default registry untouched", c.REGISTRY.ids == real)
 
 
 def test_validation():
@@ -221,6 +244,7 @@ def main():
     test_same_tolerates_only_float_noise()
     test_golden()
     test_loaded_values()
+    test_zones()
     test_edit_changes_result()
     test_third_region()
     test_validation()

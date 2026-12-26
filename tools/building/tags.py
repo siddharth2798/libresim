@@ -56,6 +56,7 @@ NAMED = {"white": 0xFFFFFF, "black": 0x000000, "grey": 0x808080, "gray": 0x80808
          "beige": 0xE3D6B5, "cream": 0xF2E8C9, "pink": 0xE8A0B0, "maroon": 0x7A2430, "silver": 0xC0C0C0,
          "saffron": 0xF4A340, "tan": 0xD2B48C}
 FLAG_PART = 1
+FILL_ID = 1 << 60  # ids from here on are Google Open Buildings outlines (open_buildings.py), not OSM
 _HEAD = struct.Struct("<q4f6B2IH")
 
 
