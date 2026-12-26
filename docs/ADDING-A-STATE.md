@@ -46,7 +46,7 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 - **Work in a git worktree of its own**, with its own copy of `data/`. A build in a shared `data/` changes what other sessions test. On a Mac `cp -c -R` copies it without using more disk space.
 - A worktree that only changes documents can link to the main folder's `data` and `tools/.venv`. **Never commit those links:** Git shows them as new files, so add files by name.
 - **Ask early** for what needs the owner's yes: changes to `run.sh`, `CLAUDE.md` or `tools/*.sh`, large downloads, windowed runs, uploads.
-- **Tests on a shared machine:** `TEST_JOBS=3 tools/test_all.sh`. Do not change what a running suite reads. `test_update_flow.py` can time out on a busy machine; run it again alone before you call it a failure.
+- **Tests on a shared machine:** `tools/test_all.sh` waits for a run in another checkout by itself. Do not change what a running suite reads. `test_update_flow.py` can time out on a busy machine; run it again alone before you call it a failure.
 
 ## 1. Scope
 
@@ -373,7 +373,7 @@ Fly one flight per group of airports, on Low and on High, by day and by night. L
 ## 11. Release
 
 1. **Set the version** in `game/project.godot`: `make_release.sh` takes only that one.
-2. **Commit** after the full suite passed on that tree. Show the owner the diff of the trusted test scripts first.
+2. **Commit** after the full suite passed on that tree (new scenery changes `data/`, which `--changed` cannot see). Show the owner the diff of the trusted test scripts first.
 3. **Build the packs** with `tools/package/make_release.sh`. Write the sizes it prints into the tables.
 4. **Upload** after the owner's yes: `tools/package/publish_release.sh scenery <version>`. Then commit and push `packaging/scenery.json`.
 5. **Make the draft:** the Release workflow on GitHub (USAGE.md "Making a release", step 2) builds the game with the new packs.

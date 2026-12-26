@@ -22,8 +22,8 @@ Next in short: release 0.5.0, ATC A3 (recorded voices), the beginner plan (docs/
 
 Standing reqs: PLAN.md §8b.
 
-Tests: when a change affects behaviour, add or update a test that fails on the old behaviour and passes on the new one. Before every commit, run the full suite on the tree being committed: `tools/test_all.sh` (parallel, sized to the machine; `TEST_JOBS=N` forces N workers; details in docs/USAGE.md "Automated tests"). The single process `~/.local/bin/godot --headless --audio-driver Dummy --path game res://tests/run_tests.tscn` is the reference run and also works. If the changes are just text files (documents such as `.md`, not code, scripts, shaders, scenes or data like `.json`), don't run the full suite. A new failure blocks the commit. A known unrelated failure may remain only when it is already recorded.
-CI: `.github/workflows/tests.yml` (manual trigger) runs the Python tool tests and the suite on Linux with `TEST_SKIP_DATA=1`, which leaves out the tests that need `data/` (it is gitignored); they are listed in `game/tests/needs_data.gd`, and a new test that needs data must be added there or CI fails. A local full `tools/test_all.sh` stays the gate before a commit (docs/USAGE.md "Automated tests").
+Tests: when a change affects behaviour, add or update a test that fails on the old behaviour and passes on the new one. Before every commit, run `tools/test_all.sh --changed`: every quick suite, and the slow ones that the changed files can affect. Before every merge or push to main, run the full suite once, `tools/test_all.sh`, on the code as it will be on main (the branch with the current main merged in), and also after a rebuild of `data/`, which `--changed` cannot see. Runs from all checkouts on this computer wait for each other, and a full run is skipped when the same code and data already passed (details in docs/USAGE.md "Automated tests"). The single process `~/.local/bin/godot --headless --audio-driver Dummy --path game res://tests/run_tests.tscn` is the reference run and also works. If the changes are just text files (documents such as `.md`, not code, scripts, shaders, scenes or data like `.json`), don't run the full suite. A new failure blocks the commit and the merge. A known unrelated failure may remain only when it is already recorded.
+CI: `.github/workflows/tests.yml` (manual trigger) runs the Python tool tests and the suite on Linux with `TEST_SKIP_DATA=1`, which leaves out the tests that need `data/` (it is gitignored); they are listed in `game/tests/needs_data.gd`, and a new test that needs data must be added there or CI fails. A local full `tools/test_all.sh` stays the gate before a merge (docs/USAGE.md "Automated tests").
 Godot 4.7.2 at ~/.local/bin/godot (not on PATH). After pulling commits that add `class_name` scripts, re-run `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` or the suite floods with parse errors (stale `game/.godot` class cache). Python: tools/.venv. Keep docs/USAGE.md updated each milestone.
 
 Releases: a push alone does not reach players. After every push to main, run `gh release list` and end the report with a reminder:
@@ -35,7 +35,7 @@ Shell commands (agents and main session): every unanalysable command makes Claud
 - Prefer Edit / Write / Read / Grep / Glob over shell. Never edit files with `python3 - <<EOF`, sed or awk.
 - One simple command per call. Absolute paths or `$HOME`, never `~` in an assignment; no globs in paths (`*.gd`); no loops, `$()` or long `;` / `&&` chains. Multi-step logic goes in a script file.
 - Every Godot launch, windowed or headless, passes `--audio-driver Dummy`.
-- Run tests from the project root with `tools/test_all.sh` (`TEST_JOBS=3` while other agents share the machine). The exact allowed forms are in the local `.claude/settings.json`; agents must not edit `.claude/`, `tools/*.sh`, `run.sh` or this file without the user's approval.
+- Run tests from the project root with `tools/test_all.sh` (runs queue by themselves while other agents share the machine; do not stop a waiting one). The exact allowed forms are in the local `.claude/settings.json`; agents must not edit `.claude/`, `tools/*.sh`, `run.sh` or this file without the user's approval.
 - Before every commit, `git diff` the scripts the allow list trusts (`tools/test_all.sh`, `tools/bench.sh`, `game/tests/parallel/`) against HEAD and show the user.
 
 ## Performance and efficiency rules (every change obeys these; evidence, numbers and checks: docs/PERFORMANCE-RULES.md, same numbering)
@@ -79,7 +79,7 @@ Every graphics form, every chip, every renderer
 29. State what could not be tested (an M5, Windows, an integrated GPU) and why the result should hold.
 
 Tests
-30. Run the suite with `tools/test_all.sh` (parallel; cores minus one, capped by free memory, longest first; the single process, 14.5 min, is the reference only). Split any test over about a minute into independent parts (the every-stand pushback test is 13 parts covering the same 1,922 pairs).
+30. Run the suite with `tools/test_all.sh` (parallel; cores minus one, capped by free memory, longest first; the single process, 14.5 min, is the reference only): with `--changed` before a commit, in full once before a merge. A suite that grows past about 15 s gets a line in `game/tests/parallel/slow_suites.gd`. Split any test over about a minute into independent parts (the every-stand pushback test is 13 parts covering the same 1,922 pairs).
 31. Tests are independent and clean: no order dependence (restore props you set, even to unset), no shared `user://` files between concurrent runs, free every node, declare a tick rate for each new `_physics_process` script.
 32. Fail on the old behaviour: rendering cannot be tested on the dummy renderer, so test the structure (materials write depth, ranges, counts, shader constants twin the script) and keep a muted frame-capture check for visual regressions (`tools/check_cockpit_clouds.py`).
 33. Measure properly: interleave old and new builds on a quiet machine, several runs, report the noise, label "measured on Apple M4 only"; whole-frame times drift up to 25 % on a fanless laptop, so prefer GPU pass timestamps (Vulkan) and counts (objects, draw calls, triangles, memory).
@@ -89,7 +89,7 @@ Code and repository
 35. Files under 300 lines, one job each; split helpers early.
 36. Find code with `grep -i "<word>" .cache/code_map.md` (refreshed by the git hooks) before exploring; `graphify query` for tools and docs; never read `data/` into context.
 37. Plain shell commands (see above).
-38. Commit hygiene: fetch before pushing (others push to main); run the full suite on the tree being committed (not when the changes are just text files); never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
+38. Commit hygiene: fetch before pushing (others push to main); run `tools/test_all.sh --changed` before a commit and the full suite once before a merge (neither when the changes are just text files); never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
 39. Update `docs/USAGE.md` and the player handbook `docs/site/index.html` with every change.
 
 Working with agents
@@ -97,4 +97,4 @@ Working with agents
 41. Screenshots are temporary: tidy, only key before and after pairs in `review_screenshots/<task>/`, deleted after checking unless the user asks to keep them; delete large scratch copies when done.
 42. Stay off files another running agent owns, and re-read shared files (`tests/run_tests.gd`, docs, the handbook) right before editing them.
 
-Before you commit: did this add whole-region startup work, a per-frame write, a per-frame allocation, a new 120 Hz script or an uncompressed texture? Does it work in every graphics form and on every chip (rule 24), and which combinations did you run? Is there a test that fails on the old behaviour, did `tools/test_all.sh` pass on this tree, are the docs and handbook updated, and are the screenshots deleted?
+Before you commit: did this add whole-region startup work, a per-frame write, a per-frame allocation, a new 120 Hz script or an uncompressed texture? Does it work in every graphics form and on every chip (rule 24), and which combinations did you run? Is there a test that fails on the old behaviour, did `tools/test_all.sh --changed` pass on this tree (before a merge: the full `tools/test_all.sh`), are the docs and handbook updated, and are the screenshots deleted?
