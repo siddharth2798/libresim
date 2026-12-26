@@ -11,6 +11,8 @@ extends Control
 const LAYOUTS := ["Full", "Split", "Compact", "Minimal", "Custom", "Off"]
 const OLD_LAYOUTS := ["Full", "Split", "Compact", "Minimal", "Off"]  # the saved index before Custom existed
 
+const Credits := preload("res://ui/credits_screen.gd")
+
 var cockpit: Cockpit
 var cam: CameraRig
 var layout := 1
@@ -68,7 +70,14 @@ func placements(vs: Vector2) -> Array:
 			if pieces[c.id].on:
 				out.append([c.items, ScreenLayout.rect_px(pieces[c.id], ScreenLayout.aspect(def, c.items), vs)])
 		return out
-	for piece in InstrumentPanel.layout().get("overlay", {}).get(LAYOUTS[layout], []):
+	var foot := ScreenLayout.CREDITS_H
+	var preset: Array = InstrumentPanel.layout().get("overlay", {}).get(LAYOUTS[layout], [])
+	var middle := func(p: Dictionary) -> bool: return p.anchor == "bc"
+	for piece in preset.filter(func(p: Dictionary) -> bool: return p.anchor != "bc") + preset.filter(middle):
+		if piece.anchor == "bc" and foot == ScreenLayout.CREDITS_H:  # the credits run under these, between the others
+			var side := out.map(func(o: Array) -> Rect2: return o[1])
+			var line: Rect2 = Credits.fit(vs, side, ThemeDB.fallback_font, Credits.attribution_line()).rect
+			foot = maxf(foot, vs.y - line.position.y + BottomText.GAP * 0.5) + 0.01
 		var asp := ScreenLayout.aspect(def, piece.items)
 		var h: float = vs.y * float(piece.height)
 		var w := h * asp
@@ -76,7 +85,7 @@ func placements(vs: Vector2) -> Array:
 			w = vs.x
 			h = w / asp
 		var lift := Vector2(0.0, vs.y * float(piece.get("lift", 0.0)))
-		out.append([piece.items, Rect2(ScreenLayout.anchor_pos(piece.anchor, w, h, vs) - lift, Vector2(w, h))])
+		out.append([piece.items, Rect2(ScreenLayout.anchor_pos(piece.anchor, w, h, vs, foot) - lift, Vector2(w, h))])
 	return out
 
 
@@ -112,6 +121,7 @@ func _build() -> void:
 		tr.gui_input.connect(_forward.bind(tr, reg))
 		tr.mouse_exited.connect(func() -> void: _hover_px = Vector2(-1, -1))
 		add_child(tr)
+		BottomText.join(tr, "panel")
 		_pieces.append([tr, reg])
 
 
@@ -123,6 +133,7 @@ func _add_minimap(r: Rect2) -> void:
 		_minimap.source = map
 		_minimap.arranged.connect(_on_minimap_arranged)
 		add_child(_minimap)
+		BottomText.join(_minimap, "panel")
 	_minimap.custom = LAYOUTS[layout] == "Custom"
 	_minimap.place(r)
 	_minimap_on = true

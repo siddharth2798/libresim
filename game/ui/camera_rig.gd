@@ -73,7 +73,8 @@ func setup(model: AircraftModel) -> void:
 	_label.add_theme_stylebox_override("normal", Notifications.card_style(Notifications.COLORS[0]))
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	layer.add_child(Notifications.centered(_label, Control.PRESET_BOTTOM_WIDE, -76))  # brief pill above the hint line
+	layer.add_child(_label)  # a brief pill above the hint line
+	BottomText.join(_label, "view")
 
 
 func set_mode(m: int) -> void:
@@ -172,6 +173,8 @@ func _process(dt: float) -> void:
 		return
 	_label_t -= dt
 	_label.visible = _label_t > 0.0
+	if _label.visible:
+		BottomText.settle(_label, "view", 76.0)
 	var t := aircraft.transform
 	var w := FloatingOrigin.to_world(t.origin)
 	match mode:

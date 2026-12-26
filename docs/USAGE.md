@@ -1393,6 +1393,8 @@ Screens are drawn in code from properties (`ui/displays/` for the A320, `ui/gaug
 
 In `panel.json`, each gauge has a `script` and a `cell` in the grid, or a `rect` in pixels. `"kind": "display"` marks a glass screen. Preview them with `tests/debug_displays.tscn`. `overlay` lists the pieces of each outside-view layout (`items`, `anchor`, `height`, and `lift` to stack one above another) and `pieces` what Options > Screen layout offers. Full must show every item and leave the middle of the screen clear, and every item needs a piece (`tests/test_panel_layouts.gd`).
 
+**Text over the outside views.** Nothing at the bottom of the screen covers a panel piece or another text: `ui/bottom_text.gd` puts the map credits, the replay bar, the "Engine stopped" line, the camera name and the training callouts beside the pieces of the current layout, or above them if there is no room, and each gives way to the ones before it. To add another, put its kind in `BottomText.ORDER`, `join()` it and call `settle()` while it shows, and add it to `tests/test_text_over_panels.gd`, which tries every aircraft, layout and screen size. The credits are a licence condition: they wrap, and shrink only where the UI scale leaves a small screen, but always show in full.
+
 **Main properties**
 
 | Path | What |

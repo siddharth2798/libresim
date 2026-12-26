@@ -11,7 +11,6 @@ const SEEK_S := 5.0
 const MIN_W := 760.0  # narrowest the bar may get before it moves above the panel
 
 @export var replay_path: NodePath = ^"../../Replay"
-@export var panel_path: NodePath = ^"../Panel"  # 2-D instrument panel pieces to keep clear of
 
 var replay: Replay
 var _tag: Label
@@ -68,6 +67,7 @@ func _build() -> void:
 	sb.content_margin_bottom = 8
 	_bar.add_theme_stylebox_override("panel", sb)
 	add_child(_bar)
+	BottomText.join(_bar, "replay")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
 	_bar.add_child(row)
@@ -155,35 +155,11 @@ func _process(_dt: float) -> void:
 	_note.text = "Ends in a crash: " + str(Props.get_v("damage/reason", ""))
 
 
-## Bottom of the screen in the widest gap between the 2-D panel pieces that sit at
-## the bottom; if no gap is wide enough, just above the tallest of them.
+## At the bottom of the screen, above the map credits, in the widest gap between the 2-D panel's pieces (ui/bottom_text.gd);
+## if no gap is wide enough, just above the pieces that are in the way. On a screen narrower than its buttons (a large UI
+## scale) it is drawn smaller, so "Exit replay" is always there.
 func _layout() -> void:
-	var vs := get_viewport_rect().size
-	var h := _bar.get_combined_minimum_size().y
-	var xs: Array = [[0.0, 0.0], [vs.x, vs.x]]  # occupied [x0, x1] spans along the bottom
-	var top := vs.y
-	var panel := get_node_or_null(panel_path) as Control
-	if panel and panel.is_visible_in_tree():
-		for c in panel.get_children():
-			if c is Control and c.visible:
-				var r: Rect2 = c.get_global_rect()
-				if r.end.y > vs.y - h - 24.0 and r.size.x > 0.0:
-					xs.append([r.position.x, r.end.x])
-					top = minf(top, r.position.y)
-	xs.sort_custom(func(a, b): return a[0] < b[0])
-	var best := Vector2.ZERO  # widest free span (x0, x1)
-	var reach := 0.0
-	for s in xs:
-		if s[0] - reach > best.y - best.x:
-			best = Vector2(reach, s[0])
-		reach = maxf(reach, s[1])
-	var rect := Rect2(16.0, vs.y - h - 12.0, vs.x - 32.0, h)
-	if best.y - best.x - 24.0 >= MIN_W:
-		rect = Rect2(best.x + 12.0, vs.y - h - 12.0, best.y - best.x - 24.0, h)
-	elif top < vs.y:
-		rect.position.y = top - h - 8.0
-	_bar.position = rect.position
-	_bar.size = rect.size
+	BottomText.put_whole(_bar, get_viewport_rect().size, BottomText.obstacles(get_tree(), "replay"), INF, MIN_W)
 
 
 func _on_slider(v: float) -> void:

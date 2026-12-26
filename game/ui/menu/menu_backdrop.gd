@@ -25,7 +25,5 @@ static func credits(host: Control) -> Control:
 	var c := Control.new()
 	c.set_script(load("res://ui/credits_screen.gd"))
 	c.name = "Credits"
-	c.set("margin_left", 24.0)
-	c.set("margin_right", 24.0)
 	host.add_child(c)
 	return c

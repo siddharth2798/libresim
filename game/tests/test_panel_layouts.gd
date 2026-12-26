@@ -62,33 +62,6 @@ func test_the_full_layout_leaves_the_middle_of_the_screen_clear() -> String:
 	return ""
 
 
-## The map credits (licence text, always shown) once lay over the switch labels.
-func test_the_full_layout_and_the_map_credits_do_not_overlap() -> String:
-	_begin()
-	var ov := _overlay()
-	ov.layout = ov.LAYOUTS.find("Full")
-	for vs: Vector2 in [Vector2(1280, 720), Vector2(1280, 800), Vector2(1920, 1080)]:
-		var sv := SubViewport.new()
-		sv.size = Vector2i(vs)
-		add_child(sv)
-		_made.append(sv)
-		var credits := Control.new()
-		credits.set_script(load("res://ui/credits_screen.gd"))
-		sv.add_child(credits)
-		var line: Label = credits._attr
-		var top := vs.y + line.offset_bottom - line.get_line_count() * line.get_line_height()  # the laid-out text, before a frame
-		if line.get_line_count() < 1 or top > vs.y - 10.0:
-			return "the credits line was not laid out on %s" % vs
-		for id in AircraftDef.list_ids():
-			Session.setup.aircraft = id
-			InstrumentPanel.clear_cache()
-			for pl in ov.placements(vs):
-				var r: Rect2 = pl[1]
-				if absf(r.get_center().x - vs.x * 0.5) < 1.0 and r.end.y > top:
-					return "%s on %s: %s ends at %.0f, the credits start at %.0f" % [id, vs, pl[0], r.end.y, top]
-	return ""
-
-
 func test_the_full_layout_still_shows_the_whole_panel() -> String:
 	_begin()
 	for id in AircraftDef.list_ids():

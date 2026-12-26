@@ -5,6 +5,8 @@ extends Control
 ## with the OS text-to-speech (core/speech_service.gd; nothing speech-related runs at start-up
 ## while that option is off). Logic is in systems/callout_logic.gd. Off by default.
 
+const LIFT := 170.0  # above the bottom of the screen
+
 var _state := CalloutLogic.new_state()
 var _label: Label
 var _t := 0.0
@@ -25,7 +27,9 @@ func _ready() -> void:
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_label.add_theme_constant_override("outline_size", 8)
 	_label.visible = false
-	add_child(Notifications.centered(_label, PRESET_BOTTOM_WIDE, -170))
+	_label.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_label)
+	BottomText.join(_label, "callout")
 	if _voice_on():
 		SpeechService.request()  # saved setting: start the voice probe now so the first call is heard
 
@@ -46,6 +50,8 @@ func _process(dt: float) -> void:
 		SpeechService.status()  # lets the one-time voice probe finish early (about 0.4 s of work)
 	_label.visible = _t > 0.0
 	_label.modulate.a = clampf(_t / 0.4, 0.0, 1.0)
+	if _label.visible:
+		BottomText.settle(_label, "callout", LIFT)
 	var on := bool(UserOptions.get_v("callouts")) or (Session.training != "" and Session.assist != "off")  # lessons always call
 	if not on or Props.get_b("replay/active") or Props.get_b("damage/crashed"):
 		return
