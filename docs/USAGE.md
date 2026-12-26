@@ -415,6 +415,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 - **F11** saves quickly and **Shift+F11** loads.
 - **R** replays the last 10 minutes. Space plays, ← and → jump 5 seconds, [ and ] change speed. **Take control** continues flying from that moment.
 - **F9** breaks or repairs any system.
+- **Fast time.** Point at **▶▶ 1×** beside the flight data and choose 1×, 2×, 3× or 5×, or press Shift+. (faster), Shift+, (slower) and Shift+/ (back to 1×). It works in the air, not in lessons, challenges or a replay. See [Fast time](#fast-time).
 - After a crash you can restart (F5), watch the replay or start a new flight.
 
 ### Command line
@@ -500,6 +501,7 @@ The number pad also works: 8 2 4 6 for pitch and roll, 0 and Enter for rudder, 7
 | F5 | Back to the start |
 | F8, F9, F10, F11, F12 | Record, failures, settings, quick-save, credits |
 | J, K, R | Controls, callouts, replay |
+| Shift+. / Shift+, / Shift+/ | Fast time: faster / slower / back to 1× |
 | Esc | Pause |
 
 The free camera moves with W A S D and Q / E; Shift is faster.
@@ -917,6 +919,16 @@ Things to know:
 - **Slow motion below 15 fps.** Godot runs at most 8 physics steps per frame, so a frame longer than 67 ms slows the simulation down. Raising the limit makes a slow machine slower still.
 - **Pause and replay.** `SimHold.active()` is true in both, and stops everything that builds up over time, such as battery charge and gyro drift. `SimHold.paused()` is true only when paused, so gauges keep following a replay.
 - **Parked aircraft.** A braked wheel that stops is pinned in place, so a parked aircraft does not creep down a slope.
+
+### Fast time
+
+1×, 2×, 3× and 5× (`core/sim_rate.gd`). The pilot's choice is `sim/rate_step` (0 to 3); `sim/rate` is what runs now and goes into the flight log.
+
+- **The physics step stays 1/120 s.** `Engine.time_scale` alone would make it 1/24 s at 5×. So `physics_ticks_per_second` goes up with it (600 at 5×), and the flight model, autopilot and systems do the same sums as at 1×.
+- **The cost.** 5× is five times the physics work. The step cap per frame is 8, 12, 16 and 24, enough for 20 to 25 fps. When the computer reaches less than 80 % of the rate for 5 seconds, the rate goes down one step and a card says so. The same happens when it holds the rate but fast time has pulled the picture from 30 fps or more to below 30, unless a slower rate does not help. So every aircraft offers 5×, and each computer settles at what it can show smoothly.
+- **Back to 1× by itself** (`core/sim_rate_guard.gd`), with a card naming the reason: stall warning, damage, an announced failure, autopilot off, below 1,000 ft above the ground, 2 nm before the top of descent, or a controller calling. Speeding up again right away is allowed. Touchdown, a crash, a restart, a loaded flight, a replay and leaving the flight end it too. The pause screen only holds it.
+- **What speeds up:** everything in the world, so also the clock, weather, fuel and logged hours. **What does not:** sound, the keys and joystick trim, camera, cards and maps. A script that serves the player uses `SimRate.real(dt)` instead of `dt`.
+- Tests: `tests/test_sim_rate.gd`, `tests/test_sim_rate_button.gd`.
 
 ### North references
 

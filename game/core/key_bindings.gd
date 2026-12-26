@@ -39,7 +39,7 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"condition_up", "condition_down", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
 	"inertial_separator", "standby_alt", "cabin_heat", "breakers_in",  # turboprop
 	"afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_bc", "afcs_alt", "afcs_vs", "afcs_flc", "afcs_vnv",
-	"afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_hdg_sync"]  # GFC 700
+	"afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_hdg_sync", "time_faster", "time_slower", "time_normal"]  # GFC 700; core/sim_rate.gd
 ## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
@@ -86,12 +86,12 @@ static func defaults() -> Dictionary:
 	t.fuel_selector = [spec(KEY_F, true)]
 	t.fuel_shutoff = [spec(KEY_F, false, true)]
 	t.beacon = [spec(KEY_B, false, true)]
-	t.nav_lights = [spec(KEY_N, false, true)]
-	t.strobes = [spec(KEY_S, false, true)]
+	t.nav_lights = [spec(KEY_N, false, true)]; t.strobes = [spec(KEY_S, false, true)]
 	t.landing_light = [spec(KEY_L, false, true)]
 	t.taxi_light = [spec(KEY_T, false, true)]
 	t.pitot_heat = [spec(KEY_H, false, true)]
 	t.alternate_static = []  # cockpit switch; bind a key on the Controls page
+	t.time_faster = [spec(KEY_PERIOD, true)]; t.time_slower = [spec(KEY_COMMA, true)]; t.time_normal = [spec(KEY_SLASH, true)]  # > < ?
 	t.map_edit_route = [spec(KEY_E)]  # only while the N map is open (ui/moving_map.gd); E alone is free in flight
 	_add_airliner_defaults(t)
 	return t

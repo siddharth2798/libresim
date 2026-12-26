@@ -171,7 +171,8 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if aircraft == null:
 		return
-	_label_t -= dt
+	var real := SimRate.real(dt)  # the view is the player's: only the chase lag follows the aircraft's time
+	_label_t -= real
 	_label.visible = _label_t > 0.0
 	if _label.visible:
 		BottomText.settle(_label, "view", 76.0)
@@ -179,14 +180,14 @@ func _process(dt: float) -> void:
 	var w := FloatingOrigin.to_world(t.origin)
 	match mode:
 		Mode.COCKPIT:
-			var k := 1.0 - exp(-10.0 * dt)  # ease toward the focus targets
+			var k := 1.0 - exp(-10.0 * real)  # ease toward the focus targets
 			_fov_cockpit = lerpf(_fov_cockpit, _fov_goal, k)
 			if _grab != "" and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 				_grab = ""
 			if not Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and _grab != "look":
 				_look = _look.lerp(_look_goal, k)
 			fov = _fov_cockpit
-			_seat = seat_step(_seat.x, _seat.y, Props.get_f("fdm/load_factor", 1.0), dt)
+			_seat = seat_step(_seat.x, _seat.y, Props.get_f("fdm/load_factor", 1.0), real)
 			cockpit_local = CameraMotion.cockpit_eye(_eye, _look, _seat.x, fov)
 			global_transform = t * cockpit_local
 		Mode.CHASE:
@@ -214,7 +215,7 @@ func _process(dt: float) -> void:
 		Mode.FREE:
 			fov = 65.0
 			var b := Basis.from_euler(Vector3(_look.y, _look.x, 0.0))
-			_free_enu = CameraMotion.free_step(_free_enu, b, _free_speed, dt, aircraft.fdm_node._terrain)
+			_free_enu = CameraMotion.free_step(_free_enu, b, _free_speed, real, aircraft.fdm_node._terrain)
 			global_transform = Transform3D(b, FloatingOrigin.to_render(_free_enu))
 		Mode.TOWER:
 			var p := FloatingOrigin.to_render(CameraMotion.nearest_tower(airports, w))

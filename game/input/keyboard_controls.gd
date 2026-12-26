@@ -38,6 +38,7 @@ func reset_flight() -> void:
 	tiller = 0.0
 	mouse_yoke = false
 	parking_brake = false
+	SimRate.stop()
 	_detent.clear()
 	_knobs.clear()
 	if _levers != null:
@@ -132,6 +133,7 @@ func _move(axis: String, cur: float, input: float, dt: float) -> float:
 
 
 func _process(dt: float) -> void:
+	dt = SimRate.real(dt)  # a tap moves the stick as far in fast time as at 1x
 	if int(Props.get_v("input/bindings_rev", 0)) != _keys_rev:
 		_load_keys()
 	if mouse_yoke and (Props.get_b("ui/pause_open") or Props.get_b("ui/map_open") or Props.get_b("ui/checklist_grab") \

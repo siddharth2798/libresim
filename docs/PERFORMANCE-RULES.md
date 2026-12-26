@@ -54,7 +54,7 @@ Numbers marked "M4" were measured on an Apple M4 only. Reason about other hardwa
 25. **One rule for all machines.** No brand, vendor, OS or processor checks in graphics code (a test fails if it names one). Defaults come from the preset and the cost of the feature. Platform-only features (MetalFX) are optional extras beside an equivalent path.
 26. **Check all three renderers:** Mobile (Low, Medium), Forward+ (High and up) and the Compatibility fallback. Guard shader code with `#if CURRENT_RENDERER == RENDERER_COMPATIBILITY` (no `dFdxFine`, no per-instance uniforms above the 4,096 limit, no fog shaders).
 27. **Do not depend on GPU timestamps.** Metal reports none. Auto resolution falls back to frame time; benchmark through Vulkan (`DRIVER=vulkan`) to get GPU passes.
-28. **Below about 15 fps the 120 Hz sim runs in slow motion** (Godot catches up at most 8 physics steps a frame). Keep per-frame cost low; do not raise the cap blindly.
+28. **Below about 15 fps the 120 Hz sim runs in slow motion** (Godot catches up at most 8 physics steps a frame). Keep per-frame cost low; do not raise the cap blindly. Fast time (`core/sim_rate.gd`) raises it only while it runs, to 24 at most, and lowers its rate when the machine falls behind.
 29. **Say what could not be tested** (an M5, Windows, an integrated GPU) and why the result should hold.
 
 ## 5. Tests

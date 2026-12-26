@@ -113,6 +113,7 @@ func _process(dt: float) -> void:
 		for it in _items:
 			it.value = NAN
 			sync_motion(it)
+	dt = SimRate.real(dt)  # a click is seen as long in fast time
 	for it in _items:
 		if it.press_t > 0.0:
 			it.press_t = maxf(it.press_t - dt, 0.0)

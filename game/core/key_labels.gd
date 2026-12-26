@@ -70,6 +70,7 @@ const LABELS := {
 	"fcu_spd_pull": "FCU speed knob pull (selected)", "fcu_spd_push": "FCU speed knob push (managed)",
 	"fcu_hdg_pull": "FCU heading knob pull (selected HDG)", "fcu_hdg_push": "FCU heading knob push (managed NAV)",
 	"fcu_alt_pull": "FCU altitude knob pull (open climb / descent)", "fcu_alt_push": "FCU altitude knob push (managed)",
+	"time_faster": "Fast time: faster (2× 3× 5×)", "time_slower": "Fast time: slower", "time_normal": "Fast time: back to 1×",
 	"map_edit_route": "Map: edit route (while the N map is open)",
 	"prop_lever_up": "Propeller lever up (more rpm)", "prop_lever_down": "Propeller lever down (to feather)",
 	"condition_up": "Condition lever up (cut-off, low idle, high idle)", "condition_down": "Condition lever down (toward cut-off)",

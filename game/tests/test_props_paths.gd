@@ -13,6 +13,7 @@ const UNTRACED := {
 	"atc/lineup_ok": "as atc/state (world/traffic/traffic_site.gd)",
 	"atc/cleared_takeoff": "as atc/state (world/traffic/traffic_site.gd)",
 	"atc/emergency": "as atc/state (world/traffic/traffic_site.gd)",
+	"atc/last_tx": "as atc/state (core/sim_rate_guard.gd; test_sim_rate.gd drives the real controller)",
 	"fcs/law_force": "debug override, absent = automatic law (fdm/fbw_reversion.gd)",
 	"debug/lights_steady": "screenshot switch, absent = normal flashing (aircraft/common/aircraft_lights.gd)",
 	"fdm/aileron_deg": "read with a fallback from the stick; the model does not publish surface deflections (ui/displays/sd_pages.gd)",

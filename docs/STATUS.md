@@ -45,6 +45,7 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 ### App
 - **Start screen:** home, then a map with four numbered steps (Where, Aircraft, Conditions, Extras) and Back / Next ([UI-PLAN-C.md](UI-PLAN-C.md), USAGE "Start screen").
 - **Flight tools:** saved flights, replay, session recording, joystick and Captain Pack support, key rebinding, UI scale 100 to 200 %.
+- **Fast time (2026-12-26):** 1×, 2×, 3×, 5× in the air with an unchanged physics step; back to 1× by itself when the pilot is needed (USAGE "Fast time").
 - **Scenery by region:** the first start needs Mumbai–Pune only (0.7 GB); the rest is downloaded when wanted or brought as files (USAGE "Scenery in a package").
 - **Updates:** asked once, signed release list, swap with roll back on macOS and Linux (USAGE "Updates").
 - **Releases:** GitHub tests, builds and drafts for Linux and macOS; the owner signs and publishes (USAGE "Making a release").
