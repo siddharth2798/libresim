@@ -1918,7 +1918,7 @@ A packaged game comes without scenery and installs it by region. A source folder
 | Goa | 0.05 GB | 0.07 GB |
 | Karnataka | 0.37 GB | 0.48 GB |
 | Kerala and Lakshadweep, with Kanyakumari in Tamil Nadu | 0.97 GB | 1.17 GB |
-| Gujarat with Daman and Diu, an add-on | 0.96 GB | 1.13 GB |
+| Gujarat with Daman and Diu, an add-on (not uploaded yet) | 0.96 GB | 1.13 GB |
 | Ladakh, an add-on | 0.17 GB | 0.19 GB |
 
 The regions a player downloads (`game/core/scenery/regions.json`) are not the regions the pipeline builds (`tools/regions/`): `kerala_south` (Thiruvananthapuram, Kanyakumari, Agatti) is built on its own and goes into the Kerala and Lakshadweep download, and the coast from Vasai to Dahanu is built with `gujarat` and goes into Maharashtra.
