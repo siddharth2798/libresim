@@ -40,12 +40,15 @@ func _ready() -> void:
 	_stall = _banner("STALL", COLORS[WARNING])
 	add_child(Callouts.new())
 	_hint = Label.new()
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	BottomText.wrap(_hint)
+	BottomText.join(_hint, "hint")
+	_hint.visible = false
+	_hint.mouse_filter = MOUSE_FILTER_IGNORE
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.85))
 	_hint.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_hint.add_theme_constant_override("outline_size", 4)
-	add_child(centered(_hint, PRESET_BOTTOM_WIDE, -40))
+	add_child(_hint)
 
 
 ## Wrap c in a CenterContainer spanning `preset` (TOP_WIDE / BOTTOM_WIDE / FULL_RECT),
@@ -196,7 +199,15 @@ func _process(dt: float) -> void:
 	var hint := ""
 	if not crashed and engines_stopped() and not Props.get_b("failures/engine"):
 		hint = EngineHint.text(AircraftDef.current(), not Props.get_b("fdm/wow"), AircraftControls.current().has_group("engine_master"))
-	_hint.text = hint
+	_show_hint(hint)
+
+
+## The status line at the bottom, clear of the panel, the credits and the replay bar.
+func _show_hint(text: String) -> void:
+	_hint.visible = text != ""
+	if text != "":
+		CoachSubtitle.put_text(_hint, text)
+		BottomText.settle(_hint, "hint")
 
 
 ## Every engine stopped. An airliner publishes engines/<n>/running; engine/running alone named only the first

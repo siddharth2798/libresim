@@ -8,15 +8,19 @@ extends Control
 const BACK_S := 60.0
 const SEEK_S := 5.0
 
-const MIN_W := 760.0  # narrowest the bar may get before it moves above the panel
+const MIN_W := 720.0  # narrowest the bar may get in one row
+const TWO_ROWS_W := 620.0  # widest it gets in two
+const LOW := 0.75  # one row lies low enough (fraction of the screen height) to be clear of the aircraft in the chase view
 
 @export var replay_path: NodePath = ^"../../Replay"
-@export var panel_path: NodePath = ^"../Panel"  # 2-D instrument panel pieces to keep clear of
 
 var replay: Replay
 var _tag: Label
 var _note: Label  # how the replayed flight ended, when it crashed
 var _bar: PanelContainer
+var _rows: VBoxContainer
+var _top: HBoxContainer  # play, timeline, time
+var _keys: HBoxContainer  # speeds, Take control, Exit replay
 var _play: Button
 var _slider: HSlider
 var _time: Label
@@ -68,9 +72,11 @@ func _build() -> void:
 	sb.content_margin_bottom = 8
 	_bar.add_theme_stylebox_override("panel", sb)
 	add_child(_bar)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
-	_bar.add_child(row)
+	BottomText.join(_bar, "replay")
+	_rows = VBoxContainer.new()
+	_bar.add_child(_rows)
+	_top = _row(_rows)
+	var row := _top
 
 	_play = _button(row, "Pause", func(): replay.toggle_play())
 	_play.custom_minimum_size.x = 70
@@ -88,6 +94,9 @@ func _build() -> void:
 	_time.custom_minimum_size.x = 96
 	_time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	row.add_child(_time)
+	row = _row(_top)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_keys = row
 	for s in Replay.SPEEDS:
 		var label := ("%sx" % s).replace("0.", ".") if s < 1.0 else "%dx" % int(s)
 		_speeds[s] = _button(row, label, func(): replay.set_speed(s))
@@ -95,6 +104,13 @@ func _build() -> void:
 	row.add_child(VSeparator.new())
 	_button(row, "Take control", func(): replay.take_control())
 	_button(row, "Exit replay", func(): replay.stop_replay())
+
+
+func _row(parent: Control) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	parent.add_child(h)
+	return h
 
 
 func _button(parent: Control, text: String, cb: Callable) -> Button:
@@ -155,35 +171,30 @@ func _process(_dt: float) -> void:
 	_note.text = "Ends in a crash: " + str(Props.get_v("damage/reason", ""))
 
 
-## Bottom of the screen in the widest gap between the 2-D panel pieces that sit at
-## the bottom; if no gap is wide enough, just above the tallest of them.
+## At the bottom of the screen, above the map credits, in the widest gap between the 2-D panel's pieces (ui/bottom_text.gd).
+## One row where it fits there; else two, which fit beside the pieces: a long bar above them crossed the aircraft in the chase
+## view. On a screen that is small in UI units (a large UI scale) it may be drawn smaller, so every button is always there.
 func _layout() -> void:
 	var vs := get_viewport_rect().size
-	var h := _bar.get_combined_minimum_size().y
-	var xs: Array = [[0.0, 0.0], [vs.x, vs.x]]  # occupied [x0, x1] spans along the bottom
-	var top := vs.y
-	var panel := get_node_or_null(panel_path) as Control
-	if panel and panel.is_visible_in_tree():
-		for c in panel.get_children():
-			if c is Control and c.visible:
-				var r: Rect2 = c.get_global_rect()
-				if r.end.y > vs.y - h - 24.0 and r.size.x > 0.0:
-					xs.append([r.position.x, r.end.x])
-					top = minf(top, r.position.y)
-	xs.sort_custom(func(a, b): return a[0] < b[0])
-	var best := Vector2.ZERO  # widest free span (x0, x1)
-	var reach := 0.0
-	for s in xs:
-		if s[0] - reach > best.y - best.x:
-			best = Vector2(reach, s[0])
-		reach = maxf(reach, s[1])
-	var rect := Rect2(16.0, vs.y - h - 12.0, vs.x - 32.0, h)
-	if best.y - best.x - 24.0 >= MIN_W:
-		rect = Rect2(best.x + 12.0, vs.y - h - 12.0, best.y - best.x - 24.0, h)
-	elif top < vs.y:
-		rect.position.y = top - h - 8.0
-	_bar.position = rect.position
-	_bar.size = rect.size
+	var rects := BottomText.obstacles(get_tree(), "replay")
+	_two_rows(false)
+	BottomText.put_whole(_bar, vs, rects, INF, minf(MIN_W, vs.x - BottomText.EDGE * 2.0))
+	if _bar.position.y >= vs.y * LOW:
+		return
+	var high := _bar.position.y
+	_two_rows(true)
+	var own := _bar.get_combined_minimum_size().x
+	BottomText.put_whole(_bar, vs, rects, minf(TWO_ROWS_W, own * vs.x / 900.0), own * clampf(vs.x / 1280.0, 0.5, 1.0) * 0.95)
+	if _bar.position.y <= high:  # nothing free beside the pieces (a custom layout): one row is the lower one
+		_two_rows(false)
+		BottomText.put_whole(_bar, vs, rects, INF, minf(MIN_W, vs.x - BottomText.EDGE * 2.0))
+
+
+## The speeds and the two ways out beside the timeline, or under it.
+func _two_rows(on: bool) -> void:
+	var to: Container = _rows if on else _top
+	if _keys.get_parent() != to:
+		_keys.reparent(to, false)
 
 
 func _on_slider(v: float) -> void:
