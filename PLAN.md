@@ -97,7 +97,7 @@ Done:
 - M0 setup · M1 data pipeline · M2 terrain viewer · M3 core FDM (test cards pass) · M4 first flight · M5 cockpit and instruments · M6 systems and weather · M7 navigation (radios, GPS, moving map) · M7b start screen, failures, session recording · M8 polish (checklists, W&B, presets, joystick UI, audio/options, save/load, replay).
 - **G** graphics toward MSFS quality: see [docs/GRAPHICS-PLAN.md](docs/GRAPHICS-PLAN.md) (G0–G9 done, apart from the parts listed there as not done).
 - **A** airport operations: start from a gate or stand, OSM terminals, taxi routing and follow-me, pushback, ground vehicles, jetways, ATC text, checklists.
-- **P** packaging for Linux and macOS (`tools/package/make_release.sh`, `packaging/`).
+- **P** packaging for Linux (folder, AppImage, Fedora .rpm) and macOS (`tools/package/make_release.sh`, `packaging/`).
 - **R** region expansion to Kochi: ~1100 km × ~150 km corridor, imagery ~20 m/px (10 m would exceed 6 GB), region packs, 13 new airfields.
 - Ladakh (Leh) as an add-on region.
 - Terminals (VABB, VAPO, VOCI and more): [docs/TERMINALS.md](docs/TERMINALS.md).

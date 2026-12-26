@@ -52,6 +52,7 @@ The start screen, at 1920x1080 with the Forward+ renderer:
 Packages for macOS and Linux are on the [releases page](https://github.com/siddharth2798/libresim/releases), 375 to 410 MB each as of 0.5.0. There is no Windows build.
 
 - **macOS 14 or later:** unzip `libresim-<version>-macos-universal.zip`, move libresim to Applications and open it. macOS blocks it the first time; allow it in System Settings → Privacy & Security → **Open Anyway**.
+- **Fedora:** `sudo dnf install ./libresim-<version>-1.x86_64.rpm`, then open libresim from the applications menu.
 - **Linux, one file:** `chmod +x libresim-<version>-x86_64.AppImage`, then open it.
 - **Linux, a folder:** extract `libresim-<version>-linux-x86_64.tar.gz` and run `libresim/libresim.sh`.
 
@@ -78,7 +79,7 @@ After that the game works offline. It looks for new versions only if you allow i
 
 This builds the scenery of the whole coast, so there are no regions to download. Ladakh, Gujarat, south Kerala and Agatti are built by hand ([docs/USAGE.md](docs/USAGE.md), "A far region"). The first run checks and installs what is missing (asking before any `sudo`), downloads about 2.5 GB of raw data, builds the game data (a few hours) and opens the game; later runs start in seconds. Without a terminal, double-click **Start libresim** (`.command` on macOS, `.desktop` on Linux). `./run.sh --help` lists the options.
 
-**Requirements:** Linux (Ubuntu 24.04 / Pop!_OS tested) or macOS, Godot 4.7.2 (`run.sh` offers to download it), GDAL and Python 3 (on macOS `brew install bash gdal python`), about 6 GB of disk for the raw and built data.
+**Requirements:** Linux (Ubuntu 24.04 / Pop!_OS and Fedora 45 tested) or macOS, Godot 4.7.2 (`run.sh` offers to download it), GDAL and Python 3 (on macOS `brew install bash gdal python`), about 6 GB of disk for the raw and built data.
 
 ## Docs
 

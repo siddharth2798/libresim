@@ -32,7 +32,7 @@ VERSION = re.compile(r"^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$")
 def names(v: str) -> dict:
     """The packages of a version by install kind: first installs and updates use the same files."""
     return {"macos": f"libresim-{v}-macos-universal.zip", "tar": f"libresim-{v}-linux-x86_64.tar.gz",
-            "appimage": f"libresim-{v}-x86_64.AppImage"}
+            "appimage": f"libresim-{v}-x86_64.AppImage", "rpm": f"libresim-{v}-1.x86_64.rpm"}
 
 
 def entry(p: Path, base: str) -> dict:

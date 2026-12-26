@@ -34,6 +34,11 @@ func lib_present() -> bool:
 	return false
 
 
+## What distribution this is ("" where there is no such file: macOS, Windows).
+func os_release() -> String:
+	return FileAccess.get_file_as_string("/etc/os-release") if FileAccess.file_exists("/etc/os-release") else ""
+
+
 func now_ms() -> int:
 	return Time.get_ticks_msec()
 

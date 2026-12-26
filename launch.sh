@@ -67,9 +67,11 @@ say() {  # a message the player can see even without a terminal
 open_in_terminal() {  # run ./run.sh in a terminal window the user can read and answer
   local cmd='cd "$1" && ./run.sh; echo; read -rp "libresim setup finished. Press Enter to close this window. "'
   local t
-  for t in x-terminal-emulator gnome-terminal kgx konsole xfce4-terminal cosmic-term alacritty kitty xterm; do
+  for t in x-terminal-emulator xdg-terminal-exec ptyxis gnome-terminal kgx konsole xfce4-terminal cosmic-term alacritty kitty xterm; do
     command -v "$t" >/dev/null || continue
     case $t in
+      xdg-terminal-exec) exec xdg-terminal-exec bash -c "$cmd" _ "$ROOT" ;;   # the desktop's default terminal
+      ptyxis)         exec ptyxis --new-window -- bash -c "$cmd" _ "$ROOT" ;;  # Fedora's GNOME since 41
       gnome-terminal) exec gnome-terminal -- bash -c "$cmd" _ "$ROOT" ;;
       xfce4-terminal) exec xfce4-terminal -e "bash -c '$cmd' _ '$ROOT'" ;;
       *)              exec "$t" -e bash -c "$cmd" _ "$ROOT" ;;

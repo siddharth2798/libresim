@@ -139,7 +139,7 @@ func test_pill_words() -> String:
 
 func test_the_card_fits_the_install() -> String:
 	for c in [["available", "macos", true, "", "news"], ["available", "tar", false, "", "by_hand"], ["available", "source", false, "", "source"],
-			["available", "flatpak", false, "", "flatpak"], ["downloading", "appimage", true, "", "downloading"], ["ready", "macos", true, "", "ready"],
+			["available", "flatpak", false, "", "flatpak"], ["available", "rpm", false, "", "rpm"], ["downloading", "appimage", true, "", "downloading"], ["ready", "macos", true, "", "ready"],
 			["idle", "macos", true, "9.9.8", "rolled_back"]]:
 		if UpdateCard.view_for(c[0], c[1], c[2], c[3]) != c[4]:
 			return "%s" % [c]
@@ -148,10 +148,23 @@ func test_the_card_fits_the_install() -> String:
 	return ""
 
 
+## A Fedora package belongs to dnf: the card gives the one command, with the address of the new .rpm in our releases.
+func test_a_fedora_package_gets_the_dnf_command() -> String:
+	_begin("on")
+	Updates.install.kind = "rpm"
+	_new_version("available")
+	Updates.plan = {"files": [{"name": "libresim-9.9.9-1.x86_64.rpm"}], "bytes": 1, "packs": []}
+	var c: UpdateCard = _add(UpdateCard.new())
+	var want := "sudo dnf install " + UpdateFeed.REPO + "/releases/download/v9.9.9/libresim-9.9.9-1.x86_64.rpm"
+	var texts := c.find_children("*", "Label", true, false).map(func(l): return l.text)
+	c.free()
+	return "" if want in texts else "the card should say '%s': %s" % [want, texts]
+
+
 func test_every_card_builds_with_a_quiet_way_out() -> String:
 	_begin("on")
 	for st in ["available", "downloading", "held", "unpacking", "ready", "failed"]:
-		for kind in ["macos", "source", "flatpak"]:
+		for kind in ["macos", "source", "flatpak", "rpm"]:
 			Updates.install.kind = kind
 			_new_version(st)
 			var c: UpdateCard = _add(UpdateCard.new())

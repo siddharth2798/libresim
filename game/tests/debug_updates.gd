@@ -39,7 +39,7 @@ func _ready() -> void:
 	_state("available")
 	await _shot("2_pill")
 	for c in [["available", "macos", "3_news"], ["downloading", "macos", "4_downloading"], ["ready", "macos", "5_ready"], ["failed", "macos", "6_failed"],
-			["available", "source", "7_source"], ["available", "flatpak", "8_flatpak"]]:
+			["available", "source", "7_source"], ["available", "flatpak", "8_flatpak"], ["available", "rpm", "8_rpm"]]:
 		Updates.install.kind = c[1]
 		_state(c[0])
 		_s.update_ui.open_card()

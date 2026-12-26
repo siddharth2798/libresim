@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Build release packages from the current checkout + generated data.
 #   tools/package/make_release.sh [version]        (the version is game/project.godot's config/version; another one stops)
-# Runs on macOS and on Linux. Needs mksquashfs for the AppImage (brew install squashfs / apt install squashfs-tools).
+# Runs on macOS and on Linux. Needs mksquashfs for the AppImage (brew install squashfs / apt or dnf install squashfs-tools)
+# and rpmbuild for the Fedora package (brew install rpm / apt install rpm / dnf install rpm-build).
 # Produces in build/ (installs and updates use the same files):
 #   libresim-<v>-linux-x86_64.tar.gz      binary + .pck + licences (any distro)
 #   libresim-<v>-x86_64.AppImage          single-file Linux app
+#   libresim-<v>-1.x86_64.rpm             Fedora package (make_rpm.sh)
 #   libresim-<v>-macos-universal.zip      the .app (ad-hoc signed; CODESIGN_ID=<identity> for another)
 #   libresim-<v>-source.tar.gz            exact source of this build (GPL corresponding source)
 #   libresim-scenery-<region>-<id>.tar.gz data/ split by region: terrain, imagery, buildings, airports. The packages come
@@ -28,7 +30,8 @@ if [ -n "$(git status --porcelain)" ] && [ -z "${ALLOW_DIRTY:-}" ]; then
 	echo "make_release: uncommitted changes: the source archive would not match the build (ALLOW_DIRTY=1 for a trial build)" >&2
 	exit 1
 fi
-command -v mksquashfs >/dev/null || { echo "make_release: mksquashfs is missing: brew install squashfs / sudo apt install squashfs-tools" >&2; exit 1; }
+command -v mksquashfs >/dev/null || { echo "make_release: mksquashfs is missing: brew install squashfs / sudo apt install squashfs-tools / sudo dnf install squashfs-tools" >&2; exit 1; }
+command -v rpmbuild >/dev/null || { echo "make_release: rpmbuild is missing: brew install rpm / sudo apt install rpm / sudo dnf install rpm-build" >&2; exit 1; }
 export COPYFILE_DISABLE=1  # no ._ files in archives made on a Mac
 GODOT="${GODOT:-$HOME/.local/bin/godot}"
 B="$ROOT/build"
@@ -90,6 +93,7 @@ stage_docs "$B/linux/libresim"
 cp packaging/linux/libresim.sh packaging/linux/libresim.desktop packaging/linux/libresim.png "$B/linux/libresim/"
 chmod +x "$B/linux/libresim/libresim.sh"
 tar -C "$B/linux" -czf "$B/libresim-$V-linux-x86_64.tar.gz" libresim
+tools/package/make_rpm.sh "$B/linux/libresim" "$V" "$B"
 
 # 3. AppImage: the AppImage runtime followed by a squashfs of the folder (what appimagetool does; that tool runs on Linux only)
 RT="$ROOT/data/raw/tools/appimage-runtime-x86_64"

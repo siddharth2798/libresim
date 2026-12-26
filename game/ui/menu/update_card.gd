@@ -2,7 +2,7 @@ class_name UpdateCard
 extends StepCard
 ## The card behind the home screen's update pill: what is new, then the download, then "Restart and update". One card that is
 ## rebuilt when the updater (autoload Updates) moves on; while it downloads only the bar and the two numbers change. Where
-## the game cannot replace itself (a source folder, a Flatpak, no write access) it says what to do instead.
+## the game cannot replace itself (a source folder, a Flatpak, a Fedora package, no write access) it says what to do instead.
 ## Esc is always the quiet answer (Later, or keep going in the background).
 
 signal closed
@@ -25,7 +25,7 @@ func _ready() -> void:
 static func view_for(state: String, kind: String, auto: bool, rolled_back: String) -> String:
 	if rolled_back != "":
 		return "rolled_back"
-	if kind in ["source", "flatpak"]:
+	if kind in ["source", "flatpak", "rpm"]:
 		return kind
 	if state in ["downloading", "held", "unpacking", "ready", "failed"]:
 		return state
@@ -49,12 +49,14 @@ func _build() -> void:
 	var ver := Updates.version()
 	match view:
 		"news": _news(v, ver)
-		"source": _source(v, ver)
+		"source": _commands(v, ver, "You run libresim from its source folder. Update it there:", COMMANDS)
+		"rpm" when not Updates.plan.get("files", []).is_empty():
+			_commands(v, ver, "This copy is a Fedora package. Close libresim and update it in a terminal:", rpm_command(ver, str(Updates.plan.files[0].name)))
 		"flatpak":
 			head(v, "download", "libresim %s is out" % ver, "This copy is a Flatpak. Update it with your software centre, or with: flatpak update org.freesim.FreeSim")
 			add(v, "What's new", true, _open_page)
 			add(v, "Later", false, _close, true)
-		"by_hand":
+		"by_hand", "rpm":
 			head(v, "download", "libresim %s is out" % ver, _why_by_hand())
 			_notes(v)
 			add(v, "Open the download page", true, _open_page)
@@ -99,11 +101,16 @@ func _news(v: VBoxContainer, ver: String) -> void:
 	_add_link(v)
 
 
-func _source(v: VBoxContainer, ver: String) -> void:
-	head(v, "code", "libresim %s is out" % ver, "You run libresim from its source folder. Update it there:")
-	ConfirmCard.body(v, COMMANDS).add_theme_color_override("font_color", ScenicTheme.TEXT)
+## dnf fetches the package itself. Made from the checked file name, not from the list's address: it is run with sudo.
+static func rpm_command(ver: String, file: String) -> String:
+	return "sudo dnf install %sv%s/%s" % [UpdateFeed.downloads, ver, file]
+
+
+func _commands(v: VBoxContainer, ver: String, why: String, commands: String) -> void:
+	head(v, "code", "libresim %s is out" % ver, why)
+	ConfirmCard.body(v, commands).add_theme_color_override("font_color", ScenicTheme.TEXT)
 	add(v, "Copy the commands", true, func():
-		DisplayServer.clipboard_set(COMMANDS)
+		DisplayServer.clipboard_set(commands)
 		buttons[0].text = "Copied")
 	add(v, "Later", false, _close, true)
 	_add_link(v)

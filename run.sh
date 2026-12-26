@@ -241,7 +241,7 @@ pkg_for() {  # pkg_for <need> -> package name for $PM
     apt:gdal) echo gdal-bin ;;          dnf:gdal|pacman:gdal|brew:gdal) echo gdal ;;
     apt:pygdal|dnf:pygdal) echo python3-gdal ;; pacman:pygdal) echo python-gdal ;; brew:pygdal) echo gdal ;;
     apt:python) echo python3 ;;         dnf:python) echo python3 ;; pacman:python|brew:python) echo python ;;
-    apt:venv) echo python3-venv ;;      *:venv) echo python ;;
+    apt:venv) echo python3-venv ;;      dnf:venv) echo python3 ;; *:venv) echo python ;;
     apt:poppler|dnf:poppler) echo poppler-utils ;;  # pdftotext, for step 31 (SIDs and STARs from the AIP PDFs)
     *:"$1") echo "$1" ;;
   esac
@@ -259,7 +259,7 @@ HASHPY=$SYS_PY
 
 preflight() {
   local missing=()
-  command -v "$SYS_PY" >/dev/null || missing+=(python)
+  command -v "$SYS_PY" >/dev/null || missing+=(python pygdal venv)   # its modules cannot be looked at yet: ask for all in one go
   command -v gdalwarp >/dev/null || missing+=(gdal)
   command -v "$SYS_PY" >/dev/null && ! "$SYS_PY" -c 'from osgeo import gdal' 2>/dev/null && missing+=(pygdal)
   command -v "$SYS_PY" >/dev/null && ! "$SYS_PY" -c 'import venv, ensurepip' 2>/dev/null && missing+=(venv)

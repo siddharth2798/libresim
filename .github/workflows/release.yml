@@ -85,7 +85,7 @@ jobs:
       - name: System packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends squashfs-tools zip unzip libfontconfig1 libx11-6 libxcursor1 libxi6 libxrandr2 libxinerama1 libgl1 libasound2t64
+          sudo apt-get install -y --no-install-recommends squashfs-tools rpm zip unzip libfontconfig1 libx11-6 libxcursor1 libxi6 libxrandr2 libxinerama1 libgl1 libasound2t64
       - name: Godot, export templates, loading films and rcodesign (checksums checked)
         run: tools/package/ci_setup.sh "$GODOT_VERSION"
       - name: Import the project (one retry, the importer can crash once)
@@ -110,6 +110,23 @@ jobs:
           retention-days: 5
           compression-level: 0
 
+  fedora:
+    name: Does the Fedora package install and start?
+    needs: [prepare, build]
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: build
+      - run: dnf install -y "./build/libresim-$V-1.x86_64.rpm"  # with what it asks for, as on a player's computer
+      - run: tools/package/try_package.sh /usr/bin/libresim
+
   mac:
     name: Does the Mac app start?
     needs: [prepare, build]
@@ -130,7 +147,7 @@ jobs:
 
   draft:
     name: Make the draft
-    needs: [prepare, tests, build, mac]
+    needs: [prepare, tests, build, fedora, mac]
     if: ${{ !inputs.trial }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -170,7 +187,7 @@ jobs:
 
   clean:
     name: Delete the working branch
-    needs: [prepare, tests, build, mac, draft]
+    needs: [prepare, tests, build, fedora, mac, draft]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

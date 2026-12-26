@@ -2,8 +2,11 @@ class_name UpdateInstall
 extends RefCounted
 ## How this copy of the game is installed, which decides how it updates (docs/USAGE.md "Updates"):
 ##   macos     libresim.app: replaced as a whole          tar    the extracted libresim/ folder: replaced as a whole
-##   appimage  the one file: replaced                     flatpak, source, unknown: the player is told, nothing is touched
+##   appimage  the one file: replaced                     flatpak, rpm, source, unknown: the player is told, nothing is touched
+##   rpm       the Fedora package (packaging/rpm/libresim.spec), in /usr/lib/libresim: dnf replaces it
 ## `detect` is pure (tests pass every case on any system); `here` asks the running game.
+
+const RPM_DIR := "/usr/lib/libresim/"
 
 
 static func here() -> Dictionary:
@@ -25,6 +28,8 @@ static func detect(editor: bool, os: String, exe: String, appimage: String, flat
 			return {"kind": "flatpak", "target": "", "moved": false}
 		if appimage != "":
 			return {"kind": "appimage", "target": appimage, "moved": false}
+		if exe.begins_with(RPM_DIR):
+			return {"kind": "rpm", "target": "", "moved": false}
 		return {"kind": "tar", "target": exe.get_base_dir(), "moved": false}
 	return {"kind": "unknown", "target": "", "moved": false}
 
@@ -48,4 +53,4 @@ static func _can_write(dir: String) -> bool:
 
 
 static func label(kind: String) -> String:
-	return {"macos": "Mac app", "tar": "Linux folder", "appimage": "Linux AppImage", "flatpak": "Flatpak", "source": "source folder (run.sh)"}.get(kind, "unknown")
+	return {"macos": "Mac app", "tar": "Linux folder", "appimage": "Linux AppImage", "flatpak": "Flatpak", "rpm": "Fedora package (.rpm)", "source": "source folder (run.sh)"}.get(kind, "unknown")
