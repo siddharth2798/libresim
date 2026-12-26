@@ -17,7 +17,7 @@ const WATCH := [  # [name, property, quantum (0 = integer / text), minimum secon
 	["athr", "ap/athr_active", 0.0, 0.0], ["fma_lat", "ap/fma/lateral", 0.0, 0.0], ["fma_vert", "ap/fma/vertical", 0.0, 0.0],
 	["fcu_alt", "controls/fcu/alt_ft", 100.0, 1.0], ["fcu_spd", "controls/fcu/spd_kt", 1.0, 1.0], ["fcu_hdg", "controls/fcu/hdg_deg", 1.0, 1.0],
 	["fcu_vs", "controls/fcu/vs_fpm", 100.0, 1.0], ["magnetos", "controls/magnetos", 0.0, 0.0], ["starter", "controls/starter", 0.0, 0.0],
-	["mixture", "controls/mixture", 0.25, 0.5]]
+	["mixture", "controls/mixture", 0.25, 0.5], ["sim_rate", "sim/rate", 0.0, 0.0]]
 const EMPTY: Array = []
 
 var emit: Callable  # (type: String, fields: Dictionary)

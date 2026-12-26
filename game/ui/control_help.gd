@@ -67,6 +67,7 @@ const FLIGHT := [
 	["", ["taxi_route", "pushback"], " · ", "taxi route · pushback"],
 	["", ["jetway_toggle", "door_toggle", "ground_crew_toggle"], " · ", "jet bridge · door L1 · ground vehicles"],
 	["doors", ["passenger_doors_all", "cargo_doors_all"], " · ", "all passenger doors · all cargo doors (each door: Controls page)"],
+	["", ["time_slower", "time_faster", "time_normal"], " ", "fast time: slower · faster · back to 1×"],
 	["", ["map_edit_route"], "", "edit route on the N map"],
 ]
 const FIXED := [

@@ -69,7 +69,7 @@ func _process(dt: float) -> void:
 		_box.visible = false
 		return
 	session.tick(dt)
-	_cards.tick(dt)
+	_cards.tick(SimRate.real(dt))
 	if session.c.tx_serial != _serial:
 		_heard(session.c)
 	_log_taxi()

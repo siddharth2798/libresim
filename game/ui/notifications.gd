@@ -181,6 +181,7 @@ func _drop(c: Dictionary) -> void:
 
 
 func _process(dt: float) -> void:
+	dt = SimRate.real(dt)  # a card stays as long in fast time
 	_poll_sources()
 	_poll_weather(dt)
 	for c in _cards.duplicate():

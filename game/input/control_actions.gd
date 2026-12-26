@@ -161,6 +161,7 @@ const SETS := {
 	"fcu_hdg_pull": {"controls/fcu/hdg_managed": false}, "fcu_hdg_push": {"controls/fcu/hdg_managed": true},
 	"fcu_alt_pull": {"controls/fcu/vs_managed": false, "controls/fcu/vert_select": "OPEN"},
 	"fcu_alt_push": {"controls/fcu/vs_managed": true, "controls/fcu/vert_select": "MANAGED"},
+	"time_normal": {"sim/rate_step": 0},  # core/sim_rate.gd
 }
 
 ## Press actions that cycle an int prop: action -> [prop, states, value when the prop was never set, values in cycle
@@ -176,7 +177,8 @@ const ND_RANGES := [10.0, 20.0, 40.0, 80.0, 160.0, 320.0]
 const STEPS := {"speedbrake_out": ["controls/speedbrake", 0.25], "speedbrake_in": ["controls/speedbrake", -0.25]}
 ## Press actions that step an int prop and stop at the ends: action -> [prop, step, lo, hi, value when never set].
 ## Condition lever: 0 CUTOFF, 1 LOW IDLE, 2 HIGH IDLE.
-const INT_STEPS := {"condition_up": ["controls/condition", 1, 0, 2, 1], "condition_down": ["controls/condition", -1, 0, 2, 1]}
+const INT_STEPS := {"condition_up": ["controls/condition", 1, 0, 2, 1], "condition_down": ["controls/condition", -1, 0, 2, 1],
+	"time_faster": ["sim/rate_step", 1, 0, 3, 0], "time_slower": ["sim/rate_step", -1, 0, 3, 0]}  # index into SimRate.STEPS
 
 ## Held keys that move a prop at a rate while down: prop (without "controls/"), minus, plus, per s, lo, hi.
 const RATE_PROPS := [

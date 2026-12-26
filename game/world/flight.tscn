@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=58 format=3]
 
 [ext_resource type="Script" path="res://world/flight.gd" id="1"]
 [ext_resource type="Script" path="res://world/terrain_quadtree.gd" id="2"]
@@ -52,6 +52,7 @@
 [ext_resource type="Script" path="res://systems/icing.gd" id="icing_sys"]
 [ext_resource type="Script" path="res://core/flight_logger.gd" id="flight_log"]
 [ext_resource type="Script" path="res://core/logbook_recorder.gd" id="logbook_rec"]
+[ext_resource type="Script" path="res://core/sim_rate_control.gd" id="sim_rate"]
 
 [sub_resource type="ShaderMaterial" id="sky_mat"]
 shader = ExtResource("28")
@@ -129,6 +130,9 @@ script = ExtResource("flight_log")
 
 [node name="Logbook" type="Node" parent="."]
 script = ExtResource("logbook_rec")
+
+[node name="SimRate" type="Node" parent="."]
+script = ExtResource("sim_rate")
 
 [node name="TouchdownFx" type="Node3D" parent="."]
 script = ExtResource("47")

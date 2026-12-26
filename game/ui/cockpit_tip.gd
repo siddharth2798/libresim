@@ -110,7 +110,7 @@ func _process(dt: float) -> void:
 	if id == "":
 		present("")
 		return
-	_hold += dt
+	_hold += SimRate.real(dt)
 	if _hold < DELAY and not _panel.visible:
 		return
 	present(text_for(str(found.lever), str(found.drive), found.value, int(found.switch_i), found.switch_value, KeyBindings.load_from()))
