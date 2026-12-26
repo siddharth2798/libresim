@@ -269,7 +269,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### Regional looks (2026-12-25)
 
-Seven looks instead of three, from photos and articles about the towns round each airport; colours and shares are
+Eleven looks instead of three, from photos and articles about the towns round each airport; colours and shares are
 estimates, not surveys.
 
 | Look | Where | What it changes |
@@ -277,7 +277,13 @@ estimates, not surveys.
 | mumbai | Mumbai-Pune region west of 73.34 E | blue tarpaulin and sheet roofs on low housing, weathered flats, towers |
 | pune | the rest of that region | cream and brick flats with flat concrete roofs, few pitched roofs |
 | ladakh | Leh region | flat mud roofs with a dark roof-edge line, small windows, upper rooms |
-| kerala | corridor south of 12.79 N | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
+| kutch | Gujarat region north of 22.80 N and west of 71.0 E (Bhuj, Kandla) | low cream, white, sandstone and ochre houses, many tiled, nothing untagged above 11 m (state rules) |
+| diu | the tiles of Diu island | white, yellow, red and green old-town walls with a pale roof edge (few photos, low confidence) |
+| kathiawar | Gujarat region south of 22.80 N and west of 72.45 E (Saurashtra: Rajkot, Jamnagar, Porbandar, Keshod, Dwarka) | white, cream and buff limestone, flat terraces with a pale roof-edge line, clay-tile gables, verandahs |
+| mumbai (card `mumbai_north`) | Gujarat region south of 19.53 N (Virar) | as mumbai |
+| gujarat (card `daman_coast`) | 19.53 to 20.90 N on the mainland (Palghar, Dahanu, Daman, Valsad) | the gujarat colours with more tile and sheet pitched roofs, verandahs, no towers (about 10 photos) |
+| gujarat | the rest of the Gujarat region | white, cream and weathered grey flat-roofed houses and flats with maroon and pink among them, whitewashed terraces, some upper rooms, towers (from photos of Surat and Vadodara, docs/research/india/airports) |
+| kerala | corridor south of 12.79 N, and the Kerala South region (Thiruvananthapuram, Agatti) | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
 | deccan | corridor inland of the Ghats | dark basalt and earth walls, flat and shallow roofs |
 | goa | 14.90 to 15.78 N, coast side | white, ochre, red and blue walls, red tile, verandahs |
 | konkan | the rest of the coast | laterite and whitewash, red tile, verandahs |

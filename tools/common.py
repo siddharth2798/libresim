@@ -55,6 +55,11 @@ def transformer():
     def fwd(lon, lat):
         x, y, _ = ct.TransformPoint(lon, lat)
         return x, y
+    def many(lonlat):
+        """The same for an (n, 2) array."""
+        import numpy as np
+        return np.asarray(ct.TransformPoints(np.asarray(lonlat, float)), float).reshape(-1, 3)[:, :2]
+    fwd.many = many
     return fwd
 
 
@@ -85,6 +90,9 @@ CORRIDOR_IMG_LEVEL = _COR.img_level if _COR else 0
 # inside; real 90 m DEM / 80 m imagery over OUTER plus OUTER_SOUTH.
 OUTER_TOTAL = (-491520.0, -983040.0, 491520.0, 491520.0)
 OUTER_SOUTH = (-245760.0, -983040.0, 491520.0, -245760.0)
+# The rest of OUTER_TOTAL that has land (01d_fetch_corridor.py outer): Gujarat and Malwa, Kutch and Saurashtra, the Deccan.
+OUTER_REST = {"north": (-491520.0, 245760.0, 491520.0, 491520.0), "west": (-491520.0, -245760.0, -245760.0, 245760.0),
+              "east": (245760.0, -245760.0, 491520.0, 245760.0)}
 
 
 def _region(region, regions=None):
@@ -93,7 +101,7 @@ def _region(region, regions=None):
 
 
 def corridor_lonlat(region=None, regions=None):
-    """Corridor polygon in lon/lat (shapely Polygon) of one corridor region; with no region, of the
+    """Outline in lon/lat (shapely) of one corridor or zones region; with no region, of the
     only corridor, or the union of all corridors."""
     polys = [_region(region, regions).lonlat_polygon()] if region else \
         [r.lonlat_polygon() for r in (regions or REGISTRY).corridors]
@@ -104,7 +112,9 @@ def corridor_lonlat(region=None, regions=None):
 
 
 def _densify(poly, step_deg):
-    from shapely.geometry import Polygon
+    from shapely.geometry import MultiPolygon, Polygon
+    if poly.geom_type == "MultiPolygon":  # a region of separate zones
+        return MultiPolygon([_densify(g, step_deg) for g in poly.geoms])
     fwd = transformer()
     ring = list(poly.exterior.coords)
     pts = []
@@ -122,7 +132,7 @@ def corridor_world(step_deg=0.05, region=None, regions=None):
 
 def region_tiles(region, level=0, regions=None):
     """(tx, ty) tiles of a region at a level: the grid's tile rectangle, or the tiles touching the
-    corridor; minus the tiles of every earlier region (a tile belongs to the first region that has it).
+    corridor or the zones; minus the tiles of every earlier region (a tile belongs to the first region that has it).
     region = id or Region; regions = a region_defs.Registry (default: tools/regions/)."""
     import math
     reg, r = regions or REGISTRY, _region(region, regions)

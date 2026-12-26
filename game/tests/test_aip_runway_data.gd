@@ -79,7 +79,8 @@ func test_ils_reference_height_at_the_landing_threshold() -> String:
 		var g := Vector3(s.gs.x, s.gs.y, s.gs.h)
 		var t := Vector3(s.threshold.x, s.threshold.y, s.threshold.h)
 		var rdh := g.z + tan(deg_to_rad(float(s.gs_deg))) * Vector2(g.x - t.x, g.y - t.y).length() - t.z
-		if rdh < 13.0 or rdh > 20.0:
+		# 0.2 m: AD 2.19 rounds the antenna to 0.1" (3 m along the runway is 0.16 m of height; VABV 25 comes out at 20.03 m)
+		if rdh < 13.0 or rdh > 20.2:
 			return "%s %s: the glide path crosses the threshold %.1f m up" % [s.airport, s.runway, rdh]
 		var f := _end(s.airport, s.runway)
 		if not f.is_empty() and RunwayInfo.threshold(f[0], f[1]).distance_to(Vector2(t.x, t.y)) > 2.0:

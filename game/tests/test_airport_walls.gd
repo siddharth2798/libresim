@@ -121,7 +121,14 @@ func test_each_airport_has_its_own_look() -> String:
 	if red.x < 3.0 * red.y:
 		return "Kannur's wall is brick red, not %s" % red
 	var names := stone.shader.get_shader_uniform_list().map(func(u): return u.name)
-	for k in ["body", "pier", "coping", "mortar", "stone", "rows", "stain", "bay", "head", "coil_r"]:
+	var hirasar := w.material("VAHS")  # panels painted red and cream in turn
+	if hirasar.get_shader_parameter("body2").x < 3.0 * hirasar.get_shader_parameter("body2").y or hirasar.get_shader_parameter("body").y < 0.4:
+		return "Hirasar's wall is red and cream in turn"
+	if w.material("VOKN").get_shader_parameter("body2") != red:
+		return "Kannur's wall has one colour"
+	if w._spec.looks["VOAT"].kind != "fence" or w.material("VOAT").get_shader_parameter("head") <= 0.0:
+		return "Agatti has a fence (AIP), and the shader divides by head"
+	for k in ["body", "body2", "pier", "coping", "mortar", "stone", "rows", "stain", "bay", "head", "coil_r"]:
 		if stone.get_shader_parameter(k) == null or not k in names:
 			return "%s does not reach the shader" % k
 	for icao in w._sites:
@@ -141,7 +148,7 @@ func test_shader_is_opaque_and_works_on_every_renderer() -> String:
 
 func test_every_drawn_line_is_sound() -> String:
 	var doc = Paths.load_res_json(AirportWalls.FILE)
-	if doc.airports.size() < 15:
+	if doc.airports.size() < 33:
 		return "only %d airports" % doc.airports.size()
 	for icao in doc.airports:
 		for part in doc.airports[icao].parts:
@@ -190,19 +197,28 @@ func test_far_airports_are_cut_on_the_worker() -> String:
 
 
 ## No wall in a runway, nor within 55 m past its ends or beside it, except Karad's (40 m off the end, tagged so in OSM).
+## 55 m from the centreline, less where the strip is narrow: Agatti's published strip is 70 m wide (its surveyed fence stands
+## 31 m off), Daman's 55 m on 10/28. Measured from the declared runway: at Bhavnagar AAI's own points put the wall 23 m past the
+## end of 88 m of pavement that is no runway (rex).
 func test_real_walls_keep_clear_of_runways() -> String:
 	var doc = Paths.load_res_json(AirportWalls.FILE)
 	for r in Paths.load_json("runways.json").runways:
 		if not doc.airports.has(r.airport):
 			continue
-		var room := 39.0 if r.airport == "VA1M" else 55.0
+		var room: float = {"VA1M": 39.0, "VOAT": 31.0, "VADN": 42.0}.get(r.airport, 55.0)
 		var a := Vector2(r.ends[0].x, r.ends[0].y)
 		var b := Vector2(r.ends[1].x, r.ends[1].y)
+		var along := (b - a).normalized()
+		var from := a + along * float(r.ends[0].get("rex", 0.0))
+		var to := b - along * float(r.ends[1].get("rex", 0.0))
 		for line in _lines(doc.airports[r.airport]):
 			for k in range(0, line.size() - 3, 2):
 				var p := Vector2(line[k], line[k + 1])
 				var q := Vector2(line[k + 2], line[k + 3])
-				var c := Geometry2D.get_closest_points_between_segments(a, b, p, q)
+				var c := Geometry2D.get_closest_points_between_segments(from, to, p, q)
 				if c[0].distance_to(c[1]) < room:
 					return "%s: a wall %.0f m from runway %s" % [r.airport, c[0].distance_to(c[1]), r.ends[0].ident]
+				c = Geometry2D.get_closest_points_between_segments(a, b, p, q)
+				if c[0].distance_to(c[1]) < float(r.width) * 0.5 + 5.0:
+					return "%s: a wall on the pavement of runway %s" % [r.airport, r.ends[0].ident]
 	return ""

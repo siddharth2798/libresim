@@ -45,6 +45,11 @@ func test_mag_field_table_variation_dip_and_convergence() -> String:
 	var v_bom := MagField.variation_deg(VABB.x, VABB.y)
 	if absf(v_bom) > 0.2:
 		bad.append("variation at Mumbai %.2f, want 0 +- 0.2" % v_bom)
+	# the model itself (tools/mag_grid.py field()) far from the seven airports of the old table
+	for w in [["Bhuj", 23.288, 69.670, 0.88, 36.53], ["Delhi", 28.566, 77.103, 1.33, 45.44], ["Guwahati", 26.106, 91.586, -0.33, 41.29], ["Thiruvananthapuram", 8.482, 76.920, -1.74, 3.91]]:
+		var got := Vector2(MagField.variation_deg(w[1], w[2]), MagField.dip_deg(w[1], w[2]))
+		if absf(got.x - w[3]) > 0.06 or absf(got.y - w[4]) > 0.15:
+			bad.append("%s: %.2f / %.2f, the model gives %.2f / %.2f" % [w[0], got.x, got.y, w[3], w[4]])
 	if absf(MagField.convergence_deg(18.75, 73.40)) > 1e-6:
 		bad.append("convergence on the central meridian must be 0")
 	var v_leh := MagField.variation_deg(VILH.x, VILH.y)

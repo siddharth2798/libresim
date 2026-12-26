@@ -50,6 +50,14 @@ def test_strip():
     assert any(g.distance(Point(600, 0)) < 0.1 for g in make([Point(600, 0)], strips=zone)[0]), "a surveyed one does"
 
 
+def test_a_published_strip_wins():
+    """Agatti's published strip is 70 m wide: its fence, 31 m or more from the centreline, had holes in a strip of 150 m."""
+    assert aw.strip_zone([(0, 0), (1300, 0)], 70.0).bounds[3] == 35.0
+    assert aw.strip_zone([(0, 0), (1300, 0)], 280.0).bounds[3] == aw.strip_zone([(0, 0), (1300, 0)]).bounds[3] == 75.0
+    fact = {"runways": [{"ends": ["04", "22"], "strip": [1504.0, 70.0]}, {"ends": ["10", "28"]}]}
+    assert aw.strip_width(fact, ["22", "04"]) == 70.0 and aw.strip_width(fact, ["10", "28"]) is None and aw.strip_width({}, ["04", "22"]) is None
+
+
 def closed(lines, but=0.0):
     """The pieces are one wall all the way round, but for openings of this many metres in all."""
     ends = [Point(q) for g in lines for q in (g.coords[0], g.coords[-1])]
@@ -139,7 +147,8 @@ def test_every_look_has_a_source_or_says_estimate():
                 assert s["url"].startswith("https://") and s["by"] and s["what"], icao
                 assert re.match(r"(20\d\d-\d\d|undated)", s["date"]), f"{icao}: when was the picture taken?"
             if look["basis"] == "estimate":
-                assert not set(look) & set(aw.LOOK_KEYS), f"{icao}: an unseen wall takes the default look"
+                told = {"kind", "style"} if look.get("official", {}).get("kind") == look.get("kind") and "kind" in look else set()
+                assert not set(look) & set(aw.LOOK_KEYS) - told, f"{icao}: an unseen wall takes the default look, but for an official kind"
 
 
 def test_heights_follow_the_photos():
@@ -168,6 +177,11 @@ def test_drawn_looks_are_the_recorded_ones():
         assert all(0.0 < c < 0.9 for q in ("body", "pier", "coping", "mortar") for c in v[q]), k
     assert {p["look"] for a in DOC["airports"].values() for p in a["parts"]} == set(want)
     assert want["VARG"]["kind"] == "wall", "Ratnagiri has a wall (Street View, April 2023)"
+    assert want["VOAT"]["kind"] == "fence", "all 21 points of Agatti in the AIP say fence"
+    drawn = {k: sum(DOC["airports"][k]["metres"].values()) for k in ("VADN", "VADU")}
+    assert drawn["VADN"] > 6000 and drawn["VADU"] > 7000, f"pictures show the walls of Daman and Diu in the strip: {drawn}"
+    two = {k for k, v in want.items() if v["body2"] != v["body"]}
+    assert two == {"VAAH", "VAHS", "VAKE", "VAKS", "VAPR"}, f"painted in two colours in turn: {two}"
 
 
 def test_sheets_match():

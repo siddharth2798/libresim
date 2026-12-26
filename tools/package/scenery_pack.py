@@ -46,6 +46,14 @@ def tile_of(rel: str):
     return (0, int(m[1]), int(m[2])) if parts[0] == "buildings" else None
 
 
+def region_at(e: float, n: float, regs: list) -> str:
+    """The region of a place (metres): the first with a box round it, else by the south_m lines (scenery_regions.gd at())."""
+    for r in regs:
+        if any(b[0] <= e < b[2] and b[1] <= n < b[3] for b in r.get("boxes", [])):
+            return r["id"]
+    return next(r["id"] for r in regs if "south_m" in r and n >= float(r["south_m"]))
+
+
 def region_of(rel: str, meta: dict, regs: list) -> str:
     starter = next(r["id"] for r in regs if r.get("starter"))
     t = tile_of(rel)
@@ -55,8 +63,8 @@ def region_of(rel: str, meta: dict, regs: list) -> str:
     base = {int(lv.get("level", i)): lv["tiles"] for i, lv in enumerate(meta["levels"])}
     if f"{x}_{y}" in base.get(level, {}):
         return starter
-    middle = (y + 0.5) * float(meta["tile_size_m"]) * 2 ** level
-    return next(r["id"] for r in regs if not r.get("starter") and middle >= float(r["south_m"]))
+    size = float(meta["tile_size_m"]) * 2 ** level
+    return region_at((x + 0.5) * size, (y + 0.5) * size, regs)
 
 
 def split(data: Path, regs: list) -> dict:
@@ -68,11 +76,18 @@ def split(data: Path, regs: list) -> dict:
     return out
 
 
-def name(data: Path, region: str, files: list) -> dict:
-    """The pack's own list: {region, id, bytes, files}."""
+def licences(data: Path, region: str, regs: list) -> bytes:
+    """The licence text at the top of a region's pack: the shared one and the region's own "licence" lines, for data only it
+    holds. Kept apart so that a new source in one region does not give every other region a new id (and a new download)."""
+    text = (data / LICENCES).read_bytes() if (data / LICENCES).is_file() else b""
+    own = next((r.get("licence", []) for r in regs if r["id"] == region), [])
+    return text + "".join(line + "\n" for line in own).encode()
+
+
+def name(data: Path, region: str, files: list, text: bytes = b"") -> dict:
+    """The pack's own list: {region, id, bytes, files}. `text`: its licences()."""
     h, total = hashlib.sha256(region.encode()), 0
-    if (data / LICENCES).is_file():
-        h.update((data / LICENCES).read_bytes())
+    h.update(text)
     for rel in files:
         one = hashlib.sha256()
         with open(data / rel, "rb") as f:
@@ -123,7 +138,7 @@ class Parts:
         return self.done
 
 
-def pack(data: Path, out: Path, d: dict, limit: int = PART) -> list:
+def pack(data: Path, out: Path, d: dict, limit: int = PART, text: bytes = b"") -> list:
     parts = Parts(out / f"libresim-scenery-{d['region']}-{d['id']}.tar.gz", limit)
 
     def info(path: str, size: int):
@@ -135,8 +150,7 @@ def pack(data: Path, out: Path, d: dict, limit: int = PART) -> list:
         with tarfile.open(fileobj=gz, mode="w|", format=tarfile.USTAR_FORMAT) as tar:
             own = json.dumps(d).encode()
             tar.addfile(info(f"packs/{d['region']}.json", len(own)), io.BytesIO(own))
-            if (data / LICENCES).is_file():
-                text = (data / LICENCES).read_bytes()
+            if text:
                 tar.addfile(info(LICENCES, len(text)), io.BytesIO(text))
             for rel in d["files"]:
                 with open(data / rel, "rb") as f:
@@ -155,8 +169,9 @@ def pack_all(data: Path, out: Path, regs: list, downloads: str = "", limit: int 
     for region, files in split(data, regs).items():
         if not files:
             raise SystemExit(f"scenery_pack: no files for {region} in {data}")
-        d = name(data, region, files)
-        packs.append(need(d, pack(data, out, d, limit), downloads))
+        text = licences(data, region, regs)
+        d = name(data, region, files, text)
+        packs.append(need(d, pack(data, out, d, limit, text), downloads))
     return {"packs": packs}
 
 

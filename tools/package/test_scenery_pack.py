@@ -16,7 +16,7 @@ import check_draft  # noqa: E402
 import scenery_pack as sp  # noqa: E402
 
 # a level-0 tile in the middle of each region (7,680 m tiles; south_m in regions.json)
-ROWS = {"leh": 222, "mumbai_pune": -3, "konkan_goa": -20, "karnataka": -70, "kerala": -100}
+TILES = {"leh": "0_222", "gujarat": "0_40", "mumbai_pune": "0_-3", "konkan_goa": "4_-48", "karnataka": "0_-70", "kerala": "0_-100"}
 
 
 def make_data(d: Path, text="scenery", big=0) -> Path:
@@ -32,11 +32,11 @@ def make_data(d: Path, text="scenery", big=0) -> Path:
     (d / "DATA-LICENSES.txt").write_text("licences")
     (d / "terrain/h/0/0_-8.r16").write_text("base tile south of the line")
     (d / "terrain/h/3/0_-13.r16").write_text("coarse tile over Kerala")
-    for region, y in ROWS.items():
-        (d / f"terrain/h/0/0_{y}.r16").write_text(text if region == "mumbai_pune" else region)
-        (d / f"buildings/0_{y}.json").write_text(region)
+    for region, t in TILES.items():
+        (d / f"terrain/h/0/{t}.r16").write_text(text if region == "mumbai_pune" else region)
+        (d / f"buildings/{t}.json").write_text(region)
     if big:
-        (d / f"terrain/h/0/1_{ROWS['kerala']}.r16").write_bytes(os.urandom(big))
+        (d / f"terrain/h/0/1_-100.r16").write_bytes(os.urandom(big))
     return d
 
 
@@ -59,9 +59,31 @@ class Pack(unittest.TestCase):
         self.assertEqual(files, sorted(p.relative_to(self.data).as_posix() for p in self.data.rglob("*") if p.is_file()))
         for shared in ["airports.json", "terrain/meta.json", "terrain/h/0/0_-8.r16", "terrain/h/3/0_-13.r16"]:
             self.assertIn(shared, s["mumbai_pune"])
-        for region, y in ROWS.items():
-            self.assertIn(f"terrain/h/0/0_{y}.r16", s[region])
-            self.assertIn(f"buildings/0_{y}.json", s[region])
+        for region, t in TILES.items():
+            self.assertIn(f"terrain/h/0/{t}.r16", s[region])
+            self.assertIn(f"buildings/{t}.json", s[region])
+
+    def test_a_box_takes_its_tiles_before_the_lines(self):
+        """A box decides before any line; Agatti and Thiruvananthapuram come with Kerala, not as packs of their own."""
+        self.assertEqual(sp.region_at(-134000.0, -877000.0, sp.regions()), "kerala")
+        self.assertEqual(sp.region_at(200000.0, -877000.0, sp.regions()), "kerala")
+        self.assertEqual(sp.region_at(386000.0, -1130000.0, sp.regions()), "kerala")
+        self.assertEqual(sp.region_at(-382000.0, 507000.0, sp.regions()), "gujarat")
+        self.assertEqual(sp.region_at(-60000.0, 135000.0, sp.regions()), "mumbai_pune")  # Dahanu, built with Gujarat, is Maharashtra
+        self.assertEqual(sp.region_at(131000.0, -320000.0, sp.regions()), "karnataka")  # Belagavi, at Goa's latitude
+
+    def test_a_new_state_wins_its_land_wherever_it_stands_in_the_list(self):
+        """Until 2026-12-26 Gujarat's box reached to Jaipur and Indore and Karnataka's to Kurnool: a pack added after them got nothing."""
+        for name, e, n in [("Jaipur", 240000.0, 896000.0), ("Udaipur", 51000.0, 650000.0), ("Indore", 247000.0, 442000.0), ("Delhi", 362000.0, 1093000.0),
+                           ("Srinagar", 127000.0, 1689000.0), ("Hyderabad", 536000.0, -160000.0), ("Kurnool", 511000.0, -331000.0), ("Coimbatore", 398000.0, -852000.0)]:
+            new = {"id": "new", "boxes": [[e - 15360.0, n - 15360.0, e + 15360.0, n + 15360.0]]}
+            self.assertEqual(sp.region_at(e, n, sp.regions() + [new]), "new", name)
+
+    def test_no_two_packs_claim_the_same_land(self):
+        packs = [(r["id"], b) for r in sp.regions() for b in r.get("boxes", [])]
+        for i, (a, p) in enumerate(packs):
+            for b, q in packs[:i]:
+                self.assertFalse(p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3], f"{a} {p} and {b} {q}")
 
     def test_ladakh_is_an_add_on_and_never_in_the_starter(self):
         (self.data / "terrain/h/4").mkdir(parents=True)
@@ -89,10 +111,22 @@ class Pack(unittest.TestCase):
         a = sp.pack_all(self.data, self.out("one"), regs)
         os.utime(self.data / "airports.json", (time.time() + 999, 1000))
         self.assertEqual(a, sp.pack_all(self.data, self.out("two"), regs))
-        (self.data / f"buildings/0_{ROWS['kerala']}.json").write_text("more houses")
+        (self.data / f"buildings/{TILES['kerala']}.json").write_text("more houses")
         b = sp.pack_all(self.data, self.out("three"), regs)
         changed = [p["region"] for p, q in zip(a["packs"], b["packs"]) if p["id"] != q["id"]]
         self.assertEqual(changed, ["kerala"])
+
+    def test_a_licence_of_one_region_is_in_its_pack_and_changes_no_other_id(self):
+        regs, out = sp.regions(), self.out("out")
+        packs = {p["region"]: p for p in sp.pack_all(self.data, out, regs)["packs"]}
+        for region, has in [("gujarat", True), ("kerala", True), ("mumbai_pune", True), ("karnataka", False), ("konkan_goa", False)]:
+            with tarfile.open(out / packs[region]["files"][0]["name"]) as t:
+                text = t.extractfile("DATA-LICENSES.txt").read().decode()
+            self.assertTrue(text.startswith("licences"))
+            self.assertEqual("Open Buildings v3 by Google" in text, has, region)
+        bare = [{k: v for k, v in r.items() if k != "licence"} for r in regs]
+        without = {p["region"]: p["id"] for p in sp.pack_all(self.data, self.out("bare"), bare)["packs"]}
+        self.assertEqual({r for r in without if without[r] != packs[r]["id"]}, {"gujarat", "kerala", "mumbai_pune"})
 
     def test_big_pack_comes_in_parts(self):
         make_data(self.data, big=30000)
@@ -102,11 +136,11 @@ class Pack(unittest.TestCase):
         whole = b"".join((out / f["name"]).read_bytes() for f in p["files"])
         (self.w / "whole.tar.gz").write_bytes(whole)
         with tarfile.open(self.w / "whole.tar.gz") as t:
-            self.assertIn(f"data/terrain/h/0/1_{ROWS['kerala']}.r16", t.getnames())
+            self.assertIn(f"data/terrain/h/0/1_-100.r16", t.getnames())
 
     def test_empty_region_stops_the_build(self):
-        (self.data / f"terrain/h/0/0_{ROWS['karnataka']}.r16").unlink()
-        (self.data / f"buildings/0_{ROWS['karnataka']}.json").unlink()
+        (self.data / f"terrain/h/0/{TILES['karnataka']}.r16").unlink()
+        (self.data / f"buildings/{TILES['karnataka']}.json").unlink()
         with self.assertRaises(SystemExit):
             sp.pack_all(self.data, self.out("out"), sp.regions())
 

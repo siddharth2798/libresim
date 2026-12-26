@@ -40,7 +40,7 @@ def test_faulty_sheets_are_caught():
 def test_audit():
     ok = built("VAKP", ("07", "25"), 1782.0, 45.0)
     assert ar.audit([ok], SHEETS, FACTS, RL) == ([], [])
-    assert "no sheet" in ar.audit([built("VOTV", ("14", "32"), 3400.0, 45.0)], SHEETS, FACTS, RL)[0][0]
+    assert "no sheet" in ar.audit([built("VIDP", ("09", "27"), 2816.0, 45.0)], SHEETS, FACTS, RL)[0][0]
     assert "wide" in ar.audit([dict(ok, width=30.0)], SHEETS, FACTS, RL)[0][0]
     assert "long" in ar.audit([dict(ok, length=1500.0)], SHEETS, FACTS, RL)[0][0]
     assert "not among" in ar.audit([ok, built("VAKP", ("01", "19"), 900.0, 45.0)], SHEETS, FACTS, RL)[0][0]

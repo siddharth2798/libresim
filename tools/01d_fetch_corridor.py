@@ -6,12 +6,12 @@ a corridor outside it needs its own Geofabrik extract (osm_regions.PBFS) and an 
 
 dem    Copernicus GLO-30 tiles for every 1x1 deg cell touching corridor_lonlat() -> data/raw/dem/
        (all-sea cells have no tile in the bucket: 404, listed in data/raw/dem/missing_sea.txt)
-dem90  Copernicus GLO-90 tiles covering OUTER_SOUTH -> data/raw/dem90/
+dem90  Copernicus GLO-90 tiles covering OUTER_TOTAL -> data/raw/dem90/
 img    Sentinel-2 cloudless at the region's imagery.res_m (20 m) in world-y bands of 7 tiles of its
        imagery.level (level 1: 107.52 km); each band = bbox of the tiles (15.36 km) touching the
        corridor in it, snapped to that grid, +1 tile margin north/south
        -> next to imagery.source: data/raw/imagery/corridor/s2c_<k>.tif + s2_corridor.vrt
-outer  Sentinel-2 cloudless at 80 m over OUTER_SOUTH -> data/raw/imagery/s2_outer_south.tif
+outer  Sentinel-2 cloudless at 80 m over OUTER_SOUTH and OUTER_REST -> data/raw/imagery/s2_outer_*.tif
 osm    Geofabrik southern-zone extract (md5 checked) -> data/raw/osm/
 """
 import hashlib
@@ -79,9 +79,13 @@ def fetch_dem_cells(cells, res_code, bucket, outdir):
     os.makedirs(outdir, exist_ok=True)
     stats = {"ok": 0, "have": 0, "404": 0}
     sea = []
-    for lat, lon in cells:
-        t = f"Copernicus_DSM_COG_{res_code}_{cell_name(lat, lon)}_DEM"
-        r = download(f"https://{bucket}.s3.amazonaws.com/{t}/{t}.tif", os.path.join(outdir, t + ".tif"))
+
+    def one(cell):
+        t = f"Copernicus_DSM_COG_{res_code}_{cell_name(*cell)}_DEM"
+        return cell, download(f"https://{bucket}.s3.amazonaws.com/{t}/{t}.tif", os.path.join(outdir, t + ".tif"))
+    with ThreadPoolExecutor(8) as ex:
+        done = list(ex.map(one, cells))
+    for (lat, lon), r in done:
         stats[r] += 1
         if r == "404":
             sea.append(cell_name(lat, lon))
@@ -110,7 +114,7 @@ def outer_south_lonlat_bounds():
     dst.ImportFromEPSG(4326)
     dst.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
     ct = osr.CoordinateTransformation(src, dst)
-    x0, y0, x1, y1 = c.OUTER_SOUTH
+    x0, y0, x1, y1 = c.OUTER_TOTAL
     pts = []
     for i in range(41):  # densified edges
         t = i / 40
@@ -123,7 +127,7 @@ def outer_south_lonlat_bounds():
 
 def step_dem90():
     lo0, la0, lo1, la1 = outer_south_lonlat_bounds()
-    log(f"dem90: OUTER_SOUTH lon {lo0:.3f}..{lo1:.3f} lat {la0:.3f}..{la1:.3f}")
+    log(f"dem90: OUTER_TOTAL lon {lo0:.3f}..{lo1:.3f} lat {la0:.3f}..{la1:.3f}")
     cells = [(la, lo) for la in range(math.floor(la0), math.ceil(la1))
              for lo in range(math.floor(lo0), math.ceil(lo1))]
     stats, sea = fetch_dem_cells(cells, "30", "copernicus-dem-90m", RAW / "dem90")
@@ -205,13 +209,15 @@ def step_img_region(region, workers):
 
 def step_outer():
     warp(c.OUTER_SOUTH, 80, "average", str(RAW / "imagery" / "s2_outer_south.tif"))
+    for k, box in c.OUTER_REST.items():
+        warp(box, 80, "average", str(RAW / "imagery" / f"s2_outer_{k}.tif"))
     log("outer: done")
 
 
-def step_osm():
+def step_osm(zone="southern-zone"):
     d = RAW / "osm"
-    url = "https://download.geofabrik.de/asia/india/southern-zone-latest.osm.pbf"
-    dest = d / "southern-zone-latest.osm.pbf"
+    url = f"https://download.geofabrik.de/asia/india/{zone}-latest.osm.pbf"
+    dest = d / f"{zone}-latest.osm.pbf"
     want = urllib.request.urlopen(url + ".md5", timeout=60).read().decode().split()[0]
     for _ in range(3):
         download(url, dest)

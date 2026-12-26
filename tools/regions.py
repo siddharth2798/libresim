@@ -17,7 +17,8 @@ import common as c
 T = c.OUT / "terrain"
 F_IMG, F_LC = 1, 2
 IMG_DIR = c.RAW / "imagery"
-OUTER_IMG = [IMG_DIR / "s2_outer.tif", IMG_DIR / "s2_outer_south.tif"]  # 80 m, world frame
+OUTER_IMG = [IMG_DIR / "s2_outer.tif", IMG_DIR / "s2_outer_south.tif",
+             *(IMG_DIR / f"s2_outer_{k}.tif" for k in c.OUTER_REST)]  # 80 m, world frame
 
 
 def parse_args(doc, default_workers=8):

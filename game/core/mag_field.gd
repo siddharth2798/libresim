@@ -6,37 +6,25 @@ class_name MagField
 ##   true     = grid + convergence      (convergence ~ (lon - 73.40) * sin(lat), + east of 73.40)
 ##   magnetic = true - variation         (variation east +, WMM sign)
 ##   magnetic = grid + grid_to_mag_deg()
-## Variation and dip: WMM 2025 at 2026.97 (docs/knowledge/cpl/FINDINGS.md F-04) at the region's airports. Between them,
-## inverse-distance weighting (power 2): exact at each airport, never outside the table's range (no overshoot from a fit
-## through seven points that cover 26 degrees of latitude), and smooth in between; at Delhi it gives about 1.0 E and 38 deg dip.
-## A coarse grid would need values the table does not have. Dip at Pune and Goa is interpolated by latitude from the others.
+## Variation and dip: World Magnetic Model 2025 at 2026.97 on a 2 degree grid over India (mag_grid.gd, written by
+## tools/mag_grid.py and checked there against NOAA's published values), interpolated between the four corners round a place:
+## within 0.05 deg of the model. Outside 6-38 N, 66-98 E the nearest edge counts.
 ## World-position lookups (at(), the *_at helpers) are cached per CELL_M square, computed at the cell centre (the same value
 ## whatever path reached it): an instrument at 30 Hz pays one dictionary lookup, no allocation.
 
 const CELL_M := 2000.0
 const CACHE_MAX := 512
-## [lat, lon, variation deg (east +), dip deg]
-const TABLE := [
-	[19.0887, 72.8679, 0.0, 28.0],    # Mumbai VABB
-	[18.5821, 73.9197, -0.1, 27.0],   # Pune VAPO (dip by latitude)
-	[15.3808, 73.8314, -0.6, 20.0],   # Goa VOGO (dip by latitude)
-	[13.1979, 77.7063, -1.0, 15.0],   # Bengaluru VOBL
-	[10.1520, 76.4019, -1.5, 8.0],    # Kochi VOCI
-	[8.4821, 76.9201, -1.7, 4.0],     # Thiruvananthapuram VOTV
-	[34.1359, 77.5465, 2.45, 53.5],   # Leh VILH
-]
-
 static var _cache := {}  # Vector2i cell -> Vector3(variation, convergence, dip)
 
 
 ## Magnetic variation (declination), deg, east positive.
 static func variation_deg(lat: float, lon: float) -> float:
-	return _idw(lat, lon, 2)
+	return _grid(MagGrid.VARIATION, lat, lon)
 
 
 ## Inclination of the field below the horizontal, deg (north hemisphere positive).
 static func dip_deg(lat: float, lon: float) -> float:
-	return _idw(lat, lon, 3)
+	return _grid(MagGrid.DIP, lat, lon)
 
 
 ## Grid convergence of the world projection, deg: true = grid + convergence (Snyder TM, two terms; < 0.001 deg here).
@@ -53,20 +41,14 @@ static func grid_to_mag_deg(lat: float, lon: float) -> float:
 	return convergence_deg(lat, lon) - variation_deg(lat, lon)
 
 
-static func _idw(lat: float, lon: float, col: int) -> float:
-	var k := cos(deg_to_rad(lat))
-	var sw := 0.0
-	var sv := 0.0
-	for r in TABLE:
-		var dx: float = (lon - r[1]) * k
-		var dy: float = lat - r[0]
-		var d2 := dx * dx + dy * dy
-		if d2 < 1.0e-8:
-			return float(r[col])
-		var w := 1.0 / d2
-		sw += w
-		sv += w * float(r[col])
-	return sv / sw
+static func _grid(values: Array[float], lat: float, lon: float) -> float:
+	var y := clampf((lat - MagGrid.LAT0) / MagGrid.STEP, 0.0, MagGrid.ROWS - 1.0)
+	var x := clampf((lon - MagGrid.LON0) / MagGrid.STEP, 0.0, MagGrid.COLS - 1.0)
+	var r := mini(int(y), MagGrid.ROWS - 2)
+	var c := mini(int(x), MagGrid.COLS - 2)
+	var i := r * MagGrid.COLS + c
+	var south := lerpf(values[i], values[i + 1], x - c)
+	return lerpf(south, lerpf(values[i + MagGrid.COLS], values[i + MagGrid.COLS + 1], x - c), y - r)
 
 
 ## (variation, convergence, dip) in deg at a world position (ENU metres, x east, y north), cached per CELL_M cell.

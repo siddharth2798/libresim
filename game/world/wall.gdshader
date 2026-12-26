@@ -14,6 +14,7 @@ global uniform float haze_density;
 global uniform float wetness;
 
 uniform vec3 body = vec3(0.56, 0.52, 0.44);
+uniform vec3 body2 = vec3(0.56, 0.52, 0.44);  // every second bay, where walls are painted in two colours in turn
 uniform vec3 pier = vec3(0.60, 0.56, 0.48);
 uniform vec3 coping = vec3(0.46, 0.43, 0.36);
 uniform vec3 mortar = vec3(0.42, 0.42, 0.39);
@@ -96,7 +97,8 @@ void fragment() {
 	if (UV2.x < 0.5) {
 		float near = 1.0 - smoothstep(0.15, 0.35, fb);  // bays under a few pixels: their average
 		float shade = mix(1.0, 0.9 + 0.2 * hash(floor(at)), near);
-		col = body * shade;
+		vec3 panel = mix(body2, body, line_cov(at * 0.5, fb * 0.5, 0.5));
+		col = panel * shade;
 		if (stone) {
 			float fs = max(fw.x, fw.y) / STONE_M;
 			vec3 mean = mix(body, mortar, 0.25);

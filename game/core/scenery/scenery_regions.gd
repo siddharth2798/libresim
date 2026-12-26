@@ -23,7 +23,7 @@ static func ids() -> Array:
 	return all().map(func(r): return str(r.id))
 
 
-## An add-on region (Ladakh) is not offered on the first start: it comes when a flight that needs it is chosen.
+## An add-on region (Ladakh, Gujarat) is not offered on the first start: it comes when a flight that needs it is chosen.
 static func addon(id: String) -> bool:
 	return bool(region(id).get("addon", false))
 
@@ -48,15 +48,20 @@ static func label(id: String) -> String:
 	return str(region(id).get("label", id))
 
 
-## "Konkan and Goa", "Konkan and Goa, Karnataka coast"
+## "Goa", "Goa, Karnataka"
 static func labels(list: Array) -> String:
 	return ", ".join(list.map(func(id): return label(str(id))))
 
 
-## The region a place (metres north of the origin) is in; the packer cuts the tiles at the same lines.
-static func at(_e: float, n: float) -> String:
+## The region a place (metres east and north of the origin) is in: the first with a box round it, else by the south_m lines.
+## The packer (tools/package/scenery_pack.py region_at) cuts the tiles the same way.
+static func at(e: float, n: float) -> String:
+	for r in all():
+		for b in r.get("boxes", []):
+			if e >= float(b[0]) and n >= float(b[1]) and e < float(b[2]) and n < float(b[3]):
+				return str(r.id)
 	for r in all():  # from north to south
-		if n >= float(r.south_m):
+		if r.has("south_m") and n >= float(r.south_m):
 			return str(r.id)
 	return starter()
 

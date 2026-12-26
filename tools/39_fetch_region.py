@@ -1,4 +1,4 @@
-"""Raw data for a grid region with its own raw_dir (tools/regions/<id>.json; today leh, Ladakh).
+"""Raw data for a region with its own raw_dir (tools/regions/<id>.json): a grid (leh) or zones (gujarat, kerala_south).
 Resumable; re-run to finish. Everything goes to data/raw/<raw_dir>/, so none of it is an input of the
 base steps in run.sh (their inputs are data/raw/dem/*.tif and the like).
 
@@ -10,7 +10,9 @@ img    Sentinel-2 cloudless (EOX, s2cloudless-2024) at imagery.res_m over the ti
 outer  the same at outer.res_m (80 m) over the outer box -> outer.imagery
 osm    OpenStreetMap for the region bbox from the Overpass API: every way, the multipolygon relations, aeroway
        and man_made nodes (no boundaries: a country outline would pull in millions of nodes) -> <osm>,
-       written as .osm.pbf with pyosmium. About 20 MB for Leh.
+       written as .osm.pbf with pyosmium. About 20 MB for Leh. Skipped when the region names no osm file: it lies in the
+       Geofabrik extracts, and those it names under extracts are fetched here.
+Zones: dem takes the cells the circles touch, img one file per band and cluster of level-1 tiles, joined by a .vrt.
 Sources and licences: docs/LICENSING.md (Copernicus DEM, EOX Sentinel-2 cloudless, OpenStreetMap ODbL).
 """
 import importlib.util
@@ -58,8 +60,37 @@ def cells(box):
     return [(la, lo) for la in range(math.floor(la0), math.ceil(la1)) for lo in range(math.floor(lo0), math.ceil(lo1))]
 
 
+def zone_boxes(region):
+    """[(name, x0, y0, x1, y1)] world metres: the zones' tiles at the first imagery level, in bands of 7 rows, each cut where
+    two or more columns are empty, with a tile's margin all round."""
+    size = c.TILE_SIZE * 2 ** region.img_level
+    bands = {}
+    for tx, ty in c.region_tiles(region.id, region.img_level):
+        bands.setdefault(ty // 7, []).append((tx, ty))
+    out = []
+    for k, ts in sorted(bands.items()):
+        cols = sorted({t[0] for t in ts})
+        runs = [[cols[0]]]
+        for x in cols[1:]:
+            if x - runs[-1][-1] > 2:
+                runs.append([])
+            runs[-1].append(x)
+        for i, r in enumerate(runs):
+            ys = [t[1] for t in ts if t[0] in r]
+            out.append((f"{k}_{i}", (r[0] - 1) * size, (min(ys) - 1) * size, (r[-1] + 2) * size, (max(ys) + 2) * size))
+    return out
+
+
+def zone_cells(region):
+    from shapely.geometry import box
+    poly = region.lonlat_polygon().buffer(0.1)
+    x0, y0, x1, y1 = poly.bounds
+    return [(la, lo) for la in range(math.floor(y0), math.ceil(y1)) for lo in range(math.floor(x0), math.ceil(x1))
+            if box(lo, la, lo + 1, la + 1).intersects(poly)]
+
+
 def step_dem(region):
-    cs = cells(tile_box(region))
+    cs = cells(tile_box(region)) if region.kind == "grid" else zone_cells(region)
     F.log(f"dem: {len(cs)} GLO-30 cells")
     F.log(f"dem: {F.fetch_dem_cells(cs, '10', 'copernicus-dem-30m', c.RAW / region.raw_dir / 'dem')[0]}")
 
@@ -70,7 +101,22 @@ def step_dem90(region):
     F.log(f"dem90: {F.fetch_dem_cells(cs, '30', 'copernicus-dem-90m', c.RAW / region.raw_dir / 'dem90')[0]}")
 
 
+def step_img_zones(region, workers=2):
+    import subprocess
+    from concurrent.futures import ThreadPoolExecutor
+    vrt = c.RAW / region.img_source
+    vrt.parent.mkdir(parents=True, exist_ok=True)
+    boxes = zone_boxes(region)
+    F.log(f"img: {len(boxes)} pieces, {sum((b[3] - b[1]) * (b[4] - b[2]) for b in boxes) / region.img_res_m ** 2 / 1e6:.0f} Mpx")
+    with ThreadPoolExecutor(workers) as ex:
+        list(ex.map(lambda b: F.warp(b[1:], region.img_res_m, "cubic", str(vrt.parent / f"s2_{b[0]}.tif")), boxes))
+    subprocess.run(["gdalbuildvrt", "-overwrite", str(vrt), *(str(vrt.parent / f"s2_{b[0]}.tif") for b in boxes)], check=True,
+                   capture_output=True)
+
+
 def step_img(region):
+    if region.kind != "grid":
+        return step_img_zones(region)
     x0, y0, x1, y1 = tile_box(region)
     m = c.TILE_SIZE
     out = c.RAW / region.img_source
@@ -85,12 +131,20 @@ def step_outer(region):
 
 
 def step_osm(region):
+    for zone in region.extracts:
+        if (c.RAW / "osm" / f"{zone}-latest.osm.pbf").exists():
+            F.log(f"osm: have {zone}")
+        else:
+            F.step_osm(zone)
+    if not region.osm:
+        F.log("osm: in the Geofabrik extracts, nothing more to fetch")
+        return
     import osmium
     dest = c.RAW / region.osm
     if dest.exists() and dest.stat().st_size > 0:
         F.log(f"osm: have {dest}")
         return
-    lo0, la0, lo1, la1 = region.bbox
+    lo0, la0, lo1, la1 = region.bounds()
     bb = f"{la0},{lo0},{la1},{lo1}"
     q = (f"[out:xml][timeout:900];(way({bb});relation[\"type\"=\"multipolygon\"]({bb});"
          f"node[\"aeroway\"]({bb});node[\"man_made\"]({bb}););(._;>;);out meta;")

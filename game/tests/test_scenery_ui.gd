@@ -107,7 +107,7 @@ func test_start_is_there_as_soon_as_the_starter_is_in() -> String:
 		return "nothing to fly over yet"
 	_fx.put("mumbai_pune")
 	l._next()
-	if not gone.is_empty() or c.buttons[0].text != "Start" or not _texts(c).contains("Mumbai–Pune is ready"):
+	if not gone.is_empty() or c.buttons[0].text != "Start" or not _texts(c).contains("Maharashtra is ready"):
 		return "the starter is in: offer Start, do not jump: %s" % c.buttons[0].text
 	_fx.put("kerala")
 	l._next()
@@ -164,12 +164,12 @@ func test_symbol_says_size_then_how_far() -> String:
 	_begin(["mumbai_pune"])
 	if RegionMark.lacks("VABB") != "" or RegionMark.lacks("VOCI") != "kerala" or RegionMark.lacks("") != "":
 		return "Mumbai is there, Kochi is not"
-	if RegionMark.text("kerala") != "750 MB" or RegionMark.button_text("kerala") != "Get Kerala" or not RegionMark.tip("kerala").contains("not installed"):
+	if RegionMark.text("kerala") != "750 MB" or RegionMark.button_text("kerala") != "Get Kerala and Lakshadweep" or not RegionMark.tip("kerala").contains("not installed"):
 		return "%s / %s" % [RegionMark.text("kerala"), RegionMark.button_text("kerala")]
 	Scenery.queue = ["kerala", "karnataka"]
 	Scenery.state = "downloading"
 	Scenery.done = 300_000_000
-	if RegionMark.text("kerala") != "40 %" or RegionMark.button_text("kerala") != "Getting Kerala, 40 %" or RegionMark.text("karnataka") != "next":
+	if RegionMark.text("kerala") != "40 %" or RegionMark.button_text("kerala") != "Getting Kerala and Lakshadweep, 40 %" or RegionMark.text("karnataka") != "next":
 		return "%s / %s / %s" % [RegionMark.text("kerala"), RegionMark.button_text("kerala"), RegionMark.text("karnataka")]
 	_fx.put("kerala")
 	return "" if RegionMark.lacks("VOCI") == "" else "installed: no symbol"
@@ -190,11 +190,11 @@ func test_fly_becomes_get_and_the_flight_waits() -> String:
 	var s := _screen()
 	s.go("flight")
 	var flow: Control = s.screen("flight")
-	if not flow.fly_btn.text.ends_with("Get Kerala"):
+	if not flow.fly_btn.text.ends_with("Get Kerala and Lakshadweep"):
 		return "Fly bar: %s" % flow.fly_btn.text
 	flow.fly_requested.emit()
 	var card: SceneryGetCard = s.scenery_gate.card
-	if s.flights_started != 0 or card == null or card.buttons[0].text != "Download Kerala" or not s.modal_open():
+	if s.flights_started != 0 or card == null or card.buttons[0].text != "Download Kerala and Lakshadweep" or not s.modal_open():
 		return "the flight must wait for the scenery"
 	if not _texts(card).contains("750 MB") or not _texts(card).contains("VOCI is in this region"):
 		return "card: %s" % _texts(card)
@@ -205,6 +205,27 @@ func test_fly_becomes_get_and_the_flight_waits() -> String:
 	Scenery.changed.emit()
 	if not flow.fly_btn.text.begins_with("Fly"):
 		return "installed: %s" % flow.fly_btn.text
+	return ""
+
+
+## The packs are named after their states, some of them long ("Gujarat with Daman and Diu"): the panel (PANEL_W) and the Fly bar must hold them.
+func test_the_longest_pack_name_fits_its_buttons() -> String:
+	_begin(["mumbai_pune"])
+	var s := _screen()
+	s.go("flight")
+	var flow: Control = s.screen("flight")
+	flow.show_tab(flow.panel.TABS[-1][0])
+	for c in [["VASU", "missing"], ["VASU", "loading"], ["VOCI", "missing"], ["VOCI", "loading"]]:
+		Session.setup.airport = c[0]
+		Session.setup.route = {}
+		var region := RegionMark.lacks(c[0])
+		Scenery.queue = [region] if c[1] == "loading" else []
+		Scenery.state = "downloading" if c[1] == "loading" else "idle"
+		flow.refresh_chrome()
+		var panel_w: float = flow.panel.get_combined_minimum_size().x
+		var bar_w: float = flow.fly_bar.get_combined_minimum_size().x
+		if panel_w > 500.0 or bar_w > 1280.0 - 500.0 - 48.0:
+			return "%s %s: panel %d of 500, Fly bar %d of 732" % [c[0], c[1], panel_w, bar_w]
 	return ""
 
 
@@ -254,11 +275,8 @@ func test_a_challenge_says_what_it_needs_and_keeps_the_setup() -> String:
 	var at := -1
 	for i in list.size():
 		var chip: String = lm.page.cards()[i].chip_text
-		if list[i].id == "short_konkan":
+		if list[i].id == "valley_leh":  # the Konkan ones are in Maharashtra, which every install has
 			at = i
-			if chip != "Needs Konkan and Goa":
-				return "chip: %s" % chip
-		elif list[i].id == "valley_leh":
 			if chip != "Needs Ladakh":
 				return "Leh chip: %s" % chip
 		elif chip.begins_with("Needs"):

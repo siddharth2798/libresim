@@ -118,13 +118,14 @@ def test_real_antennas_are_used():
 
 
 def test_no_ils_on_an_end_closed_to_landing():
-    out, _ = ils14.build([ils_runway(400.0, landing=False)], {"VOSH": (0.0, 0.0)}, set(), {}, set(), fwd)
+    out, _ = ils14.build([ils_runway(400.0, landing=False)], {"VOSH": (0.0, 0.0)}, {}, {}, set(), fwd)
     assert [s["runway"] for s in out] == ["09"], [s["runway"] for s in out]
 
 
 def test_the_committed_aip_extract():
     d = json.loads(rw09.AIP_FILE.read_text())["aerodromes"]
-    assert len(d) == 15 and d == ap05.aip_aerodromes()
+    assert len(d) == 26 and d == ap05.aip_aerodromes()  # 15 read by hand, 11 by aip_aerodromes.py
+    assert {k for k, a in d.items() if a.get("auto")} == set("VASU VABV VABO VAAH VAHS VAPR VAKS VAKE VADN VOTV VOAT".split())
     assert abs(d["VANM"]["elev_ft"] - 33.0) < 0.1 and abs(d["VILH"]["elev_ft"] - 10839.0) < 0.1  # AD 2.2, not OurAirports
     for icao, a in d.items():
         assert len(a["arp"]) == 2, icao

@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from building import geom as bg  # noqa: E402
 from building import landmarks as BL  # noqa: E402
 from building import landmark_mesh as lm  # noqa: E402
+from building import tags as BT  # noqa: E402
 
 RECT = np.array([[0, 0], [80, 0], [80, 40], [0, 40]], float)
 OVAL = np.array([[100 * math.cos(a), 70 * math.sin(a)] for a in np.linspace(0, 2 * math.pi, 24, endpoint=False)])
@@ -129,10 +130,11 @@ def test_reference_parses_and_keeps_research_apart():
         for f in m.features:
             for k in ("h", "top"):
                 assert f.get(k, 0.0) <= m.height + 1e-6, (e["name"], f)
-        assert 2.0 <= m.wall_h <= m.height
-    # every landmark is in a region tile range of the world (Kochi to north of Mumbai)
+        alone = any(f["kind"] in BL.OPEN for f in m.features)  # a lighthouse, statue, fort or stadium has no walls of its own
+        assert m.wall_h <= m.height and (alone or m.wall_h >= 2.0), e["name"]
+    # every landmark is in a region tile range of the world (Kanyakumari to Bhuj)
     ys = [m.y for m in marks]
-    assert min(ys) < -900000 and max(ys) > 40000
+    assert min(ys) < -1100000 and max(ys) > 400000
 
 
 def test_parse_refuses_bad_entries():
@@ -184,6 +186,63 @@ def test_whole_landmark_stays_over_its_footprint_and_under_its_height():
     col2 = BL.build_all(acc2, stadium, RECT, 0.0, 0.0, 3.0, 9, 3, rnd)
     assert all(c1[2] == lm.BAND_STRUCT for c1 in acc2.c1)  # a bowl has no solid block of walls
     assert len(col2) == 1
+
+
+FLAT = lambda x, y: np.full(np.shape(x), 3.0)  # noqa: E731
+
+
+def test_new_pieces_face_out_and_reach_their_height():
+    for h, make in ((30.0, lambda em: lm.lighthouse(em, 5.0, 5.0, 3.0, 30.0, 7.0, (240, 240, 235), (20, 20, 20), 3)),
+                    (240.0, lambda em: lm.statue(em, 5.0, 5.0, 3.0, 240.0, 45.0, (120, 100, 80), (150, 140, 130), 58.0))):
+        acc, em = emit()
+        col = make(em)
+        top = world(np.asarray(acc.pos, float))[:, 2].max()
+        assert abs(top - (3.0 + h)) < 1e-3, (h, top)
+        assert col and max(z1 for _, _, z1 in col) <= 3.0 + h + 1e-6
+        p, ix = tris(acc)
+        assert (np.linalg.norm(normals(p, ix), axis=1) > 1e-7).all(), "degenerate triangle"
+    acc, em = emit()
+    fr = BL.frame(RECT)
+    lm.hip(em, *fr[:3], fr[3], fr[4], 9.0, 6.0, (120, 60, 40))
+    p, ix = tris(acc)
+    assert (world(normals(p, ix))[:, 2] > 0).all(), "a hipped roof faces the sky"
+    assert abs(world(np.asarray(acc.pos, float))[:, 2].max() - 15.0) < 1e-3
+
+
+def test_a_fort_follows_its_ground_and_stays_open_inside():
+    acc, em = emit()
+    slope = lambda x, y: np.asarray(x, float) * 0.1  # noqa: E731
+    col = lm.fort(em, RECT, slope, 8.0, 3.0, 10.0, 9.0, (150, 130, 100))
+    w = world(np.asarray(acc.pos, float))
+    west, east = w[w[:, 0] < 5.0], w[w[:, 0] > 75.0]
+    assert east[:, 2].max() - west[:, 2].max() > 5.0, "each wall stands on its own ground"
+    assert len(col) == 2 * (4 + 2) + 4, "walls in 20 m pieces, four corner bastions"
+    inside = (abs(w[:, 0] - 40) < 30) & (abs(w[:, 1] - 20) < 12)
+    assert not inside.any(), "the middle of a fort is free"
+
+
+def test_a_landmark_with_its_own_outline_needs_no_building():
+    e = {"name": "Fort", "lat": 21.0, "lon": 72.0, "ring": [[72.0, 21.0], [72.0, 21.001], [72.001, 21.001], [72.001, 21.0]],
+         "model": {"height_m": 9.0, "features": [{"kind": "fort", "wall_h": 8.0, "bastion_d": 8.0, "bastion_h": 9.0}]}}
+    fort = BL.parse(e, lambda lon, lat: ((lon - 72.0) * 100000.0, (lat - 21.0) * 110000.0))
+    assert fort.ring is not None and len(fort.ring) == 4
+    r = fort.ring
+    assert np.dot(r[:, 0], np.roll(r[:, 1], -1)) > np.dot(r[:, 1], np.roll(r[:, 0], -1)), "counter-clockwise"
+    acc, marks = bg.Acc(), {}
+    col = BL.build_standalone(acc, [fort, landmark()], marks, FLAT, 0.0, 0.0, 3)
+    assert list(marks.values()) == [fort] and col, "the fort is built, the one without an outline is not"
+    assert BL.build_standalone(bg.Acc(), [fort], {0: fort}, FLAT, 0.0, 0.0, 3) == [], "not twice when a footprint took it"
+
+
+def test_filled_in_pieces_leave_a_landmarks_own_outline():
+    from types import SimpleNamespace as NS
+    ring = np.array([[0, 0], [100, 0], [100, 60], [0, 60]], float)
+    piece = lambda i, x: NS(b=NS(id=i), c=np.array([x, 30.0]))  # noqa: E731
+    items = [piece(5, 50.0), piece(BT.FILL_ID + 1, 50.0), piece(BT.FILL_ID + 2, 150.0)]
+    bowl = NS(ring=ring, features=[{"kind": "bowl"}])
+    assert BL.clear(items, [bowl]) == [items[0], items[2]], "OSM's building and the one outside stay"
+    assert BL.clear(items, [NS(ring=ring, features=[{"kind": "fort"}])]) == items, "a fort keeps its houses"
+    assert BL.clear(items, [NS(ring=None, features=[])]) == items
 
 
 def main():

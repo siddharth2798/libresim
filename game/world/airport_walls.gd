@@ -138,13 +138,13 @@ func material(look: String) -> ShaderMaterial:
 		var l: Dictionary = _spec.looks[look]
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://world/wall.gdshader")
-		for k in ["body", "pier", "coping", "mortar"]:
+		for k in ["body", "body2", "pier", "coping", "mortar"]:
 			m.set_shader_parameter(k, Vector3(l[k][0], l[k][1], l[k][2]))
 		m.set_shader_parameter("stone", l.style == "stone")
 		m.set_shader_parameter("rows", float(l.rows))
 		m.set_shader_parameter("stain", float(l.stain))
 		m.set_shader_parameter("bay", float(l.bay_m))
-		m.set_shader_parameter("head", float(l.base_m if l.kind == "fence" else l.wall_m))
+		m.set_shader_parameter("head", maxf(l.base_m if l.kind == "fence" else l.wall_m, 0.01))  # (a fence without a low wall: 0; the shader divides by it)
 		m.set_shader_parameter("coil_r", 0.42 * float(l.top_m) if l.coil else 0.0)
 		_mats[look] = m
 	return _mats[look]

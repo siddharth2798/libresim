@@ -165,7 +165,8 @@ func refresh_chrome() -> void:
 	var list := SetupChecks.checks(s)
 	var lacks := RegionMark.lacks(str(s.get("airport", "")))
 	pill.refresh(list if lacks == "" else list + [{"level": "warn", "step": "airport", "text": RegionMark.tip(lacks)}])
-	panel.fly_text = "Fly  ▶" if lacks == "" else "↓  " + RegionMark.button_text(lacks)
+	# the panel is narrow: once it is coming in, the name and the percentage are on the Fly bar only
+	panel.fly_text = "Fly  ▶" if lacks == "" else "↓  " + (RegionMark.button_text(lacks) if Scenery.status(lacks) == "missing" else "On its way")
 	fly_bar.refresh(s, list)
 	panel.set_level("where", worst_level([SetupChecks.step_level(list, "airport"), FlowValues.level("route", s, list)]))
 	panel.set_level("aircraft", SetupChecks.step_level(list, "aircraft"))

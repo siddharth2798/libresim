@@ -26,7 +26,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import check_draft  # noqa: E402
 import make_manifest as mm  # noqa: E402
 import scenery_pack  # noqa: E402
-from test_scenery_pack import ROWS, make_data  # noqa: E402
+from test_scenery_pack import TILES, make_data  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GODOT = Path(os.environ.get("GODOT", Path.home() / ".local/bin/godot"))
@@ -177,7 +177,7 @@ class Flow(unittest.TestCase):
         return (t if kind == "appimage" else t / PROGRAM[kind]).read_text()
 
     def tile(self, region):
-        p = self.store / f"data/terrain/h/0/0_{ROWS[region]}.r16"
+        p = self.store / f"data/terrain/h/0/{TILES[region]}.r16"
         return p.read_text() if p.is_file() else None
 
     def ids(self):

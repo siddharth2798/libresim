@@ -1,12 +1,12 @@
 class_name SceneryFixture
 extends RefCounted
-## A pretend packaged game for the scenery tests: a need.json with every region (the four coast ones and the Ladakh add-on) and a store in a scratch folder where
+## A pretend packaged game for the scenery tests: a need.json with every region (the four coast ones and the add-ons Ladakh and Gujarat) and a store in a scratch folder where
 ## regions count as installed when the test says so. Nothing is downloaded: `Loader` only notes what it would do.
 ##   var fx := SceneryFixture.new("user://my_test", ["mumbai_pune"])   ...   fx.end()
 
 const ID := "0123456789abcdef"
 const OTHER := "fedcba9876543210"
-const BYTES := {"leh": [120_000_000, 160_000_000], "mumbai_pune": [680_000_000, 920_000_000], "konkan_goa": [360_000_000, 490_000_000], "karnataka": [250_000_000, 340_000_000], "kerala": [750_000_000, 890_000_000]}
+const BYTES := {"leh": [120_000_000, 160_000_000], "gujarat": [900_000_000, 1_200_000_000], "mumbai_pune": [680_000_000, 920_000_000], "konkan_goa": [360_000_000, 490_000_000], "karnataka": [250_000_000, 340_000_000], "kerala": [750_000_000, 890_000_000]}
 
 
 ## The real loader without the network.

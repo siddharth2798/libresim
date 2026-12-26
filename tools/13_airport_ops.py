@@ -37,6 +37,7 @@ from airport import jetway_footprints as JF
 from airport import jetway_net as JN
 import osm_regions as R
 from airport import stand_aim as SA
+from airport import stand_remote as SR
 from airport import windsock_fill as WF
 
 KEYS = ("aeroway",)
@@ -48,14 +49,15 @@ def heading(dx, dy):
     return math.degrees(math.atan2(dx, dy)) % 360.0
 
 
-def synth_ga_stands(out, sites, aprons, nearest_airport, had_osm):
+def synth_ga_stands(out, sites, aprons, nearest_airport, had_osm, step=18, runway_m=SR.RUNWAY_CLEAR_M):
     """Airports where OSM maps no stands (e.g. Juhu): GA tie-downs on aprons, 18 m apart, nose
     toward the nearest taxiway node, clear of taxiways, runways, buildings and airliner stands."""
     from matplotlib.path import Path
+    empty = {k for k, A in out.items() if not A["stands"]}
     for ap in aprons:
         pts = ap["pts"]
         apt = nearest_airport(sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
-        if apt is None or apt not in out or had_osm.get(apt):
+        if apt is None or apt not in out or had_osm.get(apt) or (step < 18 and apt not in empty):
             continue
         A, site = out[apt], sites[apt]
         nodes = list(A["taxi"]["nodes"].values())
@@ -67,7 +69,8 @@ def synth_ga_stands(out, sites, aprons, nearest_airport, had_osm):
         while y < max(ys) - 12 and n < GA_PER_APRON:
             x = min(xs) + 12
             while x < max(xs) - 12 and n < GA_PER_APRON:
-                if path.contains_point((x, y)) and site.ga_ok(x, y):
+                if path.contains_point((x, y)) and site.ga_ok(x, y, runway_m) and (
+                        step >= 18 or all(math.hypot(s["x"] - x, s["y"] - y) >= 18 for s in A["stands"])):
                     hd = 0.0
                     if nodes:
                         nx, ny = min(nodes, key=lambda q: math.hypot(q[0] - x, q[1] - y))
@@ -76,8 +79,11 @@ def synth_ga_stands(out, sites, aprons, nearest_airport, had_osm):
                                         "heading_deg": round(hd, 1), "kind": "remote", "jetbridge": False,
                                         "src": "synth"})
                     n += 1
-                x += 18
-            y += 18
+                x += step
+            y += step
+    # Small aprons (Kandla, Agatti): a finer search, and closer to the runway, only for airports left without a stand.
+    if step >= 18 and any(not A["stands"] for A in out.values()):
+        synth_ga_stands(out, sites, aprons, nearest_airport, had_osm, 6, SR.GA_RUNWAY_CLEAR_M)
 
 
 def collect():
