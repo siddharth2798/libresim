@@ -111,10 +111,10 @@ static func settle(c: Control, kind: String, lift := 0.0) -> void:
 
 
 ## Put a control that cannot wrap at its place, `width` wide at most (0 = its own width) and beside pieces only where `least`
-## fits. If even the widest place is narrower than the control needs, it is drawn smaller, never cut off.
+## fits (0 = its own width). In a place narrower than it needs it is drawn smaller, never cut off.
 static func put_whole(c: Control, vs: Vector2, rects: Array, width := 0.0, least := 0.0) -> void:
 	var own := c.get_combined_minimum_size()
-	var at := place(vs, rects, maxf(width, own.x), maxf(least, own.x), func(_w: float) -> float: return own.y)
+	var at := place(vs, rects, width if width > 0.0 else own.x, least if least > 0.0 else own.x, func(w: float) -> float: return own.y * minf(1.0, w / own.x))
 	var k := minf(1.0, at.size.x / maxf(own.x, 1.0))
 	c.scale = Vector2(k, k)
 	c.position = Vector2(at.position.x, at.end.y - own.y * k)

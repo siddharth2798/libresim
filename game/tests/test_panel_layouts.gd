@@ -75,6 +75,24 @@ func test_the_full_layout_still_shows_the_whole_panel() -> String:
 	return ""
 
 
+## A piece is one rectangle round its items: the A320's PFD and ND once showed the top of the MCDU under the PFD.
+func test_no_piece_shows_a_strip_of_another_instrument() -> String:
+	for id in AircraftDef.list_ids():
+		var def := AircraftDef.load_def(id)
+		var raw: Dictionary = def.json("panel")
+		var rects := InstrumentPanel.rects_of(InstrumentPanel.normalize(raw))
+		var sets: Array = raw.pieces.values()
+		for l in raw.overlay:
+			sets.append_array(raw.overlay[l])
+		for piece in sets:
+			var reg := ScreenLayout.region(def, piece.items)
+			for item in rects:
+				var cut := reg.intersection(rects[item])
+				if not item in piece.items and minf(cut.size.x, cut.size.y) > 6.5:  # the 6 px edge round a piece
+					return "%s: the piece %s also shows %s of %s" % [id, piece.items, cut.size, item]
+	return ""
+
+
 func test_every_instrument_can_be_placed_on_every_aircraft() -> String:
 	for id in AircraftDef.list_ids():
 		var def := AircraftDef.load_def(id)

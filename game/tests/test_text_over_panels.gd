@@ -8,6 +8,9 @@ const SCREENS := [Vector2i(1280, 720), Vector2i(1280, 800), Vector2i(1920, 1080)
 const LAYOUTS := ["Full", "Split", "Compact", "Minimal", "Off"]
 const HINT := "Engine stopped: mixture rich, fuel on, then hold the starter. Keep the nose down and the speed at the best glide."
 
+const AIRCRAFT := {"c172": 0.61, "c208": 0.59, "a320": 0.67}  # its lowest point in the chase view, seen on screen: fraction of the height
+
+var _bar_top := 0.0
 var _made: Array = []
 var _old_cfg := ""
 var _old_setup := {}
@@ -73,6 +76,7 @@ func _overlap(size: Vector2i, pieces: Array) -> String:
 	for i in pieces.size():
 		seen["panel piece %d" % i] = pieces[i]
 	var s := _screen(size, pieces)
+	_bar_top = s["replay bar"].get_global_rect().position.y
 	for k: String in s:
 		var r: Rect2 = s[k].get_global_rect()
 		if r.size.x < 60.0 or r.size.y < 5.0:
@@ -100,6 +104,8 @@ func _sweep(id: String) -> String:
 			ov.layout = ov.LAYOUTS.find(l)
 			for size: Vector2i in SCREENS:
 				var bad := _overlap(size, ov.placements(Vector2(size)).map(func(p: Array) -> Rect2: return p[1]))
+				if bad == "" and _bar_top < size.y * AIRCRAFT[id]:
+					bad = "%s: the replay bar crosses the aircraft in the chase view (from %.2f of the height)" % [size, _bar_top / size.y]
 				if bad != "":
 					ov.free()
 					return "%s %s%s on %s" % [id, l, " with live weather" if live else "", bad]
