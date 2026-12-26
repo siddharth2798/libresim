@@ -165,7 +165,7 @@ Walls ship in the game, not in the pack, and are not made by `run.sh`. For every
 
 1. Look at pictures of the boundary from two or three sides (Street View, then the airport's or the builder's pages). Tagged barriers in OSM can be wrong: Chipi's "fence" is a wall.
 2. Add the airport to `tools/ref/airport_wall_looks.json`: material, colours, wire and height, each picture with its address and date. Without a picture, write `"basis": "estimate"` and why: it then gets the plain wall of the law.
-3. Run the two commands below and look at the line. In the sheet's `boundary`, write its metres and where a picture shows the wall somewhere else.
+3. Run the two commands below, after the buildings are built, and look at the line. A real perimeter is closed. Check that the wall stops only at a gate, a building face or water, does not stand on an apron or taxiway, and does not enter a building. Compare any other hole with a satellite picture. In the sheet's `boundary`, write its metres and where a picture shows the wall somewhere else.
 
 ```bash
 tools/.venv/bin/python tools/airport_walls.py --fresh
