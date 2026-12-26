@@ -146,6 +146,45 @@ func _use(page: Control) -> String:
 	var shown := (page._number.find_child("Current", true, false) as ColorPickerButton).color
 	if Livery.to_hex(shown) == want:
 		return "the colour button still shows the old choice after Automatic"
+	page._preview.inked.emit(Color("#141a24"))
+	shown = (page._number.find_child("Current", true, false) as ColorPickerButton).color
+	if Livery.to_hex(shown) != "#141a24" or not auto.button_pressed:
+		return "in Automatic the colour button shows the colour that was painted: %s" % shown
+	var edge := page._number.find_child("Edge", true, false) as ReferenceRect
+	if edge == null or edge.editor_only or edge.mouse_filter != Control.MOUSE_FILTER_IGNORE or edge.get_index() == 0:
+		return "a dark colour needs an edge over the fill of its button, and it takes no clicks"
 	page.set_number(Color.RED)
 	page.reset_livery()
 	return "" if Livery.entry(Session.setup.livery, "c208").is_empty() else "Reset leaves nothing: %s" % [Session.setup.livery]
+
+
+## The turntable is a stretched SubViewportContainer: it resized the letters' viewport to its panel and cut the number short.
+func test_number_is_drawn_whole_on_the_turntable() -> String:
+	var host := SubViewportContainer.new()
+	host.stretch = true
+	host.size = Vector2(300, 200)
+	add_child(host)
+	RegistrationPaint.render_glyphs(host, "VT-CVN", false)
+	var views := host.find_children("*", "SubViewport", true, false)
+	var wide := 0 if views.is_empty() else (views[0] as SubViewport).size.x
+	var need := 0.0 if views.is_empty() else (views[0].get_child(0) as Label).get_combined_minimum_size().x
+	host.queue_free()
+	return "" if need > 300.0 and wide >= need else "the letters need %d px, their picture has %d" % [need, wide]
+
+
+func test_turntable_centres_the_next_aircraft() -> String:
+	var view: Control = preload("res://ui/menu/livery_preview.gd").new()
+	var holder := Node3D.new()
+	add_child(holder)
+	var model := MeshInstance3D.new()
+	model.mesh = BoxMesh.new()
+	model.position = Vector3(2, 1, 0)
+	holder.add_child(model)
+	holder.position = Vector3(50, 0, 7)  # where the last aircraft left it
+	view._holder = holder
+	view._root = holder
+	view._frame()
+	var at := model.global_position
+	holder.queue_free()
+	view.free()
+	return "" if at.length() < 0.01 else "the aircraft stands %s m from the middle" % at

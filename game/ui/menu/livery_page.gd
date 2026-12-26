@@ -62,6 +62,7 @@ func _ready() -> void:
 	right.add_child(_regions)
 	_number = preload("res://ui/menu/livery_number.gd").new()
 	_number.chosen.connect(set_number)
+	_preview.inked.connect(_number.show_painted)
 	right.add_child(_number)
 	right.add_child(MenuTheme.heading("Pictures"))
 	_slots = preload("res://ui/menu/livery_slots.gd").new()

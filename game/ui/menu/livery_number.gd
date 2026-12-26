@@ -38,6 +38,13 @@ func bind_number(ink: Variant, own: Color) -> void:
 	_guard = false
 
 
+## Automatic: the colour button shows the colour that was painted.
+func show_painted(ink: Color) -> void:
+	if _auto != null and _auto.button_pressed:
+		_show(KEY, ink)
+		_clear_swatches()
+
+
 func _on_auto() -> void:
 	_auto.set_pressed_no_signal(true)  # a second press leaves it on: picking a colour is the way out
 	_show(KEY, _own)
