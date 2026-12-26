@@ -73,6 +73,13 @@ func _current(key: String, color: Color) -> ColorPickerButton:
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fill.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	pick.add_child(fill)
+	var edge := ReferenceRect.new()  # the fill hides the button's own border: a dark colour had no edge on the panel
+	edge.name = "Edge"
+	edge.editor_only = false
+	edge.border_color = Color(1, 1, 1, 0.45)
+	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	pick.add_child(edge)
 	_ring(pick, color, false)
 	pick.color_changed.connect(func(col: Color):
 		fill.color = col

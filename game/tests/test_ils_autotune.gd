@@ -142,11 +142,11 @@ func test_node_off_for_the_c172_unless_the_option_is_on() -> String:
 	plan_of(s)
 	fly(far(s, 60.0), float(s.course_true))
 	n.update(0.25)
-	if not _near(mhz(), START_MHZ) or UserOptions.DEFAULTS.get("ils_autotune") != false:
+	if not _near(mhz(1), START_MHZ) or UserOptions.DEFAULTS.get("ils_autotune") != false:
 		return "off by default: the C172 pilot tunes"
 	UserOptions.set_v("ils_autotune", true)
 	n.update(0.25)
-	return "" if _near(mhz(), float(s.mhz)) else "option on: tunes, NAV2 %s" % mhz()
+	return "" if _near(mhz(1), float(s.mhz)) else "option on: tunes, NAV1 %s" % mhz(1)
 
 
 func test_node_waits_for_the_air() -> String:

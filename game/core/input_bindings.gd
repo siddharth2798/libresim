@@ -31,7 +31,7 @@ const AXES := {
 	"pitch_trim_axis": "controls/pitch_trim", "flaps_lever": "controls/flaps",
 	# airliner axes (offered per aircraft, input/control_actions.gd)
 	"throttle_2": "controls/throttle_2", "speedbrake": "controls/speedbrake",
-	"rudder_trim_axis": "controls/rudder_trim", "tiller": "controls/tiller",
+	"rudder_trim_axis": "controls/rudder_trim", "aileron_trim_axis": "controls/aileron_trim", "tiller": "controls/tiller",
 	"prop_lever": "controls/prop_lever",  # turboprop
 }
 const BUTTONS := ["flaps_up", "flaps_down", "brakes", "parking_brake", "trim_up", "trim_down",
@@ -51,17 +51,19 @@ const BUTTONS := ["flaps_up", "flaps_down", "brakes", "parking_brake", "trim_up"
 	"jetway_toggle", "door_toggle", "passenger_doors_all", "cargo_doors_all", "door_r1_toggle", "door_l2_toggle", "door_r2_toggle", "door_cargo_fwd_toggle",
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback",
 	"condition_up", "condition_down", "starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
-	"inertial_separator", "standby_alt",  # turboprop
+	"inertial_separator", "standby_alt", "cabin_heat", "breakers_in",  # turboprop
 	"afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_alt", "afcs_vs", "afcs_flc", "afcs_nose_up",
-	"afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_cws"]  # GFC 700 (labels: core/key_labels.gd)
+	"afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_cws",  # GFC 700 (labels: core/key_labels.gd)
+	"time_faster", "time_slower", "time_normal"]
 const LABELS := {
+	"time_faster": "Fast time: faster", "time_slower": "Fast time: slower", "time_normal": "Fast time: back to 1×",
 	"afcs_ap": "AFCS: AP", "afcs_fd": "AFCS: FD", "afcs_yd": "AFCS: YD", "afcs_hdg": "AFCS: HDG", "afcs_nav": "AFCS: NAV",
 	"afcs_apr": "AFCS: APR", "afcs_alt": "AFCS: ALT", "afcs_vs": "AFCS: VS", "afcs_flc": "AFCS: FLC", "afcs_nose_up": "AFCS: NOSE UP",
 	"afcs_nose_dn": "AFCS: NOSE DN", "afcs_disc": "AP DISC (yoke button)", "afcs_ga": "GA (go around)", "afcs_cws": "CWS (hold)",
 	"prop_lever": "Propeller lever (feather .. max rpm)", "condition_up": "Condition lever up", "condition_down": "Condition lever down",
 	"starter_motor": "Starter MOTOR (hold)", "ignition": "Ignition ON / NORM", "firewall_shutoff": "Fuel firewall shutoff",
 	"fuel_tank_left": "Left fuel tank valve", "fuel_tank_right": "Right fuel tank valve",
-	"inertial_separator": "Inertial separator", "standby_alt": "Standby alternator",
+	"inertial_separator": "Inertial separator", "standby_alt": "Standby alternator", "cabin_heat": "Cabin bleed heat", "breakers_in": "Circuit breakers: push all in",
 	"pitch": "Pitch (elevator)", "roll": "Roll (ailerons)", "yaw": "Yaw (rudder)",
 	"throttle": "Throttle", "mixture": "Mixture", "brake_left": "Left toe brake",
 	"brake_right": "Right toe brake", "pitch_trim_axis": "Pitch trim (axis)",
@@ -70,6 +72,7 @@ const LABELS := {
 	"view_next": "Next camera (C)", "view_cockpit": "Cockpit camera (1)", "starter": "Starter (hold)",
 	"magnetos_next": "Magnetos cycle", "toggle_map": "Moving map (N)", "pause": "Pause (Esc)",
 	"throttle_2": "Thrust lever 2 (lever 1 = Throttle)", "speedbrake": "Speedbrake", "rudder_trim_axis": "Rudder trim (axis)",
+	"aileron_trim_axis": "Aileron trim (axis)",
 	"tiller": "Nosewheel tiller", "pedal_disc": "Pedals disconnect (hold; rudder without nosewheel)", "gear_toggle": "Landing gear up / down", "autobrake_next": "Autobrake cycle",
 	"reverse": "Thrust reverse (hold)", "speedbrake_out": "Speedbrake out", "speedbrake_in": "Speedbrake in", "spoilers_arm": "Ground spoilers ARM / disarm",
 	"throttle_detent_up": "Thrust levers: next detent up", "throttle_detent_down": "Thrust levers: next detent down",

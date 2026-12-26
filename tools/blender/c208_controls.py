@@ -1,6 +1,6 @@
 """c208 cockpit moving controls: power quadrant (power lever with beta / reverse behind idle, prop lever, condition
 lever) on the pedestal, flap selector, fuel shutoff, elevator trim wheel and its position pointer, parking brake,
-inertial separator and the overhead fuel-tank selectors. Yokes and pedals: c208_yoke.py; the switches and the PANEL
+inertial separator, cabin heat and the overhead fuel-tank selectors. Yokes and pedals: c208_yoke.py; the switches and the PANEL
 lights dimmer: c208_overhead.py.
 
 build(mats) -> (objects, pivots). Every moving part sits under an empty pivot_<name> whose +X is its axis (rotate
@@ -120,6 +120,17 @@ def pull_knob(m, name, at, mat, r=0.016, tee=False):
     return [ob]
 
 
+def heat_knob(m, travel=0.035):
+    """CABIN HEAT on the lower panel: the head and its rod, which slide out of the bushing c208_panel.lower_centre draws."""
+    md = L.MeshData()
+    a = P.face(*P.HEAT, 0.018)
+    tube(md, [a - P.NRM * (0.018 + travel), a], 0.004, 0, n=10)
+    lathe(md, a, P.NRM, P.KNOB, 14, 1)
+    ob = L.make_object("knob_cabin_heat", md, [m["metal"], m["black"]], 40.0)
+    _pivot("cabin_heat", a, a + P.NRM, [ob])                                  # pulled out = toward the pilot
+    return [ob]
+
+
 def trim_wheel(m):
     md = L.MeshData()
     c = TRIM_C
@@ -168,4 +179,5 @@ def build(m):
     obs += pull_knob(m, "fuel_shutoff", SHUTOFF, "knob_red")
     obs += pull_knob(m, "parking_brake", (3.56, -0.62, 1.47), "lever", tee=True)
     obs += pull_knob(m, "inertial_separator", (3.56, -0.74, 1.53), "lever", tee=True)
+    obs += heat_knob(m)
     return obs, dict(PIVOTS)

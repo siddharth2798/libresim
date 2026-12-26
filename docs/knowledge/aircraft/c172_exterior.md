@@ -61,12 +61,14 @@ Notes:
 | Wing to fuselage joint; tip rib | BL 23.6; BL 208.0 | 0.600; 5.283 | [DWG]; maintenance manual ch. 6 (search extract) | M |
 | Dihedral | 1°44′ | | 172 design paper; [DWG] top skin 1.44° | L |
 | Incidence, root; tip | +1°30′; −1°30′ | | 172 design paper | L |
-| Washout, other values | 3° (1969–76 manual); 3°37′ (1996 on repair manual) | | forum; search extract | L |
+| Washout | **3°37′** (1996 on, so the 172S); 3°00′ (1977–86); 3°37′ (1976) | | Structural Repair Manual SESR04 57-22-00 p. 601; service manuals D2065-3-13 and 1976, 18-8 | H |
+| Tailplane incidence | −3°30′, no twist | | the same service manuals, 18-8 (1976–86) | M |
 
 - Leading edge is straight and square to the fuselage inboard, with one break at BL 100.5. Both edges taper outboard.
 - The underside rises 1.25° inboard and 2.4° outboard [DWG]: the outer panel thins toward the tip. M
 - The drawing gives the root chord line about 2.0° nose up to the waterline, which supports +1.5°. M
-- Twist is in the outer panel only: the inner panel has constant chord and section. L (usual description; not found in a primary source)
+- Twist is in the outer panel only: no twist from the root to the lift strut station, all of it between there and the tip rib. H (service manuals 18-8)
+- The model uses +1°30′ at the root and 3°37′ of washout, so about −2°07′ at the tip rib (`tools/blender/c172_hires/incidence.py`).
 - Tip: a separate moulded cap, about 8 in (0.2 m) wide, upper surface curving down to a low outer edge ("conical camber"
   [SD]). It carries the nav light and strobe on its leading corner, under a clear cover [PH]. M
 - Upper skin seam at the rear spar, 22.8 in (0.58 m) ahead of the inboard trailing edge. Leading edge skin depth 8.9 in. M
@@ -235,7 +237,7 @@ Pitch gives a blade angle check: 60 in at 75 % radius (28.5 in) is 18.5°; near 
 ## Could not be found
 
 - The Maintenance Manual's own station and dimension tables (chapter 6) and the parts catalogue: sites refuse automated reading.
-- A primary value for section, dihedral, incidence, washout or tailplane incidence: all come from secondary papers or the drawing.
+- A primary value for section, dihedral or root incidence (looked in TCDS 3A12, Maintenance Manual 172RMM, the repair manual and both service manuals): all come from secondary papers or the drawing.
 - The serial where the landing light went from the left wing to both wings: only "by 172S11662".
 - Blade planform and thickness, leg diameter from a parts list, nose strut diameter, shimmy damper size, rivet spacing.
 - The whip and rod lengths in inches from a primary source; those above are drawn lengths.

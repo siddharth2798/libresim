@@ -20,7 +20,7 @@ const HELD := ["pitch_down", "pitch_up", "roll_left", "roll_right", "yaw_left", 
 	"brakes", "brake_left", "brake_right", "starter",
 	# twin-jet / airliner actions (offered per aircraft: input/control_actions.gd)
 	"throttle_1_up", "throttle_1_down", "throttle_2_up", "throttle_2_down", "reverse", "apu_start",
-	"rudder_trim_left", "rudder_trim_right", "fcu_spd_up", "fcu_spd_down", "fcu_hdg_right", "fcu_hdg_left",
+	"rudder_trim_left", "rudder_trim_right", "aileron_trim_left", "aileron_trim_right", "fcu_spd_up", "fcu_spd_down", "fcu_hdg_right", "fcu_hdg_left",
 	"fcu_alt_up", "fcu_alt_down", "fcu_vs_up", "fcu_vs_down", "tiller_left", "tiller_right", "pedal_disc", "baro_up", "baro_down",
 	"prop_lever_up", "prop_lever_down", "starter_motor",  # turboprop
 	"afcs_cws", "afcs_hdg_left", "afcs_hdg_right", "afcs_alt_up", "afcs_alt_down", "afcs_crs_left", "afcs_crs_right"]  # GFC 700
@@ -37,9 +37,9 @@ const PRESS := ["flaps_down", "flaps_up", "parking_brake", "magnetos_next", "mou
 	"door_cargo_aft_toggle", "ground_crew_toggle", "taxi_route", "pushback", "fcu_vs_pull", "fcu_vs_push", "map_edit_route",
 	"fcu_spd_pull", "fcu_spd_push", "fcu_hdg_pull", "fcu_hdg_push", "fcu_alt_pull", "fcu_alt_push",
 	"condition_up", "condition_down", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right",
-	"inertial_separator", "standby_alt",  # turboprop
+	"inertial_separator", "standby_alt", "cabin_heat", "breakers_in",  # turboprop
 	"afcs_ap", "afcs_fd", "afcs_yd", "afcs_hdg", "afcs_nav", "afcs_apr", "afcs_bc", "afcs_alt", "afcs_vs", "afcs_flc", "afcs_vnv",
-	"afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_hdg_sync"]  # GFC 700
+	"afcs_nose_up", "afcs_nose_dn", "afcs_disc", "afcs_ga", "afcs_lvl", "afcs_bank", "afcs_hdg_sync", "time_faster", "time_slower", "time_normal"]  # GFC 700; core/sim_rate.gd
 ## Switch-row toggles: action -> Props path (fuel_selector cycles LEFT/BOTH/RIGHT instead).
 const SWITCHES := {"avionics": "controls/electrical/avionics", "fuel_shutoff": "controls/fuel/shutoff",
 	"beacon": "controls/lights/beacon", "nav_lights": "controls/lights/nav", "strobes": "controls/lights/strobe",
@@ -86,12 +86,12 @@ static func defaults() -> Dictionary:
 	t.fuel_selector = [spec(KEY_F, true)]
 	t.fuel_shutoff = [spec(KEY_F, false, true)]
 	t.beacon = [spec(KEY_B, false, true)]
-	t.nav_lights = [spec(KEY_N, false, true)]
-	t.strobes = [spec(KEY_S, false, true)]
+	t.nav_lights = [spec(KEY_N, false, true)]; t.strobes = [spec(KEY_S, false, true)]
 	t.landing_light = [spec(KEY_L, false, true)]
 	t.taxi_light = [spec(KEY_T, false, true)]
 	t.pitot_heat = [spec(KEY_H, false, true)]
 	t.alternate_static = []  # cockpit switch; bind a key on the Controls page
+	t.time_faster = [spec(KEY_PERIOD, true)]; t.time_slower = [spec(KEY_COMMA, true)]; t.time_normal = [spec(KEY_SLASH, true)]  # > < ?
 	t.map_edit_route = [spec(KEY_E)]  # only while the N map is open (ui/moving_map.gd); E alone is free in flight
 	_add_airliner_defaults(t)
 	return t
@@ -132,8 +132,8 @@ static func _add_airliner_defaults(t: Dictionary) -> void:
 	t.turnoff_lights = [spec(KEY_R, false, false, true)]
 	t.wing_lights = [spec(KEY_W, false, false, true)]
 	t.logo_lights = [spec(KEY_O, false, false, true)]
-	t.rudder_trim_left = [spec(KEY_Z, false, false, true)]
-	t.rudder_trim_right = [spec(KEY_X, false, false, true)]
+	t.rudder_trim_left = [spec(KEY_Z, false, false, true)]; t.rudder_trim_right = [spec(KEY_X, false, false, true)]
+	t.aileron_trim_left = [spec(KEY_COMMA, false, false, true)]; t.aileron_trim_right = [spec(KEY_PERIOD, false, false, true)]
 	for i in 5:  # Ctrl+1..5 (the view keys ignore Ctrl)
 		t[["fcu_ap1", "fcu_ap2", "fcu_athr", "fcu_loc", "fcu_appr"][i]] = [spec(KEY_1 + i, false, true)]
 	# the sidestick takeover button and the thrust levers' instinctive disconnect: Ctrl+Backspace / Ctrl+Shift+Backspace
@@ -175,7 +175,7 @@ static func _add_airliner_defaults(t: Dictionary) -> void:
 	t.prop_lever_down = [spec(KEY_PAGEDOWN, false, true)]
 	t.condition_up = [spec(KEY_HOME, false, true)]
 	t.condition_down = [spec(KEY_END, false, true)]
-	for a in ["starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right", "inertial_separator", "standby_alt"]:
+	for a in ["starter_motor", "ignition", "firewall_shutoff", "fuel_tank_left", "fuel_tank_right", "inertial_separator", "standby_alt", "cabin_heat", "breakers_in"]:
 		t[a] = []
 	AfcsKeys.add_defaults(t)  # GFC 700 (C208B)
 

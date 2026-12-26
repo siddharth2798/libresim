@@ -79,7 +79,7 @@ func _ready() -> void:
 	$UI/Atc.fdm_node = fdm_node
 	$Avionics/Nav.terrain = terrain
 	$Avionics/Gps.db = $Avionics/Nav.db
-	IlsAutotune.add($Avionics, $Avionics/Nav.db, AirlinerNodes.wanted(AircraftDef.current()))  # NAV2 follows the ILS being flown
+	IlsAutotune.add($Avionics, $Avionics/Nav.db, AircraftDef.current())  # the ILS radio follows the ILS being flown
 	if AirlinerNodes.wanted(AircraftDef.current()):  # glass-cockpit instrument feeds and autoflight
 		AirlinerNodes.add($Instruments, $Systems, $Avionics/Nav.db)
 	$Systems/Failures.fdm_node = fdm_node

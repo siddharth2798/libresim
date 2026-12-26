@@ -46,7 +46,7 @@ func update(dt: float) -> void:
 			Props.set_v("controls/annunciator_test", false)
 	else:
 		_test_s = 0.0
-	var power := Props.get_b("systems/electrical/powered")
+	var power := Props.get_b("systems/electrical/powered") and CircuitBreakers.feed("annunciators")
 	for id in IDS:
 		var on: bool = fault[id] and power
 		_on_s[id] = float(_on_s.get(id, 0.0)) + dt if on else 0.0

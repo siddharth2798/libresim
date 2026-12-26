@@ -147,8 +147,8 @@ func test_overlay_shows_the_custom_layout() -> String:
 		got[str(pl[0])] = pl[1]
 	if got.has(str(["vor1", "vor2", "adf"])):
 		return "a piece switched off must not show"
-	var want := ScreenLayout.rect_px(p.engine, ScreenLayout.aspect(def, ["tach", "strip"]), vs)
-	if not got.has(str(["tach", "strip"])) or not got[str(["tach", "strip"])].is_equal_approx(want):
+	var want := ScreenLayout.rect_px(p.engine, ScreenLayout.aspect(def, ["strip", "tach"]), vs)
+	if not got.has(str(["strip", "tach"])) or not got[str(["strip", "tach"])].is_equal_approx(want):
 		return "the engine piece should be at its Custom place %s, got %s" % [want, got]
 	return ""
 

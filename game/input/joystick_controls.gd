@@ -139,7 +139,7 @@ func _process(dt: float) -> void:
 		if trim == null:  # trim buttons nudge the shared prop, like the keyboard
 			var t := (1.0 if button_down("trim_up") else 0.0) - (1.0 if button_down("trim_down") else 0.0)
 			if t != 0.0:
-				Props.set_v("controls/pitch_trim", clampf(Props.get_f("controls/pitch_trim") + t * TRIM_RATE * dt, -1.0, 1.0))
+				Props.set_v("controls/pitch_trim", clampf(Props.get_f("controls/pitch_trim") + t * TRIM_RATE * SimRate.real(dt), -1.0, 1.0))
 	Props.set_v("controls/joystick_active", active)
 	if ctl.offers("brakes"):
 		_brakes()

@@ -1,7 +1,7 @@
 extends RefCounted
 ## Turns the runner's --list output into the launcher's job queue (tests/parallel/run_parallel.gd).
 ##   one worker: a single job, the plain runner over every suite (the reference run, parted tests whole);
-##   more: every suite once (its parted tests left out), small suites packed into batches in SUITES order (only
+##   more: every suite once (its parted tests left out; a SPLIT suite as one job per test), small suites packed into batches in SUITES order (only
 ##   suites with a measured time; a new one runs alone), and each parted test cut into parts the queue spreads out.
 ## Sizes come from the timings cache (par_cache.gd) relative to this run: ideal = all the work / workers. A parted test
 ## gets parts of about a quarter of the ideal (at most 2 per worker, none shorter than 3 worker starts); a batch fills to a
@@ -9,7 +9,7 @@ extends RefCounted
 ## stand in. The queue is sorted longest first. A job's timeout is 4x its estimate plus a minute (2 min at least),
 ## or NEW_TIMEOUT_MS without history.
 ## A job: {key, label, args, suites, expect ("<path>::<test>" it must report), part ({key, k, n} or {}), est, peak,
-## timeout}.
+## timeout, split (true for one test of a SPLIT suite)}.
 
 const _Sizing := preload("res://tests/parallel/par_sizing.gd")
 const DEFAULT_SUITE_MS := 4000
@@ -18,6 +18,9 @@ const DEFAULT_STARTUP_MS := 2000
 const MIN_TIMEOUT_MS := 120000
 const NEW_TIMEOUT_MS := 900000
 const WHOLE_TIMEOUT_MS := 3600000
+## Suites whose tests each get their own job: they fly whole flights in a child Godot, one after the other, and as one job
+## the last one to end by minutes. The value is that child's memory, which the launcher does not sample.
+const SPLIT := {"res://tests/test_flight_log_e2e.gd": 1100 * 1024 * 1024}
 
 
 ## listing: [{path, test, nargs}] in runner order (nargs -1: the suite did not load). Returns [{path, plain, parted}].
@@ -45,7 +48,11 @@ static func build(listing: Array, cache: Dictionary, workers: int) -> Array:
 	var work := 0.0
 	var longest := 0.0
 	for s in suites:
-		if not s.plain.is_empty():
+		if SPLIT.has(s.path):
+			for t in s.plain:
+				work += _test_ms(s, t, cache) + startup
+				longest = maxf(longest, _test_ms(s, t, cache))
+		elif not s.plain.is_empty():
 			var e := float(cache.suites.get(s.path, DEFAULT_SUITE_MS))
 			work += e + startup
 			longest = maxf(longest, e)
@@ -71,6 +78,10 @@ static func build(listing: Array, cache: Dictionary, workers: int) -> Array:
 	for s in suites:
 		if s.plain.is_empty():
 			continue
+		if SPLIT.has(s.path):
+			for t in s.plain:
+				jobs.append(_test_job(s, t, cache, startup, typical))
+			continue
 		var e := float(cache.suites.get(s.path, DEFAULT_SUITE_MS))
 		if e >= target or not cache.suites.has(s.path):  # unknown: alone, so the next run knows its time
 			jobs.append(_suite_job([s], cache, startup, typical))
@@ -85,6 +96,20 @@ static func build(listing: Array, cache: Dictionary, workers: int) -> Array:
 		jobs.append(_suite_job(batch, cache, startup, typical))
 	jobs.sort_custom(func(a, b): return a.est > b.est)
 	return jobs
+
+
+## One test of a SPLIT suite.
+static func _test_job(s: Dictionary, test: String, cache: Dictionary, startup: int, typical: int) -> Dictionary:
+	var key := _key(s.path, test)
+	var est := _test_ms(s, test, cache) + startup
+	return {"key": key, "label": "%s %s" % [s.path.get_file(), test], "args": ["--file=" + s.path, "--test=" + test, "--mark"],
+		"suites": [s.path], "expect": [key], "part": {}, "split": true, "est": est,
+		"peak": int(cache.peaks.get(key, typical)) + int(SPLIT[s.path]), "timeout": _timeout(est, cache.tests.has(key))}
+
+
+## What one test of a SPLIT suite took; without history its share of the whole suite.
+static func _test_ms(s: Dictionary, test: String, cache: Dictionary) -> float:
+	return float(cache.tests.get(_key(s.path, test), float(cache.suites.get(s.path, DEFAULT_PARTED_MS)) / s.plain.size()))
 
 
 static func _suite_job(batch: Array, cache: Dictionary, startup: int, typical: int) -> Dictionary:

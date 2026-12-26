@@ -52,13 +52,14 @@ func _process(_dt: float) -> void:
 	var night := LightLogic.night_factor(Props.get_f("environment/sun_elev_deg", 30.0))
 	var dim := Props.get_f("controls/lights/panel", LightLogic.PANEL_NIGHT_DEFAULT)
 	var pw := Props.get_b("systems/electrical/powered", true)
-	var key := night * 10.0 + dim * 1000.0 + (0.5 if pw else 0.0)
+	var lit := pw and CircuitBreakers.feed("panel")
+	var key := night * 10.0 + dim * 1000.0 + (0.5 if pw else 0.0) + (0.25 if lit else 0.0)
 	var mask := _mask()
 	if is_equal_approx(key, _last) and mask == _lamp_mask:
 		return
 	_last = key
 	_lamp_mask = mask
-	var g := LightLogic.panel_brightness(dim, night, pw)
+	var g := LightLogic.panel_brightness(dim, night, lit)
 	var d := LightLogic.display_brightness(dim, night, pw)
 	# post lights are slightly warm at night
 	var gc := Color(g, g * lerpf(1.0, 0.95, night), g * lerpf(1.0, 0.86, night))
@@ -67,7 +68,7 @@ func _process(_dt: float) -> void:
 	for m in _displays:
 		m.albedo_color = Color(d, d, d)
 	if _deck:
-		var e := MaterialFinish.legend_energy(night, dim, pw)
+		var e := MaterialFinish.legend_energy(night, dim, lit)
 		for m in _legends:
 			m.emission_energy_multiplier = e
 			m.emission_enabled = e > 0.001

@@ -19,6 +19,7 @@ const JUMP_M := 500.0  # a larger move between two samples = reset / teleport: s
 var fdm_node: FdmNode
 var buffer: ReplayBuffer
 var channels: ReplayChannels
+var breakers := ReplayBreakers.new()  # recorded on change, beside the frames
 var active := false
 var playing := false
 var speed := 1.0
@@ -29,6 +30,7 @@ var _tick := TickRate.new(TICK_HZ)
 var _frame := {}
 var _live := {}  # FDM fields when replay started (restored on exit)
 var _live_props := {}
+var _live_breakers := -1
 
 
 func _ready() -> void:
@@ -42,6 +44,7 @@ func _ready() -> void:
 func setup(node: FdmNode) -> void:
 	fdm_node = node
 	channels = ReplayChannels.new(node.fdm.def if node and node.fdm else null, node.fdm if node else null)
+	breakers = ReplayBreakers.new(node.fdm.def if node and node.fdm else null)
 	buffer = ReplayBuffer.new(channels.kinds, minutes * 60.0, RATE_HZ)
 	_publish()
 
@@ -66,7 +69,9 @@ func record_tick(dt: float) -> void:
 	var p := Vector3(f.pos_e, f.pos_n, -f.pos_d)
 	if buffer.size() > 0 and buffer.position_at(buffer.end_time()).distance_to(p) > JUMP_M:
 		buffer.clear()
+		breakers.clear()
 	buffer.push(clock, f.pos_e, f.pos_n, -f.pos_d, channels.capture(f))
+	breakers.record(clock, buffer.start_time())
 
 
 func can_replay() -> bool:
@@ -81,6 +86,7 @@ func start_replay(from_seconds_ago := 60.0) -> bool:
 	_live_props = {}
 	for k in channels.keys + ["fdm/position_enu", "fdm/body_rates", "fdm/accel_body"]:
 		_live_props[k] = Props.get_v(k)
+	_live_breakers = breakers.now()
 	active = true
 	playing = true
 	speed = 1.0
@@ -100,6 +106,7 @@ func stop_replay() -> void:
 	for k in _live_props:
 		if _live_props[k] != null:
 			Props.set_v(k, _live_props[k])
+	breakers.apply(_live_breakers)
 	_end(false)
 
 
@@ -111,6 +118,7 @@ func take_control() -> void:
 	var f := fdm_node.fdm
 	channels.apply_state(fr, f)  # position, attitude, recorded velocity, body rates, per-engine rpm
 	channels.apply_props(fr)  # controls/*, switches, instruments
+	breakers.apply(breakers.at(t))
 	channels.apply_resume(fr.ch, f)  # levers, engine temperatures, tanks of every unit, trim, flaps
 	if f.damage.crashed:  # taking over before the crash: aircraft as it was then
 		f.damage.reset()
@@ -118,6 +126,7 @@ func take_control() -> void:
 		for u in f.units:
 			u.engine.failed = false
 	buffer.truncate_after(t)
+	breakers.truncate_after(t)
 	clock = t
 	_next_sample = t + 1.0 / RATE_HZ
 	_end(true)
@@ -182,6 +191,7 @@ func clear() -> void:
 	if active:
 		_end(false)
 	buffer.clear()
+	breakers.clear()
 	_next_sample = clock
 
 
@@ -214,11 +224,13 @@ func _apply_state() -> void:
 	channels.apply_state(_frame, fdm_node.fdm)
 	fdm_node._snap()
 	channels.apply_props(_frame)
+	breakers.apply(breakers.at(t))
 
 
 func _process(_dt: float) -> void:
 	if active and not _frame.is_empty():
 		channels.apply_props(_frame)  # again, after keyboard controls / systems wrote theirs
+		breakers.apply(breakers.at(t))
 
 
 func _publish() -> void:

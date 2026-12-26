@@ -41,7 +41,7 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	_t -= dt
+	_t -= SimRate.real(dt)
 	if _voice_on():
 		SpeechService.status()  # lets the one-time voice probe finish early (about 0.4 s of work)
 	_label.visible = _t > 0.0

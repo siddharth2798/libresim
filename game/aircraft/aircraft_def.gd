@@ -20,6 +20,8 @@ extends RefCounted
 ##   radio_type  how the pilot calls the aircraft on the radio (atc/atc_phraseology.gd)
 ##   atc      {profile: "ga" | "airline", wake: L | M | H | J; airline also telephony, flight_no,
 ##            callsign_style: "airline"} (atc/atc_profile.gd)
+##   radios   {ils: 1 | 2}: the NAV radio of the ILS, which the auto-tune works (avionics/ils_autotune.gd), see ils_radio().
+##            The one whose dial has the glide slope needle; an airliner needs 2 (its PFD, MCDU and autoflight look there first)
 ##   short_name  name on the start-screen chips (name is the full title)
 ##   cameras  chase / wing / tail / orbit view positions (ui/camera_rig.gd), see camera()
 ##   registration  tail number painted at flight start: {source: callsign | fixed, text, baked, texture,
@@ -44,12 +46,13 @@ extends RefCounted
 ##            rain_cl_k, rain_cd_k, rain_n1_k}; absent = the C172's numbers (systems/icing.gd)
 ##   exhausts optional {strength, list: [{pos [x, y, z], dir [x, y, z], radius, kind: jet | piston,
 ##            engine (1-based), length_m, spread}]}: heat shimmer, model frame (world/postfx/heat_shimmer.gd)
+## breakers.json (optional): circuit breakers, their loads and faults (systems/circuit_breakers.gd).
 ## Flight-model numbers (aero, mass, gear, tanks, engines) are in config.json and aero.json.
 
 const ROOT := "res://aircraft/"
 const DEFAULT_ID := "c172"
 const FILES := {
-	"config": "config.json", "aero": "aero.json", "aero_extra": "aero_extra.json", "hull": "hull.json", "checklists": "checklists.json",
+	"config": "config.json", "aero": "aero.json", "aero_extra": "aero_extra.json", "hull": "hull.json", "checklists": "checklists.json", "breakers": "breakers.json",
 	"panel": "panel.json", "exterior": "models/exterior.glb", "interior": "models/interior.glb",
 	"sounds": "sounds/", "preview": "preview.jpg", "planform": "models/planform.json",
 }
@@ -191,6 +194,11 @@ func camera(view: String) -> Array:
 	for v in base[view if view != "orbit" else "orbit_m"]:
 		out.append(v * k)
 	return out
+
+
+## The NAV radio (1 or 2) an ILS is tuned on: aircraft.json "radios" {"ils"}, NAV1 when the aircraft does not say.
+func ils_radio() -> int:
+	return clampi(int(section("radios").get("ils", 1)), 1, 2)
 
 
 func display_name() -> String:

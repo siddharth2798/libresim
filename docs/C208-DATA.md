@@ -76,7 +76,7 @@ Frame: x = 4.45 + (FS - 194.17) × 0.0254 m (aero reference point = 25 % MAC at 
 | Propeller | McCauley 4HFR34C778, 4 blades, 102 in (2.59 m), "initially intended for the Caravan 208EX", 64 kg | TCDS-P |
 | Blade angles | Hartzell HC-B3TN-3AF on the EX: low 8.5 / feather 78.4 / reverse -21 deg at the 42 in station (TCDS-A); McCauley 3GFR34C703 on the 675 shp 208B: 15.6 / 88 / -14 at 30 in (POH p. 2-5). Moved to 0.75 R along the sim's 40 deg twist both give about 9 / 80 / -20: the sim's low pitch, feather and reverse. The C778's own angles were not found. | AFM + estimate |
 | Fuel flow | max cruise 10,000 ft about 65 gal/h = 435 pph at 185 KTAS (AOPA15); 417 pph at 190 KTAS (AOPA17, -140 retrofit); 420 pph at 2,145 ft-lb / 1,600 rpm, 4,500 ft (TNT); 675 shp POH tables run at about 0.63 lb/shp/h | secondary |
-| SFC of the -140, idle fuel flow | not found | - |
+| SFC of the -140, idle fuel flow | not found (searched again for the -114A too) | - |
 
 ## Performance data used by the cards
 
@@ -132,7 +132,11 @@ POH tables are 675 shp, cargo pod, 1,900 rpm. The airframe cards fly them at the
 ## What was tuned, and to what
 
 - **Drag** (`CDo` 0.024 + `CDpod` 0.007): the three POH cruise points at their own torque. Induced drag: the C172 table × AR 7.37 / 9.71; flaps up also × 0.80 (`K_CLEAN`) for the 13.0 : 1 glide, fading back to 1 between 0.15 and 0.24 rad so that the stall warning margin and the spin entry stay right.
-- **Rudder trim** (`controls.rudder_trim` in `config.json`): the wheel holds up to 35 % of the rudder travel. An estimate; no figure is published. Aileron trim is not modelled.
+- **Rudder trim** (`controls.rudder_trim` in `config.json`): the wheel holds up to 35 % of the rudder travel. An estimate; no figure is published.
+- **Aileron trim** (`controls.aileron_trim`): up to 20 % of the aileron travel, an estimate (the tab moves ±15°, its effect is not published). About 40 % of the wheel holds the wings level with one tank 250 kg heavier; half the wheel with the stick free gives about 5 to 6° of bank after 12 s.
+- **Cabin bleed heat** (`controls/cabin_heat`, `fdm/turboprop_bleed.gd`): the 675 shp POH's −65 ft-lb at take-off (5-17) and −80 in climb and cruise (5-18, 5-35) below the torque limit; no EX figure exists. At the flat rating the top of the lever makes it up. Same torque: +5 lb/h (POH +7). ITT +15 K at the same Ng and +450 K at a light-off are estimates; a start with the heat on peaks at 1,114 °C.
+- **Starter cut-out** (`systems.electrical.starter_cutout_ng` 46): the generator control unit drops the starter at 46 % Ng (675 shp POH section 7). A start with the switch held takes the same 21.9 s to LOW IDLE and the same 789 °C peak as one switched off at 52 %.
+- **Idle fuel** (`fuel_idle_kgs`, `fuel_idle_end_ng`): 130 lb/h at LOW IDLE, 140 at HIGH IDLE (77 and 107 before). An estimate between the POH's 90 to 140 lb/h during a start and its 9 min reservoir; the sim's reservoir lasts 9.7 min. The nearest published figure is 114 lb/h for the smaller PT6A-27. The extra ends at 80 % corrected Ng, so climb and cruise flows are unchanged.
 - **Inertial separator** (`bypass_power` 0.94): about 19 ft-lb at the 400 ft-lb check (POH about 25).
 - **Lift**: clean CLmax and the Fowler flap lift per detent: the POH stall table (both CGs, two weights). The full-flap increment (0.98) fades between 12 and 16 deg alpha to 0.64 (`aero.json` CLDf is alpha x flap; `FLAP_FADE_ALPHA`, `FLAP_STALL_K` in `tools/33_c208_fdm_data.py`): a flapped wing stalls at a lower alpha, so its CLmax gain is smaller than its lift gain at the approach alpha (Raymer, *Aircraft Design*, 12.6: dCLmax of slotted / Fowler flaps below the low-alpha dCL; estimate of the amount). Nothing below 12 deg changes (approach, flare, landing cards); the full-flap stall went from 57.6 / 58.0 KCAS (aft / forward CG, -4.0 / -4.9 %) to 59.0 / 60.9 (book 60 / 61). The forward CG still stalls higher, as in the POH (sim +1.9 kt, book +1 kt): the elevator's tail download and the lift's shorter arm to the CG.
 - **Flap drag**: 20 deg by the POH take-off distance to 50 ft, FULL by the POH landing air distance (an L/D near 6 with full flaps); not reduced by ground effect (profile drag).

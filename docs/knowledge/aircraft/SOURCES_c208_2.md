@@ -23,6 +23,16 @@ Adds to SOURCES.md. Read in December 2026. Facts and numbers only; nothing copie
 - The brochure and SD-EX agree on take-off, landing and climb. Their cruise figures differ: 185 KTAS with the pod
   (brochure), 195 KTAS (SD-EX, pod not mentioned).
 
+## Idle fuel flow and trim: where we looked (2026-12-26)
+
+- 675 shp handbook with G1000 (https://caravannation.com/208BG1000POH.pdf): 90 to 140 lb/h during the start (4-36), a reservoir of about 3 min at
+  maximum continuous power or 9 at idle, no stabilised idle flow; trims described on 7-9 and 7-11 without a range.
+- FAA TCDS A37CE Rev 22 (https://paracleteaviation.com/wp-content/uploads/2017/10/Cessna-Caravan-208.pdf): aileron tab ±15°, servo action 50 %.
+- PT6A-27 emissions sheet (https://www.kk.dk/sites/default/files/agenda/f6e71293-3102-444e-8b99-0ceb4f8446b6/24b332fd-d9b1-44fa-a678-dc28a3f6774e-bilag-14.pdf):
+  0.0144 kg/s at taxi and idle. A smaller engine, so support and not a source.
+- A private 208B checklist (https://b.org.za/fly/C208Bproc.pdf): 80 to 110 lb/h in the start, variant not stated; not used.
+- Not opened or not readable: ICAO, FOCA and AEDT engine tables, ACRP 02-54, EPA AP-42, a Caravan maintenance manual, the EX handbook.
+
 ## Tried and not readable
 
 - EX POH (208BPHCUS-01, and 208BPHDUS-01 with TKS): only Scribd uploads that show a title page.

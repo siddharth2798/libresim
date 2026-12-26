@@ -130,7 +130,8 @@ static func _paint(s: Dictionary, short: bool) -> String:
 	var design := LiveryReady.name_of(id, Livery.entry(s.get("livery"), id))
 	if design != "":
 		return design + (", stickers" if _has_stickers(s) else "")
-	var colors := Livery.colors_of(lv, Livery.entry(s.get("livery"), id))
+	var e := Livery.entry(s.get("livery"), id)
+	var colors := Livery.colors_of(lv, e)
 	var n := 0
 	for r in lv.regions:
 		if Livery.to_hex(colors[r.key]) != Livery.to_hex(r.default):
@@ -138,6 +139,8 @@ static func _paint(s: Dictionary, short: bool) -> String:
 	var bits := PackedStringArray()
 	if n > 0:
 		bits.append("%d colour%s" % [n, "" if n == 1 else "s"])
+	if e.has("number"):
+		bits.append("number colour")
 	if _has_stickers(s):
 		bits.append("stickers")
 	return ", ".join(bits)
@@ -152,7 +155,7 @@ static func _paint_custom(s: Dictionary) -> bool:
 	if lv.regions.is_empty() and lv.stickers.is_empty():
 		return false
 	var e := Livery.entry(s.get("livery"), id)
-	return e.has("ready") or not Livery.is_identity(lv, Livery.colors_of(lv, e)) or _has_stickers(s)
+	return e.has("ready") or e.has("number") or not Livery.is_identity(lv, Livery.colors_of(lv, e)) or _has_stickers(s)
 
 
 static func _has_stickers(s: Dictionary) -> bool:

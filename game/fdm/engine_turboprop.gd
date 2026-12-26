@@ -12,12 +12,12 @@ extends Powerplant
 ##   Reverse (controls/reverse_1 past 0.5) raises the power toward rev_power x rated.
 ##   Power-turbine torque at the propeller: gas power / omega_ref * (2 - Np / Np_ref) (free-turbine torque rises as the
 ##   propeller slows), less friction; a fuel-topping governor cuts power above np_limit_rpm (rev_np_rpm in reverse).
-##   ITT = T_amb (itt_b0 + itt_a Ngc^itt_n) + start heat; fuel flow = fuel_k_per_w * gas power + fuel_core_kgs * delta /
-##   sqrt(theta) * Ngc.
+##   ITT = T_amb (itt_b0 + itt_a Ngc^itt_n) + start heat; fuel flow = fuel_k_per_w * gas power + (fuel_core_kgs * Ngc + idle
+##   and heat extras) * delta / sqrt(theta). Separator, cabin bleed heat and idle fuel: fdm/turboprop_bleed.gd (`bleed`).
 ## Config ("type": "turboprop", config.json engines[]): see game/aircraft/c208/config.json _doc.engine.
 ## Failures (oil loss, hot section, governor): fdm/turboprop_faults.gd (`faults`).
 ## Inputs (fdm/fdm_turboprop_props.gd): throttle (power lever 0..1), reverse 0..1, prop_lever 0..1, condition 0 / 1 / 2,
-## starter, starter_motor, ignition, sep_bypass (inertial separator BYPASS), fuel_ok, failed, partial.
+## starter, starter_motor, ignition, sep_bypass (inertial separator BYPASS), cabin_heat, fuel_ok, failed, partial.
 
 const P0 := 101325.0
 const T0 := 288.15
@@ -54,8 +54,7 @@ var rev_power: float
 var np_limit_rpm: float
 var rev_np_rpm: float
 var oil_press_max: float
-var bypass_power: float
-var bypass_itt_k: float
+var bleed: TurbopropBleed
 
 # pilot inputs
 var prop_lever := 1.0  # 0 FEATHER, 0.1 MIN 1,600 rpm, 1 MAX 1,900 rpm
@@ -65,6 +64,7 @@ var starter_motor := false
 var starter_volts := TurbopropStart.STARTER_VOLTS  # bus volts while cranking
 var ignition := false
 var sep_bypass := false
+var cabin_heat := false
 # state
 var prop: PropellerGoverned:  # set and owned by PowerUnit; weak, as it holds this engine (a cycle would free neither)
 	get:
@@ -142,12 +142,11 @@ func _init(cfg: Dictionary) -> void:
 	np_limit_rpm = cfg.get("np_limit_rpm", 1950.0)
 	rev_np_rpm = cfg.get("rev_np_rpm", 1825.0)
 	oil_press_max = cfg.get("oil_press_pa", 6.2e5)
-	bypass_power = cfg.get("bypass_power", 0.97)
-	bypass_itt_k = cfg.get("bypass_itt_k", 10.0)
+	bleed = TurbopropBleed.new(cfg, rated_w, rpm_ref, ng_low_idle)
 
 
 func extra_state_keys() -> Array:
-	return ["prop_lever", "condition", "reverse", "starter_motor", "ignition", "sep_bypass", "ng", "itt_k", "gas_w",
+	return ["prop_lever", "condition", "reverse", "starter_motor", "ignition", "sep_bypass", "cabin_heat", "ng", "itt_k", "gas_w",
 		"igniters", "hot_start", "_start_heat", "_wet_s", "prop_blade_deg", "prop_rpm_prev", "prop_rpm_dot", "fault_starved_s",
 		"fault_seized"]
 
@@ -166,12 +165,13 @@ func idle_ng() -> float:
 
 
 ## Ng the fuel control aims for (running engine), from the levers, at delta = p / p0, theta = T / T0.
-func ng_command(delta: float, theta: float) -> float:
+func ng_command(delta: float, theta: float, airspeed := 0.0) -> float:
 	var sq := sqrt(theta)
 	var idle := idle_ng()
 	var g_idle := _g(idle / sq)
-	var scale := power_scale * (lerpf(1.0, bypass_power, TurbopropStart.separator_makeup(throttle)) if sep_bypass else 1.0)
-	var g_top := minf(_g(ng_max / sq), rated_w / maxf(thermo_w * delta * sq * maxf(scale, 0.05), 1.0))
+	var makeup := TurbopropStart.separator_makeup(throttle)
+	var scale := power_scale * (lerpf(1.0, bleed.sep_power, makeup) if sep_bypass else 1.0)
+	var g_top := minf(_g(ng_max / sq), (rated_w + bleed.heat_makeup(cabin_heat, airspeed) * makeup) / maxf(thermo_w * delta * sq * maxf(scale, 0.05), 1.0))
 	var p := lerpf(g_idle, g_top, clampf(throttle, 0.0, 1.0))
 	if reverse > 0.5:
 		p = maxf(p, lerpf(g_idle, rev_power * g_top, (reverse - 0.5) / 0.5))
@@ -190,7 +190,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 		running = true  # light-off
 		hot_start = false
 		var cold_ng := 0.0 if TurbopropStart.airstart_ok(airspeed) else maxf(ng_fuel_ok - ng, 0.0)  # ram air cools an air start
-		_start_heat = start_heat_k * (TurbopropStart.weak_heat(starter_volts) if starter else 1.0) + hot_k_per_ng * cold_ng + wet_k_per_s * _wet_s
+		_start_heat = start_heat_k * (TurbopropStart.weak_heat(starter_volts) if starter else 1.0) + hot_k_per_ng * cold_ng + wet_k_per_s * _wet_s + bleed.start_k(cabin_heat)
 		_wet_s = 0.0
 	if not running and fuel_on and ng > 0.04:
 		_wet_s += dt  # the fuel control sprays fuel in, nothing lights it
@@ -200,7 +200,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	var ngc := ng / sq
 	gas_w = 0.0
 	if running:
-		gas_w = thermo_w * delta * sq * _g(ngc) * power_scale * (bypass_power if sep_bypass else 1.0) * faults.power_factor()
+		gas_w = bleed.net(thermo_w * delta * sq * _g(ngc) * power_scale, sep_bypass, cabin_heat, airspeed) * faults.power_factor()
 		if partial:
 			gas_w *= 0.55
 		if reverse > 0.5:  # the reverse governor holds Np at or under its limit (1,825 rpm, PT6A-140 TCDS): power is gone at it
@@ -210,7 +210,7 @@ func update(dt: float, rpm: float, p_amb: float, t_amb: float, airspeed: float) 
 	var nr := clampf(rpm / rpm_ref, 0.0, 2.0)
 	torque = gas_w / (rpm_ref * TAU / 60.0) * (2.0 - nr) - PT_FRICTION_NM * nr
 	power_w = torque * rpm * TAU / 60.0
-	fuel_flow_kgs = (fuel_k_per_w * gas_w + fuel_core_kgs * delta / sq * ngc) * (0.55 if partial else 1.0) if running else 0.0
+	fuel_flow_kgs = (fuel_k_per_w * gas_w + (fuel_core_kgs * ngc + bleed.extra_fuel(ngc, gas_w, cabin_heat)) * delta / sq) * (0.55 if partial else 1.0) if running else 0.0
 	_temps(dt, t_amb, ngc)
 	faults.update(dt, running, oil_press_pa, gas_w / rated_w)
 	map_pa = p_amb
@@ -220,7 +220,7 @@ func _spool(dt: float, delta: float, theta: float, cranking: bool, airspeed: flo
 	var target := 0.0
 	var tau := rundown_tau
 	if running:
-		var cmd := ng_command(delta, theta)
+		var cmd := ng_command(delta, theta, airspeed)
 		if ng < ng_self:
 			var ram := not cranking and TurbopropStart.airstart_ok(airspeed)
 			target = idle_ng() if cranking or ram else ng - 0.02
@@ -241,7 +241,7 @@ func _spool(dt: float, delta: float, theta: float, cranking: bool, airspeed: flo
 func _temps(dt: float, t_amb: float, ngc: float) -> void:
 	var ss := t_amb
 	if running:
-		ss = t_amb * (itt_b0 + itt_a * pow(maxf(ngc, 0.0), itt_n)) + _start_heat + egt_add_k + (bypass_itt_k if sep_bypass else 0.0) \
+		ss = t_amb * (itt_b0 + itt_a * pow(maxf(ngc, 0.0), itt_n)) + _start_heat + egt_add_k + bleed.itt_k(sep_bypass, cabin_heat) \
 			+ faults.itt_add_k()
 		_start_heat = maxf(_start_heat * (1.0 - dt / 5.0), 0.0)
 	itt_k = lerpf(itt_k, ss, clampf(dt / (itt_tau if ss > itt_k else 4.0 * itt_tau), 0.0, 1.0))
@@ -290,9 +290,9 @@ func snap(p_amb: float, t_amb: float, airspeed: float) -> void:
 	if not running:
 		return
 	var theta := t_amb / T0
-	ng = ng_command(p_amb / P0, theta)
+	ng = ng_command(p_amb / P0, theta, airspeed)
 	var ngc := ng / sqrt(theta)
-	gas_w = thermo_w * p_amb / P0 * sqrt(theta) * _g(ngc) * power_scale * (bypass_power if sep_bypass else 1.0)
+	gas_w = bleed.net(thermo_w * p_amb / P0 * sqrt(theta) * _g(ngc) * power_scale, sep_bypass, cabin_heat, airspeed)
 	itt_k = t_amb * (itt_b0 + itt_a * pow(ngc, itt_n)) + egt_add_k
 	_start_heat = 0.0
 	if prop != null:

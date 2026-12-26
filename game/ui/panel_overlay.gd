@@ -1,7 +1,7 @@
 extends Control
 ## 2D instrument panel for outside views, built from pieces (AtlasTexture regions) of the live panel SubViewport, in switchable
-## layouts. Tab / Shift+Tab cycle them: Full (whole panel along the bottom), Split (six-pack bottom-left, tach + engine strip on the
-## right edge), Compact (small six-pack bottom-left), Minimal (top row ASI, AI, ALT small, top-right), Custom (the player's own,
+## layouts. Tab / Shift+Tab cycle them: Full (the whole panel, in the bottom corners so the
+## middle stays clear), Split (the main instruments in the two bottom corners, and the mini-map), Compact (small six-pack bottom-left), Minimal (top row ASI, AI, ALT small, top-right), Custom (the player's own,
 ## from Options > Screen layout, ui/screen_layout.gd), Off.
 ## Hidden in the cockpit view (the 3D panel is used). Clicks are forwarded to the SubViewport, so knobs and switches work in every
 ## layout. The choice is saved by name. A piece whose items are ["minimap"] is the round mini-map (ui/mini_map.gd) drawn from the
@@ -57,7 +57,8 @@ func _region(names: Array) -> Rect2:
 
 
 ## Where each piece of the current layout goes on a vs screen: [[items], Rect2 px]. Presets come from the
-## aircraft's panel.json "overlay" (layout name -> [{items, anchor, height}]), Custom from ScreenLayout.
+## aircraft's panel.json "overlay" (layout name -> [{items, anchor, height, lift}], lift = raised by that fraction of
+## the screen height, to stack a piece on another), Custom from ScreenLayout.
 func placements(vs: Vector2) -> Array:
 	var def := AircraftDef.current()
 	var out := []
@@ -74,7 +75,8 @@ func placements(vs: Vector2) -> Array:
 		if w > vs.x:
 			w = vs.x
 			h = w / asp
-		out.append([piece.items, Rect2(ScreenLayout.anchor_pos(piece.anchor, w, h, vs), Vector2(w, h))])
+		var lift := Vector2(0.0, vs.y * float(piece.get("lift", 0.0)))
+		out.append([piece.items, Rect2(ScreenLayout.anchor_pos(piece.anchor, w, h, vs) - lift, Vector2(w, h))])
 	return out
 
 

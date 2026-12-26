@@ -291,6 +291,7 @@ func _process(dt: float) -> void:
 	if not visible or tiles == null:
 		return
 	clear_top()
+	dt = SimRate.real(dt)  # the map eases, glides and shows its messages in the player's time
 	view.size = size
 	tiles.process()
 	view.step(dt)

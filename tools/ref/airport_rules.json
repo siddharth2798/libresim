@@ -1,0 +1,77 @@
+{
+ "_doc": "The rules for every aerodrome in India as data, read by tools/airport_rules.py. What each figure means, its source and its limits: docs/knowledge/airports/india_all_aerodromes.md (the section numbers below). null = no published figure was found: write 'not found', never a guess.",
+ "topics": {
+  "heights": "Permitted height of buildings, masts, trees and hills: obstacle surfaces, Schedule I and II, NOC and zoning map (section 3)",
+  "strip_resa": "Runway strip, graded part and runway end safety area: as published for this aerodrome, else by code (section 4)",
+  "objects": "What stands on the strip, RESA, approach and beside taxiways: only frangible things that must be there (section 4)",
+  "boundary": "Perimeter wall or fence, gates, patrol road, perimeter lights, watch posts (section 5)",
+  "equipment": "Wind indicator, beacon, navaids and their huts, met sensors, tower, power (section 6)",
+  "lights_markings": "Runway, approach and taxiway lights, PAPI, paint, signs, night use (section 6)",
+  "rff": "Fire category, vehicles, agents, station; extinguisher at a helipad (section 7)",
+  "surroundings": "Within 10 km: no slaughter or rubbish sites; misleading lights; roads and railways near the wall (section 8)"
+ },
+ "status": {
+  "built": "the sim draws or applies it from the source named in the note",
+  "partial": "some of it; the note says what is missing",
+  "estimate": "drawn, but from judgement or imagery; the note says so",
+  "gap": "the rule asks for it and the sim does not have it",
+  "not_found": "no official figure was found; the note says where it was looked for",
+  "not_applicable": "the rule does not reach this aerodrome; the note says why"
+ },
+ "classes": {
+  "licensed": {
+   "is": "licensed by DGCA for public use (AIP AD 1.5) or private use",
+   "boundary": {"kind": "wall_fence", "wall_m": 2.438, "top_m": 0.457, "patrol_road": true, "lights": true, "source": "Aircraft (Security) Rules 2023, r 17-18"},
+   "surfaces": true, "noc_radius_m": 20000, "rff": "aip"
+  },
+  "published": {
+   "is": "has an AIP AD 2 page but no licence in AD 1.5 and no military operator named: hold it to the licensed rules and say the licence is not listed",
+   "boundary": {"kind": "wall_fence", "wall_m": 2.438, "top_m": 0.457, "patrol_road": true, "lights": true, "source": "Aircraft (Security) Rules 2023, r 17-18"},
+   "surfaces": true, "noc_radius_m": 20000, "rff": "aip"
+  },
+  "defence": {
+   "is": "run by the Air Force, Navy, Army or Coast Guard, with or without a civil enclave (AIP AD 1.3, AD 1.4)",
+   "boundary": {"kind": "wall_fence", "wall_m": null, "top_m": null, "patrol_road": null, "lights": null, "source": "not found: the services publish no wall specification; r 17 for the civil enclave"},
+   "surfaces": true, "noc_radius_m": 20000, "rff": "aip"
+  },
+  "unlicensed": {
+   "is": "a strip with no DGCA licence and no AIP page: state, private, flying club, gliding or disused",
+   "boundary": {"kind": "fence", "wall_m": null, "top_m": null, "patrol_road": null, "lights": null, "source": "DGCA CAR Sec 4 Ser B Pt VI para 4.1: a fence or other suitable barrier against animals (secondary text); r 17 names every aerodrome operator"},
+   "surfaces": true, "noc_radius_m": null, "rff": "by_length"
+  },
+  "heliport": {
+   "is": "a heliport or helipad, on the ground or on a roof",
+   "boundary": {"kind": "cordon", "wall_m": null, "top_m": null, "patrol_road": null, "lights": null, "source": "DGCA CAR Sec 4 Ser B Pt II and Pt V: cordon or fence against people, vehicles and stray animals"},
+   "surfaces": false, "noc_radius_m": null, "rff": "helipad"
+  },
+  "water": {
+   "is": "a water aerodrome (seaplanes)",
+   "boundary": {"kind": null, "wall_m": null, "top_m": null, "patrol_road": null, "lights": null, "source": "not found: the DGCA requirement of June 2018 was not obtained"},
+   "surfaces": null, "noc_radius_m": null, "rff": null
+  }
+ },
+ "watch_tower": {"platform_m": 2.44, "cabin_min_m": 2.10, "source": "BCAS July 2002, quoted in CAG Report 13 of 2019, para 1.2.4.1"},
+ "patrol_road": {"width_m": 3.75, "side": "inside", "source": "AAI pre-feasibility report, Ayodhya: one project, not a rule"},
+ "rff": {
+  "source": "AIP AD 1.2, Tables 1, 3 and 5 (AIRAC 29-10-2026)",
+  "keys": ["aeroplane length below (m)", "fuselage width up to (m)", "fire vehicles", "water for foam B (l)", "foam B discharge (l/min)", "dry powder (kg)"],
+  "categories": {
+   "1": [9, 2, 1, 230, 230, 45],
+   "2": [12, 2, 1, 670, 550, 90],
+   "3": [18, 3, 1, 1200, 900, 135],
+   "4": [24, 4, 1, 2400, 1800, 135],
+   "5": [28, 4, 1, 5400, 3000, 180],
+   "6": [39, 5, 2, 7900, 4000, 225],
+   "7": [49, 5, 2, 12100, 5300, 225],
+   "8": [61, 7, 3, 18200, 7200, 450],
+   "9": [76, 7, 4, 24300, 9000, 450],
+   "10": [90, 8, 4, 32300, 11200, 450]
+  }
+ },
+ "helipad": {
+  "source": "DGCA CAR Sec 4 Ser B Pt II (2005) and Pt V (2011)",
+  "tlof_in_undercarriage": 2.0, "fato_in_overall_length": 1.5, "safety_area_m": 10.0, "safety_area_object_max_m": 1.0,
+  "approach_slope": 0.08, "approach_divergence": 0.10, "approach_length_m": 245.0,
+  "h_height_m": 3.0, "h_width_m": 1.8, "h_stroke_m": 0.4, "low_hover_clear_m": 30.0, "extinguisher_kg": 12.0
+ }
+}

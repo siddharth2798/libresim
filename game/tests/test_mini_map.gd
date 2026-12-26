@@ -58,7 +58,7 @@ func test_c172_split_layout_shows_the_minimap_not_the_radio_stack() -> String:
 		return "the Split layout still shows the radio stack"
 	if not "minimap" in items:
 		return "the Split layout should show the round mini-map"
-	if not "radios" in raw.overlay.Full[0].items:
+	if not raw.overlay.Full.any(func(p): return "radios" in p.items):
 		return "the Full layout keeps the radio stack"
 	return ""
 

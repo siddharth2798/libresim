@@ -118,6 +118,7 @@ static func apply(root: Node, d: Dictionary) -> String:
 			Session.setup[k] = 0.0
 	Props.set_v("failures/event", "")
 	Props.set_v("controls/starter", false)
+	SimRate.stop()  # a loaded flight goes on at normal speed
 	for k in ["ops/stand", "ops/taxi_route"]:
 		Props.set_v(k, "")
 	var ops := root.get_node_or_null("GroundOps")

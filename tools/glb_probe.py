@@ -2,7 +2,8 @@
 
 Used to place exterior lights (game/aircraft/<id>/aircraft.json "lights") on the model. The glb is
 FlightGear's model frame exported Y-up (glTF X = FG x, Y = FG z, Z = -FG y) with its origin at
-model.origin_m (else config.json metrics.vrp_m): structural = (X, -Z, Y) + origin.
+model.origin_m (else config.json metrics.vrp_m), turned model.pitch_deg nose-up about it:
+structural = turn * (X, -Z, Y) + origin.
 
   tools/.venv/bin/python tools/glb_probe.py c172 nodes             # per-node bounds
   tools/.venv/bin/python tools/glb_probe.py a320 materials         # per-material bounds
@@ -30,6 +31,13 @@ def _origin(ac):
     if o is None:
         o = json.load(open(os.path.join(ROOT, ac, "config.json")))["metrics"]["vrp_m"]
     return np.array(o, float)
+
+
+def _turn(ac):
+    """3 x 3 turn of the drawing onto the airframe (aircraft.json model.pitch_deg, + = nose up)."""
+    m = json.load(open(os.path.join(ROOT, ac, "aircraft.json"))).get("model", {})
+    c, s = np.cos(np.radians(m.get("pitch_deg", 0.0))), np.sin(np.radians(m.get("pitch_deg", 0.0)))
+    return np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
 
 
 def _accessor(j, binb, i):
@@ -62,7 +70,7 @@ def load(ac):
     jl = struct.unpack("<I", b[12:16])[0]
     j = json.loads(b[20:20 + jl])
     binb = b[20 + jl + 8:]
-    org = _origin(ac)
+    org, turn = _origin(ac), _turn(ac)
     out = []
     parent = {}
     for i, n in enumerate(j["nodes"]):
@@ -83,7 +91,7 @@ def load(ac):
         for p in j["meshes"][n["mesh"]]["primitives"]:
             v = _accessor(j, binb, p["attributes"]["POSITION"])
             v = (np.c_[v, np.ones(len(v))] @ w.T)[:, :3]
-            s = np.c_[v[:, 0], -v[:, 2], v[:, 1]] + org
+            s = np.c_[v[:, 0], -v[:, 2], v[:, 1]] @ turn.T + org
             mat = j["materials"][p["material"]].get("name", "?") if "material" in p else "?"
             idx = _accessor(j, binb, p["indices"]).astype(int).reshape(-1, 3) if "indices" in p else np.arange(len(s)).reshape(-1, 3)
             out.append((n.get("name", "?"), mat, s, idx))

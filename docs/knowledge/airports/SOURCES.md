@@ -30,6 +30,8 @@ Not retrieved: ICAO Annex 10 Volume I (ILS critical and sensitive areas, DME/VOR
 | CAR draft | DGCA draft amendment, CAR Section 4 Series B Part I (Aerodrome Design and Operations), 6 Oct 2025 (secondary host) | https://avantiscdnprodstorage.blob.core.windows.net/legalupdatedocs/47640/DGCA-issued-a-Draft-amendment-in-CAR-Section-4-Series-B-Part-I-Aerodrome-Design---Operations-October062025.pdf |
 | Bombay HC 2022 | Bombay High Court order, 29 Jul 2022, obstacles around CSMIA (PIL on obstructions) | https://www.livelaw.in/pdf_upload/bombay-hc-mumbai-airport-428883.pdf |
 | Case law (secondary) | Indian Kanoon and SCC Online summaries of obstruction-removal rulings | https://indiankanoon.org/doc/91030059/ ; https://www.scconline.com/blog/?p=380081 ; https://www.scconline.com/blog/post/2025/06/19/aircraft-building-obstruction-removal-aviation-safety-rules/ |
+| ASR2023, AR1937, CAR-II, CAR-V, CCZM, CAG2019, MOCA2011, AAIB reports and more | Aircraft (Security) Rules 2023 (perimeter wall), Aircraft Rules 1937, DGCA helipad requirements, AAI zoning map guidelines, CAG on airport security, accident reports | listed with links in india_all_aerodromes.md, "Sources used" |
+| eAIP, all aerodromes | AIP GEN 1.7 (no differences from Annex 14), AD 1.1 to 1.5 and the 133 AD 2 pages, AIRAC 29-10-2026; extract `tools/ref/aerodromes_india.json` by `tools/aip_india.py` | same eAIP archive |
 
 Not retrieved: the full text of DGCA CAR Section 4 Series B Part I (in force) — the topic files use Annex 14, which
 the CAR adopts, and say so; Ministry of Defence building restrictions around military aerodromes (Leh, INS Garuda,
@@ -43,6 +45,7 @@ square): not read.
 | FAA AIM | FAA Aeronautical Information Manual, Chapter 2 Section 1 (airport lighting) | https://www.faa.gov/air_traffic/publications/atpubs/aim_html/chap2_section_1.html |
 | SKYbrary 3090 | ICAO Annex 14 visual aids summary hosted by SKYbrary | https://skybrary.aero/sites/default/files/bookshelf/3090.pdf |
 | Wikipedia | Aerodrome beacon (only for the FAA civil/military beacon colour convention) | https://en.wikipedia.org/wiki/Aerodrome_beacon |
+| Wall pictures | Google Street View and other pictures of 17 airports' boundary walls (dated, except Mopa's), looked at on 2026-12-26 (facts only, nothing stored) | each address and date in tools/ref/airport_wall_looks.json |
 
 ## The sim's own data (what the audit compared against the sources)
 
