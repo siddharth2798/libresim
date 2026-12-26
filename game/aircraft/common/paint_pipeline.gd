@@ -39,13 +39,17 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 	var lv := Livery.of(def)
 	var section := def.section("registration")
 	var colors := Livery.colors_of(lv, stored)
-	var steps_all := [] if RegistrationPaint.is_baked(section, text) else RegistrationPaint.plan(section, text)
+	var ink: Variant = Livery.number_of(stored)
+	var steps_all := RegistrationPaint.plan(section, text)
+	for st in steps_all:
+		st["ink"] = ink
+	var baked := RegistrationPaint.is_baked(section, text) and ink == null
 	var rels := []  # atlases in a stable order: the livery's, then any only the registration paints on
 	var ids := {}  # rel -> livery atlas id
 	for id in lv.atlases:
 		rels.append(lv.atlases[id])
 		ids[lv.atlases[id]] = id
-	for st in steps_all:
+	for st in ([] if baked else steps_all):
 		if st.texture != "" and not rels.has(st.texture):
 			rels.append(st.texture)
 	var placed := LiveryStickers.placed(lv, stored)
@@ -55,6 +59,8 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 		var changed := id != "" and not Livery.is_identity(lv, on)
 		var layers := LiveryArt.layers(def, lv, stored, id) if id != "" else []
 		var steps := steps_all.filter(func(s): return s.texture == rel)
+		if baked and not changed and layers.is_empty():
+			steps = []  # the atlas carries this number; on other paint its old box would show
 		var mine := placed.filter(func(s): return s.atlas == id)
 		if not changed and steps.is_empty() and mine.is_empty() and layers.is_empty():
 			continue
@@ -66,6 +72,8 @@ static func plan(def: AircraftDef, text: String, stored: Variant) -> Array:
 			lkey = Livery.cache_key(def.id, on, sticker_key)
 		if not layers.is_empty():
 			lkey = Livery.cache_key(def.id, on, sticker_key) + "|art:" + LiveryArt.key(layers)
+		if not steps.is_empty() and ink != null:
+			lkey += "|number:" + Livery.to_hex(ink)
 		out.append({"rel": rel, "path": def.dir + "/" + rel, "atlas": id, "steps": steps, "colors": on,
 			"stickers": mine, "livery": changed or not layers.is_empty(), "layers": layers,
 			"key": cache_key(def.id, text if not steps.is_empty() else "", rel, lkey)})
@@ -161,7 +169,7 @@ static func build(host: Node, def: AircraftDef, a: Dictionary, text: String, gly
 		if img == null:
 			return null
 	if drawn:
-		RegistrationPaint.stamp_steps(img, a.steps, glyphs, wiped, a.livery)
+		RegistrationPaint.stamp_steps(img, a.steps, glyphs, wiped)
 	var tex: Texture2D
 	if hd.is_empty():
 		img.generate_mipmaps()

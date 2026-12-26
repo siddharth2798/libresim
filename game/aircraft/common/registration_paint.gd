@@ -20,7 +20,6 @@ extends RefCounted
 
 const FONT_PX := 200
 const ABORTED := &"registration_aborted"  # host meta: it left the tree during a glyph render
-const CONTRAST := 0.5  # least difference in luminance between the number and the paint
 const SHEAR := 0.22  # synthetic italic (x += SHEAR * y) when the font has no italic of its own
 
 static var _cache := {}  # "<aircraft id>|<TEXT>[|<atlas>]" -> ImageTexture (registration only; PaintPipeline has its own cache)
@@ -109,10 +108,7 @@ static func erase(img: Image, r: Rect2i, axis := "y") -> void:
 static func stamp(img: Image, glyphs: Image, rect: Rect2i, color: Color) -> void:
 	var g := glyphs.duplicate() as Image
 	g.resize(rect.size.x, rect.size.y, Image.INTERPOLATE_LANCZOS)
-	for y in g.get_height():
-		for x in g.get_width():
-			g.set_pixel(x, y, Color(color.r, color.g, color.b, g.get_pixel(x, y).a))
-	img.blend_rect(g, Rect2i(Vector2i.ZERO, g.get_size()), rect.position)
+	img.blend_rect(RegistrationInk.tinted(g, color), Rect2i(Vector2i.ZERO, g.get_size()), rect.position)
 
 
 ## `atlas`: the target's own atlas when it is not the section's ("" = the section's).
@@ -177,28 +173,15 @@ static func glyph_set(host: Node, text: String, steps: Array, glyphs: Dictionary
 
 ## The registration on an image: every old number wiped first, then every new one stamped (the wipe reads the rows and columns
 ## around the number, so whatever was painted on the image before, such as the livery, carries through). No mipmaps here.
-## `wiped`: the old numbers are gone already (art over the region wiped them). `painted`: the pilot chose the colours, so the
-## number changes to white or dark where its own colour would not be read.
-static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary, wiped := false, painted := false) -> void:
+## `wiped`: the old numbers are gone already (art over the region wiped them). The number may change to white
+## or dark and get an outline to be read on the paint (RegistrationInk). A step's "ink" is the pilot's own colour.
+static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary, wiped := false) -> void:
 	for s in steps:
 		if not wiped:
 			erase(img, s.erase, s.erase_axis)
 	for s in steps:
 		var g := turned(glyphs[s.italic], int(s.get("rotate", 0)))
-		var where := fit(s.box, s.align, g.get_size())
-		stamp(img, g, where, readable(img, where, s.color) if painted else s.color)
-
-
-## `color` when it stands out from the paint under the number, else white on dark paint and near-black on light paint.
-static func readable(img: Image, r: Rect2i, color: Color) -> Color:
-	var sum := 0.0
-	for i in 32:
-		var p := r.position + Vector2i(r.size.x * (i % 8) / 8, r.size.y * (i / 8) / 4)
-		sum += LiveryRecolor.luma(img.get_pixelv(p.clamp(Vector2i.ZERO, img.get_size() - Vector2i.ONE)))
-	var under := sum / 32.0
-	if absf(under - LiveryRecolor.luma(color)) >= CONTRAST:
-		return color
-	return Color(0.96, 0.96, 0.96) if under < 0.55 else Color(0.08, 0.1, 0.14)
+		RegistrationInk.draw(img, g, fit(s.box, s.align, g.get_size()), s.color, s.get("ink"))
 
 
 ## White text on transparent, cropped to the glyphs, drawn once with the engine's default font
