@@ -1,0 +1,236 @@
+{
+ "icao": "VOKU",
+ "iata": "KJB",
+ "name": "Uyyalawada Narasimha Reddy Airport (Kurnool, Orvakal)",
+ "city": "Kurnool (Orvakal)",
+ "state": "Andhra Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "APADCL (state airports company)",
+  "airlines_note": "IndiGo to Bengaluru, Vijayawada, Visakhapatnam (Wikipedia, read 2026-12-26).",
+  "note": "Commercial flights since 28 March 2021; a flying school also trains here."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2019,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "rectangular hall with a long curved canopy over the front",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat roof with a deep rounded-edge canopy",
+   "roof_colour_hex": "#b9b4a8",
+   "roof_colour": "champagne-grey panels",
+   "roof_material": "metal composite panel",
+   "facade_colour_hex": "#cfc3ac",
+   "facade_colour": "beige stone-look piers with green-grey glass",
+   "facade_material": "clad columns and glazing",
+   "glass_hex": "#6c8076",
+   "glass_share": 0.6,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "deep canopy on square beige piers",
+   "notable": [],
+   "model": {
+    "eaves_m": 6.5,
+    "roof_top_m": 8.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "one front photo at completion: piers about three person-heights"
+   },
+   "confidence": {
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "five-floor control building (chief minister's speech, reported)",
+  "note": ""
+ },
+ "field": {
+  "hangars": "flying-school sheds not seen",
+  "notable": "apron for four turboprops",
+  "surroundings": "rocky scrub and fields along NH40; the Orvakal quartz rock formations are close; an industrial node is being developed"
+ },
+ "look": {
+  "summary": "Kurnool is a dense town of white and cream two to four storey flat-roofed concrete buildings; villages around mix stone-walled and brick houses with stone-slab or concrete flat roofs, tile, sheet and some thatch.",
+  "fits_existing": null,
+  "fits_reason": "No existing look has flat roofs on pale stone and white concrete at this share; deccan is dark and pitched, pune cream and brick city flats.",
+  "proposed_id": "slabstone",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#e7e3d8",
+    "what": "white paint"
+   },
+   {
+    "share": 0.24,
+    "hex": "#ddcfae",
+    "what": "cream and beige paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#9a9488",
+    "what": "bare stone"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c99a8c",
+    "what": "pink"
+   },
+   {
+    "share": 0.1,
+    "hex": "#97b4c2",
+    "what": "pale blue"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.7,
+   "pitched": {
+    "tile": 0.3,
+    "metal": 0.5,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and single slope",
+   "colours": [
+    {
+     "hex": "#aca89e",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#8c897f",
+     "what": "stone slab"
+    },
+    {
+     "hex": "#9aa2a8",
+     "what": "sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "parapets, stair-head rooms, stone compound walls"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "estimates from 3 photos (two views over Kurnool, one of its outskirts from a hill) and the 2011 census table for Kurnool district (light sloping roofs 48 %, flat 44 %, tile/stone 9 %; 17 % unmortared stone walls); flat share raised for building since 2011"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Orvakal Rock Garden",
+   "lat": 15.6918,
+   "lon": 78.1518,
+   "height_m": null,
+   "what": "pale quartzite rock outcrops with pools beside NH40",
+   "source": "https://www.openstreetmap.org/node/4523827122"
+  },
+  {
+   "name": "Jagannatha Gattu",
+   "lat": 15.7643,
+   "lon": 78.0336,
+   "height_m": null,
+   "what": "hill with a large Hanuman statue and temples above the Kurnool road",
+   "source": "https://www.openstreetmap.org/node/5853421640"
+  },
+  {
+   "name": "Konda Reddy Fort",
+   "lat": 15.8338,
+   "lon": 78.0487,
+   "height_m": null,
+   "what": "fort bastion in the middle of Kurnool",
+   "source": "https://www.openstreetmap.org/way/617360757"
+  }
+ ],
+ "ground": {
+  "land": "red and black soils, dry scrub and crops, bare rock patches",
+  "trees": "sparse, neem and acacia-like",
+  "water": "Tungabhadra river at Kurnool, rock pools"
+ },
+ "flying": {
+  "terrain": "plateau near 340 m with low rocky hills",
+  "known_for": "hot, dry; training circuits",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kurnool_Airport",
+   "title": "Kurnool Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1707534",
+   "title": "PIB: flights begin (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kurnool_Airport.jpg",
+   "title": "Photo of the terminal (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/ap12.pdf",
+   "title": "BMTPC Vulnerability Atlas, Kurnool district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:KurnoolSkyLine.jpeg",
+   "title": "Views of Kurnool (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://vivekanandacollegekolkata.ac.in/uploads/1776076368_Rural_Housetypes_India_Geography_compressed.pdf",
+   "title": "Rural house types of India: flat stone houses in Kurnool (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area and heights",
+  "control tower height and look",
+  "village photos",
+  "published building height limit"
+ ]
+}

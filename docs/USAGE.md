@@ -188,6 +188,7 @@ Scripts you run only when you need them:
 | Script | Use |
 |---|---|
 | `07_preview.py 1` | Preview image of a terrain level. Add `x0 y0 x1 y1` to zoom in, or use `quicklook` for a mosaic |
+| `india_research.py` | Checks and lists the research on airports to add (`docs/research/india`): `--status`, `--check`, `--render` |
 | `18_compare_fdm.py` | Flies 11 manoeuvres in libresim and in JSBSim and plots both ([FDM-VS-FLIGHTGEAR.md](FDM-VS-FLIGHTGEAR.md)) |
 | `26_terrain_textures.py` | Rebuilds the ground textures, which are in git |
 | `30_planform.py c172 a320` | Aircraft ground-shadow shapes |
@@ -221,6 +222,8 @@ Things to know when changing the pipeline:
 - **Jet bridges.** After changing them, check with `godot --headless --audio-driver Dummy --path game res://tests/debug_jetway_audit.tscn`.
 
 ### Adding a region
+
+Adding an Indian state or union territory, from research to a published pack: follow [ADDING-A-STATE.md](ADDING-A-STATE.md). Its first note says which parts are not on main yet. This section explains the build parts.
 
 A region is one file, `tools/regions/<id>.json`. The keys are documented at the top of `tools/region_defs.py`.
 

@@ -1,0 +1,246 @@
+{
+ "icao": "VADU",
+ "iata": "DIU",
+ "name": "Diu Airport",
+ "city": "Diu",
+ "state": "Dadra and Nagar Haveli and Daman and Diu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air (Mumbai, Keshod), IndiGo (Ahmedabad, Navi Mumbai, Surat) and Star Air (Ahmedabad, Goa Mopa) listed on Wikipedia as read 2026-12-26; not checked with the airlines.",
+  "note": "The ministry has spoken of a new terminal and a longer runway; nothing built found."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small rectangular block on a concrete forecourt",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Flat roof with a red edge, tanks and antennas above",
+   "roof_colour_hex": "#b0aaa0",
+   "roof_colour": "concrete grey",
+   "roof_material": null,
+   "facade_colour_hex": "#ece9e2",
+   "facade_colour": "white with red pilasters and roof band",
+   "facade_material": "painted plaster",
+   "glass_hex": "#26292e",
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "small blue-green sheet porch over the departure door",
+   "notable": [
+    "about 100 passengers each in arrivals and departures",
+    "blue name board on the roof",
+    "flag mast in front"
+   ],
+   "model": {
+    "eaves_m": 4.0,
+    "roof_top_m": 4.8,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: one storey judged from one photo with people and a jeep"
+   },
+   "confidence": {
+    "storeys": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "No photo or figure found."
+ },
+ "field": {
+  "hangars": "None found.",
+  "notable": "Single runway 05/23, 1826 x 45 m, apron 60 x 90 m; NDB only.",
+  "surroundings": "On the flat middle of Diu island near Nagoa: scrub, hoka palms and villages, the Arabian Sea a few hundred metres to the south, tidal creek to the north."
+ },
+ "look": {
+  "summary": "Diu town is a tight old Portuguese-Gujarati town of 2 to 4 storey houses in narrow lanes, painted in strong yellow, red, green, blue and cream with balconies, galleries and ornate parapets; villages (Nagoa, Vanakbara, Ghoghla) are low flat-roofed or tiled houses in whitewash and colour. Almost nothing rises above the churches and fort.",
+  "fits_existing": null,
+  "fits_reason": "goa has the colours but is pitched red tile (85%); Diu is mostly flat roofed like Saurashtra. kathiawar is the fallback for the mainland side (Una, Kodinar), but it is too pale for the island.",
+  "proposed_id": "diu",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#ece8dc",
+    "what": "whitewash and white paint"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e2bd6a",
+    "what": "yellow and ochre paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#c65a45",
+    "what": "red and terracotta paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#7fae9a",
+    "what": "green and blue paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#b9a98c",
+    "what": "buff limestone and weathered plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.15,
+    "cement_sheet": 0.1
+   },
+   "forms": "flat terraces with decorated parapets; gabled clay-tile roofs on older houses",
+   "colours": [
+    {
+     "hex": "#b4aea2",
+     "what": "concrete or lime terrace"
+    },
+    {
+     "hex": "#a5583c",
+     "what": "clay tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.2,
+   "stilts": false,
+   "parapet_line": "low ornamented parapet, often picked out in a second colour",
+   "window": "normal",
+   "other": "timber and masonry balconies, carved doorways, arches, compound walls"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "None.",
+  "basis": "Shares are estimates from only 3 photos showing houses (one old-town lane, one square, one gateway) and 4 travel and academic texts; treat as low confidence."
+ },
+ "height_limit": {
+  "m": 45,
+  "class": "all",
+  "source": "https://cdn.s3waas.gov.in/s3beb22fb694d513edcf5533cf006dfeae/uploads/2024/01/2024013040.pdf",
+  "note": "Diu General Development Rules 2024, rule 7.6: at most 45 m; a Coast Guard height clearance is also required, and a First Amendment of December 2025 was not read. Real buildings are far lower."
+ },
+ "landmarks": [
+  {
+   "name": "Diu Fort",
+   "lat": 20.7154,
+   "lon": 70.9946,
+   "height_m": null,
+   "what": "large stone sea fort with moat at the eastern tip",
+   "source": "https://www.openstreetmap.org/way/240398024"
+  },
+  {
+   "name": "Diu-Ghoghla bridge",
+   "lat": 20.726,
+   "lon": 70.9844,
+   "height_m": null,
+   "what": "long bridge across the creek to the mainland side",
+   "source": "https://www.openstreetmap.org/node/7100919306"
+  },
+  {
+   "name": "Nagoa beach",
+   "lat": 20.7066,
+   "lon": 70.9156,
+   "height_m": null,
+   "what": "curved sand beach with palms just south of the field",
+   "source": "https://www.openstreetmap.org/way/187900476"
+  },
+  {
+   "name": "Vanakbara",
+   "lat": 20.7162,
+   "lon": 70.8758,
+   "height_m": null,
+   "what": "fishing village with a crowded boat harbour at the western end",
+   "source": "https://www.openstreetmap.org/node/708951189"
+  }
+ ],
+ "ground": {
+  "land": "low limestone island: dry pale soil, scrub, some fields and salt flats",
+  "trees": "hoka (branching doum) and coconut palms, casuarina along roads, banyans in squares",
+  "water": "Arabian Sea to the south, tidal creek and marsh separating the island from the mainland"
+ },
+ "flying": {
+  "terrain": "flat, almost at sea level",
+  "known_for": "short runway beside the sea",
+  "restrictions": "Only an NDB listed as a navaid (check the eAIP)."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Diu_Airport",
+   "title": "Diu Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Diu_Airport",
+   "title": "Commons photo of the Diu terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Diu",
+   "title": "Commons photos of Diu",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://www.millenniumpost.in/sundaypost/routes/an-island-of-architectural-treasures-339011",
+   "title": "An island of architectural treasures",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.lonelyplanet.com/destinations/india/diu",
+   "title": "Diu (Lonely Planet)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://cdn.s3waas.gov.in/s3beb22fb694d513edcf5533cf006dfeae/uploads/2024/01/2024013040.pdf",
+   "title": "Diu General Development Rules 2024, Part 3(I)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "Control tower.",
+  "Terminal area, height and opening year.",
+  "Few house photos: no aerial view of the town or villages, so roof shares and colours are weak.",
+  "Whether all listed airlines fly now.",
+  "Hoka palm share of trees is from general knowledge, not a source read here."
+ ]
+}

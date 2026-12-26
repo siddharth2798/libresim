@@ -1,0 +1,273 @@
+{
+ "icao": "VICG",
+ "iata": "IXC",
+ "name": "Shaheed Bhagat Singh International Airport, Chandigarh",
+ "city": "Chandigarh (terminal in Mohali district)",
+ "state": "Chandigarh / Punjab",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "Chandigarh International Airport Ltd (AAI, Punjab and Haryana joint venture)",
+  "airlines_note": "scheduled domestic and international service from the 2015 terminal; current airline list not checked (2026-12-26)",
+  "note": "Runway and ATC are run by the Indian Air Force station."
+ },
+ "terminals": [
+  {
+   "name": "Integrated Terminal",
+   "status": "operational",
+   "opened": 2015,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long straight rectangle parallel to the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 53000,
+   "roof_form": "flat, with a deep overhanging roof slab on slim columns landside",
+   "roof_colour_hex": "#8f9194",
+   "roof_colour": "medium grey",
+   "roof_material": "metal cladding (from photo)",
+   "facade_colour_hex": "#b4b6b8",
+   "facade_colour": "light grey panels",
+   "facade_material": "glass curtain wall under a grey panel band, concrete columns",
+   "glass_hex": "#8fa9ae",
+   "glass_share": 0.65,
+   "jet_bridges": 5,
+   "tower_attached": false,
+   "kerb_canopy": "elevated departures road with a row of white scalloped fabric canopies",
+   "notable": [
+    "4-star GRIHA rating",
+    "inaugurated 11 September 2015"
+   ],
+   "model": {
+    "eaves_m": 18,
+    "roof_top_m": 20,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from two photos: two tall levels against jet bridges and cars"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "3 aerobridges reported at opening; Wikipedia gives 5 bays with aerobridges",
+    "floor area 53,000 or 53,400 m2"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Indian Air Force tower; no photo or description found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "Air Force station sharing the runway",
+  "surroundings": "green farmland and fast-growing Mohali and Zirakpur housing with many high-rise blocks; Ghaggar riverbed to the east; city of Chandigarh to the north"
+ },
+ "look": {
+  "summary": "Chandigarh's sectors are low, orderly rows and detached houses of up to three storeys, flat-roofed, in exposed brick and white or pale plaster behind boundary walls, under heavy tree cover. Round the airport, Mohali and Zirakpur add clusters of 10-25 storey cream and beige apartment towers standing in fields.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (cream and brick, flat roofs) but has tiled pitched roofs and old-town variety; Chandigarh has controlled frame facades, brick jaali and chajja bands, a three-storey cap and almost only flat roofs.",
+  "proposed_id": "chandigarh",
+  "walls": [
+   {
+    "share": 0.35,
+    "hex": "#e0ddd4",
+    "what": "white or off-white plaster"
+   },
+   {
+    "share": 0.3,
+    "hex": "#d3c0a0",
+    "what": "cream and beige paint (most towers)"
+   },
+   {
+    "share": 0.25,
+    "hex": "#a4634a",
+    "what": "exposed facing brick"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c58d72",
+    "what": "peach or terracotta paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.97,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.8,
+    "cement_sheet": 0.1
+   },
+   "forms": "single slope or low gable on sheds and industry",
+   "colours": [
+    {
+     "hex": "#a5a299",
+     "what": "grey flat roof"
+    },
+    {
+     "hex": "#9c6a54",
+     "what": "brick-tile terrace"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": false,
+   "parapet_line": "solid brick or plaster parapet",
+   "window": "large",
+   "other": "standardised frame facades, brick jaali, cantilevered balconies and chajjas, tall boundary walls and gates"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3 in plotted sectors, 4 in government flats, 10-25 in Mohali/Zirakpur group housing",
+   "villages": "1-2"
+  },
+  "towers": "yes: Mohali and Zirakpur next to the airport and across the Ghaggar; almost none in Chandigarh's own sectors",
+  "basis": "shares are estimates from 2 aerial photos looked at (no street-level house photo) and the Tekton facade study of Chandigarh marla houses"
+ },
+ "height_limit": {
+  "m": 10.7,
+  "class": "residential",
+  "source": "https://www.slideshare.net/slideshow/development-control/78154393",
+  "note": "Chandigarh UT plotted houses only, three storeys: Phase 1 sectors marla plots 31 ft 6 in (9.6 m), Phase 2 marla 32 ft 3 in (9.8 m), other plots 35 ft (10.7 m); four-storey flats 45 ft 9 in (13.9 m). The page reproduces the city's development controls (secondary copy). The Supreme Court order of 10 Jan 2023 limits Phase 1 to three floors: https://api.sci.gov.in/supremecourt/2022/5533/5533_2022_8_1501_40894_Judgement_10-Jan-2023.pdf . Does not apply to Mohali or Zirakpur."
+ },
+ "landmarks": [
+  {
+   "name": "Capitol Complex",
+   "lat": 30.7592,
+   "lon": 76.8047,
+   "height_m": null,
+   "what": "Le Corbusier's large concrete government buildings and open plaza at the city's north edge",
+   "source": "https://en.wikipedia.org/wiki/Chandigarh_Capitol_Complex"
+  },
+  {
+   "name": "Sukhna Lake",
+   "lat": 30.7333,
+   "lon": 76.8167,
+   "height_m": null,
+   "what": "large reservoir at the foot of the hills",
+   "source": "https://en.wikipedia.org/wiki/Sukhna_Lake"
+  },
+  {
+   "name": "I. S. Bindra cricket stadium, Mohali",
+   "lat": 30.6909,
+   "lon": 76.7373,
+   "height_m": null,
+   "what": "oval stadium bowl with low floodlights",
+   "source": "https://en.wikipedia.org/wiki/Inderjit_Singh_Bindra_Stadium"
+  },
+  {
+   "name": "Mohali International Hockey Stadium",
+   "lat": 30.6893,
+   "lon": 76.7359,
+   "height_m": null,
+   "what": "second stadium beside the cricket ground",
+   "source": "https://www.openstreetmap.org/search?query=Mohali%20hockey%20stadium"
+  }
+ ],
+ "ground": {
+  "land": "green irrigated fields, building sites with bare brown soil",
+  "trees": "dense avenue trees in the city, plantation blocks and a forest belt near the Ghaggar",
+  "water": "Ghaggar river (wide sandy bed), Sukhna Lake"
+ },
+ "flying": {
+  "terrain": "flat at the field; Shivalik hills rise north-east of the city, higher Himalayan ranges behind",
+  "known_for": "winter fog, hazy monsoon sky, joint civil-military field",
+  "restrictions": "military airfield; AAI/IAF height clearance applies to buildings round it"
+ },
+ "sources": [
+  {
+   "url": "https://www.airport-technology.com/projects/chandigarh-international-airport-chandigarh/",
+   "title": "Chandigarh International Airport project",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Chandigarh_Airport",
+   "title": "Chandigarh Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.teriin.org/press-release/new-integrated-passenger-terminal-chandigarh-becomes-first-airport-achieve-4-star",
+   "title": "TERI: GRIHA rating of the terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Terminal_Building_-_Chandigarh_International_Airport_-_Mohali_2016-08-04_5874.JPG",
+   "title": "Commons photo: Terminal Building - Chandigarh International Airport - Mohali 2016-08-04 5874.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ixc-new-airport_2015.jpg",
+   "title": "Commons photo: Ixc-new-airport 2015.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Chandigarh_and_surrounding_aerial_photo_04-2016_img1_(file).jpg",
+   "title": "Commons photo: Chandigarh and surrounding aerial photo 04-2016 img1 (file).jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Chandigarh_aerial.jpg",
+   "title": "Commons photo: Chandigarh aerial.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://tekton.mes.ac.in/wp-content/uploads/2026/06/3-12.1-Priya-Gupta.pdf",
+   "title": "Priya Gupta, facade controls of Chandigarh marla houses (Tekton)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.slideshare.net/slideshow/development-control/78154393",
+   "title": "Development controls, Chandigarh (slides)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://api.sci.gov.in/supremecourt/2022/5533/5533_2022_8_1501_40894_Judgement_10-Jan-2023.pdf",
+   "title": "Supreme Court judgment of 10 January 2023 on Chandigarh Phase 1",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "control tower height and appearance",
+  "terminal length, width and eaves height",
+  "no street-level photo of sector houses seen",
+  "official text of Chandigarh Building Rules (Urban) 2017 height table not read",
+  "state of the old civil terminal"
+ ]
+}

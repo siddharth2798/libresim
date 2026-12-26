@@ -1,0 +1,233 @@
+{
+ "icao": "VEHO",
+ "iata": "HGI",
+ "name": "Donyi Polo Airport",
+ "city": "Itanagar (Hollongi)",
+ "state": "Arunachal Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo (Delhi, Kolkata, Mumbai) and Alliance Air (Guwahati, Tezu) per Wikipedia; about 40 flights a week reported September 2025.",
+  "note": "Greenfield airport opened 19 November 2022; permanent terminal opened 4 September 2025."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2025,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "symmetrical block with three wave-shaped roof bays airside, tensile canopy landside",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 4100,
+   "roof_form": "Three upswept curved roofs in terracotta orange",
+   "roof_colour_hex": "#b45a32",
+   "roof_colour": "terracotta orange",
+   "roof_material": null,
+   "facade_colour_hex": "#a9512f",
+   "facade_colour": "terracotta bands, blue glass, pale panels",
+   "facade_material": null,
+   "glass_hex": "#3f6f9c",
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "white tensile fabric umbrellas",
+   "notable": [
+    "three wave roofs",
+    "white tensile umbrella canopies on the kerb",
+    "bamboo-and-cane Great Hornbill entrance gate"
+   ],
+   "model": {
+    "eaves_m": 11.0,
+    "roof_top_m": 16.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "2 photos: two levels of glazing under deep curved roofs"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "one report gives 2,500 sq ft for what looks like a single feature"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "New ATC tower and technical block reported with the 2025 terminal."
+ },
+ "field": {
+  "hangars": "",
+  "notable": "",
+  "surroundings": "flat strip on the Assam border among low forested hills and scattered villages; Itanagar and Naharlagun lie north in the hills"
+ },
+ "look": {
+  "summary": "Itanagar and Naharlagun mix 3-6 storey painted concrete blocks with one and two storey timber, sheet and Assam-type houses on hill slopes; Hollongi near the field is low and scattered.",
+  "fits_existing": null,
+  "fits_reason": "No existing look builds tall concrete frames stepped down steep slopes under coloured metal sheet. kerala has tile and low houses, ladakh flat mud roofs, mumbai tarpaulin and towers on flat ground.",
+  "proposed_id": "nehills",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#dedbd2",
+    "what": "white and cream paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#cf9a86",
+    "what": "pink and orange paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#8497a8",
+    "what": "grey-blue paint"
+   },
+   {
+    "share": 0.3,
+    "hex": "#9a9082",
+    "what": "grey concrete, timber, bamboo and sheet walls"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 1.0,
+    "cement_sheet": 0.0
+   },
+   "forms": "shallow gabled and single-slope sheet roofs, often a light sheet roof raised over a flat concrete terrace",
+   "colours": [
+    {
+     "hex": "#9aa0a2",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#7d3f36",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#5f8f7a",
+     "what": "green sheet"
+    },
+    {
+     "hex": "#5d7fa8",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "large",
+   "other": "downhill side on concrete or timber posts, many windows and balconies, black water tanks, dense stepping with no setbacks"
+  },
+  "storeys": {
+   "old_town": "3-6 (more on the downhill side)",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "no free-standing residential towers; the height comes from stacked hillside blocks",
+  "basis": "shares are estimates from 4 town photos (2 titled Itanagar town on Commons, 2 of Naharlagun); no article describing the local building materials was found"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "Arunachal Pradesh Building Bye-Laws 2019 exist; text not read."
+ },
+ "landmarks": [
+  {
+   "name": "Arunachal Pradesh Legislative Assembly",
+   "lat": 27.0892,
+   "lon": 93.6195,
+   "height_m": null,
+   "what": "government complex in Itanagar",
+   "source": "https://www.openstreetmap.org/way/669562101"
+  },
+  {
+   "name": "Dikrong River",
+   "lat": 27.0718,
+   "lon": 93.6384,
+   "height_m": null,
+   "what": "river valley between the field and Itanagar",
+   "source": "https://www.openstreetmap.org/way/122001423"
+  },
+  {
+   "name": "Hollongi Chariali",
+   "lat": 26.9516,
+   "lon": 93.5747,
+   "height_m": null,
+   "what": "junction village west of the field",
+   "source": "https://www.openstreetmap.org/way/669562102"
+  }
+ ],
+ "ground": {
+  "land": "valley floor with small fields, red-tan cut slopes",
+  "trees": "thick evergreen forest on the hills",
+  "water": "Dikrong and smaller streams"
+ },
+ "flying": {
+  "terrain": "field on low ground; Himalayan foothills rise to the north",
+  "known_for": "monsoon cloud and hills close to the north",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://indianinfrastructure.com/2025/09/05/new-terminal-building-operationalised-at-donyi-polo-airport-in-arunachal-pradesh/",
+   "title": "Indian Infrastructure: new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Donyi_Polo_Airport",
+   "title": "Wikipedia: Donyi Polo Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://eastmojo.com/arunachal-pradesh/2022/11/06/architectural-marvel-great-hornbill-gate-to-greet-visitors-at-donyi-polo-airport/",
+   "title": "EastMojo: Great Hornbill gate (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Naharlagun",
+   "title": "Wikimedia Commons: Naharlagun photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Itanagar",
+   "title": "Wikimedia Commons: Itanagar photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal height",
+  "tower height and look",
+  "written description of Itanagar building materials",
+  "building height limit"
+ ]
+}

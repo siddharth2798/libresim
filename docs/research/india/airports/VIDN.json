@@ -1,0 +1,61 @@
+{
+ "icao": "VIDN", "iata": "DED", "name": "Dehradun Airport (Jolly Grant)", "city": "Jolly Grant (Dehradun)", "state": "Uttarakhand",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "none", "operator": "AAI",
+            "airlines_note": "Air India, Air India Express, Alliance Air and IndiGo, as listed on Wikipedia when read on 2026-12-26.",
+            "note": "About 25 km from Dehradun city and 20 km from Rishikesh."},
+ "terminals": [
+  {"name": "New integrated terminal (two phases)", "status": "operational", "opened": 2021, "expanded": 2024,
+   "roof_top_m": null, "eaves_m": null, "storeys": 2, "plan_shape": "long bar along the apron under one oversailing roof", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 42776, "roof_form": "single thin roof, nearly flat with a gently rounded thick edge, overhanging all round", "roof_colour_hex": "#e6e7e5", "roof_colour": "white",
+   "roof_material": "metal", "facade_colour_hex": "#e3d4ac", "facade_colour": "blue-green glass over cream walls, pink stone at the ends", "facade_material": "glass, painted wall and sandstone",
+   "glass_hex": "#3f7a78", "glass_share": 0.6, "jet_bridges": null, "tower_attached": false, "kerb_canopy": "roof carried on tall white columns in front of a glass kerb front",
+   "notable": ["arched pink sandstone screen at one end", "glazed boarding walkways along the airside", "columns inside drawn from the Brahma kamal flower", "DEHRADUN signs; palm-lined forecourt"],
+   "model": {"eaves_m": 15.0, "roof_top_m": 18.0, "roof": "flat", "recipe": "generic", "basis": "estimate from one apron and one landside photo, against apron masts and people"},
+   "confidence": {"floor_area_m2": "medium", "storeys": "medium"}, "conflicts": ["peak capacity given as 3,240 and as 1,200 passengers"]},
+  {"name": "Old terminal (2008)", "status": "closed", "opened": 2009, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": 2, "plan_shape": "symmetrical glass block with stepped flat roofs", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 4200, "roof_form": "three stepped flat roof slabs", "roof_colour_hex": "#eeeeec", "roof_colour": "white",
+   "roof_material": null, "facade_colour_hex": "#2a6db5", "facade_colour": "blue glass", "facade_material": "glass and steel",
+   "glass_hex": "#2a6db5", "glass_share": 0.8, "jet_bridges": 0, "tower_attached": false, "kerb_canopy": null,
+   "notable": ["demolished in 2022; do not build"],
+   "model": {"eaves_m": 11.0, "roof_top_m": 14.0, "roof": "flat", "recipe": "generic", "basis": "estimate; demolished, not to be built"},
+   "confidence": {"floor_area_m2": "medium"}, "conflicts": []}
+ ],
+ "tower": {"height_m": null, "look": null, "note": "A new ATC tower was part of the 2007-08 works; not identified in the photos."},
+ "field": {"hangars": "not found", "notable": "apron for about 20 narrow-body jets after the expansion, as reported",
+           "surroundings": "Sal forest of the Thano and Rajaji side on several sides, the Jolly Grant and Bhaniyawala villages and a large teaching hospital campus next to the field."},
+ "look": {
+  "summary": "Plains-style brick and concrete in a green valley: two and three storey flat-roofed houses with parapets and balconies, painted white, cream and yellow, bazaar rows with signboards and tin awnings, and a few red sheet roofs. Forest and fields separate the villages near the field.",
+  "fits_existing": null, "fits_reason": "Pune is nearest but mixes in tile roofs and towers that are not seen; it builds like the Punjab and Jammu plains towns.",
+  "proposed_id": "punjab",
+  "walls": [
+   {"share": 0.3, "hex": "#e8e3d6", "what": "white and off-white paint"},
+   {"share": 0.3, "hex": "#e3c98f", "what": "cream and yellow paint"},
+   {"share": 0.2, "hex": "#a9a49a", "what": "bare or weathered cement plaster"},
+   {"share": 0.12, "hex": "#a65f45", "what": "exposed brick"},
+   {"share": 0.08, "hex": "#c9967f", "what": "pink, blue and green paint"}
+  ],
+  "roofs": {"flat_share": 0.85, "pitched": {"tile": 0.05, "metal": 0.75, "cement_sheet": 0.2}, "forms": "flat slabs with parapets; some gabled porches and stair rooms in red",
+            "colours": [{"hex": "#9d998f", "what": "grey concrete slab"}, {"hex": "#a8383a", "what": "red sheet or tile"}, {"hex": "#9aa0a3", "what": "grey metal sheet on shops and sheds"}]},
+  "features": {"verandah": 0.2, "upper_room": 0.3, "stilts": false, "parapet_line": "parapet, often with a coloured band", "window": "normal", "other": "balconies with railings, compound walls, water tanks, shop awnings"},
+  "storeys": {"old_town": "2-3", "new_housing": "2-4", "villages": "1-2"}, "towers": "none near the airport",
+  "basis": "shares are estimates from 5 photos (two Doiwala streets and three Dehradun residential views) and the sources below; upper_room is a guess"},
+ "height_limit": {"m": 30.0, "class": "all", "source": "Uttarakhand Building Construction and Development Bye-Laws/Regulations 2011 (amendment 2017), clause 6.1, plain areas, Table 7: up to 30 m (10 floors) on roads of 18 m and more; 9 m, 12 m and 24 m on narrower roads; hill areas 12 m. https://mddaonline.in/wp-content/uploads/2026/03/DRAFT.pdf", "note": "Depends on road width; also capped by airport clearance within 20 km. Village houses are far lower."},
+ "landmarks": [
+  {"name": "Swami Rama Himalayan University and hospital", "lat": 30.1973, "lon": 78.1681, "height_m": null, "what": "large campus of multi-storey blocks beside the airfield", "source": "https://en.wikipedia.org/wiki/Swami_Rama_Himalayan_University"},
+  {"name": "Lakshman Jhula, Rishikesh", "lat": 30.1264, "lon": 78.3299, "height_m": null, "what": "suspension bridge and tall tiered temples where the Ganga leaves the hills", "source": "https://en.wikipedia.org/wiki/Lakshman_Jhula"},
+  {"name": "Parmarth Niketan", "lat": 30.1191, "lon": 78.3122, "height_m": null, "what": "long ashram frontage on the Ganga bank", "source": "https://en.wikipedia.org/wiki/Parmarth_Niketan"}
+ ],
+ "ground": {"land": "fields and wide stony seasonal river beds between forest; green after the monsoon", "trees": "dense sal forest, mango and other broadleaf trees round villages", "water": "Song and Jakhan river beds, the Ganga at Rishikesh"},
+ "flying": {"terrain": "Field at 566 m in the Doon valley; the Mussoorie range rises to about 2,000 m to the north and the low Shivaliks lie to the south.",
+            "known_for": "monsoon cloud and hill terrain close to the approaches, elephant and bird country round the forest (not checked)", "restrictions": ""},
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/Dehradun_Airport", "title": "Dehradun Airport", "accessed": "2026-12-26", "used_for": ["terminals", "status"]},
+  {"url": "https://theprint.in/india/dehradun-gets-new-rs-486-crore-airport-terminal/1966073", "title": "Dehradun gets new airport terminal", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Shopping_in_Doiwala_(5275125638).jpg", "title": "Shopping in Doiwala (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Govind_Nagar,_Dehradun_01.jpg", "title": "Skyline of Govind Nagar, Dehradun (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://mddaonline.in/wp-content/uploads/2026/03/DRAFT.pdf", "title": "Uttarakhand building bye-laws 2011, amendment 2017", "accessed": "2026-12-26", "used_for": ["height_limit"]}
+ ],
+ "gaps": ["number of jet bridges", "terminal length, width and roof height", "control tower", "a close photo of Jolly Grant or Bhaniyawala housing", "published wildlife or bird hazards"]
+}

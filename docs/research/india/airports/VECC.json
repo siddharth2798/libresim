@@ -1,0 +1,315 @@
+{
+ "icao": "VECC",
+ "iata": "CCU",
+ "name": "Netaji Subhas Chandra Bose International Airport",
+ "city": "Kolkata",
+ "state": "West Bengal",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Hub for IndiGo and Air India Express; also Air India, Akasa Air, SpiceJet, Alliance Air and foreign carriers (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Integrated Terminal (T2)",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 6,
+   "plan_shape": "long L-shaped hall with jet bridges along the airside",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 233000,
+   "roof_form": "long, gently curved white roof with many parallel ribs",
+   "roof_colour_hex": "#cfd3cf",
+   "roof_colour": "pale grey white",
+   "roof_material": "metal sheet (from photo)",
+   "facade_colour_hex": "#8fa3a6",
+   "facade_colour": "grey-green glass in a steel grid",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#7f9aa0",
+   "glass_share": 0.8,
+   "jet_bridges": 18,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "about 57 remote stands besides the 18 bridges",
+    "Bengali script printed on the ceiling"
+   ],
+   "model": {
+    "eaves_m": 20.0,
+    "roof_top_m": 26.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "no published height; six levels, roof judged from one aerial photo against parked narrow-bodies"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "floor area 233,000 m2 (Wikipedia) against 195,000 m2 (Business Standard, opening day)"
+   ]
+  },
+  {
+   "name": "Old domestic terminal",
+   "status": "closed",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": "#3f6fae",
+   "roof_colour": "blue",
+   "roof_material": null,
+   "facade_colour_hex": "#e2e2dc",
+   "facade_colour": "white",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "demolition scheduled from mid-2026 to make way for a new international terminal (Wikipedia)"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "low white building with blue roofs in an older aerial photo"
+   },
+   "confidence": {},
+   "conflicts": [
+    "whether demolition has started is not confirmed"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 56.0,
+  "look": "not seen in photos",
+  "note": "new air navigation tower in trials since March 2025; older 35 m tower of 1972 still shares duty. Sources give 51.4, 56 and 57 m for the new one."
+ },
+ "field": {
+  "hangars": "hangars on the east side, cargo terminal in the north-west",
+  "notable": "two parallel runways; a small mosque stands close to the north end of the secondary runway",
+  "surroundings": "dense town on all sides: Dum Dum, Rajarhat, New Town and Barasat road; ponds, coconut palms, some open wet land"
+ },
+ "look": {
+  "summary": "Dense flat-roofed concrete and brick town of two to six storeys, painted white, cream, yellow, peach and pale green, streaked by the monsoon, with ponds and palms between. Sheet roofs on sheds, shops and village houses; towers in New Town and along the bypass.",
+  "fits_existing": null,
+  "fits_reason": "None of the seven: pune is closest (flat concrete roofs) but its cream and brick palette misses the pinks, yellows and greens and the weathered plaster; konkan and kerala are pitched tile country.",
+  "proposed_id": "bengal",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#e4e0d4",
+    "what": "white and off-white plaster, monsoon streaked"
+   },
+   {
+    "share": 0.26,
+    "hex": "#e0cb8c",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#d69474",
+    "what": "peach, orange and pink paint"
+   },
+   {
+    "share": 0.11,
+    "hex": "#a8c6bc",
+    "what": "pale green and blue paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#a8917d",
+    "what": "bare brick, unpainted plaster and concrete frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.87,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.75,
+    "cement_sheet": 0.2
+   },
+   "forms": "single slope and gabled on sheds and poorer houses",
+   "colours": [
+    {
+     "hex": "#9d9a90",
+     "what": "weathered flat concrete"
+    },
+    {
+     "hex": "#8d9296",
+     "what": "grey corrugated sheet"
+    },
+    {
+     "hex": "#3f6fae",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#3f7a5c",
+     "what": "green sheet"
+    },
+    {
+     "hex": "#8a4b3a",
+     "what": "rusty or red sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "balconies with grilles, window shades, roof stair rooms and water tanks, compound walls"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-7",
+   "villages": "1-2"
+  },
+  "towers": "yes: New Town, Rajarhat, Eastern Metropolitan Bypass, roughly 15 to 30 storeys",
+  "basis": "shares are estimates from 4 photos of the town (one from the air over the fence, one from the air, two streets and stations) and search summaries of building rules"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no single published height figure found; heights follow road width in the state and city building rules, and the airport zoning map limits them near the field"
+ },
+ "landmarks": [
+  {
+   "name": "Howrah Bridge",
+   "lat": 22.58505,
+   "lon": 88.34698,
+   "height_m": null,
+   "what": "grey steel cantilever bridge over the wide brown Hooghly",
+   "source": "https://www.openstreetmap.org/way/204283631"
+  },
+  {
+   "name": "Salt Lake Stadium",
+   "lat": 22.57311,
+   "lon": 88.40309,
+   "height_m": null,
+   "what": "very large oval stadium",
+   "source": "https://www.openstreetmap.org/node/7976140069"
+  },
+  {
+   "name": "Biswa Bangla Gate",
+   "lat": 22.57864,
+   "lon": 88.47209,
+   "height_m": null,
+   "what": "ring-shaped gate arching over a New Town crossing",
+   "source": "https://www.openstreetmap.org/relation/17304258"
+  },
+  {
+   "name": "Dakshineswar Kali Temple",
+   "lat": 22.65483,
+   "lon": 88.35758,
+   "height_m": null,
+   "what": "temple with many spires on the river bank",
+   "source": "https://www.openstreetmap.org/way/291865633"
+  },
+  {
+   "name": "Nivedita Setu",
+   "lat": 22.65253,
+   "lon": 88.35415,
+   "height_m": null,
+   "what": "low cable-stayed road bridge beside an old truss bridge",
+   "source": "https://www.openstreetmap.org/way/1095305887"
+  }
+ ],
+ "ground": {
+  "land": "flat delta, wet paddy and filled land, dark soil, green most of the year",
+  "trees": "coconut and date palms, banana, broadleaf trees, fairly dense between houses",
+  "water": "Hooghly river about 9 km west, thousands of ponds, wetlands to the east"
+ },
+ "flying": {
+  "terrain": "flat, airfield about 5 m above sea level, no hills.",
+  "known_for": "winter fog, pre-monsoon squalls and heavy monsoon rain; low-visibility landing system on one runway.",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Netaji_Subhas_Chandra_Bose_International_Airport",
+   "title": "Wikipedia: Netaji Subhas Chandra Bose International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.business-standard.com/article/economy-policy/new-kolkata-terminal-inauguration-today-113012000039_1.html",
+   "title": "Business Standard: new Kolkata terminal inauguration",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kolkata_Airport_Skyview01.jpg",
+   "title": "Commons photo: Kolkata Airport Skyview01.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kolkata%2C_views_from_flight_-_during_LGFC_-_Bhutan_2019_%2812%29.jpg",
+   "title": "Commons photo: Kolkata, views from flight - during LGFC - Bhutan 2019 (12).jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Dum_Dum_Junction_overlooking_southwards_from_south_FOB.jpg",
+   "title": "Commons photo: Dum Dum Junction overlooking southwards from south FOB.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kazibari_bus_stop_barasat-barrackpore_road.jpg",
+   "title": "Commons photo: Kazibari bus stop barasat-barrackpore road.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://obpswbidc.wb.gov.in/help/The%20WB%20Municipal%20_Building_%20Rules,%202007.pdf",
+   "title": "West Bengal Municipal (Building) Rules 2007",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal height, length and width",
+  "which of the published heights the new tower was built to",
+  "height limit figures from the airport zoning map",
+  "Vidyasagar Setu and tall towers left out: no position checked"
+ ]
+}

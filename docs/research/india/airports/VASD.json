@@ -1,0 +1,276 @@
+{
+ "icao": "VASD",
+ "iata": "SAG",
+ "name": "Shirdi Airport",
+ "city": "Shirdi (Kakadi)",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "MADC",
+  "airlines_note": "IndiGo to Bengaluru, Chennai, Coimbatore, Delhi and Hyderabad (Wikipedia, read 26 December 2026). Night landing began in March 2025.",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2017,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2750,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "opened 1 October 2017"
+   ],
+   "model": {
+    "eaves_m": 6,
+    "roof_top_m": 9,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "single-storey terminal of 2,750 m2; no photo was found, so shape and height are assumed"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "opened": "high"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 56000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "contract awarded to MEIL in April 2024",
+    "design said to draw on temple architecture",
+    "no 2026 progress report found"
+   ],
+   "model": {
+    "eaves_m": 12,
+    "roof_top_m": 18,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "assumed for a 55,000 m2 temple-styled hall; design only described in words"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "reported target of May 2024 passed; current state not confirmed"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "MADC lists a new ATC tower and technical block as under construction."
+ },
+ "field": {
+  "hangars": "",
+  "notable": "one runway 09/27, extension to 3,200 m planned; cargo complex and solar plant",
+  "surroundings": "open farmland around Kakadi village, about 15 km southwest of Shirdi town"
+ },
+ "look": {
+  "summary": "Villages round the field are low flat-roofed houses among farms. Shirdi itself is a compact pilgrim town of 3 to 6 storey hotels and lodges around the Sai Baba temple, with old stone and timber buildings at its core.",
+  "fits_existing": "pune",
+  "fits_reason": "The pune card was made for exactly this: cream, white and brick-toned blocks with flat concrete roofs and few pitched roofs. It fits; its tile-heavy pitched share is a little high for the villages out here, and its 10% tower share only suits the city.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d8cbb0",
+    "what": "cream or pale yellow painted plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#dddbd4",
+    "what": "white to off-white paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a9a59c",
+    "what": "grey bare plaster, concrete or dark stone"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a8775f",
+    "what": "exposed brick and red-brown paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d3a796",
+    "what": "pink and peach paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.45,
+    "cement_sheet": 0.1
+   },
+   "forms": "mostly flat concrete; gabled tile on old river-side and temple-town buildings, single-slope or gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b0aca2",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#9c4a35",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9aa0a3",
+     "what": "corrugated metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.15,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "many pilgrim hotels in town; temple spire and prayer halls"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "3-6",
+   "villages": "1-2"
+  },
+  "towers": "none",
+  "basis": "shares are estimates carried over from the wider Desh plateau: only 2 photos looked at (the old stone chavadi in Shirdi with its sheet verandah, a college campus in Kopargaon) and 2 web pages"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building height rule for this town was found and read."
+ },
+ "landmarks": [
+  {
+   "name": "Shirdi temple town",
+   "lat": 19.7666,
+   "lon": 74.4773,
+   "height_m": null,
+   "what": "dense cluster of hotels around the Sai Baba temple complex",
+   "source": "https://www.openstreetmap.org/node/7086777632"
+  },
+  {
+   "name": "Rahata town",
+   "lat": 19.7171,
+   "lon": 74.48,
+   "height_m": null,
+   "what": "small market town on the highway",
+   "source": "https://www.openstreetmap.org/node/5705766297"
+  }
+ ],
+ "ground": {
+  "land": "irrigated and dry farm plots; brown before the monsoon",
+  "trees": "thin, along field edges and roads",
+  "water": "Godavari river to the north near Kopargaon"
+ },
+ "flying": {
+  "terrain": "flat plateau near 590 m",
+  "known_for": "pilgrim traffic; long visual-only history, night flights only since 2025",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Shirdi_Airport",
+   "title": "Wikipedia: Shirdi Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://madcindia.org/projectshirdi_overview",
+   "title": "MADC: Shirdi project",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "field"
+   ]
+  },
+  {
+   "url": "https://themetrorailguy.com/2024/04/28/meil-awarded-shirdi-airports-new-terminal-contract/",
+   "title": "MEIL new terminal contract",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.freepressjournal.in/pune/good-news-night-landing-services-begin-at-shirdi-airport",
+   "title": "Free Press Journal: night landing",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Chawadi_in_Shirdi.jpg",
+   "title": "Commons photo: Chawadi in Shirdi.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikivoyage.org/wiki/Shirdi",
+   "title": "Wikivoyage: Shirdi",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of either terminal",
+  "progress of the new terminal in 2026",
+  "tower height and appearance",
+  "photos of ordinary streets in Shirdi and Kakadi",
+  "published building height limit"
+ ]
+}

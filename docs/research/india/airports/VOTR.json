@@ -1,0 +1,281 @@
+{
+ "icao": "VOTR",
+ "iata": "TRZ",
+ "name": "Tiruchirappalli International Airport",
+ "city": "Tiruchirappalli",
+ "state": "Tamil Nadu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India Express, AirAsia, Batik Air Malaysia, Scoot, SriLankan (late 2026); Madras Flying Club",
+  "note": "Runway extension toward 3800 m proposed in 2025."
+ },
+ "terminals": [
+  {
+   "name": "New integrated terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 75000,
+   "roof_form": "long curved shell roof dipping in the middle, open arched ends",
+   "roof_colour_hex": "#c27a3a",
+   "roof_colour": "orange, red, yellow and grey diamond panels with silver edges",
+   "roof_material": "metal",
+   "facade_colour_hex": "#d8cfbd",
+   "facade_colour": "cream walls and dark glass",
+   "facade_material": "glass and cladding",
+   "glass_hex": "#3f5260",
+   "glass_share": 0.5,
+   "jet_bridges": 5,
+   "tower_attached": false,
+   "kerb_canopy": "white tensile canopies, elevated approach road",
+   "notable": [
+    "gopuram replica at the entrance",
+    "operating since 11 June 2024",
+    "south side of the field"
+   ],
+   "model": {
+    "eaves_m": 14,
+    "roof_top_m": 22,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "two-level building; arched roof ends judged against lamp masts in photos"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "5 aerobridges (Wikipedia) against 10 boarding bridges (PIB, planned)"
+   ]
+  },
+  {
+   "name": "2009 terminal (cargo)",
+   "status": "old, kept",
+   "opened": 2009,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 11777,
+   "roof_form": "low metal roof with three dark tapering towers along the front",
+   "roof_colour_hex": "#80858a",
+   "roof_colour": "grey",
+   "roof_material": null,
+   "facade_colour_hex": "#8c9178",
+   "facade_colour": "grey-green with white steel columns",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "converted to cargo"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 12,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "two storeys"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": 46,
+  "look": "old tower: small white block with a glazed cab above the blue-roofed old building",
+  "note": "46 m is the planned height of the new tower (work from July 2023); completion not confirmed."
+ },
+ "field": {
+  "hangars": "maintenance hangar (Air Works), flying club",
+  "notable": "old terminal and cargo on the north-west apron",
+  "surroundings": "open scrub and fields on some sides, suburbs toward the city to the north"
+ },
+ "look": {
+  "summary": "The city is a very dense carpet of small painted concrete houses, two to four floors, flat terraces, with pastel pink, turquoise, blue and yellow strongly visible from above. Coconut groves and river land along the Kaveri around it.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat concrete roofs, cream walls), but its brick-red flats miss the white, pink, turquoise and blue paint, the stair rooms on open terraces and the coconut-thick low-rise of the Tamil coast and plains; goa, konkan and kerala are mostly pitched tile.",
+  "proposed_id": "tamil",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#e6e2d8",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.26,
+    "hex": "#dcc78f",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.18,
+    "hex": "#cf9a8c",
+    "what": "pink, peach and salmon"
+   },
+   {
+    "share": 0.14,
+    "hex": "#80b5be",
+    "what": "turquoise, blue and mint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a89e90",
+    "what": "weathered or bare plaster and brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.86,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.45,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled and single slope; sheet canopies over parts of flat terraces",
+   "colours": [
+    {
+     "hex": "#a8a49c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#4f7fb0",
+     "what": "blue painted metal sheet"
+    },
+    {
+     "hex": "#9a553b",
+     "what": "clay tile on old houses"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted parapet in a contrasting band",
+   "window": "normal",
+   "other": "stair head room with water tank on the roof, sunshades over windows, compound walls; "
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "Very few; a handful of mid-rise hotels and hospitals. Temple gopurams are the tall things.",
+  "basis": "shares and colours are estimates from 6 aerial and skyline photos of the city and Srirangam"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published city height cap found; airport zoning applies."
+ },
+ "landmarks": [
+  {
+   "name": "Sri Ranganathaswamy Temple, Srirangam",
+   "lat": 10.86239,
+   "lon": 78.6899,
+   "height_m": null,
+   "what": "tall painted gopurams inside ringed walls on the river island",
+   "source": "https://www.openstreetmap.org/way/100860690"
+  },
+  {
+   "name": "Rockfort",
+   "lat": 10.82727,
+   "lon": 78.6971,
+   "height_m": null,
+   "what": "bare rock hill with a temple on top in the middle of the city",
+   "source": "https://www.openstreetmap.org/way/50865531"
+  },
+  {
+   "name": "Our Lady of Lourdes Church",
+   "lat": 10.82699,
+   "lon": 78.69254,
+   "height_m": null,
+   "what": "tall church spire beside the Rockfort",
+   "source": "https://www.openstreetmap.org/way/390060847"
+  },
+  {
+   "name": "BHEL township, Thiruverumbur",
+   "lat": 10.75213,
+   "lon": 78.80563,
+   "height_m": null,
+   "what": "large factory and planned township to the east",
+   "source": "https://www.openstreetmap.org/node/8661355760"
+  }
+ ],
+ "ground": {
+  "land": "irrigated paddy and banana by the river, dry reddish land to the south",
+  "trees": "coconut groves along the Kaveri, neem and banyan",
+  "water": "Kaveri and Kollidam rivers around Srirangam, tanks"
+ },
+ "flying": {
+  "terrain": "flat plain with isolated rocks",
+  "known_for": "busy international traffic for its size; flying club training",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Tiruchirappalli_International_Airport",
+   "title": "Wikipedia: Tiruchirappalli International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1664839",
+   "title": "PIB: Trichy terminal features (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Tiruchirappalli_International_Airport",
+   "title": "Wikimedia Commons photos: Tiruchirappalli International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Views_of_Tiruchirappalli",
+   "title": "Wikimedia Commons photos: Views of Tiruchirappalli",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Tiruchirappalli",
+   "title": "Wikimedia Commons photos: Tiruchirappalli",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal heights and footprint",
+  "whether the new 46 m tower is complete",
+  "runway length (2427 or 2480 m: take the eAIP)",
+  "published height limit"
+ ]
+}

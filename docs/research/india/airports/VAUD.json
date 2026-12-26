@@ -1,0 +1,288 @@
+{
+ "icao": "VAUD",
+ "iata": "UDR",
+ "name": "Maharana Pratap Airport",
+ "city": "Udaipur",
+ "state": "Rajasthan",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India, Air India Express, Akasa and SpiceJet (Wikipedia, read 2026-12-26).",
+  "note": "At Dabok, about 22 km east of the city. A much larger terminal is being built; no opening had been reported by 26 December 2026."
+ },
+ "terminals": [
+  {
+   "opened": 2008,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 12000,
+   "roof_form": "Flat roof with a deep white zig-zag (folded) edge all round",
+   "roof_colour_hex": "#e4e4e0",
+   "roof_colour": "white",
+   "roof_material": null,
+   "facade_colour_hex": "#dcdcd6",
+   "facade_colour": "white with dark green-grey glass",
+   "facade_material": "glass and white cladding",
+   "glass_hex": "#2f4a48",
+   "glass_share": 0.65,
+   "jet_bridges": 2,
+   "kerb_canopy": null,
+   "name": "Terminal (2008)",
+   "status": "operational",
+   "tower_attached": false,
+   "notable": [
+    "Two white drum-shaped rotundas lead to the jet bridges"
+   ],
+   "model": {
+    "eaves_m": 11,
+    "roof_top_m": 16,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "apron and road photos: two tall floors under a pleated roof edge"
+   },
+   "confidence": {
+    "floor_area_m2": "low",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "Wikipedia's 12,000 m2 is worded as if for the new building; it matches the 2008 one"
+   ]
+  },
+  {
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 40000,
+   "roof_form": "Design not seen",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 6,
+   "kerb_canopy": null,
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "tower_attached": false,
+   "notable": [
+    "About Rs 887 crore; 2,050 passengers at a time",
+    "Target dates have slipped between 2025 and late 2026"
+   ],
+   "model": {
+    "eaves_m": 14,
+    "roof_top_m": 21,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "size only: about four times the present building; no design photo seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "40,000 m2 or 43,000 m2",
+    "Six jet bridges; a 2023 report said seven"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "cream square tower on the old terminal block with a glazed eight-sided cab and antennas (photo from about 2010s or earlier)",
+  "note": "Current tower not confirmed."
+ },
+ "field": {
+  "hangars": "not surveyed",
+  "notable": "one runway 08/26 of 2,743 m; separate small apron for private aircraft",
+  "surroundings": "Dabok village, farmland, industry and Aravalli hills; Udaipur lies to the west"
+ },
+ "look": {
+  "summary": "White and cream plastered houses with flat roofs, with pale pink, peach and light blue mixed in; three or four storeys packed tight in the old city, one or two round Dabok.",
+  "fits_existing": null,
+  "fits_reason": "kerala is white and pastel but mostly pitched tile and sheet with verandahs; pune is brick and cream with towers. Neither matches a white flat-roofed city.",
+  "proposed_id": "mewar",
+  "walls": [
+   {
+    "share": 0.46,
+    "hex": "#e8e5dc",
+    "what": "white and off-white"
+   },
+   {
+    "share": 0.22,
+    "hex": "#dccfae",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d3a595",
+    "what": "pale pink and peach"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a89e90",
+    "what": "unpainted or weathered grey"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbacb",
+    "what": "light blue and green"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.93,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.6,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or shallow gable on sheds; houses flat with parapet",
+   "colours": [
+    {
+     "hex": "#c9c4ba",
+     "what": "white-grey roof terraces"
+    },
+    {
+     "hex": "#8f9496",
+     "what": "grey metal or cement sheet on sheds and rooftop shelters"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "occasional blue sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.45,
+   "stilts": false,
+   "parapet_line": "low parapet, often in the wall colour",
+   "window": "normal",
+   "other": "arched windows, jharokhas and cusped parapets in the old city, chhajjas, rooftop terraces"
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "None seen.",
+  "basis": "Shares are estimates from 8 photos (4 views over the city from the City Palace, 4 of the airport) and web articles. The city views are about 22 km from the field; no close photo of Dabok was found."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No rule in force verified. A draft hill policy proposes 9 m on hills around Udaipur; a draft is not used."
+ },
+ "landmarks": [
+  {
+   "name": "Udaipur City Palace",
+   "lat": 24.57606,
+   "lon": 73.68357,
+   "height_m": null,
+   "what": "long white-and-cream palace along the east shore of Lake Pichola",
+   "source": "https://www.openstreetmap.org/way/31831854"
+  },
+  {
+   "name": "Lake Pichola",
+   "lat": 24.56962,
+   "lon": 73.67218,
+   "height_m": null,
+   "what": "lake with white island palaces",
+   "source": "https://www.openstreetmap.org/relation/1543661"
+  },
+  {
+   "name": "Eklingji temple",
+   "lat": 24.74693,
+   "lon": 73.72323,
+   "height_m": null,
+   "what": "temple cluster in a hill valley north of the city",
+   "source": "https://www.openstreetmap.org/node/3884375372"
+  }
+ ],
+ "ground": {
+  "land": "mixed fields and dry scrub on brown soil; green after the monsoon",
+  "trees": "moderate, denser than in western Rajasthan",
+  "water": "lakes at Udaipur; Udai Sagar lake between the airport and the city"
+ },
+ "flying": {
+  "terrain": "field about 510 m, ringed at a distance by Aravalli hills a few hundred metres higher",
+  "known_for": "hills around the approaches; private jets in the wedding season",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Maharana_Pratap_Airport",
+   "title": "Maharana Pratap Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://www.patrika.com/en/udaipur-news/udaipur-airports-new-terminal-to-open-six-months-ahead-of-schedule-19955351",
+   "title": "Patrika, 18 Sep 2025: new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://udaipurtimes.com/travel-and-tourism/udaipur-airport-integrated-terminal-completion-september/cid18774175.htm",
+   "title": "Udaipur Times: completion September 2026",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Udaipur",
+   "title": "Wikimedia Commons photos of Udaipur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://infralens.in/dcr/setbacks/udaipur",
+   "title": "Udaipur setbacks summary (draft page)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "height"
+   ]
+  },
+  {
+   "url": "https://udaipurtimes.com/news/hill-policy-draft/cid15866541.htm",
+   "title": "Draft hill construction policy",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "height"
+   ]
+  }
+ ],
+ "gaps": [
+  "design of the new terminal",
+  "whether it has opened",
+  "present tower and its height",
+  "close photos of Dabok and the eastern suburbs",
+  "building height limit"
+ ]
+}

@@ -1,0 +1,234 @@
+{
+ "icao": "VOCB",
+ "iata": "CJB",
+ "name": "Coimbatore International Airport",
+ "city": "Coimbatore",
+ "state": "Tamil Nadu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India, Air India Express, Air Arabia, Scoot (Wikipedia, read 2026-12-26).",
+  "note": "A much larger new terminal is planned (master plan approved by NITI Aayog in September 2026, awaiting Cabinet), not under construction."
+ },
+ "terminals": [
+  {
+   "name": "Common terminal (domestic and international)",
+   "status": "operational",
+   "opened": null,
+   "expanded": 2010,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "compact block with a rounded end and a white curved roof, row of tensile canopy umbrellas along the kerb",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "curved white roof",
+   "roof_colour_hex": "#e6e6e0",
+   "roof_colour": "white",
+   "roof_material": null,
+   "facade_colour_hex": "#6f8f80",
+   "facade_colour": "green-tinted glass with white louvres in ochre frames",
+   "facade_material": "curtain glass and sunshade louvres",
+   "glass_hex": "#4f7a68",
+   "glass_share": 0.65,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "row of white tensile fabric umbrellas on white masts",
+   "notable": [
+    "terminal and apron are on the south-east side of the runway, houses right behind"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 14.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "photos: about two storeys of sloped glass under tensile canopies; aerial shows a curved white roof"
+   },
+   "confidence": {
+    "storeys": "medium"
+   },
+   "conflicts": [
+    "Floor area is given as about 16,400 m2 and 18,000 m2 in secondary sources; the number of bridges as two or four."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "A new tower and technical block are part of the expansion plan."
+ },
+ "field": {
+  "hangars": "a small hangar across the runway on the north-west side",
+  "notable": "single runway with a long parallel taxiway on part of its length; isolated apron across the runway",
+  "surroundings": "dense houses on two sides and at one end, open red soil and fields on the north-west"
+ },
+ "look": {
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#eae2cc",
+    "what": "cream and off-white paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e8c9a6",
+    "what": "peach, yellow and ochre paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#c4d8bc",
+    "what": "pale green"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d79a94",
+    "what": "pink and terracotta"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a9c6de",
+    "what": "pale blue"
+   }
+  ],
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted band in a contrasting colour (maroon, green) round parapets and floors",
+   "window": "normal",
+   "other": "sun shades (chajjas) over windows, sometimes small red tiled ones; outside staircases; stair-head rooms and water tanks on the roof; compound walls with metal gates; painted temple towers and churches"
+  },
+  "summary": "A big spread-out industrial city of flat-roofed two to three storey houses, white and pastel, very dense close to the airport, green gardens and coconut groves between; a few mid-rise apartment blocks and long sheet-roofed mills.",
+  "fits_existing": null,
+  "proposed_id": "tamil",
+  "fits_reason": "The nearest look is pune (flat concrete roofs, cream walls) but Tamil towns are painted in stronger pastels with contrasting trim, outside stairs and stair-head rooms; deccan is far too dark.",
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.4,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled tile on old houses, sheet on mills and sheds",
+   "colours": [
+    {
+     "hex": "#c2bdb2",
+     "what": "concrete slab, often pale"
+    },
+    {
+     "hex": "#a0553c",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9fa6ab",
+     "what": "metal and cement sheet"
+    }
+   ]
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-5",
+   "villages": "1-2"
+  },
+  "towers": "a few apartment towers of about 10-15 storeys, one standing alone west of the city in the hill view",
+  "basis": "Estimates from 8 photos, two of them aerial or from a hill. No district roof figures were read."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Only the general Tamil Nadu building rules and airport height clearance were found."
+ },
+ "landmarks": [
+  {
+   "name": "Marudhamalai temple hill",
+   "lat": 11.044,
+   "lon": 76.863,
+   "height_m": null,
+   "what": "wooded hill with a brightly painted temple at the foot of the western hills",
+   "source": "https://en.wikipedia.org/wiki/Marudamalai"
+  },
+  {
+   "name": "Singanallur Lake",
+   "lat": 10.9891,
+   "lon": 77.0227,
+   "height_m": null,
+   "what": "lake just south of the airport",
+   "source": "https://wikiwand.com/en/articles/Singanallur_Lake"
+  },
+  {
+   "name": "Brookefields mall",
+   "lat": 11.0084,
+   "lon": 76.9598,
+   "height_m": null,
+   "what": "large mall block in the city centre",
+   "source": "https://www.wikipedia.org/wiki/Brookefields_Mall"
+  }
+ ],
+ "ground": {
+  "land": "red soil with fields and built-up land; dry except around the two monsoons",
+  "trees": "coconut groves, tamarind and neem, fairly green",
+  "water": "Noyyal river and a chain of city lakes"
+ },
+ "flying": {
+  "terrain": "About 400 m above sea level; the Western Ghats rise to well over 1,500 m to the west and the Nilgiris to the north-west (estimate).",
+  "known_for": "High ground near the approaches and the windy Palakkad gap.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Coimbatore_Airport",
+   "title": "Coimbatore Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://www.constructionworld.in/transport-infrastructure/aviation-and-airport-infra/coimbatore-airport-expansion-to-be-completed-by-2028/87018",
+   "title": "Expansion plan",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Coimbatore_International_Airport",
+   "title": "Commons airport photos, including an aerial view (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "look",
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Coimbatore",
+   "title": "Commons city photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Marudamalai",
+   "title": "Marudamalai - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "exact terminal floor area, roof height and number of jet bridges",
+  "the control tower's height and look",
+  "close photos of ordinary streets",
+  "district roof and wall figures"
+ ]
+}

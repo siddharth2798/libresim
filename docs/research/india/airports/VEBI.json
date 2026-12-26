@@ -1,0 +1,244 @@
+{
+ "icao": "VEBI",
+ "iata": "SHL",
+ "name": "Shillong Airport (Umroi)",
+ "city": "Shillong",
+ "state": "Meghalaya",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Listed: IndiGo, Alliance Air and SpiceJet (Wikipedia, read 2026-12-26; date of the list unclear).",
+  "note": "ATR 72 airport; runway and apron expansion planned"
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2011,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5000,
+   "roof_form": "flat, with a deep steel space-frame canopy and a sloped metal fascia",
+   "roof_colour_hex": "#c4c6c4",
+   "roof_colour": "light grey",
+   "roof_material": null,
+   "facade_colour_hex": "#dcdcd4",
+   "facade_colour": "off-white with green-tinted glass",
+   "facade_material": "cladding and glass",
+   "glass_hex": "#5e827c",
+   "glass_share": 0.5,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": true,
+   "notable": [],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 9.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "single storey with a tall kerb canopy, judged from two photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": ""
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "single runway 04/22 among hillocks",
+  "surroundings": "Umroi village, fields in valleys, pine and scrub hills; Umiam lake about 10 km south-west"
+ },
+ "look": {
+  "summary": "Shillong packs white, cream and pale painted buildings of two to five storeys onto steep pine hills, under red, green, grey and rusty sheet roofs, with newer flat concrete roofs; villages near Umroi are sheet-roofed cottages.",
+  "fits_existing": null,
+  "fits_reason": "No existing look fits a hill town with coloured sheet roofs; kerala has some coloured sheet but also tile and coastal walls.",
+  "proposed_id": "meghalaya",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e8e5dc",
+    "what": "white plaster and limewash"
+   },
+   {
+    "share": 0.2,
+    "hex": "#ddcda6",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.14,
+    "hex": "#9fbfcd",
+    "what": "pale blue and green paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9c9890",
+    "what": "grey concrete and unpainted block"
+   },
+   {
+    "share": 0.12,
+    "hex": "#8a6a55",
+    "what": "timber plank and dark painted frame"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 1.0,
+    "cement_sheet": 0.0
+   },
+   "forms": "gabled and hipped sheet roofs stepped up the slope",
+   "colours": [
+    {
+     "hex": "#a5443c",
+     "what": "red corrugated sheet"
+    },
+    {
+     "hex": "#3e7d5e",
+     "what": "green sheet"
+    },
+    {
+     "hex": "#8f9499",
+     "what": "grey galvanised sheet"
+    },
+    {
+     "hex": "#80584a",
+     "what": "rusted brown sheet"
+    },
+    {
+     "hex": "#35699c",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.15,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "large",
+   "other": "Assam-type timber-framed cottages, bands of windows, verandahs, buildings on posts or retaining walls on slopes"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-6",
+   "villages": "1-2"
+  },
+  "towers": "none; mid-rise blocks only",
+  "basis": "shares are estimates from 2 daytime photos of Shillong from above plus 1 night street photo and articles; no photo of Umroi village"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Meghalaya requires government approval above 27 m (2024 amendment, news report); this is an approval threshold, not a cap"
+ },
+ "landmarks": [
+  {
+   "name": "Umiam Lake",
+   "lat": 25.65193,
+   "lon": 91.8889,
+   "height_m": null,
+   "what": "large reservoir with wooded islands and fingers",
+   "source": "https://www.openstreetmap.org/relation/7323730"
+  },
+  {
+   "name": "Shillong Peak",
+   "lat": 25.53077,
+   "lon": 91.84953,
+   "height_m": null,
+   "what": "highest ridge behind the city, with radar domes not checked",
+   "source": "https://www.openstreetmap.org/node/5380914137"
+  }
+ ],
+ "ground": {
+  "land": "hill country, red soil, terraced valley fields, dry and brown in winter, green in monsoon",
+  "trees": "Khasi pine forest, sacred groves, bamboo lower down",
+  "water": "Umiam reservoir, small streams"
+ },
+ "flying": {
+  "terrain": "airfield about 887 m up in broken hills; the plateau rises to about 1,900 m at Shillong Peak.",
+  "known_for": "hillocks near the approach, low cloud and heavy monsoon rain.",
+  "restrictions": "limited to turboprops on the present runway"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Shillong_Airport",
+   "title": "Wikipedia: Shillong Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://environmentclearance.nic.in/writereaddata/Online/TOR/27_Mar_2018_183839143MXC56WBXAnnexure-Pre-feasibilityReport.pdf",
+   "title": "Umroi expansion pre-feasibility report",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Shillong_Airport_terminal_building_4.jpg",
+   "title": "Commons photo: Shillong Airport terminal building 4.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Shillong_Airport_terminal_building_2.jpg",
+   "title": "Commons photo: Shillong Airport terminal building 2.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Shillong_Meghalaya_India.jpg",
+   "title": "Commons photo: Aerial view of Shillong Meghalaya India.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Shillong_City_from_Don_Bosco_Museum.jpg",
+   "title": "Commons photo: Shillong City from Don Bosco Museum.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://theshillongtimes.com/2025/03/23/whispers-of-wood-and-memory-the-vanishing-legacy-of-shillongs-assam-type-houses",
+   "title": "Shillong Times: Assam-type houses",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "current airline list with a date",
+  "photos of Umroi village",
+  "terminal length and width"
+ ]
+}

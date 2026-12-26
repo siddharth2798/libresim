@@ -1,0 +1,282 @@
+{
+ "icao": "VIJO",
+ "iata": "JDH",
+ "name": "Jodhpur Airport",
+ "city": "Jodhpur",
+ "state": "Rajasthan",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); Indian Air Force (airfield)",
+  "airlines_note": "IndiGo, Air India and Air India Express (Wikipedia, read 2026-12-26).",
+  "note": "New terminal opened 4 July 2026; all flights moved on 12 July 2026."
+ },
+ "terminals": [
+  {
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long symmetrical block with a column arcade on the city side",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 23342,
+   "roof_form": "Flat roof behind a parapet, raised round-arched gable at the centre, fluted domes",
+   "roof_colour_hex": "#b9a895",
+   "roof_colour": "pale buff and grey",
+   "roof_material": null,
+   "facade_colour_hex": "#cf9a72",
+   "facade_colour": "pink-orange sandstone tone",
+   "facade_material": "steel frame clad in glass-fibre reinforced concrete panels",
+   "glass_hex": "#56666b",
+   "glass_share": 0.3,
+   "jet_bridges": 6,
+   "kerb_canopy": "deep canopy on a long row of tall carved columns",
+   "name": "New terminal",
+   "status": "operational",
+   "tower_attached": false,
+   "notable": [
+    "Multifoil arches and jharokha-style details",
+    "Designed by Sthapati",
+    "2 million passengers a year"
+   ],
+   "model": {
+    "eaves_m": 12,
+    "roof_top_m": 19,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "photo of the front: tall arcade of columns, a raised curved gable over the centre, roughly two storeys of hall height"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium",
+    "storeys": "low"
+   },
+   "conflicts": []
+  },
+  {
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5690,
+   "roof_form": "Flat roof with a shaped gable and two small chhatris",
+   "roof_colour_hex": "#d5d2cc",
+   "roof_colour": "pale grey",
+   "roof_material": null,
+   "facade_colour_hex": "#e9e7e2",
+   "facade_colour": "white",
+   "facade_material": "plaster",
+   "glass_hex": "#4a5a66",
+   "glass_share": 0.3,
+   "jet_bridges": null,
+   "kerb_canopy": "round white porch",
+   "name": "Old terminal",
+   "status": "closed",
+   "tower_attached": false,
+   "notable": [
+    "Passenger use ended in July 2026; what became of it was not found"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 14,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "photo of the front: two storeys with tall arches and small rooftop chhatris"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air force tower; no description or photo found."
+ },
+ "field": {
+  "hangars": "air force hangars",
+  "notable": "Jodhpur Air Force Station: Su-30MKI fighters and Dhruv, Prachand, Chetak and Mi-17 helicopters; hardened shelters likely but not confirmed",
+  "surroundings": "city on the north and west side, air force land and open scrub to the south and east"
+ },
+ "look": {
+  "summary": "Tightly packed flat-roofed houses of stone and plaster in white, buff and the well-known pale blue around Mehrangarh, with greener, lower new colonies towards Umaid Bhawan and the airport.",
+  "fits_existing": null,
+  "fits_reason": "No existing look has blue washes, buff sandstone and near-total flat roofs; deccan has dark basalt, pune brick and towers.",
+  "proposed_id": "marwar",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e6e2d8",
+    "what": "white and off-white lime or paint"
+   },
+   {
+    "share": 0.24,
+    "hex": "#cdb08a",
+    "what": "buff sandstone and sand plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#a9bdd6",
+    "what": "pale blue wash"
+   },
+   {
+    "share": 0.14,
+    "hex": "#dcc9a3",
+    "what": "cream"
+   },
+   {
+    "share": 0.08,
+    "hex": "#b47862",
+    "what": "rose-red sandstone and pink paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.95,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.6,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or shallow gable on sheds; houses flat with parapet",
+   "colours": [
+    {
+     "hex": "#c2b8a8",
+     "what": "pale stone and concrete roof terraces"
+    },
+    {
+     "hex": "#8f9496",
+     "what": "grey metal or cement sheet on sheds and rooftop shelters"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "occasional blue sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.45,
+   "stilts": false,
+   "parapet_line": "low parapet, often in the wall colour",
+   "window": "small",
+   "other": "stone chhajjas, jharokhas, carved jalis, painted doors, compound walls, rooftop parapets"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "None seen.",
+  "basis": "Shares are estimates from 8 photos (5 views over the city from Mehrangarh, 3 of the airport) and web articles. Blue is concentrated in the old city; a tile far from it should use less."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published figure found; the Rajasthan bye-laws tie height to road width."
+ },
+ "landmarks": [
+  {
+   "name": "Mehrangarh Fort",
+   "lat": 26.29806,
+   "lon": 73.01889,
+   "height_m": null,
+   "what": "huge red-brown fort on a rock hill above the blue old city",
+   "source": "https://en.wikipedia.org/wiki/Mehrangarh"
+  },
+  {
+   "name": "Umaid Bhawan Palace",
+   "lat": 26.28131,
+   "lon": 73.04715,
+   "height_m": null,
+   "what": "very large sandstone palace with a central dome, on a low hill just north of the airport",
+   "source": "https://www.openstreetmap.org/way/252604952"
+  }
+ ],
+ "ground": {
+  "land": "arid: tan sandy soil with reddish rock outcrops, sparse fields",
+  "trees": "scattered acacia and neem; fairly green in the institutional south-east of the city",
+  "water": "small tanks in the old city; Kaylana lake to the west"
+ },
+ "flying": {
+  "terrain": "flat plain about 220 m with low rocky ridges north-west of the city",
+  "known_for": "shared military field with fast jet traffic; dust and heat in summer",
+  "restrictions": "military airfield procedures apply"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jodhpur_Airport",
+   "title": "Jodhpur Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://www.dezeen.com/2026/07/08/jodhpur-airport-expansion-sthapati/amp/",
+   "title": "Dezeen: Jodhpur Airport by Sthapati (read through search results)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.outlooktraveller.com/News/jodhpurs-new-airport-terminal-pays-tribute-to-royal-aviation",
+   "title": "Outlook Traveller: new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://sundayguardianlive.com/feature/nine-architectural-highlights-of-jodhpurs-new-airport-terminal-246223/",
+   "title": "Sunday Guardian: nine highlights (photo)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://atlasobscura.com/places/the-blue-city-of-jodhpur",
+   "title": "The Blue City of Jodhpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.canberratimes.com.au/story/9208716/jodhpurs-blue-city-ancient-homes-reflect-heat-and-heritage/",
+   "title": "Jodhpur's blue city homes",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Jodhpur",
+   "title": "Wikimedia Commons and Openverse photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal length, width and published height",
+  "tower",
+  "what the old terminal is used for now",
+  "building height limit",
+  "street photos of the new colonies near the airport"
+ ]
+}

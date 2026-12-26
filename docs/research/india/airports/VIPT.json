@@ -1,0 +1,260 @@
+{
+ "icao": "VIPT",
+ "iata": "PGH",
+ "name": "Pantnagar Airport",
+ "city": "Pantnagar",
+ "state": "Uttarakhand",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI (land of the Government of Uttarakhand)",
+  "airlines_note": "IndiGo to Delhi and Noida (Wikipedia, read 2026-12-26)",
+  "note": "Expansion planned, not confirmed started: runway to 3,000 m and a new terminal (8,500 m² new, 9,437 m² in all, two aerobridges). PNC Infratech was lowest bidder on 29 May 2026; environmental clearance reported November 2026; the Rudrapur-Haldwani highway is to be moved."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long low flat-roofed bar with a taller block at one end",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 937,
+   "roof_form": "flat with parapet",
+   "roof_colour_hex": "#bdbbb4",
+   "roof_colour": "grey concrete",
+   "roof_material": null,
+   "facade_colour_hex": "#e3e0d8",
+   "facade_colour": "white painted plaster with blue name boards",
+   "facade_material": "plaster",
+   "glass_hex": null,
+   "glass_share": 0.15,
+   "jet_bridges": 0,
+   "tower_attached": true,
+   "kerb_canopy": "shallow concrete ledge",
+   "notable": [],
+   "model": {
+    "eaves_m": 4.5,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "single storey with parapet, judged from one kerbside photo (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "white multi-storey block with a glazed top and balconies, joined to the terminal's right end (one photo)",
+  "note": ""
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "university farm land all round",
+  "surroundings": "agricultural university farms and campus, the Rudrapur-Haldwani highway, industrial estate towards Rudrapur, forest towards Lalkuan"
+ },
+ "look": {
+  "summary": "Flat-roofed plains houses of one to three storeys in white, cream and pastel plaster or bare brick; Rudrapur adds industrial sheds, malls and a township of white mid-rise flats, and Haldwani is a dense hill-foot market town with some sheet roofs.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune, but that is Maharashtra apartment blocks; the north Indian plain has lower, tighter houses, much exposed brick, roof terraces with stair rooms and almost no clay-tile roofs.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#dcd8cd",
+    "what": "white or off-white painted plaster, often grime-streaked"
+   },
+   {
+    "share": 0.24,
+    "hex": "#d8c394",
+    "what": "cream to pale yellow paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#9d5a43",
+    "what": "exposed red brick, above all on side and back walls"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d59e88",
+    "what": "peach and pink paint"
+   },
+   {
+    "share": 0.09,
+    "hex": "#9b9a94",
+    "what": "bare grey cement plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.6,
+    "cement_sheet": 0.35
+   },
+   "forms": "flat slab with parapet and stair room; lean-to and low gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b3aea4",
+     "what": "grey weathered concrete slab"
+    },
+    {
+     "hex": "#8e8f91",
+     "what": "grey metal and cement sheet"
+    },
+    {
+     "hex": "#8d5a46",
+     "what": "rusted sheet or brick-paved terrace"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low brick or pierced parapet, often painted a contrasting colour",
+   "window": "normal",
+   "other": "compound walls, balconies with metal grilles, chajja ledges over windows, black water tanks, a few white domes and temple spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-6",
+   "villages": "1-2"
+  },
+  "towers": "mid-rise apartment township and mall at Rudrapur",
+  "basis": "shares are estimates from 5 photos (Haldwani rooftops and old houses, Kathghariya, Rudrapur flats and mall); Haldwani is farther than 15 km"
+ },
+ "height_limit": {
+  "m": 30.0,
+  "class": "all",
+  "source": "Uttarakhand Building Construction and Development Bye-laws 2011 (amended 2017), 6.1 table 7, plain areas: https://mddaonline.in/wp-content/uploads/2026/03/DRAFT.pdf",
+  "note": "Top tier, on roads 18 m or wider; 9 m on roads under 9 m, 12 m on 9-12 m, 24 m on 12-18 m. Later amendments not read; aerodrome clearance also applies."
+ },
+ "landmarks": [
+  {
+   "name": "G. B. Pant University of Agriculture and Technology",
+   "lat": 29.01667,
+   "lon": 79.48333,
+   "height_m": null,
+   "what": "large campus in farm fields south of the runway",
+   "source": "https://en.wikipedia.org/wiki/G._B._Pant_University_of_Agriculture_and_Technology"
+  },
+  {
+   "name": "Pantnagar railway station",
+   "lat": 29.0176,
+   "lon": 79.518,
+   "height_m": null,
+   "what": "rail line and station",
+   "source": "https://en.wikipedia.org/wiki/Pantnagar_railway_station"
+  },
+  {
+   "name": "Rudrapur City railway station",
+   "lat": 28.9695,
+   "lon": 79.3798,
+   "height_m": null,
+   "what": "rail yard in the middle of Rudrapur",
+   "source": "https://en.wikipedia.org/wiki/Rudrapur_City_railway_station"
+  },
+  {
+   "name": "Moteshwar Mahadev",
+   "lat": 28.97651,
+   "lon": 79.39365,
+   "height_m": null,
+   "what": "temple in Rudrapur (small from the air)",
+   "source": "https://en.wikipedia.org/wiki/Moteshwar_Mahadev"
+  }
+ ],
+ "ground": {
+  "land": "flat Terai farmland, very green, large university plots",
+  "trees": "poplar, eucalyptus and mango; forest belts to the north-east",
+  "water": "small rivers and canals off the foothills"
+ },
+ "flying": {
+  "terrain": "flat Terai, about 233 m; Kumaon foothills rise steeply about 25 km north",
+  "known_for": "hills close on the north side; winter fog",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Pantnagar_Airport",
+   "title": "Pantnagar Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/uttarakhand-pantnagar-airport-expansion-gets-environmental-clearance/3102604/",
+   "title": "ThePrint/PTI: environmental clearance (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.projectstoday.com/News/Pantnagar-Airport-to-undergo-major-upgrade-with-new-terminal-to-boost-Kumaon-connectivity-Rs-387-cr",
+   "title": "Projects Today: new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.zeebiz.com/hindi/companies/infra-stock-pnc-infratech-wins-rs-302-crore-pantnagar-airport-epc-project-in-uttarakhand-check-details-256405",
+   "title": "Zee Business: PNC bid",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Pantnagar_airport_departure.jpg",
+   "title": "Commons: terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Haldwani",
+   "title": "Commons: Haldwani photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://api.openverse.org/v1/images/?q=Rudrapur",
+   "title": "Openverse: Rudrapur photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://mddaonline.in/wp-content/uploads/2026/03/DRAFT.pdf",
+   "title": "Uttarakhand building bye-laws",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "opening year of the present terminal",
+  "terminal and tower dimensions",
+  "whether construction of the new terminal has begun",
+  "no village photos near the field"
+ ]
+}

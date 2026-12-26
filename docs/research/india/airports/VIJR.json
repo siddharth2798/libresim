@@ -1,0 +1,237 @@
+{
+ "icao": "VIJR",
+ "iata": "JSA",
+ "name": "Jaisalmer Airport",
+ "city": "Jaisalmer",
+ "state": "Rajasthan",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); Indian Air Force (airfield)",
+  "airlines_note": "IndiGo (Ahmedabad, Delhi, Jaipur, Mumbai), Air India (Delhi), SpiceJet and Alliance Air, much of it winter seasonal (Wikipedia, read 2026-12-26; not checked against a live timetable).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long rectangle with a taller vaulted half and a lower vaulted half",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "White metal barrel vaults behind a flat stone frame, two small shiny domes",
+   "roof_colour_hex": "#e4e6e6",
+   "roof_colour": "white",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#c5a263",
+   "facade_colour": "golden yellow Jaisalmer stone",
+   "facade_material": "yellow sandstone with carved panels",
+   "glass_hex": "#2f4a55",
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "kerb_canopy": "stone portico with square openings and a round jali medallion",
+   "name": "Passenger terminal",
+   "status": "operational",
+   "tower_attached": false,
+   "notable": [
+    "Southern end of the airfield, 65 acre civil enclave",
+    "Apron for three A321",
+    "Flights started in 2017"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 14,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "photos from apron and road: two storeys of stone with a white barrel vault rising above"
+   },
+   "confidence": {
+    "jet_bridges": "medium",
+    "storeys": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air force tower; not seen."
+ },
+ "field": {
+  "hangars": "air force hangars and shelters (not surveyed)",
+  "notable": "Indian Air Force station; runway 04/22 of about 2,700 m",
+  "surroundings": "open desert scrub on all sides, the town a few km to the east"
+ },
+ "look": {
+  "summary": "Almost everything is golden-yellow sandstone or plaster of the same colour, flat-roofed, mostly one to three storeys, packed round the hill fort. Blue sheet or cloth shelters dot the roofs.",
+  "fits_existing": null,
+  "fits_reason": "No existing look is golden stone; ladakh's earth colours are darker and its roofs and windows belong to a cold climate.",
+  "proposed_id": "jaisalmer",
+  "walls": [
+   {
+    "share": 0.55,
+    "hex": "#c9a060",
+    "what": "golden yellow sandstone"
+   },
+   {
+    "share": 0.25,
+    "hex": "#d8bd8a",
+    "what": "pale sand-coloured stone or plaster"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a98552",
+    "what": "darker weathered ochre stone"
+   },
+   {
+    "share": 0.08,
+    "hex": "#e2ddd0",
+    "what": "white and light paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.96,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.6,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or shallow gable on sheds; houses flat with parapet",
+   "colours": [
+    {
+     "hex": "#bfa070",
+     "what": "sand-coloured stone roof terraces"
+    },
+    {
+     "hex": "#8f9496",
+     "what": "grey metal or cement sheet on sheds and rooftop shelters"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "occasional blue sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low parapet, often in the wall colour",
+   "window": "small",
+   "other": "carved jharokhas and jalis on havelis, stone brackets and chhajjas, courtyard houses, stone compound walls"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "1-3",
+   "villages": "1"
+  },
+  "towers": "None.",
+  "basis": "Shares are estimates from 7 photos (4 views from the fort, 3 of the airport) and web articles."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published figure found; the fort is a protected monument and the airfield restricts heights."
+ },
+ "landmarks": [
+  {
+   "name": "Jaisalmer Fort",
+   "lat": 26.91277,
+   "lon": 70.91249,
+   "height_m": null,
+   "what": "golden fort with round bastions on a flat-topped hill in the town",
+   "source": "https://www.openstreetmap.org/way/31614017"
+  },
+  {
+   "name": "Gadisar Lake",
+   "lat": 26.90784,
+   "lon": 70.92195,
+   "height_m": null,
+   "what": "reservoir with small pavilions south-east of the fort",
+   "source": "https://www.openstreetmap.org/relation/2313373"
+  },
+  {
+   "name": "Bada Bagh cenotaphs",
+   "lat": 26.9549,
+   "lon": 70.88777,
+   "height_m": null,
+   "what": "cluster of stone domed cenotaphs on a rise north of town",
+   "source": "https://www.openstreetmap.org/way/1504995840"
+  },
+  {
+   "name": "Amar Sagar",
+   "lat": 26.93203,
+   "lon": 70.87317,
+   "height_m": null,
+   "what": "village with temple and tank north-west of town",
+   "source": "https://www.openstreetmap.org/node/353054953"
+  }
+ ],
+ "ground": {
+  "land": "Thar desert: tan sand and stony ground with sparse scrub, very little farming",
+  "trees": "thin; more green inside the town",
+  "water": "Gadisar lake, small village tanks"
+ },
+ "flying": {
+  "terrain": "flat desert around 230 m with low stony rises",
+  "known_for": "winter tourist season flying; heat, haze and dust",
+  "restrictions": "military airfield near the border"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jaisalmer_Airport",
+   "title": "Jaisalmer Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jaisalmer_Airport_terminal_view_from_Apron.png",
+   "title": "Terminal photos, Wikimedia Commons",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Jaisalmer_Fort",
+   "title": "Jaisalmer Fort, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://artsandculture.google.com/story/tQXR32-tnkRzKA",
+   "title": "Architectural Heritage of Jaisalmer",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.outlooktraveller.com/amp/story/see/havelis-the-many-architectural-marvels-of-jaisalmer",
+   "title": "Havelis of Jaisalmer",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area, length and height",
+  "tower",
+  "current timetable",
+  "building height limit",
+  "photos of the villages around"
+ ]
+}

@@ -1,0 +1,287 @@
+{
+ "icao": "VERP",
+ "iata": "RPR",
+ "name": "Swami Vivekananda Airport",
+ "city": "Raipur",
+ "state": "Chhattisgarh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India and Alliance Air on Wikipedia, read 2026-12-26",
+  "note": "Runway extended to 3,250 m in August 2024. A fourth aerobridge was said to be in preparation (Patrika, 26 November)."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2012,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long hall under a wide overhanging metal roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 22000,
+   "roof_form": "shallow curved metal roof on branching steel columns",
+   "roof_colour_hex": "#b7babd",
+   "roof_colour": "light metal grey",
+   "roof_material": "metal sheet on steel trusses",
+   "facade_colour_hex": "#9aa3aa",
+   "facade_colour": "glass and grey panels",
+   "facade_material": "curtain wall",
+   "glass_hex": "#54687a",
+   "glass_share": 0.75,
+   "jet_bridges": 3,
+   "tower_attached": null,
+   "kerb_canopy": "deep truss canopy on tree-like steel columns",
+   "notable": [
+    "tree-shaped steel columns at the front",
+    "gardens with palms on the landside"
+   ],
+   "model": {
+    "eaves_m": 11.0,
+    "roof_top_m": 15.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate from kerb and apron photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "Another listing gives about 20,000 m2 and two bridges; Wikipedia 22,000 m2 and three."
+   ]
+  },
+  {
+   "name": "Old terminal (cargo)",
+   "status": "old, kept",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "used for cargo since 2016"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate; not seen"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "13 parking bays reported; business aircraft",
+  "surroundings": "open reddish land and villages at Mana, Nava Raipur to the south-east, city growth to the north-west"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Raipur itself is far more flat-roofed and denser than the other towns of the group, with mid-rise apartment and office blocks; villages round Mana still have tile roofs.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "scattered mid-rise apartment blocks; no tall cluster seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Shaheed Veer Narayan Singh stadium",
+   "lat": 21.20417,
+   "lon": 81.82333,
+   "height_m": null,
+   "what": "very large cricket stadium ring",
+   "source": "https://en.wikipedia.org/wiki/Shaheed_Veer_Narayan_Singh_International_Cricket_Stadium"
+  },
+  {
+   "name": "Purkhouti Muktangan",
+   "lat": 21.134,
+   "lon": 81.759,
+   "height_m": null,
+   "what": "large landscaped open-air museum",
+   "source": "https://en.wikipedia.org/wiki/Purkhouti_Muktangan"
+  },
+  {
+   "name": "Telibandha Talab",
+   "lat": 21.23898,
+   "lon": 81.65909,
+   "height_m": null,
+   "what": "round-edged city lake",
+   "source": "https://www.openstreetmap.org/way/243293442"
+  },
+  {
+   "name": "Budha Talab",
+   "lat": 21.23257,
+   "lon": 81.63209,
+   "height_m": null,
+   "what": "large lake by the old city",
+   "source": "https://www.openstreetmap.org/way/259872672"
+  },
+  {
+   "name": "Raipur Junction",
+   "lat": 21.2564,
+   "lon": 81.6298,
+   "height_m": null,
+   "what": "big rail yard",
+   "source": "https://en.wikipedia.org/wiki/Raipur_Junction_railway_station"
+  }
+ ],
+ "ground": {
+  "land": "flat plain, red-brown soil, rice fields, dry and dusty before the monsoon",
+  "trees": "moderate broadleaf, palms in gardens",
+  "water": "many ponds and city lakes; Kharun river west"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "bird strikes; used as a diversion field in Bhubaneswar fog",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Swami_Vivekananda_Airport",
+   "title": "Swami Vivekananda Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Swami_Vivekananda_Airport",
+   "title": "Commons terminal photos (2 viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.patrika.com/raipur-news/airport-expansion-fourth-aerobridge-21088719",
+   "title": "Patrika on aerobridge and taxiway plans",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Raipur_Skyline_in_2019.png",
+   "title": "Aerial view of Raipur, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/22/10",
+   "title": "SECC urban roof material, Chhattisgarh (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "control tower",
+  "terminal length and roof height",
+  "published building height rule"
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "icao": "VEKU",
+ "iata": "IXS",
+ "name": "Silchar Airport (Kumbhirgram)",
+ "city": "Silchar",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); Indian Air Force",
+  "airlines_note": "IndiGo and Alliance Air to Kolkata, Guwahati, Agartala, Aizawl and Imphal (Wikipedia, read 2026-12-26).",
+  "note": "On 25 November 2026 the Union Cabinet approved a new Doloo greenfield airport (terminal 12,351 m2) to replace it; construction was expected from 2027."
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long single-storey range with the tower block at one end",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Long red pitched sheet roof",
+   "roof_colour_hex": "#a04a48",
+   "roof_colour": "brick red",
+   "roof_material": "corrugated metal",
+   "facade_colour_hex": "#eeece4",
+   "facade_colour": "white with blue trim",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": true,
+   "kerb_canopy": null,
+   "notable": [
+    "red sheet roof",
+    "small gabled porch in the middle"
+   ],
+   "model": {
+    "eaves_m": 4.0,
+    "roof_top_m": 6.5,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "1 airside photo: one storey with a low ridge"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "white 3-4 storey block with a glazed cab under a red hipped roof with a small upper tier",
+  "note": ""
+ },
+ "field": {
+  "hangars": "",
+  "notable": "air force station dating from 1944",
+  "surroundings": "tea gardens and villages at the foot of the Barail hills, Silchar about 29 km by road"
+ },
+ "look": {
+  "summary": "Silchar in the Barak valley has a dense core of 3-6 storey concrete shop blocks in brick red, grey and yellow, and around it a sea of one and two storey sheet-roofed houses among trees.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.45,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.15,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#c2c6c6",
+     "what": "galvanised sheet"
+    },
+    {
+     "hex": "#944a3c",
+     "what": "red sheet"
+    },
+    {
+     "hex": "#7a6a62",
+     "what": "weathered sheet"
+    },
+    {
+     "hex": "#5d86ad",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "3-6",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates from 3 town photos (1 street, 2 aerial) and 1 article"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "Assam bye-laws 2022; no figure read."
+ },
+ "landmarks": [
+  {
+   "name": "Sadarghat Bridge on the Barak",
+   "lat": 24.8307,
+   "lon": 92.8051,
+   "height_m": null,
+   "what": "road bridge over the brown looping river",
+   "source": "https://www.openstreetmap.org/way/197997723"
+  },
+  {
+   "name": "Silchar railway station",
+   "lat": 24.8303,
+   "lon": 92.7876,
+   "height_m": null,
+   "what": "rail yard on the west of the town",
+   "source": "https://www.openstreetmap.org/node/12209522479"
+  },
+  {
+   "name": "Silchar Medical College",
+   "lat": 24.7752,
+   "lon": 92.7971,
+   "height_m": null,
+   "what": "large hospital campus south of the town",
+   "source": "https://www.openstreetmap.org/way/388929567"
+  }
+ ],
+ "ground": {
+  "land": "low paddies, tea gardens on small rises",
+  "trees": "very dense around houses",
+  "water": "Barak River in wide loops, many ponds"
+ },
+ "flying": {
+  "terrain": "field at about 107 m at the foot of the Barail range to the north",
+  "known_for": "air force field; reported unable to take night operations",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Silchar_Airport",
+   "title": "Wikipedia: Silchar Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/news/union-cabinet-approves-development-of-doloo-greenfield-airport-in-assam-12845042",
+   "title": "Indian Infrastructure: Doloo airport approval (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Silchar",
+   "title": "Wikimedia Commons: Silchar photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Silchar_Airport",
+   "title": "Wikimedia Commons: Silchar Airport photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size and year",
+  "tower height",
+  "building height limit",
+  "towns right next to the field were not seen in photos"
+ ]
+}

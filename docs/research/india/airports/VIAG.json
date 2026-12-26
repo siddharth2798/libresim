@@ -1,0 +1,288 @@
+{
+ "icao": "VIAG",
+ "iata": "AGR",
+ "name": "Agra Airport (Kheria, Agra Air Force Station)",
+ "city": "Agra",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave), Indian Air Force (airfield)",
+  "airlines_note": "IndiGo, to Bengaluru and Navi Mumbai (Wikipedia, read December 2026)",
+  "note": "About 257,000 passengers in 2025-26."
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 4870,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 9.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small single-storey terminal of 4,870 m2; no photo seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "model": "low"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New civil enclave terminal (Dhanauli)",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 30000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "Foundation stone October 2024",
+    "Nine A321 bays",
+    "Target end of 2027 or first half of 2028"
+   ],
+   "model": {
+    "eaves_m": 11.0,
+    "roof_top_m": 14.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "planned 30,000 m2 two-level terminal; design not found"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Reports mention delays and a court case; progress in 2026 not confirmed."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air Force control; not researched"
+ },
+ "field": {
+  "hangars": "Air Force hangars and aprons (not surveyed)",
+  "notable": "runways 05/23 (2,743 m) and 12/30; IAF An-32, A-50 AWACS, Il-78 tanker and C-295 squadrons",
+  "surroundings": "city to the north-east, villages and farmland to the south and west"
+ },
+ "look": {
+  "summary": "A low, packed city of two to four floor brick and plaster houses in cream, pink, pale blue and bare brick under flat roofs full of parapets and terraces, with red sandstone on monuments and old institutions. Villages around the field are brick, one or two floors.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (cream and brick flats with concrete roofs), but it lacks the large share of bare red brick, the pink and pale blue paint, the roof-top stair rooms and tanks and the flat brick-village fabric of the north Indian plain.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d6c9ad",
+    "what": "cream and off-white paint or plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#9e5b43",
+    "what": "bare red-brown fired brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a48f",
+    "what": "pink, peach and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a39d92",
+    "what": "weathered grey cement render"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbccb",
+    "what": "pale blue or green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.95,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.65,
+    "cement_sheet": 0.3
+   },
+   "forms": "almost all flat behind a parapet; single-slope sheet on sheds, shops and stair rooms; a few thatched huts in fields",
+   "colours": [
+    {
+     "hex": "#a29b90",
+     "what": "weathered concrete"
+    },
+    {
+     "hex": "#a8765e",
+     "what": "brick tile and dust"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "blue painted sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.55,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "flat roof terraces with parapets and striped awnings, chajja ledges, red sandstone on colonial and Mughal buildings"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4, a few 8-10 blocks",
+   "villages": "1-2"
+  },
+  "towers": "very few; some mid-rise blocks",
+  "basis": "Shares are estimates from 5 Agra photos (drone view, Taj Ganj roof panorama, 3 streets)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Search results report special low limits near the Taj Mahal (Master Plan 2031, about 7.5 m between the Taj and Ram Bagh); not read at source and not town-wide."
+ },
+ "landmarks": [
+  {
+   "name": "Taj Mahal",
+   "lat": 27.17501,
+   "lon": 78.0421,
+   "height_m": null,
+   "what": "white marble dome and four minarets on the bank of the Yamuna",
+   "source": "https://www.openstreetmap.org/way/375257537"
+  },
+  {
+   "name": "Agra Fort",
+   "lat": 27.17983,
+   "lon": 78.02082,
+   "height_m": null,
+   "what": "long red sandstone walls on the river",
+   "source": "https://www.openstreetmap.org/way/310318567"
+  },
+  {
+   "name": "Tomb of I'timad-ud-Daulah",
+   "lat": 27.19278,
+   "lon": 78.03144,
+   "height_m": null,
+   "what": "small pale tomb in a square garden on the east bank",
+   "source": "https://www.openstreetmap.org/way/50284165"
+  },
+  {
+   "name": "Akbar's tomb, Sikandra",
+   "lat": 27.22042,
+   "lon": 77.9504,
+   "height_m": null,
+   "what": "red sandstone gate and tomb in a large square garden",
+   "source": "https://www.openstreetmap.org/way/175509938"
+  }
+ ],
+ "ground": {
+  "land": "flat plain, dusty tan soil and irrigated fields",
+  "trees": "green in the cantonment and monument gardens, thin in the old city",
+  "water": "Yamuna river, wide sandy bed, low in the dry season"
+ },
+ "flying": {
+  "terrain": "flat, about 170 m elevation",
+  "known_for": "winter fog (ILS CAT II); busy military field",
+  "restrictions": "Taj Mahal area is sensitive for overflight (general knowledge, not checked)"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Agra_Airport",
+   "title": "Wikipedia: Agra Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/agra-tourism-gets-a-boost-as-up-promotes-present-airport-project-to-international-category/1761624",
+   "title": "New civil terminal plan",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Agra_Drone_view.jpg",
+   "title": "Wikimedia Commons photo: Agra Drone view.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Agra_3_-_Taj_Ganj_rooftop_panorama_(27666936847).jpg",
+   "title": "Wikimedia Commons photo: Agra 3 - Taj Ganj rooftop panorama (27666936847).jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:A_street_scene_in_Agra,_India.jpg",
+   "title": "Wikimedia Commons photo: A street scene in Agra, India.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Idgah_Agra_Street.JPG",
+   "title": "Wikimedia Commons photo: Idgah Agra Street.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of either terminal",
+  "new terminal design and real progress",
+  "tower",
+  "published height rule for the city"
+ ]
+}

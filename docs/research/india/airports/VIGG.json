@@ -1,0 +1,55 @@
+{
+ "icao": "VIGG", "iata": "DHM", "name": "Kangra Airport (Gaggal, Dharamshala)", "city": "Gaggal (Kangra)", "state": "Himachal Pradesh",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "none", "operator": "AAI",
+            "airlines_note": "Wikipedia on 2026-12-26 lists Alliance Air (Shimla) and IndiGo (Chandigarh, with Delhi, Jaipur and Noida not cited); an older version names SpiceJet too.",
+            "note": "Runway extension planned in two phases over the Manjhi river; land acquisition was still going on in 2026 and would displace much of Gaggal."},
+ "terminals": [
+  {"name": "Terminal", "status": "operational", "opened": 2007, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": 1, "plan_shape": "low hall facing the apron with pitched red roofs, canopies at the kerb", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": null, "roof_form": "low pitched red sheet roofs in layers; white peaked tensile canopy across the landside front", "roof_colour_hex": "#a9433d", "roof_colour": "red",
+   "roof_material": "metal sheet", "facade_colour_hex": "#e8ddc4", "facade_colour": "cream with red trim", "facade_material": "painted plaster and glass",
+   "glass_hex": "#2c3338", "glass_share": 0.3, "jet_bridges": 0, "tower_attached": false, "kerb_canopy": "white tensile canopy with a row of peaks",
+   "notable": ["snow peaks of the Dhauladhar stand behind the building seen from the approach road", "terminal quoted for about 100 passengers"],
+   "model": {"eaves_m": 5.5, "roof_top_m": 9.0, "roof": "pitched", "recipe": "generic", "basis": "estimate from two landside photos"},
+   "confidence": {"jet_bridges": "high"}, "conflicts": []}
+ ],
+ "tower": {"height_m": null, "look": "cream square tower block of several floors with red pitched ledges and a glazed cab under a red roof", "note": "stands beside the terminal; seen in one photo"},
+ "field": {"hangars": "none seen", "notable": "apron for two turboprops; short runway about 1,370 m",
+           "surroundings": "Gaggal bazaar and highway close to the fence, fields, woods and scattered houses, the Manjhi river past one end."},
+ "look": {
+  "summary": "Scattered houses and small bazaar towns in green country: two or three storey concrete and brick houses in white, cream and pastel, many with red, blue or green sheet roofs beside flat slabs. Old mud-brick and stone houses with dark slate roofs remain in villages but are being replaced.",
+  "fits_existing": null, "fits_reason": "Same hill building as Kullu; no existing look has coloured sheet and slate roofs on low concrete houses among terraces.",
+  "proposed_id": "himachal",
+  "walls": [
+   {"share": 0.35, "hex": "#e7e2d5", "what": "white and cream plaster"},
+   {"share": 0.25, "hex": "#e0b98c", "what": "yellow, peach and pink paint"},
+   {"share": 0.2, "hex": "#a75f44", "what": "brick"},
+   {"share": 0.2, "hex": "#a8a59c", "what": "bare cement and grey stone"}
+  ],
+  "roofs": {"flat_share": 0.5, "pitched": {"tile": 0.0, "metal": 1.0, "cement_sheet": 0.0}, "forms": "gabled and hipped; steep slate on the old houses",
+            "colours": [{"hex": "#b0413f", "what": "red sheet"}, {"hex": "#2f8793", "what": "blue-green sheet"}, {"hex": "#94999c", "what": "grey sheet"}, {"hex": "#5a5f63", "what": "slate on old houses (counted here under metal for the model)"}]},
+  "features": {"verandah": 0.35, "upper_room": 0.15, "stilts": false, "parapet_line": null, "window": "normal", "other": "compound and retaining walls, small courtyards, Tibetan monastery roofs in McLeod Ganj"},
+  "storeys": {"old_town": "2-3", "new_housing": "2-4", "villages": "1-2"}, "towers": "none",
+  "basis": "shares are estimates from 6 photos (terminal front and road, Dharamshala town from above, valley panorama, a high view, Kangra fort) and the articles below; no close photo of a Gaggal street"},
+ "height_limit": {"m": null, "class": "all", "source": null, "note": "Himachal town planning rules apply; a news report gives 21 m for residential buildings in planning areas, not checked against the rule."},
+ "landmarks": [
+  {"name": "Kangra Fort", "lat": 32.0881, "lon": 76.2578, "height_m": null, "what": "long stone fort walls on a ridge between two river gorges", "source": "https://en.wikipedia.org/wiki/Kangra_Fort"},
+  {"name": "HPCA cricket stadium, Dharamshala", "lat": 32.1977, "lon": 76.3260, "height_m": null, "what": "green oval with coloured stand roofs under the mountains", "source": "https://en.wikipedia.org/wiki/Himachal_Pradesh_Cricket_Association_Stadium"},
+  {"name": "Norbulingka Institute", "lat": 32.1982, "lon": 76.3586, "height_m": null, "what": "Tibetan-style temple roofs and gardens", "source": "https://en.wikipedia.org/wiki/Norbulingka_Institute"},
+  {"name": "Chamunda Devi temple", "lat": 32.1483, "lon": 76.4192, "height_m": null, "what": "temple by the Baner river", "source": "https://en.wikipedia.org/wiki/Chamunda_Devi_Mandir"},
+  {"name": "Masroor rock-cut temple", "lat": 32.0728, "lon": 76.1373, "height_m": null, "what": "stone temple cut from a ridge, with a pool", "source": "https://www.openstreetmap.org/node/6024055585"}
+ ],
+ "ground": {"land": "terraced fields, tea further up the valley, dissected river beds; very green in the monsoon", "trees": "pine, broadleaf woods, some planted conifers", "water": "Manjhi and Baner streams, stony beds"},
+ "flying": {"terrain": "Field at 770 m on rolling ground; the Dhauladhar range rises steeply a short way north-east to over 4,000 m, lower ridges to the south-west.",
+            "known_for": "short runway with load limits, mountain backdrop, monsoon cloud", "restrictions": "Turboprops only until the runway is extended."},
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/Kangra_Airport", "title": "Kangra Airport", "accessed": "2026-12-26", "used_for": ["terminals", "status"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Kangra_Airport_Terminal.jpg", "title": "Kangra Airport terminal (photo)", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://www.tribuneindia.com/news/himachal/kangras-hill-architecture-fading-away-amid-modernisation", "title": "Kangra's hill architecture fading away", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://tribuneindia.com/news/traditional-architecture-a-concrete-change-is-underway-413195", "title": "Traditional architecture: a concrete change is underway", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_dharamshala_town.jpg", "title": "Dharamshala town (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://theprint.in/india/hp-market-complex-to-come-up-around-gaggal-airport-says-kangra-dc/2499408", "title": "Gaggal airport surroundings and expansion", "accessed": "2026-12-26", "used_for": ["field"]}
+ ],
+ "gaps": ["terminal size and floor area", "tower height", "current airline schedule confirmed by an airline", "the published building height rule for Kangra", "close photos of Gaggal streets"]
+}
