@@ -175,13 +175,18 @@ static func glyph_set(host: Node, text: String, steps: Array, glyphs: Dictionary
 ## around the number, so whatever was painted on the image before, such as the livery, carries through). No mipmaps here.
 ## `wiped`: the old numbers are gone already (art over the region wiped them). The number may change to white
 ## or dark and get an outline to be read on the paint (RegistrationInk). A step's "ink" is the pilot's own colour.
-static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary, wiped := false) -> void:
+## Returns the colour of the first number (transparent = none drawn).
+static func stamp_steps(img: Image, steps: Array, glyphs: Dictionary, wiped := false) -> Color:
+	var first := Color.TRANSPARENT
 	for s in steps:
 		if not wiped:
 			erase(img, s.erase, s.erase_axis)
 	for s in steps:
 		var g := turned(glyphs[s.italic], int(s.get("rotate", 0)))
-		RegistrationInk.draw(img, g, fit(s.box, s.align, g.get_size()), s.color, s.get("ink"))
+		var ink := RegistrationInk.draw(img, g, fit(s.box, s.align, g.get_size()), s.color, s.get("ink"))
+		if first.a == 0.0:
+			first = ink
+	return first
 
 
 ## White text on transparent, cropped to the glyphs, drawn once with the engine's default font
@@ -207,7 +212,11 @@ static func render_glyphs(host: Node, text: String, italic: bool) -> Image:
 	lab.add_theme_font_size_override("font_size", FONT_PX)
 	lab.add_theme_color_override("font_color", Color.WHITE)
 	vp.add_child(lab)
-	host.add_child(vp)
+	# Under a plain node: a SubViewportContainer (the paint page's turntable) resizes every SubViewport directly in it to
+	# itself, which cut the end off the number.
+	var box := Node.new()
+	box.add_child(vp)
+	host.add_child(box)
 	# Resumed after the next drawn frame, or at once (ok = false) if the viewport leaves the tree. A chain of
 	# awaiting calls that never resumes leaks at exit, so it must always end.
 	vp.add_user_signal("drawn", [{"name": "ok", "type": TYPE_BOOL}])
@@ -219,7 +228,7 @@ static func render_glyphs(host: Node, text: String, italic: bool) -> Image:
 			host.set_meta(ABORTED, true)  # no more glyph renders under a host on its way out
 		return null
 	var img := vp.get_texture().get_image()
-	vp.queue_free()
+	box.queue_free()
 	if img == null or img.is_empty():
 		return null
 	img.convert(Image.FORMAT_RGBA8)

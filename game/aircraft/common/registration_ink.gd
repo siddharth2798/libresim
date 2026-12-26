@@ -46,7 +46,8 @@ static func outline_of(ink: Color) -> Color:
 
 
 ## Draw the glyphs (their alpha is the coverage) fitted to `r`. `chosen`: the pilot's colour, null = pick one that reads.
-static func draw(img: Image, glyphs: Image, r: Rect2i, own: Color, chosen: Variant) -> void:
+## Returns the colour used.
+static func draw(img: Image, glyphs: Image, r: Rect2i, own: Color, chosen: Variant) -> Color:
 	var g := glyphs.duplicate() as Image
 	g.resize(r.size.x, r.size.y, Image.INTERPOLATE_LANCZOS)
 	var ink: Color = chosen if chosen is Color else pick(img, r, own, g)
@@ -56,6 +57,7 @@ static func draw(img: Image, glyphs: Image, r: Rect2i, own: Color, chosen: Varia
 		for i in 16:
 			img.blend_rect(halo, Rect2i(Vector2i.ZERO, halo.get_size()), r.position + Vector2i((Vector2.from_angle(i * TAU / 16.0) * width).round()))
 	RegistrationPaint.stamp(img, g, r, ink)
+	return ink
 
 
 ## The glyphs in one colour; their alpha stays.
