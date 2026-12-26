@@ -8,6 +8,7 @@ Local desktop flight sim in Godot 4 and GDScript (Mobile renderer; Forward+ on H
 - FDM at fixed 120 Hz in _physics_process; rendering interpolates. All sim state lives in the property tree (e.g. /fdm/ias_mps, /systems/electrical/bus_volts); modules talk only via properties.
 - Aircraft behaviour is data (game/aircraft/<id>/*.json, read through AircraftDef), not code.
 - Buildings near an airport look local. For every new airport or region, find out from photos and articles how the towns round it build (walls, roofs, colours, verandahs or upper rooms, heights) and check which look its tiles get (`tools/ref/building_styles.json`, first matching card). Keep an existing look only if it really fits; otherwise add a card, with its colours in `game/world/building_looks.json`: data, not code. Say what is an estimate, and take height limits only from a published source. Add the airport to `tools/test_building_styles.py`. How it works: docs/BUILDINGS-PLAN.md "Regional looks".
+- Adding a state, union territory or scenery region: follow docs/ADDING-A-STATE.md step by step, and write what you learn back into it.
 - Heavy data work = Python in tools/, run locally. Never read files in data/ into context.
 
 ## Layout
