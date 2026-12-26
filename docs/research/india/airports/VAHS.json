@@ -1,0 +1,279 @@
+{
+ "icao": "VAHS",
+ "iata": "HSR",
+ "name": "Rajkot International Airport (Hirasar)",
+ "city": "Rajkot",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Scheduled flights in 2026 (Air India to Delhi reported June 2026); the full current list was not found.",
+  "note": "Greenfield airport at Hirasar, about 30 km from Rajkot on the Ahmedabad highway; opened July 2023, new terminal in use from 9 February 2025. It replaced the old city airport."
+ },
+ "terminals": [
+  {
+   "name": "New integrated terminal",
+   "status": "operational",
+   "opened": 2025,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long rectangle with a deep overhanging roof; central processor with a pier and jet bridges on the air side",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 23000,
+   "roof_form": "flat slab roof with a thick rounded edge, far overhanging the walls",
+   "roof_colour_hex": "#7d3d26",
+   "roof_colour": "dark terracotta rust",
+   "roof_material": null,
+   "facade_colour_hex": "#d9d5ca",
+   "facade_colour": "off-white lattice screen over green-tinted glass",
+   "facade_material": "jali screen and curtain glazing",
+   "glass_hex": "#4f7a74",
+   "glass_share": 0.5,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": "white tensile fabric walkway canopies and peaked tents in front",
+   "notable": [
+    "row of tall pointed arches cut into the white jali screen, round openings above",
+    "names in Gujarati, Hindi and English stand on the roof edge",
+    "design draws on Rajkot's Ranjit Vilas Palace"
+   ],
+   "model": {
+    "eaves_m": 15.0,
+    "roof_top_m": 17.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "two passenger levels and a tall entrance hall; heights judged against cars and doors in 1 photo and 2 design renders (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high",
+    "storeys": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Interim terminal",
+   "status": "old, kept",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "small block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "used for passengers until the new terminal, since for cargo (Wikipedia)"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "temporary building; no photo seen (estimate)"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "ground floor plus three tower levels, north-east of the terminal (design description)",
+  "note": "height and appearance not found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "14 aircraft stands",
+  "surroundings": "open, mostly dry farmland and scrub at Hirasar village, national highway alongside, Chotila hill to the east"
+ },
+ "look": {
+  "summary": "Concrete, brick and limestone houses with flat terraces, parapets and water tanks, painted white, cream and pale pastels. Villages keep single-storey masonry houses under clay-tile gables, with verandahs and courtyards.",
+  "fits_existing": null,
+  "fits_reason": "Nearest existing is pune, whose cream-and-brick flats with much brick red do not match. The proposed gujarat look (Surat: 93 % flat roofs, 20 % weathered grey, brick bands, tower belts, mostly sheet on the few pitched roofs) does not fit either: Census 2011 gives Saurashtra districts only 38 to 67 % flat roofs, mostly tile on the rest, and the towns are whiter with buff limestone. One look for all Saurashtra.",
+  "proposed_id": "kathiawar",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#e4e0d5",
+    "what": "white or off-white paint and limewash on plaster"
+   },
+   {
+    "share": 0.3,
+    "hex": "#dccca6",
+    "what": "cream and pale yellow paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#bfa77f",
+    "what": "buff limestone and dressed or rubble stone, bare or partly painted"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d6b0a0",
+    "what": "pale pink and peach paint"
+   },
+   {
+    "share": 0.06,
+    "hex": "#a8c0c2",
+    "what": "pale blue and pale green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.65,
+    "metal": 0.1,
+    "cement_sheet": 0.25
+   },
+   "forms": "gabled and hipped clay tile on village houses; single slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b9b4a8",
+     "what": "flat concrete terrace, weathered pale grey"
+    },
+    {
+     "hex": "#9a5238",
+     "what": "Mangalore clay tile, darkening with age"
+    },
+    {
+     "hex": "#8c9092",
+     "what": "grey cement and metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "#cfc8b8",
+   "window": "normal",
+   "other": "parapet walls, stair-head rooms and water tanks on terraces; chajja sunshades; compound walls; village verandahs on painted columns around a courtyard; old-town arcades and wooden balconies; temple domes and spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-7, towers in Rajkot",
+   "villages": "1-2"
+  },
+  "towers": "Rajkot city (25 to 30 km) has many mid-rise blocks and some towers up to about 70 m, a 145 m one approved in 2025; none in the villages near the field",
+  "basis": "Colours and shares are estimates from 3 aerial photos of Rajkot and 3 of a Saurashtra village. Roof shares lean on Census 2011 Rajkot district: flat 67 % (urban about 78 %, rural about 51 %); of sloping roofs tile/stone 77 %, light material 23 %. Within 15 km of Hirasar is rural."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single local figure: the 2017 state rules tie height to road width (up to 70 m in Rajkot and Jamnagar as reported by DeshGujarat) and were later amended for taller buildings. See also VASU.json."
+ },
+ "landmarks": [
+  {
+   "name": "Chotila hill temple",
+   "lat": 22.4199,
+   "lon": 71.2101,
+   "height_m": null,
+   "what": "isolated conical hill with a temple on top, about 18 km east-north-east",
+   "source": "https://www.openstreetmap.org/node/5720151823"
+  }
+ ],
+ "ground": {
+  "land": "flat to gently rolling, brown to black soil, cotton and groundnut; green in the monsoon, tan the rest of the year",
+  "trees": "sparse neem and thorn scrub",
+  "water": "small reservoirs and seasonal streams"
+ },
+ "flying": {
+  "terrain": "low plateau with isolated hills, Chotila to the east",
+  "known_for": "birds (an Air India flight returned after a strike in June 2026); winter fog (low-visibility departure procedures from January 2026)",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rajkot_International_Airport",
+   "title": "Rajkot International Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/hirasar-greenfield-airport-gujarat-india/",
+   "title": "Airport Technology: Hirasar greenfield airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2025/02/09/hirasar-based-rajkot-international-airport-new-terminal-opens/",
+   "title": "DeshGujarat: new terminal operational (with photos)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/06/09/rajkot-delhi-air-india-flight-makes-emergency-landing-after-bird-strike-124-passengers-safe/",
+   "title": "DeshGujarat: bird strike, June 2026",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying",
+    "status"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/01/21/rajkot-international-airport-to-implement-low-visibility-departure-procedures-from-jan-22",
+   "title": "DeshGujarat: low visibility departures",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Rajkot_from_a_kite.jpg",
+   "title": "Wikimedia Commons aerial photos of Rajkot",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/gj10.pdf",
+   "title": "BMTPC Vulnerability Atlas: houses by wall and roof material, Rajkot district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2017/06/05/gujarat-govt-announces-common-gdcr/",
+   "title": "DeshGujarat: common GDCR height limits (2017)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal height, length and width",
+  "control tower height and colour",
+  "current airline list",
+  "photos of the villages next to Hirasar"
+ ]
+}

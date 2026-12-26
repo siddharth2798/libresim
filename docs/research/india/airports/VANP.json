@@ -1,0 +1,248 @@
+{
+ "icao": "VANP",
+ "iata": "NAG",
+ "name": "Dr. Babasaheb Ambedkar International Airport",
+ "city": "Nagpur",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "GMR Nagpur International Airport Ltd (took over 25 June 2026)",
+  "airlines_note": "Air Arabia, Air India, Air India Express, IndiGo, Qatar Airways, Star Air (Wikipedia, read 2026-12-26).",
+  "note": "Indian Air Force station Sonegaon shares the field."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2008,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "rectangular block along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 17500,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": "white walls with a tall green-tinted glass front",
+   "facade_material": "glass and white panels",
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 2,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Refurbishment of about 19,500 m2 announced by GMR; a new integrated terminal is in the master plan, not yet built"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 14.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from an interior photo showing a tall double-height hall"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "Area given as about 17,500 m2 and about 19,500 m2"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "A new tower is planned by AAI/GMR."
+ },
+ "field": {
+  "hangars": "MIHAN side: former Boeing MRO with two 100 x 100 m hangars (Air India), and AAR-Indamer hangar",
+  "notable": "Air force station; large MRO hangars; second runway only planned",
+  "surroundings": "City to the north and west, MIHAN special economic zone and open land to the south."
+ },
+ "look": {
+  "summary": "White, cream and pastel flat-roofed concrete buildings of two to five storeys under heavy tree cover, with scattered blue and red sheet roofs and terracotta tile on older houses, and a growing number of towers.",
+  "fits_existing": "pune",
+  "fits_reason": "The skyline view shows the same cream-and-white flat-roofed city with a few sheet and tile roofs that the pune look draws; the census 2011 district roofs were 52% flat and 32% tile.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e8e6e0",
+    "what": "white"
+   },
+   {
+    "share": 0.3,
+    "hex": "#dccbab",
+    "what": "cream and buff"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d8a58c",
+    "what": "peach and pink"
+   },
+   {
+    "share": 0.12,
+    "hex": "#9a5a46",
+    "what": "brick and red-brown"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9fb0c0",
+    "what": "grey-blue"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.8,
+   "pitched": {
+    "tile": 0.5,
+    "metal": 0.4,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled, hipped, single slope",
+   "colours": [
+    {
+     "hex": "#bab5aa",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#8e4534",
+     "what": "clay tile and red sheet"
+    },
+    {
+     "hex": "#5c7896",
+     "what": "blue sheet and solar panels"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.1,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "parapets, roof water tanks and solar panels, balconies"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-7",
+   "villages": "1-2"
+  },
+  "towers": "Yes: residential and office towers, the tallest reported at 30 to 36 storeys (Ganeshpeth, Shankar Nagar, Civil Lines).",
+  "basis": "Shares are estimates from 2 city photos (one elevated skyline, one market street) and the Census 2011 district table."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: Maharashtra's UDCPR ties building height to road width, plot and fire rules."
+ },
+ "landmarks": [
+  {
+   "name": "Deekshabhoomi",
+   "lat": 21.1282,
+   "lon": 79.0669,
+   "height_m": null,
+   "what": "large white domed stupa",
+   "source": "https://www.openstreetmap.org/node/297521871"
+  },
+  {
+   "name": "Ambazari Lake",
+   "lat": 21.1312,
+   "lon": 79.0417,
+   "height_m": null,
+   "what": "lake on the west of the city",
+   "source": "https://www.openstreetmap.org/way/130775582"
+  },
+  {
+   "name": "Futala Lake",
+   "lat": 21.1543,
+   "lon": 79.0408,
+   "height_m": null,
+   "what": "lake on the west of the city",
+   "source": "https://www.openstreetmap.org/relation/9151319"
+  },
+  {
+   "name": "Vidhan Bhavan",
+   "lat": 21.1517,
+   "lon": 79.0796,
+   "height_m": null,
+   "what": "state legislature building in Civil Lines",
+   "source": "https://www.openstreetmap.org/way/779091475"
+  },
+  {
+   "name": "VCA Stadium, Jamtha",
+   "lat": 21.0136,
+   "lon": 79.0396,
+   "height_m": null,
+   "what": "cricket stadium bowl south of the airport",
+   "source": "https://en.wikipedia.org/wiki/Vidarbha_Cricket_Association_Stadium"
+  }
+ ],
+ "ground": {
+  "land": "Gently rolling black-soil farmland",
+  "trees": "dense street and garden trees",
+  "water": "Ambazari, Futala and Gorewada lakes"
+ },
+ "flying": {
+  "terrain": "Gentle; low hills on the western horizon.",
+  "known_for": "Very hot summers; some winter fog delays; busy airway crossroads at the centre of India.",
+  "restrictions": "Shared with an air force station."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Dr._Babasaheb_Ambedkar_International_Airport",
+   "title": "Wikipedia: Dr. Babasaheb Ambedkar International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.thehitavada.com/Encyc/2026/7/9/gmr.html",
+   "title": "Hitavada: GMR Nagpur airport upgrade (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MAHARASHTRA_2018_10.pdf",
+   "title": "BMTPC Vulnerability Atlas: Nagpur district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Nagpur_Skyline.jpg",
+   "title": "Wikimedia Commons photo: Nagpur Skyline.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Sitabuldi_Market.JPG",
+   "title": "Wikimedia Commons photo: Sitabuldi Market.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "Exterior photo of the terminal, its roof and colours",
+  "Tower height and look",
+  "Height in metres of the towers",
+  "Village photos",
+  "Landmark heights"
+ ]
+}

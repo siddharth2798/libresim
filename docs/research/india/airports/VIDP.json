@@ -1,0 +1,366 @@
+{
+ "icao": "VIDP",
+ "iata": "DEL",
+ "name": "Indira Gandhi International Airport",
+ "city": "Delhi",
+ "state": "Delhi",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "DIAL (GMR)",
+  "airlines_note": "Air India, IndiGo, SpiceJet, Air India Express, Akasa Air and others (Wikipedia, lists dated October 2025)",
+  "note": "Terminal 2 was shut in April 2025 and reopened on 26 October 2025. Former RAF Palam; an Air Force area on the field is assumed from general knowledge, not confirmed by the pages read."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 3",
+   "status": "operational",
+   "opened": 2010,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "central processor with two long piers of about 1.2 km each",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 502000,
+   "roof_form": "large low-pitched metal roof with slot skylights angled against direct sun",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": "glass and metal frame",
+   "glass_hex": null,
+   "glass_share": 0.6,
+   "jet_bridges": 78,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "International and domestic",
+    "48 contact stands"
+   ],
+   "model": {
+    "eaves_m": 21.0,
+    "roof_top_m": 27.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "a 27 m roof height seen only in a search summary; two high passenger levels; photo not available"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high",
+    "model": "low"
+   },
+   "conflicts": [
+    "Floor area given as 502,000 and 594,579 m2.",
+    "One profile says nine storeys, the same page says two levels."
+   ]
+  },
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 206950,
+   "roof_form": "flat-topped long hall",
+   "roof_colour_hex": "#c9cdd0",
+   "roof_colour": "pale grey (photo)",
+   "roof_material": null,
+   "facade_colour_hex": "#7d97a0",
+   "facade_colour": "grey-blue glass with a coloured pattern",
+   "facade_material": "glass, weathering steel, tiles, wood",
+   "glass_hex": "#5f8793",
+   "glass_share": 0.7,
+   "jet_bridges": 22,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "Domestic, low-cost carriers",
+    "Expanded from about 55,700 m2; inaugurated March 2024, fully in use April 2025",
+    "Part of the old roof canopy collapsed on 28 June 2024"
+   ],
+   "model": {
+    "eaves_m": 17.0,
+    "roof_top_m": 21.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "one apron photo: a long flat-topped glass hall about four office floors high"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "low"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 2",
+   "status": "operational",
+   "opened": 1986,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "Refurbished April to October 2025 with six new boarding bridges"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 15.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "older two-level domestic terminal; no size or photo found"
+   },
+   "confidence": {
+    "model": "low"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": 101.9,
+  "look": "tall slender concrete shaft with a flared glazed head (estimate from general descriptions, no photo seen); an older short red-and-white tower stands near Terminal 1 (photo)",
+  "note": "New tower opened 2019"
+ },
+ "field": {
+  "hangars": "maintenance hangars on the south and west sides (not surveyed)",
+  "notable": "four runways (09/27, 10/28, 11L/29R, 11R/29L)",
+  "surroundings": "city on all sides: Mahipalpur and Aerocity hotels to the east, Dwarka's apartment blocks to the north-west, Palam to the north, Gurugram towers to the south"
+ },
+ "look": {
+  "summary": "A near-continuous carpet of flat-roofed brick-and-concrete houses, three to five floors in the unplanned colonies and urban villages, cream, tan and bare brick, with blue sheet patches. Planned sectors such as Dwarka add rows of cream and pink apartment blocks, and Gurugram adds glass and concrete towers.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (cream and brick flats with concrete roofs), but it lacks the large share of bare red brick, the pink and pale blue paint, the roof-top stair rooms and tanks and the flat brick-village fabric of the north Indian plain.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d6c9ad",
+    "what": "cream and off-white paint or plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#9e5b43",
+    "what": "bare red-brown fired brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a48f",
+    "what": "pink, peach and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a39d92",
+    "what": "weathered grey cement render"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbccb",
+    "what": "pale blue or green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.94,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.65,
+    "cement_sheet": 0.3
+   },
+   "forms": "almost all flat behind a parapet; single-slope sheet on sheds, shops and stair rooms; a few thatched huts in fields",
+   "colours": [
+    {
+     "hex": "#a29b90",
+     "what": "weathered concrete"
+    },
+    {
+     "hex": "#a8765e",
+     "what": "brick tile and dust"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "blue painted sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.6,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "brick or plaster parapets, stair-head room and black water tank on the roof, chajja ledges over windows, iron balcony grilles, compound walls with metal gates, shop fronts with awnings on main streets"
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "4-5 builder floors, 8-14 group housing",
+   "villages": "3-5"
+  },
+  "towers": "apartment slabs of 8 to 14 floors in Dwarka and Vasant Kunj; 20 floors and more in Gurugram",
+  "basis": "Shares are estimates from 3 aerial and apron photos of Delhi and Noida-Ghaziabad street and aerial photos of the same region, plus search summaries on urban villages and builder floors."
+ },
+ "height_limit": {
+  "m": 17.5,
+  "class": "residential",
+  "source": "https://api.sci.gov.in/supremecourt/2016/14058/14058_2016_6_21_37209_Judgement_11-Aug-2022.pdf",
+  "note": "Plotted houses only: 17.5 m with stilt parking, 15 m without (bye-law 4.4.3A(iii) as quoted by the Supreme Court). Not group housing or commercial."
+ },
+ "landmarks": [
+  {
+   "name": "Qutb Minar",
+   "lat": 28.52441,
+   "lon": 77.18545,
+   "height_m": 72.5,
+   "what": "tall tapering red sandstone minaret in green parkland",
+   "source": "https://www.openstreetmap.org/way/369140381"
+  },
+  {
+   "name": "Yashobhoomi convention centre",
+   "lat": 28.55195,
+   "lon": 77.04268,
+   "height_m": null,
+   "what": "very large curved roofs in Dwarka",
+   "source": "https://www.openstreetmap.org/way/563433017"
+  },
+  {
+   "name": "DLF Cyber City",
+   "lat": 28.49731,
+   "lon": 77.0918,
+   "height_m": null,
+   "what": "cluster of glass office towers in Gurugram",
+   "source": "https://www.openstreetmap.org/relation/3587101"
+  },
+  {
+   "name": "Rashtrapati Bhavan",
+   "lat": 28.61436,
+   "lon": 77.19959,
+   "height_m": null,
+   "what": "red and cream domed palace at the head of a broad green avenue",
+   "source": "https://www.openstreetmap.org/relation/5354966"
+  },
+  {
+   "name": "Swaminarayan Akshardham",
+   "lat": 28.61252,
+   "lon": 77.27732,
+   "height_m": 43,
+   "what": "pink stone temple and gardens beside the Yamuna",
+   "source": "https://www.openstreetmap.org/way/400921719"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial plain, dusty tan soil, patches of farmland beyond the city edge",
+  "trees": "dense green avenues and the Ridge forest; thin in the packed colonies",
+  "water": "Yamuna river about 18 km east"
+ },
+ "flying": {
+  "terrain": "flat, about 230 m elevation; low Aravalli ridge to the east",
+  "known_for": "dense winter fog and smog with CAT III operations and diversions",
+  "restrictions": "night use of runways is rotated between parallel runways for noise (Wikipedia)"
+ },
+ "sources": [
+  {
+   "url": "https://www.airport-technology.com/projects/indira-gandhi-international-airport-terminal-3/",
+   "title": "Airport Technology: IGI Terminal 3",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://surfacesreporter.com/articles/185432/the-stunning-transformation-of-delhi-airports-expanded-terminal-1",
+   "title": "Expanded Terminal 1",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.business-standard.com/industry/aviation/delhi-airport-terminal-2-reopens-october-26-2025-125091500699_1.html",
+   "title": "Terminal 2 reopens",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Indira_Gandhi_International_Airport",
+   "title": "Wikipedia: IGI Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.aviationpros.com/airports/news/21095195/indias-tallest-atc-tower-starts-operations-at-igi-airport",
+   "title": "ATC tower",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2002547",
+   "title": "Ministry of Civil Aviation: fog and CAT III",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Delhi_aerial_photo_03-2016_img1.jpg",
+   "title": "Wikimedia Commons photo: Delhi aerial photo 03-2016 img1.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Delhi_aerial_photo_03-2016_img2.jpg",
+   "title": "Wikimedia Commons photo: Delhi aerial photo 03-2016 img2.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Terminal_1_building_from_Airplane_parking_lot_at_Delhi_Airport.jpg",
+   "title": "Wikimedia Commons photo: Terminal 1 building from Airplane parking lot at Delhi Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of Terminal 3 or Terminal 2 was viewed (Commons rate limit)",
+  "terminal lengths, widths and published eaves heights",
+  "Terminal 2 floor area and total bridge count",
+  "Terminal 1 bridge count only from one trade site"
+ ]
+}

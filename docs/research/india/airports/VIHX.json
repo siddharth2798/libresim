@@ -1,0 +1,263 @@
+{
+ "icao": "VIHX",
+ "iata": "HWR",
+ "name": "Ludhiana (Halwara) Airport",
+ "city": "Halwara (Ludhiana)",
+ "state": "Punjab",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI",
+  "airlines_note": "Air India to Delhi twice daily from 15 May 2026 (checked 2026-12-26)",
+  "note": "New civil terminal inaugurated 1 February 2026; built as 'international' but domestic only."
+ },
+ "terminals": [
+  {
+   "name": "Interim civil terminal",
+   "status": "operational",
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": "prefabricated steel structure",
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "one flight at a time, about 150 passengers each way",
+    "a 15,000 m2 permanent terminal appears in AAI planning papers only"
+   ],
+   "model": {
+    "eaves_m": 6,
+    "roof_top_m": 8,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: single-level 2,000 m2 prefab; no photo seen"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "low"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air Force tower; nothing found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "Indian Air Force station; military shelters and aprons",
+  "surroundings": "open wheat and paddy farmland and villages"
+ },
+ "look": {
+  "summary": "Flat reinforced-concrete roofs with parapets, a stair-head room (mumty) and water tanks, on brick houses that are either painted or plastered in white, cream and pastels or left as red brick. Villages are low walled courtyard houses in exposed brick among wheat and paddy; towns are dense 2-3 storey rows with shops below.",
+  "fits_existing": null,
+  "fits_reason": "Pune is the nearest (flat roofs, cream and brick) but it describes blocks of flats with some tiled pitched roofs; Punjab is attached low houses with parapets, roof rooms, tanks and much exposed red brick, with almost no tile. Deccan and Konkan have pitched or dark-stone roofs.",
+  "proposed_id": "punjab",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#a65f45",
+    "what": "exposed red-brown brick"
+   },
+   {
+    "share": 0.25,
+    "hex": "#dcd8cd",
+    "what": "white or off-white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dcc9a4",
+    "what": "cream or beige plaster"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9e9a92",
+    "what": "bare or weathered grey cement plaster"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c9928a",
+    "what": "pink, peach or pale blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.95,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.75,
+    "cement_sheet": 0.2
+   },
+   "forms": "single slope or shallow gabled sheds (godowns, cattle sheds, some roof-top shelters); domes on gurdwaras",
+   "colours": [
+    {
+     "hex": "#98958c",
+     "what": "grey concrete or screed roof"
+    },
+    {
+     "hex": "#a8705a",
+     "what": "brick-tile terrace finish"
+    },
+    {
+     "hex": "#4f79a6",
+     "what": "blue sheet shed"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.5,
+   "stilts": false,
+   "parapet_line": "parapet about 1 m, often pierced or with a railing, colour as the wall",
+   "window": "normal",
+   "other": "mumty, black or white water tanks (some sculpted ones in Doaba), chajja sunshades, high compound walls with gates, arched front verandahs on some village houses"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none in villages and small towns; a few residential towers on the edges of Jalandhar (66 Feet Road) and larger cities",
+  "basis": "shares are estimates from 5 Punjab village and town photos looked at (Jagraon, Ludhiana and Faridkot area), none taken at Halwara itself"
+ },
+ "height_limit": {
+  "m": 13,
+  "class": "residential",
+  "source": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+  "note": "Punjab unified building bylaws as reported 18 Dec 2025: old and existing urban areas, stilt plus three, height raised from 11 m to 13 m. New licensed colonies get stilt plus four (no metre figure reported). Read from a newspaper, not the gazette; says nothing about villages."
+ },
+ "landmarks": [
+  {
+   "name": "Halwara village",
+   "lat": 30.725,
+   "lon": 75.6426,
+   "height_m": null,
+   "what": "compact village cluster south of the field",
+   "source": "https://www.openstreetmap.org/search?query=Halwara%20Raikot"
+  },
+  {
+   "name": "Raikot",
+   "lat": 30.6497,
+   "lon": 75.5993,
+   "height_m": null,
+   "what": "small town",
+   "source": "https://www.openstreetmap.org/search?query=Raikot%20Punjab"
+  },
+  {
+   "name": "Jagraon",
+   "lat": 30.8042,
+   "lon": 75.4754,
+   "height_m": null,
+   "what": "larger market town to the north-west",
+   "source": "https://www.openstreetmap.org/search?query=Jagraon"
+  }
+ ],
+ "ground": {
+  "land": "irrigated plain, almost wholly farmed: wheat green Nov-Mar and gold in April, paddy Jun-Oct; grey-brown loam",
+  "trees": "scattered along field edges and roads (poplar, eucalyptus, kikar, shisham), clumps round villages",
+  "water": "irrigation canals"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "dense winter fog and smog (Dec-Jan), dust haze before the monsoon",
+  "restrictions": "Air Force station"
+ },
+ "sources": [
+  {
+   "url": "https://indianinfrastructure.com/2026/02/02/new-terminal-building-at-halwara-airport-in-ludhiana-witnesses-inauguration/",
+   "title": "Terminal inaugurated (seen in search results)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/2026/06/06/commercial-operations-commence-at-halwara-civil-terminal-in-ludhiana-punjab/",
+   "title": "Commercial operations begin",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://m.tribuneindia.com/news/ludhiana/hp-firm-to-build-interim-terminal-building-350475",
+   "title": "Tribune: prefabricated interim terminal (seen in search results)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Ludhiana_Halwara_International_Airport",
+   "title": "Halwara airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:A_house_in_Fatehgarh_Panjgraian.jpg",
+   "title": "Commons photo: A house in Fatehgarh Panjgraian.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:House_village_smalsar.jpg",
+   "title": "Commons photo: House village smalsar.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jain_Temple,_Jagraon.jpg",
+   "title": "Commons photo: Jain Temple, Jagraon.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Aloona_Tola_village_wheat_fields_ariel_view.JPG",
+   "title": "Commons photo: Aloona Tola village wheat fields ariel view.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+   "title": "Tribune: Punjab unified building bylaws",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the terminal or tower seen",
+  "terminal roof, colours and dimensions",
+  "no photo of Halwara, Raikot or Sudhar streets",
+  "Punjab height figure comes from a newspaper report of the 2025 bylaws, not the gazette text"
+ ]
+}

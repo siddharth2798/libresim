@@ -1,0 +1,291 @@
+{
+ "icao": "VIBY",
+ "iata": "BEK",
+ "name": "Bareilly Airport",
+ "city": "Bareilly",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); Indian Air Force Trishul station",
+  "airlines_note": "IndiGo to Bengaluru, Delhi, Navi Mumbai and Noida (Wikipedia, read 2026-12-26)",
+  "note": "An August 2026 Amar Ujala report says a further enclave expansion is stuck for want of a state-level approval."
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal (2021)",
+   "status": "operational",
+   "opened": 2021,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 3020,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "opened 8 March 2021 next to the first enclave terminal, on its north side"
+   ],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "single-storey regional enclave terminal of about 3,000 m²; no photo found (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "low",
+    "opened": "high"
+   },
+   "conflicts": [
+    "Sources mix this figure with 525 m² and 2,500 m² for the first terminal."
+   ]
+  },
+  {
+   "name": "First civil enclave terminal (2019)",
+   "status": "old, kept",
+   "opened": 2019,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "interim terminal of 2019; present use not found"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small interim single-storey block; no photo found (estimate)"
+   },
+   "confidence": {
+    "opened": "medium"
+   },
+   "conflicts": [
+    "Area given as 525 m² (interim terminal) and as 2,500 m²."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air Force tower; no description found."
+ },
+ "field": {
+  "hangars": "Air Force hangars, including a large underground one",
+  "notable": "Su-30MKI and Dhruv helicopter units; hardened shelters expected but not surveyed",
+  "surroundings": "Izzatnagar on the north side of Bareilly: city edge, research institute and railway land, farm fields to the north"
+ },
+ "look": {
+  "summary": "Dense low towns of flat-roofed brick-and-concrete houses, two to three storeys, painted white, cream and pastel or left as red brick, with parapets, roof terraces and stair rooms; factory sheds and new plotted colonies on the edges.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune, but that is Maharashtra apartment blocks; the north Indian plain has lower, tighter houses, much exposed brick, roof terraces with stair rooms and almost no clay-tile roofs.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#dcd8cd",
+    "what": "white or off-white painted plaster, often grime-streaked"
+   },
+   {
+    "share": 0.24,
+    "hex": "#d8c394",
+    "what": "cream to pale yellow paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#9d5a43",
+    "what": "exposed red brick, above all on side and back walls"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d59e88",
+    "what": "peach and pink paint"
+   },
+   {
+    "share": 0.09,
+    "hex": "#9b9a94",
+    "what": "bare grey cement plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.6,
+    "cement_sheet": 0.35
+   },
+   "forms": "flat slab with parapet and stair room; lean-to and low gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b3aea4",
+     "what": "grey weathered concrete slab"
+    },
+    {
+     "hex": "#8e8f91",
+     "what": "grey metal and cement sheet"
+    },
+    {
+     "hex": "#8d5a46",
+     "what": "rusted sheet or brick-paved terrace"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low brick or pierced parapet, often painted a contrasting colour",
+   "window": "normal",
+   "other": "compound walls, balconies with metal grilles, chajja ledges over windows, black water tanks, a few white domes and temple spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "few; scattered mid-rise blocks and water towers, no tower clusters seen",
+  "basis": "shares are estimates from 5 town photos of Bareilly (rooftop panorama, sunset skyline, market gate, works, highway) and the UP byelaws; village houses not photographed"
+ },
+ "height_limit": {
+  "m": 17.5,
+  "class": "residential",
+  "source": "Uttar Pradesh Model Building Construction and Development Byelaws and Model Zoning Regulations for Development Authorities, 2025 (3 July 2025), definitions and 3.2.4.1: https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "Plotted housing: single unit 15 m (up to 3 storeys), multi-unit 17.5 m including stilt. Other buildings go by floor area ratio and aerodrome clearance. Which local authority has adopted the model was not checked."
+ },
+ "landmarks": [
+  {
+   "name": "Dargah Tajush Shariah",
+   "lat": 28.36185,
+   "lon": 79.40857,
+   "height_m": null,
+   "what": "domed shrine in the old city",
+   "source": "https://en.wikipedia.org/wiki/Dargah_Tajush_Shariah"
+  },
+  {
+   "name": "Rohilkhand University campus",
+   "lat": 28.36611,
+   "lon": 79.45722,
+   "height_m": null,
+   "what": "large green campus with long low blocks",
+   "source": "https://en.wikipedia.org/wiki/Mahatma_Jyotiba_Phule_Rohilkhand_University"
+  },
+  {
+   "name": "Dori Lal Agarwal Sports Stadium",
+   "lat": 28.37747,
+   "lon": 79.43171,
+   "height_m": null,
+   "what": "stadium oval",
+   "source": "https://en.wikipedia.org/wiki/Dori_Lal_Agarawal_Sports_Stadium"
+  },
+  {
+   "name": "Rohilkhand Medical College and Hospital",
+   "lat": 28.38024,
+   "lon": 79.46209,
+   "height_m": null,
+   "what": "big institutional blocks",
+   "source": "https://en.wikipedia.org/wiki/Rohilkhand_Medical_College_and_Hospital"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial farmland, wheat in winter and rice in the monsoon, pale brown between crops",
+  "trees": "scattered mango, eucalyptus and poplar belts, thick in the cantonment",
+  "water": "Ramganga south-west of the city; small streams (Nakatiya, Deoranian) through it"
+ },
+ "flying": {
+  "terrain": "flat plain, about 176 m at the field; Himalayan foothills well to the north",
+  "known_for": "shared fighter base; winter haze and fog on the plain",
+  "restrictions": "Military airfield: civil flying under Air Force control."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Bareilly_Airport",
+   "title": "Bareilly Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1703151",
+   "title": "PIB: first flight to Bareilly, March 2021",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Bareilly",
+   "title": "Bareilly - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Bareilly",
+   "title": "Wikimedia Commons: Bareilly photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://www.amarujala.com/uttar-pradesh/bareilly/file-stuck-at-the-administrative-level-airport-expansion-could-not-begin-bareilly-news-c-4-bly1015-940066-2026-08-06",
+   "title": "Amar Ujala: airport expansion stuck (headline only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of either terminal or of the tower",
+  "terminal storeys, dimensions, roof and facade",
+  "reliable area of the first terminal",
+  "no photos of villages round the base"
+ ]
+}

@@ -1,0 +1,266 @@
+{
+ "icao": "VEAB",
+ "name": "Prayagraj Airport (Bamrauli)",
+ "iata": "IXD",
+ "city": "Prayagraj",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI with the Indian Air Force",
+  "airlines_note": "Akasa (Mumbai), Alliance Air, IndiGo per Wikipedia on 2026-12-26",
+  "note": "Civil enclave on Bamrauli Air Force Station (Central Air Command). Terminal of 2018 enlarged with a new building, in use January 2025 for the Kumbh."
+ },
+ "terminals": [
+  {
+   "name": "Civil terminal (2018 building and 2025 extension)",
+   "status": "operational",
+   "opened": 2019,
+   "expanded": 2025,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "one very long low block along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 25500,
+   "roof_form": "flat, thin overhanging roof edge",
+   "roof_colour_hex": "#b0a586",
+   "roof_colour": "pale khaki",
+   "roof_material": null,
+   "facade_colour_hex": "#5f97c4",
+   "facade_colour": "blue glass with vertical fins",
+   "facade_material": "glass and fins over an open canopy level",
+   "glass_hex": "#5f97c4",
+   "glass_share": 0.5,
+   "jet_bridges": 6,
+   "tower_attached": false,
+   "kerb_canopy": "long sawtooth canopy at the kerb",
+   "notable": [
+    "six jet bridges, four in use and two on standby"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 15.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 2 photos: two levels under a thin overhanging roof"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium",
+    "storeys": "low"
+   },
+   "conflicts": [
+    "Peak-hour capacity figures do not reconcile; Wikipedia mentions a phase 2 of 18,500 m2"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no height or clear photo found"
+ },
+ "field": {
+  "hangars": "Air Force hangars",
+  "notable": "IAF and civil areas separated by a gate",
+  "surroundings": "Air Force land, Bamrauli suburb and farmland about 12 km west of the city"
+ },
+ "look": {
+  "summary": "A Gangetic city with a planned colonial Civil Lines (bungalows, wide tree-lined avenues) and a dense old city south of the railway; villages round Bamrauli are brick and plaster houses with flat concrete terraces, whitewashed parapets and corrugated sheet lean-tos.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.26,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.14,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.3,
+    "metal": 0.3,
+    "cement_sheet": 0.4
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-5",
+   "villages": "1-2"
+  },
+  "towers": "few apartment blocks; no tower clusters found",
+  "basis": "shares are estimates from 2 Commons rural rooftop photos near Prayagraj (few), 1 search on Civil Lines and old city, and the plain-wide pattern"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply)."
+ },
+ "landmarks": [
+  {
+   "name": "All Saints Cathedral",
+   "lat": 25.4512,
+   "lon": 81.8264,
+   "height_m": null,
+   "what": "pale stone Gothic church with towers on a green roundabout in Civil Lines",
+   "source": "https://en.wikipedia.org/wiki/All_Saints_Cathedral,_Prayagraj"
+  },
+  {
+   "name": "New Yamuna Bridge",
+   "lat": 25.4272,
+   "lon": 81.8613,
+   "height_m": null,
+   "what": "cable-stayed bridge with two tall pylons",
+   "source": "https://en.wikipedia.org/wiki/New_Yamuna_Bridge"
+  },
+  {
+   "name": "Allahabad Fort",
+   "lat": 25.43,
+   "lon": 81.8767,
+   "height_m": null,
+   "what": "massive Mughal fort walls on the Yamuna bank",
+   "source": "https://en.wikipedia.org/wiki/Allahabad_Fort"
+  },
+  {
+   "name": "Triveni Sangam",
+   "lat": 25.4222,
+   "lon": 81.8923,
+   "height_m": null,
+   "what": "meeting of the Ganga and Yamuna with vast sand flats, tent city at festival time",
+   "source": "https://www.openstreetmap.org/node/958479027"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial farmland, wheat and rice",
+  "trees": "many large trees in villages and Civil Lines",
+  "water": "Ganga and Yamuna meeting east of the city; canals"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "winter fog; very heavy traffic during Kumbh",
+  "restrictions": "shared Air Force field"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Prayagraj_Airport",
+   "title": "Prayagraj Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.constructionworld.in/transport-infrastructure/aviation-and-airport-infra/prayagraj-airport-gets-6-aerobridges--a-state-first/76202",
+   "title": "Prayagraj airport gets six aerobridges",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/business/prayagraj-airport-sees-major-expansion-132-flights-operating-during-mahakumbh",
+   "title": "Expansion for Mahakumbh",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Prayagraj_Airport.jpg",
+   "title": "Prayagraj Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Prayagraj_Airport_Apron_area.jpg",
+   "title": "Prayagraj Airport Apron area.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Girl_cleaning_harvested_wheat_on_rural_rooftop,_Prayagraj,_November_2024.jpg",
+   "title": "Girl cleaning harvested wheat on rural rooftop, Prayagraj, November 2024.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Civil_Lines,_Prayagraj",
+   "title": "Civil Lines, Prayagraj",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "terminal dimensions",
+  "street photos of the city proper",
+  "winter fog at this field not separately sourced"
+ ]
+}

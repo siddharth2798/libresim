@@ -1,0 +1,239 @@
+{
+ "icao": "VA1G",
+ "iata": "REW",
+ "name": "Rewa Airport",
+ "city": "Rewa",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air (Delhi three times a week, among others) and IndiGo (Indore, from 22 December 2025) per Wikipedia read 2026-12-26; small-operator state routes also listed.",
+  "note": "Old Chorhata airstrip; new terminal inaugurated 20 October 2024. Public sources give the ICAO code as VERW, not VA1G: check the eAIP."
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2024)",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long low rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 750,
+   "roof_form": "flat, hidden by the parapet band",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": "#b9bcbd",
+   "facade_colour": "silver-grey panels with a long blue glass front",
+   "facade_material": "composite panel and glass",
+   "glass_hex": "#1f7f9a",
+   "glass_share": 0.45,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": "none",
+   "notable": [],
+   "model": {
+    "eaves_m": 5.5,
+    "roof_top_m": 7.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "one storey with a tall parapet band, judged from one photo against doors and a person (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "750 m² is the figure published before opening; peak capacity given as 50 and as 200."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "No tower seen or described."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "apron for ATR 72; runway extension under discussion",
+  "surroundings": "Chorhata, on the western edge of Rewa: fields, villages and roadside development"
+ },
+ "look": {
+  "summary": "A district town of flat-roofed painted concrete houses with a few palaces and white domed public buildings; villages round it build low houses under country tile.",
+  "fits_existing": null,
+  "fits_reason": "deccan has dark basalt and earth and konkan red tile with whitewash for a wet coast; here white, blue and pink lime wash with dark country tile in villages and flat painted concrete in town is its own tradition.",
+  "proposed_id": "vindhya",
+  "walls": [
+   {
+    "share": 0.36,
+    "hex": "#e0ddd2",
+    "what": "white lime wash and pale plaster"
+   },
+   {
+    "share": 0.18,
+    "hex": "#79b4d6",
+    "what": "blue lime wash"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d98f96",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d5bc86",
+    "what": "cream and ochre"
+   },
+   {
+    "share": 0.16,
+    "hex": "#96674a",
+    "what": "bare brick and mud plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.65,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.15,
+    "cement_sheet": 0.1
+   },
+   "forms": "low gabled and lean-to country-tile roofs in villages; flat slabs with parapet in town",
+   "colours": [
+    {
+     "hex": "#66554a",
+     "what": "weathered dark country tile (khaprail)"
+    },
+    {
+     "hex": "#a15a3f",
+     "what": "newer clay tile"
+    },
+    {
+     "hex": "#b0aba1",
+     "what": "concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "pierced or painted parapet on newer houses",
+   "window": "small",
+   "other": "raised earth or stone plinth seats along the front, deep eaves, exposed rafters, compound walls, unfinished column rods on roofs"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "estimate by analogy with Khajuraho and Jabalpur: no photo of an ordinary Rewa street or house was found (only the collectorate and a palace). Wall colours and village roofs rest on three Khajuraho-village photos."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "residential",
+  "source": null,
+  "note": "Madhya Pradesh Bhumi Vikas Rules 2012 apply; the official PDF could not be opened (certificate error)."
+ },
+ "landmarks": [
+  {
+   "name": "White Tiger Safari, Mukundpur",
+   "lat": 24.42818,
+   "lon": 81.24794,
+   "height_m": null,
+   "what": "fenced forest park south of the field",
+   "source": "https://en.wikipedia.org/wiki/White_Tiger_Safari_%26_Zoo_Mukundpur"
+  },
+  {
+   "name": "Rewa Engineering College",
+   "lat": 24.53333,
+   "lon": 81.3,
+   "height_m": null,
+   "what": "large campus in Rewa",
+   "source": "https://en.wikipedia.org/wiki/Rewa_Engineering_College"
+  },
+  {
+   "name": "Sainik School Rewa",
+   "lat": 24.55304,
+   "lon": 81.29713,
+   "height_m": null,
+   "what": "school campus with playing fields",
+   "source": "https://en.wikipedia.org/wiki/Sainik_School,_Rewa"
+  },
+  {
+   "name": "Awadhesh Pratap Singh University Stadium",
+   "lat": 24.553,
+   "lon": 81.31,
+   "height_m": null,
+   "what": "stadium oval",
+   "source": "https://en.wikipedia.org/wiki/Awadhesh_Pratap_Singh_University_Stadium"
+  }
+ ],
+ "ground": {
+  "land": "flat to gently rolling farmland, wheat and rice",
+  "trees": "scattered field trees; forest on the Kaimur range",
+  "water": "Bichhiya and Beehar rivers at Rewa (general knowledge, not checked in a source)"
+ },
+ "flying": {
+  "terrain": "plateau, mostly flat; Kaimur escarpment south of the city",
+  "known_for": "new small regional field",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rewa_Airport",
+   "title": "Rewa Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/rewa-airport-gets-dgca-nod-will-become-sixth-in-mp/2260604/",
+   "title": "ThePrint: DGCA nod",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Rewa_airport.jpg",
+   "title": "Commons: terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Rewa,_Madhya_Pradesh",
+   "title": "Commons: Rewa photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://thecitizen.in/life/home-is-where-the-art-is-951411",
+   "title": "The Citizen: central Indian village houses",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no ordinary street or house photo of Rewa",
+  "tower",
+  "terminal dimensions",
+  "a published height limit",
+  "which routes fly today"
+ ]
+}

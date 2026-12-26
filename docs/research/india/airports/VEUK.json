@@ -1,0 +1,217 @@
+{
+ "icao": "VEUK",
+ "iata": "UKE",
+ "name": "Utkela Airport",
+ "city": "Utkela (Bhawanipatna)",
+ "state": "Odisha",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI (owned by Government of Odisha)",
+  "airlines_note": "IndiaOne Air to Bhubaneswar with 9-seat Cessna Caravans; a schedule for late October 2026 was still listed",
+  "note": "Opened to scheduled flights on 31 August 2023."
+ },
+ "terminals": [
+  {
+   "name": "Passenger building",
+   "status": "operational",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single building",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 4.0,
+    "roof_top_m": 5.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate for a 9-seat airstrip terminal; no photo found"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "single short runway 03/21 of about 920 m",
+  "surroundings": "farmland and Utkela village beside the field, NH26"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Bhawanipatna, about 22 km south, has three to four storey shop streets; round Utkela it is village building.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "none seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Utkela village",
+   "lat": 20.10429,
+   "lon": 83.17579,
+   "height_m": null,
+   "what": "village next to the runway",
+   "source": "https://www.openstreetmap.org/node/747212570"
+  },
+  {
+   "name": "Kesinga",
+   "lat": 20.19064,
+   "lon": 83.22277,
+   "height_m": null,
+   "what": "rail town and station to the north-north-east",
+   "source": "https://www.openstreetmap.org/node/1437820350"
+  }
+ ],
+ "ground": {
+  "land": "flat to rolling rice fields, reddish soil, green after the monsoon",
+  "trees": "scattered broadleaf and palms",
+  "water": "Tel river system and tanks"
+ },
+ "flying": {
+  "terrain": "plain with isolated rocky hills, larger ranges to the south",
+  "known_for": "short runway, small aircraft only",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Utkela_Airport",
+   "title": "Utkela Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.directflights.com/UKE-BBI",
+   "title": "Utkela-Bhubaneswar schedule (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanStateReport.htm/21",
+   "title": "SECC urban roof material, Odisha (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Main_Market,_Bhawanipatna.JPG",
+   "title": "Bhawanipatna market street, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Bhawanipatna_town_aerial_view.jpg",
+   "title": "Bhawanipatna from a hill, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo or size of the terminal",
+  "control tower",
+  "photos of Utkela village itself"
+ ]
+}

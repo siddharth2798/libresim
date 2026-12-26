@@ -1,0 +1,286 @@
+{
+ "icao": "VOTP",
+ "iata": "TIR",
+ "name": "Tirupati Airport",
+ "city": "Renigunta, Tirupati",
+ "state": "Andhra Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, Alliance Air, Fly91, IndiGo, Star Air (2026)",
+  "note": "Runway extended to 3810 m in February 2025. Private operation proposed, not awarded by August 2026."
+ },
+ "terminals": [
+  {
+   "name": "Garuda integrated terminal",
+   "status": "operational",
+   "opened": 2015,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "symmetrical, centre with stepped wings like spread wings",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 16500,
+   "roof_form": "several upswept curved roof blades, the eagle-wing shape",
+   "roof_colour_hex": "#dfe1e2",
+   "roof_colour": "white edges",
+   "roof_material": "metal",
+   "facade_colour_hex": "#4f8a93",
+   "facade_colour": "blue-green glass wall",
+   "facade_material": "glass",
+   "glass_hex": "#4f8a93",
+   "glass_share": 0.75,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "flat canopy along the kerb",
+   "notable": [
+    "opened 22 October 2015"
+   ],
+   "model": {
+    "eaves_m": 12,
+    "roof_top_m": 18,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "judged from two front photos against the flag mast and lamp posts"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "three aerobridges were planned; installation not confirmed"
+   ]
+  },
+  {
+   "name": "Old domestic terminal",
+   "status": "old, kept",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "beside the new one; main apron attached to it"
+   ],
+   "model": {
+    "eaves_m": 5,
+    "roof_top_m": 7,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small older building, not seen"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Not found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "old apron for three narrow-bodies, newer apron for two wide-bodies and one narrow-body",
+  "surroundings": "flat farmland, groves and scattered villages; Renigunta town and railway junction close by"
+ },
+ "look": {
+  "summary": "Small towns of two and three storey flat-roofed concrete buildings, pale cream, white, pink and light blue, with shop signs at street level; villages low with some tile. Green fields, groves and tanks between them.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat roofs, cream walls), but coastal Andhra is whiter and more pastel with open outside stairs, balconies and terrace rooms, and little exposed brick-red; deccan is basalt and pitched.",
+  "proposed_id": "andhra",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e4e1d9",
+    "what": "white and off-white"
+   },
+   {
+    "share": 0.34,
+    "hex": "#d9c29a",
+    "what": "cream, beige and pale ochre"
+   },
+   {
+    "share": 0.14,
+    "hex": "#c9978a",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.08,
+    "hex": "#8fb3c0",
+    "what": "pale blue and green"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a49c92",
+    "what": "stained or unpainted concrete"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.87,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.4,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled; sheet canopies on terraces",
+   "colours": [
+    {
+     "hex": "#a7a29a",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9c4f3c",
+     "what": "clay tile or red painted sheet"
+    },
+    {
+     "hex": "#8a9096",
+     "what": "grey metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "banded parapet and floor lines",
+   "window": "normal",
+   "other": "balconies on each floor, outside stairs, water tanks, compound walls; "
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-5",
+   "villages": "1"
+  },
+  "towers": "Few; mid-rise apartments in Tirupati city, no towers near the field.",
+  "basis": "colours from 4 photos of Renigunta (streets and one aerial); shares are the shared Andhra look"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published limit found for the airport surroundings; Andhra building rules call 18 m and over high-rise, a category, not a cap. Tirumala and Tirupati have their own rules, not read."
+ },
+ "landmarks": [
+  {
+   "name": "Sri Venkateswara Temple, Tirumala",
+   "lat": 13.68311,
+   "lon": 79.34685,
+   "height_m": null,
+   "what": "temple town with gilded tower on top of the forested hills",
+   "source": "https://www.openstreetmap.org/relation/5397347"
+  },
+  {
+   "name": "Sri Venkateswara University",
+   "lat": 13.62918,
+   "lon": 79.40009,
+   "height_m": null,
+   "what": "large green campus below the hills",
+   "source": "https://www.openstreetmap.org/relation/21047063"
+  },
+  {
+   "name": "Sri Padmavathi Temple, Tiruchanur",
+   "lat": 13.60797,
+   "lon": 79.45001,
+   "height_m": null,
+   "what": "temple with gopuram east of the city",
+   "source": "https://www.openstreetmap.org/way/366065513"
+  },
+  {
+   "name": "Srikalahasti Temple",
+   "lat": 13.75127,
+   "lon": 79.69923,
+   "height_m": null,
+   "what": "temple town by the Swarnamukhi river to the north-east",
+   "source": "https://www.openstreetmap.org/node/5923289231"
+  }
+ ],
+ "ground": {
+  "land": "paddy, orchards and reddish bare patches",
+  "trees": "coconut, mango, forest on the hills",
+  "water": "tanks and reservoirs, dry Swarnamukhi river bed"
+ },
+ "flying": {
+  "terrain": "plain at about 107 m with the steep forested Tirumala hills to the west and north-west",
+  "known_for": "pilgrim traffic; high ground close on one side",
+  "restrictions": "Flying over the Tirumala temple is often said to be discouraged; no rule was checked."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Tirupati_Airport",
+   "title": "Wikipedia: Tirupati Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2015/10/21/pm-to-inaugurate-new-terminal-of-tirupati-airport-tomorrow/",
+   "title": "DeshGujarat: new Tirupati terminal, 2015 (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Tirupati_Airport",
+   "title": "Wikimedia Commons photos: Tirupati Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Renigunta",
+   "title": "Wikimedia Commons photos: Renigunta",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://prsindia.org/files/bills_acts/bills_states/andhra-pradesh/2025/Bill22of2025AP.pdf",
+   "title": "PRS: Andhra high-rise threshold (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://crda.ap.gov.in/APCRDACOMMUNI/Media/APCRDADOCS/Buildinglayouts/Building Permissions 2004.pdf",
+   "title": "AP CRDA building permissions, RCC ground plus upper floors (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "aerobridge count",
+  "terminal heights and footprint",
+  "old terminal appearance",
+  "photos of Tirupati city"
+ ]
+}

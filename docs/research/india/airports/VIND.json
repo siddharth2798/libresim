@@ -1,0 +1,243 @@
+{
+ "icao": "VIND",
+ "iata": "DXN",
+ "name": "Noida International Airport",
+ "city": "Jewar",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Yamuna International Airport Private Limited (Zurich Airport)",
+  "airlines_note": "IndiGo and Akasa Air (Wikipedia, read December 2026)",
+  "note": "Inaugurated 28 March 2026, flights from 15 June 2026. Wikipedia reports an October 2026 proposal to rename it Narendra Modi International Airport (not checked further)."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "compact rectangle round a landscaped courtyard",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 101590,
+   "roof_form": "white wavy roof with diamond skylights",
+   "roof_colour_hex": "#e6e4de",
+   "roof_colour": "white (from text)",
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 10,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "Haveli-style courtyard",
+    "28 aircraft stands",
+    "About 12 million passengers a year"
+   ],
+   "model": {
+    "eaves_m": 16.0,
+    "roof_top_m": 22.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "reported wavy roof and compact two-level plan; heights judged, no photo of the finished building seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "low"
+   },
+   "conflicts": [
+    "Floor area given as 90,000, 100,000, 101,590 and 110,700 m2.",
+    "Jet bridges reported as 10, or as 10 domestic plus 2 international."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 38,
+  "look": "glass-faced head (from text; no photo)",
+  "note": "38 m reported when the shaft topped out in 2023"
+ },
+ "field": {
+  "hangars": "cargo and maintenance area planned; not surveyed",
+  "notable": "one runway 10/28, 3,900 m; second runway in a later phase",
+  "surroundings": "open irrigated farmland and villages; Jewar town to the south-east, Yamuna Expressway and the Yamuna river to the east"
+ },
+ "look": {
+  "summary": "Flat farmland with tight brick villages and small towns: flat-roofed one to three storey houses, bare brick and pale paint, compound walls. Greater Noida and the expressway sectors to the north bring planned blocks and unfinished high-rise towers.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (cream and brick flats with concrete roofs), but it lacks the large share of bare red brick, the pink and pale blue paint, the roof-top stair rooms and tanks and the flat brick-village fabric of the north Indian plain.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d6c9ad",
+    "what": "cream and off-white paint or plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#9e5b43",
+    "what": "bare red-brown fired brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a48f",
+    "what": "pink, peach and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a39d92",
+    "what": "weathered grey cement render"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbccb",
+    "what": "pale blue or green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.93,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.65,
+    "cement_sheet": 0.3
+   },
+   "forms": "almost all flat behind a parapet; single-slope sheet on sheds, shops and stair rooms; a few thatched huts in fields",
+   "colours": [
+    {
+     "hex": "#a29b90",
+     "what": "weathered concrete"
+    },
+    {
+     "hex": "#a8765e",
+     "what": "brick tile and dust"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "blue painted sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.55,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "brick or plaster parapets, stair-head room and black water tank on the roof, chajja ledges over windows, iron balcony grilles, compound walls with metal gates, shop fronts with awnings on main streets"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "4 plotted, 15-30 towers in Greater Noida",
+   "villages": "1-2"
+  },
+  "towers": "none at Jewar; clusters in Greater Noida, 25 km and more north",
+  "basis": "Shares are estimates from 3 photos of Greater Noida and Noida plus regional photos (Delhi aerials, Haryana villages); no photo of Jewar's own villages was found."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published town-wide rule found"
+ },
+ "landmarks": [
+  {
+   "name": "Jewar town",
+   "lat": 28.20165,
+   "lon": 77.62654,
+   "height_m": null,
+   "what": "dense flat-roofed town in the fields",
+   "source": "https://www.openstreetmap.org/relation/9999629"
+  },
+  {
+   "name": "Yamuna Expressway",
+   "lat": 28.18185,
+   "lon": 77.56595,
+   "height_m": null,
+   "what": "straight six-lane road across the plain",
+   "source": "https://www.openstreetmap.org/way/169624294"
+  },
+  {
+   "name": "Buddh International Circuit",
+   "lat": 28.34925,
+   "lon": 77.53701,
+   "height_m": null,
+   "what": "looping race track with a long grandstand, about 21 km north",
+   "source": "https://www.openstreetmap.org/relation/2261609"
+  }
+ ],
+ "ground": {
+  "land": "intensively farmed flat plain, green winter wheat and dry brown fields before the monsoon",
+  "trees": "scattered field-edge and road trees",
+  "water": "Yamuna river to the east, irrigation canals"
+ },
+ "flying": {
+  "terrain": "flat, about 200 m elevation",
+  "known_for": "winter fog on the Delhi plain",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Noida_International_Airport",
+   "title": "Wikipedia: Noida International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://airport-technology.com/?p=61746",
+   "title": "Airport Technology: design",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/2023/12/01/construction-of-passenger-terminal-reaches-final-floor-at-noida-airport/",
+   "title": "Terminal and tower progress",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gautam_Buddha_NagarView_from_Star_Court.jpg",
+   "title": "Wikimedia Commons photo: Gautam Buddha NagarView from Star Court.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Mar2011_noida_ext_greaterNoida_India_01.jpg",
+   "title": "Wikimedia Commons photo: Mar2011 noida ext greaterNoida India 01.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:G._Noida_sky_view.jpg",
+   "title": "Wikimedia Commons photo: G. Noida sky view.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the finished terminal, tower or Jewar's villages",
+  "terminal dimensions, height, facade colour and material",
+  "final jet bridge count",
+  "height limits of the airport region authority"
+ ]
+}

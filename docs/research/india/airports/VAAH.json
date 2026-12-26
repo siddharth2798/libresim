@@ -1,0 +1,347 @@
+{
+ "icao": "VAAH",
+ "iata": "AMD",
+ "name": "Sardar Vallabhbhai Patel International Airport",
+ "city": "Ahmedabad",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Adani (Ahmedabad International Airport Ltd) on concession from AAI since 2020",
+  "airlines_note": "Hub traffic of IndiGo and Air India, with Akasa, Air India Express, SpiceJet, Star Air, Emirates, Etihad, Singapore, Air Arabia, per Wikipedia as read 2026-12-26.",
+  "note": "A new integrated terminal is being built (work started 2026, first phase aimed at 2029-30). Air India flight 171 crashed at Meghaninagar just after take-off on 12 June 2025."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1 (domestic)",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long low building along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 45000,
+   "roof_form": "Flat roofs with a low curved roof over the middle",
+   "roof_colour_hex": "#c9c4a8",
+   "roof_colour": "pale grey-green",
+   "roof_material": null,
+   "facade_colour_hex": "#dcdcda",
+   "facade_colour": "white and light grey panels",
+   "facade_material": "panels and glass",
+   "glass_hex": "#3d4a55",
+   "glass_share": 0.3,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "to be demolished after the new terminal opens"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 14.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate: two tall levels judged from one apron photo"
+   },
+   "confidence": {
+    "floor_area_m2": "low",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 2 (international)",
+   "status": "operational",
+   "opened": 2010,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long glazed hall",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 41000,
+   "roof_form": "Broad flat roof cantilevered far over the kerb, with glazed slots",
+   "roof_colour_hex": "#8d857a",
+   "roof_colour": "grey-brown",
+   "roof_material": "metal",
+   "facade_colour_hex": "#c8d0d4",
+   "facade_colour": "glass with silver columns",
+   "facade_material": "glass wall on slanted V struts",
+   "glass_hex": "#7e97a6",
+   "glass_share": 0.75,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": "the main roof itself, about the width of the kerb road",
+   "notable": [
+    "slanted paired struts along the front",
+    "struts wrapped in red fabric in older photos"
+   ],
+   "model": {
+    "eaves_m": 13.0,
+    "roof_top_m": 15.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: roof height about three times the crowd-level doors in two photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New Integrated Terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "phased building beside Terminal 1 towards the Terminal 3 side",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 15.0,
+    "roof_top_m": 20.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate: nothing published; placeholder for a large modern terminal, do not build until it opens"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "Existing: slim white concrete tower with a glazed cab and railed decks, beside the domestic terminal",
+  "note": "A new tower of over 93 m is planned (May 2026 report); Wikipedia mentions an earlier 65 m proposal. Neither is built."
+ },
+ "field": {
+  "hangars": "State (GujSAIL) hangar and general aviation terminal opposite Terminal 1, to be moved.",
+  "notable": "Single runway 05/23, 3505 m, parallel taxiway only partial and being extended; busy apron and large earthworks for the new terminal.",
+  "surroundings": "Hemmed in by the city at Hansol: dense housing (Meghaninagar, Sardarnagar) close off the ends and sides, the Sabarmati river to the west and north, the Cantonment nearby."
+ },
+ "look": {
+  "summary": "A very large flat-roofed concrete city: the walled city has tight pols of 2 to 4 storey brick and timber houses; east of the river dense low blocks and sheds; the west has bungalows with compound walls, 4 to 10 storey apartment blocks in cream, grey and white, and fast-growing towers of 20 to 33 storeys. Exposed brick is a local habit, and clay tile appears on some bungalows.",
+  "fits_existing": null,
+  "fits_reason": "pune is the nearest but lacks the sandy beige-grey tones, the exposed brick and the tall towers; same tradition as Surat and Vadodara.",
+  "proposed_id": "gujarat",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#d8c6a2",
+    "what": "cream, beige and sandy paint"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e5e2da",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#a29d93",
+    "what": "weathered grey concrete and plaster"
+   },
+   {
+    "share": 0.15,
+    "hex": "#a5624a",
+    "what": "exposed red-brown brick"
+   },
+   {
+    "share": 0.1,
+    "hex": "#cfd09a",
+    "what": "pale green, yellow and pink paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.92,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.4,
+    "cement_sheet": 0.2
+   },
+   "forms": "flat terraces with parapets, tanks and stair cabins; sheet roofs on eastern industry and sheds; tiled slopes on some bungalows",
+   "colours": [
+    {
+     "hex": "#b5afa2",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#e2dfd6",
+     "what": "white reflective terrace paint"
+    },
+    {
+     "hex": "#a8573c",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#8b9095",
+     "what": "metal and cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.25,
+   "stilts": true,
+   "parapet_line": "solid or balustrade parapet",
+   "window": "normal",
+   "other": "compound walls with gates, balconies, concrete sun shades, carved fronts and bird feeders in the pols, many temple spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-14, towers 20-33",
+   "villages": "1-2"
+  },
+  "towers": "Yes. Mainly the west and north-west: Bodakdev, Thaltej, SG Highway, Ambli-Bopal, Shela, Shilaj, Science City Road, Gota and Vaishnodevi (6 to 15 km west of the field); some in Nava Naroda to the east. Tallest residential about 145 m (33 floors). Few right beside the airport; Motera and Chandkheda not confirmed. Also GIFT City to the north-east (commercial and some residential).",
+  "basis": "Shares are estimates from 8 photos of Ahmedabad streets, houses and buildings (several from 2007-2012) and 4 articles."
+ },
+ "height_limit": {
+  "m": 70,
+  "class": "all",
+  "source": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+  "note": "Gujarat CGDCR 2017, table 6.23, category D1 (AUDA): by road width, 70 m on roads of 36 m and more (also 18 m roads in high-density areas); walled city and village cores at most 25 m. Specially approved tall buildings exceed 100 m, and up to 148 m is completed, so do not cap towers at 70 m. Airport limits apply."
+ },
+ "landmarks": [
+  {
+   "name": "Narendra Modi Stadium",
+   "lat": 23.0918,
+   "lon": 72.5973,
+   "height_m": null,
+   "what": "huge oval stadium with a ring roof, about 4 km west of the field",
+   "source": "https://www.openstreetmap.org/way/776718456"
+  },
+  {
+   "name": "Sabarmati Riverfront and Atal Bridge",
+   "lat": 23.0164,
+   "lon": 72.5756,
+   "height_m": null,
+   "what": "straight concrete embankments along the river, with a colourful footbridge",
+   "source": "https://www.openstreetmap.org/way/1054164725"
+  },
+  {
+   "name": "Sabarmati Ashram",
+   "lat": 23.0602,
+   "lon": 72.5806,
+   "height_m": null,
+   "what": "low tiled buildings and trees on the west bank",
+   "source": "https://www.openstreetmap.org/way/776683602"
+  },
+  {
+   "name": "Kankaria Lake",
+   "lat": 23.0061,
+   "lon": 72.5995,
+   "height_m": null,
+   "what": "round lake with an island in the south-east of the city",
+   "source": "https://www.openstreetmap.org/way/29340465"
+  },
+  {
+   "name": "GIFT City",
+   "lat": 23.1629,
+   "lon": 72.6887,
+   "height_m": null,
+   "what": "lone cluster of towers beside the river, north-east",
+   "source": "https://www.openstreetmap.org/way/544499329"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial plain; fields north and east, built up elsewhere; pale sandy brown soil, dry and hazy outside the monsoon",
+  "trees": "many neem and other broadleaf street trees, ashoka in compounds",
+  "water": "the Sabarmati with its embanked riverfront, many small and a few large lakes"
+ },
+ "flying": {
+  "terrain": "flat, 58 m above sea level",
+  "known_for": "runway 23 used for most movements (over 70%); city right up to the fence; haze",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Ahmedabad_Airport",
+   "title": "Ahmedabad Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/07/27/work-starts-on-new-integrated-terminal-at-ahmedabad-airport/",
+   "title": "Work starts on new integrated terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/05/08/new-atc-tower-at-ahmedabad-airport-to-be-indias-second-tallest-report/",
+   "title": "New ATC tower",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Ahmedabad",
+   "title": "Commons photos of Ahmedabad",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_Ahmedabad",
+   "title": "Tallest buildings in Ahmedabad",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2025/11/27/17-skyscrapers-of-up-to-41-floors-to-boost-ahmedabad-skyline",
+   "title": "17 towers of up to 41 floors",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+   "title": "Gujarat CGDCR 2017, planning regulations",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal dimensions and roof heights; Terminal 1 area is uncited on Wikipedia.",
+  "Existing tower height.",
+  "No aerial photo of the city looked at; pol houses described from texts, not photos.",
+  "Residential towers in Motera and Chandkheda.",
+  "Heights of GIFT City towers and the stadium."
+ ]
+}

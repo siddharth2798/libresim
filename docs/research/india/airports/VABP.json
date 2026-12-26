@@ -1,0 +1,246 @@
+{
+ "icao": "VABP",
+ "iata": "BHO",
+ "name": "Raja Bhoj Airport",
+ "city": "Bhopal",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, Alliance Air, IndiGo, SpiceJet (seasonal Jeddah) (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2011,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long curved bar, glazed concourse following the curve",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 26936,
+   "roof_form": "one long wave-shaped roof, higher at both ends with a dip between",
+   "roof_colour_hex": "#dcdde0",
+   "roof_colour": "white",
+   "roof_material": "metal",
+   "facade_colour_hex": "#2f4a63",
+   "facade_colour": "blue-green glass with white posts",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#33546b",
+   "glass_share": 0.65,
+   "jet_bridges": 4,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Wave roof is the recognisable feature"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 17.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate from an apron photo against the jet bridges"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": 32,
+  "look": null,
+  "note": "New tower inaugurated 1 March 2024; no photo of it seen."
+ },
+ "field": {
+  "hangars": "An MRO facility was under construction from 2021; state not checked",
+  "notable": "Code E aircraft have used it",
+  "surroundings": "Open plain and the western suburbs of Bhopal (Bairagarh, Gandhi Nagar side), with the Upper Lake to the south."
+ },
+ "look": {
+  "summary": "A hilly lake city of flat-roofed painted plaster buildings, white, cream and pink, two to four storeys, with green tree cover, mid-rise blocks and a few towers; the old city round the big mosque is dense and narrow.",
+  "fits_existing": "pune",
+  "fits_reason": "Markets and streets show cream, white and salmon flat-roofed concrete buildings, which the pune look draws; no local form that it lacks was seen.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e6e2d8",
+    "what": "white"
+   },
+   {
+    "share": 0.28,
+    "hex": "#ddcdaf",
+    "what": "cream"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d99685",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a86a4c",
+    "what": "brick and terracotta"
+   },
+   {
+    "share": 0.08,
+    "hex": "#a9a9a2",
+    "what": "grey cement"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.85,
+   "pitched": {
+    "tile": 0.2,
+    "metal": 0.7,
+    "cement_sheet": 0.1
+   },
+   "forms": "single slope, gabled",
+   "colours": [
+    {
+     "hex": "#b3ada2",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#8f979d",
+     "what": "metal sheet"
+    },
+    {
+     "hex": "#94543a",
+     "what": "tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.1,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "balconies, chajjas, compound walls"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-7",
+   "villages": "1-2"
+  },
+  "towers": "A few residential towers in the newer south and Kolar Road side.",
+  "basis": "Shares are estimates from 5 photos (terminal, hall, road, New Market at night, one street) and the Census 2011 district table (57% flat, 65% urban)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: the state rules tie building height to road width and zone."
+ },
+ "landmarks": [
+  {
+   "name": "Upper Lake (Bhojtal)",
+   "lat": 23.24,
+   "lon": 77.3547,
+   "height_m": null,
+   "what": "very large lake west of the old city, under the approaches",
+   "source": "https://www.openstreetmap.org/relation/5414768"
+  },
+  {
+   "name": "Taj-ul-Masajid",
+   "lat": 23.263,
+   "lon": 77.3928,
+   "height_m": null,
+   "what": "large pink mosque with white domes and tall minarets",
+   "source": "https://www.openstreetmap.org/way/845701962"
+  },
+  {
+   "name": "Vidhan Bhavan",
+   "lat": 23.2404,
+   "lon": 77.4133,
+   "height_m": null,
+   "what": "round assembly building on Arera hill",
+   "source": "https://www.openstreetmap.org/relation/5367185"
+  },
+  {
+   "name": "Birla Mandir",
+   "lat": 23.2383,
+   "lon": 77.4085,
+   "height_m": null,
+   "what": "temple on Arera hill",
+   "source": "https://www.openstreetmap.org/way/468731595"
+  }
+ ],
+ "ground": {
+  "land": "Undulating plateau, fields round the city, very green in the monsoon",
+  "trees": "dense in many city parts",
+  "water": "Upper and Lower lakes"
+ },
+ "flying": {
+  "terrain": "Low hills in and round the city, heights not checked.",
+  "known_for": "Winter fog; low-visibility operations down to 350 m RVR reported.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Raja_Bhoj_Airport",
+   "title": "Wikipedia: Raja Bhoj Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Raja_bhoj_airport_bhopal_madhya_pradesh_india.jpg",
+   "title": "Wikimedia Commons photo: Raja bhoj airport bhopal madhya pradesh india.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MADHYAPRADESH_2018_28.pdf",
+   "title": "BMTPC Vulnerability Atlas: Bhopal district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Deewali_New_market.jpg",
+   "title": "Wikimedia Commons photo: Deewali New market.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:City_View_bhopal.jpg",
+   "title": "Wikimedia Commons photo: City View bhopal.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.thehitavada.com/Encyc/2025/12/14/bhopal-airport-ready-for-winter-fog-flights-possible-at-350m-rvr.html",
+   "title": "Hitavada: Bhopal airport ready for winter fog (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  }
+ ],
+ "gaps": [
+  "No aerial view of Bhopal housing",
+  "Tower look",
+  "Terminal heights and dimensions",
+  "Hangar state",
+  "Landmark heights"
+ ]
+}

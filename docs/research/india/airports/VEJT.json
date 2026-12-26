@@ -1,0 +1,229 @@
+{
+ "icao": "VEJT",
+ "iata": "JRH",
+ "name": "Jorhat (Rowriah) Airport",
+ "city": "Jorhat",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); Indian Air Force station",
+  "airlines_note": "IndiGo to Delhi and Kolkata (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "single long rectangular front",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Flat roof behind a panelled fascia",
+   "roof_colour_hex": "#b8bcc0",
+   "roof_colour": "light grey",
+   "roof_material": null,
+   "facade_colour_hex": "#e4e6e8",
+   "facade_colour": "white panels with dark blue glass",
+   "facade_material": null,
+   "glass_hex": "#1f4a6e",
+   "glass_share": 0.55,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "white fascia with blue name boards",
+    "full-height blue glazing"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "1 airside photo: one tall storey"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "not found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "Indian Air Force transport base with two An-32 squadrons",
+  "surroundings": "Rowriah suburb, tea gardens and paddies on the plain, town about 7 km north-east"
+ },
+ "look": {
+  "summary": "Flat Upper Assam: villages of one-storey Assam-type houses, plaster or mud over bamboo and reed under grey sheet, and a town centre of 2-5 storey concrete with sheet-roofed shop rows.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.35,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.3,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.25,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#a8adae",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#86483a",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#587fa6",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#68907a",
+     "what": "green sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.55,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates from 4 photos (village house, rural fields, 2 town junctions) and 1 article"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "Assam Unified Building Construction bye-laws 2022 exist; no figure read."
+ },
+ "landmarks": [
+  {
+   "name": "Nimati Ghat",
+   "lat": 26.8613,
+   "lon": 94.2427,
+   "height_m": null,
+   "what": "Brahmaputra ferry landing with sandbars, towards Majuli",
+   "source": "https://www.openstreetmap.org/node/5943889606"
+  },
+  {
+   "name": "Jorhat Gymkhana Club golf course",
+   "lat": 26.7323,
+   "lon": 94.2237,
+   "height_m": null,
+   "what": "large old green with race-course and polo ground",
+   "source": "https://www.openstreetmap.org/way/358944921"
+  },
+  {
+   "name": "Jorhat Town station",
+   "lat": 26.7502,
+   "lon": 94.2163,
+   "height_m": null,
+   "what": "station and rail line in the town",
+   "source": "https://www.openstreetmap.org/node/831207614"
+  },
+  {
+   "name": "Jorhat Stadium",
+   "lat": 26.755,
+   "lon": 94.2071,
+   "height_m": null,
+   "what": "stadium",
+   "source": "https://www.openstreetmap.org/way/1223811142"
+  }
+ ],
+ "ground": {
+  "land": "green paddies and tea gardens, flooded in the monsoon",
+  "trees": "betel palm, bamboo and broadleaf trees dense around houses",
+  "water": "Brahmaputra about 15 km north, with braided sandbars"
+ },
+ "flying": {
+  "terrain": "flat plain at about 95 m; Naga hills to the south",
+  "known_for": "shared with air force traffic",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jorhat_Airport",
+   "title": "Wikipedia: Jorhat Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Jorhat",
+   "title": "Wikimedia Commons: Jorhat photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Jorhat_Airport",
+   "title": "Wikimedia Commons: Jorhat Airport photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size and opening year",
+  "tower",
+  "roof of the terminal seen from above",
+  "building height limit"
+ ]
+}

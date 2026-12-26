@@ -1,0 +1,230 @@
+{
+ "icao": "VOAT",
+ "iata": "AGX",
+ "name": "Agatti Airport",
+ "city": "Agatti",
+ "state": "Lakshadweep",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air, IndiGo and FLY91 to Kochi, Bengaluru and others (Wikipedia, read 2026-12-26; FLY91 Bengaluru from November 2026).",
+  "note": "The only airfield in Lakshadweep. A larger tri-service military field with a civil enclave is planned, not built."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single building beside the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "handles about 50 passengers at the peak"
+   ],
+   "model": {
+    "eaves_m": 4.0,
+    "roof_top_m": 6.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "single-storey island terminal for about 50 people; no clear photo found"
+   },
+   "confidence": {
+    "storeys": "low"
+   },
+   "conflicts": [
+    "A permanent 2,250 m2 terminal begun in 2006 was stopped; it is still described as planned."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "A tower was part of the 2006 works; no photo of an ATC tower was found. A white steel lattice mast stands among the palms in a shore photo; its use is not known."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "About 1.2 km of runway filling the narrow south-western part of the island, with a small apron at its village end.",
+  "surroundings": "Lagoon on one side, reef and open sea on the other, coconut palms and houses at the north-eastern end of the field"
+ },
+ "look": {
+  "summary": "Low one to two storey island houses hidden under coconut palms along narrow concrete and sand lanes; white and pale painted walls of coral-and-cement block, with tiled, concrete and some sheet roofs.",
+  "fits_existing": "kerala",
+  "fits_reason": "Malayali island building: white and pastel walls, clay tile and sheet roofs, as on the mainland card. Differences: only one or two storeys, about half the roofs flat concrete, no towers, palm canopy over everything.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.55,
+    "hex": "#e9e7e0",
+    "what": "lime white and white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c9c3b4",
+    "what": "grey-beige bare coral block and cement"
+   },
+   {
+    "share": 0.13,
+    "hex": "#9cc7c4",
+    "what": "pale blue or green paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#e5c9a0",
+    "what": "cream and peach paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.45,
+   "pitched": {
+    "tile": 0.85,
+    "metal": 0.14,
+    "cement_sheet": 0.01
+   },
+   "forms": "gabled and hipped, low",
+   "colours": [
+    {
+     "hex": "#a5573a",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#b5b2aa",
+     "what": "concrete slab"
+    },
+    {
+     "hex": "#8f9ba3",
+     "what": "metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.5,
+   "upper_room": 0.0,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "fences of poles and netting or palm, low compound walls, thatched boat sheds on the beach"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "1-2",
+   "villages": "1-2"
+  },
+  "towers": "none",
+  "basis": "Weak: estimates from 11 Agatti and Kavaratti photos of which few show buildings, one article on coral houses, and a state-level roof table seen only through a search summary (about 45% tile, 45% concrete, 8% sheet)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Island coastal rules restrict building near the high tide line; a ground-plus-one, 9 m cap was found only for a related CRZ band, not confirmed for the islands."
+ },
+ "landmarks": [
+  {
+   "name": "Kalpitti islet",
+   "lat": 10.813,
+   "lon": 72.167,
+   "height_m": null,
+   "what": "small uninhabited islet just off the south-western end of the runway",
+   "source": "https://en.wikipedia.org/wiki/Kalpati"
+  },
+  {
+   "name": "Bangaram Island",
+   "lat": 10.94,
+   "lon": 72.2861,
+   "height_m": null,
+   "what": "round palm island in its own lagoon about 15 km to the north-east",
+   "source": "https://en.wikipedia.org/wiki/Bangaram_Atoll"
+  },
+  {
+   "name": "Thinnakara",
+   "lat": 10.945,
+   "lon": 72.315,
+   "height_m": null,
+   "what": "second palm island of the Bangaram lagoon",
+   "source": "https://en.wikipedia.org/wiki/Bangaram_Atoll"
+  }
+ ],
+ "ground": {
+  "land": "flat white coral sand, highest point about 2 m; green all year",
+  "trees": "very dense coconut palms, some breadfruit; shore shrubs",
+  "water": "turquoise lagoon of about 25 km2, reef with surf line, deep blue sea outside; no rivers"
+ },
+ "flying": {
+  "terrain": "None: a flat strip of an island about 7.6 km long and under 1 km wide.",
+  "known_for": "A short runway with water at both ends and a narrow island on both sides; monsoon rain and crosswind from June to September.",
+  "restrictions": "Visitors need an entry permit; turboprops only."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Agatti_Airport",
+   "title": "Agatti Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Agatti_Island",
+   "title": "Agatti Island - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://www.sanctuarynaturefoundation.org/article/lakshadweep%E2%80%99s-coral-homes",
+   "title": "Lakshadweep's Coral Homes",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Agatti_Island",
+   "title": "Commons Agatti photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Kavaratti",
+   "title": "Commons Kavaratti photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "any photo or size of the terminal and its roof",
+  "whether an ATC tower exists and its height",
+  "clear photos of Agatti house fronts and roofs from above",
+  "roof and wall figures for Agatti itself",
+  "a published island height rule",
+  "coordinates of the jetty and lighthouse"
+ ]
+}

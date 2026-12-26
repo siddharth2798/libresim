@@ -1,0 +1,65 @@
+{
+ "icao": "VIJU", "iata": "IXJ", "name": "Jammu Airport (Satwari)", "city": "Jammu", "state": "Jammu and Kashmir",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "military airfield with a civil enclave", "operator": "Indian Air Force (airfield), AAI (civil enclave)",
+            "airlines_note": "Air India, Air India Express, Alliance Air, IndiGo and SpiceJet, as listed on Wikipedia when read on 2026-12-26.",
+            "note": "About 8 km from the city centre, close to the border with Pakistan; civil flights were stopped for a few days in May 2025 after drone attacks."},
+ "terminals": [
+  {"name": "Passenger terminal", "status": "operational", "opened": null, "expanded": 2017,
+   "roof_top_m": null, "eaves_m": null, "storeys": 1, "plan_shape": "long low block with a kerb canopy along the whole front", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 14500, "roof_form": "low flat block; white tensile fabric canopy with repeated peaks over the kerb", "roof_colour_hex": "#b9bbb8", "roof_colour": "grey",
+   "roof_material": null, "facade_colour_hex": "#cfd1cc", "facade_colour": "light grey panels over dark glazing", "facade_material": "cladding panels and glass",
+   "glass_hex": "#2b3436", "glass_share": 0.4, "jet_bridges": 3, "tower_attached": false, "kerb_canopy": "white tensile membrane on slim white columns",
+   "notable": ["inaugurated after upgrading in August 2017, when jet bridges arrived"],
+   "model": {"eaves_m": 8.0, "roof_top_m": 11.0, "roof": "flat", "recipe": "generic", "basis": "estimate from one kerbside photo (tall single storey under the canopy)"},
+   "confidence": {"floor_area_m2": "medium", "jet_bridges": "medium"}, "conflicts": ["Wikipedia gives 6,500 m²; a later report says it grew from 7,000 to 14,500 m²"]},
+  {"name": "New terminal", "status": "under construction", "opened": null, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": null, "plan_shape": "not published in the sources read", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 40000, "roof_form": "described as Dogra temple style; shape not seen", "roof_colour_hex": null, "roof_colour": null,
+   "roof_material": null, "facade_colour_hex": null, "facade_colour": null, "facade_material": null, "glass_hex": null,
+   "glass_share": null, "jet_bridges": 6, "tower_attached": false, "kerb_canopy": null,
+   "notable": ["about 60 per cent built when last reported; completion target May 2027 (set 6 December 2026)", "not to be built in the sim yet"],
+   "model": {"eaves_m": 12.0, "roof_top_m": 18.0, "roof": "flat", "recipe": "generic", "basis": "estimate only: no drawing seen"},
+   "confidence": {"floor_area_m2": "medium", "jet_bridges": "medium"}, "conflicts": ["40,000 m² given both as the new building and as the total; 45,000 m² on Wikipedia", "earlier targets were June and December 2026"]}
+ ],
+ "tower": {"height_m": null, "look": null, "note": "Not identified in any photo."},
+ "field": {"hangars": "not found", "notable": "Jammu Air Force Station shares the runway; a longer runway end was added in 2021",
+           "surroundings": "Built-up southern suburbs (Satwari, Gandhi Nagar side) and army land on the city side, flat fields toward the border on the other."},
+ "look": {
+  "summary": "A dense north Indian plains city: tight blocks of two to four storey houses and shops with flat concrete roofs and parapets, in cream, grey, pastel and exposed brick, with balconies, rooftop water tanks and a few blue sheet sheds in the industrial quarters.",
+  "fits_existing": null, "fits_reason": "Pune is the nearest (cream and brick, flat roofs) but its pitched roofs are mostly clay tile and it grows residential towers, and neither is seen here.",
+  "proposed_id": "punjab",
+  "walls": [
+   {"share": 0.35, "hex": "#d9ccb0", "what": "cream and buff paint"},
+   {"share": 0.2, "hex": "#aaa59c", "what": "weathered cement plaster"},
+   {"share": 0.2, "hex": "#a8664a", "what": "exposed brick"},
+   {"share": 0.15, "hex": "#e6e3da", "what": "white"},
+   {"share": 0.1, "hex": "#b9cdb9", "what": "pale green, blue and pink paint"}
+  ],
+  "roofs": {"flat_share": 0.93, "pitched": {"tile": 0.0, "metal": 0.8, "cement_sheet": 0.2}, "forms": "flat slabs with parapets; single-slope or shallow gabled sheet only on sheds",
+            "colours": [{"hex": "#9d9990", "what": "grey concrete slab"}, {"hex": "#4f86b8", "what": "blue metal sheet on sheds"}, {"hex": "#a5705a", "what": "brick-red terrace finish"}]},
+  "features": {"verandah": 0.1, "upper_room": 0.25, "stilts": false, "parapet_line": "parapet with railing or pierced panels", "window": "normal", "other": "balconies, chajjas, shop signs, water tanks, temple spires"},
+  "storeys": {"old_town": "3-4", "new_housing": "2-4", "villages": "1-2"}, "towers": "hardly any; some mid-rise institutional blocks",
+  "basis": "shares are estimates from 4 photos (two high aerials, the old town above the Tawi, one bazaar street) and the articles below; upper_room is a guess from the aerials"},
+ "height_limit": {"m": null, "class": "residential", "source": null, "note": "A 2025 article says the 2021 building bye-laws allow three storeys on residential plots; no figure in metres was read and changes have been proposed."},
+ "landmarks": [
+  {"name": "Bahu Fort", "lat": 32.7262, "lon": 74.8803, "height_m": null, "what": "walled fort on a green bluff above the Tawi", "source": "https://www.openstreetmap.org/way/168559926"},
+  {"name": "Mubarak Mandi Palace", "lat": 32.7385, "lon": 74.8734, "height_m": null, "what": "large old palace complex on the ridge of the old city", "source": "https://www.openstreetmap.org/node/10542237321"},
+  {"name": "Raghunath Temple", "lat": 32.7304, "lon": 74.8623, "height_m": null, "what": "cluster of pointed temple spires in the old city", "source": "https://en.wikipedia.org/wiki/Raghunath_Temple"},
+  {"name": "Jammu Tawi railway station", "lat": 32.7068, "lon": 74.8806, "height_m": null, "what": "wide fan of tracks and long platform roofs", "source": "https://www.openstreetmap.org/way/120596915"},
+  {"name": "Maulana Azad Stadium", "lat": 32.7230, "lon": 74.8538, "height_m": null, "what": "green sports ground by the Tawi bridges", "source": "https://www.openstreetmap.org/relation/9104702"}
+ ],
+ "ground": {"land": "plains fields and scrub, sandy river bed; green in the monsoon, dusty before it", "trees": "scattered broadleaf trees, woods on the ridges and in the cantonment", "water": "the broad braided Tawi river with several road bridges"},
+ "flying": {"terrain": "Plain about 300 m up; Shivalik ridges rise to the north and east, higher ranges behind, open to the south-west.",
+            "known_for": "dense winter fog, monsoon rain, hills on the north side of the approaches", "restrictions": "Air Force airfield next to the international border."},
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/Jammu_Airport", "title": "Jammu Airport", "accessed": "2026-12-26", "used_for": ["terminals", "status"]},
+  {"url": "https://www.constructionworld.in/transport-infrastructure/aviation-and-airport-infra/jammu-airport-records-major-capacity-and-infrastructure-expansion/93295", "title": "Jammu airport capacity and infrastructure expansion", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://theprint.in/india/complete-new-jammu-airport-terminal-work-by-may-2027-j-k-chief-secretary-tells-officials/3118908/", "title": "New Jammu terminal due May 2027", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://en.wikipedia.org/wiki/Jammu", "title": "Jammu", "accessed": "2026-12-26", "used_for": ["look", "flying"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Jammu_street_view.JPG", "title": "Jammu street view (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Aerial_Transport_Nagar_Jammu_Jul24_A7CR_01921.jpg", "title": "Aerial of Transport Nagar, Jammu (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://kashmirlife.net/kashmir-an-urban-policy-uproar-vol-16-issue-47-382855/", "title": "Kashmir: an urban policy uproar", "accessed": "2026-12-26", "used_for": ["height_limit"]}
+ ],
+ "gaps": ["terminal dimensions and roof height", "design of the new terminal", "control tower", "a height limit in metres", "what stands directly along the fence"]
+}

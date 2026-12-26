@@ -1,0 +1,229 @@
+{
+ "icao": "VOND",
+ "iata": "NDC",
+ "name": "Shri Guru Gobind Singh Ji Airport, Nanded",
+ "city": "Nanded",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Listed as Nanded Airport Private Limited on a Reliance Airport Developers lease; owner MIDC",
+  "airlines_note": "Star Air (Ahmedabad, Bengaluru, Ghaziabad, Goa-Mopa, Hyderabad, Mumbai, Nagpur, Pune listed on Wikipedia, read 2026-12-26).",
+  "note": "Operator not verified for late 2026. No scheduled flights 2020 to March 2024."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "single small block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Stated to handle 300 peak-hour passengers, six check-in counters"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 8.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from the 300 peak-hour capacity"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "Square block about six storeys painted in a red and white chequer, with a glazed cab, roof aerials and fire-station bays on both sides.",
+  "note": "From one Commons photo."
+ },
+ "field": {
+  "hangars": "not found",
+  "notable": "Chequered tower with fire station",
+  "surroundings": "Flat farmland and the northern edge of Nanded city."
+ },
+ "look": {
+  "summary": "Two to three storey flat-roofed concrete buildings, white and cream with brown doors and balconies, parapets and many painted shop signs; sheet-roofed sheds and huts in between. The Sikh shrines are white marble with gilded domes.",
+  "fits_existing": "pune",
+  "fits_reason": "Street photos show the cream and white flat-roofed frame buildings the pune look draws. The 2011 census had many sheet roofs (district 57% light, 43% urban), which the pune card's sheet colours cover only partly.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#e4dfd0",
+    "what": "white and cream plaster"
+   },
+   {
+    "share": 0.22,
+    "hex": "#cdb491",
+    "what": "buff and tan paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a08c",
+    "what": "pink and peach paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#8c8881",
+    "what": "bare cement"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9a5e47",
+    "what": "exposed brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.15,
+    "metal": 0.75,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled, single slope",
+   "colours": [
+    {
+     "hex": "#b5afa4",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#9ba0a4",
+     "what": "galvanised sheet"
+    },
+    {
+     "hex": "#8a4b32",
+     "what": "clay tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.0,
+   "upper_room": 0.1,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "balconies with metal rails, parapets, ground-floor shops with sheet awnings"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "No residential towers seen.",
+  "basis": "Shares are estimates from 4 photos (3 streets, 1 gurdwara) and the Census 2011 district table; the census flat share (22% district, 48% urban) is raised for newer building."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: Maharashtra's UDCPR ties building height to road width, plot and fire rules."
+ },
+ "landmarks": [
+  {
+   "name": "Takht Sachkhand Hazur Sahib",
+   "lat": 19.1528,
+   "lon": 77.3186,
+   "height_m": null,
+   "what": "white marble gurdwara with a gilded dome in the old town by the Godavari",
+   "source": "https://en.wikipedia.org/wiki/Hazur_Sahib_Nanded"
+  },
+  {
+   "name": "Nanded Fort",
+   "lat": 19.1416,
+   "lon": 77.3248,
+   "height_m": null,
+   "what": "old fort by the river",
+   "source": "https://www.openstreetmap.org/way/826268915"
+  }
+ ],
+ "ground": {
+  "land": "Flat black-soil farmland",
+  "trees": "scattered trees, denser along the river (estimate)",
+  "water": "Godavari river through the city; Vishnupuri reservoir upstream to the south-west"
+ },
+ "flying": {
+  "terrain": "Flat plain.",
+  "known_for": null,
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Nanded_Airport",
+   "title": "Wikipedia: Nanded Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:NandedTower.jpg",
+   "title": "Wikimedia Commons photo: NandedTower.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MAHARASHTRA_2018_16.pdf",
+   "title": "BMTPC Vulnerability Atlas: Nanded district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Bafna_T_-_Point_NANDED_-_panoramio.jpg",
+   "title": "Wikimedia Commons photo: Bafna T - Point NANDED - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Taroda_Naka_Square_(NANDED)_-_panoramio.jpg",
+   "title": "Wikimedia Commons photo: Taroda Naka Square (NANDED) - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Hazur_Sahib,_Nanded,_Maharashtra,_September_2012.jpg",
+   "title": "Wikimedia Commons photo: Hazur Sahib, Nanded, Maharashtra, September 2012.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal photo, floor area, storeys, year and roof",
+  "Tower height",
+  "Aerial view of the city",
+  "Current operator",
+  "Landmark heights"
+ ]
+}

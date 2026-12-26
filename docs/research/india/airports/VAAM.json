@@ -1,0 +1,231 @@
+{
+ "icao": "VAAM",
+ "iata": "AVR",
+ "name": "Amravati Airport (Belora)",
+ "city": "Amravati",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Maharashtra Airport Development Company",
+  "airlines_note": "Alliance Air to Mumbai (scheduled since 16 April 2025; 13,663 passengers in April 2025 to March 2026). Status after mid-2026 not checked against a timetable.",
+  "note": "Air India flying training organisation at the field (first DA42 arrived December 2025; DGCA approval announced 30 October 2026)."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2025,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2600,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "About 2,600 m2; capacity reported as 100 or 200 peak-hour passengers"
+   ],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 7.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from the floor area; no terminal photo was found"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "Peak-hour capacity given as 100 and as 200"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 26,
+  "look": null,
+  "note": "Height from Wikipedia; no photo found."
+ },
+ "field": {
+  "hangars": "Flying school facilities of Air India (form not seen)",
+  "notable": "Flying training base with Piper and Diamond trainers",
+  "surroundings": "Flat farmland round Belora village, about 15 km south of the city; Badnera junction lies between."
+ },
+ "look": {
+  "summary": "The city is mostly flat-roofed two to three storey plastered concrete and brick in cream, pink, white and pale colours; the villages round the field have mud or brick walls with many clay tile and sheet roofs.",
+  "fits_existing": "deccan",
+  "fits_reason": "The villages round Belora fit the deccan look: 2011 census rural Amravati is about 50% tile, 36% light sheet and 14% flat, with mostly mud walls. The city (52% flat then, more now) is closer to the pune look; a card split by tile would give it that.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#d9cdb4",
+    "what": "cream lime or cement plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#a9855f",
+    "what": "mud and earth plaster in villages"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d6a99a",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#e6e4de",
+    "what": "whitewash"
+   },
+   {
+    "share": 0.1,
+    "hex": "#8d5a45",
+    "what": "exposed brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.35,
+   "pitched": {
+    "tile": 0.55,
+    "metal": 0.35,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled, single slope",
+   "colours": [
+    {
+     "hex": "#9a5638",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9a9ea1",
+     "what": "grey metal or cement sheet"
+    },
+    {
+     "hex": "#b7b1a6",
+     "what": "concrete flat roof"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.0,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "compound walls; old city wall of dark stone with brick battlements"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "No residential towers seen; none researched.",
+  "basis": "Shares are estimates from the Census 2011 district table and 5 photos (none an aerial view of housing)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: Maharashtra's UDCPR ties building height to road width, plot and fire rules."
+ },
+ "landmarks": [
+  {
+   "name": "Sant Gadge Baba Amravati University",
+   "lat": 20.9403,
+   "lon": 77.7989,
+   "height_m": null,
+   "what": "large university campus east of the city",
+   "source": "https://www.openstreetmap.org/node/1768872256"
+  },
+  {
+   "name": "Badnera Junction",
+   "lat": 20.8571,
+   "lon": 77.7322,
+   "height_m": null,
+   "what": "rail junction and yards between the city and the airport",
+   "source": "https://www.openstreetmap.org/node/298616683"
+  }
+ ],
+ "ground": {
+  "land": "Flat black-soil farmland, green in the monsoon and bare and brown in the dry months (estimate for the dry season)",
+  "trees": "scattered thorny trees and neem-like trees along roads and field edges",
+  "water": "small city lakes to the east; none close to the field was checked"
+ },
+ "flying": {
+  "terrain": "Flat; the Pohara and Chirodi hills lie east of the city, height not checked.",
+  "known_for": "Student pilot traffic from the Air India school.",
+  "restrictions": "Night landing facility reported as pending; sources disagree."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Amravati_Airport",
+   "title": "Wikipedia: Amravati Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.airindia.com/in/en/newsroom/press-release/air-india-flying-academy-amravati-dgca-approval.html",
+   "title": "Air India: flying academy DGCA approval (seen through search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MAHARASHTRA_2018_8.pdf",
+   "title": "BMTPC Vulnerability Atlas: Amravati district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:City_Wall_Amravati.jpg",
+   "title": "Wikimedia Commons photo: City Wall Amravati.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Amravati_Court.jpg",
+   "title": "Wikimedia Commons photo: Amravati Court.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Near_Badnera_-_panoramio.jpg",
+   "title": "Wikimedia Commons photo: Near Badnera - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "No photo of the terminal or tower",
+  "Terminal storeys, roof and facade",
+  "No usable photo of Amravati houses or Belora village",
+  "Landmark heights"
+ ]
+}

@@ -1,0 +1,220 @@
+{
+ "icao": "VISV",
+ "name": "Shravasti Airport",
+ "iata": "VSV",
+ "city": "Shravasti",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "No scheduled service: Wikipedia shows zero passengers for April 2025 to March 2026; a February 2026 report lists it among shut UDAN airports",
+  "note": "Upgraded airstrip opened 10 March 2024 for 19-seaters to Lucknow; flights stopped by late 2024 or 2025. Owned by the UP government."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "guess for a 19-seater UDAN terminal; no photo or size found"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "an ATC tower is listed; no height or photo"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "1,530 m runway, apron for two Dornier 228, fire station; expansion from 57 to 750 acres planned",
+  "surroundings": "farmland and villages; the Sahet-Mahet ruins and Buddhist monasteries are about 1 to 2 km away"
+ },
+ "look": {
+  "summary": "Rural terai with no large town next to the field: small villages of one and two storey brick and mud houses, many with thatch or clay tile roofs, newer ones flat concrete; bazaar towns (Bahraich, Balrampur) have painted flat-roofed houses and sheet-roofed shops.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.32,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.14,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   },
+   {
+    "share": 0.08,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.08,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.6,
+   "pitched": {
+    "tile": 0.65,
+    "metal": 0.15,
+    "cement_sheet": 0.2
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets; thatched roofs in villages; white and gilded Buddhist temples near the ruins"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "1-2",
+   "villages": "1"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 3 Commons photos of Bahraich (about 50 km away, none of Shravasti itself) and an ICSSR district summary reporting 39% of households in thatched houses; thatch has no roof class, count it with the pitched tile roofs"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "rural area; the development-authority byelaws may not apply and no local rule was found"
+ },
+ "landmarks": [
+  {
+   "name": "Jetavana ruins (Sahet)",
+   "lat": 27.5095,
+   "lon": 82.0401,
+   "height_m": null,
+   "what": "walled park of brick monastery foundations and stupas among big trees",
+   "source": "https://en.wikipedia.org/wiki/Jetavana"
+  }
+ ],
+ "ground": {
+  "land": "flat terai farmland: rice, wheat, sugarcane, pulses",
+  "trees": "scattered groves; large trees round the ruins",
+  "water": "West Rapti river nearby; ponds"
+ },
+ "flying": {
+  "terrain": "flat plain, field about 112 m AMSL; Nepal hills to the north",
+  "known_for": "little or no traffic; winter fog",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Shravasti_Airport",
+   "title": "Shravasti Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.newsgram.com/aviation/2026/02/24/udan-up-6-of-7-airports-shut-down",
+   "title": "UDAN: UP airports shut down",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://icssr.org/sites/default/files/Exc-sum/Executive%20Summary%20of%20Shrawasti.pdf",
+   "title": "ICSSR district summary, Shrawasti",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Drainage_Problem_in_Navagarhi.jpg",
+   "title": "Drainage Problem in Navagarhi.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Chowk_Bazar_Bahraich.jpg",
+   "title": "Chowk Bazar Bahraich.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Jetavana",
+   "title": "Jetavana",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size and appearance",
+  "tower",
+  "any photo of villages in Shravasti district",
+  "height rule",
+  "distance to Nepal hills and fog not separately sourced"
+ ]
+}

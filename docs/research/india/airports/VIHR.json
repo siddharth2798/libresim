@@ -1,0 +1,280 @@
+{
+ "icao": "VIHR",
+ "iata": "HSS",
+ "name": "Maharaja Agrasen Airport",
+ "city": "Hisar",
+ "state": "Haryana",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Haryana civil aviation department / Haryana Airports Development Corporation",
+  "airlines_note": "Alliance Air to Delhi, Ayodhya, Chandigarh and Jaipur (Wikipedia, read December 2026)",
+  "note": "Scheduled flights since April 2025; only about 9,600 passengers in 2025-26."
+ },
+ "terminals": [
+  {
+   "name": "Existing terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small regional terminal for turboprops; no size or photo found"
+   },
+   "confidence": {
+    "model": "low"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "conch (shell) shape",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 37970,
+   "roof_form": "curved shell-like roof",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 3,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "Foundation stone April 2025",
+    "Target April 2027",
+    "3 aerobridges, room for 2 more"
+   ],
+   "model": {
+    "eaves_m": 14.0,
+    "roof_top_m": 19.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "37,970 m2 conch-shaped two-level design; heights judged"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Wikipedia text says both that the 37,970 m2 terminal is complete and that it is 35 per cent built (April 2026).",
+    "Cost given as 410 and 503 crore rupees."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "ATC tower completed April 2025 (Wikipedia)"
+ },
+ "field": {
+  "hangars": "a few small hangars (not surveyed)",
+  "notable": "runway 12/30, 3,000 m; ten parking bays",
+  "surroundings": "farmland and villages; Hisar city to the south-west of the field (estimate from map positions)"
+ },
+ "look": {
+  "summary": "A flat farm district with a mid-sized town: two to three floor flat-roofed brick and plaster houses, shops with painted signboards along main roads, and brick-walled village compounds with whitewash. Few towers.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (cream and brick flats with concrete roofs), but it lacks the large share of bare red brick, the pink and pale blue paint, the roof-top stair rooms and tanks and the flat brick-village fabric of the north Indian plain.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d6c9ad",
+    "what": "cream and off-white paint or plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#9e5b43",
+    "what": "bare red-brown fired brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a48f",
+    "what": "pink, peach and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a39d92",
+    "what": "weathered grey cement render"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbccb",
+    "what": "pale blue or green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.93,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.65,
+    "cement_sheet": 0.3
+   },
+   "forms": "almost all flat behind a parapet; single-slope sheet on sheds, shops and stair rooms; a few thatched huts in fields",
+   "colours": [
+    {
+     "hex": "#a29b90",
+     "what": "weathered concrete"
+    },
+    {
+     "hex": "#a8765e",
+     "what": "brick tile and dust"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "blue painted sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.45,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "brick or plaster parapets, stair-head room and black water tank on the roof, chajja ledges over windows, iron balcony grilles, compound walls with metal gates, shop fronts with awnings on main streets"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none of note",
+  "basis": "Shares are estimates from 4 Haryana village and road photos and 1 Hisar montage; wall share of brick supported by a 2011 census based study. Few were from Hisar itself."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published town-wide rule found"
+ },
+ "landmarks": [
+  {
+   "name": "Jindal Tower",
+   "lat": 29.15303,
+   "lon": 75.71189,
+   "height_m": null,
+   "what": "slim steel observation tower with a round head",
+   "source": "https://www.openstreetmap.org/node/6830490867"
+  },
+  {
+   "name": "Guru Jambheshwar University campus",
+   "lat": 29.16854,
+   "lon": 75.7374,
+   "height_m": null,
+   "what": "large green campus with mid-rise blocks",
+   "source": "https://www.openstreetmap.org/way/183636455"
+  },
+  {
+   "name": "Haryana Agricultural University farms",
+   "lat": 29.14538,
+   "lon": 75.70432,
+   "height_m": null,
+   "what": "very large campus of trial fields and tree avenues",
+   "source": "https://www.openstreetmap.org/way/183309045"
+  }
+ ],
+ "ground": {
+  "land": "flat, semi-arid sandy loam; irrigated wheat in winter, cotton and bare soil in summer",
+  "trees": "scattered acacia, neem and banyan along roads and field edges",
+  "water": "canals and village ponds; no large river"
+ },
+ "flying": {
+  "terrain": "flat, about 215 m elevation",
+  "known_for": "winter fog, summer heat and dust",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Hisar_Airport",
+   "title": "Wikipedia: Hisar Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.business-standard.com/india-news/pm-modi-flags-off-hisar-ayodhya-flight-lays-stone-for-new-airport-terminal-125041400170_1.html",
+   "title": "New terminal foundation stone",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.ijrti.org/papers/IJRTI2607002.pdf",
+   "title": "Rural housing materials in Haryana (census 2011 based)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Katopuri_-_A_Typical_Village_Home.jpg",
+   "title": "Wikimedia Commons photo: Katopuri - A Typical Village Home.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Village_Gate_of_Pipli,Sirsa.jpg",
+   "title": "Wikimedia Commons photo: Village Gate of Pipli,Sirsa.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Hisar_Montage.jpg",
+   "title": "Wikimedia Commons photo: Hisar Montage.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the airport or of Hisar's own streets",
+  "size of the existing terminal",
+  "tower height",
+  "whether the new terminal is finished"
+ ]
+}

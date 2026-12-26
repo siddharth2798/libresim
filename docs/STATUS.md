@@ -83,6 +83,7 @@ Known gaps:
 2. ATC A3: phrases recorded with Piper and real radio sounds, with the same voice for the A320 callouts.
 3. Beginner plan: the Teach me level, the controls box, the glossary and lessons 5 to 9.
 4. Dawn mist: two tries failed ([GRAPHICS-PLAN.md](GRAPHICS-PLAN.md) G5).
+5. All of India, state by state: the plan ([WORLD-PLAN.md](WORLD-PLAN.md)), the steps for each state ([ADDING-A-STATE.md](ADDING-A-STATE.md)) and the research on 105 airports are done. The west coast is built on the branch `feat/india-maps`, which is not pushed or merged yet.
 
 Set aside: the rest of graphics G7 to G10, and the A320 ([A320-FINISH-PLAN.md](A320-FINISH-PLAN.md)).
 

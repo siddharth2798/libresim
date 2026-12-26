@@ -1,0 +1,243 @@
+{
+ "icao": "VETZ",
+ "iata": "TEZ",
+ "name": "Tezpur Airport (Salonibari)",
+ "city": "Tezpur",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "military airfield with a civil enclave",
+  "operator": "Indian Air Force station; civil enclave by AAI",
+  "airlines_note": "No civil flights since 1 October 2024 (runway works); still not reopened in late July 2026 (ETV Bharat).",
+  "note": "planned closure was to end 31 March 2026"
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal",
+   "status": "closed",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "said to hold about 400 passengers; an upgrade was announced during the closure"
+   ],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "small enclave terminal; no photo seen, assumed like other small Assam terminals"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": ""
+ },
+ "field": {
+  "hangars": "Air Force hangars and shelters (not seen)",
+  "notable": "Su-30MKI fighter base; apron for one A320 and two ATR 72",
+  "surroundings": "villages, paddy and tea gardens; Tezpur town about 8 km south-east; Brahmaputra south"
+ },
+ "look": {
+  "summary": "Tezpur has older one and two storey rows and Assam-type houses with white walls and grey or rusty sheet roofs, and white concrete blocks of three to six storeys in the bazaar; villages are sheet-roofed among trees.",
+  "fits_existing": null,
+  "fits_reason": "Same reason as Guwahati: metal sheet roofs and white walls fit none of the seven looks.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e3d8",
+    "what": "white plaster, both concrete blocks and Assam-type houses"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dfc99a",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d39a8c",
+    "what": "pink and terracotta paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a3c4a6",
+    "what": "pale green and blue paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a39a8e",
+    "what": "weathered concrete, brick and sheet-metal walls of shops and sheds"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.35,
+   "pitched": {
+    "tile": 0.02,
+    "metal": 0.94,
+    "cement_sheet": 0.04
+   },
+   "forms": "gabled and hipped with wide eaves, lean-to sheet verandahs and shop fronts",
+   "colours": [
+    {
+     "hex": "#9aa0a4",
+     "what": "grey galvanised corrugated sheet"
+    },
+    {
+     "hex": "#7b5646",
+     "what": "rusted sheet"
+    },
+    {
+     "hex": "#a2483d",
+     "what": "red painted sheet"
+    },
+    {
+     "hex": "#3f7d5c",
+     "what": "green painted sheet"
+    },
+    {
+     "hex": "#8b8880",
+     "what": "weathered flat concrete"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.5,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "Assam-type houses with white infill panels and dark or green trim; long low shop rows under one sheet roof; sheet canopies on flat roofs"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "3-5",
+   "villages": "1"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 2 photos of Tezpur (bazaar street and an Assam-type house) and articles; no aerial view"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no rule read for Tezpur"
+ },
+ "landmarks": [
+  {
+   "name": "Kolia Bhomora Setu",
+   "lat": 26.59872,
+   "lon": 92.85748,
+   "height_m": null,
+   "what": "two long parallel bridges over the Brahmaputra",
+   "source": "https://www.openstreetmap.org/way/1136680763"
+  },
+  {
+   "name": "Agnigarh hill",
+   "lat": 26.61734,
+   "lon": 92.80233,
+   "height_m": null,
+   "what": "small wooded hill on the river bank in town",
+   "source": "https://www.openstreetmap.org/node/4290727792"
+  },
+  {
+   "name": "Mahabhairab Temple",
+   "lat": 26.63417,
+   "lon": 92.79639,
+   "height_m": null,
+   "what": "temple on a small mound north of the town centre",
+   "source": "https://en.wikipedia.org/wiki/Mahabhairav_Temple"
+  }
+ ],
+ "ground": {
+  "land": "flat flood plain, paddy and tea, sandbars in the river",
+  "trees": "bamboo, areca palm, shade trees over tea",
+  "water": "Brahmaputra with wide sandbars, town ponds"
+ },
+ "flying": {
+  "terrain": "plain at about 73 m; Arunachal foothills to the north.",
+  "known_for": "fighter base; monsoon floods and winter fog.",
+  "restrictions": "military airfield, civil flights suspended"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Tezpur_Airport",
+   "title": "Wikipedia: Tezpur Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.etvbharat.com/en/state/18-months-on-assams-tezpur-airport-yet-to-reopen-no-update-from-indian-air-force-enn26072907365",
+   "title": "ETV Bharat: Tezpur airport yet to reopen",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://eastmojo.com/assam/2024/07/19/tezpur-airport-to-shut-down-until-2026-for-major-renovations/",
+   "title": "EastMojo: Tezpur airport closure",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Busy_streets_of_Tezpur_Town.jpg",
+   "title": "Commons photo: Busy streets of Tezpur Town.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:House_near_church_field_in_tezpur_town.jpg",
+   "title": "Commons photo: House near church field in tezpur town.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "any photo or size of the terminal",
+  "tower",
+  "whether flights have resumed after July 2026",
+  "no aerial view of town or villages"
+ ]
+}

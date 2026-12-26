@@ -1,0 +1,266 @@
+{
+ "icao": "VEKO",
+ "iata": "HJR",
+ "name": "Khajuraho Airport",
+ "city": "Khajuraho",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo to Delhi and Varanasi (Wikipedia, 2026-12-26); Air India announced daily Delhi-Khajuraho-Varanasi flights from 25 October 2026.",
+  "note": "ICAO code changed from VAKJ to VEKO; some sites still show the old one."
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2016)",
+   "status": "operational",
+   "opened": 2016,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long bar with two raised wings and a lower middle, roof edges rounded",
+   "length_m": 160,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 14750,
+   "roof_form": "wave-shaped space frame with thick rounded silver fascias and wide overhangs on tree-like struts",
+   "roof_colour_hex": "#c4c5c2",
+   "roof_colour": "silver",
+   "roof_material": "double-skin zip-lock metal",
+   "facade_colour_hex": "#24464a",
+   "facade_colour": "dark green-blue glass with ochre drums and white trim",
+   "facade_material": "outward-tilted structural glazing on steel trusses",
+   "glass_hex": "#24464a",
+   "glass_share": 0.8,
+   "jet_bridges": 2,
+   "tower_attached": null,
+   "kerb_canopy": "rounded silver canopy over the entrance, reached by a ramp",
+   "notable": [
+    "two glazed boarding bridges",
+    "apron for three A320 or four ATR 72"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 16.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "about three storeys against the people and lamp mast in photos; wave-shaped roof (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high",
+    "length_m": "medium"
+   },
+   "conflicts": [
+    "The trade article gives glazing up to 27 m high, which the photos do not support."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "No photo or description of the tower found."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "grass and dry scrub forecourt, high-mast lamps",
+  "surroundings": "fields and villages; Khajuraho town and its temples about 3 km north"
+ },
+ "look": {
+  "summary": "Small temple town of hotels and two- to three-storey painted houses, with villages of low white, blue and pink houses under dark country-tile roofs; newer houses have flat concrete roofs.",
+  "fits_existing": null,
+  "fits_reason": "deccan has dark basalt and earth and konkan red tile with whitewash for a wet coast; here white, blue and pink lime wash with dark country tile in villages and flat painted concrete in town is its own tradition.",
+  "proposed_id": "vindhya",
+  "walls": [
+   {
+    "share": 0.36,
+    "hex": "#e0ddd2",
+    "what": "white lime wash and pale plaster"
+   },
+   {
+    "share": 0.18,
+    "hex": "#79b4d6",
+    "what": "blue lime wash"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d98f96",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d5bc86",
+    "what": "cream and ochre"
+   },
+   {
+    "share": 0.16,
+    "hex": "#96674a",
+    "what": "bare brick and mud plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.5,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.15,
+    "cement_sheet": 0.1
+   },
+   "forms": "low gabled and lean-to country-tile roofs in villages; flat slabs with parapet in town",
+   "colours": [
+    {
+     "hex": "#66554a",
+     "what": "weathered dark country tile (khaprail)"
+    },
+    {
+     "hex": "#a15a3f",
+     "what": "newer clay tile"
+    },
+    {
+     "hex": "#b0aba1",
+     "what": "concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "pierced or painted parapet on newer houses",
+   "window": "small",
+   "other": "raised earth or stone plinth seats along the front, deep eaves, exposed rafters, compound walls, unfinished column rods on roofs"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 3 village and street photos at Khajuraho and 2 articles on Bundelkhand and central Indian houses"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "residential",
+  "source": null,
+  "note": "Madhya Pradesh Bhumi Vikas Rules 2012 apply; the official PDF could not be opened (certificate error)."
+ },
+ "landmarks": [
+  {
+   "name": "Kandariya Mahadeva Temple",
+   "lat": 24.853,
+   "lon": 79.9197,
+   "height_m": 31,
+   "what": "tallest of the sandstone temple spires in the western group",
+   "source": "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple"
+  },
+  {
+   "name": "Lakshmana Temple",
+   "lat": 24.85214,
+   "lon": 79.92169,
+   "height_m": null,
+   "what": "temple spire in the fenced garden",
+   "source": "https://en.wikipedia.org/wiki/Lakshmana_Temple,_Khajuraho"
+  },
+  {
+   "name": "Chausath Yogini Temple",
+   "lat": 24.84952,
+   "lon": 79.91813,
+   "height_m": null,
+   "what": "low stone enclosure beside the lake",
+   "source": "https://en.wikipedia.org/wiki/Chausath_Yogini_Temple,_Khajuraho"
+  },
+  {
+   "name": "Khajuraho railway station",
+   "lat": 24.7968,
+   "lon": 79.8893,
+   "height_m": null,
+   "what": "line end and station south-west of the field",
+   "source": "https://en.wikipedia.org/wiki/Khajuraho_railway_station"
+  },
+  {
+   "name": "Rajnagar",
+   "lat": 24.8875,
+   "lon": 79.91359,
+   "height_m": null,
+   "what": "small town north of Khajuraho",
+   "source": "https://en.wikipedia.org/wiki/Rajnagar,_Madhya_Pradesh"
+  }
+ ],
+ "ground": {
+  "land": "rolling farmland with reddish-brown soil, dry and straw-coloured outside the monsoon",
+  "trees": "scattered dry deciduous trees, neem and mahua type; irrigated gardens at the temples",
+  "water": "small tanks by the town"
+ },
+ "flying": {
+  "terrain": "gently rolling, about 222 m; low rocky hills farther out",
+  "known_for": "tourist flights to the temples; very hot summers",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Khajuraho_Airport",
+   "title": "Khajuraho Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.constructionworld.in/articles/special-project/Flying-High/14071",
+   "title": "Construction World: Flying High",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.airindia.com/content/air-india/in/en/newsroom/press-release/Air-India-bolsters-winter-network-with-new-routes-to-Khajuraho-and-Jaisalmer.html",
+   "title": "Air India press release",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Khajuraho_Airport_2022-11-19_1.jpg",
+   "title": "Commons: Khajuraho Airport photos (seen via Openverse)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://api.openverse.org/v1/images/?q=Khajuraho+village",
+   "title": "Openverse: Khajuraho village photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://thecitizen.in/life/home-is-where-the-art-is-951411",
+   "title": "The Citizen: Bundelkhand houses",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Kandariya_Mahadeva_Temple",
+   "title": "Kandariya Mahadeva Temple",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "terminal width and roof-top height",
+  "a published height limit",
+  "storey count of the terminal is judged from photos"
+ ]
+}

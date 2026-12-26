@@ -1,0 +1,243 @@
+{
+ "icao": "VIAX",
+ "iata": "AIP",
+ "name": "Shri Guru Ravidass Maharaj Ji Airport, Adampur",
+ "city": "Adampur (Jalandhar)",
+ "state": "Punjab",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI",
+  "airlines_note": "Wikipedia, read 2026-12-26: IndiGo (Mumbai), Star Air (Ghaziabad, Nanded)",
+  "note": "Renamed by notification in 2026. Long runway works (up to 8 months, after November 2026) were announced; whether flights are now suspended could not be confirmed."
+ },
+ "terminals": [
+  {
+   "name": "Civil terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "inaugurated 10 March 2024",
+    "insulated roof and solar panels",
+    "design for 300 peak passengers",
+    "replaced a 375 m2 building"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 11,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: two levels and 5,000 m2; no photo seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "floor area 5,000 m2 (Tribune) or 6,000 m2 (PSU Watch); Wikipedia's 75,000 sq ft / 42 acres looks like a mix of site and building"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air Force tower; nothing found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "major Indian Air Force base (MiG-29 squadron); military shelters and aprons",
+  "surroundings": "farmland and villages; Adampur town a few km west"
+ },
+ "look": {
+  "summary": "Flat reinforced-concrete roofs with parapets, a stair-head room (mumty) and water tanks, on brick houses that are either painted or plastered in white, cream and pastels or left as red brick. Villages are low walled courtyard houses in exposed brick among wheat and paddy; towns are dense 2-3 storey rows with shops below.",
+  "fits_existing": null,
+  "fits_reason": "Pune is the nearest (flat roofs, cream and brick) but it describes blocks of flats with some tiled pitched roofs; Punjab is attached low houses with parapets, roof rooms, tanks and much exposed red brick, with almost no tile. Deccan and Konkan have pitched or dark-stone roofs.",
+  "proposed_id": "punjab",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#a65f45",
+    "what": "exposed red-brown brick"
+   },
+   {
+    "share": 0.25,
+    "hex": "#dcd8cd",
+    "what": "white or off-white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dcc9a4",
+    "what": "cream or beige plaster"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9e9a92",
+    "what": "bare or weathered grey cement plaster"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c9928a",
+    "what": "pink, peach or pale blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.95,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.75,
+    "cement_sheet": 0.2
+   },
+   "forms": "single slope or shallow gabled sheds (godowns, cattle sheds, some roof-top shelters); domes on gurdwaras",
+   "colours": [
+    {
+     "hex": "#98958c",
+     "what": "grey concrete or screed roof"
+    },
+    {
+     "hex": "#a8705a",
+     "what": "brick-tile terrace finish"
+    },
+    {
+     "hex": "#4f79a6",
+     "what": "blue sheet shed"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.5,
+   "stilts": false,
+   "parapet_line": "parapet about 1 m, often pierced or with a railing, colour as the wall",
+   "window": "normal",
+   "other": "mumty, black or white water tanks (some sculpted ones in Doaba), chajja sunshades, high compound walls with gates, arched front verandahs on some village houses"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none in villages and small towns; a few residential towers on the edges of Jalandhar (66 Feet Road) and larger cities",
+  "basis": "shares are estimates from 2 Jalandhar-area photos looked at (and the other Punjab airports' photos), plus Tribune articles on Doaba houses"
+ },
+ "height_limit": {
+  "m": 13,
+  "class": "residential",
+  "source": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+  "note": "Punjab unified building bylaws as reported 18 Dec 2025: old and existing urban areas, stilt plus three, height raised from 11 m to 13 m. New licensed colonies get stilt plus four (no metre figure reported). Read from a newspaper, not the gazette; says nothing about villages."
+ },
+ "landmarks": [
+  {
+   "name": "Adampur town",
+   "lat": 31.43,
+   "lon": 75.72,
+   "height_m": null,
+   "what": "compact flat-roofed town",
+   "source": "https://en.wikipedia.org/wiki/Adampur,_Jalandhar"
+  },
+  {
+   "name": "Devi Talab Mandir, Jalandhar",
+   "lat": 31.3436,
+   "lon": 75.5827,
+   "height_m": null,
+   "what": "temple with a tank inside the dense city",
+   "source": "https://en.wikipedia.org/wiki/Devi_Talab_Mandir"
+  }
+ ],
+ "ground": {
+  "land": "irrigated plain, almost wholly farmed: wheat green Nov-Mar and gold in April, paddy Jun-Oct; grey-brown loam",
+  "trees": "scattered along field edges and roads (poplar, eucalyptus, kikar, shisham), clumps round villages",
+  "water": "irrigation canals; no large water body near"
+ },
+ "flying": {
+  "terrain": "flat plain; Shivalik foothills well to the north-east",
+  "known_for": "dense winter fog and smog (Dec-Jan), dust haze before the monsoon",
+  "restrictions": "Air Force base"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Adampur_Airport",
+   "title": "Adampur Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/punjab/pm-modi-opens-new-terminal-of-adampur-airport-virtually-599210",
+   "title": "Tribune: new terminal opened",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://psuwatch.com/national-news/aai-adampur-airport-new-terminal-building-with-enhanced-capacity",
+   "title": "PSU Watch: terminal plan (seen in search results)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:DAV_University,_Jalandhar_(Aerial_View).jpg",
+   "title": "Commons photo: DAV University, Jalandhar (Aerial View).jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jalandhar_city_skyline_of_66_feet_road.jpg",
+   "title": "Commons photo: Jalandhar city skyline of 66 feet road.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/features/doabas-outlandish-water-tank-art-256227",
+   "title": "Tribune: Doaba water tank sculptures",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+   "title": "Tribune: Punjab unified building bylaws",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the terminal or tower seen",
+  "terminal roof, facade and size on plan",
+  "current flight status during runway works",
+  "landmark list is short: nothing else found with coordinates that stands out",
+  "Punjab height figure comes from a newspaper report of the 2025 bylaws, not the gazette text"
+ ]
+}

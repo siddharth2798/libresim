@@ -1,0 +1,253 @@
+{
+ "icao": "VAKS",
+ "iata": "IXK",
+ "name": "Keshod Airport",
+ "city": "Keshod",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air ATR: Ahmedabad twice a week (October 2026 review); Porbandar once a week also reported.",
+  "note": "Expansion under way: runway to 2,500 m, new terminal and tower; target January 2027, terminal 48 % built in December 2026."
+ },
+ "terminals": [
+  {
+   "name": "Present terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "small block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "airfield little upgraded since 1975 (Business India)"
+   ],
+   "model": {
+    "eaves_m": 4.0,
+    "roof_top_m": 5.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small old building; no photo seen (estimate)"
+   },
+   "confidence": {},
+   "conflicts": []
+  },
+  {
+   "name": "New terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "not published",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 6500,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "apron for three A320-size aircraft"
+   ],
+   "model": {
+    "eaves_m": 8.0,
+    "roof_top_m": 10.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "6,500 m2 regional terminal; no design image seen (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "high"
+   },
+   "conflicts": [
+    "peak-hour capacity given as 800, and as 400 departing plus 400 arriving"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "new tower and technical block in the expansion"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "construction: runway extension and new terminal",
+  "surroundings": "farmland (groundnut, mango) with Keshod town next to the field"
+ },
+ "look": {
+  "summary": "Small market town and farm villages: flat-roofed painted houses in Keshod, single-storey brick and stone houses with clay-tile roofs, verandahs and walled yards around it.",
+  "fits_existing": null,
+  "fits_reason": "Nearest existing is pune, whose cream-and-brick flats with much brick red do not match. The proposed gujarat look (Surat: 93 % flat roofs, 20 % weathered grey, brick bands, tower belts, mostly sheet on the few pitched roofs) does not fit either: Census 2011 gives Saurashtra districts only 38 to 67 % flat roofs, mostly tile on the rest, and the towns are whiter with buff limestone. One look for all Saurashtra.",
+  "proposed_id": "kathiawar",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#e4e0d5",
+    "what": "white or off-white paint and limewash on plaster"
+   },
+   {
+    "share": 0.3,
+    "hex": "#dccca6",
+    "what": "cream and pale yellow paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#bfa77f",
+    "what": "buff limestone and dressed or rubble stone, bare or partly painted"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d6b0a0",
+    "what": "pale pink and peach paint"
+   },
+   {
+    "share": 0.06,
+    "hex": "#a8c0c2",
+    "what": "pale blue and pale green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.55,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.05,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and hipped clay tile on village houses; single slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b9b4a8",
+     "what": "flat concrete terrace, weathered pale grey"
+    },
+    {
+     "hex": "#9a5238",
+     "what": "Mangalore clay tile, darkening with age"
+    },
+    {
+     "hex": "#8c9092",
+     "what": "grey cement and metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "#cfc8b8",
+   "window": "normal",
+   "other": "parapet walls, stair-head rooms and water tanks on terraces; chajja sunshades; compound walls; village verandahs on painted columns around a courtyard; old-town arcades and wooden balconies; temple domes and spires"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none",
+  "basis": "Estimates from 3 photos of a Saurashtra village (Ditala, in another district) and 1 temple at Keshod; no Keshod street photo found. Census 2011 Junagadh district: flat roofs 46 % (urban about 70 %, rural about 35 %), of sloping roofs tile/stone 91 %; walls 15 % stone without mortar."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published local figure found"
+ },
+ "landmarks": [],
+ "ground": {
+  "land": "flat, fertile dark soil, groundnut, cotton, wheat; bright green in the monsoon",
+  "trees": "large single neem trees in fields, hedges, mango orchards",
+  "water": "seasonal rivers, irrigation wells"
+ },
+ "flying": {
+  "terrain": "flat; Girnar (1,145 m) about 30 km north-east and the Gir hills to the south-east",
+  "known_for": "Girnar as a visual marker",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Keshod_Airport",
+   "title": "Keshod Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://businessindia.co/magazine/aviation/spreading-new-wings",
+   "title": "Business India: Keshod expansion",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/12/21/keshod-airport-runway-extension-68-5-complete-terminal-expansion-at-48-45/",
+   "title": "DeshGujarat: progress, December 2026",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/index.php?search=Ditala+Gujarat&ns6=1",
+   "title": "Wikimedia Commons: Ditala village, Saurashtra",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/gj13.pdf",
+   "title": "BMTPC Vulnerability Atlas: houses by wall and roof material, Junagadh district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Girnar",
+   "title": "Girnar (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  }
+ ],
+ "gaps": [
+  "present terminal appearance and size",
+  "new terminal design",
+  "tower",
+  "street photos of Keshod",
+  "landmarks within 20 km with a sourced position"
+ ]
+}
