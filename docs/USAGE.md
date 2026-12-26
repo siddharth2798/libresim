@@ -35,7 +35,7 @@ This installs what is missing, downloads the raw data, builds the game data and 
 
 Without a terminal, double-click the launcher:
 
-- **Linux:** `Start libresim.desktop`. On GNOME, right-click it once and choose **Allow Launching**.
+- **Linux:** `Start libresim.desktop`. On GNOME, right-click it once and choose **Allow Launching**. Fedora's file manager does not offer that: run `./launch.sh` once in a terminal, and from then on open libresim from the applications menu.
 - **macOS:** `Start libresim.command`. If macOS blocks it, right-click and choose Open. From macOS 15, allow it in System Settings → Privacy & Security → **Open Anyway**.
 
 Each launch also adds libresim to the Linux applications menu. `./launch.sh --register-only` adds only the menu entry.
@@ -73,8 +73,8 @@ Tested on Pop!_OS / Ubuntu 24.04 and macOS.
 | What | How to install | Notes |
 |---|---|---|
 | Godot 4.7.2, standard build | See below | `run.sh` offers to download it |
-| GDAL with Python bindings | `sudo apt install gdal-bin python3-gdal` | |
-| pdftotext | `sudo apt install poppler-utils` (`poppler` on Arch and macOS) | Reads the published departure and arrival procedures. Without it, step 31 keeps its old output |
+| GDAL with Python bindings | `sudo apt install gdal-bin python3-gdal`; Fedora `sudo dnf install gdal python3-gdal` | |
+| pdftotext | `sudo apt install poppler-utils` (the same name with `dnf`; `poppler` on Arch and macOS) | Reads the published departure and arrival procedures. Without it, step 31 keeps its old output |
 | Python venv | `python3 -m venv --system-site-packages tools/.venv`, then `tools/.venv/bin/pip install -r tools/requirements.txt` | The system packages flag is needed for GDAL. `run.sh` creates it, and repairs it if Python moved. Python 3.12 and older get NumPy 1, because the GDAL of those systems needs it; if an older `tools/.venv` says "numpy.core.multiarray failed to import", delete it and run `./run.sh` again |
 | Blender | `sudo apt install blender` | Only to regenerate aircraft models |
 | QGIS | `sudo apt install qgis` | Optional, for looking at the data |
@@ -413,7 +413,7 @@ The chosen challenge is shown as a briefing: its length, runway and time of day,
 - *Yoke keys.* Spring returns to centre when you let go. Sticky stays where you leave it.
 - *Auto-coordination* moves the rudder with the ailerons. Use it if you have no pedals.
 
-**Voices.** Spoken callouts and ATC use the system's text-to-speech. Linux needs `sudo apt install speech-dispatcher espeak-ng`.
+**Voices.** Spoken callouts and ATC use the system's text-to-speech. Linux needs `sudo apt install speech-dispatcher espeak-ng`, on Fedora `sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng` (the .rpm brings them). Options shows the command for your distribution (`SpeechService.missing_note`).
 
 **Controls** sets keys, joysticks and gamepads. Each action can have three keys. For a joystick, press **Bind** and move the axis; **Tune** sets inversion, range, deadzone and curve. A bound axis replaces the keyboard for that action.
 
@@ -1853,7 +1853,7 @@ This is how to build and publish by hand, in the project folder, after the data 
 
 The first packaged version must be installed by hand. Only game releases may be marked "Latest" on GitHub, because the game looks there. Create any other release with `--latest=false`.
 
-**You need** the loader films (`run.sh` downloads them), `mksquashfs` (`brew install squashfs` or `sudo apt install squashfs-tools`) and the export templates (1.3 GB, once):
+**You need** the loader films (`run.sh` downloads them), `mksquashfs` (`brew install squashfs` or `sudo apt install squashfs-tools`), `rpmbuild` (`brew install rpm`, `sudo apt install rpm` or `sudo dnf install rpm-build`) and the export templates (1.3 GB, once):
 
 ```bash
 mkdir -p ~/.local/share/godot/export_templates && cd ~/.local/share/godot
@@ -1870,6 +1870,7 @@ On macOS the folder is `~/Library/Application Support/Godot/export_templates/4.7
 |---|---|---|
 | `libresim-<v>-linux-x86_64.tar.gz` | about 380 MB | Any 64-bit Linux: extract, run `libresim/libresim.sh` |
 | `libresim-<v>-x86_64.AppImage` | about 375 MB | Any Linux: `chmod +x`, then run |
+| `libresim-<v>-1.x86_64.rpm` | about 380 MB | Fedora: `sudo dnf install ./libresim-<v>-1.x86_64.rpm` |
 | `libresim-<v>-macos-universal.zip` | about 410 MB | macOS 14 or later: unzip, move to Applications |
 | `libresim-scenery-<region>-<id>.tar.gz` | 170 to 760 MB each | The scenery, one file per region. The game installs them |
 | `update.json` | small | The signed list the game reads. Made by the draft step |
@@ -1903,7 +1904,15 @@ flatpak run org.flatpak.Builder --user --install --force-clean build/flatpak pac
 flatpak run org.freesim.FreeSim
 ```
 
-**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. An airport whose scenery is not installed opens the menu instead. AppImage and Flatpak cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
+**Fedora package** (`.rpm`). `make_release.sh` makes it from the finished Linux folder with `tools/package/make_rpm.sh`; what goes where is in `packaging/rpm/libresim.spec`.
+
+- The game is in `/usr/lib/libresim`, the command is `libresim`, and it has an entry in the applications menu. `sudo dnf remove libresim` removes it; saves, settings and scenery stay in the home folder.
+- It names the libraries Godot opens by itself, and brings the Vulkan drivers and the voice for the callouts (`Recommends`).
+- It does not replace itself, because only dnf may write to `/usr`. When a new version is out, the update card gives the one `sudo dnf install <address>` command (`UpdateInstall`, kind `rpm`).
+- It carries no GPG signature, so dnf cannot check who made it and says "skipped OpenPGP checks for 1 package"; it installs and updates all the same (Fedora 45). The signed `update.json` holds its SHA-256.
+- To make one from a release that is out already: extract its `linux-x86_64.tar.gz` and run `tools/package/make_rpm.sh libresim <version> .` on a computer with `rpmbuild`.
+
+**Options** work the same in every package: `./libresim.sh -- --airport=VABB --stand`. An airport whose scenery is not installed opens the menu instead. AppImage, Flatpak and the .rpm cannot save the renderer choice; start them with `--rendering-method forward_plus` instead.
 
 ### Scenery in a package
 

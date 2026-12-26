@@ -18,7 +18,7 @@ check() { local what=$1; shift; if "$@"; then ok "$what"; else bad "$what"; fi; 
 has() { grep -q -- "$1" "$2"; }
 
 echo "== (i) syntax"
-for f in run.sh tools/run_stale.sh tools/run_progress.sh tools/run_raw.sh tools/test_run_sh.sh tools/e2e.sh; do
+for f in run.sh launch.sh tools/run_stale.sh tools/run_progress.sh tools/run_raw.sh tools/test_run_sh.sh tools/e2e.sh; do
   check "bash -n $f" bash -n "$f"
 done
 
@@ -216,6 +216,29 @@ pk() { PM=$1 bash -c "$(sed -n '/^pkg_for() {/,/^}/p' run.sh); pkg_for poppler";
 got="$(pk apt) $(pk dnf) $(pk pacman) $(pk brew)"
 check "pdftotext (step 31) comes from poppler-utils / poppler ('$got')" test "$got" = "poppler-utils poppler-utils poppler poppler"
 check "the system preflight asks for pdftotext" has 'command -v pdftotext >/dev/null || missing+=(poppler)' run.sh
+
+pre() {  # what preflight says is missing, and the command, on a system of package manager $1 that has none of the tools
+  PM=$1 PATH=$T/nothing /bin/bash -c "OS=Linux ARCH=x86_64 SYS_PY=python3 SKIP_DATA=0; note() { echo \"\$*\"; }; dry() { return 0; }
+    sort() { /usr/bin/sort \"\$@\"; }; tr() { /usr/bin/tr \"\$@\"; }
+    $(sed -n '/^pkg_for() {/,/^}/p;/^install_cmd() {/,/^}/p;/^preflight() {/,/^}/p' run.sh); preflight" | grep '^install with'; }
+mkdir -p "$T/nothing"
+got=$(pre dnf); check "Fedora without python3: the GDAL bindings are asked for in the same go ('$got')" \
+  test "${got% }" = "install with: sudo dnf install -y curl gdal git poppler-utils python3 python3-gdal unzip"
+got=$(pre apt); check "Ubuntu without python3 too, with its venv package" bash -c "[[ '$got' == *' python3 python3-gdal python3-venv '* ]]"
+
+echo "== (vi b) launch.sh opens the setup in the terminal the desktop has"
+L=$T/launch; mkdir -p "$L/game/libresim" "$L/home"; cp launch.sh "$L/game/libresim/"
+opens() {  # opens <terminal program>...: what launch.sh starts on a Linux that has only these
+  local bin=$L/bin c; rm -rf "$bin" "$L/ran"; mkdir -p "$bin"
+  for c in bash dirname readlink mkdir cat; do ln -s "$(command -v $c)" "$bin/$c"; done
+  printf '#!/bin/sh\necho Linux\n' >"$bin/uname"
+  for c; do printf '#!/bin/sh\necho "%s $1 $2" >"%s"\n' "$c" "$L/ran" >"$bin/$c"; done
+  chmod +x "$bin/uname" "${@/#/$bin/}"
+  env -i HOME="$L/home" PATH="$bin" "$bin/bash" "$L/game/libresim/launch.sh" >/dev/null 2>&1 || true
+  cat "$L/ran" 2>/dev/null || echo nothing; }
+got=$(opens ptyxis); check "Fedora's own terminal, Ptyxis ('$got')" test "$got" = "ptyxis --new-window --"
+got=$(opens ptyxis xdg-terminal-exec); check "the desktop's default terminal goes first ('$got')" test "$got" = "xdg-terminal-exec bash -c"
+got=$(opens konsole); check "KDE's Konsole as before ('$got')" test "$got" = "konsole -e bash"
 
 echo "== (vii) a venv whose python link is dead (Homebrew upgraded the Python) is rebuilt, not kept"
 E=$T/deadvenv; mkdir -p "$E"; ENS=$(sed -n '/^ensure_venv() {/,/^}/p' run.sh)

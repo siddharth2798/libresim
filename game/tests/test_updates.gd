@@ -60,7 +60,8 @@ static func _release(version := "9.9.9") -> Dictionary:
 	return {"version": version, "date": "2027-01-01", "notes": ["Softer touchdowns"], "page": UpdateFeed.REPO + "/releases/tag/v" + version,
 		"scenery": {"packs": [{"region": "mumbai_pune", "id": ID, "files": [_file("scenery.1", 5000), _file("scenery.2", 6000)]},
 			{"region": "kerala", "id": ID, "files": [_file("kerala.1", 70000)]}]},
-		"packages": {"macos": _file("mac.tar.gz", 400), "tar": _file("linux.tar.gz", 300), "appimage": _file("libresim.AppImage", 9000)}}
+		"packages": {"macos": _file("mac.tar.gz", 400), "tar": _file("linux.tar.gz", 300), "appimage": _file("libresim.AppImage", 9000),
+			"rpm": _file("libresim-9.9.9-1.x86_64.rpm", 800)}}
 
 
 func _signed(d: Dictionary) -> String:
@@ -154,6 +155,7 @@ func test_install_kinds() -> String:
 	for c in [[[true, "macOS", app, "", ""], "source", ""], [[false, "macOS", app, "", ""], "macos", "/Applications/libresim.app"],
 			[[false, "Linux", "/home/a/libresim/libresim.x86_64", "", ""], "tar", "/home/a/libresim"],
 			[[false, "Linux", "/tmp/.mount_x/libresim.x86_64", "/home/a/libresim.AppImage", ""], "appimage", "/home/a/libresim.AppImage"],
+			[[false, "Linux", "/usr/lib/libresim/libresim.x86_64", "", ""], "rpm", ""],
 			[[false, "Linux", "/app/lib/libresim/libresim.x86_64", "", "org.freesim.FreeSim"], "flatpak", ""], [[false, "Windows", "C:/x.exe", "", ""], "unknown", ""]]:
 		var d: Dictionary = UpdateInstall.detect.callv(c[0])
 		if d.kind != c[1] or d.target != c[2]:

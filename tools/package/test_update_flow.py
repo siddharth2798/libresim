@@ -142,6 +142,7 @@ class Flow(unittest.TestCase):
             for p in sorted((src / "macos").rglob("*")):
                 z.write(p, p.relative_to(src / "macos"))
         put(self.rel / mm.names(V)["appimage"], prog + "exit 0\n" + "#" * 100, 0o755)
+        put(self.rel / mm.names(V)["rpm"], "a Fedora package: dnf installs it, the game only names it")
         self.sign()
 
     def sign(self, key=None):
@@ -370,7 +371,7 @@ class Flow(unittest.TestCase):
         game, land = assets(files["packages"].values()), {check_draft.tag(p): assets(p["files"]) for p in packs.values()}
         self.assertEqual(check_draft.problems(d, V, game, land), [])
         scenery_files = sum(len(p["files"]) for p in json.loads(d["payload"])["scenery"]["packs"])  # every region's files
-        self.assertEqual(len(check_draft.problems(d, "1.0.0", assets([]), {})), 1 + 3 + scenery_files)
+        self.assertEqual(len(check_draft.problems(d, "1.0.0", assets([]), {})), 1 + len(mm.names(V)) + scenery_files)
         land[check_draft.tag(packs[SOUTH])]["assets"][0]["digest"] = "sha256:0"
         self.assertEqual(len(check_draft.problems(d, V, game, land)), 1)
 

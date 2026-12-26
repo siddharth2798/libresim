@@ -12,7 +12,10 @@ enum Status { UNKNOWN, PENDING, READY, NONE }
 enum Kind { CALLOUT, CONTROLLER, PILOT }
 
 const WARMUP_MS := 600
-const MISSING_NOTE := "No system text-to-speech voice found, so voice stays silent (the setting is kept). On Linux install speech-dispatcher with a voice such as espeak-ng (sudo apt install speech-dispatcher espeak-ng), then restart the game."
+const MISSING_NOTE := "No system text-to-speech voice found, so voice stays silent (the setting is kept). On Linux install speech-dispatcher with a voice such as espeak-ng (%s), then restart the game."
+## How each family of distributions installs it, by the ID and ID_LIKE of /etc/os-release. Fedora has the espeak-ng voice in a package of its own.
+const INSTALL := {"fedora": "sudo dnf install speech-dispatcher speech-dispatcher-espeak-ng", "arch": "sudo pacman -S speech-dispatcher espeak-ng",
+	"debian": "sudo apt install speech-dispatcher espeak-ng"}
 
 static var backend: SpeechBackend = null
 static var _status := Status.UNKNOWN
@@ -69,7 +72,17 @@ static func available() -> bool:
 
 ## One calm line for the Options page when voice cannot work ("" otherwise).
 static func note() -> String:
-	return MISSING_NOTE if status() == Status.NONE else ""
+	return missing_note(_be().os_release()) if status() == Status.NONE else ""
+
+
+## The line with the command of this distribution, from the text of its /etc/os-release (Debian's where it is not known).
+static func missing_note(os_release: String) -> String:
+	for line in os_release.split("\n"):
+		if line.begins_with("ID=") or line.begins_with("ID_LIKE="):
+			for id in line.get_slice("=", 1).replace("\"", "").strip_edges().split(" ", false):
+				if INSTALL.has(id):
+					return MISSING_NOTE % INSTALL[id]
+	return MISSING_NOTE % INSTALL.debian
 
 
 ## The system voice id for a kind of speaker: callouts and the controller use the first English

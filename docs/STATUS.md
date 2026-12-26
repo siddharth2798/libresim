@@ -50,18 +50,21 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 - **Scenery by region:** the first start needs Maharashtra only (1.0 GB); the rest is downloaded when wanted or brought as files (USAGE "Scenery in a package").
 - **Updates:** asked once, signed release list, swap with roll back on macOS and Linux (USAGE "Updates").
 - **Releases:** GitHub tests, builds and drafts for Linux and macOS; the owner signs and publishes (USAGE "Making a release").
+- **Fedora (2026-12-26):** a package of its own (`.rpm`) is made with every release and updated with one `dnf` command that the update card shows; `run.sh`, `launch.sh` and the voice note know Fedora's packages and terminals (USAGE "Making a release", "Fedora package"). The first release with it will be 0.5.0.
 - **Security audit (2026-12-20):** USAGE "Where your files are", `tests/test_security.gd`.
 
 ### Tests
 - 2026-12-26, shorter test runs: `tools/test_all.sh --changed` before a commit, the full suite once before a merge. The full run took 144 to 170 s instead of 282 s (measured on Apple M4 only), because the four logged flights run side by side; runs in several checkouts queue, and code that already passed is not run again (USAGE "Automated tests"). It passed 2,720 of 2,720.
 - The full suite passed 2,479 of 2,479 on 2026-12-25 (commit 69acd76). CI runs it on Linux x86_64 without the tests that need `data/`.
 - On 2026-12-26 GitHub's test steps passed in a clean checkout of 3e1c9f8 without `data/`: 33 of 33 Python test files and 2,396 of 2,396 game tests. Run on a Mac, not on Linux.
+- Known failure where `data/` was built before the west coast merge (905e632): `test_every_airport_is_in_the_region_a_player_expects` says "VASU is in ''", because that data has no Gujarat airports. Seen on 2026-12-26 (2,591 of 2,592 passed with `--changed`); a rebuild of `data/` should settle it.
 - End-to-end re-run on 2026-12-25 (`tools/e2e.sh`): 1,442 of 1,470 checks passed. One was a fault in the game, an air start inside the mountain at Leh, now fixed. The rest were outdated checks, since corrected, and a broken `ffprobe` on the test machine.
 
 ## Open
 
 Not tried:
 - An update of a real package on a Linux PC, and on a Mac that downloaded it.
+- The Fedora package on a real PC with a screen, and its build and check on GitHub (`release.yml`). In a clean Fedora 45 container it installed, started without a window, updated over HTTP and was removed (2026-12-26, the 0.4.1 files).
 - The first flight's shader compile on Windows, Linux, other graphics cards and in a packaged app. On High it still stops for up to about 20 s behind the loading film.
 - Lessons 1 to 4 with real beginners.
 

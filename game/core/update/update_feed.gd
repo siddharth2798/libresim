@@ -3,7 +3,7 @@ extends RefCounted
 ## The list of the newest release, update.json on GitHub (written and signed by tools/package/make_manifest.py):
 ##   {"payload": "<JSON text>", "signature": "<base64 RSA-SHA256 of the payload>"}
 ## and in the payload: version, date, notes [lines], page (the release's web page), scenery {packs: [{region, id, files}]}, packages
-## {"macos" | "tar" | "appimage": the package of that install}. A file is {name, size, sha256, url}.
+## {"macos" | "tar" | "appimage" | "rpm": the package of that install}. A file is {name, size, sha256, url}.
 ## The fixed address below always leads to the release GitHub marks "Latest", so only game releases may carry that mark
 ## (other releases, such as the loader films, are made with --latest=false). Pure: no network here.
 
