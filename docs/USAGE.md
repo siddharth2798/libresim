@@ -314,7 +314,7 @@ If something looks wrong, the button reads **Fly anyway** and the game asks befo
 
 **Call sign.** It is painted on the aircraft and used on the radio. The defaults are VT-LBR (Cessna 172), VT-CVN (Caravan) and VT-ZZA (A320).
 
-**Paint.** Press Paint on the Aircraft tab to choose colours, add pictures and save presets.
+**Paint.** Press Paint on the Aircraft tab to choose colours (also of the tail number), add pictures and save presets.
 
 **Route.** Choose a destination and let the game plan it directly, from VOR to VOR or along airways, or build it yourself on the map. Click to add a point, drag to move one, right-click to remove one.
 
@@ -426,7 +426,7 @@ cd game
 | `--air[=ft]`, `--air-nm=N`, `--air-kt=N` | Start on final: height above the field, distance, speed |
 | `--cold` | Everything off |
 | `--callsign=VT-ABC` | Call sign |
-| `--livery=body=#c8101a,accent=#f2f2f2` | Paint colours. Add `c172:`, `c208:` or `a320:` in front for one aircraft |
+| `--livery=body=#c8101a,accent=#f2f2f2` | Paint colours; `number=` is the tail number. Add `c172:`, `c208:` or `a320:` in front for one aircraft |
 | `--view=NAME` | cockpit, chase, orbit, free, tower, wing, tail or flyby |
 | `--quality=NAME` | low, medium, high, ultra or max, for this run |
 | `--tod=H`, `--day=N` | Local time in hours (IST), day of the year |
@@ -1366,7 +1366,8 @@ Lights at the start: by day, only the beacon. At night, nav and beacon, plus str
 - The order is fixed: art over whole regions, colours, badges, registration, mipmaps. Do not change it.
 - **Pictures over a whole side or fin** (`aircraft/common/livery_view.gd`, `livery_art.gd`): the skin's triangles are sorted by the side they face and drawn into the texture with the picture projected from the side, so doors, belly and fin line up without a seam. `view` holds the extent of the side view in metres, the line where the fin meets the fuselage (`root`), and per texture the parts that take the picture with their half width. A slot holds `fit: "cover"` for this; without it the picture is a badge in its box.
 - **Ready-made liveries** (`livery_ready.gd`, `livery_ready.json`): one side-view picture per design and aircraft in `aircraft/<id>/livery/ready/`, plus colours for the parts a side view does not show. `tools/42_ready_liveries.py [key...]` draws them; `tests/debug_livery_thumbs.tscn -- --aircraft=<id>` makes the gallery thumbnails (then import). The designs are original: no airline name, logo or tail mark may go in, and a test looks for the names. A region with `under_art: true` is hidden from the colour list while a design covers it.
-- The registration turns white or dark by itself when the paint behind it is too close to its own colour (`registration_paint.gd`, `readable`).
+- **Colour of the registration** (`registration_ink.gd`): automatic unless the pilot picks one. It keeps the colour in `aircraft.json` where that stands out from the paint under the letters, else turns white or near-black, whichever reads on more of it. Where a stripe or a band still comes too close to it, the letters get a thin outline, also in a colour the pilot picked. The pilot's colour is `"number": "#rrggbb"` in the livery entry; it stays when another design is chosen, and Reset takes it out. `tests/test_registration_ink.gd` checks every ready-made design.
+- **The number in the texture** (`registration.baked`, C172): its sheet is left alone only while it keeps the factory paint and the automatic colour. On any other paint the old number and its white box are wiped and it is painted again.
 - The choice is kept in `Session.setup.livery`, and presets in `user://liveries/<aircraft>/`.
 - The A320's wings and tailplane are one region, because their top and bottom share the same part of the texture. `tools/41_a320_atlas_fix.py` removes two black patches and stray fin blue from the shipped texture and the one inside `exterior.glb`; `tools/35_a320_textures.py` has the same fix for a rebuild.
 - If you change a mask or the colour rule, raise `KEY_VERSION` in `aircraft/common/livery.gd`.

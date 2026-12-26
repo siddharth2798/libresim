@@ -14,7 +14,7 @@ extends RefCounted
 
 const GAIN_MAX := LiveryRecolor.GAIN_MAX
 const MAX_SLOTS := 4  # regions per atlas the shader takes in one pass (livery.gdshader)
-const KEY_VERSION := 3  # bump when masks or the rule change: old cached textures are then not reused
+const KEY_VERSION := 4  # bump when masks or the rule change: old cached textures are then not reused
 
 
 ## The tolerant parse of the "livery" section: {"atlases": {id: texture}, "regions": [{key, label, default: Color,
@@ -159,10 +159,16 @@ static func entry(all: Variant, aircraft_id: String) -> Dictionary:
 	return {}
 
 
+## The pilot's own colour for the tail number in an entry ("number": "#rrggbb"); null = automatic (RegistrationInk).
+static func number_of(stored: Variant) -> Variant:
+	return parse_hex(stored.get("number")) if stored is Dictionary else null
+
+
 ## `all` as it may be stored or loaded, made safe: not a dictionary gives {}, an unknown aircraft or one without a livery is dropped,
 ## unknown regions and bad hex are dropped, colours are written as lowercase "#rrggbb", an entry left with nothing is dropped.
 ## A stickers dictionary is kept when it still has a usable field after LiveryStickers.sanitize (image names
-## lose any directory; a slot with only a scale is kept). "ready" is kept when that design exists. Never raises.
+## lose any directory; a slot with only a scale is kept). "ready" is kept when that design exists, "number" when it is a colour.
+## Never raises.
 static func repair_setup(all: Variant) -> Dictionary:
 	var out := {}
 	if not all is Dictionary:
@@ -188,14 +194,17 @@ static func repair_setup(all: Variant) -> Dictionary:
 		var ready := str(all[id].get("ready", ""))
 		if LiveryReady.has(id, ready):
 			e["ready"] = ready
+		var number = number_of(all[id])
+		if number != null:
+			e["number"] = to_hex(number)
 		if not e.is_empty():
 			out[id] = e
 	return out
 
 
 ## The command-line value of --livery: "body=#c8101a,accent=#f2f2f2" for `default_id`, or per aircraft "c172:body=#c8101a,a320:fin=#102030"
-## (a bare "rrggbb" is fine too). Bad items are skipped. Result in the shape of Session.setup.livery (regions are not checked
-## here: repair_setup does that).
+## (a bare "rrggbb" is fine too; the key "number" is the tail number). Bad items are skipped. Result in the shape of
+## Session.setup.livery (regions are not checked here: repair_setup does that).
 static func parse_cli(v: String, default_id: String) -> Dictionary:
 	var out := {}
 	for item in v.split(",", false):
@@ -210,7 +219,10 @@ static func parse_cli(v: String, default_id: String) -> Dictionary:
 			continue
 		if not out.has(id):
 			out[id] = {"colors": {}}
-		out[id].colors[key] = to_hex(c)
+		if key == "number":
+			out[id]["number"] = to_hex(c)
+		else:
+			out[id].colors[key] = to_hex(c)
 	return out
 
 

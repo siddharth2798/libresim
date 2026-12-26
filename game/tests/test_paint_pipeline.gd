@@ -132,6 +132,19 @@ func test_pipeline_plan_registration_only_and_livery_only() -> String:
 	return ""
 
 
+func test_pipeline_number_colour_is_the_pilots() -> String:
+	var own := PaintPipeline.plan(_def, "VT-ABC", {"number": "#c8102e"})
+	_begin({"c172": {"number": "#c8102e"}}, "VT-ABC")
+	var root := _model()
+	PaintPipeline.apply(self, root, _def)
+	var tex := _override_of(root, "models/exterior_wing.png")
+	if tex == null:
+		return "the wing was not painted"
+	var s: Dictionary = own[1].steps[0]
+	var c := tex.get_image().get_pixelv(s.box.get_center())
+	return "" if _near(c, Color("#c8102e")) else "the number under the wing should be red: %s" % c
+
+
 # ---- the cache key ----
 
 func test_pipeline_cache_key_changes_with_colour_call_sign_aircraft_and_atlas() -> String:
