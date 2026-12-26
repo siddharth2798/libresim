@@ -20,6 +20,8 @@ extends RefCounted
 ##   radio_type  how the pilot calls the aircraft on the radio (atc/atc_phraseology.gd)
 ##   atc      {profile: "ga" | "airline", wake: L | M | H | J; airline also telephony, flight_no,
 ##            callsign_style: "airline"} (atc/atc_profile.gd)
+##   radios   {ils: 1 | 2}: the NAV radio of the ILS, which the auto-tune works (avionics/ils_autotune.gd), see ils_radio().
+##            The one whose dial has the glide slope needle; an airliner needs 2 (its PFD, MCDU and autoflight look there first)
 ##   short_name  name on the start-screen chips (name is the full title)
 ##   cameras  chase / wing / tail / orbit view positions (ui/camera_rig.gd), see camera()
 ##   registration  tail number painted at flight start: {source: callsign | fixed, text, baked, texture,
@@ -192,6 +194,11 @@ func camera(view: String) -> Array:
 	for v in base[view if view != "orbit" else "orbit_m"]:
 		out.append(v * k)
 	return out
+
+
+## The NAV radio (1 or 2) an ILS is tuned on: aircraft.json "radios" {"ils"}, NAV1 when the aircraft does not say.
+func ils_radio() -> int:
+	return clampi(int(section("radios").get("ils", 1)), 1, 2)
 
 
 func display_name() -> String:

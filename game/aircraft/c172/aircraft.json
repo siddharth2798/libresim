@@ -33,6 +33,7 @@
 	},
 	"radio_type": "Cessna 172",
 	"atc": {"profile": "ga", "wake": "L"},
+	"radios": {"_doc": "The glide slope needle is on VOR1 (panel.json vor1, NAV1); VOR2 has none.", "ils": 1},
 	"cameras": {"chase": [16.0, 4.0], "wing": [-5.45, 0.8, 1.3], "tail": [0.0, 2.85, 6.5], "orbit_m": 18.0},
 	"registration": {"source": "callsign", "text": "VT-LBR", "baked": "4X-CHV", "texture": "models/exterior_fuselage.png", "targets": [
 		{"erase": [1322, 296, 256, 74], "text": [1330, 302, 240, 62], "align": "center", "color": [0.64, 0.647, 0.625], "italic": true},
@@ -54,7 +55,7 @@
 		"stickers": [{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [1050, 215, 270, 190], "mirror_box": [560, 1315, 270, 190], "mirror_turn": 0}, {"key": "fin", "label": "Fin", "atlas": "tail", "box": [1080, 40, 280, 220], "mirror_box": [36, 870, 280, 220], "mirror_turn": 0}],
 		"view": {"x": [-1.77, 6.09], "y": [-0.87, 1.06], "crown": 0.53, "root": [[4.45, 0.14], [5.7, 0.02]], "parts": {"fuselage": {"fuselage": 0.62, "fuselage_cowling": 0.62, "fuselage_cowling_top": 0.62, "leftdoor": 0.62, "rightdoor": 0.62, "baggagedoorexterior": 0.62, "oildoor": 0.62, "windowframeleftext": 0.62, "windowframerightext": 0.62}, "tail": {"vstab.001": 0.1, "rudder_1": 0.1}}, "covers": {"tail": [[1125, 86, 60, 56], [955, 280, 125, 30], [208, 918, 60, 58], [314, 1114, 125, 32]]}}
 	},
-	"failures": {"_doc": "Two engine-driven vacuum pumps (systems/vacuum.gd): one alone keeps the gyros running.", "add": ["vacuum_pump_2"], "labels": {"vacuum_pump": "Left vacuum pump"}},
+	"failures": {"_doc": "Two engine-driven vacuum pumps (systems/vacuum.gd): one alone keeps the gyros running.", "add": ["vacuum_pump_2"], "labels": {"vacuum_pump": "Left vacuum pump", "nav1": "NAV1 receiver (ILS)", "nav2": "NAV2 receiver"}},
 	"start": {"pitch_trim": -0.05,
 		"air": {"alt_ft": 900, "dist_nm": 3.0, "kias": 70, "gear": "down", "flaps": 3,
 			"limits": {"alt_ft": [300, 12000], "dist_nm": [1, 25]}}},

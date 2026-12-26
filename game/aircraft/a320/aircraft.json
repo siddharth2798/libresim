@@ -66,6 +66,9 @@
   "flight_no": "123",
   "callsign_style": "airline"
  },
+ "radios": {
+  "ils": 2
+ },
  "cameras": {
   "chase": [
    36.0,

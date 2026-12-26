@@ -12,7 +12,7 @@ const SWITCHES := {"Training callouts (K toggles in flight)": "callouts",
 	"Speak them (system voice)": "callouts_voice", "Speak the A320 callouts (system voice)": "cockpit_voice",
 	"Auto-coordination (rudder follows aileron)": "auto_coordination",
 	"Radio assist (tunes COM1 for you, suggests the next call)": "radio_assist", "ATC voice (system text-to-speech)": "atc_voice",
-	"Auto-tune ILS (NAV2 follows the ILS you fly to; the A320 always does)": "ils_autotune", "Bloom (glow around bright lights)": "bloom"}
+	"Auto-tune ILS (the ILS radio follows the ILS you fly to; the A320 always does)": "ils_autotune", "Bloom (glow around bright lights)": "bloom"}
 
 
 func teardown() -> void:

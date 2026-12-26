@@ -1,16 +1,18 @@
 class_name IlsAutotune
 extends Node
-## Tunes NAV2 to the ILS being flown, like the A320's FMGC auto-tuning of the arrival runway's ILS (IlsPick decides which).
-## On the A320 always; on other aircraft only with Options > Radio > "Auto-tune ILS" (UserOptions ils_autotune, off by
-## default: the C172 pilot tunes the radio). NAV2 is where the PFD and the autoflight look first (PfdIls.source).
+## Tunes a NAV radio to the ILS being flown, like the A320's FMGC auto-tuning of the arrival runway's ILS (IlsPick decides
+## which). On the A320 always; on other aircraft only with Options > Radio > "Auto-tune ILS" (UserOptions ils_autotune, off
+## by default: the C172 pilot tunes the radio). Which radio is aircraft data (AircraftDef.ils_radio, <n> below): NAV2 on the
+## A320, where the PFD, the autoflight and the MCDU look first (PfdIls.source); NAV1 on the C172 (its glide slope needle)
+## and the C208 (its ILS procedure sets the CDI to NAV1).
 ## In: route/dest and mcdu/init/{from_to, arr_rwy} (the plan), fdm/{position_enu, track_rad, wow}, avionics/fms/phase,
-## controls/fcu/{loc, appr}, avionics/nav2/{kind, valid, ident}, ap/fma/lateral, controls/nav2/freq_mhz.
-## Out: controls/nav2/freq_mhz (and obs_deg = the course) when it tunes; avionics/ils_auto/{ident, mhz, active, manual, why}.
+## controls/fcu/{loc, appr}, avionics/nav<n>/{kind, valid, ident}, ap/fma/lateral, controls/nav<n>/freq_mhz.
+## Out: controls/nav<n>/freq_mhz (and obs_deg = the course) when it tunes; avionics/ils_auto/{ident, mhz, active, manual, why}.
 ## Rules (docs/USAGE.md "ILS auto-tune"):
 ##   * only airborne, with the avionics powered, at TICK_HZ (every 0.25 s);
-##   * a frequency the pilot sets (anything that changes controls/nav2/freq_mhz and is not this node) is a manual tune: it wins
+##   * a frequency the pilot sets (anything that changes controls/nav<n>/freq_mhz and is not this node) is a manual tune: it wins
 ##     until the plan's arrival changes (another destination or ARR RWY), or the MCDU RAD NAV page sends AUTO (controls/ils_auto/resume);
-##   * never retuned while the ILS is in use: NAV2 receives the ILS this node tuned, or the localizer is armed-and-captured (LOC*, LOC, LAND);
+##   * never retuned while the ILS is in use: the radio receives the ILS this node tuned, or the localizer is armed-and-captured (LOC*, LOC, LAND);
 ##   * nothing wanted (no ILS, too far, off course): the radio is left alone and nothing is flagged.
 
 const TICK_HZ := 4.0  # docs/USAGE.md "Tick rates": one look every 0.25 s, in physics ticks (core/tick_rate.gd)
@@ -20,8 +22,9 @@ const EPS := 0.001
 
 var db: NavDatabase
 var airliner := false  # the A320: always on
+var radio := 1  # the NAV radio it tunes (AircraftDef.ils_radio)
 var _tick := TickRate.new(TICK_HZ)
-var _seen := -1.0  # controls/nav2/freq_mhz as last looked at
+var _seen := -1.0  # the radio's active frequency as last looked at
 var _set := -1.0  # what this node last wrote there
 var _tuned := ""  # ident of the ILS this node tuned
 var _manual := false
@@ -29,11 +32,12 @@ var _manual_plan := ""
 
 
 ## Adds the node to the flight scene's Avionics node.
-static func add(avionics: Node, nav_db: NavDatabase, is_airliner: bool) -> IlsAutotune:
+static func add(avionics: Node, nav_db: NavDatabase, def: AircraftDef) -> IlsAutotune:
 	var n := IlsAutotune.new()
 	n.name = "IlsAutotune"
 	n.db = nav_db
-	n.airliner = is_airliner
+	n.airliner = AirlinerNodes.wanted(def)
+	n.radio = def.ils_radio()
 	avionics.add_child(n)
 	return n
 
@@ -62,7 +66,7 @@ func _physics_process(dt: float) -> void:
 func update(_dt: float) -> void:
 	if db == null or not enabled() or not Props.get_b("systems/electrical/avionics_powered", true):
 		return
-	var cur := Props.get_f("controls/nav2/freq_mhz")
+	var cur := Props.get_f(_freq())
 	var plan := _plan()
 	if Props.get_b("controls/ils_auto/resume"):  # AUTO on the MCDU RAD NAV page
 		Props.set_v("controls/ils_auto/resume", false)
@@ -82,18 +86,23 @@ func update(_dt: float) -> void:
 		return
 	var s: Dictionary = w.s
 	if absf(cur - float(s.mhz)) > EPS:
-		Props.set_v("controls/nav2/freq_mhz", float(s.mhz))
-		Props.set_v("controls/nav2/obs_deg", NavDatabase.ils_course_mag(s))
+		Props.set_v(_freq(), float(s.mhz))
+		Props.set_v("controls/nav%d/obs_deg" % radio, NavDatabase.ils_course_mag(s))
 	_set = float(s.mhz)
 	_seen = _set
 	_tuned = str(s.ident)
 	_publish(_tuned, _set, str(w.why), false)
 
 
-## NAV2 receives the ILS this node tuned, or the autoflight has the localizer.
+func _freq() -> String:
+	return "controls/nav%d/freq_mhz" % radio
+
+
+## The radio receives the ILS this node tuned, or the autoflight has the localizer.
 func _in_use() -> bool:
-	if str(Props.get_v("avionics/nav2/kind", "")) == "ILS" and Props.get_b("avionics/nav2/valid") \
-			and str(Props.get_v("avionics/nav2/ident", "")) == _tuned and _tuned != "":
+	var b := "avionics/nav%d/" % radio
+	if str(Props.get_v(b + "kind", "")) == "ILS" and Props.get_b(b + "valid") \
+			and str(Props.get_v(b + "ident", "")) == _tuned and _tuned != "":
 		return true
 	var lat := str(Props.get_v("ap/fma/lateral", "")).split("\n")[0]
 	return lat in CAPTURED
@@ -127,4 +136,4 @@ func _publish(ident: String, mhz: float, why: String, manual: bool) -> void:
 	Props.set_v("avionics/ils_auto/mhz", mhz)
 	Props.set_v("avionics/ils_auto/why", why)
 	Props.set_v("avionics/ils_auto/manual", manual)
-	Props.set_v("avionics/ils_auto/active", ident != "" and not manual and absf(Props.get_f("controls/nav2/freq_mhz") - mhz) <= EPS)
+	Props.set_v("avionics/ils_auto/active", ident != "" and not manual and absf(Props.get_f(_freq()) - mhz) <= EPS)
