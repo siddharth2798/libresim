@@ -20,7 +20,7 @@ modules:
     buildsystem: simple
     sources:
       - type: archive
-        path: ../../build/libresim-0.4.1-linux-x86_64.tar.gz
+        path: ../../build/libresim-0.5.0-linux-x86_64.tar.gz
       - type: file
         path: org.freesim.FreeSim.metainfo.xml
     build-commands:
