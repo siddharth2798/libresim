@@ -22,6 +22,7 @@ static func appear(c: CanvasItem, slide := true) -> Tween:
 	if old != null and old.is_valid():
 		old.kill()
 	var t := c.create_tween()
+	t.set_ignore_time_scale(true)  # fast time (core/sim_rate.gd) does not hurry the menus
 	t.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	c.modulate.a = 0.0
 	t.tween_property(c, "modulate:a", 1.0, ScenicTheme.FADE_S)

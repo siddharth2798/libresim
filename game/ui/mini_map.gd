@@ -172,6 +172,7 @@ func _process(dt: float) -> void:
 		return
 	view.size = size
 	source.tiles.process()
+	dt = SimRate.real(dt)
 	view.step(dt)
 	var want_rot := -Props.get_f("fdm/heading_rad") if heading_up else 0.0
 	view.rot = lerp_angle(view.rot, want_rot, 1.0 - exp(-9.0 * dt))

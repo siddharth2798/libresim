@@ -44,11 +44,12 @@ func test_controls_c172_action_set_unchanged() -> String:
 		"master", "avionics", "fuel_selector", "fuel_shutoff", "alternate_static",
 		"beacon", "nav_lights", "strobes", "landing_light", "taxi_light", "pitot_heat",
 		"jetway_toggle", "door_toggle", "ground_crew_toggle", "taxi_route", "pushback"]
+	var time := ["time_faster", "time_slower", "time_normal"]  # fast time (every aircraft; core/sim_rate.gd)
 	for c in [AircraftControls.for_def(AircraftDef.load_def("c172")), AircraftControls.default_set()]:
 		var fuses := ["breakers_in"] if c.id == "c172" else []  # breakers.json adds its reset
-		if c.held_keys() != held or c.press_keys() != press + fuses:
+		if c.held_keys() != held or c.press_keys() != press + fuses + time:
 			return "c172 key actions changed: %s / %s" % [c.held_keys(), c.press_keys()]
-		if c.axes() != axes or c.buttons() != buttons + fuses:
+		if c.axes() != axes or c.buttons() != buttons + fuses + time:
 			return "c172 joystick actions changed: %s / %s" % [c.axes(), c.buttons()]
 		if c.levers.count != 1 or c.levers.reverse or c.levers.separate or not c.levers.detents.is_empty():
 			return "c172 lever model must be one plain lever"

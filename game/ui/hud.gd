@@ -14,6 +14,7 @@ const TIP := "Flight data is now a small pill. Press H for the full strip or to 
 
 var style := "Pill"
 var pill: DataPill
+var speed: SimRateButton  # 1x 2x 3x 5x, beside the data (ui/sim_rate_button.gd)
 var _tick := TickRate.new(30.0)
 var _bar: PanelContainer
 var _vals := {}
@@ -61,6 +62,9 @@ func _ready() -> void:
 	pill = DataPill.new()
 	pill.add_to_group(MapStrip.CLEAR_GROUP)
 	add_child(pill)
+	speed = SimRateButton.new()
+	speed.add_to_group(MapStrip.CLEAR_GROUP)
+	add_child(speed)
 	_help = _help_card()
 	set_style(str(UserOptions.get_v("flight_data_style")), false)
 	_tip.call_deferred()
@@ -121,12 +125,16 @@ func _unhandled_key_input(e: InputEvent) -> void:
 
 
 func _process(dt: float) -> void:
-	if style == "Off" or _tick.step(dt) <= 0.0:
+	if _tick.step(SimRate.real(dt)) <= 0.0:
 		return
 	var rev := int(Props.get_v("ui/layout_rev", 0))
 	if rev != _rev:
 		_rev = rev
 		_place = ScreenLayout.hud()
+	var data: Control = null if style == "Off" else (pill if style == "Pill" else _bar)
+	speed.update(data, _place, get_viewport_rect().size)
+	if data == null:
+		return
 	var p := Props
 	var agl := Units.m_to_ft(p.get_f("fdm/agl_m"))
 	var ias := float(Units.shown_kt(Units.mps_to_kt(p.get_f("fdm/cas_mps"))))

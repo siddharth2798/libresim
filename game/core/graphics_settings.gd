@@ -170,6 +170,7 @@ func spec_for(_pixels: Vector2i) -> Dictionary:
 ## A window moved to another screen, a display plugged in, or a resize: once it has settled, apply again so
 ## Auto and the resolution list fit the new frame. Checked once a second.
 func _process(dt: float) -> void:
+	dt = SimRate.real(dt)  # in fast time the engine's dt is 2-5 frames long: Auto resolution would take the GPU for a slow one
 	_auto_scale(dt)
 	_watch_t += dt
 	if _watch_t < 1.0 or DisplayServer.get_name() == "headless":

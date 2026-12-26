@@ -210,7 +210,7 @@ func toast(text: String) -> void:
 
 
 func _process(dt: float) -> void:
-	_toast_t -= dt
+	_toast_t -= SimRate.real(dt)
 	_toast.visible = _toast_t > 0.0
 
 
