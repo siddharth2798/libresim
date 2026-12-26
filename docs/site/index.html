@@ -490,7 +490,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
         <li><a href="#systems" data-k="systems failures electrical fuel hydraulics f9 pitot vacuum apu"><span class="no">OPS 4</span><span>Systems and failures</span></a></li>
         <li><a href="#weather" data-k="weather live metar wind turbulence rain icing night moon sun dawn presets"><span class="no">OPS 5</span><span>Weather, time and night</span></a></li>
         <li><a href="#navigation" data-k="vor ndb dme gps moving map radar atc radio checklist f2 taxi pushback mayday emergency squawk traffic"><span class="no">OPS 6</span><span>Navigation and radio</span></a></li>
-        <li><a href="#ils" data-k="ils instrument landing system approach localizer glide slope loc g/s appr autoland decision height category ident frequency nav2 runway list"><span class="no">OPS 7</span><span>Flying an ILS approach</span></a></li>
+        <li><a href="#ils" data-k="ils instrument landing system approach localizer glide slope loc g/s appr autoland decision height category ident frequency nav1 nav2 runway list"><span class="no">OPS 7</span><span>Flying an ILS approach</span></a></li>
         <li><a href="#route" data-k="route planner waypoints sid star airways nav log fuel plan pln import export edit route"><span class="no">OPS 8</span><span>Route planning</span></a></li>
         <li><a href="#airports" data-k="airports stands taxi pushback jetway jet bridge doors terminals lights floodlights"><span class="no">OPS 9</span><span>Airports and the ground</span></a></li>
         <li><a href="#limits" data-k="damage crash landing hard gear weight balance cg overspeed vfe flaps vne obstacles"><span class="no">OPS 10</span><span>Limits, damage, weight</span></a></li>
@@ -997,7 +997,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="c172-radios">The radio stack</h3>
 <p>Two KX-155 COM/NAV radios, a KR-87 ADF, a KT-76A transponder and a DME that follows NAV1. The avionics master has to be on. The wheel over a standby frequency tunes it: COM 25 kHz, NAV 50 kHz, ADF 1 kHz, and <kbd>Shift</kbd> for the coarse step. The swap arrow trades active and standby. The transponder wheel changes a digit (0 to 7) and its mode box cycles OFF, SBY, ON, ALT.</p>
-<p>Defaults: COM1 118.10 / 121.90, NAV1 116.60 / 113.90, NAV2 108.10 / 109.30, ADF 381, squawk 7000. For an ILS, tune NAV2 and read the ident under its dial; see <a href="#ils-tune-c172">Tuning the radios</a>. In outside views the stack is on the Full layout; Split shows the mini-map instead. Navigation, the map and ATC are shared with the airliner (<a href="#navigation">OPS 6</a>).</p>
+<p>Defaults: COM1 118.10 / 121.90, NAV1 116.60 / 113.90, NAV2 108.10 / 109.30, ADF 381, squawk 7000. For an ILS, tune NAV1, whose dial has the glide slope needle, and read the ident under it; see <a href="#ils-tune-c172">Tuning the radios</a>. In outside views the stack is on the Full layout; Split shows the mini-map instead. Navigation, the map and ATC are shared with the airliner (<a href="#navigation">OPS 6</a>).</p>
 </section>
 
 <section id="c208" class="only-c208">
@@ -1068,7 +1068,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <li><strong>Lateral:</strong> HDG flies the heading bug; NAV arms the CDI source (GPS, NAV1 or NAV2: a GPS leg, a VOR radial on the CRS, a localizer) and turns onto it when it is time; APR arms the localizer and the glide slope of an ILS; BC flies a back course. Turns are at most standard rate, 25° of bank (BANK halves it).</li>
 <li><strong>Vertical:</strong> ALT holds the present altitude; VS holds a vertical speed (NOSE UP / DN 100 ft/min); FLC holds an airspeed by pitch while you set climb or descent power (NOSE UP / DN 1 kt, nose up = slower). Whenever the selected altitude differs, ALTS is armed and the autopilot levels off there (ALTS, then ALT). Set the selected altitude before you start a climb or descent.</li>
 <li><strong>Trim:</strong> the autopilot trims for you. Pressing the trim keys, AP DISC or GA disconnects it (AP flashes amber, a chime). Pushing or pulling the yoke does not: you overpower the servo, but the autopilot trims against you, so the aircraft gets out of trim and an amber arrow with ELE shows; let go and it returns to its target. Disconnect before you hand-fly. Power or AHRS loss disconnects it with a red AP until you press AP DISC. CWS (hold) lets you fly by hand without disconnecting; the targets take the new values when you let go. An amber arrow and ELE mean the elevator servo is holding a load the trim has not taken.</li>
-<li><strong>ILS approach:</strong> tune the ILS on NAV1, set the CDI to NAV1 and the CRS to the runway course, fly HDG toward the localizer at about 30° with ALT, press APR (LOC and GS white), and reduce power for about 100 KIAS once GS is green. Disconnect by 200 ft and land by hand.</li>
+<li><strong>ILS approach:</strong> tune the ILS on NAV1 (Auto-tune ILS in Options, Radio / ATC, does it for you), set the CDI to NAV1 and the CRS to the runway course, fly HDG toward the localizer at about 30° with ALT, press APR (LOC and GS white), and reduce power for about 100 KIAS once GS is green. Disconnect by 200 ft and land by hand.</li>
 </ul>
 <p>Not modelled: VNV and the WAAS glidepath, ESP, the preflight test. Details and sources: <code>docs/C208-AUTOPILOT.md</code>.</p>
 
@@ -1600,7 +1600,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 
 <h3 id="ils-what">What an ILS is</h3>
 <ul>
-  <li><strong>The localizer</strong> (LOC) is a beam along the runway centreline. It tells you left or right. On the Cessna it is the vertical needle of the NAV2 dial; on the airliner's PFD it is the scale under the attitude sphere.</li>
+  <li><strong>The localizer</strong> (LOC) is a beam along the runway centreline. It tells you left or right. On the Cessna it is the vertical needle of the NAV1 dial; on the airliner's PFD it is the scale under the attitude sphere.</li>
   <li><strong>The glide slope</strong> (G/S) slopes down to the runway at 3°. It tells you above or below the path. On the Cessna it is the horizontal needle; on the airliner it is the scale to the right of the sphere. The path is about 320 ft of height per nautical mile: 3,200 ft at 10 nm, 1,900 ft at 6 nm, 950 ft at 3 nm and 320 ft at 1 nm.</li>
   <li><strong>The ident and frequency.</strong> Each ILS has a four-letter ident, such as <span class="mono">ICIL</span>, and a frequency from 108 to 112 MHz. The ident confirms you tuned the right one.</li>
   <li><strong>Distance.</strong> Every ILS here also gives the distance to the threshold (DME).</li>
@@ -1652,8 +1652,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h3 id="ils-see">What you see</h3>
 <ul>
   <li><strong>The moving map</strong> (<kbd>N</kbd>) and mini-map draw every ILS as two green lines about 10 nm long, spread 2.5° either side of the runway heading, with the ident, frequency and category. They show when the map is 50 nm across or less.</li>
-  <li class="only-c172"><span class="badge c172">C172</span><strong>The NAV2 dial</strong> (VOR2 / ILS). The vertical needle is the localizer: needle right, fly right. The horizontal needle is the glide slope: needle up, fly up. The outer dots are full scale. A red <span class="mono">NAV</span> flag means no signal; a red <span class="mono">GS</span> flag means no glide slope. The text under the dial reads <span class="mono">NAV2 ICIL</span>, the ident you receive. NAV1 also shows a localizer if tuned to one, but has no glide slope needle.</li>
-  <li class="only-c172"><span class="badge c172">C172</span><strong>The radio stack.</strong> The DME box follows NAV1 only, so it shows distance to the runway only when NAV1 is on the ILS. There is no ident tone: read the ident under the dial.</li>
+  <li class="only-c172"><span class="badge c172">C172</span><strong>The NAV1 dial</strong> (VOR1 / ILS). The vertical needle is the localizer: needle right, fly right. The horizontal needle is the glide slope: needle up, fly up. The outer dots are full scale. A red <span class="mono">NAV</span> flag means no signal; a red <span class="mono">GS</span> flag means no glide slope. The text under the dial reads <span class="mono">NAV1 ICIL</span>, the ident you receive. NAV2 also shows a localizer if tuned to one, but has no glide slope needle.</li>
+  <li class="only-c172"><span class="badge c172">C172</span><strong>The radio stack.</strong> The DME box follows NAV1 only, so with the ILS on NAV1 it shows the distance to the runway. There is no ident tone: read the ident under the dial.</li>
   <li class="only-a320"><span class="badge a320">A320</span><strong>The PFD</strong> with LS on. Under the sphere is the localizer scale and to its right the glide slope scale, each with two dots either side and an amber mark at the centre. A magenta diamond is the aircraft: if the diamond is right of the mark, fly right; above it, fly up. A needle more than two dots off shows as a half diamond at the end of the scale. At the bottom left, in magenta, are the ident, frequency and distance. The ident and frequency show as soon as the flight computer tunes the ILS, before the signal is received.</li>
   <li class="only-a320"><span class="badge a320">A320</span><strong>The FMA</strong> says what the autopilot is doing: <a href="#a320-fma">Reading the FMA</a>. The ND draws the ILS in its ROSE LS mode.</li>
 </ul>
@@ -1663,10 +1663,10 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <h4 id="ils-tune-c172">Cessna</h4>
 <ol class="steps">
   <li><span>Avionics on (<kbd>Shift</kbd>+<kbd>V</kbd>).</span></li>
-  <li><span>On the radio stack, point at the standby frequency of NAV2 and turn the wheel: 50 kHz a step, 1 MHz with <kbd>Shift</kbd>. Click the swap arrow to make it active. NAV covers 108.00 to 117.95 MHz.</span></li>
-  <li><span>Read the ident under the NAV2 dial. If it is not the one you want, you are on the wrong frequency or a nearer station shares it.</span></li>
+  <li><span>On the radio stack, point at the standby frequency of NAV1 and turn the wheel: 50 kHz a step, 1 MHz with <kbd>Shift</kbd>. Click the swap arrow to make it active. NAV covers 108.00 to 117.95 MHz.</span></li>
+  <li><span>Read the ident under the NAV1 dial. If it is not the one you want, you are on the wrong frequency or a nearer station shares it.</span></li>
 </ol>
-<p><strong>Auto-tune ILS</strong> (Options, Radio / ATC, off by default) makes NAV2 follow the ILS you are flying to, as the airliner does. Turn the frequency yourself and your choice wins until you change the route's destination or restart.</p>
+<p><strong>Auto-tune ILS</strong> (Options, Radio / ATC, off by default) tunes NAV1 to the ILS you are flying to, as the airliner does with its own radio. It replaces the VOR that NAV1 starts on; NAV2 stays yours. Tune NAV1 yourself and your choice wins until you change the route's destination or restart.</p>
 </div>
 <div class="only-a320">
 <h4 id="a320-ils-tune">The airliner tunes it for you</h4>
@@ -1684,7 +1684,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>You fly the two needles by hand. Plan a calm, stable approach. The landing lesson uses flaps 20 at about 65 kt and about 1,700 RPM.</p>
 <ol class="steps">
   <li><span><strong>Choose the runway.</strong> Pick an end from the <a href="#ils-where">table</a>. Note its frequency and heading (the runway number times ten). Check the wind and the length.</span></li>
-  <li><span><strong>Tune and identify.</strong> Put the frequency on NAV2 and check the ident. The red NAV flag drops out once you are inside the beam (25 nm within 10° of the centreline, 17 nm out to 35°). The red GS flag drops out within 10 nm and 8°.</span></li>
+  <li><span><strong>Tune and identify.</strong> Put the frequency on NAV1 and check the ident. The red NAV flag drops out once you are inside the beam (25 nm within 10° of the centreline, 17 nm out to 35°). The red GS flag drops out within 10 nm and 8°.</span></li>
   <li><span><strong>Set the altimeter</strong> to the airport's QNH from ATC. For CAT I the decision height is the airport elevation plus 200 ft.</span></li>
   <li><span><strong>Stay below the glide path.</strong> Fly level at 2,000 to 3,000 ft above the airport toward the extended centreline at about 30° to it. The path is 1,900 ft at 6 nm. Slow to about 90 kt.</span></li>
   <li><span><strong>Join the localizer.</strong> When the vertical needle comes alive and moves toward the centre, start the turn to the runway heading at about two dots. Then correct small errors: if the needle drifts left, turn left 2 to 5° and come back to the runway heading when it centres. The needle is more sensitive close in.</span></li>
@@ -1708,7 +1708,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr><td>Descent, ft/min</td><td class="num">320</td><td class="num">370</td><td class="num">425</td><td class="num">480</td></tr>
   </tbody>
 </table></div>
-<p class="note"><span class="label">Practise</span>The Cessna's air start (3 nm out, 900 ft, 70 KIAS, flaps 30) is close to the path, which is 950 ft at 3 nm. Choose a runway end with an ILS and tune it. To hide the runway until the decision height, use More weather for a low cloud base and low visibility. You can start up to 25 nm out. With Auto-tune ILS on, NAV2 is ready when you start.</p>
+<p class="note"><span class="label">Practise</span>The Cessna's air start (3 nm out, 900 ft, 70 KIAS, flaps 30) is close to the path, which is 950 ft at 3 nm. Choose a runway end with an ILS and tune it. To hide the runway until the decision height, use More weather for a low cloud base and low visibility. You can start up to 25 nm out. With Auto-tune ILS on, NAV1 is ready when you start.</p>
 </div>
 
 <div class="only-a320">
@@ -2184,7 +2184,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
     <tr class="only-a320"><td>AP1 will not engage (the bars stay dark)</td><td>It engages only in the air, more than 100 ft up, with the avionics on and no Autopilot failure (an amber AUTO FLT AP FAULT line on the E/WD). See <a href="#a320-ap-knobs">What each control does</a></td></tr>
     <tr class="only-a320"><td>I turned the altitude knob and nothing happened</td><td>Turning only sets the number. Pull the knob for an open climb or descent, push it for a managed one (<a href="#a320-ap">Flying with the autopilot</a>)</td></tr>
     <tr class="only-a320"><td>I pushed the heading knob and NAV did not engage</td><td>NAV needs a route. Plan one with Plan a route on the Where tab, file one on the MCDU, or click an airport on the moving map for a direct-to</td></tr>
-    <tr id="faq-ils-signal"><td>No localizer or glide slope signal on an ILS approach</td><td>Check in this order. The avionics are on and the radio has not failed (<kbd>F9</kbd>). The frequency is the one in the <a href="#ils-where">table</a> and the ident (under the Cessna's NAV2 dial, or at the bottom left of the airliner's PFD) is right. The runway end has an ILS: the other end often has none, such as Mumbai 32 or Pune 10. You are within 25 nm of the localizer and 10° of the centreline (17 nm out to 35°), on the approach side. The glide slope needs 10 nm and 8°. Low and far out, hills can block the beam</td></tr>
+    <tr id="faq-ils-signal"><td>No localizer or glide slope signal on an ILS approach</td><td>Check in this order. The avionics are on and the radio has not failed (<kbd>F9</kbd>). The frequency is the one in the <a href="#ils-where">table</a> and the ident (under the Cessna's NAV1 dial, or at the bottom left of the airliner's PFD) is right. The runway end has an ILS: the other end often has none, such as Mumbai 32 or Pune 10. You are within 25 nm of the localizer and 10° of the centreline (17 nm out to 35°), on the approach side. The glide slope needs 10 nm and 8°. Low and far out, hills can block the beam</td></tr>
     <tr id="faq-ils-flags"><td>Tuned, but a red NAV or GS flag shows, or the airliner shows only the ident and frequency</td><td>The ident and frequency show as soon as the radio is tuned; the beams show only when the signal is received. A red NAV flag is no localizer signal. A red GS flag is a localizer without a glide slope: you are further than 10 nm, more than 8° off the centreline, or the signal is blocked. The airliner's PFD needs LS on. A nearer station on the same frequency can also answer: check the ident</td></tr>
     <tr class="only-a320"><td>LOC or APPR will not arm, or the localizer never captures</td><td>The flight director or an autopilot has to be on, and an ILS has to be received: check the ident and frequency at the bottom left of the PFD (LS on). The airliner tunes the ILS of your arrival runway, or you can type one on RAD NAV. It captures when the track is within about 100° of the course</td></tr>
     <tr id="faq-ils-gs" class="only-a320"><td>G/S stays light blue and never captures</td><td>The glide slope needs the localizer captured first and the signal received (within 10 nm and 8°). It captures when the path reaches you from below, so stay level below it. It also captures from above if you are less than about one dot high. Much higher than that nothing captures until you descend through the path. See <a href="#ils-a320-above">If you level off above the glide slope</a></td></tr>

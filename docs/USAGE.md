@@ -632,7 +632,7 @@ The Cessna 172 has the classic round gauges. Scroll or click the left or right h
 
 ### Navigation and radios
 
-**C172 radio stack.** Two COM/NAV radios, ADF, DME, transponder and GPS. Scroll over a standby frequency to tune it and click ⇄ to swap. VOR1 uses NAV1, and VOR2 with the glideslope uses NAV2. Range depends on altitude and terrain: low behind the Ghats you lose the Pune VOR. The radios need avionics power.
+**C172 radio stack.** Two COM/NAV radios, ADF, DME, transponder and GPS. Scroll over a standby frequency to tune it and click ⇄ to swap. VOR1, with the glideslope needle, uses NAV1; VOR2 uses NAV2 and has no glideslope. For an ILS, tune NAV1. Range depends on altitude and terrain: low behind the Ghats you lose the Pune VOR. The radios need avionics power.
 
 **Moving map (N).**
 
@@ -652,7 +652,7 @@ The small round map in the Split layout works the same way. Double-click it for 
 
 **ILS.** Runways with a real ILS use the published ident, frequency and category: Mumbai 27, 09 and 14, Navi Mumbai 08 and 26, Pune 28, Kochi 09 and 27, Goa and others. Their other ends have none, as in reality. Shivamogga, whose ILS is not published, has a simulated one, marked `*` on the map.
 
-**ILS auto-tune.** The A320 tunes NAV2 to the ILS you are flying: the arrival runway of your route, or the runway you are lined up with. On the Cessna it is an option and is off by default. Tuning by hand overrides it. To hand it back on the A320, type `AUTO` on the MCDU RAD NAV page and press L2. Above 6,000 ft without a route, the A320 tunes the ILS only once LOC or APPR is armed.
+**ILS auto-tune.** The A320 tunes NAV2 to the ILS you are flying: the arrival runway of your route, or the runway you are lined up with. On the Cessna and the Caravan it is an option, is off by default, and tunes NAV1: the Cessna's glideslope needle is on NAV1, and on the Caravan you set the CDI to NAV1. It replaces the VOR that NAV1 started on. Tuning that radio by hand overrides it. The radio is `radios.ils` in `aircraft.json`. To hand it back on the A320, type `AUTO` on the MCDU RAD NAV page and press L2. Above 6,000 ft without a route, the A320 tunes the ILS only once LOC or APPR is armed.
 
 **A320 route.** The planned route is already in the MCDU. You can also type it on the INIT page as `VABB/BBB/VAPO`. Departure and arrival runways, SID and STAR are on the same page. With the autopilot on, NAV flies it, and managed climb and descent respect the altitude and speed limits.
 
