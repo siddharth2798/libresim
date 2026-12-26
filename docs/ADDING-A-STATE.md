@@ -7,7 +7,7 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 
 > **Not on main yet (2026-12-26).** This page describes the project with the west coast build in it, which is still on the branch `feat/india-maps`, not pushed yet. Until that is merged, main lacks:
 >
-> - the scripts `state_check.py`, `aip_aerodromes.py`, `43_open_buildings.py`, `special_buildings.py` and `mag_grid.py`,
+> - the scripts `state_check.py`, `aip_aerodromes.py`, `43_open_buildings.py`, `special_buildings.py`, `runway_picture.py` and `mag_grid.py`,
 > - the reading of more OSM extracts than two (`extracts` in a region file),
 > - `"kind": "zones"` with the example `gujarat.json`, and Google's buildings,
 > - the packs by state (`boxes` in `regions.json`), so the game still offers "Konkan and Goa" and "Karnataka coast",
@@ -40,6 +40,13 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 | 9. Pack | `regions.json`, tests | `state_check.py packs` finds no wrong pack |
 | 10. Game data, tests, documents | Names, trees, radio | The full suite passes |
 | 11. Release | Published pack | The owner has signed it |
+
+## Before you start
+
+- **Work in a git worktree of its own**, with its own copy of `data/`. A build in a shared `data/` changes what other sessions test. On a Mac `cp -c -R` copies it without using more disk space.
+- A worktree that only changes documents can link to the main folder's `data` and `tools/.venv`. **Never commit those links:** Git shows them as new files, so add files by name.
+- **Ask early** for what needs the owner's yes: changes to `run.sh`, `CLAUDE.md` or `tools/*.sh`, large downloads, windowed runs, uploads.
+- **Tests on a shared machine:** `TEST_JOBS=3 tools/test_all.sh`. Do not change what a running suite reads. `test_update_flow.py` can time out on a busy machine; run it again alone before you call it a failure.
 
 ## 1. Scope
 
@@ -113,6 +120,23 @@ tools/.venv/bin/python tools/aip_obstacles.py
 5. A real ILS fact found elsewhere goes in `tools/ils_overrides.json` with its source. An airport where a straight-in 3° path meets a hill goes in `NO_SIMULATED` in `tools/14_ils.py`.
 6. An airport on ground levelled after the height data was made (about 2011 to 2015) goes in `LEVELLED` in `tools/17_airport_fixups.py`.
 
+### No official runway figure
+
+Air force fields and small ones often have no eAIP page. For them:
+
+1. Search once for a paper of the operator, the ministry or the state. A web directory is not one: directories copy each other, and a search engine's summary of a paper is not the paper.
+2. After row 4 of the build, look at the pavement:
+
+   ```bash
+   tools/.venv/bin/python tools/runway_picture.py <ICAO>
+   ```
+
+   Red rings are the built ends, blue ones OurAirports. Pavement out to the red rings means that OSM traced something real. The picture cannot show whether all of it is runway or partly overrun.
+3. Keep the length from OSM if it is paved. Do not cut it to a directory's figure, and do not call either one official.
+4. Write "not found", where you looked and both lengths in the airport's sheet.
+
+Bhuj is the example: 3,360 m built and paved, about 2,510 m in the directories, nothing official found.
+
 ### The official rules and the airport's sheet
 
 `CLAUDE.md` makes this binding for every airport, strip and helipad that is added or changed.
@@ -125,7 +149,15 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
 2. The command prints the airport's class, its official facts and what is allowed or required: heights, strip and RESA, wall or fence, equipment, lights, fire cover.
 3. Fill its sheet in `tools/ref/airport_sheets.json` (the west coast branch keeps its 14 new airports in `airport_sheets_west_coast.json`: move them there when it merges): `built`, `partial`, `estimate`, `gap` or `not_found` for each item, with sources.
 4. A published fact for the airport wins over the general rule. A mapped height is real and stays.
-5. After the build, `tools/airport_rules.py --audit` and `tools/test_airport_rules.py` must pass.
+5. Check these against the build before you write `built`. Each was wrong or missing at some west coast airport:
+   - **Wall:** a `gap` until the wall is drawn (row 16 of the build).
+   - **Beacon:** `aip_aerodromes.py` uses 24 flashes, white and green, when it does not understand the wording. Keshod (red and green), Thiruvananthapuram (every 5 s) and Agatti (28 a minute) came out wrong.
+   - **Fire truck:** the game draws one only beside a control tower that OSM has.
+   - **Exemptions** (AD 2.23) have an end date. Bhavnagar's ended on 31.07.2026.
+   - **Length:** the built length is all the pavement. If it is longer than published because of stopways, say so under `known`.
+   - **Every runway:** Jamnagar's second one, 06/24, and a crossing strip at Diu are not in the game as runways. The picture above shows them.
+   - **Not checked is a `gap`:** AAI's zoning map, rubbish and slaughter sites, roads and railways by the wall.
+6. After the build, `tools/airport_rules.py --audit` and `tools/test_airport_rules.py` must pass.
 
 ### The perimeter wall
 
@@ -254,8 +286,11 @@ Only the two scripts of row 9 can run at the same time. The rest go one after an
 | 13 | `29_ils_aip.py`, then `14_ils.py` | landing aids |
 | 14 | `28_airways.py`, then `31_procedures.py` | airways and procedures |
 | 15 | `16_terminal_models.py`, then `10_buildings.py` | terminals, all buildings |
+| 16 | `airport_walls.py --fresh` | perimeter walls |
 
-Run each as `tools/.venv/bin/python tools/<script>`. Stop at the first error. Rows 9 to 15 take about 15 minutes for all regions together (measured on Apple M4 only); the first pass is longer.
+Run each as `tools/.venv/bin/python tools/<script>`. Stop at the first error. `airport_walls.py` draws from the wall points in AD 2.10, then OSM's walls and fences, then the airport's outline in OSM (an estimate); an airport without an outline gets no wall. Rows 9 to 15 take about 15 minutes for all regions together (measured on Apple M4 only); the first pass is longer.
+
+**After changing how a step reads its data**, compare its output for the old regions before and after, on the real files. A test on a small made-up file does not show a lost building.
 
 **`run.sh` must know every new input.** `tools/test_run_inputs.py` fails if it does not, also for Google outlines that are missing. Changing `run.sh` needs the owner's approval, so ask early.
 
@@ -271,7 +306,7 @@ It holds each built runway against the eAIP, and against OurAirports where there
 - **"built, not published":** a closed runway or a taxiway.
 - **A different length:** a displaced threshold or stopway is missing, or OSM shows an extension that is not in use yet.
 
-Open today: Aamby Valley, Bhuj, Diu, Jamnagar and Ratnagiri have no eAIP page and differ from OurAirports, by 859 m at Bhuj. Leh has more pavement than its published runway.
+Open today: Aamby Valley, Bhuj, Diu, Jamnagar and Ratnagiri have no eAIP page and differ from OurAirports, by 859 m at Bhuj ([no official runway figure](#no-official-runway-figure)). Leh has more pavement than its published runway.
 
 Then check by eye, for each airport: the runway numbers, the thresholds, a stand to start from (or a runway start if there is none), and that nothing stands on or in line with a runway.
 
@@ -294,7 +329,8 @@ A pack is an entry in `game/core/scenery/regions.json`. The first region with a 
 5. The map in the menu ends at 24.1° N (`coast_map.gd`). A state further north needs an `inset`, as Ladakh has, or a new map.
 6. Copy the Google `licence` lines from `gujarat` if any tile has Google outlines.
 7. **Never change the id of a published pack.** Installed games look for it. Tiles may move between packs: the game keeps a file that another installed pack has.
-8. Do not widen Maharashtra lightly. Every player downloads it first.
+8. **Do not widen Maharashtra lightly.** Every player downloads it first, and the west coast build already takes it from about 0.7 to 1.04 GB. Tell the owner the new size before the build is packed.
+9. **When a border moves,** built tiles change packs: players download both packs again, and the size tables are wrong until step 11. Move it only for a reason, and check it with the command below.
 
 ```bash
 tools/.venv/bin/python tools/state_check.py packs
@@ -348,7 +384,7 @@ Fly one flight per group of airports, on Low and on High, by day and by night. L
 
 - Set the phase in WORLD-PLAN.md and `docs/STATUS.md` to done.
 - Write what was left out, with the reason, in the research file's `gaps`.
-- Improve this page where a step was missing or wrong.
+- **Write what you learned into this page, in the step where it was needed**, before the session ends: a step that was missing or wrong, a trap, a source that turned out empty. Put it in the order of work, not in a list of its own.
 
 ## Next states
 
@@ -358,7 +394,7 @@ All of these are researched. The order follows the map frame and the packs that 
 |---|---|---|---|
 | 1 | Karnataka inland (Bengaluru, Mysuru, Hubballi, Kalaburagi) | joins Karnataka | nothing: its boxes are set |
 | 2 | Tamil Nadu west (Coimbatore, Madurai, Thoothukudi) | new; takes Kanyakumari from Kerala | nothing |
-| 3 | Maharashtra inland (Nashik, Shirdi, Aurangabad and more) | joins Maharashtra | a decision: the first download grows |
+| 3 | Maharashtra inland (Nashik, Shirdi, Aurangabad and more) | joins Maharashtra | a decision: the first download grows beyond 1.04 GB |
 | 4 | Telangana, Kurnool in Andhra Pradesh | new | nothing |
 | 5 | Madhya Pradesh west, Rajasthan, Delhi, Haryana, Punjab, Chandigarh, Himachal, Jammu and Kashmir, Uttarakhand, Uttar Pradesh west | new, some shared | more OSM extracts (step 1) |
 | 6 | Everything east of 78.6° E | new, or joins its state | the central and east map frames |
