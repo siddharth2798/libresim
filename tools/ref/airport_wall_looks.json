@@ -1,0 +1,229 @@
+{
+ "_doc": "What each airport's boundary looks like and how that is known; read by tools/airport_walls.py. basis: photo or estimate. seen: dated pictures looked at (facts only, no picture is kept). Colours are linear albedo: hue from the picture, brightness an estimate. px: rows [wire top, wall top, foot] of a level 437-row picture (horizon row 218.5); the height is (camera_m - raise_m) x (foot - wall top) / (foot - horizon), good to about 0.5 m. stain: 0 to 1, how much rain has streaked it (judged by eye). Unset values come from default.",
+ "camera_m": 2.5,
+ "horizon": 218.5,
+ "default": {
+  "kind": "wall",
+  "style": "plaster",
+  "body": [
+   0.56,
+   0.52,
+   0.44
+  ],
+  "pier": [
+   0.6,
+   0.56,
+   0.48
+  ],
+  "coping": [
+   0.46,
+   0.43,
+   0.36
+  ],
+  "mortar": [
+   0.42,
+   0.42,
+   0.39
+  ],
+  "bay_m": 3.0,
+  "rows": 0,
+  "stain": 0.0,
+  "base_m": 0.0,
+  "wall_m": 2.438,
+  "top_m": 0.457,
+  "coil": true
+ },
+ "airports": {
+  "IN-0404": {
+   "kind": "fence",
+   "style": "mesh",
+   "body": [0.36, 0.28, 0.16],
+   "pier": [0.36, 0.28, 0.16],
+   "coping": [0.3, 0.24, 0.15],
+   "base_m": 0.6,
+   "wall_m": 1.8,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.48818,73.94663&heading=10&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "chain link on steel posts on a low rubble wall"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.49519,73.94518&heading=214&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "brown steel railing on a low painted wall beside NH 965"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.49752,73.94199&heading=220&pitch=0&fov=80", "by": "Google Street View", "date": "2026-12", "what": "painted palings, chain link behind them, a black gate"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.49199,73.93691&heading=59&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "a low painted rubble wall without wire"}],
+   "estimate": "both heights; four kinds of fence were seen, one is drawn"},
+  "VA1M": {
+   "basis": "estimate",
+   "estimate": "no photo of the boundary found (no Street View there). MADC's own pictures show only a red and white pipe rail beside the apron; a compound wall was funded in December 2023"},
+  "VABB": {
+   "style": "stone",
+   "body": [0.1, 0.105, 0.1],
+   "mortar": [0.42, 0.42, 0.39],
+   "pier": [0.1, 0.105, 0.1],
+   "coping": [0.3, 0.3, 0.28],
+   "wall_m": 2.6,
+   "top_m": 0.9,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.08811,72.88125&heading=282&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "rubble stone with pale joints (some stones painted), steel posts, coil and strands", "px": [195, 217, 264], "raise_m": 0.0},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.09008,72.84395&heading=122&pitch=0&fov=80", "by": "Google Street View", "date": "2026-03", "what": "dark rubble stone, mesh and coil on top, planting in front"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.08098,72.87176&heading=27&pitch=0&fov=80", "by": "Google Street View", "date": "2026-03", "what": "the same stone with a tall blue sheet screen on top (not drawn)"}],
+   "estimate": "brightness of the colours. Height agrees with AAI: the 69 published wall tops stand 3.5 m (median) above the sim's ground"},
+  "VAJJ": {
+   "stain": 0.3,
+   "body": [0.5, 0.52, 0.5],
+   "pier": [0.5, 0.52, 0.5],
+   "coping": [0.42, 0.43, 0.41],
+   "wall_m": 2.6,
+   "top_m": 0.8,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.09779,72.82688&heading=139&pitch=0&fov=80", "by": "Google Street View", "date": "2026-03", "what": "plaster, faded white and blue paint, short posts with coil and strands"}],
+   "estimate": "brightness; the split of the height into wall and wire (AAI's 10 published tops stand 3.4 m, median, above the sim's ground)"},
+  "VAKP": {
+   "basis": "estimate",
+   "estimate": "no photo of the boundary found (no Street View there; press pictures show the terminal only). A boundary wall exists: Rajya Sabha answer 265 of 29 July 2024 lists it as finished"},
+  "VANM": {
+   "style": "panel",
+   "body": [0.32, 0.26, 0.18],
+   "pier": [0.32, 0.26, 0.18],
+   "coping": [0.27, 0.22, 0.15],
+   "bay_m": 3.9,
+   "wall_m": 3.4,
+   "top_m": 0.8,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.99345,73.09254&heading=227&pitch=0&fov=80", "by": "Google Street View", "date": "2026-04", "what": "taupe concrete panels between piers, some marked NMIAL and CIDCO, Y arms with a coil", "px": [164, 185, 279], "raise_m": 0.3},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.9999,73.08623&heading=228&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "the same wall"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=19.00227,73.0511&heading=172&pitch=0&fov=80", "by": "Google Street View", "date": "2026-04", "what": "north side: plain grey concrete and block, unfinished (not drawn)"}],
+   "estimate": "brightness; the raised verge it stands on (0.3 m)"},
+  "VAPO": {
+   "stain": 0.7,
+   "body": [0.42, 0.36, 0.28],
+   "pier": [0.42, 0.36, 0.28],
+   "coping": [0.2, 0.17, 0.13],
+   "wall_m": 4.1,
+   "top_m": 1.0,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.58671,73.91184&heading=159&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "high grey-brown rendered wall, rain-streaked, angle arms with coils and strands", "px": [null, 96, 400], "raise_m": 0.0},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=18.57837,73.90558&heading=6&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "pale wall with painted jets on the terminal road", "px": [null, 192, 264], "raise_m": 0.0}],
+   "estimate": "brightness; height of the wire"},
+  "VARG": {
+   "body": [0.46, 0.45, 0.44],
+   "pier": [0.46, 0.45, 0.44],
+   "coping": [0.4, 0.39, 0.38],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=17.0096,73.32662&heading=290&pitch=0&fov=80", "by": "Google Street View", "date": "2023-04", "what": "pale grey rendered wall with Y arms, about where the line is drawn"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=17.02108,73.3371&heading=245&pitch=0&fov=80", "by": "Google Street View", "date": "2023-11", "what": "the same wall far off, well inside the line drawn here (which passes 10 m from the camera); distance not measured"}],
+   "estimate": "height (the law's); brightness"},
+  "VILH": {
+   "body": [0.42, 0.38, 0.36],
+   "pier": [0.42, 0.38, 0.36],
+   "coping": [0.36, 0.33, 0.31],
+   "wall_m": 3.6,
+   "top_m": 0.8,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=34.14351,77.56143&heading=153&pitch=0&fov=80", "by": "Google Street View", "date": "2023-10", "what": "plain pale grey wall, Y arms with a coil", "px": [181, 196, 257], "raise_m": 0.2},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=34.1452,77.56585&heading=153&pitch=0&fov=80", "by": "Google Street View", "date": "2023-10", "what": "the same wall, a watch tower, chain link in front"}],
+   "estimate": "brightness; the raised verge (0.2 m)"},
+  "VOBM": {
+   "body": [0.42, 0.4, 0.37],
+   "pier": [0.42, 0.4, 0.37],
+   "coping": [0.36, 0.34, 0.31],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=15.86021,74.63306&heading=205&pitch=0&fov=80", "by": "Google Street View", "date": "2025-12", "what": "whitewashed plaster with a plain coping, U-shaped steel posts, coil"}],
+   "estimate": "height (the law's 2.9 m; AAI's 3 published tops stand 2.7 m above the sim's ground); brightness"},
+  "VOCC": {
+   "stain": 0.5,
+   "body": [0.48, 0.41, 0.3],
+   "pier": [0.26, 0.15, 0.09],
+   "coping": [0.34, 0.29, 0.22],
+   "bay_m": 5.9,
+   "wall_m": 3.7,
+   "top_m": 1.0,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=9.93648,76.27718&heading=352&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "cream plaster, mould-streaked, red-brown piers, arms with a coil", "px": [163, 193, 273], "raise_m": 0.0},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=9.94215,76.26989&heading=72&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "the same wall, piers greyer", "px": [175, 193, 259], "raise_m": 0.2},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=9.9514,76.26982&heading=89&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "the same wall, darker"}],
+   "estimate": "brightness; the raised verge (0.2 m)"},
+  "VOCI": {
+   "stain": 0.4,
+   "body": [0.46, 0.4, 0.36],
+   "pier": [0.46, 0.4, 0.36],
+   "coping": [0.3, 0.26, 0.23],
+   "bay_m": 3.5,
+   "wall_m": 2.7,
+   "top_m": 1.2,
+   "coil": false,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=10.15971,76.40345&heading=250&pitch=0&fov=80", "by": "Google Street View", "date": "2023-06", "what": "pale plaster with dark streaks, tall crossed posts with strands", "px": [null, 204, 310], "raise_m": 0.2}],
+   "estimate": "brightness; height of the wire; the raised verge (0.2 m)"},
+  "VOCL": {
+   "body": [0.5, 0.5, 0.5],
+   "pier": [0.22, 0.04, 0.025],
+   "coping": [0.22, 0.04, 0.025],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=11.14067,75.94051&heading=160&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "white panels framed in red-brown, coil on top; beside it an old, dark, overgrown wall (not drawn)"}],
+   "estimate": "height (the law's); brightness"},
+  "VOGA": {
+   "style": "panel",
+   "rows": 3,
+   "body": [0.5, 0.42, 0.39],
+   "pier": [0.5, 0.42, 0.39],
+   "coping": [0.44, 0.37, 0.34],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://precastbloks.com/portfolio/mopa-airport-goa", "by": "Bloks Precast (the maker)", "date": "undated, under construction", "what": "smooth pale precast slabs, three high between posts; no wire yet"}],
+   "estimate": "height and wire (the law's); brightness"},
+  "VOGO": {
+   "stain": 0.7,
+   "body": [0.3, 0.24, 0.19],
+   "pier": [0.12, 0.15, 0.2],
+   "coping": [0.14, 0.11, 0.09],
+   "bay_m": 4.0,
+   "wall_m": 3.1,
+   "top_m": 1.2,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=15.37672,73.84123&heading=331&pitch=0&fov=80", "by": "Google Street View", "date": "2022-09", "what": "brown-streaked plaster, blue-grey piers, V arms with a large coil and strands", "px": [87, 180, 385], "raise_m": 0.0},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=15.38439,73.85124&heading=273&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "the same wall on a bank"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=15.38577,73.83748&heading=174&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "terminal front: tiled bank and railing (not drawn)"}],
+   "estimate": "brightness"},
+  "VOKN": {
+   "body": [0.36, 0.07, 0.035],
+   "pier": [0.68, 0.7, 0.7],
+   "coping": [0.3, 0.06, 0.03],
+   "bay_m": 3.6,
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=11.91726,75.55492&heading=240&pitch=0&fov=80", "by": "a visitor's panorama on Google Maps", "date": "2019-07", "what": "brick-red wall, white piers, Y arms with a coil"}],
+   "estimate": "height (the law's: it stands on a bank); brightness"},
+  "VOML": {
+   "body": [0.5, 0.43, 0.31],
+   "pier": [0.5, 0.43, 0.31],
+   "coping": [0.28, 0.06, 0.05],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=12.96249,74.88299&heading=179&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "cream wall stepped down the slope, red coping, V arms with a coil"},
+    {"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=12.96392,74.89157&heading=179&pitch=0&fov=80", "by": "Google Street View", "date": "2026-02", "what": "old terminal: lower grey wall, red piers, the AAI sign, no wire (not drawn)"}],
+   "estimate": "height (the law's 2.9 m; AAI's 12 published tops stand 3.0 m above the sim's ground); brightness"},
+  "VOSH": {
+   "basis": "estimate",
+   "estimate": "only the front on SH 57 was seen; elsewhere the law's wall is drawn",
+   "front": {"at": [13.86214, 75.5958], "within_m": 700, "kind": "fence", "style": "railing", "body": [0.28, 0.12, 0.06], "pier": [0.63, 0.64, 0.6], "coping": [0.28, 0.12, 0.06], "base_m": 0.8, "wall_m": 2.6, "basis": "photo", "seen": [{"url": "https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=13.86214,75.5958&heading=84&pitch=0&fov=80", "by": "Google Street View", "date": "2026-01", "what": "dark steel railing with gilt tips on a terracotta plinth, white pillars every 3 m", "px": [null, 211, 259], "raise_m": 0.3}], "estimate": "brightness; how far the railing runs (700 m); the raised verge (0.3 m)"}},
+  "VOSR": {
+   "style": "panel",
+   "rows": 3,
+   "body": [0.36, 0.28, 0.17],
+   "pier": [0.36, 0.28, 0.17],
+   "coping": [0.3, 0.24, 0.15],
+   "basis": "photo",
+   "seen": [
+    {"url": "https://www.google.com/search?udm=2&q=Sindhudurg+Chipi+airport+compound+wall", "by": "Facebook post, 'Reviewed the on-going work of the greenfield airport in Sindhudurg', seen as a search preview", "date": "2018-07-20", "what": "tan precast slabs between posts, angle arms with wire, behind the site board"}],
+   "estimate": "height (the law's); brightness"}
+ }
+}

@@ -13,8 +13,6 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 > - the packs by state (`boxes` in `regions.json`), so the game still offers "Konkan and Goa" and "Karnataka coast",
 > - the looks and test names from that build.
 >
-> The airport rules (`airport_rules.py`, `airport_sheets.json`, `india_all_aerodromes.md`) and the walls (`airport_walls.py`) are separate work that is not committed yet either.
->
 > Work on a new state starts from that branch, or from main once it is merged. Remove this note then.
 
 ## The rules
@@ -48,7 +46,7 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 - **Work in a git worktree of its own**, with its own copy of `data/`. A build in a shared `data/` changes what other sessions test. On a Mac `cp -c -R` copies it without using more disk space.
 - A worktree that only changes documents can link to the main folder's `data` and `tools/.venv`. **Never commit those links:** Git shows them as new files, so add files by name.
 - **Ask early** for what needs the owner's yes: changes to `run.sh`, `CLAUDE.md` or `tools/*.sh`, large downloads, windowed runs, uploads.
-- **Tests on a shared machine:** `TEST_JOBS=3 tools/test_all.sh`. Do not change what a running suite reads. `test_update_flow.py` can time out on a busy machine; run it again alone before you call it a failure.
+- **Tests on a shared machine:** `tools/test_all.sh` waits for a run in another checkout by itself. Do not change what a running suite reads. `test_update_flow.py` can time out on a busy machine; run it again alone before you call it a failure.
 
 ## 1. Scope
 
@@ -149,7 +147,7 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
 
 1. Read `docs/knowledge/airports/india_all_aerodromes.md` first. Its section 11 is the order of work.
 2. The command prints the airport's class, its official facts and what is allowed or required: heights, strip and RESA, wall or fence, equipment, lights, fire cover.
-3. Fill its sheet in `tools/ref/airport_sheets.json` (the west coast's 14 new airports are in `airport_sheets_west_coast.json` until the rules are on main): `built`, `partial`, `estimate`, `gap` or `not_found` for each item, with sources.
+3. Fill its sheet in `tools/ref/airport_sheets.json` (the west coast branch keeps its 14 new airports in `airport_sheets_west_coast.json`: move them there when it merges): `built`, `partial`, `estimate`, `gap` or `not_found` for each item, with sources.
 4. A published fact for the airport wins over the general rule. A mapped height is real and stays.
 5. Check these against the build before you write `built`. Each was wrong or missing at some west coast airport:
    - **Wall:** a `gap` until the wall is drawn (row 16 of the build).
@@ -160,6 +158,24 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
    - **Every runway:** Jamnagar's second one, 06/24, and a crossing strip at Diu are not in the game as runways. The picture above shows them.
    - **Not checked is a `gap`:** AAI's zoning map, rubbish and slaughter sites, roads and railways by the wall.
 6. After the build, `tools/airport_rules.py --audit` and `tools/test_airport_rules.py` must pass.
+
+### The perimeter wall
+
+Walls ship in the game, not in the pack, and are not made by `run.sh`. For every new airport with an OSM outline:
+
+1. Look at pictures of the boundary from two or three sides (Street View, then the airport's or the builder's pages). Tagged barriers in OSM can be wrong: Chipi's "fence" is a wall.
+2. Add the airport to `tools/ref/airport_wall_looks.json`: material, colours, wire and height, each picture with its address and date. Without a picture, write `"basis": "estimate"` and why: it then gets the plain wall of the law.
+3. Run the two commands below and look at the line. In the sheet's `boundary`, write its metres and where a picture shows the wall somewhere else.
+
+```bash
+tools/.venv/bin/python tools/airport_walls.py --fresh
+```
+
+```bash
+tools/.venv/bin/python tools/test_airport_walls.py
+```
+
+How it works: [USAGE.md](USAGE.md) "Perimeter walls".
 
 ## 4. Local building look
 
@@ -357,7 +373,7 @@ Fly one flight per group of airports, on Low and on High, by day and by night. L
 ## 11. Release
 
 1. **Set the version** in `game/project.godot`: `make_release.sh` takes only that one.
-2. **Commit** after the full suite passed on that tree. Show the owner the diff of the trusted test scripts first.
+2. **Commit** after the full suite passed on that tree (new scenery changes `data/`, which `--changed` cannot see). Show the owner the diff of the trusted test scripts first.
 3. **Build the packs** with `tools/package/make_release.sh`. Write the sizes it prints into the tables.
 4. **Upload** after the owner's yes: `tools/package/publish_release.sh scenery <version>`. Then commit and push `packaging/scenery.json`.
 5. **Make the draft:** the Release workflow on GitHub (USAGE.md "Making a release", step 2) builds the game with the new packs.

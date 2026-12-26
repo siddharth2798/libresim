@@ -231,6 +231,14 @@ A region is one file, `tools/regions/<id>.json`. The keys are documented at the 
 2. Fetch its raw data. `01d_fetch_corridor.py` does this for a corridor. A region outside the western and southern OSM extracts needs a new entry in `osm_regions.PBFS`.
 3. If it lies beyond the outer ring, widen `OUTER_TOTAL` or `OUTER_SOUTH` in `tools/common.py`.
 4. Run the pipeline. The game finds the new terrain by itself.
+5. For every airport, strip and helipad in it, follow the rules for Indian aerodromes ([india_all_aerodromes.md](knowledge/airports/india_all_aerodromes.md), section 11) and add its sheet to `tools/ref/airport_sheets.json`:
+
+```bash
+tools/.venv/bin/python tools/airport_rules.py VOML       # one airport: class, official facts, heights allowed, what it must have, its sheet
+tools/.venv/bin/python tools/airport_rules.py --audit    # every airport with a runway in the built data: sheet complete, runways as published
+```
+
+The official facts come from `tools/ref/aerodromes_india.json`: 136 aerodromes from the AAI eAIP. For a new AIRAC cycle, run `tools/aip_india.py DD-MM-YYYY`; it downloads the pages it does not have (`tools/aai_eaip.py`) into `data/raw/aai/`. `tools/test_airport_rules.py` fails when an airport in `aerodromes_aip.json` has no complete sheet.
 
 **A far region** (Ladakh, `tools/regions/leh.json`) lies outside the outer ring and the Geofabrik extracts, so it brings its own raw data and coarse ring. It names `raw_dir` (its files under `data/raw/<raw_dir>/`, so the main steps' cached inputs do not change), `osm` (its own extract) and `outer` (a box of coarse tiles at levels 3 and 4 around it). Build it with:
 
@@ -805,7 +813,8 @@ When code needs an object rather than a value (the replay, the failure manager, 
 ### Automated tests
 
 ```bash
-tools/test_all.sh                          # everything, in parallel. Run this before a commit
+tools/test_all.sh --changed                # before a commit: the quick suites, and the slow ones your changes can affect
+tools/test_all.sh                          # before a merge: everything, in parallel
 TEST_JOBS=2 tools/test_all.sh              # with 2 workers
 tools/test_all.sh --suite=test_replay      # only suites whose name contains this
 ```
@@ -818,7 +827,7 @@ The same tests in a single process, which is the reference run:
 
 Add `-- --only=fdm` for tests named `test_fdm*`, or `-- --suite=NAME`. On Windows, or without bash, start the parallel run with `godot --headless --audio-driver Dummy --path game -s res://tests/parallel/run_parallel.gd`.
 
-On an Apple M4, the parallel run took 3.4 minutes with 8 workers; the single process takes about 12.
+Measured on Apple M4 only (18 cores, 17 workers, 2026-12-26): the full run took 144 to 170 s, a `--changed` run with no slow suite about 35 s, and a full run on code that already passed 3 s. The single process takes about 12 minutes or more.
 
 **How the parallel run works**
 
@@ -827,6 +836,15 @@ On an Apple M4, the parallel run took 3.4 minutes with 8 workers; the single pro
 - It fails on any failed test, script error, crash or timeout, and on any test that did not report.
 - Timings are kept in `.cache/tests/timings.json` to plan the next run, and logs in `.cache/tests/logs/`. Both can be deleted.
 - A long test can be split: declare it as `test_x(part := 0, parts := 1)` and check only the cases where `index % parts == part`.
+- A suite whose tests each fly for minutes can run one job per test: add it to `SPLIT` in `tests/parallel/par_plan.gd`.
+
+**Fewer and shorter runs**
+
+- `--changed` compares your files with the last commit; `--changed=origin/main` compares them with where the branch left main. The slow suites and the files that affect them are listed in `tests/parallel/slow_suites.gd`. `tests/test_run_gate.gd` fails if a suite uses a script its line does not cover. A suite that is not listed always runs.
+- `--changed` cannot see a rebuild of `data/`. Run everything after one.
+- Runs started in several checkouts or worktrees wait for each other, oldest first. A run that died or froze is passed over after at most 30 seconds. `TEST_QUEUE=0` does not wait. Runs with `--suite=`, or with `TEST_JOBS` of at most half the cores, never wait.
+- A full run ends at once if the same code and data already passed on this computer, in any checkout. `TEST_FORCE=1` runs it again. Documents do not count, except `docs/LICENSING.md`, which a test reads. A run during which files changed is not remembered as passed.
+- The queue and the list of passed code are in the system's cache folder under `libresim-tests` (on a Mac, `~/Library/Caches/libresim-tests`). It can be deleted.
 
 **Rules for a test**
 
@@ -845,7 +863,7 @@ Two leaks come from Godot 4.7.2 itself and appear only outside the suite: one ob
 
 **Tests that need `data/`.** A clean checkout has no `data/`. `TEST_SKIP_DATA=1 tools/test_all.sh` skips the tests listed in `tests/needs_data.gd`. Add a new test there if it needs data, or CI fails. After pulling a change to `tools/`, run `./run.sh --setup-only` before the suite.
 
-**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
+**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a merge.
 
 **Flight-model test cards** (`tests/test_fdm_cards.gd`): the Cessna 172 at 2,550 lb, sea level, standard day, against its handbook (POH).
 
@@ -1744,6 +1762,16 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Occlusion culling.** Terminals hide what is behind them, only while the camera is below about 150 m. `--no-occlusion` turns it off.
 
 **Memory.** The number of ground tiles kept is 120 on Low, 150 on Medium and 400 from High. Helper maps shrink on distant tiles: categories by nearest value, never blended.
+
+### Perimeter walls
+
+- `tools/airport_walls.py` works out each airport's wall line and writes `game/world/airport_walls.json` (committed, 50 KB). Run it by hand after adding an airport or renewing the OSM extracts; `--fresh` reads the extracts again (minutes instead of about 25 s). It is not a step of `run.sh`.
+- The line is the OSM aerodrome outline. It prints how many metres a surveyed AAI point or a tagged OSM barrier backs; the rest is an estimate. It leaves gaps where roads, buildings, water, taxiways and aprons are, and keeps estimated walls out of the graded strip.
+- `world/airport_walls.gd` draws them: 500 m chunks, one material a look, built at once at the start airport and on a worker elsewhere, freed when far. `world/wall_mesh.gd` makes the shape: a wall with a wire top leaning out, or a fence (mesh or bars) on a low wall. Wall thickness and lean are estimates.
+- **Looks:** `tools/ref/airport_wall_looks.json` gives each airport its material (plaster, stone, panels), colours, streaks, heights and wire, with the dated pictures they come from (`seen`) or `"basis": "estimate"`. Heights are read off level street pictures (`px`: rows of wire top, wall top and foot; the horizon is at the camera's height), good to about 0.5 m. Values left out come from `default`, the law's 2.438 m and 0.457 m. `front` gives one stretch another look (Shivamogga's railing). After a change run `tools/airport_walls.py`. The test fails on a look with neither a source nor an estimate mark. No picture is stored.
+- They are solid (the crash card says "the perimeter wall") and forgiven inside a taxiway or runway corridor, like other map data.
+- Cost, measured on Apple M4 only: 20 to 28 ms once for the largest airports, about 43 chunks each.
+- Tests: `tools/test_airport_walls.py`, `test_airport_walls.gd`.
 
 ### Real obstacles (AD 2.10)
 

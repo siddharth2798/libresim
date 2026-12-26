@@ -59,7 +59,7 @@ Numbers marked "M4" were measured on an Apple M4 only. Reason about other hardwa
 
 ## 5. Tests
 
-30. **Run the suite in parallel with `tools/test_all.sh`.** It sizes itself from the machine (cores minus one, capped by free memory, longest jobs first, `TEST_JOBS=N` forces). The single process (14.5 min) is the reference only. Split any test longer than about a minute into independent parts (the every-stand pushback test is 13 parts and checks the same 1,922 stand and aircraft pairs).
+30. **Run the suite in parallel with `tools/test_all.sh`.** It sizes itself from the machine (cores minus one, capped by free memory, longest jobs first, `TEST_JOBS=N` forces). Before a commit it runs with `--changed` (the quick suites, and the slow ones the change can affect), before a merge once in full. Runs queue, and code that already passed is not run again (USAGE "Automated tests"). The single process (14.5 min) is the reference only. Split any test longer than about a minute into independent parts (the every-stand pushback test is 13 parts and checks the same 1,922 stand and aircraft pairs).
 31. **Tests are independent and clean.** No order dependence (put back props you set, even to unset), no shared `user://` files between concurrent runs, free every node, a new `_physics_process` needs a declared tick rate.
 32. **Fail on the old behaviour.** Rendering cannot be tested on the dummy renderer, so test the structure (materials write depth, ranges, counts, shader constants twin the script) and keep a muted frame-capture check for visual regressions (`tools/check_cockpit_clouds.py`).
 33. **Measure properly.** Interleave old and new builds, on a quiet machine, several runs, report the noise, and label "measured on Apple M4 only". Whole-frame times drift by up to 25 % on a fanless laptop; prefer GPU pass timestamps (Vulkan) and counts (objects, draw calls, triangles, memory).
@@ -70,7 +70,7 @@ Numbers marked "M4" were measured on an Apple M4 only. Reason about other hardwa
 35. **Files stay under 300 lines, one job each.** Split helpers early.
 36. **Find code with `grep -i "<word>" .cache/code_map.md`** (refreshed by the git hooks) before exploring; use `graphify query` for tools and docs. Never read `data/` into context.
 37. **Plain shell commands** (see CLAUDE.md): dedicated tools for edits and search, absolute paths, one command per call, no globs or heredocs into interpreters.
-38. **Commit hygiene:** fetch before pushing (others push to main); run the full suite on the tree being committed; never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
+38. **Commit hygiene:** fetch before pushing (others push to main); run `tools/test_all.sh --changed` before a commit and the full suite once before a merge; never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
 39. **Update the docs and the player handbook** with every change (`docs/USAGE.md`, `docs/site/index.html`).
 
 ## 7. Working with agents
@@ -83,5 +83,5 @@ Numbers marked "M4" were measured on an Apple M4 only. Reason about other hardwa
 
 - Did this add startup work for the whole region, a per-frame write, a per-frame allocation, a new 120 Hz script or an uncompressed texture? Fix it or justify it here.
 - Does it work well in every graphics form (all presets, Mobile, Forward+ and the Compatibility fallback, every render and UI scale, day and night, cockpit and outside views) and on every kind of chip (integrated and discrete; Apple, NVIDIA, AMD, Intel; Metal, Vulkan, Direct3D 12), with the same rule on every device? Which combinations did you run, and which could you not?
-- Is there a test that fails on the old behaviour, and does `tools/test_all.sh` pass on the tree being committed?
+- Is there a test that fails on the old behaviour, and does `tools/test_all.sh --changed` pass on the tree being committed (before a merge: the full `tools/test_all.sh`)?
 - Are the docs and the handbook updated, and the screenshots deleted?
