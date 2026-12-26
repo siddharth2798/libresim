@@ -8,6 +8,7 @@ extends RefCounted
 const LOW_FT := 1000.0  # height above the ground
 const REARM_FT := 1300.0  # above this the low call is armed again (no repeat over rough ground)
 const TOD_NM := 2.0  # to the FMS top of descent
+const TOD_REARM_NM := 5.0  # farther than this it is armed again: just below the path the FMS puts it a little ahead once more
 const WINDOW_S := 2.5  # the achieved rate is judged over this long, twice in a row
 const MIN_SHARE := 0.8
 const MIN_FPS := 30.0
@@ -16,7 +17,7 @@ const HITCH_S := 0.5  # one frame this long is a load or a dragged window, not t
 var _stall := false
 var _ap_off := false
 var _low := false
-var _tod := false
+var _tod := false  # called already, or none ahead
 var _damage := 0
 var _failed := 0
 var _fail_paths := PackedStringArray()  # the failures the pilot is told about, as the cards are (ui/notifications.gd)
@@ -47,7 +48,7 @@ func rebase() -> void:
 	_stall = Props.get_b("fdm/stall_warning")
 	_ap_off = Props.get_b("ap/disconnect_warning")
 	_low = Props.get_f("fdm/agl_m") < Units.ft_to_m(LOW_FT)  # started just above it, the call still comes
-	_tod = _near_tod()
+	_tod = _to_tod() < TOD_NM
 	_damage = (Props.get_v("damage/events", []) as Array).size()
 	_fail_paths.clear()
 	var tell := bool(Session.setup.get("notify", true))
@@ -87,10 +88,12 @@ func event() -> String:
 		out = "Below 1,000 ft above the ground"
 	elif agl > REARM_FT:
 		_low = false
-	var tod := _near_tod()
-	if tod and not _tod:
+	var tod := _to_tod()
+	if tod >= 0.0 and tod < TOD_NM and not _tod:
+		_tod = true
 		out = "Near the top of descent"
-	_tod = tod
+	elif tod > TOD_REARM_NM:
+		_tod = false
 	if _atc_called():
 		out = "Air traffic control is calling"
 	return out
@@ -103,9 +106,9 @@ func _count_failed() -> int:
 	return n
 
 
-static func _near_tod() -> bool:
-	var d := Props.get_f("avionics/fms/tod_nm", -1.0)
-	return d >= 0.0 and d < TOD_NM
+## Distance to the top of descent ahead, -1 = none (tod_nm is counted from the destination: not this one).
+static func _to_tod() -> float:
+	return Props.get_f("avionics/fms/to_tod_nm", -1.0)
 
 
 ## A new transmission from a controller (not the pilot's own call, a radio note or an advisory).

@@ -2,7 +2,7 @@ extends Node
 ## Time acceleration (core/sim_rate.gd, sim_rate_guard.gd, sim_rate_control.gd). The button: test_sim_rate_button.gd.
 
 const TOUCHED := ["sim/rate_step", "sim/rate", "sim/hold", "fdm/wow", "fdm/agl_m", "fdm/stall_warning", "damage/crashed", "damage/events",
-	"failures/engine", "failures/vacuum_pump", "ap/disconnect_warning", "atc/stamp", "atc/last_tx", "atc/log", "avionics/fms/tod_nm", "replay/active"]
+	"failures/engine", "failures/vacuum_pump", "ap/disconnect_warning", "atc/stamp", "atc/last_tx", "atc/log", "avionics/fms/to_tod_nm", "replay/active"]
 
 var _was := {}
 var _training := ""
@@ -18,6 +18,7 @@ func _cruise() -> SimRateControl:
 		Props.erase(p)
 	Session.training = ""
 	Props.set_v("fdm/agl_m", 2000.0)
+	Props.set_v("avionics/fms/to_tod_nm", 40.0)
 	var c := SimRateControl.new()
 	add_child(c)
 	c.set_process(false)
@@ -129,7 +130,7 @@ func test_sim_rate_holds_while_paused_and_ends_with_the_flight() -> String:
 func test_sim_rate_drops_when_the_pilot_is_needed() -> String:
 	var c := _cruise()
 	for e in [["fdm/stall_warning", true], ["fdm/agl_m", 290.0], ["damage/events", ["Flap damaged"]], ["failures/vacuum_pump", true],
-			["ap/disconnect_warning", true], ["avionics/fms/tod_nm", 1.5]]:
+			["ap/disconnect_warning", true], ["avionics/fms/to_tod_nm", 1.5]]:
 		var before: Variant = Props.get_v(e[0]) if Props.has(e[0]) else null
 		Props.set_v("sim/rate_step", 3)
 		c._process(0.016)
