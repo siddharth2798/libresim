@@ -5,7 +5,8 @@ extends RefCounted
 ## Five kinds, picked from the region (north offset), the ground height and the ESA WorldCover class of the cell
 ## (tools/19_worldcover.py codes, 0 = unknown):
 ##   BROADLEAF  forest broadleaf: teak, ain, jamun and the semi-evergreen Ghat forest (WorldCover tree cover, uplands)
-##   PALM       coconut palm: Konkan and Kerala lowlands, most of all around villages and paddies
+##   PALM       coconut palm: Konkan and Kerala lowlands, most of all around villages and paddies; nearly every tree of
+##              Lakshadweep (coral islands)
 ##   ACACIA     dry scrub: babul / khair acacia on the Deccan plateau, shrubland and bare laterite; most of Saurashtra and Kutch
 ##   SLIM       casuarina on the coast, eucalyptus plantations inland (few)
 ##   SPREAD     wide village and town trees: mango, banyan, peepal, rain tree (built-up and farmland)
@@ -28,8 +29,19 @@ const WC_BARE := 6
 const WC_MANGROVE := 10
 
 
-## Probability of a palm at north offset n (ENU m from 18.75 N), ground height g (m AMSL), WorldCover class wc.
-static func palm_p(n: float, g: float, wc := 0) -> float:
+const CELL_M := 10.0  # land cell (Trees.PX)
+const ISLAND_PALMS := 0.92  # Lakshadweep: coconut everywhere, a few breadfruit and shore trees (estimate from Street View, 2024)
+
+
+## Lakshadweep: open sea and coral islands only, west of the Kerala coast (lon 71.5 to 74, south of lat 12.6).
+static func coral_island(e: float, n: float) -> bool:
+	return n < -680000.0 and e > -215000.0 and e < 70000.0
+
+
+## Probability of a palm at north offset n (ENU m from 18.75 N), ground height g (m AMSL), WorldCover class wc, east offset e.
+static func palm_p(n: float, g: float, wc := 0, e := INF) -> float:
+	if coral_island(e, n):
+		return ISLAND_PALMS
 	var region := lerpf(0.10, 0.40, smoothstep(0.0, -150000.0, n))  # Mumbai: some; Konkan: many
 	region = lerpf(region, 0.45, smoothstep(-400000.0, -600000.0, n))  # Kerala: groves everywhere
 	region = lerpf(region, 0.02, smoothstep(120000.0, 300000.0, n))  # Gujarat: a few on the south coast, hardly any beyond
@@ -90,7 +102,7 @@ static func spread_p(g: float, wc: int) -> float:
 
 static func of(ci: int, cj: int, n: float, g: float, wc := 0) -> int:
 	var r := TreeSampler.hash3(ci, cj, 11)
-	var palm := palm_p(n, g, wc)
+	var palm := palm_p(n, g, wc, ci * CELL_M)
 	if r < palm:
 		return PALM
 	r -= palm

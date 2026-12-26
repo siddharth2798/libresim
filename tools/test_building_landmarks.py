@@ -234,6 +234,28 @@ def test_a_landmark_with_its_own_outline_needs_no_building():
     assert BL.build_standalone(bg.Acc(), [fort], {0: fort}, FLAT, 0.0, 0.0, 3) == [], "not twice when a footprint took it"
 
 
+def test_a_jetty_is_a_flat_deck_on_piles_along_its_line():
+    """A deck 7 m wide along a bent line, 3 m above the sea whatever the ground is, its piles under it."""
+    e = {"name": "Jetty", "lat": 10.0, "lon": 72.0, "line": [[72.0, 10.0], [72.001, 10.0], [72.001, 10.0005]], "width_m": 7.0,
+         "model": {"height_m": 3.0, "features": [{"kind": "jetty"}]}}
+    j = BL.parse(e, lambda lon, lat: ((lon - 72.0) * 100000.0, (lat - 10.0) * 110000.0))
+    r = j.ring
+    area = 0.5 * (np.dot(r[:, 0], np.roll(r[:, 1], -1)) - np.dot(r[:, 1], np.roll(r[:, 0], -1)))
+    assert 0.9 < area / (7.0 * 155.0) < 1.1, area
+    acc = bg.Acc()
+    col = BL.build_standalone(acc, [j], {}, lambda x, y: np.asarray(x, float) * 0.0 + 1.4, 0.0, 0.0, 3)
+    w = world(np.asarray(acc.pos, float))
+    assert abs(w[:, 2].max() - 3.0) < 1e-3 and w[:, 2].min() < 0.0, "deck at its height above the sea, piles below it"
+    assert len(col) == 1 and abs(col[0][1] - 2.4) < 1e-6 and abs(col[0][2] - 3.0) < 1e-6, "only the deck is solid"
+    from shapely.geometry import Point, Polygon
+    deck, piles = Polygon(r).buffer(0.01), w[w[:, 2] < 0.0]
+    assert len(piles) >= 4 * 15 and all(deck.contains(Point(x, y)) for x, y, _ in piles)
+    p, ix = tris(acc)
+    n, flat = world(normals(p, ix)), np.ptp(w[ix][:, :, 2], axis=1) < 1e-6
+    top = flat & (w[ix][:, :, 2].mean(1) > 2.9)
+    assert (n[top, 2] > 0).all() and top.any(), "the deck faces the sky"
+
+
 def test_filled_in_pieces_leave_a_landmarks_own_outline():
     from types import SimpleNamespace as NS
     ring = np.array([[0, 0], [100, 0], [100, 60], [0, 60]], float)

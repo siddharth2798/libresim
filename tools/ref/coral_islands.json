@@ -1,0 +1,6 @@
+{
+ "_doc": "Coral islands the usual sources misread (tools/coral_islands.py; used by 11_landclass.py and 19_worldcover.py). ESA WorldCover 2021 marks Agatti and Kavaratti as open water, every pixel (checked 2026-12-26 in the published 3 degree tile N09E072), so the land classes there are filled from our own tree mask; and the Sentinel-2 mosaic is bluer and paler over a thin island in a lagoon than on the mainland, so the tree thresholds differ. lon, lat: the box, which must hold sea and coral islands only. tree_exg: excess green where trees begin, and the ramp to full density; tree_bright: mean brightness (0..1) where trees fade out (sand) and the width of the fade. Thresholds were set by eye against a satellite picture of Agatti: full canopy over the village, thinner on the neck, bare beaches and airfield (estimate). tree_min: tree density (0..200) from which a land pixel counts as tree cover, below it as grass, 0 as bare sand.",
+ "islands": [
+  {"name": "Lakshadweep", "lon": [71.5, 74.0], "lat": [8.0, 12.6], "tree_exg": [0.08, 0.05], "tree_bright": [0.40, 0.08], "tree_min": 60}
+ ]
+}

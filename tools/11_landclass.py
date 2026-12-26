@@ -23,6 +23,7 @@ from PIL import Image, ImageDraw
 
 from building import tags as BT
 import common as c
+import coral_islands as CI
 import raw_heights
 import regions as R
 import water_polys as WP
@@ -148,7 +149,8 @@ def classify_corridor(job):
     for pts, rwy in lines:
         d.line(tp(pts), fill=1, width=max(1, round((60 if rwy else 25) / px)))
     m = np.asarray(canvas)
-    out = np.round(density(rgb) * 200).astype(np.uint8)
+    isle = CI.for_tile(level, tx, ty)  # a coral island: its own tree thresholds
+    out = np.round((density(rgb) if isle is None else CI.density(rgb, isle)) * 200).astype(np.uint8)
     out[m == 1] = 0
     out[(m == 2) | sea] = 255
     (OUT / str(level) / f"{tx}_{ty}.r8.gz").write_bytes(gzip.compress(out.tobytes(), 6))

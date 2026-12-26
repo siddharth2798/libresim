@@ -13,6 +13,18 @@ func _mix(n: float, g: float, wc: int) -> Array:
 	return counts
 
 
+## Lakshadweep is coconut palms nearly everywhere; at the same latitude the Kerala coast keeps its mixed groves.
+func test_coral_islands_are_coconut_palms() -> String:
+	var share := []
+	for e in [-133000.0, 300000.0]:  # Agatti; the Kerala coast
+		var palms := 0
+		for j in 50:
+			for i in 50:
+				palms += int(TreeSpecies.of(int(e / 10.0) + i, j, -873000.0, 2.0, TreeSpecies.WC_TREE) == TreeSpecies.PALM)
+		share.append(palms / 2500.0)
+	return "" if share[0] > 0.85 and share[1] < 0.8 else "palms at Agatti and in Kerala: %s" % [share]
+
+
 func test_species_follow_land_cover_and_region() -> String:
 	var konkan_village := _mix(-250000.0, 15.0, TreeSpecies.WC_BUILT)
 	var ghat_forest := _mix(-100000.0, 700.0, TreeSpecies.WC_TREE)

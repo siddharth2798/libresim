@@ -30,6 +30,7 @@ import numpy as np
 from osgeo import gdal
 
 import common as c
+import coral_islands as CI
 import made_from as MF
 import regions as R
 
@@ -161,10 +162,17 @@ def make_tile(job):
                    resampleAlg="near" if px < 10.5 else "mode", srcNodata=0, dstNodata=0)
     raw = ds.GetRasterBand(1).ReadAsArray()
     out = LUT[raw]
+    if (isle := CI.for_tile(level, tx, ty)) is not None:  # the source has open sea where a coral island is
+        lc = np.frombuffer(gzip.decompress(lc_path(level, tx, ty).read_bytes()), np.uint8).reshape(N, N)
+        out = CI.fill(out, lc, isle)
     tmp = dst.with_name(dst.name + ".part")
     tmp.write_bytes(gzip.compress(out.tobytes(), 6))
     os.replace(tmp, dst)
     return level, tx, ty, np.bincount(out.ravel(), minlength=12)
+
+
+def lc_path(level, tx, ty):
+    return LC / str(level) / f"{tx}_{ty}.r8.gz"
 
 
 def path_of(key):
@@ -213,9 +221,11 @@ def main():
     made = MF.Made("19_worldcover", __file__, args.force)
     now = MF.fingerprint(MF.files(sorted([*(RAW / "coarse").glob("*.tif"), *(RAW / "cells").glob("*.tif")])))
     keys = [f"{t[0]}:{t[1]}_{t[2]}" for t in tiles]
+    # an island's tile is also made from our land-class mask
+    nows = [now if CI.for_tile(*t) is None else MF.fingerprint(now, lc_path(*t).read_bytes()) for t in tiles]
     with ProcessPoolExecutor(args.workers) as ex:
-        res = list(ex.map(make_tile, [(*t, MF.unchanged(made.before(k), now, path_of(k))) for t, k in zip(tiles, keys)], chunksize=4))
-    made.done({k: (now, True) for k in keys}, every=True, path_of=path_of)
+        res = list(ex.map(make_tile, [(*t, MF.unchanged(made.before(k), w, path_of(k))) for t, k, w in zip(tiles, keys, nows)], chunksize=4))
+    made.done({k: (w, True) for k, w in zip(keys, nows)}, every=True, path_of=path_of)
     groups = {f"{r.id} L{r.img_level}": {(r.img_level, *t) for t in c.region_tiles(r.id, r.img_level)}
               for r in c.REGISTRY.regions}  # each region at its first imagery level
     groups["outer L3"] = {t for t in tiles if t[0] == 3}

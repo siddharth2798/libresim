@@ -62,11 +62,11 @@ IN[09]="tools/09_runways.py tools/flatten.py tools/ref/aerodromes_aip.json";  DE
 OUT[10]="data/processed/buildings data/processed/obstacles.json"
 IN[10]="tools/10_buildings.py tools/building/*.py tools/ref/building_styles.json tools/ref/landmarks_reference.json tools/ref/building_classes.json tools/ref/obstacles_aip.json tools/terminal/ref.py tools/ref/terminals_reference.json data/raw/imagery/s2.tif";  DEP[10]="02 04 09 13 16 17 19"  # 09: runways.json caps generated heights under the runway surfaces; 13: airport_ops.json
 OUT[11]="data/processed/terrain/lc/0"
-IN[11]="tools/11_landclass.py tools/building/tags.py tools/water_polys.py tools/raw_heights.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
+IN[11]="tools/11_landclass.py tools/coral_islands.py tools/ref/coral_islands.json tools/building/tags.py tools/water_polys.py tools/raw_heights.py data/raw/imagery/s2.tif";  DEP[11]="02 03 04"
 OUT[12]="data/processed/terrain/h/6 data/processed/terrain/img/6 data/processed/terrain/lc/6"
 IN[12]="tools/12_outer.py tools/bc1.py data/raw/imagery/s2_outer.tif";  DEP[12]="02 03 11"
 OUT[19]="data/processed/terrain/wc/0"
-IN[19]="tools/19_worldcover.py";  DEP[19]="11 12"
+IN[19]="tools/19_worldcover.py tools/coral_islands.py tools/ref/coral_islands.json";  DEP[19]="11 12"
 OUT[20]="data/processed/terrain/ro/0"
 IN[20]="tools/20_roads_rivers.py tools/road_raster.py tools/ways_extract.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf data/raw/leh/leh.osm.pbf";  DEP[20]="04 11 17"
 OUT[21]="data/processed/terrain/sd/0"
