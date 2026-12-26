@@ -2,11 +2,11 @@
 <component type="desktop-application">
   <id>org.freesim.FreeSim</id>
   <name>libresim</name>
-  <summary>Cessna 172 flight simulator over Mumbai and Pune</summary>
+  <summary>An open-source flight simulator</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-2.0-or-later</project_license>
   <description>
-    <p>An offline, realistic Cessna 172 flight simulator for the Mumbai–Pune region with satellite
+    <p>An offline, realistic flight simulator with satellite
     terrain, 3D OpenStreetMap buildings, a JSBSim-derived flight model checked against the POH,
     real recorded sounds, systems, failures, weather and a damage model.</p>
   </description>

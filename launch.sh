@@ -36,7 +36,7 @@ install_menu_entry() {
 Type=Application
 Name=libresim
 GenericName=Flight Simulator
-Comment=Open-source Cessna 172 flight simulator, Mumbai to Kochi
+Comment=An open-source flight simulator
 Exec="$ROOT/launch.sh"
 Icon=$ROOT/game/branding/icon.png
 Terminal=false

@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=libresim
-Comment=Cessna 172 flight simulator — Mumbai to Pune
+Comment=An open-source flight simulator
 Exec=libresim.sh
 Icon=libresim
 Categories=Game;Simulation;

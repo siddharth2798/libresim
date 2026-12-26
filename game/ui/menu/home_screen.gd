@@ -16,7 +16,7 @@ const Word := preload("res://ui/menu/menu_word.gd")
 const Continue := preload("res://ui/menu/home_continue.gd")
 ## [id, title, line beside it when there is no progress to show]
 const MODES := [
-	["flight", "Free flight", "Anywhere from Mumbai to Kochi"],
+	["flight", "Free flight", "Pick an airport, an aircraft and the weather"],
 	["training", "Training", "Guided lessons, one step at a time"],
 	["challenges", "Challenges", "Hard landings, scored out of 1,000"],
 ]

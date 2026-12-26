@@ -1,5 +1,5 @@
 extends HBoxContainer
-## The start screen's top bar, on every page (UI plan C, 4.1): the small logo, the name and the region on the left;
+## The start screen's top bar, on every page (UI plan C, 4.1): the small logo and the name on the left;
 ## Handbook, Credits and Quit as quiet text links on the right. Quit asks for a second press: the first one turns the
 ## link into "Press again to quit" for QUIT_WINDOW_S seconds, the second emits quit_confirmed (start_screen.gd quits).
 
@@ -40,15 +40,6 @@ func _init() -> void:
 	title.add_theme_font_override("font", ScenicTheme.font("semibold"))
 	title.add_theme_font_size_override("font_size", 30)
 	brand.add_child(title)
-	var sub := Label.new()
-	sub.text = "Mumbai – Kochi · Western Ghats"
-	sub.add_theme_color_override("font_color", ScenicTheme.DIM)
-	sub.add_theme_font_size_override("font_size", 16)
-	sub.size_flags_vertical = SIZE_SHRINK_END
-	sub.size_flags_horizontal = SIZE_EXPAND_FILL
-	sub.clip_text = true  # a narrow window shortens the line (ellipsis) before it pushes Handbook / Credits / Quit away
-	sub.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	brand.add_child(sub)
 	var gap := Control.new()  # keeps the links right when the brand is hidden
 	gap.size_flags_horizontal = SIZE_EXPAND_FILL
 	gap.size_flags_stretch_ratio = 0.01
