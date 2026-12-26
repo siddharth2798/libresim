@@ -21,7 +21,7 @@ Next in short: release 0.5.0, ATC A3 (recorded voices), the beginner plan (docs/
 
 Standing reqs: PLAN.md §8b.
 
-Tests: when a change affects behaviour, add or update a test that fails on the old behaviour and passes on the new one. Before every commit, run the full suite on the tree being committed: `tools/test_all.sh` (parallel, sized to the machine; `TEST_JOBS=N` forces N workers; details in docs/USAGE.md "Automated tests"). The single process `~/.local/bin/godot --headless --audio-driver Dummy --path game res://tests/run_tests.tscn` is the reference run and also works. A new failure blocks the commit. A known unrelated failure may remain only when it is already recorded.
+Tests: when a change affects behaviour, add or update a test that fails on the old behaviour and passes on the new one. Before every commit, run the full suite on the tree being committed: `tools/test_all.sh` (parallel, sized to the machine; `TEST_JOBS=N` forces N workers; details in docs/USAGE.md "Automated tests"). The single process `~/.local/bin/godot --headless --audio-driver Dummy --path game res://tests/run_tests.tscn` is the reference run and also works. If the changes are just text files (documents such as `.md`, not code, scripts, shaders, scenes or data like `.json`), don't run the full suite. A new failure blocks the commit. A known unrelated failure may remain only when it is already recorded.
 CI: `.github/workflows/tests.yml` (manual trigger) runs the Python tool tests and the suite on Linux with `TEST_SKIP_DATA=1`, which leaves out the tests that need `data/` (it is gitignored); they are listed in `game/tests/needs_data.gd`, and a new test that needs data must be added there or CI fails. A local full `tools/test_all.sh` stays the gate before a commit (docs/USAGE.md "Automated tests").
 Godot 4.7.2 at ~/.local/bin/godot (not on PATH). After pulling commits that add `class_name` scripts, re-run `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` or the suite floods with parse errors (stale `game/.godot` class cache). Python: tools/.venv. Keep docs/USAGE.md updated each milestone.
 
@@ -88,7 +88,7 @@ Code and repository
 35. Files under 300 lines, one job each; split helpers early.
 36. Find code with `grep -i "<word>" .cache/code_map.md` (refreshed by the git hooks) before exploring; `graphify query` for tools and docs; never read `data/` into context.
 37. Plain shell commands (see above).
-38. Commit hygiene: fetch before pushing (others push to main); run the full suite on the tree being committed; never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
+38. Commit hygiene: fetch before pushing (others push to main); run the full suite on the tree being committed (not when the changes are just text files); never commit screenshots, caches or generated data; revert unrelated edits that tool installers make to tracked files (graphify touched `.gitattributes`).
 39. Update `docs/USAGE.md` and the player handbook `docs/site/index.html` with every change.
 
 Working with agents
