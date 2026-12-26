@@ -203,3 +203,23 @@ func test_card_sits_beside_the_light_and_inside_every_window() -> String:
 	if Rect2(WelcomeTour.beside(low, list, Vector2(WelcomeTour.FLAT_W, 191)), Vector2(WelcomeTour.FLAT_W, 191)).intersects(list):
 		return "the flat card leaves the lesson in view"
 	return ""
+
+
+## The scenery grows region by region, so the start screen names no stretch of it ("Mumbai to Kochi", until December 2026).
+func test_the_start_screen_names_no_region() -> String:
+	var said: Array[String] = []
+	for m in preload("res://ui/menu/home_screen.gd").MODES:
+		said.append(m[2])
+	for st in WelcomeTour.STEPS:
+		said.append(st[3])
+	for role in WelcomeTour.FLOWN:
+		said.append(WelcomeTour.FLOWN[role][1])
+	var bar: Control = preload("res://ui/menu/start_top_bar.gd").new()
+	for l in bar.brand.find_children("*", "Label", true, false):
+		said.append(l.text)
+	bar.free()
+	for t in said:
+		for place in ["Mumbai", "Kochi", "Western Ghats"]:
+			if place in t:
+				return "the start screen still names %s: %s" % [place, t]
+	return ""

@@ -1,7 +1,7 @@
 # libresim plan
 
 ## Goal
-A realistic, lightweight desktop flight simulator in the style of MSFS and Real Flight Simulator, for India's west coast from Mumbai and Pune to Kochi, plus Leh in Ladakh.
+A realistic, lightweight desktop flight simulator in the style of MSFS and Real Flight Simulator, for India, built region by region (docs/WORLD-PLAN.md).
 
 - Free tools only. Runs locally and offline. Three exceptions, all asked first: the scenery regions of a packaged game (`docs/USAGE.md` "Scenery in a package"; they can also be brought as files), live weather (`docs/LIVE-WEATHER-PLAN.md`) and the look for new versions (`docs/USAGE.md` "Updates").
 - Light: integrated GPU and keyboard first; dedicated GPU and joystick next.

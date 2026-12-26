@@ -1,16 +1,17 @@
 """Text helpers for the libresim logo: font loading, glyph layout and text converted to SVG outlines.
 
-The wordmark and the runway designator use Fira Sans (SIL OFL 1.1; the OTFs in
-/usr/share/fonts/opentype/fira are used), converted to outlines, so the SVGs need no fonts and none is shipped.
+The wordmark and the runway designator use Fira Sans (SIL OFL 1.1; the game's own
+copies in game/ui/fonts are used), converted to outlines, so the SVGs need no fonts.
 """
 from functools import lru_cache
+from pathlib import Path
 
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
-FIRA = "/usr/share/fonts/opentype/fira/FiraSans-{}.otf"
+FIRA = str(Path(__file__).resolve().parents[2] / "game" / "ui" / "fonts" / "FiraSans-{}.ttf")
 
 FAMILIES = {"fira": FIRA}
 

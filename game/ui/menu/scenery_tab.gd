@@ -23,7 +23,7 @@ func _ready() -> void:
 	_line = MenuTheme.note("")
 	add_child(_line)
 	if not SceneryStore.managed():
-		_line.text = "The whole coast, Mumbai to Kerala, is installed."
+		_line.text = "All the scenery is installed."
 		return
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 18)

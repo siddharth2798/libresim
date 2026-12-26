@@ -11,7 +11,7 @@ signal ended(start_lesson: bool)
 
 ## [screen, role, title ({name} = the pilot), words, button]
 const STEPS := [
-	["home", "flight", "Welcome, {name}", "This is the start screen. Free flight is where you are headed: pick an airport, an aircraft and the weather, then go anywhere from Mumbai to Kochi.", "Next"],
+	["home", "flight", "Welcome, {name}", "This is the start screen. Free flight is where you are headed: pick an airport, an aircraft and the weather, then go where you like.", "Next"],
 	["home", "challenges", "Challenges", "Hard landings with a score. Leave these until you can land.", "Next"],
 	["home", "links", "Help is down here", "Controls shows what every key does and lets you change it. Options has sound, graphics and text size. The Handbook, at the top right, explains the rest.", "Next"],
 	["home", "training", "Start with Training", "Short lessons that begin with what each control does. Everything else will make more sense after them.", "Open Training"],
@@ -19,7 +19,7 @@ const STEPS := [
 ]
 ## The same steps for a pilot who has flown before (PilotFlown): role -> [title, words].
 const FLOWN := {
-	"flight": ["Welcome, {name}", "This is the start screen. In Free flight you pick an airport, an aircraft and the weather, then go anywhere from Mumbai to Kochi."],
+	"flight": ["Welcome, {name}", "This is the start screen. In Free flight you pick an airport, an aircraft and the weather, then go where you like."],
 	"challenges": ["Challenges", "Hard landings with a score, and a leaderboard for the pilots on this computer."],
 	"training": ["Training", "Short lessons. The first shows which key moves each control, which is worth a few minutes even if you have flown before."],
 	"lesson": ["Lesson 1: The controls", "The aircraft hangs still in the sky while you try each control and its keys. That is all there is to know for now. Enjoy the flight."],

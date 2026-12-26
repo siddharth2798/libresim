@@ -58,12 +58,12 @@ def splash(t):
     wf, tf = load(*WORD_FONT), load(*TAG_FONT)
     size = 300
     word = text_path(wf, WORD, 140, 640, 560, t["ink"], "middle", track=4.2)[0]
-    tag = text_path(tf, f"{TAGLINE}  ·  Mumbai – Kochi", 30, 640, 622, t["muted"], "middle", track=1.5)[0]
+    tag = text_path(tf, TAGLINE, 30, 640, 622, t["muted"], "middle", track=1.5)[0]
     return svg_doc(1280, 720, place(mark(t), 640 - size / 2, 92, size / 512) + word + tag, t["bg"])
 
 
 def render(svg_path, png_path, scale=1.0):
-    r = subprocess.run([str(GODOT), "--headless", "--path", str(ROOT / "game"), "-s", "res://branding/rasterize.gd", "--",
+    r = subprocess.run([str(GODOT), "--headless", "--audio-driver", "Dummy", "--path", str(ROOT / "game"), "-s", "res://branding/rasterize.gd", "--",
                         str(svg_path), str(png_path), str(scale)], capture_output=True, text=True, timeout=120)
     if not Path(png_path).exists():
         sys.exit(f"render failed: {svg_path}\n{r.stdout}\n{r.stderr}")
