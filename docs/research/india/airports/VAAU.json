@@ -1,0 +1,270 @@
+{
+ "icao": "VAAU",
+ "iata": "IXU",
+ "name": "Aurangabad Airport (Chikalthana; Chhatrapati Sambhajinagar)",
+ "city": "Chhatrapati Sambhajinagar",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express and IndiGo to Delhi, Mumbai, Navi Mumbai, Bengaluru, Hyderabad and Goa (Wikipedia, read 26 December 2026).",
+  "note": "Renaming to Chhatrapati Sambhajinagar Airport was ordered in December 2025 and then reported on hold. Runway extension land is being acquired."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long straight hall with a kerb canopy and a pier with bridges",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 17650,
+   "roof_form": "long vaulted metal roof with a curved gable end and small raised skylights",
+   "roof_colour_hex": "#c4c6c4",
+   "roof_colour": "light silver grey",
+   "roof_material": "corrugated metal",
+   "facade_colour_hex": "#d6d2c6",
+   "facade_colour": "off-white and stone beige",
+   "facade_material": "glass and painted panels, V-shaped steel struts",
+   "glass_hex": "#5e7a72",
+   "glass_share": 0.55,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": "continuous curved metal canopy on V struts",
+   "notable": [
+    "ribbed silver roof",
+    "blue rooflight boxes",
+    "greenish glazing airside",
+    "tall apron light masts"
+   ],
+   "model": {
+    "eaves_m": 8,
+    "roof_top_m": 13,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "judged by eye from 3 Commons photos; two-level glazed hall with a wave-shaped metal roof"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "opening year not found: foundation stone January 2007, building photographed complete in 2010"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "small glazed cab seen beyond the far end of the terminal in one photo",
+  "note": "Foundation for a new tower and fire station was laid with the terminal in 2007."
+ },
+ "field": {
+  "hangars": "",
+  "notable": "runway 9,300 ft, extension planned",
+  "surroundings": "inside the city: Chikalthana MIDC industry to the north and west, dense housing round Mukundwadi"
+ },
+ "look": {
+  "summary": "A large city of flat-roofed 2 to 5 storey concrete houses and blocks in cream, peach and grey, around an old walled core with dark stone gates and Mughal monuments. Industrial estates at Chikalthana and Waluj add big metal-roofed sheds.",
+  "fits_existing": null,
+  "fits_reason": "The pune card is closest but has too much clay tile, a 10% tower share and city brick colours; deccan is mostly pitched and dark. Marathwada and Khandesh towns are flat-roofed, pale painted or bare grey and brick, with sheet rather than tile where pitched.",
+  "proposed_id": "marathwada",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d9d0bc",
+    "what": "cream and off-white paint over plaster"
+   },
+   {
+    "share": 0.22,
+    "hex": "#99948a",
+    "what": "grey bare cement plaster or dark basalt stone"
+   },
+   {
+    "share": 0.18,
+    "hex": "#96735f",
+    "what": "unplastered brick and earth-brown walls"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d2a58c",
+    "what": "peach and pink paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a9bfc2",
+    "what": "pale blue and green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.85,
+   "pitched": {
+    "tile": 0.15,
+    "metal": 0.75,
+    "cement_sheet": 0.1
+   },
+   "forms": "flat slab or earth roofs on houses; single-slope corrugated sheet on stalls, sheds and poorer houses; an occasional old gabled roof",
+   "colours": [
+    {
+     "hex": "#aaa59a",
+     "what": "concrete or earth flat roof"
+    },
+    {
+     "hex": "#989ea1",
+     "what": "grey or rusting metal sheet"
+    },
+    {
+     "hex": "#8a4b36",
+     "what": "old clay tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "stone city gates, domes and minarets; rooftop water tanks"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "3-7",
+   "villages": "1-2"
+  },
+  "towers": "a few residential towers of up to about 21 storeys on the city edge (developer claim, unverified)",
+  "basis": "shares are estimates from 2 Commons monument photos of the city, village photos from Jalgaon district and 3 articles; no ordinary Aurangabad street photo was looked at"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building height rule for this town was found and read."
+ },
+ "landmarks": [
+  {
+   "name": "Bibi Ka Maqbara",
+   "lat": 19.9014,
+   "lon": 75.3202,
+   "height_m": null,
+   "what": "white domed tomb with four minarets in a walled garden",
+   "source": "https://www.openstreetmap.org/way/118729421"
+  },
+  {
+   "name": "Daulatabad Fort",
+   "lat": 19.9426,
+   "lon": 75.2129,
+   "height_m": null,
+   "what": "steep conical hill fort with a tall tower, about 22 km west-northwest",
+   "source": "https://www.openstreetmap.org/way/1246827867"
+  },
+  {
+   "name": "Salim Ali Lake",
+   "lat": 19.899,
+   "lon": 75.3411,
+   "height_m": null,
+   "what": "small city lake",
+   "source": "https://www.openstreetmap.org/way/317146450"
+  },
+  {
+   "name": "Aurangabad Caves hill",
+   "lat": 19.9172,
+   "lon": 75.312,
+   "height_m": null,
+   "what": "basalt ridge north of the city",
+   "source": "https://www.openstreetmap.org/node/1350351865"
+  },
+  {
+   "name": "Chhatrapati Sambhajinagar railway station",
+   "lat": 19.8598,
+   "lon": 75.3114,
+   "height_m": null,
+   "what": "rail yard south of the old city",
+   "source": "https://www.openstreetmap.org/node/3306484869"
+  }
+ ],
+ "ground": {
+  "land": "dry brown plateau, cotton and grain fields, green in the monsoon",
+  "trees": "thin to moderate, denser in the cantonment and gardens",
+  "water": "small lakes; Jayakwadi reservoir far to the south"
+ },
+ "flying": {
+  "terrain": "about 580 m, with flat-topped basalt ranges north of the city rising a few hundred metres",
+  "known_for": "Ajanta and Ellora tourism gateway; hot dry summers",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Aurangabad_Airport",
+   "title": "Wikipedia: Aurangabad Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Aurangabad_Airport_New_Terminal_Building.jpg",
+   "title": "Commons photo: Aurangabad Airport New Terminal Building.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Aurangabad_Airport_Air_side_view..JPG",
+   "title": "Commons photo: Aurangabad Airport Air side view..JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.lokmattimes.com/aurangabad/runway-expansion-at-airport-to-start-soon",
+   "title": "Lokmat Times: runway expansion",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Delhi_Gate%2C_Aurangabad_City_alias_Chhatrapati_Sambhajinagar%2C_Maharashtra_01.jpg",
+   "title": "Commons photo: Delhi Gate, Aurangabad City alias Chhatrapati Sambhajinagar, Maharashtra 01.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://manjeetpridegroup.blogspot.com/2026/02/tallest-residential-towers-in.html",
+   "title": "Developer post: tall towers in Sambhajinagar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://bulletin.nzsee.org.nz/article/view/463/442",
+   "title": "NZSEE Bulletin: housing after the Latur earthquake",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal opening year",
+  "roof and eaves heights",
+  "tower height",
+  "ordinary street photos of the city",
+  "published building height limit"
+ ]
+}

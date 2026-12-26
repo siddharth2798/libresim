@@ -1,0 +1,294 @@
+{
+ "icao": "VAOZ",
+ "iata": "ISK",
+ "name": "Nashik Airport (Ozar)",
+ "city": "Nashik",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "HAL",
+  "airlines_note": "IndiGo daily to Delhi, Bengaluru, Hyderabad and Ahmedabad under the winter schedule from 25 October 2026 (Free Press Journal).",
+  "note": "HAL aircraft plant and an Air Force repair depot share the runway."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal (2014)",
+   "status": "operational",
+   "opened": 2014,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long hall under one wide arched roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 8267,
+   "roof_form": "single shallow arch from end to end, deep overhang over the kerb",
+   "roof_colour_hex": "#8d9093",
+   "roof_colour": "mid grey",
+   "roof_material": "metal panels on exposed steel trusses",
+   "facade_colour_hex": "#3f4a50",
+   "facade_colour": "dark glass",
+   "facade_material": "glass curtain wall behind round white columns",
+   "glass_hex": "#44525a",
+   "glass_share": 0.8,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "the roof overhang itself",
+   "notable": [
+    "arched grey roof like a bow",
+    "row of tall white round columns",
+    "lawn in front"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 14,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "crest and eaves judged by eye from 3 Commons photos of 2014; no published height"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "opened": "high"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 18250,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 6,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "target 31 March 2027, before the 2027 Simhastha Kumbh",
+    "38% of the main structure built by 24 November 2026"
+   ],
+   "model": {
+    "eaves_m": 10,
+    "roof_top_m": 16,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "size class of an 18,000 m2 terminal; no design image found"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "17,800 m2 in the approval reports, 18,250 m2 in later ones"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "HAL runs the airfield; no tower photo found."
+ },
+ "field": {
+  "hangars": "HAL factory sheds and hangars along the runway",
+  "notable": "HAL plant and IAF repair depot; a second, parallel runway was announced in 2025",
+  "surroundings": "Ozar town, the HAL plant and township, a large fenced grassland, then vineyards, sugarcane and onion fields"
+ },
+ "look": {
+  "summary": "Nashik city is dense 3 to 6 storey cream, white and pastel blocks with flat roofs, with older tiled and timber wadas and temple spires along the Godavari. Ozar and the villages are low flat-roofed houses among farms.",
+  "fits_existing": "pune",
+  "fits_reason": "The pune card was made for exactly this: cream, white and brick-toned blocks with flat concrete roofs and few pitched roofs. It fits; its tile-heavy pitched share is a little high for the villages out here, and its 10% tower share only suits the city.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d8cbb0",
+    "what": "cream or pale yellow painted plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#dddbd4",
+    "what": "white to off-white paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a9a59c",
+    "what": "grey bare plaster, concrete or dark stone"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a8775f",
+    "what": "exposed brick and red-brown paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d3a796",
+    "what": "pink and peach paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.45,
+    "cement_sheet": 0.1
+   },
+   "forms": "mostly flat concrete; gabled tile on old river-side and temple-town buildings, single-slope or gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b0aca2",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#9c4a35",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9aa0a3",
+     "what": "corrugated metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.15,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "many temple spires by the river; balconies on apartment blocks; rooftop water tanks"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-7",
+   "villages": "1-2"
+  },
+  "towers": "new apartment blocks in Nashik city; none seen as tall towers in the photos looked at",
+  "basis": "shares are estimates from 3 Commons photos of Nashik's river front (none of Ozar streets) and 2 articles"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building height rule for this town was found and read."
+ },
+ "landmarks": [
+  {
+   "name": "Ramkund and Panchavati, Godavari river front",
+   "lat": 20.0073,
+   "lon": 73.7925,
+   "height_m": null,
+   "what": "stepped river banks, temple spires and dense old town",
+   "source": "https://www.openstreetmap.org/node/4115262090"
+  },
+  {
+   "name": "Ramshej Fort",
+   "lat": 20.1137,
+   "lon": 73.7671,
+   "height_m": null,
+   "what": "isolated flat-topped basalt hill with a fort",
+   "source": "https://www.openstreetmap.org/node/9893202946"
+  }
+ ],
+ "ground": {
+  "land": "grape vineyards, sugarcane, onions; open dry grass on the airfield, green in the monsoon",
+  "trees": "scattered field and roadside trees, denser in town",
+  "water": "Godavari through Nashik"
+ },
+ "flying": {
+  "terrain": "plateau near 600 m with basalt hills and forts to the west and north",
+  "known_for": "heavy monsoon rain and river floods; fighter and transport test flying by HAL",
+  "restrictions": "military airfield"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Nashik_Airport",
+   "title": "Wikipedia: Nashik Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.punekarnews.in/new-terminal-six-boarding-bridges-how-nashik-airport-is-preparing-for-simhastha-mahakumbh-2027/",
+   "title": "Pune Karnataka News: new Nashik terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.freepressjournal.in/pune/nashik-daily-flights-to-four-cities-under-winter-schedule-more-routes-planned-ahead-of-kumbh",
+   "title": "Free Press Journal: winter schedule",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ozar_Airport%2C_Nashik.jpg",
+   "title": "Commons photo: Ozar Airport, Nashik.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Nashik_Rains_Godavari_Floods_Ramkund_Panchavati_24_July_2026_Images_1.jpg",
+   "title": "Commons photo: Nashik Rains Godavari Floods Ramkund Panchavati 24 July 2026 Images 1.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Panchavati%2C_Nashik.jpg",
+   "title": "Commons photo: Panchavati, Nashik.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://propnewstime.com/latestnewsstories/MjgxNDU=/nashik-sees-sharp-rise-in-redevelopment-with-over-16-000-ageing-properties-rebuilt-in-seven-years",
+   "title": "Nashik redevelopment of old houses",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Ozar,_Nashik_District",
+   "title": "Wikipedia: Ozar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "field",
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "control tower height and appearance",
+  "published heights of either terminal",
+  "design of the new terminal",
+  "photos of Ozar village streets",
+  "published building height limit"
+ ]
+}

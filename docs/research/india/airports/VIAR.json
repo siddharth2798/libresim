@@ -1,0 +1,282 @@
+{
+ "icao": "VIAR",
+ "iata": "ATQ",
+ "name": "Sri Guru Ram Das Ji International Airport",
+ "city": "Amritsar",
+ "state": "Punjab",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "Wikipedia, read 2026-12-26: Air India, Air India Express, IndiGo (base), SpiceJet, AirAsia, Malaysia, Qatar, Scoot, Thai Lion Air",
+  "note": "Hosts an Air Force forward base support unit."
+ },
+ "terminals": [
+  {
+   "name": "Integrated Terminal",
+   "status": "operational",
+   "opened": 2009,
+   "expanded": "about 10,000 m2 expansion and reconfiguration reported under way in November 2024",
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "one long vaulted hall parallel to the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 40000,
+   "roof_form": "long low barrel vault with rows of rooflights, deep curved overhang landside",
+   "roof_colour_hex": "#a8a9a8",
+   "roof_colour": "light grey, darker stripes",
+   "roof_material": "metal sheet (from photo)",
+   "facade_colour_hex": "#5f7a78",
+   "facade_colour": "greenish glass on steel",
+   "facade_material": "glass wall on exposed steel trusses",
+   "glass_hex": "#7fa39c",
+   "glass_share": 0.75,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": "the main roof overhangs the kerb",
+   "notable": [
+    "replaced a 12,770 m2 building"
+   ],
+   "model": {
+    "eaves_m": 11,
+    "roof_top_m": 17,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate from one aerial and one night kerb photo"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "some sources date the new terminal later than 2009"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "slim whitish tower with a wider cab, just past one end of the terminal (seen small in one aerial photo)",
+  "note": "A new tower was part of works completed 2006."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "Air Force unit on the field",
+  "surroundings": "flat farmland with scattered buildings and villages (Raja Sansi), city to the south-east"
+ },
+ "look": {
+  "summary": "Flat reinforced-concrete roofs with parapets, a stair-head room (mumty) and water tanks, on brick houses that are either painted or plastered in white, cream and pastels or left as red brick. Villages are low walled courtyard houses in exposed brick among wheat and paddy; towns are dense 2-3 storey rows with shops below.",
+  "fits_existing": null,
+  "fits_reason": "Pune is the nearest (flat roofs, cream and brick) but it describes blocks of flats with some tiled pitched roofs; Punjab is attached low houses with parapets, roof rooms, tanks and much exposed red brick, with almost no tile. Deccan and Konkan have pitched or dark-stone roofs.",
+  "proposed_id": "punjab",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#a65f45",
+    "what": "exposed red-brown brick"
+   },
+   {
+    "share": 0.25,
+    "hex": "#dcd8cd",
+    "what": "white or off-white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dcc9a4",
+    "what": "cream or beige plaster"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9e9a92",
+    "what": "bare or weathered grey cement plaster"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c9928a",
+    "what": "pink, peach or pale blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.95,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.75,
+    "cement_sheet": 0.2
+   },
+   "forms": "single slope or shallow gabled sheds (godowns, cattle sheds, some roof-top shelters); domes on gurdwaras",
+   "colours": [
+    {
+     "hex": "#98958c",
+     "what": "grey concrete or screed roof"
+    },
+    {
+     "hex": "#a8705a",
+     "what": "brick-tile terrace finish"
+    },
+    {
+     "hex": "#4f79a6",
+     "what": "blue sheet shed"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.5,
+   "stilts": false,
+   "parapet_line": "parapet about 1 m, often pierced or with a railing, colour as the wall",
+   "window": "normal",
+   "other": "mumty, black or white water tanks (some sculpted ones in Doaba), chajja sunshades, high compound walls with gates, arched front verandahs on some village houses"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none in villages and small towns; a few residential towers on the edges of Jalandhar (66 Feet Road) and larger cities",
+  "basis": "shares are estimates from 3 city photos and 2 airport photos looked at, plus Tribune articles on Punjab houses and Amritsar bylaws"
+ },
+ "height_limit": {
+  "m": 13,
+  "class": "residential",
+  "source": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+  "note": "Punjab unified building bylaws as reported 18 Dec 2025: old and existing urban areas, stilt plus three, height raised from 11 m to 13 m. New licensed colonies get stilt plus four (no metre figure reported). Read from a newspaper, not the gazette; says nothing about villages."
+ },
+ "landmarks": [
+  {
+   "name": "Golden Temple (Harmandir Sahib)",
+   "lat": 31.62,
+   "lon": 74.8764,
+   "height_m": null,
+   "what": "gilded shrine in a square pool ringed by white buildings in the dense walled city",
+   "source": "https://en.wikipedia.org/wiki/Golden_Temple"
+  },
+  {
+   "name": "Gobindgarh Fort",
+   "lat": 31.6271,
+   "lon": 74.8604,
+   "height_m": null,
+   "what": "round-bastioned brick fort just west of the walled city",
+   "source": "https://www.openstreetmap.org/search?query=Gobindgarh%20Fort%20Amritsar"
+  },
+  {
+   "name": "Khalsa College",
+   "lat": 31.6349,
+   "lon": 74.8351,
+   "height_m": null,
+   "what": "large red-brick Indo-Saracenic building with domes in open grounds by GT Road",
+   "source": "https://en.wikipedia.org/wiki/Khalsa_College,_Amritsar"
+  },
+  {
+   "name": "Durgiana Temple",
+   "lat": 31.64,
+   "lon": 74.86,
+   "height_m": null,
+   "what": "gilded temple in a tank",
+   "source": "https://en.wikipedia.org/wiki/Durgiana_Temple"
+  }
+ ],
+ "ground": {
+  "land": "irrigated plain, almost wholly farmed: wheat green Nov-Mar and gold in April, paddy Jun-Oct; grey-brown loam",
+  "trees": "scattered along field edges and roads (poplar, eucalyptus, kikar, shisham), clumps round villages",
+  "water": "canals and distributaries; no large river near the field"
+ },
+ "flying": {
+  "terrain": "flat plain, no hills",
+  "known_for": "dense winter fog and smog (Dec-Jan), dust haze before the monsoon; CAT III ILS",
+  "restrictions": "close to the Pakistan border"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Sri_Guru_Ram_Das_Ji_International_Airport",
+   "title": "Amritsar airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://aera.gov.in/uploads/stack_holder/17363364402916.pdf",
+   "title": "AERA consultation material on Amritsar airport (seen in search results)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://rsdebate.nic.in/bitstream/123456789/754097/1/PQ_266_27112024_U20_p75_p75.pdf",
+   "title": "Rajya Sabha answer, November 2024, terminal expansion",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Bird's_Eye_View_of_Amritsar_Airport_taken_from_an_aircraft_taking_off.jpg",
+   "title": "Commons photo: Bird's Eye View of Amritsar Airport taken from an aircraft taking off.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Sri_Guru_Ram_Dass_Jee_International_Airport,_Amritsar.jpg",
+   "title": "Commons photo: Sri Guru Ram Dass Jee International Airport, Amritsar.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:DJI_0017_---2.jpg",
+   "title": "Commons photo: DJI 0017 ---2.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Dharam_Singh_Market,_Amritsar.jpg",
+   "title": "Commons photo: Dharam Singh Market, Amritsar.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Amritsar_view-2.jpg",
+   "title": "Commons photo: Amritsar view-2.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/amritsar/one-time-settlement-low-budget-hotels-homestays-resent-new-regularisation-policy-352767",
+   "title": "Tribune: Amritsar building bylaws",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.tribuneindia.com/news/punjab/punjab-notifies-unified-building-bylaws-stilt-plus-four-floors-allowed-in-all-new-residential-areas/",
+   "title": "Tribune: Punjab unified building bylaws",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal dimensions and roof height",
+  "control tower height",
+  "whether the 10,000 m2 expansion is finished",
+  "an older Amritsar bylaw cap of 50 ft was mentioned by the Tribune but its current force is unknown",
+  "Punjab height figure comes from a newspaper report of the 2025 bylaws, not the gazette text"
+ ]
+}

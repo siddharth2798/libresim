@@ -34,7 +34,7 @@ func test_livery_preset_round_trip_and_reset() -> String:
 			page.load_preset(PRESET)
 			if Livery.entry(Session.setup.livery, "c172").get("colors", {}).get("body", "") != "#c8101a":
 				err = "loading the preset did not restore the colour: %s" % [Session.setup.livery]
-	page.queue_free()
+	page.free()
 	Session.setup = keep
 	return err
 
@@ -145,7 +145,7 @@ func test_livery_swatches_stay_square_and_scroll() -> String:
 			if chip.size_flags_horizontal & Control.SIZE_EXPAND or chip.size_flags_vertical & Control.SIZE_EXPAND:
 				err = "a swatch stretches"
 				break
-	page.queue_free()
+	page.free()
 	Session.setup = keep
 	return err
 
@@ -167,7 +167,7 @@ func test_livery_mirror_is_not_a_filled_bar() -> String:
 		var sb := cb.get_theme_stylebox("pressed")
 		if not cb.has_theme_stylebox_override("pressed") or (sb is StyleBoxFlat and (sb as StyleBoxFlat).draw_center):
 			err = "the mirror toggle still uses the filled button style"
-	page.queue_free()
+	page.free()
 	Session.setup = keep
 	return err
 

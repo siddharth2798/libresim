@@ -1,0 +1,278 @@
+{
+ "icao": "VERC",
+ "iata": "IXR",
+ "name": "Birsa Munda Airport",
+ "city": "Ranchi",
+ "state": "Jharkhand",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Per Wikipedia as read on 2026-12-26: IndiGo and Air India Express to about a dozen Indian cities",
+  "note": "A reconfiguration and expansion of the terminal is planned (May 2026), no schedule."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "curved front under one sweeping roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 19600,
+   "roof_form": "curved overhanging wing roof on steel trusses and Y columns",
+   "roof_colour_hex": "#c9cbcc",
+   "roof_colour": "white to silver grey",
+   "roof_material": "metal panels",
+   "facade_colour_hex": "#e6e6e2",
+   "facade_colour": "white walls with green glass",
+   "facade_material": "glass curtain wall and painted panels",
+   "glass_hex": "#3f7f76",
+   "glass_share": 0.5,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": "cantilevered roof over the kerb",
+   "notable": [
+    "green glass",
+    "Birsa Munda statue"
+   ],
+   "model": {
+    "eaves_m": 14.0,
+    "roof_top_m": 18.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate: airside photo: roof crest about three floors above the apron"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "low"
+   },
+   "conflicts": [
+    "bridges reported as two added, or four"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 35.45,
+  "look": "white shaft with a small glazed polygonal cab (the tower in an older photo may be its predecessor)",
+  "note": "height from Wikipedia"
+ },
+ "field": {
+  "hangars": "state government hangar, to be enlarged",
+  "notable": "helipad; land for expansion transferred in 2022",
+  "surroundings": "the city (Hinoo, Doranda) to the north, rail line, paddy fields and new housing elsewhere"
+ },
+ "look": {
+  "summary": "A spread-out plateau city of white, cream and pink flat-roofed houses of two to five storeys among many trees, with a growing number of apartment towers. Outlying villages have mud or brick houses with pitched clay-tile and sheet roofs.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but lacks the bare red brick and the pink, ochre and turquoise paint of Bihar and Jharkhand towns, and its tower share is too high. Ranchi adds more towers but builds in the same brick, concrete and paint; a separate Chotanagpur card is not worth it.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#ddd4c0",
+    "what": "cream and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.17,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#7fb5ac",
+    "what": "pale turquoise, green and blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.2,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and single-slope sheds",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low solid or pierced parapet, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, black water tanks, chajjas, balconies over shop fronts, brick compound walls, tin awnings"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-8",
+   "villages": "1"
+  },
+  "towers": "scattered apartment and office towers of about 10 to 18 storeys north and west of the centre",
+  "basis": "shares are estimates from 6 Commons photos (two city panoramas, one from the air, streets) and articles on Chotanagpur village houses"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "residential",
+  "source": null,
+  "note": "An ArchDaily project note says an earlier cap of about 15 m was relaxed to about 50 m; no bye-law text read."
+ },
+ "landmarks": [
+  {
+   "name": "Jagannath Temple",
+   "lat": 23.3169,
+   "lon": 85.2818,
+   "height_m": null,
+   "what": "temple on a small wooded hill south-west of the airport",
+   "source": "https://www.openstreetmap.org/way/287495400"
+  },
+  {
+   "name": "JSCA International Stadium",
+   "lat": 23.3105,
+   "lon": 85.2749,
+   "height_m": null,
+   "what": "cricket stadium bowl with floodlight masts",
+   "source": "https://www.openstreetmap.org/way/517618327"
+  },
+  {
+   "name": "Jharkhand Vidhan Sabha",
+   "lat": 23.3183,
+   "lon": 85.3022,
+   "height_m": null,
+   "what": "new domed assembly building in open ground",
+   "source": "https://www.openstreetmap.org/node/6221885171"
+  },
+  {
+   "name": "Heavy Engineering Corporation",
+   "lat": 23.2942,
+   "lon": 85.2872,
+   "height_m": null,
+   "what": "very large old industrial sheds",
+   "source": "https://www.openstreetmap.org/way/91661220"
+  },
+  {
+   "name": "Tagore Hill",
+   "lat": 23.4014,
+   "lon": 85.338,
+   "height_m": null,
+   "what": "rocky knob with a pavilion north of the city",
+   "source": "https://www.openstreetmap.org/node/4613994091"
+  },
+  {
+   "name": "Kanke Dam",
+   "lat": 23.3974,
+   "lon": 85.3029,
+   "height_m": null,
+   "what": "reservoir below the city's rock garden",
+   "source": "https://www.openstreetmap.org/way/44561410"
+  }
+ ],
+ "ground": {
+  "land": "undulating plateau, red-brown soil, green paddy in the monsoon and dry stubble in winter",
+  "trees": "dense in cantonment and institutional areas; sal, mango, bamboo",
+  "water": "reservoirs (Kanke, Hatia) and city tanks"
+ },
+ "flying": {
+  "terrain": "plateau at about 646 m with isolated rocky hills",
+  "known_for": "winter fog cancellations",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Birsa_Munda_Airport",
+   "title": "Birsa Munda Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.deccanherald.com/india/jharkhand/flight-operations-affected-at-ranchi-airport-due-to-dense-fog-3347730",
+   "title": "Fog at Ranchi airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://agris.fao.org/search/en/records/65de55340f3e94b9e5cd961f",
+   "title": "Vernacular mud huts of Ranchi",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.archdaily.com/869095/ishatvam-9-sanjay-puri-architects/",
+   "title": "Ishatvam 9, Ranchi",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ranchi_-_Birsa_Munda_Airport_-_1.jpg",
+   "title": "Ranchi terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ranchi_city_from_6E-6325_DEL-IXR_7.jpg",
+   "title": "Ranchi from the air",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:View_of_Ranchi_City_from_Rock_Garden_01.jpg",
+   "title": "Ranchi from Rock Garden",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal dimensions and heights",
+  "current number of aerobridges",
+  "published height rule",
+  "few close photos of village houses"
+ ]
+}

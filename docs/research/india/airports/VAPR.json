@@ -1,0 +1,234 @@
+{
+ "icao": "VAPR",
+ "iata": "PBD",
+ "name": "Porbandar Airport",
+ "city": "Porbandar",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air listed to Keshod and Mumbai (June 2026); SpiceJet flew Mumbai from 2025 but stopped all flying on 3 December 2026. What operates now is not confirmed.",
+  "note": "Naval air enclave and Coast Guard air enclave on the field."
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2008)",
+   "status": "operational",
+   "opened": 2008,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "symmetrical: taller glazed centre, lower wing on each side",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 4000,
+   "roof_form": "thin flat overhanging slabs, stepped: wings, centre, tower cab",
+   "roof_colour_hex": "#e6e6e2",
+   "roof_colour": "white with a pale tiled edge",
+   "roof_material": null,
+   "facade_colour_hex": "#e4e4e0",
+   "facade_colour": "white columns and frames",
+   "facade_material": "curtain glazing",
+   "glass_hex": "#6f8c94",
+   "glass_share": 0.65,
+   "jet_bridges": 0,
+   "tower_attached": true,
+   "kerb_canopy": null,
+   "notable": [
+    "control tower sits on top of the central hall",
+    "planted forecourt on the apron side"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 10.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "judged from 1 photo: tall glazed hall with lower wings, tower cab on top to about 16 m (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "small white square cab with a window band and antennas on top of the terminal",
+  "note": ""
+ },
+ "field": {
+  "hangars": "naval and coast guard hangars",
+  "notable": "Dornier 228s, helicopters and UAVs based",
+  "surroundings": "town edge, salt works, wetland and creeks; the sea a few kilometres south-west; wind turbines inland"
+ },
+ "look": {
+  "summary": "Low town of white and cream flat-roofed houses, many of the local limestone, with temple domes; older lanes and villages have many clay-tile roofs.",
+  "fits_existing": null,
+  "fits_reason": "Nearest existing is pune, whose cream-and-brick flats with much brick red do not match. The proposed gujarat look (Surat: 93 % flat roofs, 20 % weathered grey, brick bands, tower belts, mostly sheet on the few pitched roofs) does not fit either: Census 2011 gives Saurashtra districts only 38 to 67 % flat roofs, mostly tile on the rest, and the towns are whiter with buff limestone. One look for all Saurashtra. Porbandar is whiter and more limestone than inland, but the same building tradition.",
+  "proposed_id": "kathiawar",
+  "walls": [
+   {
+    "share": 0.45,
+    "hex": "#e6e3da",
+    "what": "white paint and limewash"
+   },
+   {
+    "share": 0.25,
+    "hex": "#dccca6",
+    "what": "cream and pale yellow paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c4ae88",
+    "what": "Porbandar limestone, buff-white"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d2ada0",
+    "what": "pale pink and other pastels"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.65,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.05,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and hipped clay tile on village houses; single slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b9b4a8",
+     "what": "flat concrete terrace, weathered pale grey"
+    },
+    {
+     "hex": "#9a5238",
+     "what": "Mangalore clay tile, darkening with age"
+    },
+    {
+     "hex": "#8c9092",
+     "what": "grey cement and metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.2,
+   "stilts": false,
+   "parapet_line": "#cfc8b8",
+   "window": "normal",
+   "other": "parapet walls, stair-head rooms and water tanks on terraces; chajja sunshades; compound walls; village verandahs on painted columns around a courtyard; old-town arcades and wooden balconies; temple domes and spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-5",
+   "villages": "1-2"
+  },
+  "towers": "no residential towers seen; water towers and mobile masts stand out",
+  "basis": "Estimates from 3 rooftop photos of Porbandar and articles on the limestone. Census 2011 Porbandar district: flat roofs 38.5 % (urban about 51 %), of sloping roofs tile/stone 90 %."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published local figure found"
+ },
+ "landmarks": [
+  {
+   "name": "Huzoor Palace",
+   "lat": 21.6286,
+   "lon": 69.6139,
+   "height_m": null,
+   "what": "large palace on the sea front",
+   "source": "https://www.openstreetmap.org/way/372118868"
+  },
+  {
+   "name": "Porbandar port",
+   "lat": 21.639,
+   "lon": 69.5894,
+   "height_m": null,
+   "what": "harbour and creek mouth with fishing boats",
+   "source": "https://www.openstreetmap.org/node/3768915068"
+  },
+  {
+   "name": "Kirti Mandir",
+   "lat": 21.6413,
+   "lon": 69.601,
+   "height_m": null,
+   "what": "Gandhi memorial in the old town; small from altitude",
+   "source": "https://www.openstreetmap.org/node/3755161446"
+  }
+ ],
+ "ground": {
+  "land": "low flat coast, dry, saline patches",
+  "trees": "scattered, thin",
+  "water": "Arabian Sea, creek, Chhaya wetland, salt pans"
+ },
+ "flying": {
+  "terrain": "flat coast; Barda hills inland to the north-east",
+  "known_for": "sea breeze coast; flamingos and water birds on the town wetlands",
+  "restrictions": "naval air enclave"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Porbandar_Airport",
+   "title": "Porbandar Airport (Wikipedia, with terminal photo)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.oneindia.com/2008/04/23/praful-patel-inaugurates-new-terminal-building-at-porbandar-1208947238.html",
+   "title": "Oneindia: new terminal inaugurated, 2008",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Porbandar_stone",
+   "title": "Porbandar stone (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/index.php?search=The+Grandeur+of+this+Beautiful+City+panoramio&ns6=1",
+   "title": "Wikimedia Commons: Porbandar rooftop views",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/gj12.pdf",
+   "title": "BMTPC Vulnerability Atlas: houses by wall and roof material, Porbandar district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/12/04/spicejet-halts-nationwide-operations-all-its-ahmedabad-flights-unavailable/",
+   "title": "DeshGujarat: SpiceJet halts operations",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  }
+ ],
+ "gaps": [
+  "current flights",
+  "terminal height and dimensions",
+  "ground-level street photos",
+  "lighthouse and Barda hill positions and heights"
+ ]
+}

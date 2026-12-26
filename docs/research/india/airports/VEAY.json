@@ -1,0 +1,250 @@
+{
+ "icao": "VEAY",
+ "name": "Maharishi Valmiki International Airport",
+ "iata": "AYJ",
+ "city": "Ayodhya",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India Express, Akasa, Alliance Air, IndiGo per Wikipedia on 2026-12-26",
+  "note": "Opened 30 December 2023, flights from January 2024. Second-phase terminal (50,000 m2, eight bridges) planned; construction not confirmed."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "symmetrical, projecting central portico with lower wings",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 6500,
+   "roof_form": "stepped flat slabs in three tiers with small domes and pinnacles",
+   "roof_colour_hex": "#c49080",
+   "roof_colour": "pink stone",
+   "roof_material": null,
+   "facade_colour_hex": "#c48a78",
+   "facade_colour": "pink-red sandstone",
+   "facade_material": "carved stone columns, dark arched windows",
+   "glass_hex": "#2f3436",
+   "glass_share": 0.35,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "very deep portico on tall stone columns",
+   "notable": [
+    "Nagara temple style",
+    "seven columns inside"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 18.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 1 front photo: tall columns, stepped flat roofs, small domes; the central shikhara reaches higher"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Area given as 6,000 and 6,500 m2"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "a control tower exists; a new one is planned with the second phase"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "old Faizabad airstrip extended",
+  "surroundings": "farmland, villages and highway on the western edge of Ayodhya-Faizabad"
+ },
+ "look": {
+  "summary": "A temple town and its twin Faizabad on the Saryu: low flat-roofed houses, old lime-washed temples and mathas with domes and shikharas, brick lanes in villages; since 2023 the main pilgrim roads have uniform pale yellow to cream shop fronts.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.26,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.35,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.3,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets; many temple domes and spires in the old town"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "shares are estimates from 3 Commons photos plus reports on the Ram Path facade scheme (yellow raised for the pilgrim roads only)"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply). Ayodhya's Master Plan 2031 adds press-reported caps round the Ram temple (7 or 7.5 m in the inner zone, 15 m further out; reports disagree), not verified in the plan text."
+ },
+ "landmarks": [
+  {
+   "name": "Ram Mandir",
+   "lat": 26.7956,
+   "lon": 82.1943,
+   "height_m": null,
+   "what": "large pink sandstone temple with tall shikhara in a cleared precinct",
+   "source": "https://en.wikipedia.org/wiki/Ram_Mandir"
+  },
+  {
+   "name": "Hanuman Garhi",
+   "lat": 26.7951,
+   "lon": 82.2017,
+   "height_m": null,
+   "what": "fort-like temple with round corner bastions above the old town",
+   "source": "https://www.openstreetmap.org/way/736857581"
+  }
+ ],
+ "ground": {
+  "land": "flat green farmland, sugarcane, wheat and rice",
+  "trees": "scattered to dense large trees and orchards",
+  "water": "the wide Saryu (Ghaghara) along the north with stepped ghats and sandbanks"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "winter fog; heavy pilgrim traffic peaks",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Ayodhya_Airport",
+   "title": "Ayodhya Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.pmindia.gov.in/en/news_updates/pm-inaugurates-maharishi-valmiki-international-airport-at-ayodhya-dham/",
+   "title": "PMO: Ayodhya airport inaugurated",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ayodhya_International_Airport.jpg",
+   "title": "Ayodhya International Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ayodhya_utter_pradesh.jpg",
+   "title": "Ayodhya utter pradesh.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ayodhya_photo-183.jpg",
+   "title": "Ayodhya photo-183.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.business-standard.com/india-news/ancient-town-ayodhya-reveals-its-modern-avatar-123121400897_1.html",
+   "title": "Ancient town Ayodhya reveals its modern avatar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.deccanherald.com/india/uttar-pradesh/ayodhya-development-authority-restricts-construction-of-new-tall-buildings-around-ram-temple-3585016",
+   "title": "ADA restricts tall buildings round the temple",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower height and look",
+  "terminal storeys and dimensions",
+  "published height of the temple and of Hanuman Garhi",
+  "winter fog at this field not separately sourced",
+  "few clear daytime photos of ordinary houses"
+ ]
+}

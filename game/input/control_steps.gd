@@ -10,7 +10,7 @@ const KNOB_REPEAT := 0.08  # s between repeats
 
 ## True when `action` is one of the shared press actions (flaps, toggles, cycles, steps).
 static func handles(action: String) -> bool:
-	return action in ["flaps_up", "flaps_down", "nd_range_up", "nd_range_down"] or ControlActions.TOGGLES.has(action) \
+	return action in ["flaps_up", "flaps_down", "nd_range_up", "nd_range_down", "breakers_in"] or ControlActions.TOGGLES.has(action) \
 		or ControlActions.CYCLES.has(action) or ControlActions.STEPS.has(action) or ControlActions.PULSES.has(action) \
 		or ControlActions.SETS.has(action) or ControlActions.INT_STEPS.has(action)
 
@@ -25,6 +25,8 @@ static func press(action: String) -> bool:
 		var r: Array = ControlActions.ND_RANGES
 		var i := r.find(Props.get_f("controls/nd/range_nm", 40.0))
 		Props.set_v("controls/nd/range_nm", r[clampi((i if i >= 0 else 2) + (1 if action == "nd_range_up" else -1), 0, r.size() - 1)])
+	elif action == "breakers_in":
+		CircuitBreakers.push_all_in()
 	elif ControlActions.TOGGLES.has(action):
 		var p: String = ControlActions.TOGGLES[action]
 		Props.set_v(p, not Props.get_b(p))

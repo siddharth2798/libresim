@@ -1,5 +1,5 @@
 {
-  "_doc": "Instrument panel layout (ui/instrument_panel.gd). cell / pad / switch_h are px at natural size; gauges sit on a cols x rows grid of cell-sized squares; radios is a column radio_w cells wide right of the grid, switches a row of switch_h along the bottom, strip an item spanning span cells. Every entry: script (ui/gauges/*.gd) + cell [col,row] + meta (set_meta on the gauge). overlay: the pieces of each 2D layout shown in outside views (panel_overlay.gd; items missing from this panel are skipped, no entry = no panel there; items [minimap] = the round mini-map, ui/mini_map.gd, height = its diameter). pieces: what the Custom layout (Options > Screen layout, ui/screen_layout.gd) offers, each with a label, items, the default anchor and height, and on = shown by default. Where each item is in the 3D cockpit: aircraft.json cockpit.spots.",
+  "_doc": "Instrument panel layout (ui/instrument_panel.gd). cell / pad / switch_h are px at natural size; gauges sit on a cols x rows grid of cell-sized squares; radios is a column radio_w cells wide right of the grid, switches a row of switch_h along the bottom, strip an item spanning span cells. Every entry: script (ui/gauges/*.gd) + cell [col,row] + meta (set_meta on the gauge). overlay: the pieces of each 2D layout shown in outside views (panel_overlay.gd; items missing from this panel are skipped, no entry = no panel there; lift = how far above its anchor, a fraction of the screen height; Full shows every item but leaves the middle of the screen clear; items [minimap] = the round mini-map, ui/mini_map.gd, height = its diameter). pieces: what the Custom layout (Options > Screen layout, ui/screen_layout.gd) offers, each with a label, items, the default anchor and height, and on = shown by default. Where each item is in the 3D cockpit: aircraft.json cockpit.spots.",
   "cell": 190,
   "pad": 12,
   "switch_h": 70,
@@ -15,24 +15,27 @@
     "hi": {"script": "res://ui/gauges/heading_gauge.gd", "cell": [1, 1]},
     "vsi": {"script": "res://ui/gauges/vsi_gauge.gd", "cell": [2, 1]},
     "vor2": {"script": "res://ui/gauges/cdi_gauge.gd", "cell": [3, 1], "meta": {"nav": 2, "gs": false}},
-    "tach": {"script": "res://ui/gauges/tach_gauge.gd", "cell": [0, 2]},
+    "tach": {"script": "res://ui/gauges/tach_gauge.gd", "cell": [2, 2]},
     "adf": {"script": "res://ui/gauges/adf_gauge.gd", "cell": [3, 2]},
+    "clock": {"script": "res://ui/gauges/clock_gauge.gd", "rect": [12, 416, 184, 90]},
+    "compass": {"script": "res://ui/gauges/compass_gauge.gd", "rect": [12, 516, 184, 90]},
     "annunciators": {"script": "res://ui/gauges/annunciator_strip.gd", "rect": [12, 696, 576, 60]}
   },
-  "strip": {"script": "res://ui/gauges/engine_strip.gd", "cell": [1, 2], "span": [2, 1]},
+  "strip": {"script": "res://ui/gauges/engine_strip.gd", "cell": [1, 2]},
   "switches": {"script": "res://ui/gauges/switch_row.gd"},
   "radios": {"script": "res://ui/gauges/radio_stack.gd"},
   "pieces": {
     "sixpack": {"label": "Six-pack", "items": ["asi", "ai", "alt", "tc", "hi", "vsi"], "anchor": "bl", "height": 0.30, "on": true},
     "nav": {"label": "Nav dials (VOR1, VOR2, ADF)", "items": ["vor1", "vor2", "adf"], "anchor": "br", "height": 0.42, "on": true},
     "minimap": {"label": "Mini-map", "items": ["minimap"], "anchor": "tr", "height": 0.32, "on": true},
-    "engine": {"label": "Engine (tach and gauges)", "items": ["tach", "strip"], "anchor": "bc", "height": 0.14, "on": false},
+    "engine": {"label": "Engine (tach and gauges)", "items": ["strip", "tach"], "anchor": "bc", "height": 0.14, "on": false},
+    "clock": {"label": "Clock and compass", "items": ["clock", "compass"], "anchor": "tl", "height": 0.14, "on": false},
     "radios": {"label": "Radio stack", "items": ["radios"], "anchor": "rc", "height": 0.40, "on": false},
     "annunciators": {"label": "Warning lights", "items": ["annunciators"], "anchor": "tc", "height": 0.03, "on": false},
     "switches": {"label": "Switch row", "items": ["switches"], "anchor": "bc", "height": 0.07, "on": false}
   },
   "overlay": {
-    "Full": [{"items": ["asi", "ai", "alt", "vor1", "tc", "hi", "vsi", "vor2", "tach", "strip", "adf", "radios", "switches", "annunciators"], "anchor": "bc", "height": 0.45}],
+    "Full": [{"items": ["asi", "ai", "alt", "tc", "hi", "vsi", "clock", "compass", "strip", "tach"], "anchor": "bl", "height": 0.36}, {"items": ["vor1", "vor2", "adf", "radios"], "anchor": "br", "height": 0.36}, {"items": ["switches"], "anchor": "bc", "height": 0.045}, {"items": ["annunciators"], "anchor": "bc", "height": 0.035, "lift": 0.05}],
     "Split": [{"items": ["asi", "ai", "alt", "tc", "hi", "vsi"], "anchor": "bl", "height": 0.30}, {"items": ["vor1", "vor2", "adf"], "anchor": "br", "height": 0.42}, {"items": ["minimap"], "anchor": "tr", "height": 0.32}],
     "Compact": [{"items": ["asi", "ai", "alt", "tc", "hi", "vsi"], "anchor": "bl", "height": 0.22}],
     "Minimal": [{"items": ["asi", "ai", "alt"], "anchor": "tr", "height": 0.12}]

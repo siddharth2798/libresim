@@ -222,6 +222,8 @@ def main():
         if not rings:
             print(f"{icao}: no outline, no wall")
             continue
+        if icao not in look:
+            sys.exit(f"{icao}: say what its wall looks like in {LOOKS.relative_to(ROOT)} (from pictures, or as an estimate)")
         tagged = shapely.union_all([LineString(b["pts"]) for b in bars if b["kind"] != "outline"
                                     and LineString(b["pts"]).distance(LineString(rings[0])) < 3000.0])
         surveyed = [Point(fwd(p[1], p[0])) for p in (facts.get(icao) or {}).get("boundary", [])]

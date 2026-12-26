@@ -1,0 +1,237 @@
+{
+ "icao": "VELR",
+ "iata": "IXI",
+ "name": "Lilabari Airport",
+ "city": "North Lakhimpur",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air to Guwahati, Kolkata, Shillong and Tezpur (Wikipedia, read 2026-12-26); traffic fell by about half in 2025-26.",
+  "note": "Redbird flying training academy based here since 2022."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2003,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long single-storey front with repeated gables",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Grey pitched sheet roof with three sharp triangular gables and a white roof block behind",
+   "roof_colour_hex": "#8e8d92",
+   "roof_colour": "grey",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#c3dbe6",
+   "facade_colour": "pale blue and white",
+   "facade_material": null,
+   "glass_hex": "#35434d",
+   "glass_share": 0.25,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "shallow blue eaves over the kerb",
+   "notable": [
+    "row of triangular glazed gables",
+    "tall conifer at the entrance"
+   ],
+   "model": {
+    "eaves_m": 4.5,
+    "roof_top_m": 8.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "1 landside photo: one storey with tall gables"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "not found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "flying school aircraft",
+  "surroundings": "farmland and villages on the north bank plain, forest belt beyond the runway, Arunachal mountains close to the north"
+ },
+ "look": {
+  "summary": "Small-town and village Upper Assam: one-storey sheet-roofed Assam-type and bamboo houses, some Mising houses raised on stilts near rivers, a few 2-4 storey concrete blocks in North Lakhimpur.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.35,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.15,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#a6abac",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#86483a",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#587fa6",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#68907a",
+     "what": "green sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.55,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates carried from nearby Upper Assam photos (1 village house at Jorhat) and 2 articles; no street photo of North Lakhimpur was found"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "none found"
+ },
+ "landmarks": [
+  {
+   "name": "Ranganadi Bridge",
+   "lat": 27.2043,
+   "lon": 94.06,
+   "height_m": null,
+   "what": "long road bridge over a wide sandy river",
+   "source": "https://www.openstreetmap.org/way/157598097"
+  },
+  {
+   "name": "North Lakhimpur railway station",
+   "lat": 27.2544,
+   "lon": 94.112,
+   "height_m": null,
+   "what": "station north of the town",
+   "source": "https://www.openstreetmap.org/node/828999092"
+  },
+  {
+   "name": "North Lakhimpur College",
+   "lat": 27.2307,
+   "lon": 94.0894,
+   "height_m": null,
+   "what": "campus with open grounds",
+   "source": "https://www.openstreetmap.org/way/1092487162"
+  },
+  {
+   "name": "Subansiri River",
+   "lat": 27.2261,
+   "lon": 94.2729,
+   "height_m": null,
+   "what": "very wide braided river with sand",
+   "source": "https://www.openstreetmap.org/way/367149100"
+  }
+ ],
+ "ground": {
+  "land": "paddies and grassland, flood-prone",
+  "trees": "bamboo, betel palm and forest patches",
+  "water": "Ranganadi and Subansiri rivers"
+ },
+ "flying": {
+  "terrain": "flat plain; high Arunachal foothills to the north",
+  "known_for": "flying training circuits",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Lilabari_Airport",
+   "title": "Wikipedia: Lilabari Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://india.mongabay.com/2023/01/how-assams-mising-community-is-coping-with-floods-through-architectural-design/",
+   "title": "Mongabay: Mising flood-adapted houses (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Lilabari_Airport",
+   "title": "Wikimedia Commons: Lilabari Airport photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:North_Lakhimpur",
+   "title": "Wikimedia Commons: North Lakhimpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "photos of North Lakhimpur streets or houses",
+  "terminal size",
+  "tower",
+  "building height limit"
+ ]
+}

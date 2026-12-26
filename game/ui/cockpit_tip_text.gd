@@ -7,13 +7,14 @@ const Row = preload("res://ui/gauges/switch_row.gd")
 const Fcu = preload("res://ui/cockpit_tip_fcu.gd")
 const Afcs = preload("res://ui/cockpit_tip_afcs.gd")
 const G1000 = preload("res://ui/cockpit_tip_g1000.gd")
+const Breakers = preload("res://ui/cockpit_tip_breakers.gd")
 
 const NAMES := {
 	"thr_l": "Thrust lever 1", "thr_r": "Thrust lever 2", "rev_l": "Reverser 1", "rev_r": "Reverser 2",
 	"athr_disc_l": "Autothrust disconnect", "athr_disc_r": "Autothrust disconnect",
 	"speedbrake": "Speedbrake", "flaps_lever": "Flaps", "gear_lever": "Landing gear",
 	"parking_brake": "Parking brake", "engine_master_1": "Engine 1 master", "engine_master_2": "Engine 2 master",
-	"engine_mode": "Engine mode", "pitch_trim": "Pitch trim", "rudder_trim": "Rudder trim",
+	"engine_mode": "Engine mode", "pitch_trim": "Pitch trim", "rudder_trim": "Rudder trim", "cabin_heat": "Cabin bleed heat",
 	"tiller_cpt": "Captain tiller", "tiller_fo": "First officer tiller",
 	"hdg_sel": "Heading", "spd_sel": "Speed", "alt_sel": "Altitude", "vs_sel": "Vertical speed",
 	"ap1": "Autopilot 1", "ap2": "Autopilot 2", "athr": "Autothrust", "loc": "Localiser", "appr": "Approach",
@@ -41,7 +42,7 @@ const KEYS := {
 	"controls/engine_master_1": ["engine_master_1"], "controls/engine_master_2": ["engine_master_2"],
 	"controls/brake_left": ["brake_left"], "controls/brake_right": ["brake_right"],
 	"controls/tiller": ["tiller_left", "tiller_right"],
-	"fdm/stabilizer_deg": ["trim_down", "trim_up"], "controls/rudder_trim": ["rudder_trim_left", "rudder_trim_right"],
+	"fdm/stabilizer_deg": ["trim_down", "trim_up"], "controls/rudder_trim": ["rudder_trim_left", "rudder_trim_right"], "controls/cabin_heat": ["cabin_heat"],
 	"controls/fcu/hdg_deg": ["fcu_hdg_left", "fcu_hdg_right"], "controls/fcu/spd_kt": ["fcu_spd_down", "fcu_spd_up"],
 	"controls/fcu/alt_ft": ["fcu_alt_down", "fcu_alt_up"], "controls/fcu/vs_fpm": ["fcu_vs_down", "fcu_vs_up"],
 	"controls/fcu/ap1": ["fcu_ap1"], "controls/fcu/ap_disc": ["fcu_ap_disc"], "controls/fcu/athr_disc": ["fcu_athr_disc"], "controls/fcu/ap2": ["fcu_ap2"], "controls/fcu/athr": ["fcu_athr"],
@@ -135,7 +136,7 @@ static func title(id: String) -> String:
 		var side := "left" if "_l_" in id else "right"
 		var part := "brake" if id.ends_with("_brake") else "pedal"
 		return "%s %s %s" % [_who(id), side, part]
-	var glare: String = Fcu.title(id) + Afcs.title(id) + G1000.title(id)
+	var glare: String = Fcu.title(id) + Afcs.title(id) + G1000.title(id) + Breakers.title(id)
 	return glare if glare != "" else str(NAMES.get(id, id.replace("_", " ").capitalize()))
 
 
@@ -189,6 +190,8 @@ static func _one(path: String, value: Variant) -> String:
 		return glare
 	if Afcs.owns(path):
 		return Afcs.state(path, value)
+	if Breakers.owns(path):
+		return Breakers.state(value)
 	if G1000.owns(path):
 		return G1000.state(path, value)
 	match path:
@@ -218,7 +221,7 @@ static func _one(path: String, value: Variant) -> String:
 			return _trim(_num(value))
 		"controls/pitch":
 			return _axis(_num(value), "Nose down", "Nose up")
-		"controls/roll", "controls/yaw", "controls/tiller", "controls/rudder_trim":
+		"controls/roll", "controls/yaw", "controls/tiller", "controls/rudder_trim", "controls/aileron_trim":
 			return _axis(_num(value), "Left", "Right")
 		"controls/brake_left", "controls/brake_right":
 			var b := _num(value)

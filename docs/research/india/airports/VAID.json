@@ -1,0 +1,297 @@
+{
+ "icao": "VAID",
+ "iata": "IDR",
+ "name": "Devi Ahilya Bai Holkar International Airport",
+ "city": "Indore",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, Alliance Air, IndiGo and Star Air (Wikipedia, read 2026-12-26).",
+  "note": "Round-the-clock operations resumed April 2026."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 2",
+   "status": "operational",
+   "opened": 2012,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long straight bar along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 18000,
+   "roof_form": "folded zigzag metal roof, a row of shallow ridges along the length on white trusses",
+   "roof_colour_hex": "#c9ccce",
+   "roof_colour": "silver white",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#3a4a63",
+   "facade_colour": "dark blue glass over a white band and terracotta ground floor",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#32435c",
+   "glass_share": 0.6,
+   "jet_bridges": 5,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Zigzag roof",
+    "Glazed jet bridges on the apron side"
+   ],
+   "model": {
+    "eaves_m": 13.0,
+    "roof_top_m": 16.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "estimate from one apron photo: two tall floors under a folded roof"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "the old terminal, renovated",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 6000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Renovated old terminal, inaugurated 29 March 2026, meant for ATR flights"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 8.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from the floor area"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Start of flights from it in April 2026 announced but not confirmed"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "New tower and technical block opened December 2024 across the runway from the old one; a report gives the cab at 27.87 m above ground, the old tower 27 m."
+ },
+ "field": {
+  "hangars": "not found",
+  "notable": "A larger third terminal is planned beside Terminal 2",
+  "surroundings": "City on most sides of the field, western edge of Indore, open land further west (estimate)."
+ },
+ "look": {
+  "summary": "A dense flat-roofed city of painted plaster and brick, cream, white, pink and red-brown, two to four storeys with mid-rise office and flat blocks and newer towers on the east side; the old centre round Rajwada has stone and timber fronts with carved balconies.",
+  "fits_existing": "pune",
+  "fits_reason": "An aerial view and streets show the same cream-and-brick flat-roofed frame city as the pune look, with concrete flat roofs and few pitched ones.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e2d6bf",
+    "what": "cream plaster"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e5e3dd",
+    "what": "white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c98d7a",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.16,
+    "hex": "#a4553f",
+    "what": "red-brown paint and brick"
+   },
+   {
+    "share": 0.08,
+    "hex": "#b9bbb6",
+    "what": "grey and pale blue"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.85,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.8,
+    "cement_sheet": 0.1
+   },
+   "forms": "single slope",
+   "colours": [
+    {
+     "hex": "#b9b0a0",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#a0583f",
+     "what": "terracotta terrace tile"
+    },
+    {
+     "hex": "#8f979d",
+     "what": "metal sheet on informal houses and sheds"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.1,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "chajjas, balconies, roof water tanks, compound walls"
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "4-7",
+   "villages": "1-2"
+  },
+  "towers": "Some residential towers, mainly in the newer eastern suburbs; one listing claims 88.5 m.",
+  "basis": "Shares are estimates from 4 photos (one aerial montage panel, station, Rajwada, terminal) and the Census 2011 district table (57% flat, 66% urban)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: the state rules tie building height to road width and zone."
+ },
+ "landmarks": [
+  {
+   "name": "Rajwada",
+   "lat": 22.718,
+   "lon": 75.8548,
+   "height_m": null,
+   "what": "tall old Holkar palace front in the old city",
+   "source": "https://www.openstreetmap.org/way/191830230"
+  },
+  {
+   "name": "Lal Bagh Palace",
+   "lat": 22.7025,
+   "lon": 75.8468,
+   "height_m": null,
+   "what": "large palace in wide grounds south-west of the centre",
+   "source": "https://www.openstreetmap.org/way/192149966"
+  },
+  {
+   "name": "Holkar Cricket Stadium",
+   "lat": 22.7243,
+   "lon": 75.8797,
+   "height_m": null,
+   "what": "stadium bowl in the centre",
+   "source": "https://www.openstreetmap.org/way/191824828"
+  },
+  {
+   "name": "Sirpur Lake",
+   "lat": 22.6978,
+   "lon": 75.8077,
+   "height_m": null,
+   "what": "lake just south of the airport side of town",
+   "source": "https://www.openstreetmap.org/way/191992770"
+  }
+ ],
+ "ground": {
+  "land": "Malwa plateau, black soil; fields green after the monsoon, brown in summer",
+  "trees": "many street and garden trees in the older city",
+  "water": "Sirpur lake and smaller tanks"
+ },
+ "flying": {
+  "terrain": "Plateau; low hills outside the city, heights not checked.",
+  "known_for": "Winter morning fog with diversions.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Devi_Ahilya_Bai_Holkar_Airport",
+   "title": "Wikipedia: Devi Ahilya Bai Holkar Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://aera.gov.in/uploads/stack_holder/17268421436728.pdf",
+   "title": "AERA consultation: Indore terminal area (seen through search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/2026/03/30/renovated-terminal-1-inaugurated-at-indore-airport-in-madhya-pradesh/",
+   "title": "Renovated Terminal 1 inaugurated at Indore Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Indore_Airport_Terminal_16_5_2018.jpg",
+   "title": "Wikimedia Commons photo: Indore Airport Terminal 16 5 2018.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MADHYAPRADESH_2018_23.pdf",
+   "title": "BMTPC Vulnerability Atlas: Indore district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:IndoreMontage.jpg",
+   "title": "Wikimedia Commons photo: IndoreMontage.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Indore_Junction_entrance.jpg",
+   "title": "Wikimedia Commons photo: Indore Junction entrance.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal heights and dimensions",
+  "Tower look and exact height",
+  "Street photos of ordinary houses",
+  "Hangars",
+  "Landmark heights"
+ ]
+}

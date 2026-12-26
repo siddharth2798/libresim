@@ -5,7 +5,7 @@ extends RefCounted
 ## Reads (engine n >= 2 from controls/<name>_<n> when it exists, else the shared one):
 ##   controls/prop_lever 0..1 (0 FEATHER, 0.1 MIN 1,600 rpm .. 1 MAX 1,900 rpm), controls/condition 0 CUTOFF / 1 LOW IDLE /
 ##   2 HIGH IDLE, controls/reverse_<n> 0..1 (0..0.5 beta, 1 full reverse), controls/starter_motor (MOTOR, no igniters),
-##   controls/ignition (ON = continuous igniters), controls/inertial_separator (BYPASS), systems/electrical/{starter_ok, bus_volts},
+##   controls/ignition (ON = continuous igniters), controls/inertial_separator (BYPASS), controls/cabin_heat (bleed air), systems/electrical/{starter_ok, bus_volts},
 ##   failures/oil_pressure, itt_hot, prop_governor_fine, prop_governor_coarse (fdm/turboprop_faults.gd; _<n> for n >= 2).
 ##   (controls/throttle and controls/starter: FdmNode, as for every engine.)
 ## Publishes engines/<n>/: ng_pct, itt_k, torque_nm (propeller shaft), power_w, beta (0..1 blade in beta / reverse),
@@ -28,6 +28,7 @@ static func read(f: FDM) -> void:
 		tp.starter_motor = _b("starter_motor", i) and starter_ok
 		tp.ignition = _b("ignition", i)
 		tp.sep_bypass = _b("inertial_separator", i)
+		tp.cabin_heat = _b("cabin_heat", i)
 		var sfx := "" if i == 0 else "_%d" % (i + 1)  # failures/<id> for engine 1, failures/<id>_<n> for the others
 		tp.faults.oil_pressure = Props.get_b("failures/oil_pressure" + sfx)
 		tp.faults.itt_hot = Props.get_b("failures/itt_hot" + sfx)

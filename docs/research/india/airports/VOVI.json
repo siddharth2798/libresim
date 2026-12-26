@@ -1,0 +1,232 @@
+{
+ "icao": "VOVI",
+ "iata": "VTZ",
+ "name": "Alluri Sitarama Raju International Airport",
+ "city": "Bhogapuram (serves Visakhapatnam)",
+ "state": "Andhra Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "GMR Visakhapatnam International Airport Ltd",
+  "airlines_note": "All Visakhapatnam scheduled flights since 17 August 2026",
+  "note": "New airport, about 45 km from Visakhapatnam. The old airport at INS Dega (naval air station) ended scheduled civil flights on the night of 16 August 2026 and keeps non-scheduled and naval flying."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 77342,
+   "roof_form": "long flowing roof like a fish, with rows of pale dome skylights",
+   "roof_colour_hex": "#b4b8bc",
+   "roof_colour": "silver grey with white domes",
+   "roof_material": "metal",
+   "facade_colour_hex": "#3d4a52",
+   "facade_colour": "full-height glass under a white curved edge",
+   "facade_material": "glass and cladding",
+   "glass_hex": "#3d4a52",
+   "glass_share": 0.8,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "black tree-like canopy, large water pool in front",
+   "notable": [
+    "inaugurated 1 August 2026",
+    "EPC by Larsen & Toubro"
+   ],
+   "model": {
+    "eaves_m": 17,
+    "roof_top_m": 24,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "facades up to 21 m reported; roof crests judged from two photos"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "storeys": "low"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "screened facade of metal jaali and cladding (article, not pictured)",
+  "note": "Height not found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "one 3800 m runway 10/28, apron bays 11 to 24, 5000 m2 cargo terminal",
+  "surroundings": "newly built on farmland between National Highway 16 and the Bay of Bengal, with villages and resettlement colonies around"
+ },
+ "look": {
+  "summary": "Villages and small towns: one to two floor flat concrete houses, some tile and sheet, in white, cream and pink among palms; Vizianagaram has dense three to five floor blocks with outside stairs.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat roofs, cream walls), but coastal Andhra is whiter and more pastel with open outside stairs, balconies and terrace rooms, and little exposed brick-red; deccan is basalt and pitched.",
+  "proposed_id": "andhra",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e4e1d9",
+    "what": "white and off-white"
+   },
+   {
+    "share": 0.34,
+    "hex": "#d9c29a",
+    "what": "cream, beige and pale ochre"
+   },
+   {
+    "share": 0.14,
+    "hex": "#c9978a",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.08,
+    "hex": "#8fb3c0",
+    "what": "pale blue and green"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a49c92",
+    "what": "stained or unpainted concrete"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.87,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.4,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled; sheet canopies on terraces",
+   "colours": [
+    {
+     "hex": "#a7a29a",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9c4f3c",
+     "what": "clay tile or red painted sheet"
+    },
+    {
+     "hex": "#8a9096",
+     "what": "grey metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "banded parapet and floor lines",
+   "window": "normal",
+   "other": "balconies on each floor, outside stairs, water tanks, compound walls; "
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "None near the field.",
+  "basis": "shares are the shared Andhra look, colours checked against 3 photos of Vizianagaram; no photo of Bhogapuram village"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No local limit found; Andhra's 18 m high-rise threshold is a category, not a cap."
+ },
+ "landmarks": [
+  {
+   "name": "Ramanarayanam temple park",
+   "lat": 18.07496,
+   "lon": 83.36958,
+   "height_m": null,
+   "what": "bow-and-arrow shaped temple complex near Vizianagaram",
+   "source": "https://www.openstreetmap.org/way/879376594"
+  }
+ ],
+ "ground": {
+  "land": "paddy stubble and yellow-brown soil in the dry season, green after monsoon",
+  "trees": "palmyra, coconut, casuarina near the shore",
+  "water": "Bay of Bengal to the south-east, tanks"
+ },
+ "flying": {
+  "terrain": "flat coast with isolated hills inland",
+  "known_for": "cyclone season",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Alluri_Sitarama_Raju_International_Airport",
+   "title": "Wikipedia: Alluri Sitarama Raju International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://telanganatoday.com/bhogapuram-airport-starts-commercial-operations-visakhapatnam-flights-shift-to-new-facility",
+   "title": "Telangana Today: operations moved (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://wfmmedia.com/bhogapuram-international-airport-andhra-pradesh/",
+   "title": "WFM Media: terminal facade design (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/INS_Dega",
+   "title": "Wikipedia: INS Dega",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Alluri_Sitarama_Raju_International_Airport",
+   "title": "Wikimedia Commons photos: Alluri Sitarama Raju International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Vizianagaram",
+   "title": "Wikimedia Commons photos: Vizianagaram",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.thehansindia.com/andhra-pradesh/bhogapuram-airport-oustees-start-vacating-villages-781876",
+   "title": "Hans India: villages and colonies (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower height",
+  "aerobridge count",
+  "terminal footprint",
+  "Bhogapuram village photos",
+  "more landmarks"
+ ]
+}

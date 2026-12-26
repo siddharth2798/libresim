@@ -1,0 +1,312 @@
+{
+ "icao": "VOBL",
+ "iata": "BLR",
+ "name": "Kempegowda International Airport",
+ "city": "Bengaluru (Devanahalli)",
+ "state": "Karnataka",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "BIAL (Bangalore International Airport Ltd)",
+  "airlines_note": "Terminal 1: domestic flights of IndiGo, Akasa Air, Alliance Air, SpiceJet; Terminal 2: all international flights and domestic flights of Air India, Air India Express, Star Air (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2008,
+   "expanded": 2013,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long hall parallel to the apron under one wavy roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 150556,
+   "roof_form": "large undulating curved roof overhanging the kerb",
+   "roof_colour_hex": "#d8dade",
+   "roof_colour": "pale silver-white",
+   "roof_material": "metal on steel",
+   "facade_colour_hex": "#3f5570",
+   "facade_colour": "dark blue glass behind white branching columns",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#3f5570",
+   "glass_share": 0.7,
+   "jet_bridges": 25,
+   "tower_attached": false,
+   "kerb_canopy": "roof edge carried on white Y and V shaped struts",
+   "notable": [
+    "white tree-like struts along the kerb",
+    "glass end walls about 20 m high (HOK)"
+   ],
+   "model": {
+    "eaves_m": 17.0,
+    "roof_top_m": 23.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "the architect gives about 20 m glass end walls; one kerb photo"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "low"
+   },
+   "conflicts": [
+    "jet bridge figure is a count of the gate numbers Wikipedia lists as having bridges"
+   ]
+  },
+  {
+   "name": "Terminal 2",
+   "status": "operational",
+   "opened": 2022,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long low building with garden courts and forecourt gardens",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 255645,
+   "roof_form": "low, gently waved flat canopy roof with wide overhang",
+   "roof_colour_hex": "#a88b6a",
+   "roof_colour": "bronze-tan edge and soffit",
+   "roof_material": null,
+   "facade_colour_hex": "#9a5f43",
+   "facade_colour": "terracotta and bamboo tones with glass",
+   "facade_material": "glass, bamboo-clad steel columns, terracotta-coloured cladding",
+   "glass_hex": "#5a6b6e",
+   "glass_share": 0.5,
+   "jet_bridges": 22,
+   "tower_attached": false,
+   "kerb_canopy": "colonnade of slim bamboo-clad columns under the roof",
+   "notable": [
+    "planted forecourt with palms and bougainvillea",
+    "phase 2 expansion planned, completion reported for 2028"
+   ],
+   "model": {
+    "eaves_m": 16.0,
+    "roof_top_m": 21.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "two passenger levels with tall halls; one photo from the access road"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "low"
+   },
+   "conflicts": [
+    "SOM lists 28 gates and 380,000 m2 gross; PIB gives 255,645 m2; 22 is airport-technology's phase-one contact gates"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "not seen in a photo",
+  "note": "BIAL is building a new tower, reported for about 2027 (Deccan Herald)."
+ },
+ "field": {
+  "hangars": "maintenance and cargo sheds on the airport land",
+  "notable": "two parallel runways with the terminals between them; second terminal area still growing",
+  "surroundings": "red-soil fields, coconut and fruit groves, tanks (ponds) and villages; Devanahalli town about 5 km north; new business parks and factories"
+ },
+ "look": {
+  "summary": "Devanahalli, Doddaballapur side and the villages build reinforced-concrete frame and brick houses with flat roofs and parapets, painted cream, white and bright pastels, one to four storeys; older village houses keep clay-tile roofs. Gated villas, apartment towers and large industrial sheds are spreading around the airport.",
+  "fits_existing": null,
+  "fits_reason": "Pune is nearest (flat concrete roofs, towers) but its walls are cream and exposed brick; deccan has dark basalt walls and mostly pitched roofs. Neither has the bright painted south Indian concrete town.",
+  "proposed_id": "metrosouth",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#e6dcc4",
+    "what": "cream and off-white paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#eceae4",
+    "what": "white"
+   },
+   {
+    "share": 0.18,
+    "hex": "#d9a0a0",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.15,
+    "hex": "#d9b25c",
+    "what": "yellow and ochre"
+   },
+   {
+    "share": 0.15,
+    "hex": "#7fa6b8",
+    "what": "pale blue and green"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.65,
+    "metal": 0.3,
+    "cement_sheet": 0.05
+   },
+   "forms": "gabled and hipped on old houses, single slope on sheds",
+   "colours": [
+    {
+     "hex": "#a85a3c",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#a9a49a",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#8c979e",
+     "what": "metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.4,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "stair-head rooms and water tanks on roofs, sunshades over windows, compound walls"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "3-5 and towers",
+   "villages": "1-2"
+  },
+  "towers": "apartment towers in scattered gated projects towards Bengaluru, none in the villages",
+  "basis": "estimates from 3 aerial views, 1 montage of Devanahalli town and the 2011 census roof table for Bangalore Rural (tile/stone 33 %, light sheet/thatch 37 %, flat 31 %) and Bangalore (flat 70 %); the flat share is raised for building since 2011"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Nandi Hills",
+   "lat": 13.3554,
+   "lon": 77.669,
+   "height_m": null,
+   "what": "steep granite massif about 1,478 m high, north of the field",
+   "source": "https://www.openstreetmap.org/node/12098711886"
+  },
+  {
+   "name": "Kempegowda statue (Statue of Prosperity)",
+   "lat": 13.1992,
+   "lon": 77.6823,
+   "height_m": null,
+   "what": "very large bronze statue in a park beside Terminal 2",
+   "source": "https://www.openstreetmap.org/node/10162630425"
+  },
+  {
+   "name": "Devanahalli Fort",
+   "lat": 13.233,
+   "lon": 77.7,
+   "height_m": null,
+   "what": "walled oval fort with bastions at the old town",
+   "source": "https://en.wikipedia.org/wiki/Devanahalli"
+  }
+ ],
+ "ground": {
+  "land": "bright red soil, small crop plots, green after the June-October rains, brown otherwise",
+  "trees": "coconut groves, eucalyptus and fruit orchards in blocks, fairly dense",
+  "water": "many shallow village tanks, muddy after rain"
+ },
+ "flying": {
+  "terrain": "plateau near 900 m; Nandi Hills and neighbouring granite hills to the north-west",
+  "known_for": "high elevation; winter morning fog; monsoon cloud",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kempegowda_International_Airport",
+   "title": "Kempegowda International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1875214",
+   "title": "PIB: Terminal 2 (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://hok.com/projects/view/kempegowda-international-airport-bengaluru-terminal-1-expansion",
+   "title": "HOK: Terminal 1 expansion (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/kempegowda-international-airport-terminal-2/",
+   "title": "airport-technology: Terminal 2 (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.deccanherald.com/amp/story/india%2Fkarnataka%2Fbengaluru%2Fbengaluru-airport-to-get-new-atc-tower-by-2027-3813821",
+   "title": "Deccan Herald: new ATC tower (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/KARNATAKA_2018_30.pdf",
+   "title": "BMTPC Vulnerability Atlas, Bangalore Rural (Census 2011 walls and roofs)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/KARNATAKA_2018_19.pdf",
+   "title": "BMTPC Vulnerability Atlas, Bangalore (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Devanahalli",
+   "title": "Devanahalli",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "landmarks"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Devanahalli_Airport_area_in_Bangalore_Sky_view_115647.jpg",
+   "title": "Aerial photos of the airport area (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "no roof or eaves heights for either terminal",
+  "control tower height and look",
+  "no close photo of an ordinary Devanahalli street or village house",
+  "Devanahalli fort coordinates are approximate (from the town article)",
+  "published building height limit"
+ ]
+}

@@ -188,7 +188,8 @@ func _running() -> bool:
 
 
 func _pitot_heated() -> bool:
-	return _p.protection != "none" and Props.get_b(_p.pitot_heat_prop) and Props.get_b("systems/electrical/powered", true)
+	return _p.protection != "none" and Props.get_b(_p.pitot_heat_prop) and Props.get_b("systems/electrical/powered", true) \
+		and CircuitBreakers.feed("pitot_heat")
 
 
 func _wing_protected(running: bool) -> bool:

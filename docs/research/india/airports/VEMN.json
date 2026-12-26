@@ -1,0 +1,247 @@
+{
+ "icao": "VEMN",
+ "iata": "DIB",
+ "name": "Dibrugarh Airport (Dr Bhupen Hazarika Airport, Mohanbari)",
+ "city": "Dibrugarh",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India Express and Akasa Air to Delhi, Kolkata, Guwahati, Bengaluru, Hyderabad, Agartala and Siliguri (Wikipedia, read 2026-12-26).",
+  "note": "Extended runway and CAT-I lighting commissioned 19 March 2026. Wikipedia lists the site among Eastern Air Command air force locations."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2009,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long rectangular hall under one oversailing roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "One long shallow single-slope metal roof on V-shaped steel struts, far out over the kerb",
+   "roof_colour_hex": "#6e7276",
+   "roof_colour": "dark grey",
+   "roof_material": "metal",
+   "facade_colour_hex": "#d6d8d6",
+   "facade_colour": "white-grey square panels",
+   "facade_material": null,
+   "glass_hex": "#2a5c8a",
+   "glass_share": 0.25,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": "the main roof itself",
+   "notable": [
+    "exposed white V struts under the roof",
+    "rhino sculptures on the forecourt"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "3 photos: tall hall of about two storeys"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "Wikipedia gives 2 aerobridges; an undated Assam Tribune report mentions a third"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "An undated Assam Tribune report mentions a new 27.5 m tower under way; not confirmed as built."
+ },
+ "field": {
+  "hangars": "",
+  "notable": "old terminal reported being converted to cargo",
+  "surroundings": "tea gardens, paddies and villages; Dibrugarh town about 15 km west"
+ },
+ "look": {
+  "summary": "Dibrugarh is a spread-out town of 2-4 storey concrete buildings mixed with sheet-roofed Assam-type houses among many trees; outside it are tea estates and one-storey villages.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#8d8f90",
+     "what": "weathered dark sheet"
+    },
+    {
+     "hex": "#c0c4c4",
+     "what": "galvanised sheet"
+    },
+    {
+     "hex": "#86483a",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#4f7fb5",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-6",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates from 2 town photos (1 high view, 1 junction) and 1 article"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "Assam bye-laws 2022; no figure read."
+ },
+ "landmarks": [
+  {
+   "name": "Bogibeel Bridge",
+   "lat": 27.4082,
+   "lon": 94.7605,
+   "height_m": null,
+   "what": "very long rail-and-road bridge across the Brahmaputra, about 27 km west-southwest",
+   "source": "https://www.openstreetmap.org/way/656821388"
+  },
+  {
+   "name": "Assam Medical College",
+   "lat": 27.4876,
+   "lon": 94.94,
+   "height_m": null,
+   "what": "large hospital campus",
+   "source": "https://www.openstreetmap.org/node/7150745436"
+  },
+  {
+   "name": "Dibrugarh University",
+   "lat": 27.4494,
+   "lon": 94.8974,
+   "height_m": null,
+   "what": "wide campus south-west of the town",
+   "source": "https://www.openstreetmap.org/way/1370897159"
+  },
+  {
+   "name": "Dibrugarh railway station",
+   "lat": 27.4647,
+   "lon": 94.937,
+   "height_m": null,
+   "what": "rail yard in the town",
+   "source": "https://www.openstreetmap.org/node/2671296500"
+  }
+ ],
+ "ground": {
+  "land": "flat, green tea gardens in neat blocks with shade trees, paddies",
+  "trees": "dense",
+  "water": "Brahmaputra, very wide and braided, north of the town"
+ },
+ "flying": {
+  "terrain": "flat plain at about 110 m; Arunachal mountains visible to the north and east",
+  "known_for": "winter haze and fog",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Dibrugarh_Airport",
+   "title": "Wikipedia: Dibrugarh Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/2026/05/08/dibrugarh-airport-in-assam-commissions-extended-runway-and-cat-i-lighting-system/",
+   "title": "Indian Infrastructure: runway extension (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://assamtribune.com/major-makeover-under-way-for-dibrugarh-airport",
+   "title": "Assam Tribune: makeover (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Dibrugarh",
+   "title": "Wikimedia Commons: Dibrugarh photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Dibrugarh_Airport",
+   "title": "Wikimedia Commons: Dibrugarh Airport photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area",
+  "tower",
+  "building height limit",
+  "winter fog is from a photo title only, not a met source"
+ ]
+}

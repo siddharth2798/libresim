@@ -31,7 +31,7 @@ static func _stands() -> Array:
 func test_ground_ops_c172_defaults_are_the_old_constants() -> String:
 	var def := c172()
 	var g := GroundParams.ground(def)
-	var want := {"tow_ahead_m": 3.2, "ahead_m": 3.3, "behind_m": 7.4, "across_m": 6.7, "height_m": 2.5,
+	var want := {"tow_ahead_m": 3.2, "ahead_m": 3.3, "behind_m": 7.4, "across_m": 6.7, "height_m": 2.7,
 		"cg_to_door_m": 0.0, "taxi_half_m": 8.0, "follow_gap_m": 35.0, "hold_short_m": 40.0, "stand_class": "any", "tug_scale": 1.0}
 	for k in want:
 		if g[k] != want[k]:
@@ -40,7 +40,7 @@ func test_ground_ops_c172_defaults_are_the_old_constants() -> String:
 	if pb.straight_m != PushbackPath.STRAIGHT or pb.radius_m != PushbackPath.RADIUS or pb.speed_mps != 1.4 \
 			or PushbackPath.STRAIGHT != 30.0 or PushbackPath.RADIUS != 18.0:
 		return "c172 pushback %s" % [pb]
-	if GroundParams.max_taxi_kt(def) != 0.0 or GroundParams.jetway_clear_m(def) != 2.5 or GroundParams.follow_gap_m(def) != 35.0:
+	if GroundParams.max_taxi_kt(def) != 0.0 or GroundParams.jetway_clear_m(def) != 2.7 or GroundParams.follow_gap_m(def) != 35.0:
 		return "c172 taxi limit / jetway clearance / follow gap"
 	# the C172 minimum runway is data since phase U1: 575 ft = 175.3 m, the POH ground roll in ideal conditions (owner, 2026-11-04)
 	if OpsCorridors.TAXI_HALF != 8.0 or float(def.section("ground").get("min_runway_m", -1.0)) != 175.3 or g.min_runway_m != 175.3:

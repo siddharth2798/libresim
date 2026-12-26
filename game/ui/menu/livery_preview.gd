@@ -3,6 +3,8 @@ extends SubViewportContainer
 ## next frame onto a mipmapped texture, so the fuselage stays solid instead of aliasing into stripes.
 ## Headless: a note, and the model is not loaded.
 
+signal inked(ink: Color)  # the colour the tail number was just painted in
+
 var _note: Label
 var _view: SubViewport
 var _holder: Node3D
@@ -238,7 +240,9 @@ func _blit(jobs: Array) -> void:
 		if not stickers.is_empty():
 			LiveryStickers.stamp(scratch, stickers)
 		if not job.steps.is_empty() and _glyphs.size() > 0:
-			RegistrationPaint.stamp_steps(scratch, job.steps, _glyphs, not job.layers.is_empty(), job.livery)
+			var ink := RegistrationPaint.stamp_steps(scratch, job.steps, _glyphs, not job.layers.is_empty())
+			if job.atlas == jobs[0].atlas:
+				inked.emit(ink)
 		_Paint.assign(_root, str(job.path), ImageTexture.create_from_image(_Paint.for_screen(scratch)))
 		_shown[job.rel] = true
 	if jobs.is_empty() and not _shown.is_empty():
@@ -248,6 +252,7 @@ func _blit(jobs: Array) -> void:
 
 
 func _frame() -> void:
+	_holder.position = Vector3.ZERO  # the last aircraft's offset is not part of this one's box
 	var aabb := AABB()
 	var any := false
 	for mi in _root.find_children("*", "MeshInstance3D", true, false):

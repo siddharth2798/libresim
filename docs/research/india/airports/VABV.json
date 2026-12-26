@@ -1,0 +1,253 @@
+{
+ "icao": "VABV",
+ "iata": "BHU",
+ "name": "Bhavnagar Airport",
+ "city": "Bhavnagar",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo ATR to Navi Mumbai (from March 2026) and Ventura AirConnect to Surat, per Wikipedia and news read 2026-12-26.",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "single long low block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 1617,
+   "roof_form": "Flat concrete roof with parapet, water tanks on top",
+   "roof_colour_hex": "#a8a29a",
+   "roof_colour": "concrete grey",
+   "roof_material": null,
+   "facade_colour_hex": "#e3b9b4",
+   "facade_colour": "pale pink and white with a darker pink band",
+   "facade_material": "painted plaster",
+   "glass_hex": "#3a3f45",
+   "glass_share": 0.25,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "flat concrete sunshade along the front",
+   "notable": [
+    "110 passenger capacity",
+    "corrugated sheet waiting shelter on the apron side",
+    "reddish paved forecourt"
+   ],
+   "model": {
+    "eaves_m": 4.5,
+    "roof_top_m": 5.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: one storey judged from two photos against people"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "storeys": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "Small white block of about four levels with pink bands and a glazed room with an overhanging flat roof on top, antennas above",
+  "note": "At the end of the terminal; roughly 15 m, estimate from one photo."
+ },
+ "field": {
+  "hangars": "None seen.",
+  "notable": "Single runway 07/25, 1920 x 45 m; ILS on 25.",
+  "surroundings": "At Subhashnagar on the eastern side of the city, about 4 km from the centre: town to the west, flat open land, creek and salt flats towards the Gulf of Khambhat to the east."
+ },
+ "look": {
+  "summary": "A low Kathiawar town: two and three storey flat-roofed concrete houses with parapets and roof terraces, painted white, cream and pale pink, with many trees between them and only a few mid-rise blocks. The old city has crowded lanes of older houses with timber balconies; villages build in pale sandy stone block and plaster.",
+  "fits_existing": null,
+  "fits_reason": "pune is the nearest (flat roofs, cream) but has flats and tiled pitched roofs and lacks the low, pale pink-and-white, stone-built Saurashtra town.",
+  "proposed_id": "kathiawar",
+  "walls": [
+   {
+    "share": 0.35,
+    "hex": "#e8e3d6",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.25,
+    "hex": "#dfcfa8",
+    "what": "cream paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#dcb4ab",
+    "what": "pale pink paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#a29e96",
+    "what": "weathered grey plaster"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c9b58f",
+    "what": "pale sandy stone blockwork"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.55,
+    "metal": 0.3,
+    "cement_sheet": 0.15
+   },
+   "forms": "flat terraces with parapet, small rooms and water tanks on top; tiled gables on older village houses; sheet shelters",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#dedbd2",
+     "what": "whitewashed terrace"
+    },
+    {
+     "hex": "#a0553a",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#8e5a4a",
+     "what": "rusty corrugated sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.25,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "solid parapet, often white or a contrasting tint",
+   "window": "normal",
+   "other": "roof rooms, balconies, compound walls, dishes and tanks on roofs"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-5",
+   "villages": "1-2"
+  },
+  "towers": "Very few; scattered blocks of about 6 to 10 storeys in the city, no tower clusters seen.",
+  "basis": "Shares are estimates from 4 photos of the town and streets and 5 photos of airport and landmarks, plus 2 articles on the old town."
+ },
+ "height_limit": {
+  "m": 70,
+  "class": "all",
+  "source": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+  "note": "Gujarat CGDCR 2017, table 6.23, category D2 (Bhavnagar): by road width, 70 m only on roads of 36 m and more; 16.5 m under 12 m. Real buildings are far lower; airport obstacle limits apply."
+ },
+ "landmarks": [
+  {
+   "name": "Takhteshwar Temple",
+   "lat": 21.7658,
+   "lon": 72.1457,
+   "height_m": null,
+   "what": "white marble temple on a small hill above the city",
+   "source": "https://www.openstreetmap.org/node/1973618321"
+  },
+  {
+   "name": "Victoria Nature Park",
+   "lat": 21.7467,
+   "lon": 72.1322,
+   "height_m": null,
+   "what": "large dark green wood inside the city",
+   "source": "https://www.openstreetmap.org/way/859676660"
+  },
+  {
+   "name": "Nilambag Palace",
+   "lat": 21.7661,
+   "lon": 72.1313,
+   "height_m": null,
+   "what": "palace in a walled green estate",
+   "source": "https://www.openstreetmap.org/way/864618185"
+  },
+  {
+   "name": "Ghogha port town",
+   "lat": 21.6874,
+   "lon": 72.2762,
+   "height_m": null,
+   "what": "small old port and ferry point on the Gulf",
+   "source": "https://www.openstreetmap.org/node/2846237706"
+  }
+ ],
+ "ground": {
+  "land": "flat, dry coastal plain: pale brown soil, fields, salt pans and tidal flats to the east",
+  "trees": "dense neem and ashoka in town and parks, thorny scrub outside",
+  "water": "Gulf of Khambhat with muddy tidal water and creeks; small lakes in the city"
+ },
+ "flying": {
+  "terrain": "flat at the coast, a few metres above sea level; low hills well inland",
+  "known_for": "",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Bhavnagar_Airport",
+   "title": "Bhavnagar Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Bhavnagar_Airport",
+   "title": "Commons photos of Bhavnagar Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Bhavnagar",
+   "title": "Commons photos of Bhavnagar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://www.lonelyplanet.com/points-of-interest/old-city/1505819",
+   "title": "Bhavnagar old city (Lonely Planet)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/02/24/indigo-to-launch-bhavnagar-navi-mumbai-daily-flight-services-from-march-29",
+   "title": "IndiGo Bhavnagar - Navi Mumbai",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+   "title": "Gujarat CGDCR 2017, planning regulations",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal opening year, height and dimensions.",
+  "Tower height.",
+  "No street photos of Bhavnagar villages; village shares are the weakest estimate.",
+  "No documented flying hazard found."
+ ]
+}

@@ -1,0 +1,230 @@
+{
+ "icao": "VEMR",
+ "iata": "DMU",
+ "name": "Dimapur Airport",
+ "city": "Dimapur",
+ "state": "Nagaland",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India Express, Alliance Air and IndiGo to Guwahati, Kolkata, Delhi, Imphal and Shillong (Wikipedia, read 2026-12-26).",
+  "note": "Terminal renovation was due March 2025; a new integrated terminal waits on land."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": 2025,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long single-storey shed",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Curved blue corrugated sheet roof along the front",
+   "roof_colour_hex": "#4f8fd6",
+   "roof_colour": "bright blue",
+   "roof_material": "corrugated metal",
+   "facade_colour_hex": "#d9dce0",
+   "facade_colour": "grey and white panels with dark glass",
+   "facade_material": null,
+   "glass_hex": "#2e3a42",
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "tower_attached": true,
+   "kerb_canopy": "branching steel supports with open lattice roof",
+   "notable": [
+    "blue barrel roof with name board",
+    "tree-shaped steel canopy brackets beside the tower"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 9.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "2 photos: single storey under a barrel roof"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "tan-yellow polygonal tower with a wide glazed cab and antennas, next to the terminal",
+  "note": ""
+ },
+ "field": {
+  "hangars": "",
+  "notable": "",
+  "surroundings": "the town presses round the field: low houses in leafy plots, Chumukedima and Naga hills to the south and east"
+ },
+ "look": {
+  "summary": "A flat, fast-grown plains town: concrete shop blocks of 2-5 storeys in the centre, sheet-roofed one-storey houses with bamboo or plaster walls in leafy plots around it.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#aaaeae",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#85473a",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#4f7fb5",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#62906f",
+     "what": "green sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "2-5",
+   "new_housing": "2-5",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates from 3 town photos (street, lane, aerial on approach), 2 airport photos and 2 articles; 2011 census had about 37 % of urban walls in bamboo or thatch"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "AAI height clearance applies; no local figure found."
+ },
+ "landmarks": [
+  {
+   "name": "Kachari Rajbari ruins",
+   "lat": 25.9035,
+   "lon": 93.7403,
+   "height_m": null,
+   "what": "old brick gateway and mushroom-shaped pillars in a green compound",
+   "source": "https://www.openstreetmap.org/way/248275379"
+  },
+  {
+   "name": "Dimapur railway station",
+   "lat": 25.9049,
+   "lon": 93.7277,
+   "height_m": null,
+   "what": "rail yard through the town centre",
+   "source": "https://www.openstreetmap.org/way/198347382"
+  },
+  {
+   "name": "Dimapur Stadium",
+   "lat": 25.9051,
+   "lon": 93.7078,
+   "height_m": null,
+   "what": "open oval in the town",
+   "source": "https://www.openstreetmap.org/way/741585049"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial plain with paddies at the edges",
+  "trees": "dense trees among houses",
+  "water": "small rivers crossing from the hills"
+ },
+ "flying": {
+  "terrain": "field on the plain; Naga hills rise south and east",
+  "known_for": "encroaching buildings, masts and trees around the field have been flagged by AAI",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Dimapur_Airport",
+   "title": "Wikipedia: Dimapur Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://nagalandpost.com/dimapur-airport-terminal-expansionto-conclude-by-march-2025-red/",
+   "title": "Nagaland Post: terminal expansion (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://morungexpress.com/evolving-construction-practices-in-nagaland",
+   "title": "Morung Express: evolving construction practices (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://morungexpress.com/tall-towers-or-trees-around-dimapur-airport-illegal-aai",
+   "title": "Morung Express: obstacles round the airport (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Dimapur",
+   "title": "Wikimedia Commons: Dimapur photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area and opening year",
+  "tower height",
+  "state of the renovation",
+  "building height limit"
+ ]
+}

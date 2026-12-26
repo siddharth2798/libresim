@@ -1,6 +1,6 @@
 class_name IlsPick
 extends RefCounted
-## Which ILS to tune, as pure functions (no Props); avionics/ils_autotune.gd feeds them and tunes NAV2.
+## Which ILS to tune, as pure functions (no Props); avionics/ils_autotune.gd feeds them and tunes the radio.
 ## A station is a NavDatabase.ils entry {ident, airport, runway, mhz, course_true, loc{x,y,h}, gs, gs_deg, threshold{x,y,h}}.
 ## Two sources, the route first:
 ##   route    the arrival runway of the plan (MCDU ARR RWY, or the route's destination without one): when the aircraft is

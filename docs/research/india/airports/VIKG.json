@@ -1,0 +1,222 @@
+{
+ "icao": "VIKG",
+ "iata": "KQH",
+ "name": "Kishangarh Airport",
+ "city": "Kishangarh (Ajmer)",
+ "state": "Rajasthan",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo (Ahmedabad, Delhi, Noida) and Star Air (Hindon, Lucknow, Nagpur, Pune), per Wikipedia read 2026-12-26.",
+  "note": "Opened 11 October 2017. Serves Ajmer and Pushkar."
+ },
+ "terminals": [
+  {
+   "opened": 2017,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2700,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "kerb_canopy": null,
+   "name": "Passenger terminal",
+   "status": "operational",
+   "tower_attached": false,
+   "notable": [
+    "150 passengers in the peak hour",
+    "Six check-in counters"
+   ],
+   "model": {
+    "eaves_m": 6,
+    "roof_top_m": 9,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "a 2,700 m2 regional terminal; no photo seen, typical single tall floor"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Nothing found."
+ },
+ "field": {
+  "hangars": "",
+  "notable": "runway 05/23, about 2,000 to 2,150 m; apron for two ATR",
+  "surroundings": "farmland and scrub, Kishangarh town and its marble yards to the east"
+ },
+ "look": {
+  "summary": "Flat-roofed houses in white, cream and pale blue, packed close in the old town below the fort; long marble yards, sheds and showrooms line the edges and the highway.",
+  "fits_existing": null,
+  "fits_reason": "Same tradition as Jodhpur (white, pale blue, stone, flat roofs); no existing look matches.",
+  "proposed_id": "marwar",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e6e2d8",
+    "what": "white and off-white lime or paint"
+   },
+   {
+    "share": 0.24,
+    "hex": "#cdb08a",
+    "what": "buff sandstone and sand plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#a9bdd6",
+    "what": "pale blue wash"
+   },
+   {
+    "share": 0.14,
+    "hex": "#dcc9a3",
+    "what": "cream"
+   },
+   {
+    "share": 0.08,
+    "hex": "#b47862",
+    "what": "rose-red sandstone and pink paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.6,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or shallow gable on sheds; houses flat with parapet",
+   "colours": [
+    {
+     "hex": "#c2b8a8",
+     "what": "pale stone and concrete roof terraces"
+    },
+    {
+     "hex": "#8f9496",
+     "what": "grey metal or cement sheet on sheds and rooftop shelters"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "occasional blue sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.45,
+   "stilts": false,
+   "parapet_line": "low parapet, often in the wall colour",
+   "window": "small",
+   "other": "stone chhajjas, jharokhas, carved jalis, painted doors, compound walls, rooftop parapets"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "None seen.",
+  "basis": "Shares are the Marwar card's, checked against 2 photos of the town and a lane (white and pale blue, flat roofs) and 4 of the surroundings, plus web articles. Marble yards are large sheet-roofed sheds."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published figure found."
+ },
+ "landmarks": [
+  {
+   "name": "Marble slurry dumping yard",
+   "lat": 26.6,
+   "lon": 74.98806,
+   "height_m": null,
+   "what": "bright white waste flats and mounds with pale water, looks like snow",
+   "source": "https://en.wikipedia.org/wiki/Kishangarh_dumping_yard"
+  },
+  {
+   "name": "Kishangarh Fort and Gundalao lake",
+   "lat": 26.57079,
+   "lon": 74.87462,
+   "height_m": null,
+   "what": "old fort beside a lake at the old town",
+   "source": "https://www.openstreetmap.org/way/560895888"
+  }
+ ],
+ "ground": {
+  "land": "dry plain with fields and scrub, pale dusty ground near the marble area",
+  "trees": "scattered",
+  "water": "Gundalao lake; water-filled pits in the slurry yard"
+ },
+ "flying": {
+  "terrain": "plain about 450 m; Aravalli hills near Ajmer to the south-west",
+  "known_for": "daylight operation of smaller aircraft",
+  "restrictions": "Wikipedia says daytime operations"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kishangarh_Airport",
+   "title": "Kishangarh Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Kishangarh",
+   "title": "Kishangarh, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.aljazeera.com/news/2026/11/1/like-kashmir-how-a-toxic-marble-dump-yard-became-a-tourist-spot-in-india",
+   "title": "Al Jazeera: marble dump yard",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Kishangarh_dumping_yard",
+   "title": "Kishangarh dumping yard, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:A_marble_factory_in_Kishangarh.jpg",
+   "title": "Wikimedia Commons and Openverse photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "any photo or description of the terminal building",
+  "tower",
+  "dumping yard size (33 ha to 140 ha reported)",
+  "building height limit"
+ ]
+}

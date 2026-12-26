@@ -3,7 +3,7 @@ extends Control
 ## (click to toggle), rotary selectors (click left / right half, or wheel) and the panel-light dimmer. Props of the
 ## C208 contract (docs/C208-PLAN.md): the electrical masters (GEN = controls/electrical/master_alt), the starter
 ## switch OFF / START / MOTOR (controls/starter, controls/starter_motor), ignition NORM / ON (controls/ignition), the
-## fuel tank selectors and firewall shutoff, the inertial separator, lights and pitot heat.
+## fuel tank selectors and firewall shutoff, the inertial separator, cabin bleed heat, lights and pitot heat.
 
 const ITEMS := [
 	# [label, prop, kind ("sw" | "rot" | "dim"), options for rot]
@@ -16,6 +16,7 @@ const ITEMS := [
 	["R TANK", "controls/fuel/right_tank", "sw", []],
 	["FW SHUT", "controls/fuel/firewall_shutoff", "sw", []],
 	["INRT SEP", "controls/inertial_separator", "sw", []],
+	["CABIN HT", "controls/cabin_heat", "sw", []],
 	["BCN", "controls/lights/beacon", "sw", []],
 	["LAND", "controls/lights/landing", "sw", []],
 	["TAXI", "controls/lights/taxi", "sw", []],

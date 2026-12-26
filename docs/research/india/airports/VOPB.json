@@ -1,0 +1,255 @@
+{
+ "icao": "VOPB",
+ "iata": "IXZ",
+ "name": "Veer Savarkar International Airport",
+ "city": "Sri Vijaya Puram (Port Blair)",
+ "state": "Andaman and Nicobar Islands",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave at Navy station INS Utkrosh)",
+  "airlines_note": "Air India Express and others from the mainland; list not checked.",
+  "note": "town renamed from Port Blair to Sri Vijaya Puram"
+ },
+ "terminals": [
+  {
+   "name": "New Integrated Terminal",
+   "status": "operational",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": 32.0,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": "two overlapping shell-shaped ovals with smaller lobes",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 40837,
+   "roof_form": "two large curved shells with radiating skylight strips",
+   "roof_colour_hex": "#e8e9ea",
+   "roof_colour": "white with grey-blue stripes",
+   "roof_material": "aluminium sheet and membrane",
+   "facade_colour_hex": "#8b9ea6",
+   "facade_colour": "curved cable-net glass",
+   "facade_material": "glass",
+   "glass_hex": null,
+   "glass_share": 0.7,
+   "jet_bridges": 3,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "inaugurated 18 July 2023, in use from 21 August 2023"
+   ],
+   "model": {
+    "eaves_m": 16.0,
+    "roof_top_m": 32.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "published 32 m height; eaves judged from the aerial photo"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium",
+    "roof_top_m": "medium"
+   },
+   "conflicts": [
+    "one page says both three and four boarding bridges; the aerial photo shows three"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "run by the Navy"
+ },
+ "field": {
+  "hangars": "Navy apron and blue hangar on the far side",
+  "notable": "old blue-roofed terminal block stands beside the new one; runway ends at wooded ground",
+  "surroundings": "town right up to the fence, wooded hills and the sea close by"
+ },
+ "look": {
+  "summary": "A hill town of small concrete and timber buildings, mostly under corrugated sheet roofs, with bright blue the commonest colour and some red and green, packed among palms and forest; flat concrete roofs on newer blocks.",
+  "fits_existing": null,
+  "fits_reason": "No existing look has blue sheet roofs over white and boarded walls; kerala is nearest in climate but is tile and red-green sheet with verandahs.",
+  "proposed_id": "andaman",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e5e5de",
+    "what": "white painted concrete"
+   },
+   {
+    "share": 0.22,
+    "hex": "#dcc9a0",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.16,
+    "hex": "#6fa3bd",
+    "what": "blue and turquoise paint"
+   },
+   {
+    "share": 0.14,
+    "hex": "#7c4a42",
+    "what": "dark red-brown timber boards"
+   },
+   {
+    "share": 0.14,
+    "hex": "#9b978d",
+    "what": "weathered concrete"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.2,
+   "pitched": {
+    "tile": 0.01,
+    "metal": 0.95,
+    "cement_sheet": 0.04
+   },
+   "forms": "gabled and hipped sheet roofs with wide eaves",
+   "colours": [
+    {
+     "hex": "#2f7fc4",
+     "what": "bright blue sheet"
+    },
+    {
+     "hex": "#a94d40",
+     "what": "red sheet"
+    },
+    {
+     "hex": "#2f8a7e",
+     "what": "green-teal sheet"
+    },
+    {
+     "hex": "#9da2a4",
+     "what": "grey sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.1,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "boarded upper floors, posted verandahs, buildings on plinths up slopes"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 3 photos of Port Blair (one aerial round the terminal, one final approach, one timber house)"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "master plan clause on height not read; no figure"
+ },
+ "landmarks": [
+  {
+   "name": "Cellular Jail",
+   "lat": 11.67445,
+   "lon": 92.74779,
+   "height_m": null,
+   "what": "red-brown jail wings radiating from a central tower by the shore",
+   "source": "https://www.openstreetmap.org/way/1101216326"
+  },
+  {
+   "name": "Ross Island",
+   "lat": 11.67543,
+   "lon": 92.76261,
+   "height_m": null,
+   "what": "small wooded island with ruins off the town",
+   "source": "https://www.openstreetmap.org/way/22825669"
+  },
+  {
+   "name": "Chatham Island",
+   "lat": 11.68797,
+   "lon": 92.72418,
+   "height_m": null,
+   "what": "small island with sawmill sheds joined by a causeway",
+   "source": "https://www.openstreetmap.org/way/26921418"
+  },
+  {
+   "name": "Mount Manipur (Mount Harriet)",
+   "lat": 11.72505,
+   "lon": 92.73315,
+   "height_m": null,
+   "what": "forested hill across the harbour",
+   "source": "https://www.openstreetmap.org/node/2171678794"
+  }
+ ],
+ "ground": {
+  "land": "steep little hills and inlets, dense green forest, sandy and coral shore",
+  "trees": "coconut and areca palms, tall tropical forest",
+  "water": "sea, harbour creeks, coral reefs"
+ },
+ "flying": {
+  "terrain": "airfield near sea level among hills; higher forested ridge across the harbour.",
+  "known_for": "rising ground close to the runway and long monsoon rain.",
+  "restrictions": "Navy-controlled airfield"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Veer_Savarkar_International_Airport",
+   "title": "Wikipedia: Veer Savarkar International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/veer-savarkar-international-airports-new-terminal-port-blair/",
+   "title": "Airport Technology: Port Blair new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Veer_Savarkar_International_Airport_%E2%80%93_New_Terminal.jpg",
+   "title": "Commons photo: Veer Savarkar International Airport – New Terminal.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Port_Blair_Airport_runway..JPG",
+   "title": "Commons photo: Port Blair Airport runway..JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Wooden_building_in_Port_Blair.jpg",
+   "title": "Commons photo: Wooden building in Port Blair.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:VT-BXX_port_blair_20261127_2.jpg",
+   "title": "Commons photo: VT-BXX port blair 20261127 2.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "field"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "published building height limit",
+  "written description of town houses",
+  "current airline list",
+  "any daylight or wind restriction"
+ ]
+}

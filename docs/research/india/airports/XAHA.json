@@ -1,0 +1,237 @@
+{
+ "icao": "XAHA",
+ "iata": "AHA",
+ "name": "Maa Mahamaya Airport",
+ "city": "Ambikapur",
+ "state": "Chhattisgarh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air ATR 72: Delhi from 30 March 2026, Kolkata via Bilaspur from 2 April 2026, about twice a week each; current operation not confirmed beyond that",
+  "note": "Old airstrip upgraded 2023; FlyBig flights from December 2024 stopped during 2025, restarted by Alliance Air in March 2026. Wikipedia gives the code VEAP, not checked against the eAIP."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "small long white block with a front veranda",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat with a shallow sheet edge",
+   "roof_colour_hex": "#5f7fa8",
+   "roof_colour": "blue-grey sheet",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#ebebe6",
+   "facade_colour": "white with blue bands and a painted folk-art frieze",
+   "facade_material": "painted render",
+   "glass_hex": "#6c7f86",
+   "glass_share": 0.25,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": "thin flat sheet canopy on slim posts",
+   "notable": [
+    "blue name band",
+    "folk-art panels above the canopy"
+   ],
+   "model": {
+    "eaves_m": 6.5,
+    "roof_top_m": 7.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from one photo"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "one runway 16/34 of about 1,920 m",
+  "surroundings": "fields and villages at Darima, about 12 km south of the town"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Ambikapur is a hill-district town; institutional quarters are painted concrete blocks with balconies, villages are tile-roofed with clay relief decoration in places.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.45,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "none seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Ambikapur town",
+   "lat": 23.12,
+   "lon": 83.2,
+   "height_m": null,
+   "what": "the only large built-up area, north of the field",
+   "source": "https://en.wikipedia.org/wiki/Ambikapur,_Chhattisgarh"
+  },
+  {
+   "name": "Ambikapur railway station",
+   "lat": 23.13683,
+   "lon": 83.14401,
+   "height_m": null,
+   "what": "end-of-line rail yard north-west of town",
+   "source": "https://www.openstreetmap.org/node/9469583527"
+  }
+ ],
+ "ground": {
+  "land": "plateau near 600 m, red soil, rice fields",
+  "trees": "sal forest patches and bamboo",
+  "water": "reservoirs and old quarry or mine lakes"
+ },
+ "flying": {
+  "terrain": "hills on most sides of the plateau",
+  "known_for": "landings have been turned back at Darima (weather or other cause not confirmed)",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Ambikapur_Airport",
+   "title": "Ambikapur Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:15_06_2023-darima_airport2.jpg",
+   "title": "Terminal photo, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.thehitavada.com/Encyc/2026/3/31/regular-flights-from-ambikapur-to-delhi-kolkata-commence-.html",
+   "title": "Alliance Air flights begin (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.patrika.com/ambikapur-news/congress-protests-for-air-service-20245529",
+   "title": "Patrika on the earlier stoppage",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:KV_QUARTERS_KENDRIYA_VIDYALAYA_AMBIKAPUR_-_panoramio.jpg",
+   "title": "Quarters in Ambikapur, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vufind.lboro.ac.uk/PrimoRecord/cdi_scitation_primary_10_1063_5_0163699",
+   "title": "A review on vernacular architecture of Chhattisgarh and related results (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/22/10",
+   "title": "SECC urban roof material, Chhattisgarh (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no ICAO code used (XAHA placeholder; Wikipedia shows VEAP)",
+  "terminal size",
+  "control tower",
+  "ordinary street photos of Ambikapur",
+  "whether flights still run in late December 2026"
+ ]
+}

@@ -4,8 +4,8 @@ extends RefCounted
 ## when the ILS data changes. Props the tests touch are saved by begin() and put back by teardown().
 
 const NM := 1852.0
-const START_MHZ := 116.6  # NAV2 at the start of a test: a VOR channel, no ILS
-const KEYS := ["controls/nav2/freq_mhz", "controls/nav2/obs_deg", "controls/nav1/freq_mhz", "controls/ils_auto/resume", "controls/fcu/loc",
+const START_MHZ := 116.6  # both NAV radios at the start of a test: a VOR channel, no ILS
+const KEYS := ["controls/nav2/freq_mhz", "controls/nav2/obs_deg", "controls/nav1/freq_mhz", "controls/nav1/obs_deg", "controls/ils_auto/resume", "controls/fcu/loc",
 	"controls/fcu/appr", "fdm/position_enu", "fdm/track_rad", "fdm/wow", "route/dest", "mcdu/init/from_to", "mcdu/init/arr_rwy",
 	"mcdu/scratch", "ap/fma/lateral", "avionics/fms/phase", "avionics/nav2/kind", "avionics/nav2/valid", "avionics/nav2/ident",
 	"avionics/nav2/gs_valid", "avionics/ils_auto/ident", "avionics/ils_auto/mhz", "avionics/ils_auto/active", "avionics/ils_auto/manual",
@@ -42,6 +42,7 @@ func begin() -> void:
 		Props.set_v(k, false)
 	Props.set_v("systems/electrical/avionics_powered", true)
 	Props.set_v("controls/efis/ls", true)
+	Props.set_v("controls/nav1/freq_mhz", START_MHZ)
 	Props.set_v("controls/nav2/freq_mhz", START_MHZ)
 	Props.set_v("ap/fma/lateral", "NAV")
 	for k in ["avionics/fms/phase", "avionics/nav2/kind", "avionics/nav2/ident", "mcdu/init/from_to", "mcdu/init/arr_rwy", "route/dest"]:
@@ -87,11 +88,13 @@ func fly(p: Vector3, track_deg: float) -> void:
 	Props.set_v("fdm/track_rad", deg_to_rad(track_deg))
 
 
+## The A320's node (always on, NAV2), or a light aircraft's (with the option, NAV1); real aircraft: tests/test_ils_radio.gd.
 func node(airliner := true) -> IlsAutotune:
 	var n := IlsAutotune.new()
 	stations()
 	n.db = _db
 	n.airliner = airliner
+	n.radio = 2 if airliner else 1
 	_made.append(n)
 	return n
 
@@ -107,8 +110,8 @@ func plan_of(s: Dictionary) -> void:
 	plan(str(s.airport), str(s.runway))
 
 
-func mhz() -> float:
-	return Props.get_f("controls/nav2/freq_mhz")
+func mhz(n := 2) -> float:
+	return Props.get_f("controls/nav%d/freq_mhz" % n)
 
 
 func ctx(dest: String, rwy: String, pos: Vector3, track_deg: float, phase := "", armed := false) -> Dictionary:

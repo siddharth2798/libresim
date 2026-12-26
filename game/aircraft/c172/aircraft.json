@@ -33,7 +33,8 @@
 	},
 	"radio_type": "Cessna 172",
 	"atc": {"profile": "ga", "wake": "L"},
-	"cameras": {"chase": [16.0, 4.0], "wing": [-5.6, 0.9, 1.6], "tail": [0.0, 2.4, 6.8], "orbit_m": 18.0},
+	"radios": {"_doc": "The glide slope needle is on VOR1 (panel.json vor1, NAV1); VOR2 has none.", "ils": 1},
+	"cameras": {"chase": [16.0, 4.0], "wing": [-5.45, 0.8, 1.3], "tail": [0.0, 2.85, 6.5], "orbit_m": 18.0},
 	"registration": {"source": "callsign", "text": "VT-LBR", "baked": "4X-CHV", "texture": "models/exterior_fuselage.png", "targets": [
 		{"erase": [1322, 296, 256, 74], "text": [1330, 302, 240, 62], "align": "center", "color": [0.64, 0.647, 0.625], "italic": true},
 		{"erase": [302, 1402, 256, 74], "text": [310, 1408, 240, 62], "align": "center", "color": [0.64, 0.647, 0.625], "italic": true},
@@ -54,7 +55,7 @@
 		"stickers": [{"key": "side", "label": "Fuselage side", "atlas": "fuselage", "box": [1050, 215, 270, 190], "mirror_box": [560, 1315, 270, 190], "mirror_turn": 0}, {"key": "fin", "label": "Fin", "atlas": "tail", "box": [1080, 40, 280, 220], "mirror_box": [36, 870, 280, 220], "mirror_turn": 0}],
 		"view": {"x": [-1.77, 6.09], "y": [-0.87, 1.06], "crown": 0.53, "root": [[4.45, 0.14], [5.7, 0.02]], "parts": {"fuselage": {"fuselage": 0.62, "fuselage_cowling": 0.62, "fuselage_cowling_top": 0.62, "leftdoor": 0.62, "rightdoor": 0.62, "baggagedoorexterior": 0.62, "oildoor": 0.62, "windowframeleftext": 0.62, "windowframerightext": 0.62}, "tail": {"vstab.001": 0.1, "rudder_1": 0.1}}, "covers": {"tail": [[1125, 86, 60, 56], [955, 280, 125, 30], [208, 918, 60, 58], [314, 1114, 125, 32]]}}
 	},
-	"failures": {"_doc": "Two engine-driven vacuum pumps (systems/vacuum.gd): one alone keeps the gyros running.", "add": ["vacuum_pump_2"], "labels": {"vacuum_pump": "Left vacuum pump"}},
+	"failures": {"_doc": "Two engine-driven vacuum pumps (systems/vacuum.gd): one alone keeps the gyros running.", "add": ["vacuum_pump_2"], "labels": {"vacuum_pump": "Left vacuum pump", "nav1": "NAV1 receiver (ILS)", "nav2": "NAV2 receiver"}},
 	"start": {"pitch_trim": -0.05,
 		"air": {"alt_ft": 900, "dist_nm": 3.0, "kias": 70, "gear": "down", "flaps": 3,
 			"limits": {"alt_ft": [300, 12000], "dist_nm": [1, 25]}}},
@@ -62,6 +63,9 @@
 		"actions": ["throttle", "mixture", "trim", "flaps", "brakes", "parking_brake", "magnetos", "starter", "fuel_selector", "fuel_shutoff", "alternate_static"]
 	},
 	"model": {
+		"_doc": "The c172p glbs are drawn 5.2 deg nose-up against the flight model. pitch_deg and origin_m were fitted to the drawing stations of the 172S (docs/knowledge/aircraft/FINDINGS_c172_2.md C172-38): the propeller axis falls on the thrust line and both axles, the cowl, belly, wing leading edge and tail within about 3 cm. Data in the glb frame (cockpit eye, spots, lever hotspots, exhausts, livery view) turns with it; structural data (lights, hull.json, damage.prop_hubs_m) is where the turned model is.",
+		"origin_m": [0.856, 0.0, 0.889],
+		"pitch_deg": -5.2,
 		"surfaces": {
 			"aileron_L": {"drive": "aileron", "sign": 1},
 			"aileron_R": {"drive": "aileron", "sign": 1, "map": [[-0.34906585, 15.0], [0.0, 0.0], [0.26179939, -20.0]]},
@@ -88,19 +92,21 @@
 		"eye": [0.33, -0.22, 0.31],
 		"panel_mesh": "panel_1_gauges",
 		"spots": {
-			"asi": {"pos": [-0.364, -0.3115, 0.129], "size": 0.080, "round": true},
-			"ai": {"pos": [-0.364, -0.2215, 0.1286], "size": 0.080, "round": true},
-			"alt": {"pos": [-0.363, -0.1324, 0.1303], "size": 0.080, "round": true},
-			"tc": {"pos": [-0.365, -0.3111, 0.0293], "size": 0.080, "round": true},
-			"hi": {"pos": [-0.365, -0.2216, 0.0289], "size": 0.080, "round": true},
-			"vsi": {"pos": [-0.3656, -0.1324, 0.0284], "size": 0.080, "round": true},
-			"tach": {"pos": [-0.3636, -0.3119, -0.0787], "size": 0.076, "round": true},
-			"vor1": {"pos": [-0.364, -0.0414, 0.1307], "size": 0.080, "round": true},
-			"vor2": {"pos": [-0.3646, -0.0409, 0.0274], "size": 0.080, "round": true},
-			"adf": {"pos": [-0.3639, -0.0412, -0.0765], "size": 0.080, "round": true},
-			"radios": {"pos": [-0.354, 0.1165, 0.047], "size": 0.16},
-			"strip": {"pos": [-0.362, 0.33, 0.06], "size": 0.16},
-			"annunciators": {"pos": [-0.340, -0.1324, 0.1785], "size": 0.135},
+			"asi": {"pos": [-0.369, -0.3116, 0.1014], "size": 0.080, "round": true},
+			"ai": {"pos": [-0.369, -0.2214, 0.1013], "size": 0.080, "round": true},
+			"alt": {"pos": [-0.369, -0.1325, 0.1013], "size": 0.080, "round": true},
+			"tc": {"pos": [-0.369, -0.3116, -0.0028], "size": 0.080, "round": true},
+			"hi": {"pos": [-0.369, -0.2214, -0.0032], "size": 0.080, "round": true},
+			"vsi": {"pos": [-0.369, -0.1325, -0.0032], "size": 0.080, "round": true},
+			"tach": {"pos": [-0.369, -0.1324, -0.1069], "size": 0.076, "round": true},
+			"vor1": {"pos": [-0.369, -0.042, 0.1014], "size": 0.080, "round": true},
+			"vor2": {"pos": [-0.369, -0.042, -0.0031], "size": 0.080, "round": true},
+			"adf": {"pos": [-0.369, -0.0419, -0.1078], "size": 0.080, "round": true},
+			"radios": {"pos": [-0.354, 0.1165, 0.035], "size": 0.16},
+			"strip": {"pos": [-0.3615, -0.409, 0.015], "size": 0.098},
+			"clock": {"pos": [-0.3615, -0.402, 0.0855], "size": 0.074},
+			"compass": {"pos": [-0.3630, 0.0, 0.226], "size": 0.074},
+			"annunciators": {"pos": [-0.36, -0.1325, 0.1555], "size": 0.135},
 			"switches": {"pos": [-0.352, -0.19, -0.168], "size": 0.40}
 		},
 		"levers": {
@@ -128,26 +134,42 @@
 			"fuel_selector": {"drive": "controls/fuel/selector", "kind": "step", "values": [1, 3, 2], "map": [[1.0, 90.0], [2.0, -90.0], [3.0, 0.0]], "rate": 270.0},
 			"magnetos": {"at": [-0.368, -0.354, -0.206], "half": 0.014, "drive": "controls/magnetos", "kind": "step", "values": [0, 2, 1, 3], "wrap": false, "hold": "starter"},
 			"fuel_shutoff": {"at": [-0.150, 0.001, -0.630], "half": 0.012, "drive": "controls/fuel/shutoff", "kind": "toggle"},
-			"flaps_lever": {"at": [-0.368, 0.174, -0.220], "half": 0.03, "drive": "controls/flaps", "kind": "step", "values": [0, 1, 2, 3], "wrap": false}
+			"flaps_lever": {"at": [-0.368, 0.174, -0.220], "half": 0.03, "drive": "controls/flaps", "kind": "step", "values": [0, 1, 2, 3], "wrap": false},
+			"brk_alt_fld": {"drive": "controls/electrical/breakers/alt_fld", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_flap": {"drive": "controls/electrical/breakers/flap", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_pitot_ht": {"drive": "controls/electrical/breakers/pitot_ht", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_inst": {"drive": "controls/electrical/breakers/inst", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_int_lt": {"drive": "controls/electrical/breakers/int_lt", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_nav_lt": {"drive": "controls/electrical/breakers/nav_lt", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_ldg_lt": {"drive": "controls/electrical/breakers/ldg_lt", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_bcn_lt": {"drive": "controls/electrical/breakers/bcn_lt", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_strb_lt": {"drive": "controls/electrical/breakers/strb_lt", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_turn_coord": {"drive": "controls/electrical/breakers/turn_coord", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_radio_1": {"drive": "controls/electrical/breakers/radio_1", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_radio_2": {"drive": "controls/electrical/breakers/radio_2", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_radio_3": {"drive": "controls/electrical/breakers/radio_3", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_radio_4": {"drive": "controls/electrical/breakers/radio_4", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_radio_5": {"drive": "controls/electrical/breakers/radio_5", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15},
+			"brk_auto_pilot": {"drive": "controls/electrical/breakers/auto_pilot", "kind": "step", "values": [1, 0], "map": [[0.0, 0.007], [1.0, 0.0]], "move": "translate", "rate": 0.15}
 		}
 	},
 	"lights": {
-		"_doc": "Structural metres (x aft, y right, z up), measured on the exterior glb with tools/glb_probe.py: nav + strobe in the wingtip fairings (tips at y +-5.636), white nav at the top of the rudder's trailing edge, beacon in BeaconLens atop the fin (both as on the 172S: docs/knowledge/aircraft/c172_exterior.md), landing (outboard) and taxi (inboard) lamps behind landinglightcover in the left wing leading edge (C172S).",
+		"_doc": "Structural metres (x aft, y right, z up), measured on the exterior glb with tools/glb_probe.py: nav + strobe in the wingtip fairings (tips at y +-5.480), white nav at the top of the rudder's trailing edge, beacon in BeaconLens atop the fin (both as on the 172S: docs/knowledge/aircraft/c172_exterior.md), landing (outboard) and taxi (inboard) lamps behind landinglightcover in the left wing leading edge (C172S).",
 		"nav": [
-			{"pos": [1.105, -5.641, 1.545], "side": "left", "color": "red", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [0.25, 0.1, 0]},
-			{"pos": [1.105, 5.641, 1.545], "side": "right", "color": "green", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [-0.25, 0.1, 0]},
-			{"pos": [7.125, 0.0, 1.86], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.009, "omni_off": [0, 0.15, 0.1], "parent": "rudder"}
+			{"pos": [0.828, -5.485, 1.464], "side": "left", "color": "red", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [0.25, 0.1, 0]},
+			{"pos": [0.828, 5.485, 1.464], "side": "right", "color": "green", "size": 1.0, "range": 2.6, "bulb": 0.009, "omni_off": [-0.25, 0.1, 0]},
+			{"pos": [6.794, 0.0, 2.315], "side": "tail", "color": "white", "size": 0.9, "range": 1.8, "bulb": 0.009, "omni_off": [0, 0.15, 0.1], "parent": "rudder"}
 		],
 		"beacon": [
-			{"pos": [6.579, 0.0, 2.056], "color": "red", "size": 1.2, "range": 2.5, "bulb": 0.018, "omni_off": [0, 0.15, 0]}
+			{"pos": [6.233, 0.0, 2.461], "color": "red", "size": 1.2, "range": 2.5, "bulb": 0.018, "omni_off": [0, 0.15, 0]}
 		],
 		"strobe": [
-			{"pos": [1.175, -5.639, 1.545], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [0.6, 0.4, 0]},
-			{"pos": [1.175, 5.639, 1.545], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [-0.6, 0.4, 0]}
+			{"pos": [0.896, -5.483, 1.478], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [0.6, 0.4, 0]},
+			{"pos": [0.896, 5.483, 1.478], "color": "strobe", "size": 1.2, "range": 7.0, "bulb": 0.0115, "omni_off": [-0.6, 0.4, 0]}
 		],
 		"lamps": [
-			{"switch": "landing", "pos": [1.0, -2.94, 1.48], "energy": 20, "range": 900, "angle": 11, "beam": 26, "tilt": 9, "bulb": 0.011},
-			{"switch": "taxi", "pos": [1.0, -2.78, 1.48], "energy": 8, "range": 300, "angle": 28, "beam": 14, "tilt": 14, "bulb": 0.011}
+			{"switch": "landing", "pos": [0.729, -2.923, 1.385], "energy": 20, "range": 900, "angle": 11, "beam": 26, "tilt": 9, "bulb": 0.011},
+			{"switch": "taxi", "pos": [0.729, -2.772, 1.385], "energy": 8, "range": 300, "angle": 28, "beam": 14, "tilt": 14, "bulb": 0.011}
 		]
 	},
 	"audio": {
@@ -170,7 +192,7 @@
 			{"id": "trim_wheel", "file": "trim.wav", "gate": {"view": "cockpit", "moving": {"keys": ["controls/pitch_trim"], "rate_min": 0.001}}, "gain": 0.8, "smooth": 0.08, "view": {"cockpit": 1.0, "outside": 0.0}},
 			{"id": "rain", "file": "rain.wav", "bus": "Environment", "drive": "environment/precip", "volume": [[0, 0.0], [1, 1.0]], "view": {"cockpit": 0.35, "outside": 0.55}},
 			{"id": "rain_windshield", "file": "rain-windshield.wav", "bus": "Environment", "drive": "fdm/tas_mps", "volume": [[0, 0.45], [53.5, 1.1]], "pitch": [[0, 0.9], [61.7, 1.2]], "mods": [{"drive": "environment/precip", "volume": [[0, 0.0], [1, 1.0]]}], "view": {"cockpit": 0.7, "outside": 0.15}},
-			{"clicks": {"file_on": "click.wav", "file_off": "click2.wav", "gain": 0.7, "props": ["controls/electrical/master_bat", "controls/electrical/master_alt", "controls/electrical/avionics", "controls/lights/beacon", "controls/lights/landing", "controls/lights/taxi", "controls/lights/nav", "controls/lights/strobe", "controls/electrical/pitot_heat", "systems/alternate_static", "controls/fuel/shutoff"]}},
+			{"clicks": {"file_on": "click.wav", "file_off": "click2.wav", "gain": 0.7, "props": ["controls/electrical/master_bat", "controls/electrical/master_alt", "controls/electrical/avionics", "controls/lights/beacon", "controls/lights/landing", "controls/lights/taxi", "controls/lights/nav", "controls/lights/strobe", "controls/electrical/pitot_heat", "systems/alternate_static", "controls/fuel/shutoff", "controls/electrical/breakers/alt_fld", "controls/electrical/breakers/flap", "controls/electrical/breakers/pitot_ht", "controls/electrical/breakers/inst", "controls/electrical/breakers/int_lt", "controls/electrical/breakers/nav_lt", "controls/electrical/breakers/ldg_lt", "controls/electrical/breakers/bcn_lt", "controls/electrical/breakers/strb_lt", "controls/electrical/breakers/turn_coord", "controls/electrical/breakers/radio_1", "controls/electrical/breakers/radio_2", "controls/electrical/breakers/radio_3", "controls/electrical/breakers/radio_4", "controls/electrical/breakers/radio_5", "controls/electrical/breakers/auto_pilot"]}},
 			{"id": "magnetos", "file": "keys.wav", "loop": false, "trigger": {"prop": "controls/magnetos", "edge": "change"}, "gain": 0.6, "view": {"cockpit": 1.0, "outside": 0.33}},
 			{"id": "fuel_selector", "file": "double-click.wav", "loop": false, "trigger": {"prop": "controls/fuel/selector", "edge": "change"}, "gain": 0.6, "view": {"cockpit": 1.0, "outside": 0.33}},
 			{"id": "flap_lever", "file": "flaps-click.wav", "loop": false, "trigger": {"prop": "controls/flaps", "edge": "change"}, "gain": 0.6, "view": {"cockpit": 1.0, "outside": 0.33}},
@@ -201,7 +223,7 @@
 	"damage": {
 		"hard_landing_ms": 3.0, "collapse_ms": 4.6, "nose_collapse_ms": 2.6, "collapse_drop_m": 0.35,
 		"side_damage_deg": 8.0, "side_collapse_deg": 10.0, "main_load_w": 3.0, "nose_load_w": 1.6,
-		"prop_hubs_m": [[-0.744, 0.0, 0.926]]
+		"prop_hubs_m": [[-0.958, 0.0, 0.672]]
 	},
 	"systems": {
 		"pitot_static": {
@@ -222,16 +244,16 @@
 		"vacuum": {"pumps": 2},
 		"annunciators": {"_doc": "C172S information manual, section 7: below about 5 US gal for 60 s, below 20 psi, below 3.0 inHg per pump, below 24.5 V; flashing for 10 s, then steady.", "low_fuel_kg": 13.6, "low_fuel_s": 60.0, "oil_psi": 20.0, "flash_s": 10.0}
 	},
-	"ground": {"tow_ahead_m": 3.2, "ahead_m": 3.3, "behind_m": 7.4, "across_m": 6.7, "height_m": 2.5, "min_runway_m": 175.3},
+	"ground": {"tow_ahead_m": 3.2, "ahead_m": 3.3, "behind_m": 7.4, "across_m": 6.7, "height_m": 2.7, "min_runway_m": 175.3},
 	"pushback": {"straight_m": 30.0, "radius_m": 18.0, "speed_mps": 1.4},
 	"ramp": {
 		"_doc": "Ramp crew service points and airframe keep-out (world/ramp_points.gd): [forward, right] m about the CG on the stand, heights above the ground. External power receptacle on the left forward fuselage, filler caps on top of each wing; no cargo holds or airliner doors; no tug waits at the nose (GroundOps brings one for a pushback).",
 		"fuselage_half_m": 0.55,
-		"wing": {"outline": [[0.15, 0.5], [0.0, 5.64], [-1.25, 5.64], [-1.55, 0.5]], "low_m": [1.0, 1.85]},
-		"tailplane": {"outline": [[-4.25, 0.05], [-4.65, 1.77], [-5.55, 1.77], [-5.55, 0.05]], "low_m": [1.0, 1.0]},
-		"engines": [{"at": [1.8, 0.0], "length_m": 0.6, "radius_m": 0.95, "intake_m": 1.5, "exhaust_m": 0.0}],
-		"gpu": [0.9, -0.55],
-		"refuel": [-0.38, -2.85],
+		"wing": {"outline": [[0.42, 0.5], [0.28, 5.5], [-0.93, 5.5], [-1.24, 0.5]], "low_m": [1.0, 1.85]},
+		"tailplane": {"outline": [[-4.02, 0.05], [-4.42, 1.77], [-5.33, 1.77], [-5.33, 0.05]], "low_m": [1.0, 1.0]},
+		"engines": [{"at": [2.03, 0.0], "length_m": 0.6, "radius_m": 0.95, "intake_m": 1.5, "exhaust_m": 0.0}],
+		"gpu": [1.15, -0.55],
+		"refuel": [-0.1, -2.85],
 		"cargo": [],
 		"doors": [],
 		"tug": false
@@ -242,7 +264,7 @@
 		"alt_air_auto_at": 0.2
 	},
 	"exhausts": {
-		"_doc": "Heat shimmer at the exhaust stub under the cowling, lower right (world/postfx/heat_shimmer.gd). Model frame: x aft, y right, z up from the VRP (structural vrp_m [1.08, 0, 0.98]).",
+		"_doc": "Heat shimmer at the exhaust stub under the cowling, lower right (world/postfx/heat_shimmer.gd). Model frame: x aft, y right, z up from the glb origin, before model.pitch_deg.",
 		"strength": 1.0,
 		"list": [
 			{"pos": [-1.33, 0.3, -0.74], "dir": [0.6, 0.2, -0.77], "radius": 0.04, "kind": "piston", "engine": 1}

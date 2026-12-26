@@ -44,12 +44,13 @@ static func _middle(pts: PackedVector3Array) -> Vector3:
 	return box.get_center()
 
 
-## Largest distance from the axis (parallel to `axis`) through the middle.
+## Largest distance from the axis (parallel to `axis`) through the middle; axis -1: from the point itself.
 static func _radius(pts: PackedVector3Array, axis: int, c: Vector3) -> float:
 	var r := 0.0
 	for p in pts:
 		var d := p - c
-		d[axis] = 0.0
+		if axis >= 0:
+			d[axis] = 0.0
 		r = maxf(r, d.length())
 	return r
 
@@ -76,8 +77,9 @@ func _sizes(id: String, w: Dictionary, def: AircraftDef, root: Node) -> String:
 			return "%s: no mesh %s" % [id, n]
 		var hub: Array = def.section("damage").get("prop_hubs_m", [])[0]
 		var vrp: Array = def.section("model").get("origin_m", def.config().get("metrics", {}).get("vrp_m", [0, 0, 0]))
-		var c := Vector3(hub[0] - vrp[0], hub[1] - vrp[1], hub[2] - vrp[2])
-		var d := 2.0 * _radius(pts, 0, c)
+		var g := AircraftModel.glb_basis(def.section("model")).inverse() * Vector3(hub[1] - vrp[1], hub[2] - vrp[2], hub[0] - vrp[0])
+		var c := Vector3(g.x, -g.z, g.y)  # the hub in the drawing's frame
+		var d := 2.0 * _radius(pts, -1, c)  # from the hub: the C172's axis is not the drawing's x axis
 		if absf(d - float(w.parts[n])) > 0.03:
 			return "%s: propeller %.3f m across its hub, not %.3f" % [id, d, w.parts[n]]
 	var centre := {}

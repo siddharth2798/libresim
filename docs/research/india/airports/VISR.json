@@ -1,0 +1,65 @@
+{
+ "icao": "VISR", "iata": "SXR", "name": "Sheikh ul-Alam International Airport (Srinagar)", "city": "Srinagar", "state": "Jammu and Kashmir",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "military airfield with a civil enclave", "operator": "Indian Air Force (airfield), AAI (civil enclave)",
+            "airlines_note": "Air India, Air India Express, Akasa Air, IndiGo and SpiceJet, as listed on Wikipedia when read on 2026-12-26.",
+            "note": "Budgam district, about 12 km south of Srinagar. Commercial night operations since March 2021."},
+ "terminals": [
+  {"name": "Integrated terminal", "status": "operational", "opened": 2009, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": 2, "plan_shape": "long, narrow block along the apron, roof in several stepped bays", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 19700, "roof_form": "several long, shallow barrel vaults side by side, the middle bay highest, with deep overhangs", "roof_colour_hex": "#dfe2e4", "roof_colour": "white",
+   "roof_material": "metal sheet", "facade_colour_hex": "#e4e6e6", "facade_colour": "white piers and drums with dark blue glazing", "facade_material": "metal cladding and glass",
+   "glass_hex": "#2f4a68", "glass_share": 0.55, "jet_bridges": 5, "tower_attached": false, "kerb_canopy": null,
+   "notable": ["white round-topped drums stand in front of the glazing where the jet bridges leave", "SRINAGAR signs in blue on the airside face", "sloping roof meant to shed snow"],
+   "model": {"eaves_m": 10.0, "roof_top_m": 15.0, "roof": "curved", "recipe": "generic", "basis": "estimate from three apron photos, against parked A320s (tail 11.8 m)"},
+   "confidence": {"floor_area_m2": "medium", "jet_bridges": "medium"}, "conflicts": ["a ministry release gives 20,659 m² of existing structure (another report 20,639); Wikipedia gives about 19,700 m²"]},
+  {"name": "New terminal (expansion)", "status": "under construction", "opened": null, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": null, "plan_shape": "not published in the sources read", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 71500, "roof_form": "not known", "roof_colour_hex": null, "roof_colour": null,
+   "roof_material": null, "facade_colour_hex": null, "facade_colour": null, "facade_material": null, "glass_hex": null,
+   "glass_share": null, "jet_bridges": null, "tower_attached": false, "kerb_canopy": null,
+   "notable": ["approved by the Cabinet committee on 24 February 2026, about Rs 1,677 crore", "71,500 m² includes the existing building; apron to hold 15 bays", "not to be built in the sim yet"],
+   "model": {"eaves_m": 12.0, "roof_top_m": 18.0, "roof": "pitched", "recipe": "generic", "basis": "estimate only: no design seen; do not build until the design is known"},
+   "confidence": {"floor_area_m2": "high"}, "conflicts": ["cost given as Rs 1,677 and Rs 1,667 crore", "finish given as about two years in one report and 2031 in another"]}
+ ],
+ "tower": {"height_m": null, "look": null, "note": "Air Force tower; not identified in any photo looked at."},
+ "field": {"hangars": "Air Force side with earth-covered shelter mounds across the runway from the civil apron",
+           "notable": "Air Force fighter base; one runway 3,658 m by 45 m", "surroundings": "Low flat-topped plateau ground with villages, orchards, paddy and poplar lines; Humhama and Budgam settlements close by, Srinagar city to the north, mountains all round in the distance."},
+ "look": {
+  "summary": "Two and three storey detached houses, almost all with steep gabled or hipped roofs of corrugated or profiled metal sheet: mostly weathered grey, many maroon, some green. Walls are bare brick or cream and white plaster, with large timber-framed windows, projecting bays and an attic under the roof; villages add poplars, willows and walnut trees between the houses.",
+  "fits_existing": null, "fits_reason": "No existing look has steep metal roofs on nearly every house. Ladakh is flat mud roofs with small windows; the coast looks are tile roofs with verandahs.",
+  "proposed_id": "kashmir",
+  "walls": [
+   {"share": 0.35, "hex": "#a9674b", "what": "exposed red-brown brick"},
+   {"share": 0.25, "hex": "#d8c7a0", "what": "cream and buff plaster"},
+   {"share": 0.2, "hex": "#e8e6df", "what": "white plaster"},
+   {"share": 0.12, "hex": "#a7a49c", "what": "bare cement and grey stone"},
+   {"share": 0.08, "hex": "#7d5b3f", "what": "timber and old weathered brick with wood bands"}
+  ],
+  "roofs": {"flat_share": 0.05, "pitched": {"tile": 0.0, "metal": 1.0, "cement_sheet": 0.0}, "forms": "gabled and hipped, often broken into several small gables; attic storey under the roof",
+            "colours": [{"hex": "#9a9ea0", "what": "grey galvanised sheet, about half"}, {"hex": "#8a4a3e", "what": "rust and weathered brown sheet"}, {"hex": "#8e2f3a", "what": "maroon or red painted sheet"}, {"hex": "#2e8c73", "what": "green painted sheet"}]},
+  "features": {"verandah": 0.05, "upper_room": 0.0, "stilts": false, "parapet_line": null, "window": "large", "other": "projecting bay windows with brown wooden frames, attic windows in gables, compound walls, mosque domes and pagoda-like tiered mosque roofs often green"},
+  "storeys": {"old_town": "3-4", "new_housing": "2-3", "villages": "2"}, "towers": "no residential towers seen",
+  "basis": "shares are estimates from 4 photos (Srinagar house, Srinagar rooftops from above, two Budgam village views) and the articles below"},
+ "height_limit": {"m": null, "class": "all", "source": null, "note": "Jammu and Kashmir Unified Building Bye-Laws 2021 apply, but their height table was not read."},
+ "landmarks": [
+  {"name": "Shankaracharya temple hill", "lat": 34.0789, "lon": 74.8436, "height_m": null, "what": "steep wooded hill above the city and Dal Lake with a small stone temple on top", "source": "https://en.wikipedia.org/wiki/Shankaracharya_Temple"},
+  {"name": "Dal Lake", "lat": 34.12, "lon": 74.87, "height_m": null, "what": "large lake with houseboats and floating gardens east of the old city", "source": "https://en.wikipedia.org/wiki/Dal_Lake"},
+  {"name": "Hari Parbat fort", "lat": 34.1053, "lon": 74.8161, "height_m": null, "what": "walled fort on a lone hill inside the city", "source": "https://en.wikipedia.org/wiki/Hari_Parbat"},
+  {"name": "Jamia Masjid", "lat": 34.0984, "lon": 74.8092, "height_m": null, "what": "large square mosque with pointed tower roofs in the old city", "source": "https://en.wikipedia.org/wiki/Jamia_Masjid,_Srinagar"},
+  {"name": "Hazratbal Shrine", "lat": 34.1292, "lon": 74.8422, "height_m": null, "what": "white domed shrine on the west shore of Dal Lake", "source": "https://en.wikipedia.org/wiki/Hazratbal_Shrine"},
+  {"name": "Hokersar wetland", "lat": 34.095, "lon": 74.7075, "height_m": null, "what": "broad reed wetland north-west of the airfield", "source": "https://en.wikipedia.org/wiki/Hokersar"}
+ ],
+ "ground": {"land": "paddy and orchards on flat valley floor and low clay plateaus; green in summer, brown and often snow-covered in winter", "trees": "tall thin poplar rows, willows, chinar and walnut, dense round villages", "water": "Jhelum river winding through the city, Dal and Nigeen lakes, wetlands"},
+ "flying": {"terrain": "Airfield about 1,650 m up in a wide valley; Pir Panjal to the south-west and the Great Himalaya to the north-east rise to about 4,000-5,000 m and close the valley in.",
+            "known_for": "mountain arrivals, winter fog and snow causing cancellations", "restrictions": "Air Force airfield; civil flights run through it."},
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/Srinagar_Airport", "title": "Srinagar Airport", "accessed": "2026-12-26", "used_for": ["terminals", "status"]},
+  {"url": "https://pib.gov.in/PressReleasePage.aspx?PRID=2232122", "title": "Ministry of Civil Aviation release on the Srinagar civil enclave", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://www.constructionworld.in/amp/transport-infrastructure/aviation-and-airport-infra/cabinet-approves-expansion-of-civil-enclave-at-srinagar-airport/87044", "title": "Cabinet approves expansion of civil enclave at Srinagar airport", "accessed": "2026-12-26", "used_for": ["terminals", "field"]},
+  {"url": "https://scroll.in/magazine/837729/scroll_in", "title": "Scroll article on Kashmiri houses", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://www.greaterkashmir.com/opinion/burza-pash-the-rooftops-that-exploded-with-colours/", "title": "Burza pash: the rooftops that exploded with colours", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Houses_in_Srinagar_2014-08-11_13-14.jpg", "title": "Houses in Srinagar (photo)", "accessed": "2026-12-26", "used_for": ["look"]}
+ ],
+ "gaps": ["terminal length, width, roof and eaves heights", "control tower position, height and look", "the design of the new terminal", "a height limit in metres for Srinagar or Budgam", "no photo of the streets right outside the airport fence"]
+}

@@ -1,0 +1,380 @@
+{
+ "icao": "VOMM",
+ "iata": "MAA",
+ "name": "Chennai International Airport",
+ "city": "Chennai",
+ "state": "Tamil Nadu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Domestic at T1 and T4, international at T2 (late 2026)",
+  "note": "Terminal 5 announced in 2026 on the north-west side; land acquisition began October 2026."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 67700,
+   "roof_form": "large gently curved metal roof on exposed steel trusses, deep overhang",
+   "roof_colour_hex": "#8d9196",
+   "roof_colour": "grey metal",
+   "roof_material": "metal",
+   "facade_colour_hex": "#6f8290",
+   "facade_colour": "glass with V-shaped steel struts",
+   "facade_material": "glass and steel",
+   "glass_hex": "#566e7c",
+   "glass_share": 0.7,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "roof overhang above an elevated departures road",
+   "notable": [
+    "built in the modernisation begun 2008",
+    "elevated departure road",
+    "metro station linked"
+   ],
+   "model": {
+    "eaves_m": 16,
+    "roof_top_m": 24,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "storeys from Wikipedia (departures on the top level above arrivals); heights judged from kerb and apron photos"
+   },
+   "confidence": {},
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 2 (new integrated)",
+   "status": "operational",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 136295,
+   "roof_form": "flowing wave roof with several crests",
+   "roof_colour_hex": "#8b847a",
+   "roof_colour": "bronze grey",
+   "roof_material": "metal",
+   "facade_colour_hex": "#b9b2a6",
+   "facade_colour": "stone beige and glass",
+   "facade_material": "glass and cladding",
+   "glass_hex": null,
+   "glass_share": 0.5,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "white tensile canopies in front of the elevated road",
+   "notable": [
+    "phase II expansion on the old Terminal 3 site, completion not confirmed",
+    "roof said to follow Bharatanatyam costume pleats"
+   ],
+   "model": {
+    "eaves_m": 17,
+    "roof_top_m": 26,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "wave roof seen in a 2025 photo, matched to T1 height"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "area: 136295 m2 (airport-technology) against a planned 197000 m2 whole building after phase II (Wikipedia)"
+   ]
+  },
+  {
+   "name": "Terminal 4",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 59300,
+   "roof_form": "curved metal roof on trusses",
+   "roof_colour_hex": "#8d9196",
+   "roof_colour": "grey",
+   "roof_material": null,
+   "facade_colour_hex": "#6f8290",
+   "facade_colour": "glass",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": 0.7,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "built as international terminal, now domestic"
+   ],
+   "model": {
+    "eaves_m": 16,
+    "roof_top_m": 24,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "same family of roof as Terminal 1"
+   },
+   "confidence": {},
+   "conflicts": []
+  },
+  {
+   "name": "Old Meenambakkam terminal (cargo complex)",
+   "status": "old, kept",
+   "opened": 1954,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "now the air cargo complex, north-east side"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 11,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate for a mid-century two-storey building"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "At the Air Traffic Services complex; height and appearance not found."
+ },
+ "field": {
+  "hangars": "hangars and cargo sheds along the north side",
+  "notable": "two crossing runways, one carried over the Adyar river on a bridge; satellite terminal under construction between the runways; 18 contact stands of 90",
+  "surroundings": "dense city on almost every side; Pallavaram hill and forested hills to the south, Adyar river across the north end, GST Road and suburban railway at the terminal front"
+ },
+ "look": {
+  "summary": "Dense low-rise sprawl of painted concrete houses and small apartment blocks, one to four floors, under flat terraces with stair rooms and tanks, thickly mixed with coconut and other trees. White and cream lead, with turquoise, pink and blue common.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat concrete roofs, cream walls), but its brick-red flats miss the white, pink, turquoise and blue paint, the stair rooms on open terraces and the coconut-thick low-rise of the Tamil coast and plains; goa, konkan and kerala are mostly pitched tile.",
+  "proposed_id": "tamil",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#e6e2d8",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.26,
+    "hex": "#dcc78f",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.18,
+    "hex": "#cf9a8c",
+    "what": "pink, peach and salmon"
+   },
+   {
+    "share": 0.14,
+    "hex": "#80b5be",
+    "what": "turquoise, blue and mint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a89e90",
+    "what": "weathered or bare plaster and brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.86,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.45,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled and single slope; sheet canopies over parts of flat terraces",
+   "colours": [
+    {
+     "hex": "#a8a49c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#4f7fb0",
+     "what": "blue painted metal sheet"
+    },
+    {
+     "hex": "#9a553b",
+     "what": "clay tile on old houses"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted parapet in a contrasting band",
+   "window": "normal",
+   "other": "stair head room with water tank on the roof, sunshades over windows, compound walls; "
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "2-5",
+   "villages": "1-2"
+  },
+  "towers": "Residential and office towers stand scattered, more to the north and along the IT corridors to the south and west; close to the field the funnel keeps buildings low.",
+  "basis": "shares and colours are estimates from 9 street and aerial photos (Pammal, St Thomas Mount, south and west Chennai, Pallavaram, Tambaram) and the articles listed"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Airport zoning (AAI no-objection heights) limits buildings by position. Tamil Nadu building rules call anything over 18.3 m high-rise; that is a category, not a cap."
+ },
+ "landmarks": [
+  {
+   "name": "St Thomas Mount",
+   "lat": 12.99476,
+   "lon": 80.19937,
+   "height_m": null,
+   "what": "small wooded hill with a shrine just north-east of the field",
+   "source": "https://www.openstreetmap.org/node/4221752111"
+  },
+  {
+   "name": "DLF IT Park, Manapakkam",
+   "lat": 13.02261,
+   "lon": 80.17689,
+   "height_m": null,
+   "what": "cluster of large office blocks",
+   "source": "https://www.openstreetmap.org/way/761177261"
+  },
+  {
+   "name": "Chembarambakkam Lake",
+   "lat": 13.00815,
+   "lon": 80.05537,
+   "height_m": null,
+   "what": "large reservoir to the west",
+   "source": "https://www.openstreetmap.org/way/25453624"
+  },
+  {
+   "name": "Pallikaranai Marsh",
+   "lat": 12.9365,
+   "lon": 80.22459,
+   "height_m": null,
+   "what": "open wetland south-east",
+   "source": "https://www.openstreetmap.org/relation/15046539"
+  },
+  {
+   "name": "Marina Lighthouse",
+   "lat": 13.03974,
+   "lon": 80.27945,
+   "height_m": null,
+   "what": "shore of Marina beach and the Bay of Bengal",
+   "source": "https://www.openstreetmap.org/way/211436935"
+  }
+ ],
+ "ground": {
+  "land": "built-up, reddish soil where bare, lakes and marsh",
+  "trees": "coconut, rain tree and scrub forest on the hills; dense in older suburbs",
+  "water": "Bay of Bengal about 12 km east, Adyar river, many tanks and lakes"
+ },
+ "flying": {
+  "terrain": "flat coastal plain with isolated wooded hills close south and south-west",
+  "known_for": "northeast monsoon rain and flooding (closed a week in December 2015), bird strikes",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Chennai_International_Airport",
+   "title": "Wikipedia: Chennai International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/chennai-international-airports-new-integrated-terminal-building-t2-india/",
+   "title": "airport-technology: Chennai T2",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Aerial_photographs_of_Chennai",
+   "title": "Wikimedia Commons photos: Aerial photographs of Chennai",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Pallavaram",
+   "title": "Wikimedia Commons photos: Pallavaram",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Chennai_International_Airport",
+   "title": "Wikimedia Commons photos: Chennai International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://tcp.tn.gov.in/uat/hrbcommittee",
+   "title": "Tamil Nadu DTCP high-rise definition (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://www.studiomatrx.org/guides/vernacular-architecture-tamil-nadu",
+   "title": "Vernacular architecture of Tamil Nadu (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "control tower height and look",
+  "terminal heights and footprint sizes",
+  "jet bridges per terminal (Wikipedia gives 18 contact stands in all)",
+  "whether T2 phase II is finished"
+ ]
+}

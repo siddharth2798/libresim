@@ -286,6 +286,8 @@ func test_airliner_failure_catalog() -> String:
 	for c in want:
 		if c[0] == "Vacuum & gyros":
 			c[1].append("vacuum_pump_2")  # the C172S has two pumps
+		elif c[0] == "Electrical":  # aircraft/c172/breakers.json
+			c[1].append_array(["overvoltage", "overvoltage_spike", "short_flap", "short_pitot_ht", "short_ldg_lt", "short_radio_1"])
 	if ids != want:
 		bad = "C172 failure list changed: " + str(ids)
 	elif FailureCatalog.CATEGORIES.map(func(c): return [c[0], c[1].map(func(f): return f[0])]) != C172_FAILURES:

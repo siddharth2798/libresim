@@ -1,0 +1,257 @@
+{
+ "icao": "VAJB",
+ "iata": "JLR",
+ "name": "Jabalpur Airport (Dumna)",
+ "city": "Jabalpur",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo (Delhi, Mumbai, Hyderabad, Indore among routes listed by aggregators) and Alliance Air (Kolkata), as read 2026-12-26; lists disagree.",
+  "note": "Runway extended for A320-size aircraft in the Rs 412 crore project."
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2024)",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "wide block with chamfered ends behind a row of funnel columns",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 10700,
+   "roof_form": "flat roof with a zig-zag lattice of folded bays, deep edge band",
+   "roof_colour_hex": "#c9cfd6",
+   "roof_colour": "light grey and white",
+   "roof_material": null,
+   "facade_colour_hex": "#e8e8e4",
+   "facade_colour": "white columns and fascia, teal glass behind",
+   "facade_material": "glass with white tree-like canopy columns",
+   "glass_hex": "#3f7f7c",
+   "glass_share": 0.7,
+   "jet_bridges": 3,
+   "tower_attached": null,
+   "kerb_canopy": "continuous canopy of white flaring mushroom columns across the whole front",
+   "notable": [
+    "Gond art inside",
+    "lawn with a white funnel-shaped feature before the entrance"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 16.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "about two tall storeys, judged against the column canopy in the aerial photo (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "Peak-hour capacity 500 (PIB) against 800 (Wikipedia)."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 32,
+  "look": null,
+  "note": "New tower with technical block. Heights of 28, 32 and 38 m have been published; no photo seen."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "new car park and landscaped forecourt",
+  "surroundings": "open farmland, scrub and forest about 20 km east of the city centre; Khandari reservoir and defence estates to the west"
+ },
+ "look": {
+  "summary": "A large city of flat-roofed painted concrete houses and older three- to four-storey lanes, with temple spires, a cantonment of tree-shaded bungalows and rocky hills; the edges and villages have bare-brick houses with tile and sheet roofs.",
+  "fits_existing": null,
+  "fits_reason": "deccan has dark basalt and earth and konkan red tile with whitewash for a wet coast; here white, blue and pink lime wash with dark country tile in villages and flat painted concrete in town is its own tradition.",
+  "proposed_id": "vindhya",
+  "walls": [
+   {
+    "share": 0.36,
+    "hex": "#e0ddd2",
+    "what": "white lime wash and pale plaster"
+   },
+   {
+    "share": 0.18,
+    "hex": "#79b4d6",
+    "what": "blue lime wash"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d98f96",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d5bc86",
+    "what": "cream and ochre"
+   },
+   {
+    "share": 0.16,
+    "hex": "#96674a",
+    "what": "bare brick and mud plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.15,
+    "cement_sheet": 0.1
+   },
+   "forms": "low gabled and lean-to country-tile roofs in villages; flat slabs with parapet in town",
+   "colours": [
+    {
+     "hex": "#66554a",
+     "what": "weathered dark country tile (khaprail)"
+    },
+    {
+     "hex": "#a15a3f",
+     "what": "newer clay tile"
+    },
+    {
+     "hex": "#b0aba1",
+     "what": "concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "pierced or painted parapet on newer houses",
+   "window": "small",
+   "other": "raised earth or stone plinth seats along the front, deep eaves, exposed rafters, compound walls, unfinished column rods on roofs"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "a few apartment blocks in the city; a TV tower at Katanga",
+  "basis": "shares are estimates from 2 Jabalpur photos (misty rooftops with brick, tile and sheet; a granite-top fort) and 1 article. Wall colours and village roofs rest on three Khajuraho-village photos."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "residential",
+  "source": null,
+  "note": "Madhya Pradesh Bhumi Vikas Rules 2012 apply; the official PDF could not be opened (certificate error)."
+ },
+ "landmarks": [
+  {
+   "name": "Khandari Reservoir",
+   "lat": 23.16583,
+   "lon": 80.01602,
+   "height_m": null,
+   "what": "lake in forested land west of the field",
+   "source": "https://www.openstreetmap.org/way/568352569"
+  },
+  {
+   "name": "IIITDM Jabalpur campus",
+   "lat": 23.177,
+   "lon": 80.025,
+   "height_m": null,
+   "what": "institute campus near the airport road",
+   "source": "https://en.wikipedia.org/wiki/Indian_Institute_of_Information_Technology,_Design_and_Manufacturing,_Jabalpur"
+  },
+  {
+   "name": "Gun Carriage Factory",
+   "lat": 23.18028,
+   "lon": 79.9775,
+   "height_m": null,
+   "what": "large ordnance works with long sheds",
+   "source": "https://en.wikipedia.org/wiki/Gun_Carriage_Factory_Jabalpur"
+  },
+  {
+   "name": "Madhya Pradesh High Court",
+   "lat": 23.16056,
+   "lon": 79.93861,
+   "height_m": null,
+   "what": "large colonial court building in the city centre",
+   "source": "https://en.wikipedia.org/wiki/Madhya_Pradesh_High_Court"
+  },
+  {
+   "name": "Madan Mahal",
+   "lat": 23.148,
+   "lon": 79.901,
+   "height_m": null,
+   "what": "small fort on a granite hill with balancing boulders",
+   "source": "https://en.wikipedia.org/wiki/Madan_Mahal,_Jabalpur"
+  }
+ ],
+ "ground": {
+  "land": "black and reddish soils, wheat fields, scrub on rocky ridges",
+  "trees": "teak and mixed dry deciduous forest east and north of the city, dense in the cantonment",
+  "water": "Narmada south of the city; Gaur river and reservoirs near the field"
+ },
+ "flying": {
+  "terrain": "plateau edge about 495 m with low rocky hills round the city",
+  "known_for": "winter morning mist",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jabalpur_Airport",
+   "title": "Jabalpur Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1825331",
+   "title": "PIB: new terminal at Jabalpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.businesstraveller.com/business-travel/2020/09/30/jabalpur-airport-to-get-makeover/",
+   "title": "Business Traveller: makeover",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jabalpur_Airport_New_Terminal.jpg",
+   "title": "Commons: new terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Jabalpur",
+   "title": "Commons: Jabalpur photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.re-thinkingthefuture.com/rtf-architectural-reviews/a9326-an-architectural-review-of-location-jabalpur/",
+   "title": "Rethinking the Future: Jabalpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal dimensions and roof-top height",
+  "tower appearance and confirmed height",
+  "ordinary street photos of Jabalpur were few",
+  "a published height limit"
+ ]
+}

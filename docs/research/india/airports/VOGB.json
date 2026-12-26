@@ -1,0 +1,239 @@
+{
+ "icao": "VOGB",
+ "iata": "GBI",
+ "name": "Kalaburagi Airport",
+ "city": "Kalaburagi",
+ "state": "Karnataka",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Star Air to Bengaluru, thin and interrupted service: reported to resume from 10 June after months with only helicopters and charters (Deccan Herald, year taken as 2026).",
+  "note": "13,966 passengers in April 2025-March 2026, down 55 % (Wikipedia)."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2019,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2173,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "a 2,173 m2 single-storey hall; no photo seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "a larger 20,000 m2 terminal has been mentioned as planned (Deccan Herald)"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "not seen",
+  "note": ""
+ },
+ "field": {
+  "hangars": "",
+  "notable": "long runway (3,175 m) for a very quiet field",
+  "surroundings": "open dry farmland near Srinivas Saradagi on the Sedam road, about 12 km east of the city"
+ },
+ "look": {
+  "summary": "Flat-roofed stone country: villages build with grey Shahabad limestone and basalt, roofed with stone slabs or earth on stone, with small windows; the city adds painted concrete blocks of two to four storeys and a few gaudy commercial ones.",
+  "fits_existing": null,
+  "fits_reason": "Deccan has mostly pitched roofs and dark walls; here the roofs are mostly flat or low stone slab and walls pale grey, buff or whitewashed. Ladakh has flat roofs but mud walls and dark edge lines.",
+  "proposed_id": "slabstone",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#9d9a90",
+    "what": "bare grey limestone"
+   },
+   {
+    "share": 0.28,
+    "hex": "#e4e0d4",
+    "what": "white and cream paint or whitewash"
+   },
+   {
+    "share": 0.16,
+    "hex": "#c2a57e",
+    "what": "buff stone and ochre plaster"
+   },
+   {
+    "share": 0.14,
+    "hex": "#8fb0c4",
+    "what": "pale blue wash"
+   },
+   {
+    "share": 0.1,
+    "hex": "#c98f86",
+    "what": "pink paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.8,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.45,
+    "cement_sheet": 0.15
+   },
+   "forms": "low single slopes of sheet or slab",
+   "colours": [
+    {
+     "hex": "#8f8d84",
+     "what": "grey stone slab"
+    },
+    {
+     "hex": "#b0aca2",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#9aa0a4",
+     "what": "sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.2,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "stone chajjas, high small windows in old houses, courtyard walls"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "estimates from the 2011 census table for Gulbarga district (walls 33 % unmortared stone; tile/stone-slab roofs 41 %, flat 30 %, sheet 29 %), one village-house study and 2 recent street photos, 1 fort interior and 1 historic street photo; stone slabs counted by the census as heavy sloping roofs are read here as nearly flat"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Buddha Vihar",
+   "lat": 17.3069,
+   "lon": 76.8923,
+   "height_m": null,
+   "what": "white-domed Buddhist monument about 7 km west of the field",
+   "source": "https://www.openstreetmap.org/way/372604277"
+  },
+  {
+   "name": "Kalaburagi (Bahmani) Fort",
+   "lat": 17.3407,
+   "lon": 76.8311,
+   "height_m": null,
+   "what": "moated fort with a long low mosque, lake alongside",
+   "source": "https://www.openstreetmap.org/relation/9149272"
+  },
+  {
+   "name": "Sharana Basaveshwara Temple",
+   "lat": 17.3363,
+   "lon": 76.8262,
+   "height_m": null,
+   "what": "large temple with a spire beside the city tank",
+   "source": "https://www.openstreetmap.org/way/617239107"
+  }
+ ],
+ "ground": {
+  "land": "flat black-soil fields, pigeon pea and other dry crops, brown outside the monsoon",
+  "trees": "sparse",
+  "water": "Bhima river to the south and west, city tanks, small reservoirs"
+ },
+ "flying": {
+  "terrain": "flat plateau near 480 m",
+  "known_for": "very hot summers",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kalaburagi_Airport",
+   "title": "Kalaburagi Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1593174",
+   "title": "PIB: Kalaburagi airport (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.deccanherald.com/amp/story/india/karnataka/kalaburagi-bengaluru-flight-service-to-resume-from-june-10-4032054",
+   "title": "Deccan Herald: flights to resume (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/KARNATAKA_2018_26.pdf",
+   "title": "BMTPC Vulnerability Atlas, Gulbarga district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.ijert.org/vernacular-passive-cooling-techniques-a-case-study-of-a-vernacular-house-in-allur-village-kalaburagi-india",
+   "title": "Case study of a village house in Allur, Kalaburagi",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Shradha_Mall_and_Multiplex_Gulbarga,_Karnataka,_India.jpg",
+   "title": "Kalaburagi street photos (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the terminal: its roof, colours and height are unknown",
+  "control tower",
+  "no recent photo of an ordinary street or village",
+  "current flight status",
+  "published building height limit"
+ ]
+}

@@ -88,9 +88,9 @@
    "name": "NOSE",
    "type": "BOGEY",
    "pos_m": [
-    -0.17271999999999998,
+    -0.17272,
     0.0,
-    -0.49529999999999996
+    -0.6
    ],
    "static_friction": 0.8,
    "dynamic_friction": 0.5,
@@ -108,7 +108,7 @@
    "pos_m": [
     1.47828,
     -1.2765,
-    -0.3937
+    -0.487
    ],
    "static_friction": 0.8,
    "dynamic_friction": 0.5,
@@ -124,7 +124,7 @@
    "pos_m": [
     1.47828,
     1.2765,
-    -0.3937
+    -0.487
    ],
    "static_friction": 0.8,
    "dynamic_friction": 0.5,

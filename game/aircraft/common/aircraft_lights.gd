@@ -156,7 +156,7 @@ func _is_on(e: Dictionary, pw: bool, gear_down: bool) -> bool:
 	if not pw or (e.gear and not gear_down) or (e.lit != "" and not Props.get_b(e.lit)):
 		return false
 	for sw in e.sw:
-		if Props.get_b("controls/lights/" + str(sw)):
+		if Props.get_b("controls/lights/" + str(sw)) and CircuitBreakers.feed(str(sw)):
 			return true
 	return false
 

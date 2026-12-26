@@ -13,7 +13,8 @@
    {"text": "Power lever — IDLE", "all": [{"prop": "controls/throttle", "range": [0.0, 0.03]}, {"prop": "controls/reverse_1", "range": [0.0, 0.03]}]},
    {"text": "Propeller lever — MAX (full forward)", "prop": "controls/prop_lever", "range": [0.95, 1.0]},
    {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
-   {"text": "Inertial separator — NORMAL", "prop": "controls/inertial_separator", "eq": false}
+   {"text": "Inertial separator — NORMAL", "prop": "controls/inertial_separator", "eq": false},
+   {"text": "Cabin bleed heat — OFF (ON gives a hot start)", "prop": "controls/cabin_heat", "eq": false}
   ]},
   {"name": "Starting Engine (battery start)", "items": [
    {"text": "Battery — ON", "prop": "controls/electrical/master_bat", "eq": true},
@@ -24,7 +25,7 @@
    {"text": "Starter — START (hold); Ng rising, oil pressure rising", "prop": "controls/starter", "eq": true},
    {"text": "Fuel condition lever — LOW IDLE at 12 % Ng or above", "prop": "controls/condition", "eq": 1},
    {"text": "ITT — MONITOR (1,090 °C max for 2 s during start)"},
-   {"text": "Starter — OFF at 52 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Starter — OFF at 52 % Ng (it stops cranking by itself at 46 %)", "prop": "controls/starter", "eq": false},
    {"text": "Ng — STABLE about 55 % (low idle)", "prop": "engines/1/ng_pct", "range": [52, 58]},
    {"text": "Oil pressure — CHECK in the green", "prop": "engines/1/oil_press_pa", "range": [400000, 724000]},
    {"text": "Avionics master — ON", "prop": "controls/electrical/avionics", "eq": true},
@@ -42,7 +43,7 @@
    {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
    {"text": "Flight controls — FREE and CORRECT"},
    {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
-   {"text": "Elevator and rudder trim — SET for takeoff"},
+   {"text": "Elevator, aileron and rudder trim — SET for takeoff"},
    {"text": "Power lever — 400 FT-LB for the checks", "prop": "engines/1/torque_nm", "range": [480, 610]},
    {"text": "Voltage — CHECK about 28 V", "prop": "systems/electrical/bus_volts", "range": [27.0, 29.0]},
    {"text": "Inertial separator — BYPASS (torque drops), then NORMAL", "prop": "controls/inertial_separator", "eq": false},
@@ -106,6 +107,7 @@
   ]},
   {"name": "Shutdown and Securing", "items": [
    {"text": "Parking brake — SET", "prop": "controls/parking_brake", "eq": true},
+   {"text": "Cabin bleed heat — OFF", "prop": "controls/cabin_heat", "eq": false},
    {"text": "Power lever — IDLE", "prop": "controls/throttle", "range": [0.0, 0.03]},
    {"text": "Avionics master — OFF", "prop": "controls/electrical/avionics", "eq": false},
    {"text": "ITT — STABILISED for 1 minute"},
@@ -143,7 +145,7 @@
    {"text": "Fuel tank selectors — BOTH ON", "all": [{"prop": "controls/fuel/left_tank", "eq": true}, {"prop": "controls/fuel/right_tank", "eq": true}]},
    {"text": "Starter — START (hold), 12 % Ng or more"},
    {"text": "Fuel condition lever — LOW IDLE, light within 10 s", "prop": "controls/condition", "eq": 1},
-   {"text": "Starter — OFF at 52 % Ng", "prop": "controls/starter", "eq": false},
+   {"text": "Starter — OFF at 52 % Ng (it stops cranking by itself at 46 %)", "prop": "controls/starter", "eq": false},
    {"text": "Propeller lever — MAX", "prop": "controls/prop_lever", "range": [0.95, 1.0]}
   ]},
   {"name": "EMERGENCY: Air Start (no starter)", "items": [
@@ -171,6 +173,7 @@
    {"text": "Propeller lever — FEATHER", "prop": "controls/prop_lever", "range": [0.0, 0.05]},
    {"text": "Fuel condition lever — CUTOFF", "prop": "controls/condition", "eq": 0},
    {"text": "Fuel shutoff — OFF (pulled out)", "prop": "controls/fuel/firewall_shutoff", "eq": true},
+   {"text": "Cabin heat — OFF", "prop": "controls/cabin_heat", "eq": false},
    {"text": "Airspeed — 80–85 KIAS with flaps down"},
    {"text": "Forced landing — do not restart"}
   ]},

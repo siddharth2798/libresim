@@ -41,7 +41,8 @@ func _freq(r: Rect2, x: float, key: String, fmt: String, active: bool, kind: Str
 
 ## Powered and not failed (failure ids match the radio names: com1, nav2, adf, xpdr, gps).
 func _alive(radio: String) -> bool:
-	return Props.get_b("systems/electrical/avionics_powered", true) and not Props.get_b("failures/" + radio)
+	return Props.get_b("systems/electrical/avionics_powered", true) and not Props.get_b("failures/" + radio) \
+		and CircuitBreakers.feed(radio)
 
 
 func _swap(r: Rect2, x: float, a: String, b: String) -> void:

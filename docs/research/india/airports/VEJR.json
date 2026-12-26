@@ -1,0 +1,219 @@
+{
+ "icao": "VEJR",
+ "iata": "JGB",
+ "name": "Maa Danteshwari Airport",
+ "city": "Jagdalpur",
+ "state": "Chhattisgarh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo (Hyderabad, Raipur) and Alliance Air on Wikipedia, read 2026-12-26",
+  "note": "Scheduled flights since September 2020; a new airport at Ulnar village has been proposed."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long low block with a colonnaded front",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat",
+   "roof_colour_hex": "#b9b6ae",
+   "roof_colour": "grey-beige fascia",
+   "roof_material": null,
+   "facade_colour_hex": "#c8c3b8",
+   "facade_colour": "grey-beige with cream round columns and blue lettering",
+   "facade_material": "painted render and glass",
+   "glass_hex": "#3b4a52",
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": "flat canopy on a row of round columns along the whole front",
+   "notable": [
+    "name in large blue letters on the fascia"
+   ],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from one photo"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "one runway 06/24 of about 1,700 m",
+  "surroundings": "inside the town's edge, houses and fields around"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Jagdalpur is a district town with painted public buildings and palms round a large tank; forest villages with tile roofs lie close by.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.5,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "none seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Dalpat Sagar",
+   "lat": 19.09496,
+   "lon": 82.01162,
+   "height_m": null,
+   "what": "very large lake on the north-west side of town",
+   "source": "https://www.openstreetmap.org/relation/18784166"
+  },
+  {
+   "name": "Jagdalpur railway station",
+   "lat": 19.06655,
+   "lon": 82.01391,
+   "height_m": null,
+   "what": "small rail yard",
+   "source": "https://www.openstreetmap.org/node/963093130"
+  }
+ ],
+ "ground": {
+  "land": "rolling plateau near 550 m, red soil, rice fields",
+  "trees": "dense, sal forest in the district",
+  "water": "Indravati river, Dalpat Sagar"
+ },
+ "flying": {
+  "terrain": "plateau with wooded hills around",
+  "known_for": "monsoon low cloud (general, not a pilot source)",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jagdalpur_Airport",
+   "title": "Jagdalpur Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jagdalpur_Airport_Terminal.png",
+   "title": "Terminal photo, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:জগদলপুর_পৌরভবন.jpg",
+   "title": "Jagdalpur municipal building and street, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:জগদলপুর_দলপত_সাগর_১.jpg",
+   "title": "Dalpat Sagar, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/22/10",
+   "title": "SECC urban roof material, Chhattisgarh (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size and year",
+  "control tower",
+  "photos of ordinary houses in Jagdalpur"
+ ]
+}

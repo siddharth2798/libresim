@@ -131,14 +131,14 @@ func test_registration_stays_readable_on_any_paint() -> String:
 	var navy := Color(0.05, 0.16, 0.38)
 	for paint in [Color("#0c1c3d"), Color("#4b1f4f"), Color("#1f2f86")]:
 		img.fill(paint)
-		var c := RegistrationPaint.readable(img, Rect2i(5, 5, 60, 20), navy)
+		var c := RegistrationInk.pick(img, Rect2i(5, 5, 60, 20), navy)
 		if c.get_luminance() < 0.8:
 			return "navy number on %s should turn white, got %s" % [paint, c]
 	img.fill(Color("#1b3f94"))  # Monsoon on the C172, whose own number is grey: it was hard to read
-	if RegistrationPaint.readable(img, Rect2i(5, 5, 60, 20), Color(0.64, 0.647, 0.625)).get_luminance() < 0.8:
+	if RegistrationInk.pick(img, Rect2i(5, 5, 60, 20), Color(0.64, 0.647, 0.625)).get_luminance() < 0.8:
 		return "a grey number on deep blue should turn white"
 	img.fill(Color.WHITE)
-	return "" if RegistrationPaint.readable(img, Rect2i(5, 5, 60, 20), navy) == navy else "a number that reads well keeps its colour"
+	return "" if RegistrationInk.pick(img, Rect2i(5, 5, 60, 20), navy) == navy else "a number that reads well keeps its colour"
 
 
 func test_livery_page_picks_a_design_and_goes_back() -> String:

@@ -1,0 +1,265 @@
+{
+ "icao": "VAJL",
+ "iata": "JLG",
+ "name": "Jalgaon Airport",
+ "city": "Jalgaon",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air to Ahmedabad and Mumbai; Fly91 to Goa (Mopa), Hyderabad, Navi Mumbai and Pune (Wikipedia, read 26 December 2026).",
+  "note": "Skynex Aviation flying school on the field."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "short rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 700,
+   "roof_form": "flat with a deep flat entrance canopy on slim steel columns",
+   "roof_colour_hex": "#c9c7c0",
+   "roof_colour": "light grey (not seen from above)",
+   "roof_material": null,
+   "facade_colour_hex": "#c8935f",
+   "facade_colour": "tan and orange-brown panels",
+   "facade_material": "cladding panels with a few windows",
+   "glass_hex": "#3d4a50",
+   "glass_share": 0.25,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "flat fascia with blue lettering",
+   "notable": [
+    "orange fascia with three-language name",
+    "paved forecourt and lawns",
+    "expansion to about 1,500 m2 approved"
+   ],
+   "model": {
+    "eaves_m": 6,
+    "roof_top_m": 7.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "judged by eye from 1 Commons front photo: one tall storey with a canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "not found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "runway about 1,750 m, extension to 2,500 m proposed; a road must be rerouted first",
+  "surroundings": "farmland by Kusumbe village on the highway, about 9 km southeast of the city"
+ },
+ "look": {
+  "summary": "Jalgaon city is flat-roofed white, cream and grey apartment blocks and houses of 2 to 6 storeys, with one tall municipal tower. Villages are bare brick or plaster houses with flat roofs, with corrugated sheet stalls and sheds along the streets.",
+  "fits_existing": null,
+  "fits_reason": "The pune card is closest but has too much clay tile, a 10% tower share and city brick colours; deccan is mostly pitched and dark. Marathwada and Khandesh towns are flat-roofed, pale painted or bare grey and brick, with sheet rather than tile where pitched.",
+  "proposed_id": "marathwada",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d9d0bc",
+    "what": "cream and off-white paint over plaster"
+   },
+   {
+    "share": 0.22,
+    "hex": "#99948a",
+    "what": "grey bare cement plaster or dark basalt stone"
+   },
+   {
+    "share": 0.18,
+    "hex": "#96735f",
+    "what": "unplastered brick and earth-brown walls"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d2a58c",
+    "what": "peach and pink paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a9bfc2",
+    "what": "pale blue and green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.85,
+   "pitched": {
+    "tile": 0.15,
+    "metal": 0.75,
+    "cement_sheet": 0.1
+   },
+   "forms": "flat slab or earth roofs on houses; single-slope corrugated sheet on stalls, sheds and poorer houses; an occasional old gabled roof",
+   "colours": [
+    {
+     "hex": "#aaa59a",
+     "what": "concrete or earth flat roof"
+    },
+    {
+     "hex": "#989ea1",
+     "what": "grey or rusting metal sheet"
+    },
+    {
+     "hex": "#8a4b36",
+     "what": "old clay tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sheet-metal roadside stalls; rooftop parapets and stair rooms"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "4-6",
+   "villages": "1-2"
+  },
+  "towers": "one tall white municipal administration block in the centre; otherwise none",
+  "basis": "shares are estimates from 6 Commons photos (2 village streets near the field, a city junction, a suburb panorama, a night skyline, the municipal tower) and 2 articles"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building height rule for this town was found and read."
+ },
+ "landmarks": [
+  {
+   "name": "Mehrun Lake",
+   "lat": 20.9802,
+   "lon": 75.5653,
+   "height_m": null,
+   "what": "small lake on the south side of the city",
+   "source": "https://www.openstreetmap.org/way/918688286"
+  },
+  {
+   "name": "Jalgaon Junction railway station",
+   "lat": 21.018,
+   "lon": 75.5633,
+   "height_m": null,
+   "what": "long rail yard through the city",
+   "source": "https://www.openstreetmap.org/node/606355995"
+  }
+ ],
+ "ground": {
+  "land": "farmland; banana plantations, cotton, grain; dry and dusty after winter",
+  "trees": "scattered neem, tamarind-like field trees, banana blocks",
+  "water": "Girna river west of the city, Tapi to the north"
+ },
+ "flying": {
+  "terrain": "flat, low Tapi basin; Satpura hills well to the north",
+  "known_for": "very hot summers; training circuits from the flying school",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jalgaon_Airport",
+   "title": "Wikipedia: Jalgaon Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.freepressjournal.in/pune/jalgaon-airport-terminal-to-be-expanded-amid-rising-passenger-traffic-mp-smita-wagh",
+   "title": "Free Press Journal: terminal expansion",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jalgaon_Airport.jpg",
+   "title": "Commons photo: Jalgaon Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Street_in_Savkheda_village.jpg",
+   "title": "Commons photo: Street in Savkheda village.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Street_garage_in_Kusumbe_village.jpg",
+   "title": "Commons photo: Street garage in Kusumbe village.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jalgaon_-_Suburb_-_Construction_Progress.jpg",
+   "title": "Commons photo: Jalgaon - Suburb - Construction Progress.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jalgaon_skyline.jpg",
+   "title": "Commons photo: Jalgaon skyline.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kavyratnavli_Chowk.jpg",
+   "title": "Commons photo: Kavyratnavli Chowk.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jalgaon_Municipal_Corporation.jpg",
+   "title": "Commons photo: Jalgaon Municipal Corporation.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Mehrun_Lake",
+   "title": "Wikipedia: Mehrun Lake",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "roof heights",
+  "apron side of the terminal",
+  "published building height limit"
+ ]
+}

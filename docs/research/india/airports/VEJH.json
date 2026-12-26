@@ -1,0 +1,224 @@
+{
+ "icao": "VEJH",
+ "iata": "JRG",
+ "name": "Veer Surendra Sai Airport",
+ "city": "Jharsuguda",
+ "state": "Odisha",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo (Bengaluru, Delhi, Kolkata) and Star Air (Bhubaneswar) on Wikipedia, read 2026-12-26",
+  "note": "Second World War airfield reopened in 2018. Rs 2,100 crore expansion (runway to 3,600 m, second terminal) reported approved in October 2026."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2018,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "rectangular box with a deep flat canopy along the kerb on tall round columns",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5500,
+   "roof_form": "flat, deeply overhanging on the landside",
+   "roof_colour_hex": "#a8a194",
+   "roof_colour": "grey-beige fascia",
+   "roof_material": null,
+   "facade_colour_hex": "#c9c3b2",
+   "facade_colour": "beige walls with dark blue glass",
+   "facade_material": "curtain wall and painted render",
+   "glass_hex": "#24405f",
+   "glass_share": 0.7,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": "full-length flat canopy at roof height on silver columns",
+   "notable": [
+    "blue name boards on the fascia in Odia, Hindi and English",
+    "red-white lattice mast beside it"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 11.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: from two photos, columns about three door heights"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "A 2018 PTI report gave 4,000 m2; Wikipedia gives 5,500 m2."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "one runway 06/24; second terminal and longer runway planned",
+  "surroundings": "farmland and scrub at Durlaga village, about 5 km from town, with heavy industry around the district"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Jharsuguda is an industrial town with smelter and power-station colonies.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.45,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "none seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Jharsuguda Junction railway station",
+   "lat": 21.863,
+   "lon": 84.018,
+   "height_m": null,
+   "what": "large rail junction and yard in the town",
+   "source": "https://en.wikipedia.org/wiki/Jharsuguda_Junction_railway_station"
+  },
+  {
+   "name": "Vedanta smelter power station",
+   "lat": 21.81574,
+   "lon": 84.04204,
+   "height_m": null,
+   "what": "big aluminium and coal power complex with chimneys and cooling towers",
+   "source": "https://www.gem.wiki/Jharsuguda_Sterlite_power_station"
+  }
+ ],
+ "ground": {
+  "land": "rolling red-brown plain, rice fields, scrub",
+  "trees": "scattered broadleaf, some sal woodland, few palms",
+  "water": "Ib river; Hirakud reservoir farther south-west"
+ },
+ "flying": {
+  "terrain": "mostly flat with low hills",
+  "known_for": "haze from industry and winter mist (from photos, not a pilot source)",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jharsuguda_Airport",
+   "title": "Jharsuguda Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jharsuguda_Airport_Front.png",
+   "title": "Terminal photo (with Jharsuguda Airport.png), viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanStateReport.htm/21",
+   "title": "SECC urban roof material, Odisha (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Sbp_view1.JPG",
+   "title": "View over a western Odisha town (Sambalpur), viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://swarajyamag.com/news-brief/odisha-centre-sanctions-rs-2100-crore-for-jharsuguda-airport-expansion-runway-to-be-extended-to-3600-metres-report",
+   "title": "Expansion approval (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  }
+ ],
+ "gaps": [
+  "control tower",
+  "terminal roof seen from above",
+  "no close street photos of Jharsuguda town",
+  "hangars"
+ ]
+}

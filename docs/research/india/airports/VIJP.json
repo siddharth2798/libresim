@@ -1,0 +1,360 @@
+{
+ "icao": "VIJP",
+ "iata": "JAI",
+ "name": "Jaipur International Airport",
+ "city": "Jaipur",
+ "state": "Rajasthan",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Jaipur International Airport Ltd (Adani Airport Holdings)",
+  "airlines_note": "IndiGo, Air India, Air India Express, Akasa, Alliance Air, SpiceJet and several Gulf and Thai carriers (Wikipedia, read 2026-12-26).",
+  "note": "At Sanganer, south of the city. A state hangar is on the field."
+ },
+ "terminals": [
+  {
+   "opened": 2009,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 22950,
+   "roof_form": "Flat roof with a deep steel-framed kerb canopy",
+   "roof_colour_hex": "#8c8a86",
+   "roof_colour": "grey metal",
+   "roof_material": null,
+   "facade_colour_hex": "#b98a6e",
+   "facade_colour": "Rajasthani sandstone and Dholpur stone with a glass entrance front",
+   "facade_material": "stone and glass",
+   "glass_hex": "#5f7478",
+   "glass_share": 0.5,
+   "jet_bridges": null,
+   "kerb_canopy": "deep cantilevered steel canopy along the kerb",
+   "name": "Terminal 2 (domestic)",
+   "status": "operational",
+   "tower_attached": false,
+   "notable": [
+    "Being expanded in the Rs 600 crore upgrade begun in 2025 or 2026",
+    "New forecourt of about 6,000 m2 planned"
+   ],
+   "model": {
+    "eaves_m": 12,
+    "roof_top_m": 16,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "kerb photo: glass front about two tall floors under a deep steel canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "low",
+    "jet_bridges": "low",
+    "storeys": "low"
+   },
+   "conflicts": [
+    "Floor area: 22,950 m2 (Wikipedia), 29,246 m2 (AERA tariff paper), 18,000 m2 (Hindustan Times 2018)",
+    "Jet bridges: two added in 2019 and two more reported by ThePrint; the present total was not found"
+   ]
+  },
+  {
+   "opened": null,
+   "expanded": 2019,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 18000,
+   "roof_form": "Flat roof with parapet",
+   "roof_colour_hex": "#b0917f",
+   "roof_colour": "pinkish grey",
+   "roof_material": null,
+   "facade_colour_hex": "#b86b5c",
+   "facade_colour": "salmon pink with red sandstone",
+   "facade_material": "stone and plaster",
+   "glass_hex": null,
+   "glass_share": 0.25,
+   "jet_bridges": null,
+   "kerb_canopy": null,
+   "name": "Terminal 1 (international)",
+   "status": "operational",
+   "tower_attached": true,
+   "notable": [
+    "The older terminal, on the opposite side of the field from T2",
+    "Old photos show a pink control cab on its roof"
+   ],
+   "model": {
+    "eaves_m": 10,
+    "roof_top_m": 14,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "photos of the old pink stone building: two low floors and a parapet; renovated look assumed similar"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "storeys": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 125000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "kerb_canopy": null,
+   "name": "Integrated terminal (proposed)",
+   "status": "under construction",
+   "tower_attached": false,
+   "notable": [
+    "Planned since 2018; no progress reported as of July 2026, so do not build it yet"
+   ],
+   "model": {
+    "eaves_m": 18,
+    "roof_top_m": 24,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "placeholder for a 125,000 m2 terminal; no design seen"
+   },
+   "confidence": {
+    "floor_area_m2": "low"
+   },
+   "conflicts": [
+    "Listed as expected 2026/27 and also as not started"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "salmon-pink block with an outward-sloping glazed cab, on the roof of the old terminal (older photos)",
+  "note": "Whether this is still the working tower was not confirmed."
+ },
+ "field": {
+  "hangars": "state government hangar and small hangars; not surveyed",
+  "notable": "one runway 08/26, a CAT III-B diversion field for north Indian fog",
+  "surroundings": "dense city on the north and east (Sanganer, Jagatpura, Malviya Nagar), Sanganer town to the west and south, Jhalana forest hills to the north-east"
+ },
+ "look": {
+  "summary": "Dense low and mid-rise plastered brick and stone with flat roofs. Cream, sand and white mix with salmon-pink and terracotta, strongest in the walled city about 12 km north.",
+  "fits_existing": null,
+  "fits_reason": "Pune is the nearest (cream flats, flat roofs) but has brick-red and grey weathering, stilted flats and towers, and no pink or sandstone.",
+  "proposed_id": "dhundhar",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#d9c7a6",
+    "what": "cream and sand plaster"
+   },
+   {
+    "share": 0.24,
+    "hex": "#c9836a",
+    "what": "salmon pink and terracotta"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e3ded2",
+    "what": "white and off-white"
+   },
+   {
+    "share": 0.14,
+    "hex": "#a9a196",
+    "what": "unpainted or weathered grey"
+   },
+   {
+    "share": 0.1,
+    "hex": "#9fb4c4",
+    "what": "pale blue and other pastels"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.93,
+   "pitched": {
+    "tile": 0.1,
+    "metal": 0.6,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or shallow gable on sheds; houses flat with parapet",
+   "colours": [
+    {
+     "hex": "#b5aba0",
+     "what": "grey-beige concrete roof terraces"
+    },
+    {
+     "hex": "#8f9496",
+     "what": "grey metal or cement sheet on sheds and rooftop shelters"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "occasional blue sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.45,
+   "stilts": false,
+   "parapet_line": "low parapet, often in the wall colour",
+   "window": "normal",
+   "other": "chhajjas over windows, jharokhas and arches in the old city, boundary walls, black and white water tanks"
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "A few blocks in newer southern areas; none seen in the photos, not researched further.",
+  "basis": "Shares are estimates from 7 photos (3 wide views over the city from the Nahargarh ridge, 4 of the airport) and web articles. No close street photo of Sanganer or Jagatpura was seen."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No figure verified. A third-party translation of the Jaipur Building Bye-laws 2020 ties height to road width, and AAI zoning limits heights near the field."
+ },
+ "landmarks": [
+  {
+   "name": "Nahargarh Fort and ridge",
+   "lat": 26.94003,
+   "lon": 75.81653,
+   "height_m": null,
+   "what": "fort walls on a steep ridge above the old city",
+   "source": "https://www.openstreetmap.org/node/4394275790"
+  },
+  {
+   "name": "Amber Fort",
+   "lat": 26.98607,
+   "lon": 75.85008,
+   "height_m": null,
+   "what": "large pale fort-palace in the hills with long walls",
+   "source": "https://www.openstreetmap.org/relation/2591473"
+  },
+  {
+   "name": "Jal Mahal",
+   "lat": 26.95347,
+   "lon": 75.84613,
+   "height_m": null,
+   "what": "palace in the middle of Man Sagar lake",
+   "source": "https://www.openstreetmap.org/way/134990320"
+  },
+  {
+   "name": "Albert Hall Museum",
+   "lat": 26.91169,
+   "lon": 75.8195,
+   "height_m": null,
+   "what": "domed museum in Ram Niwas garden",
+   "source": "https://www.openstreetmap.org/way/229590208"
+  },
+  {
+   "name": "World Trade Park",
+   "lat": 26.85398,
+   "lon": 75.80527,
+   "height_m": null,
+   "what": "glass commercial block north of the field",
+   "source": "https://www.openstreetmap.org/way/864605441"
+  },
+  {
+   "name": "Jawahar Circle",
+   "lat": 26.83978,
+   "lon": 75.80092,
+   "height_m": null,
+   "what": "large round park just north-west of the airport",
+   "source": "https://www.openstreetmap.org/way/370170825"
+  }
+ ],
+ "ground": {
+  "land": "dry sandy-brown soil; irrigated mustard and wheat green in winter, bare before the monsoon (general knowledge of the region, not sourced)",
+  "trees": "scattered neem, acacia and street trees; scrub forest on the ridges",
+  "water": "Man Sagar lake; no large river"
+ },
+ "flying": {
+  "terrain": "field about 385 m; Aravalli ridges a few hundred metres higher to the north and east",
+  "known_for": "winter fog diversions from Delhi; CAT III-B",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jaipur_International_Airport",
+   "title": "Jaipur International Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/jaipur-airport-undergoes-major-rs-600-cr-infra-upgrade-to-boost-capacity-passenger-experience/2647797",
+   "title": "ThePrint: Jaipur airport upgrade",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.aera.gov.in/uploads/stack_holder/17101610628426.pdf",
+   "title": "AERA tariff paper, Jaipur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikivoyage.org/wiki/Jaipur",
+   "title": "Jaipur, Wikivoyage",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://de.slideshare.net/saumyakohli/architecture-and-planning-of-jaipur",
+   "title": "Architecture and planning of Jaipur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Jaipur",
+   "title": "Wikimedia Commons and Openverse photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://frontdesk.co.in/?p=10291",
+   "title": "Jaipur Building Bye-laws 2020, reg. 10.10 (unofficial translation)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height"
+   ]
+  }
+ ],
+ "gaps": [
+  "present jet bridge count",
+  "storeys and length of the terminals from a publication",
+  "tower height and whether the rooftop cab is still in use",
+  "a verified building height limit",
+  "close street photos of Sanganer and Jagatpura"
+ ]
+}

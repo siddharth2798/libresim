@@ -1,0 +1,228 @@
+{
+ "icao": "VIMB",
+ "iata": "MZS",
+ "name": "Moradabad Airport",
+ "city": "Moradabad",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "No scheduled flights: Flybig flew to Lucknow from 10 August 2024 and stopped (ThePrint: after 2 November 2024); Amar Ujala reported it still suspended in September 2025.",
+  "note": "Only occasional non-scheduled flights. Terminal inaugurated 10 March 2024 at Mundha Pande on NH 9, between Moradabad and Rampur."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small rectangle under a broad roof that folds slightly at a central crease",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 1250,
+   "roof_form": "flat, wide overhanging canopy on slim columns",
+   "roof_colour_hex": "#c9cbcc",
+   "roof_colour": "light grey",
+   "roof_material": "metal panel",
+   "facade_colour_hex": "#8b8d90",
+   "facade_colour": "grey cladding with white wall and green glass",
+   "facade_material": "composite panel and glass",
+   "glass_hex": "#4f7a6c",
+   "glass_share": 0.6,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": "the roof overhang covers the kerb",
+   "notable": [],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "one tall storey with a wide overhanging canopy roof, judged from two photos against people and cars (estimate)"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "No control tower seen or described; a small water tank stands beside the terminal."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "new white two-storey service buildings beside the terminal",
+  "surroundings": "open farmland and villages along NH 9"
+ },
+ "look": {
+  "summary": "Dense low towns of flat-roofed brick-and-concrete houses, two to three storeys, painted white, cream and pastel or left as red brick, with parapets, roof terraces and stair rooms; factory sheds and new plotted colonies on the edges.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune, but that is Maharashtra apartment blocks; the north Indian plain has lower, tighter houses, much exposed brick, roof terraces with stair rooms and almost no clay-tile roofs.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#dcd8cd",
+    "what": "white or off-white painted plaster, often grime-streaked"
+   },
+   {
+    "share": 0.24,
+    "hex": "#d8c394",
+    "what": "cream to pale yellow paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#9d5a43",
+    "what": "exposed red brick, above all on side and back walls"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d59e88",
+    "what": "peach and pink paint"
+   },
+   {
+    "share": 0.09,
+    "hex": "#9b9a94",
+    "what": "bare grey cement plaster"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.6,
+    "cement_sheet": 0.35
+   },
+   "forms": "flat slab with parapet and stair room; lean-to and low gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b3aea4",
+     "what": "grey weathered concrete slab"
+    },
+    {
+     "hex": "#8e8f91",
+     "what": "grey metal and cement sheet"
+    },
+    {
+     "hex": "#8d5a46",
+     "what": "rusted sheet or brick-paved terrace"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low brick or pierced parapet, often painted a contrasting colour",
+   "window": "normal",
+   "other": "compound walls, balconies with metal grilles, chajja ledges over windows, black water tanks, a few white domes and temple spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none of note; a few tall industrial and institutional frames",
+  "basis": "shares are estimates from 4 photos (Moradabad from above, two Rampur-side roads, a river view) and the UP byelaws"
+ },
+ "height_limit": {
+  "m": 17.5,
+  "class": "residential",
+  "source": "Uttar Pradesh Model Building Construction and Development Byelaws and Model Zoning Regulations for Development Authorities, 2025 (3 July 2025), definitions and 3.2.4.1: https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "Plotted housing: single unit 15 m (up to 3 storeys), multi-unit 17.5 m including stilt. Other buildings go by floor area ratio and aerodrome clearance. Which local authority has adopted the model was not checked."
+ },
+ "landmarks": [
+  {
+   "name": "Moradabad Junction",
+   "lat": 28.83139,
+   "lon": 78.76544,
+   "height_m": null,
+   "what": "rail yard and station in the dense old city",
+   "source": "https://www.openstreetmap.org/node/7477176293"
+  },
+  {
+   "name": "Rampur Junction",
+   "lat": 28.77853,
+   "lon": 79.02323,
+   "height_m": null,
+   "what": "rail junction and Rampur town",
+   "source": "https://www.openstreetmap.org/node/5781833392"
+  }
+ ],
+ "ground": {
+  "land": "flat irrigated farmland, green in winter and monsoon",
+  "trees": "poplar plantations and field-edge trees, scattered",
+  "water": "Ramganga river loops past Moradabad, with sandy, cultivated banks"
+ },
+ "flying": {
+  "terrain": "flat, about 194 m",
+  "known_for": "winter fog; no instrument landing system",
+  "restrictions": "Visual operations; limited opening days reported."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Moradabad_Airport",
+   "title": "Moradabad Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://theprint.in/ground-reports/moradabad-udan-airport-is-now-a-ghost-terminal-no-flights-empty-runway-completely-zero/3024800/",
+   "title": "ThePrint ground report (search summary only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.amarujala.com/uttar-pradesh/moradabad/air-service-from-moradabad-suspended-no-word-on-when-it-will-resume-airport-expansion-planned-2025-09-18",
+   "title": "Amar Ujala: air service suspended",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Moradabad_Airport_Terminal_Exterior.png",
+   "title": "Commons: terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Rampur,_Uttar_Pradesh",
+   "title": "Commons: Rampur photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower and apron details",
+  "villages next to the field not photographed",
+  "only two landmarks with reliable positions"
+ ]
+}

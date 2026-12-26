@@ -1,0 +1,219 @@
+{
+ "icao": "VAGD",
+ "iata": "GDB",
+ "name": "Gondia Airport (Birsi)",
+ "city": "Gondia",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo's Hyderabad flight reported to end 30 April 2026; Star Air's Indore flight reported suspended, with a restart announced for 1 August 2026 and not confirmed. Scheduled service at the end of 2026 is doubtful.",
+  "note": "Flying training school (National Flying Training Institute, with CAE) on the field."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "low glazed hall under a wide wave roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "deep overhanging wave-shaped roof with a rounded silver edge",
+   "roof_colour_hex": "#b9b8b4",
+   "roof_colour": "silver",
+   "roof_material": "metal cladding",
+   "facade_colour_hex": "#5f7f9c",
+   "facade_colour": "blue glass with white and silver columns",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#5b7e9d",
+   "glass_share": 0.7,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "Slanting silver columns under the roof edge"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 10.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate from two photos"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "Small white tower beyond the hangar row (seen far off).",
+  "note": null
+ },
+ "field": {
+  "hangars": "A row of large hangars with curved wave-shaped grey roofs beside the terminal",
+  "notable": "Flying school hangars and trainers",
+  "surroundings": "Farm fields, villages and forest patches, about 17 km north-east of Gondia town."
+ },
+ "look": {
+  "summary": "Paddy-country villages of one and two storey houses with mud or brick walls and pitched clay-tile roofs; flat concrete roofs gather in Gondia town.",
+  "fits_existing": null,
+  "fits_reason": "Census 2011 has 76% tile or other heavy sloping roofs and 70% mud or unburnt brick walls in the district: far more tile than the pune or deccan looks, and no dark basalt walls.",
+  "proposed_id": "wainganga",
+  "walls": [
+   {
+    "share": 0.35,
+    "hex": "#b08a63",
+    "what": "brown mud plaster"
+   },
+   {
+    "share": 0.3,
+    "hex": "#e3ded0",
+    "what": "lime whitewash"
+   },
+   {
+    "share": 0.15,
+    "hex": "#8fb0c6",
+    "what": "blue wash"
+   },
+   {
+    "share": 0.12,
+    "hex": "#9c5942",
+    "what": "brick"
+   },
+   {
+    "share": 0.08,
+    "hex": "#d3bd93",
+    "what": "cream paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.2,
+   "pitched": {
+    "tile": 0.92,
+    "metal": 0.05,
+    "cement_sheet": 0.03
+   },
+   "forms": "gabled, hipped",
+   "colours": [
+    {
+     "hex": "#8c4a34",
+     "what": "weathered country clay tile"
+    },
+    {
+     "hex": "#a85a3c",
+     "what": "Mangalore-type tile"
+    },
+    {
+     "hex": "#b4afa5",
+     "what": "concrete flat roof in town"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.5,
+   "upper_room": 0.0,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "wide eaves, front verandah or porch, courtyards"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "None.",
+  "basis": "Shares are estimates: roofs and walls from the Census 2011 district table, verandahs and eaves from a student case study of central Indian vernacular houses; wall colours are a guess, as no village or town photo of the district was found."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: Maharashtra's UDCPR ties building height to road width, plot and fire rules."
+ },
+ "landmarks": [
+  {
+   "name": "Gondia Junction",
+   "lat": 21.4612,
+   "lon": 80.1932,
+   "height_m": null,
+   "what": "large rail junction and yards in town",
+   "source": "https://www.openstreetmap.org/node/6207725231"
+  },
+  {
+   "name": "Bodalkasa Dam",
+   "lat": 21.3549,
+   "lon": 80.0227,
+   "height_m": null,
+   "what": "reservoir in forest and fields",
+   "source": "https://www.openstreetmap.org/way/663163337"
+  }
+ ],
+ "ground": {
+  "land": "Rice fields with many small tanks, forest patches; green then golden after the monsoon, bare in summer (estimate)",
+  "trees": "deciduous forest with teak, dense in places; trees round villages",
+  "water": "Wainganga river to the west and north, many irrigation tanks"
+ },
+ "flying": {
+  "terrain": "Mostly flat, forested hills to the east and south (heights not checked).",
+  "known_for": "Student pilot training.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gondia_Airport",
+   "title": "Wikipedia: Gondia Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gondia_Airport.jpg",
+   "title": "Wikimedia Commons photo: Gondia Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gondia_Aiport_Apron.jpg",
+   "title": "Wikimedia Commons photo: Gondia Aiport Apron.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MAHARASHTRA_2018_12.pdf",
+   "title": "BMTPC Vulnerability Atlas: Gondia district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://es.slideshare.net/Julian_Divakar/vernacular-architecture-of-central-india",
+   "title": "Vernacular architecture of central India, case study (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "No photo of houses in Gondia town or the villages",
+  "Terminal floor area and year",
+  "Tower height",
+  "Whether any scheduled flight runs at the end of 2026",
+  "Landmark heights"
+ ]
+}
