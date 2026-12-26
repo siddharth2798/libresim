@@ -18,7 +18,7 @@ Tests: `game/tests/test_c172_audit2.gd`, and `test_ga_exterior_detail.gd` for th
 | 24 | Fixed: pitot heat no longer clears the static port |
 | 25 | Fixed: track 2.553 m, in the flight model and the picture |
 | 26 | Fixed with 38: at rest at 2,550 lb the tip clearance is 0.287 m (book 0.286), the axis 1.238 m (1.251), 3.3° nose-up. The gear legs are 0.10 m (nose) and 0.09 m (mains) longer on the same springs |
-| 27 | Fixed: a flat battery locks the alternator out; 16 circuit breakers on the panel cut their circuits, trip on an overload, and the alternator field's opens above 31.5 V (`breakers.json`, `test_c172_breakers.gd`). Flap 10 A and pitot heat 5 A are published; the other ratings, the trip times and which radio is on which breaker are estimates |
+| 27 | Fixed: a flat battery locks the alternator out; 16 circuit breakers on the panel cut their circuits, trip on an overload, and the alternator field's opens above 31.5 V (`breakers.json`, `test_c172_breakers.gd`). The ratings are published: the 172S wiring diagram manual (24-61-01 and 24-62; NAV/COM 8 A, flap 10 A, the rest 5 A) and, for the shared landing and taxi breaker, the 172 service manual (20-47, 20-48; 15 A, 20 A on later aircraft). The trip times lie in the published band of an aircraft thermal breaker of another make (`test_c172_breaker_ratings.gd`); Cessna's own part has no published curve. Estimates: which radio has which RADIO number (the drawing leaves RADIO 1–5 blank), the DME on the ADF's breaker, the cooling time |
 | 28 | Measured, not changed. One turn: at 8.2 s, 183 m lost; rotation stops 0.15 turn after the recovery inputs, 221 m lost in all, 105 KCAS. Two turns: 0.73 turn to stop, 305 m, 111 KCAS. Held in, the speed passes 107 KCAS by 12 s, the spiral the book describes |
 | 29 | Fixed: engine dials two by two left of the airspeed indicator, clock above, tachometer below the vertical speed indicator, compass on the glareshield. Every round face was also 2.8 cm above its hole in the panel; they are centred now |
 | 30 | Fixed: flap motor 8 A, pitot heat 4.5 A (estimates below their breakers) |
@@ -41,8 +41,14 @@ both models and move the eye point, cameras, gauges, lights, hull points and sou
 [DWG]: the hub, both axles, cowl, belly, wing leading edge and tail agree within about 3 cm; the wing's trailing edge and the tail tie-down
 are 0.2 to 0.28 m off and were left. Data in the glb's own frame (eye, gauge places, levers, exhausts) turns with it; lights, hull points and the propeller hub are
 structural and were moved. The propeller and spinner were turned back onto the thrust line. The wing outboard of the struts was squeezed to a half span
-of 5.499 m (`tools/blender/c172_hires/span.py`). Now: span 10.998 m, fin top 2.49 m above the reference line. **Left:** the wing still
-stands 5.1° nose-up from leading-edge corner to trailing edge, about 3° too much, and that is in the drawing's own wing, not in its attitude.
+of 5.499 m (`tools/blender/c172_hires/span.py`). Now: span 10.998 m, fin top 2.49 m above the reference line. The drawing's own wing
+stood 3.7 to 4.4° nose-up (chord line, trailing edge to the farthest point) out to the tip, with no washout. `tools/blender/c172_hires/incidence.py`
+turns each section about its leading edge: 1.5° nose-up out to BL 103, then 3°37′ less, −2.1°, at BL 208, with the flaps, ailerons and their
+hinge lines, strut heads, lights, fuel caps, vents, pitot tube and aerials. The trailing edge rises 8.3 cm at the root and 12.7 cm at the tip.
+The washout is Cessna's own (Structural Repair Manual SESR04 for 1996 on, 57-22-00 p. 601); that it lies outboard of the strut is from the older service
+manuals (18-8). The 1.5° at the root is from a secondary paper, with no primary source found. The cabin top follows it above the doors, and the lift fades out down the rear window. Measured on the rebuilt model: 1.3 to 1.7° inboard,
+about −1.9° at y 5.2 m; span, height, stance and propeller clearance are unchanged. The crash outline's roof line was up to 0.27 m above the skin and
+was measured again.
 
 ## Ranked
 

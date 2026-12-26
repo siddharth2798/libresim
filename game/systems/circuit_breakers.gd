@@ -13,7 +13,9 @@ extends RefCounted
 
 const PATH := "controls/electrical/breakers/"
 const FEED := "systems/electrical/feeds/"
-const TRIP_S := 20.0  # estimate: 10 % over trips in about 95 s, a short of eight times the rating in 0.3 s
+## Inside the published band of an aircraft thermal breaker (Mechanical Products Series 16 data sheet, 25 C) from twice to ten
+## times the rating, both for 5-7.5 A and 8-70 A. Cessna's own part (S1360, CM3589) has no published curve that we found.
+const TRIP_S := 20.0
 const COOL_S := 10.0  # estimate: a hot breaker cools in this
 const OVERVOLT_S := 0.1  # the regulator's over-voltage sensor, estimate
 

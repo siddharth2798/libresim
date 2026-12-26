@@ -28,6 +28,8 @@ SBY = {"sby_asi": (SBY_Y, 2.017), "sby_ai": (SBY_Y, 1.94), "sby_alt": (SBY_Y, 1.
 AUDIO = (0.0, 1.94)                                                       # the audio panel's key strip (radios spot)
 GLARE_Z = 2.105    # glareshield lip centreline: 5 cm over the display bezels (the CESSNA plate and annunciators
                    # between), 8 cm under the windshield's lower edge (2.19)
+HEAT = (-0.165, 1.455)                                                    # CABIN HEAT knob, the first of four in a row
+KNOB = [(0.011, 0.0), (0.011, 0.006), (0.009, 0.009), (0.001, 0.01)]       # their black heads: radius, height
 HALF_W = 0.775    # panel half width at its face (the cabin's inner skin is about 0.79 there)
 
 
@@ -169,13 +171,15 @@ def top_strip(md, BZ, KY, RD):
 
 def lower_centre(md, BZ, KY, CB, MT, RD):
     """Between the knees, above the pedestal: cabin heat and defrost push-pull knobs, the standby battery switch under
-    its guard, the ELT switch and the hour meter (static)."""
+    its guard, the ELT switch and the hour meter (static). CABIN HEAT has only its bushing here: the knob moves
+    (c208_controls.heat_knob)."""
     lbl = []
     for i, t in enumerate(("CABIN HEAT", "MIXING AIR", "DEFROST", "FWD CABIN")):
-        y = -0.165 + i * 0.062
-        c = face(y, 1.455, 0.0)
-        lathe(md, c, NRM, [(0.007, 0.0), (0.007, 0.008), (0.004, 0.01), (0.004, 0.018)], 10, MT)
-        lathe(md, c + NRM * 0.018, NRM, [(0.011, 0.0), (0.011, 0.006), (0.009, 0.009), (0.001, 0.01)], 14, CB)
+        y = HEAT[0] + i * 0.062
+        c = face(y, HEAT[1], 0.0)
+        lathe(md, c, NRM, [(0.007, 0.0), (0.007, 0.008), (0.004, 0.01), (0.004, 0.018) if i else (0.001, 0.0101)], 10, MT)
+        if i:
+            lathe(md, c + NRM * 0.018, NRM, KNOB, 14, CB)
         lbl.append((t, (y, 1.476), 0.0042, 0.0004))
     lbl.append(("PULL ON", (-0.072, 1.433), 0.0038, 0.0004))
     on_face_round(md, -0.11, 1.555, 0.09, 0.05, 0.01, 0.003, BZ)                   # STBY BATT / ELT plate

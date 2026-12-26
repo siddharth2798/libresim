@@ -223,7 +223,7 @@
 			"standby_alt": {"drive": "controls/electrical/standby_alt", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"starter": {"drive": "controls/starter - controls/starter_motor", "map": [[-1.0, 18.0], [0.0, 0.0], [1.0, -18.0]], "rate": 400.0, "pick": false},
 			"starter_start": {"at": [3.547, -0.4, 2.5192], "half": 0.012, "drive": "controls/starter", "kind": "toggle"},
-			"cabin_heat": {"at": [3.168, -0.165, 1.457], "half": 0.012, "drive": "controls/cabin_heat", "kind": "toggle"},
+			"cabin_heat": {"drive": "controls/cabin_heat", "kind": "toggle", "map": [[0.0, 0.0], [1.0, 0.035]], "move": "translate", "rate": 0.2},
 			"starter_motor": {"at": [3.5046, -0.4, 2.5073], "half": 0.012, "drive": "controls/starter_motor", "kind": "toggle"},
 			"beacon": {"drive": "controls/lights/beacon", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
 			"landing_light": {"drive": "controls/lights/landing", "kind": "toggle", "map": [[0.0, 18.0], [1.0, -18.0]], "rate": 400.0},
