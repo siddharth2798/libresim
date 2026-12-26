@@ -146,6 +146,7 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
    - **Exemptions** (AD 2.23) have an end date. Bhavnagar's ended on 31.07.2026.
    - **Length:** the built length is all the pavement. If it is longer than published because of stopways, say so under `known`.
    - **Every runway:** Jamnagar's second one, 06/24, and a crossing strip at Diu are not in the game as runways. The picture above shows them.
+   - **Trees:** the game cuts every tree that pierces the general surfaces. Where AD 2.10 lists real ones and the picture shows them (palms 200 m past Agatti's runway end), add the airport to `AIRPORTS` in `tools/airport_trees.py`, run it, and look at both approaches.
    - **Not checked is a `gap`:** AAI's zoning map, rubbish and slaughter sites, roads and railways by the wall.
 6. After the build, `tools/airport_rules.py --audit` and `tools/test_airport_rules.py` must pass.
 
@@ -180,6 +181,8 @@ The research gives walls, roofs, colours, verandahs or upper rooms, storeys and 
 5. **Height limits** need `height_max_source`: a published building rule, with its link and what was not read. A limit applies to untagged buildings only.
 6. **Add every airport** of the state to `tools/test_building_styles.py`.
 7. **Say what is an estimate** and from how many photos.
+8. **Look at the height of untagged buildings** in the game or in a tile. A look made for a large state gives a village its apartment blocks: Agatti had some of 28 to 37 m among one-storey houses. `height_scale` in the card lowers them.
+9. **Check with Google Maps and Street View** where the photos are few: roofs, storeys, trees, jetties. Use them to look, never copy a picture into the game, and write the month of the picture.
 
 ```bash
 tools/.venv/bin/python tools/test_building_styles.py
@@ -299,6 +302,8 @@ It holds each built runway against the eAIP, and against OurAirports where there
 - **A different length:** a displaced threshold or stopway is missing, or OSM shows an extension that is not in use yet.
 
 Open today: Aamby Valley, Bhuj, Diu, Jamnagar and Ratnagiri have no eAIP page and differ from OurAirports, by 859 m at Bhuj ([no official runway figure](#no-official-runway-figure)). Leh has more pavement than its published runway.
+
+**Small islands:** ESA WorldCover can have open sea where an island is (Agatti, Kavaratti). The ground is then tinted like water, without grass, and the trees are the wrong kinds. Compare the land classes with the satellite picture. If they are wrong, add a box to `tools/ref/coral_islands.json`; it must hold only sea and such islands. The Andaman and Nicobar Islands are the next to check.
 
 Then check by eye, for each airport: the runway numbers, the thresholds, a stand to start from (or a runway start if there is none), and that nothing stands on or in line with a runway.
 

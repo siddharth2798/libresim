@@ -283,7 +283,8 @@ estimates, not surveys.
 | mumbai (card `mumbai_north`) | Gujarat region south of 19.53 N (Virar) | as mumbai |
 | gujarat (card `daman_coast`) | 19.53 to 20.90 N on the mainland (Palghar, Dahanu, Daman, Valsad) | the gujarat colours with more tile and sheet pitched roofs, verandahs, no towers (about 10 photos) |
 | gujarat | the rest of the Gujarat region | white, cream and weathered grey flat-roofed houses and flats with maroon and pink among them, whitewashed terraces, some upper rooms, towers (from photos of Surat and Vadodara, docs/research/india/airports) |
-| kerala | corridor south of 12.79 N, and the Kerala South region (Thiruvananthapuram, Agatti) | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
+| kerala (card `lakshadweep`) | the same regions west of 74 E (Agatti) | the kerala colours with fewer pitched roofs, mostly tile, and one or two storeys nearly everywhere (`height_scale`, an estimate from Street View and 11 photos; no published limit was found) |
+| kerala | corridor south of 12.79 N, and the Kerala South region (Thiruvananthapuram) | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
 | deccan | corridor inland of the Ghats | dark basalt and earth walls, flat and shallow roofs |
 | goa | 14.90 to 15.78 N, coast side | white, ochre, red and blue walls, red tile, verandahs |
 | konkan | the rest of the coast | laterite and whitewash, red tile, verandahs |

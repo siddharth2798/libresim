@@ -45,6 +45,30 @@ func test_strip_safety_areas_and_approach_are_clear() -> String:
 	return "" if bad.is_empty() else "\n".join(bad)
 
 
+## Trees the AIP itself lists (airport_trees.json) may stand through the general surfaces, no taller than published and
+## never in the published strip. Agatti's palms begin 200 m past the runway's end; the general rule cut them all.
+func test_surveyed_trees_may_stand() -> String:
+	TreeClear.clear()
+	var pub := {"strip": [35.0, 150.0], "trees": [[1450.0, 20.0, 15.0], [600.0, 60.0, 9.0]]}
+	TreeClear.add_runway(Vector2(0, 0), Vector2(1204, 0), 30.0, 1.0, 1.0, pub)
+	TreeClear._loaded = true  # the test runway only
+	var cases := [  # [east, north, canopy top m AMSL, blocked?, what]
+		[1450.0, 20.0, 14.0, false, "at a surveyed tree"],
+		[1450.0, 20.0, 16.0, true, "taller than the surveyed tree"],
+		[1600.0, -40.0, 15.0, false, "behind the surveyed tree"],
+		[1380.0, 90.0, 15.0, true, "nearer the runway than the surveyed tree, and not beside it"],
+		[-250.0, 20.0, 15.0, true, "off the other end, where none was surveyed"],
+		[620.0, 60.0, 8.0, false, "beside the runway at a surveyed tree"],
+		[620.0, 30.0, 8.0, true, "in the published strip, near a surveyed tree"],
+		[1340.0, 0.0, 5.0, true, "in the published strip past the end"],
+	]
+	var bad := []
+	for c in cases:
+		if TreeClear.tree_blocked(c[0], c[1], c[2]) != c[3]:
+			bad.append("%s (%.0f, %.0f, %.0f m): want blocked %s" % [c[4], c[0], c[1], c[2], c[3]])
+	return "" if bad.is_empty() else "\n".join(bad)
+
+
 ## With the generated data: no tree the land-class mask puts near Mumbai's (VABB) runways survives inside their strips,
 ## end safety areas or approach surfaces (the places the trees really come from).
 func test_no_tree_beside_the_mumbai_runways() -> String:

@@ -12,6 +12,7 @@ Positions are world metres (x east, y north), heights metres above sea level.
   statue       a standing robed figure on a stepped pedestal (Statue of Unity)
   hip          a hipped roof with a short ridge over the whole footprint (Kerala temples and palaces)
   fort         curtain walls with a wall walk along the outline and round bastions at its corners; the inside stays open
+  jetty        a boat jetty: a flat concrete deck over its outline at a height above the sea, on rows of piles
   bowl         stadium: outer wall, raked stands from the pitch edge up to the rim, optional roof ring
 Every piece returns its collision volume [(ring (n, 2), z bottom, z top)].
 """
@@ -19,7 +20,7 @@ import math
 
 import numpy as np
 
-from building.structure_mesh import Emit, BAND_STRUCT  # noqa: F401  (re-exported for the tests)
+from building.structure_mesh import Emit, BAND_STRUCT, slab  # noqa: F401  (re-exported for the tests)
 
 
 def ring_pts(cx, cy, r, n, phase=0.0, ax=0.0):
@@ -241,3 +242,25 @@ def fort(em, ring, z_at, wall_h, thick, bastion_d, bastion_h, rgb, corner_deg=28
             col += foot(p[0], p[1], r, z, z + bastion_h + 0.5)
             last = p
     return col
+
+
+JETTY_DECK_M, JETTY_PILE_M, JETTY_STEP_M, SEABED_M = 0.6, 0.5, 12.0, -4.0
+
+
+def jetty(em, ring, top, rgb, side_rgb):
+    """A deck of JETTY_DECK_M over a CCW outline with its top at `top` m above the sea (not above the ground: the shore end
+    runs into the beach), and square piles down to the seabed about every JETTY_STEP_M along the edge."""
+    ring, lo = np.asarray(ring, float), top - JETTY_DECK_M
+    slab(em, ring.tolist(), lo, top, side_rgb, rgb, side_rgb)
+    h = JETTY_PILE_M * 0.5
+    for p, q in zip(ring, np.roll(ring, -1, axis=0)):
+        d = float(np.hypot(*(q - p)))
+        inn = np.array([p[1] - q[1], q[0] - p[0]]) / max(d, 1e-9) * (h + 0.3)  # under the deck, not at its edge
+        for j in range(int(d // JETTY_STEP_M)):
+            x, y = p + (q - p) * (j + 0.5) / (d // JETTY_STEP_M) + inn
+            i0 = len(em.acc.pos)
+            for z in (SEABED_M, lo):
+                for px, py in ((x - h, y - h), (x + h, y - h), (x + h, y + h), (x - h, y + h)):
+                    em.v(px, py, z, side_rgb)
+            em.acc.walls(i0, i0 + 4, 4)
+    return [(ring, lo, top)]

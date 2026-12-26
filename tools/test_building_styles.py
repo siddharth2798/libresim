@@ -67,7 +67,7 @@ PLACES = [("mumbai_pune", 72.868, 19.089, "mumbai"), ("mumbai_pune", 72.834, 19.
           ("gujarat", 72.810, 19.460, "mumbai_north"), ("gujarat", 72.730, 19.970, "daman_coast"),  # Virar, Dahanu
           ("gujarat", 72.843, 20.434, "daman_coast"), ("gujarat", 72.930, 20.610, "daman_coast"),  # Daman, Valsad
           ("gujarat", 70.100, 23.113, "kutch"), ("gujarat", 69.670, 23.288, "kutch"),  # Kandla, Bhuj
-          ("kerala_south", 76.920, 8.482, "kerala"), ("kerala_south", 72.176, 10.824, "kerala")]  # Trivandrum, Agatti
+          ("kerala_south", 76.920, 8.482, "kerala"), ("kerala_south", 72.176, 10.824, "lakshadweep")]  # Trivandrum, Agatti
 
 
 def test_places_get_their_own_look():
@@ -75,6 +75,18 @@ def test_places_get_their_own_look():
     wrong = [(lon, lat, want, got[lon, lat]) for _, lon, lat, want in PLACES if got[lon, lat] != want]
     assert not wrong, wrong
     assert BS.style_for("unknown_region", 0.0).id == BS.cards()[-1][1].id  # fallback: the last card
+
+
+def test_the_islands_have_no_tower_blocks():
+    """Agatti's untagged big footprints took Kerala's apartment heights: 28 to 37 m blocks on an island of one- and
+    two-storey houses. They get at most three storeys now, and most of them one or two."""
+    card = BS.by_id("lakshadweep")
+    got = {}
+    for name in ("apartment", "commercial", "institution", "unclassified", "house", "informal"):
+        hs = [bc.height(bc.CLS[name], BT.Bld(), bc.Features(area=a, cx=x * 97.0, cy=x * 41.0, key=x * 7919, grid=False, style=card))
+              for a in (100, 250, 500, 1500) for x in range(200)]
+        got[name] = (sorted(hs)[len(hs) // 2], max(hs))
+    assert all(mid <= 7.5 and top <= 11.5 for mid, top in got.values()), got
 
 
 def test_lon_of_matches_the_projection():

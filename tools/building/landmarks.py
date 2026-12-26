@@ -6,6 +6,7 @@ main roof the domes sit on), max_area_m2 (optional: a bigger footprint is not th
 sources. Kinds (building/landmark_mesh.py): dome {d, top}, minaret {h, w}, spire {h, w}, shikhara {h, w},
 gopuram {h, w}, bowl {stand_h, depth, roof},
 lighthouse {h, w, band: "#rrggbb", bands}, statue {h, w, pedestal_h}, hip {h} (a hipped roof over the footprint, on its walls),
+jetty {} (height_m = its deck above the sea, on piles),
 fort {wall_h, thick, bastion_d, bastion_h} (needs no height above its walls; keeps the buildings inside it). 'at' places a feature in the footprint's own frame (the minimum
 rotated rectangle): "centre", "point" (the researched point), "corners" (four, pulled in by 'inset' of the half
 sizes, default 0.85), or [u, v] in half sizes (-1..1, u along the long side). 'from' is "roof" (default for
@@ -18,7 +19,7 @@ roof at wall_height_m, features on top); the largest one wins when several conta
 piece. Everything else about the tile is unchanged.
 
 A place OSM draws as an area, not a building (most forts, some lighthouses and statues), carries its own outline: "ring"
-[[lon, lat], ...] or "size_m" (a circle that wide). It is used when no footprint holds the point; then the landmark stands
+[[lon, lat], ...], "size_m" (a circle that wide) or "line" [[lon, lat], ...] with "width_m" (a jetty along a way). It is used when no footprint holds the point; then the landmark stands
 beside the ordinary buildings.
 """
 import json
@@ -27,15 +28,16 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
+from shapely.geometry.polygon import orient
 
 import common as c
 from building import landmark_mesh as lm
 from building import tags as BT
 
 REF = Path(__file__).resolve().parent.parent / "ref" / "landmarks_reference.json"
-KINDS = ("dome", "minaret", "spire", "shikhara", "gopuram", "bowl", "lighthouse", "statue", "hip", "fort")
-OPEN = ("bowl", "fort", "lighthouse", "statue")  # these stand alone: no walls or roof on the footprint under them
+KINDS = ("dome", "minaret", "spire", "shikhara", "gopuram", "bowl", "lighthouse", "statue", "hip", "fort", "jetty")
+OPEN = ("bowl", "fort", "lighthouse", "statue", "jetty")  # these stand alone: no walls or roof on the footprint under them
 MAX_H = 320.0
 
 
@@ -74,6 +76,9 @@ def own_ring(e, x, y, fwd):
         r = r[:-1] if np.allclose(r[0], r[-1]) else r
         area2 = np.dot(r[:, 0], np.roll(r[:, 1], -1)) - np.dot(r[:, 1], np.roll(r[:, 0], -1))
         return r if area2 > 0 else r[::-1]
+    if e.get("line"):
+        p = LineString([fwd(lon, lat) for lon, lat in e["line"]]).buffer(float(e["width_m"]) * 0.5, cap_style="flat", join_style="mitre")
+        return np.asarray(orient(p).exterior.coords)[:-1]
     if e.get("size_m"):
         return np.asarray(lm.ring_pts(x, y, float(e["size_m"]) * 0.5, 12))
     return None
@@ -210,6 +215,9 @@ def build(em, m, ring, base, z_at=None):
             wh = min(f["wall_h"], m.height)
             col += lm.fort(em, ring, z_at or (lambda x, y: np.full(np.shape(x), base)), wh, f.get("thick", 2.5), f.get("bastion_d", 0.0),
                            min(f.get("bastion_h", wh), m.height), m.walls)
+            continue
+        if k == "jetty":
+            col += lm.jetty(em, ring, m.height, m.roof, m.walls)
             continue
         if k == "hip":
             col += lm.hip(em, fr[0], fr[1], fr[2], a, b, roof_z, min(f["h"], top_z - roof_z), m.roof)

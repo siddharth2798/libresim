@@ -2,18 +2,18 @@ extends Node
 ## Tree species / LOD0 meshes / impostor atlas, and the BLD2 building tiles and their night uniform.
 
 
-func _species_counts(n: float, g: float) -> Array:
+func _species_counts(n: float, g: float, e := 0.0) -> Array:
 	var counts := []
 	counts.resize(TreeSpecies.COUNT)
 	counts.fill(0)
 	for j in 40:
 		for i in 40:
-			counts[TreeSpecies.of(i, j, n, g)] += 1
+			counts[TreeSpecies.of(int(e / 10.0) + i, j, n, g)] += 1
 	return counts
 
 
 func test_palms_follow_region_and_elevation() -> String:
-	var kerala := _species_counts(-900000.0, 10.0)
+	var kerala := _species_counts(-900000.0, 10.0, 290000.0)  # the coast near Kochi; due south of Mumbai is Lakshadweep
 	var konkan := _species_counts(-200000.0, 15.0)
 	var deccan := _species_counts(0.0, 600.0)
 	if kerala[TreeSpecies.PALM] < 0.3 * 1600:

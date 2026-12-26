@@ -170,9 +170,9 @@ Run order: `05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10`. 
 | 03 | `03_imagery_tiles.py` | Imagery tiles. Redoes those whose imagery changed |
 | 06 | `06_jsbsim_to_json.py [aircraft]` | `aero.json` and `config.json` of an aircraft (committed) |
 | 09 | `09_runways.py` | Runways and taxiways, with the eAIP facts (see "Runways as published" below) |
-| 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`). Takes the heights from before step 17 (`raw_heights.py`) |
+| 11 | `11_landclass.py` | Water and tree masks. OSM lakes and backwaters keep their islands as land (`water_polys.py`). Takes the heights from before step 17 (`raw_heights.py`). Coral islands have their own tree thresholds (`coral_islands.py`) |
 | 12 | `12_outer.py` | The outer terrain ring |
-| 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time |
+| 19 | `19_worldcover.py` | ESA WorldCover land classes. Downloads about 150 MB the first time. The source has open sea where Agatti and Kavaratti are: there the land comes from step 11's tree mask (`tools/ref/coral_islands.json`) |
 | 13 | `13_airport_ops.py` | Stands, gates, jet bridges and the taxi network |
 | 15 | `15_terminals.py` | Terminal footprints |
 | 17 | `17_airport_fixups.py` | Levels airport ground; removes water and trees from airfields. At airports built on cut ground (`LEVELLED`: VANM, VOKN, VOSR) it also cuts a hill from the older DEM that pierces a runway strip or the transitional surface down to the platform (only ever lower, blended over 200 m, no trees on it; `tools/test_hill_cut.py`), which removes Navi Mumbai's Ulwe hill. Last, adds field relief to the heights (`terrain_relief.py`): gentle swells of up to 2 m, none on water or airfields |
@@ -1747,15 +1747,18 @@ Clouds are drawn at half resolution (a quarter on Max) and blended over several 
 **Buildings.** 579,000 footprints around Mumbai and Pune and 1.8 million in the corridor, from OpenStreetMap. They are hidden above 2,500 ft.
 
 - Each gets a class, such as house, apartment, tower or warehouse, from its tags, or from its size and surroundings if it has none.
-- The class decides height, roof shape and colours. Seven regional looks (Mumbai, Pune, Deccan, Konkan, Goa, Kerala, Ladakh) set roof forms in `tools/ref/building_styles.json` and colours in `game/world/building_looks.json`. A colour change needs no rebuild; a change to the cards needs step 10.
+- The class decides height, roof shape and colours. Regional looks ([BUILDINGS-PLAN.md](BUILDINGS-PLAN.md) "Regional looks") set roof forms in `tools/ref/building_styles.json` and colours in `game/world/building_looks.json`. A colour change needs no rebuild; a change to the cards needs step 10.
 - A card can hold `height_max` (metres per class) with its source: a published local limit on heights OSM does not give. Leh uses 15 m, and 18 m for commercial buildings, from a 2022 draft of the Ladakh bye-laws (the ones in force were not found). OSM heights are never changed.
 - Near runways, a height the class invented (no OSM `height` or `building:levels`) is capped under the runway's approach and transitional surfaces, never below one storey (`tools/building/ols.py`, Annex 14 Table 4-1; checks: `tools/test_ols.py`). Tagged heights stay as mapped.
-- 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`.
+- 25 landmarks are built from researched recipes in `tools/ref/landmarks_reference.json`. To add one, give its position, height, colours and `model.features`. A jetty is one too: a `line` with `width_m` and the feature `jetty`; its height is the deck's above the sea.
 - Water tanks and air conditioners appear close up, from Medium. So do verandahs in Goa, the Konkan and Kerala, and upper rooms in Ladakh.
 
 More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 
 **Trees.** Placed from satellite data, but never on runways, roads, water or buildings. They are hidden above 1,500 m. No tree stands in a runway's strip, end safety area or approach surface at any airport, and none whose top pierces the approach or transitional surface (Annex 14 sizes, smaller for runways under 1,200 m; `world/tree_clear.gd`). Ground cover keeps only the narrow runway ribbon.
+
+- **Where the AIP lists real trees** through those surfaces, they stand: `game/world/airport_trees.json`, written by `tools/airport_trees.py` from AD 2.10. A tree may then stand within 60 m of a surveyed one or behind it, never taller, and never in the published strip. Only Agatti is listed. To add an airport, put it in `AIRPORTS` there, run the tool, and fly an approach to both ends.
+- Lakshadweep is nearly all coconut palm (`TreeSpecies.coral_island`).
 
 - The species depends on region, height and land type: forest, coconut palm, acacia scrub, casuarina, village trees.
 - Near trees are 3D models. Far ones are flat pictures made at startup (`world/tree_atlas.gd`).
