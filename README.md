@@ -5,7 +5,7 @@
 
 # libresim
 
-A free, offline flight simulator of India's west coast from Kutch to Kanyakumari, with Agatti in Lakshadweep and Leh in Ladakh. Built with Godot 4.
+A free, offline flight simulator of India's west coast from Mumbai to Kanyakumari, with Agatti in Lakshadweep and Leh in Ladakh. Built with Godot 4.
 
 - **Cessna 172S:** steam gauges, a JSBSim-derived flight model checked against the handbook (POH).
 - **Cessna 208B Grand Caravan EX:** PT6A turboprop, glass cockpit, autopilot.
@@ -63,10 +63,10 @@ Scenery is a separate download, one file per region:
 | Goa | 0.05 GB | 0.1 GB |
 | Karnataka | 0.4 GB | 0.5 GB |
 | Kerala and Lakshadweep, with Kanyakumari in Tamil Nadu | 1.0 GB | 1.2 GB |
-| Gujarat with Daman and Diu, add-on | 1.0 GB | 1.1 GB |
+| Gujarat with Daman and Diu, add-on | not out yet | |
 | Ladakh, add-on | 0.2 GB | 0.2 GB |
 
-The first start asks which states you want. Ladakh comes with the Leh challenge. Both add-ons are in Options → Scenery, where you can add or remove any region later. A computer without internet can use files brought from another one.
+The first start asks which states you want. Ladakh comes with the Leh challenge. Options → Scenery is where you add or remove any region later. Gujarat is listed there too, but comes with a later version. A computer without internet can use files brought from another one.
 
 After that the game works offline. It looks for new versions only if you allow it, and can then update itself. An update downloads only the regions you have that changed.
 
