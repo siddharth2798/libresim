@@ -1,0 +1,216 @@
+{
+ "icao": "VEBU",
+ "iata": "PAB",
+ "name": "Bilasa Devi Kevat Airport",
+ "city": "Bilaspur",
+ "state": "Chhattisgarh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Alliance Air (ATR 72); routes include Delhi, Jabalpur, Kolkata and Prayagraj as reported in 2026",
+  "note": "Built 1942. Night landing licence (3C-IFR) reported from February 2026."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small single building",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate for an ATR-size regional terminal; no photo found"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Wikipedia says there is an ATC tower; no photo"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "one runway 17/35 of about 1,535 m; the army has sought the surrounding land for training",
+  "surroundings": "Chakarbhata town and farmland about 10 km south of Bilaspur, near the Arpa river"
+ },
+ "look": {
+  "summary": "Low towns and villages of painted brick and concrete houses one to three storeys high, mixed with many pitched clay-tile roofs (khapra) and some sheet roofs; flat concrete slabs take over along main streets and in newer colonies. Plenty of trees, rice fields and ponds between. Bilaspur is a railway headquarters city with leafy colonial and railway quarters under red tile and newer concrete blocks and malls.",
+  "fits_existing": null,
+  "fits_reason": "deccan is the nearest inland card (tile and shallow roofs) but its dark basalt and earth walls are wrong here; pune and utkal are mostly flat-roofed, while census roof figures show hand-made tiles as a leading roof in these towns.",
+  "proposed_id": "mahanadi",
+  "walls": [
+   {
+    "share": 0.28,
+    "hex": "#e3d6b4",
+    "what": "cream or yellow painted plaster"
+   },
+   {
+    "share": 0.25,
+    "hex": "#e8e6df",
+    "what": "whitewash or off-white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#aaa596",
+    "what": "weathered grey-green cement"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a58c",
+    "what": "pink or peach paint"
+   },
+   {
+    "share": 0.13,
+    "hex": "#a4553c",
+    "what": "exposed red brick or red earth wash"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.55,
+   "pitched": {
+    "tile": 0.68,
+    "metal": 0.22,
+    "cement_sheet": 0.1
+   },
+   "forms": "gabled and hipped low-pitch tile; single-slope sheet",
+   "colours": [
+    {
+     "hex": "#9a5a3c",
+     "what": "weathered clay tile"
+    },
+    {
+     "hex": "#8b8d8e",
+     "what": "asbestos-cement or galvanised sheet"
+    },
+    {
+     "hex": "#77736b",
+     "what": "weathered concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "sunshade bands (chajjas), sheet awnings over shopfronts, compound walls, roof water tanks"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "estimates. Wall colours from about 8 building photos viewed across the six airports of this group; roof shares weigh SECC 2011 urban roof figures (Chhattisgarh: concrete about 43%, hand-made tile 28%, sheet 13%; Jharsuguda district 34/36/24; Kalahandi 25/56/11) read from search summaries, shifted for villages and for later concrete building"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published building height rule found for this town"
+ },
+ "landmarks": [
+  {
+   "name": "Bilaspur Junction",
+   "lat": 22.0572,
+   "lon": 82.1678,
+   "height_m": null,
+   "what": "large rail yard and railway colony",
+   "source": "https://en.wikipedia.org/wiki/Bilaspur_Junction_railway_station"
+  },
+  {
+   "name": "Guru Ghasidas Vishwavidyalaya",
+   "lat": 22.1293,
+   "lon": 82.136,
+   "height_m": null,
+   "what": "university campus north of the city",
+   "source": "https://en.wikipedia.org/wiki/Guru_Ghasidas_Vishwavidyalaya"
+  }
+ ],
+ "ground": {
+  "land": "flat rice plain, yellow-brown soil",
+  "trees": "large old broadleaf trees in town, scattered elsewhere",
+  "water": "Arpa river, mostly sandy in the dry season; ponds"
+ },
+ "flying": {
+  "terrain": "flat, hills well to the north-west",
+  "known_for": "night operations only since 2026",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Bilaspur_Airport",
+   "title": "Bilaspur Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://english.dainikjagranmpcg.com/states/chhattisgarh/bilaspur-airport-gets-night-landing-approval-dgca-grants-3c-ifr-licence/article-13861",
+   "title": "Night landing approval (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Bilaspur_m36_-_panoramio.jpg",
+   "title": "Tiled bungalow in Bilaspur, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:CityMall-36_of_Bilaspur.jpg",
+   "title": "Bilaspur mall, viewed",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/22/10",
+   "title": "SECC urban roof material, Chhattisgarh (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo or size of the terminal",
+  "control tower appearance",
+  "ordinary street photos of Bilaspur"
+ ]
+}

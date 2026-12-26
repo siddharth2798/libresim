@@ -85,6 +85,8 @@ static func ask_text(list: Array, to_get: int, on_disk: int, left: int) -> Strin
 	if list.size() > 1:
 		for r in list:
 			out += "%s:  %s\n" % [SceneryRegions.label(str(r)), UpdateFeed.size_text(SceneryStore.download_bytes(str(r)))]
+	else:
+		out = "Covers:  %s\n" % str(SceneryRegions.region(str(list[0])).get("about", "")).trim_suffix(".")
 	return out + "Download:  %s\nSpace on disk:  %s (you have %s free)\nFrom:  github.com, which sees your IP address" % [UpdateFeed.size_text(to_get),
 		UpdateFeed.size_text(on_disk), UpdateFeed.size_text(left)]
 

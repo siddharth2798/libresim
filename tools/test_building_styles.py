@@ -57,7 +57,17 @@ PLACES = [("mumbai_pune", 72.868, 19.089, "mumbai"), ("mumbai_pune", 72.834, 19.
           ("konkan_kerala", 73.860, 15.744, "goa"), ("konkan_kerala", 73.831, 15.380, "goa"),  # Mopa, Dabolim
           ("konkan_kerala", 73.827, 15.497, "goa"), ("konkan_kerala", 74.130, 14.813, "konkan"),  # Panaji, Karwar
           ("konkan_kerala", 75.547, 11.918, "kerala"), ("konkan_kerala", 75.955, 11.137, "kerala"),  # Kannur, Kozhikode
-          ("konkan_kerala", 76.402, 10.152, "kerala")]  # Kochi
+          ("konkan_kerala", 76.402, 10.152, "kerala"),  # Kochi
+          ("gujarat", 72.742, 21.114, "gujarat"), ("gujarat", 73.226, 22.336, "gujarat"),  # Surat, Vadodara
+          ("gujarat", 72.635, 23.077, "gujarat"), ("gujarat", 71.039, 22.379, "kathiawar"),  # Ahmedabad, Rajkot
+          ("gujarat", 70.013, 22.465, "kathiawar"), ("gujarat", 69.656, 21.650, "kathiawar"),  # Jamnagar, Porbandar
+          ("gujarat", 70.270, 21.317, "kathiawar"), ("gujarat", 68.970, 22.240, "kathiawar"),  # Keshod, Dwarka
+          ("gujarat", 72.185, 21.752, "kathiawar"), ("gujarat", 70.922, 20.714, "diu"),  # Bhavnagar, Diu
+          ("gujarat", 71.040, 20.820, "kathiawar"), ("gujarat", 70.370, 20.900, "kathiawar"),  # Una, Veraval
+          ("gujarat", 72.810, 19.460, "mumbai_north"), ("gujarat", 72.730, 19.970, "daman_coast"),  # Virar, Dahanu
+          ("gujarat", 72.843, 20.434, "daman_coast"), ("gujarat", 72.930, 20.610, "daman_coast"),  # Daman, Valsad
+          ("gujarat", 70.100, 23.113, "kutch"), ("gujarat", 69.670, 23.288, "kutch"),  # Kandla, Bhuj
+          ("kerala_south", 76.920, 8.482, "kerala"), ("kerala_south", 72.176, 10.824, "kerala")]  # Trivandrum, Agatti
 
 
 def test_places_get_their_own_look():

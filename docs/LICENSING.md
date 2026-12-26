@@ -35,6 +35,7 @@ libresim's code is **GPL-2.0-or-later** (`LICENSE`). The project also contains o
 | Copernicus GLO-30 DEM | `data/processed/terrain/h` (generated, not in git) | Copernicus licence (free, attribution) | Attribution visible in the sim and in credits |
 | ESA WorldCover 2021 v200 land cover | `data/raw/worldcover`, `data/processed/terrain/wc` (generated, not in git) | CC BY 4.0 | Credit "ESA WorldCover 2021 v200 © ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium" in the credits (F12) and a short line in the bottom-centre attribution; derived class tiles are marked as modified |
 | OpenStreetMap data | `data/processed/osm`, `runways.json` (generated, not in git) | ODbL 1.0 | "© OpenStreetMap contributors" visible in the sim and in credits. A shipped data pack is a derivative database, so it must be offered under ODbL (see below) |
+| Google Open Buildings v3 (outlines where OSM has few: Gujarat, Kanyakumari, Agatti) | `data/raw/<region>/open_buildings`, merged into `data/processed/osm/buildings` (generated, not in git) | CC BY 4.0 or ODbL 1.0, at the user's choice; used under ODbL 1.0 | Named beside OpenStreetMap in the attribution line, CREDITS.md and the credits screen; part of the same ODbL database |
 | OurAirports | `data/processed/airports.json` | Public domain | Credited (courtesy) |
 | Live weather, NOAA METAR | fetched at runtime when the pilot turns the switch on; nothing stored in the repo | NOAA Aviation Weather Center data. No attribution rule was found; credited anyway | Opt-in, off by default. The request sends a station id or a bounding box and a User-Agent. Credited on the bottom line while the switch is on, and in CREDITS.md |
 | Live weather, Open-Meteo | fetched at runtime when the pilot turns the switch on; nothing stored in the repo | CC BY 4.0, free non-commercial tier (https://open-meteo.com/en/terms) | The forecast is adapted (units, one cloud layer, sea-level temperature, QNH reduced from station pressure). Link "Weather data by Open-Meteo.com" is the bottom line "Weather: aviationweather.gov, Open-Meteo.com" while the switch is on. One source file (`world/live/live_openmeteo.gd`) so it can be removed without touching the rest |
@@ -56,7 +57,7 @@ libresim's code is **GPL-2.0-or-later** (`LICENSE`). The project also contains o
 2. Include `LICENSE`, `CREDITS.md`, `third_party/c172p/` and Godot's licence texts (`licenses/`).
 3. Data pack: put a `DATA-LICENSES.txt` inside it (`scenery_pack.py` puts it into every region's pack) covering:
    - imagery under CC BY-NC-SA 4.0
-   - OSM-derived files under ODbL 1.0, offering the derived database (`osm/`, `runways.json`) under ODbL (shipping them inside the pack counts)
+   - files derived from OSM and Google Open Buildings under ODbL 1.0, offering the derived database (`osm/`, `runways.json`) under ODbL (shipping them inside the pack counts)
    - the Copernicus DEM notice
    - the ESA WorldCover credit and CC BY 4.0 notice (`terrain/wc/`, modified data)
 4. **Do not sell, or ship in paid or ad-supported stores, while the 2018+ s2cloudless imagery is included** (NC clause). Alternatives: the 2016 s2cloudless layer (CC BY 4.0) or raw Copernicus Sentinel-2 data (free, including commercial use).

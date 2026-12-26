@@ -1,0 +1,274 @@
+{
+ "icao": "VOHB",
+ "iata": "HBX",
+ "name": "Hubballi Airport",
+ "city": "Hubballi",
+ "state": "Karnataka",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo and Fly91 (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2017)",
+   "status": "operational",
+   "opened": 2017,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "curved-roofed block with a tall glass front and a side colonnade",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 3600,
+   "roof_form": "shallow arched roof with a deep grey fascia",
+   "roof_colour_hex": "#a9adb0",
+   "roof_colour": "light grey",
+   "roof_material": "metal",
+   "facade_colour_hex": "#233a5e",
+   "facade_colour": "dark blue glass with pale grey columns and frame",
+   "facade_material": "glass and composite panel",
+   "glass_hex": "#233a5e",
+   "glass_share": 0.7,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "roof carried out on round columns along one side",
+   "notable": [],
+   "model": {
+    "eaves_m": 7.5,
+    "roof_top_m": 11.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "one kerb photo: a tall single hall, about three times door height and more"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "not seen",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 20000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 3,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "foundation stone March 2024; slated for the end of 2026",
+    "new control tower, technical block, fire station and apron in the same works"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 16.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "two levels and aerobridges; no drawing seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "low"
+   },
+   "conflicts": [
+    "The Hindu gives 15,950 m2 and four bridges (seen through search only); Wikipedia 20,000 m2 and three"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "not seen",
+  "note": "a new tower is part of the expansion"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "8 MW solar field south of the runway; cargo terminal east of the passenger terminal",
+  "surroundings": "Hubballi's Gokul Road suburbs to the east, the Hubli-Dharwad bypass and fields (black and red soil) around; a hotel across the road"
+ },
+ "look": {
+  "summary": "Hubballi and Dharwad are leafy towns of two to four storey concrete buildings painted white, cream and pink, with clay-tile roofs still common on older houses; villages around have earth, stone and brick houses under tile or sheet roofs, some flat.",
+  "fits_existing": "deccan",
+  "fits_reason": "Census roofs for Dharwad district (tile or stone 39 %, sheet or thatch 31 %, flat 30 %) and its walls (32 % earth, 45 % burnt brick) match the deccan card's mix of pitched tile, sheet, earth and brick. The city centre is lighter and flatter-roofed than the card; an estimate.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e8e4da",
+    "what": "white and cream plaster"
+   },
+   {
+    "share": 0.24,
+    "hex": "#9c6f50",
+    "what": "earth and brown brick"
+   },
+   {
+    "share": 0.18,
+    "hex": "#d8b5a0",
+    "what": "pink and peach paint"
+   },
+   {
+    "share": 0.14,
+    "hex": "#a9a49a",
+    "what": "grey cement and stone"
+   },
+   {
+    "share": 0.1,
+    "hex": "#8aa4ba",
+    "what": "pale blue"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.4,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.33,
+    "cement_sheet": 0.07
+   },
+   "forms": "gabled and hipped",
+   "colours": [
+    {
+     "hex": "#9a4a32",
+     "what": "Mangalore tile"
+    },
+    {
+     "hex": "#aaa69e",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#8c969c",
+     "what": "metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.25,
+   "upper_room": 0.2,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "compound walls, sunshades"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "no residential towers seen",
+  "basis": "estimates from 2 hill-top panoramas and 1 street photo of Hubballi, plus the 2011 census table for Dharwad district"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Nrupatunga Betta",
+   "lat": 15.3765,
+   "lon": 75.129,
+   "height_m": null,
+   "what": "wooded hill inside the city with a view point",
+   "source": "https://www.openstreetmap.org/node/2875879603"
+  },
+  {
+   "name": "Unkal Lake",
+   "lat": 15.3823,
+   "lon": 75.1119,
+   "height_m": null,
+   "what": "lake between Hubballi and Dharwad",
+   "source": "https://www.openstreetmap.org/way/628742160"
+  },
+  {
+   "name": "Siddharoodha Math",
+   "lat": 15.3358,
+   "lon": 75.1186,
+   "height_m": null,
+   "what": "large temple complex south of the city",
+   "source": "https://www.openstreetmap.org/way/285367812"
+  }
+ ],
+ "ground": {
+  "land": "black cotton soil and red soil fields, green in the monsoon",
+  "trees": "dense in town, scattered in fields",
+  "water": "Unkal Lake and small tanks"
+ },
+ "flying": {
+  "terrain": "rolling plateau near 660 m, low hills",
+  "known_for": "monsoon low cloud and rain",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Hubli_Airport",
+   "title": "Hubli Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.deccanherald.com/india/karnataka/hubballi-airport-273-crore-okayed-for-terminal-expansion-1226755.html",
+   "title": "Deccan Herald: terminal expansion (seen through search only)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Hubballi_Airport_new_Terminal.jpg",
+   "title": "Photo of the 2017 terminal (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/KARNATAKA_2018_9.pdf",
+   "title": "BMTPC Vulnerability Atlas, Dharwad district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Panoramic_View_of_Hubli_City_from_Nrupatunga_Hill.jpg",
+   "title": "Panorama of Hubballi (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "heights of both terminals",
+  "how the new terminal looks and whether it has opened",
+  "control tower",
+  "village photos",
+  "published building height limit"
+ ]
+}

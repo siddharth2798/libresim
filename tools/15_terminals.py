@@ -10,7 +10,7 @@ Each feature: osm ("way/123" | "relation/45"), tags (relevant subset), outers/in
 line (roads/bridges) as [[east, north], ...] world metres, area_m2 / length_m, centroid [e, n],
 lonlat centroid, obb [length, width, heading_deg of the long axis].
 Airports: AIRPORTS (VABB VAPO VOCI) or any ICAO in data/processed/airports.json (05), read from the
-Geofabrik extracts that can hold it (osm_regions.PBFS: western north of 14.8 N, southern south of 18.6 N).
+Geofabrik extracts that can hold it (osm_regions.extracts_at).
 VOCI is fetched once from Overpass into data/raw/osm/overpass_VOCI.json (delete to refetch).
 Usage: 15_terminals.py [ICAO ...]  (default: VABB VAPO VOCI + every airport with a passenger
 terminal in tools/ref/terminals_reference.json)
@@ -67,8 +67,7 @@ def raw(osm, tags, kind, outers, inners=()):
 def read_pbf(icaos):
     import osmium
     feats, seen = {i: [] for i in icaos}, set()
-    lats = [AIRPORTS[i][0] for i in icaos]
-    paths = [p for p, k in zip(R.PBFS, (max(lats) > 14.8, min(lats) < R.DEDUP_LAT)) if k and p.exists()]
+    paths = R.extracts_at([AIRPORTS[i][::-1] for i in icaos])
     ll = lambda ns: [(n.location.lon, n.location.lat) for n in ns if n.location.valid()]  # noqa: E731
     for o in (o for p in paths for o in osmium.FileProcessor(str(p)).with_locations().with_areas()
               .with_filter(osmium.filter.KeyFilter("aeroway", "building", "building:part", "amenity", "highway"))):

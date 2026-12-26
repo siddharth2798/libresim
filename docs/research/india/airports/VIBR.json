@@ -1,0 +1,54 @@
+{
+ "icao": "VIBR", "iata": "KUU", "name": "Kullu-Manali Airport (Bhuntar)", "city": "Bhuntar (Kullu)", "state": "Himachal Pradesh",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "none", "operator": "AAI",
+            "airlines_note": "Alliance Air only. Winter 2026-27 (from 27 October 2026): Jaipur and Dehradun, two days a week each; the direct Delhi flight ended on 24 October 2026.",
+            "note": "Schedule from a news site; confirm with the airline."},
+ "terminals": [
+  {"name": "Terminal", "status": "operational", "opened": 2008, "expanded": null,
+   "roof_top_m": null, "eaves_m": null, "storeys": 2, "plan_shape": "symmetrical: a raised two-storey centre block with low wings either side", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": null, "roof_form": "hipped sheet roof on the centre block with a small gable to the front; flat wings with parapets and small caps on the posts", "roof_colour_hex": "#b65c4e", "roof_colour": "brick red",
+   "roof_material": "profiled metal sheet", "facade_colour_hex": "#d8a98a", "facade_colour": "peach and cream", "facade_material": "painted plaster",
+   "glass_hex": "#3a3030", "glass_share": 0.2, "jet_bridges": 0, "tower_attached": false, "kerb_canopy": "deep canopy on four wide pointed arches with blue name boards",
+   "notable": ["KULLU MANALI AIRPORT in white on blue across the front", "apron takes two turboprops"],
+   "model": {"eaves_m": 7.5, "roof_top_m": 10.5, "roof": "pitched", "recipe": "generic", "basis": "estimate from one front photo, scaled from parked cars"},
+   "confidence": {"jet_bridges": "high", "storeys": "high"}, "conflicts": []}
+ ],
+ "tower": {"height_m": null, "look": null, "note": "Not identified in the photos."},
+ "field": {"hangars": "none seen", "notable": "short runway strip on the river bank, about 1,125 m on Wikipedia",
+           "surroundings": "Beas river along the field, Bhuntar town and its road beside the terminal, steep wooded and terraced mountainsides with scattered houses on both sides."},
+ "look": {
+  "summary": "Hill-valley concrete: three to five storey houses and hotels stacked on the slopes, plaster in white, cream, pink and teal or bare brick and stone, with many sloping metal-sheet roofs in red, green and grey among flat slabs. Old timber-and-stone (kath kuni) houses with slate roofs survive mostly in villages.",
+  "fits_existing": null, "fits_reason": "Nothing in the seven looks is a mountain town with coloured sheet roofs on concrete blocks; Kerala has coloured sheet but low tile-roofed houses with verandahs.",
+  "proposed_id": "himachal",
+  "walls": [
+   {"share": 0.3, "hex": "#e2ddd0", "what": "white and cream plaster"},
+   {"share": 0.25, "hex": "#d3a58c", "what": "peach, pink and yellow paint"},
+   {"share": 0.2, "hex": "#a9a49a", "what": "bare concrete and grey stone"},
+   {"share": 0.15, "hex": "#9f5f47", "what": "brick"},
+   {"share": 0.1, "hex": "#6fb7ad", "what": "teal, green and blue paint"}
+  ],
+  "roofs": {"flat_share": 0.4, "pitched": {"tile": 0.0, "metal": 1.0, "cement_sheet": 0.0}, "forms": "gabled and hipped sheet roofs, some single slope; old roofs are steep slate",
+            "colours": [{"hex": "#a83a3c", "what": "red sheet"}, {"hex": "#2f7d68", "what": "green sheet"}, {"hex": "#8f9498", "what": "grey galvanised sheet"}, {"hex": "#555a5e", "what": "slate on old houses (counted here under metal for the model)"}]},
+  "features": {"verandah": 0.25, "upper_room": 0.2, "stilts": false, "parapet_line": null, "window": "large", "other": "wooden balconies on old houses, railed balconies on new ones, retaining walls, terraced fields"},
+  "storeys": {"old_town": "3-5", "new_housing": "3-4", "villages": "2-3"}, "towers": "no residential towers",
+  "basis": "shares are estimates from 6 photos (Bhuntar river bank and bridge, bus station, two Kullu town views, the airport front) and the articles below; slate share not measured"},
+ "height_limit": {"m": null, "class": "all", "source": null, "note": "Himachal town planning rules set limits and require sloping roofs in hill areas; a news report gives 21 m for residential buildings in planning areas, not checked against the rule."},
+ "landmarks": [
+  {"name": "Bijli Mahadev temple", "lat": 31.9228, "lon": 77.1502, "height_m": null, "what": "temple on an open meadow on the ridge top between the Beas and Parvati valleys", "source": "https://www.openstreetmap.org/node/5271905121"},
+  {"name": "Dhalpur (Kullu town)", "lat": 31.9566, "lon": 77.1085, "height_m": null, "what": "large open maidan in the middle of the dense town", "source": "https://www.openstreetmap.org/node/5819654541"},
+  {"name": "Sultanpur (old Kullu)", "lat": 31.9640, "lon": 77.1101, "height_m": null, "what": "old quarter on a raised bench above the river", "source": "https://www.openstreetmap.org/node/5819654552"}
+ ],
+ "ground": {"land": "orchards, terraced fields, grass and bare rock; green in the monsoon, brown in winter", "trees": "pine and deodar on the slopes, broadleaf and eucalyptus in the valley floor", "water": "Beas river, joined by the Parvati at Bhuntar, fast and grey in summer"},
+ "flying": {"terrain": "Field at 1,089 m in a narrow deep valley; ridges rise well over 1,000 m above the runway close on both sides.",
+            "known_for": "short runway with payload limits, a challenging valley approach, weather cancellations", "restrictions": "Turboprops only; loads limited by the short runway."},
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/Kullu%E2%80%93Manali_Airport", "title": "Kullu-Manali Airport", "accessed": "2026-12-26", "used_for": ["terminals", "status", "flying"]},
+  {"url": "https://deeparrival.com/news/alliance-air-delhi-kullu-flights-suspended-october-24-2026/", "title": "Alliance Air Delhi-Kullu flights suspended", "accessed": "2026-12-26", "used_for": ["status"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Kullu_Manali_Airport_in_Bhunter_05.jpg", "title": "Kullu Manali Airport in Bhuntar (photo)", "accessed": "2026-12-26", "used_for": ["terminals", "look"]},
+  {"url": "https://tribuneindia.com/news/traditional-architecture-a-concrete-change-is-underway-413195", "title": "Traditional architecture: a concrete change is underway", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://commons.wikimedia.org/wiki/File:Kullu_Bazaar_Market_in_Himachal_Pradesh,1.jpg", "title": "Kullu town (photo)", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://www.tribuneindia.com/news/himachal/bhuntar-airport-runway-awaits-extension-300430", "title": "Bhuntar airport runway awaits extension", "accessed": "2026-12-26", "used_for": ["flying"]}
+ ],
+ "gaps": ["terminal size and floor area", "control tower", "the published building height rule for Kullu", "whether the 2025 monsoon floods damaged the field or town"]
+}

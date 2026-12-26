@@ -1,6 +1,6 @@
 # libresim: setup and usage
 
-libresim is a desktop flight simulator for the Mumbai–Pune region, the coast down to Kochi, and Ladakh. You can fly a Cessna 172, a Cessna 208B Grand Caravan and an A320-family airliner. It runs on your own computer and works offline.
+libresim is a desktop flight simulator for the Mumbai–Pune region, India's west coast from Kutch to Kanyakumari with Agatti in Lakshadweep, and Ladakh. You can fly a Cessna 172, a Cessna 208B Grand Caravan and an A320-family airliner. It runs on your own computer and works offline.
 
 This file covers setup, running, keys and options, followed by a reference for developers.
 
@@ -188,6 +188,8 @@ Scripts you run only when you need them:
 | Script | Use |
 |---|---|
 | `07_preview.py 1` | Preview image of a terrain level. Add `x0 y0 x1 y1` to zoom in, or use `quicklook` for a mosaic |
+| `state_check.py buildings\|airports\|boxes\|packs` | Where OSM is thin, the built runways against the AAI eAIP, the boxes a state's pack needs, and the packs against the state borders ([ADDING-A-STATE.md](ADDING-A-STATE.md)) |
+| `runway_picture.py <ICAO>` | A satellite picture with the ends of the built runways, for an airport without an official runway figure (`.cache/runways/`) |
 | `18_compare_fdm.py` | Flies 11 manoeuvres in libresim and in JSBSim and plots both ([FDM-VS-FLIGHTGEAR.md](FDM-VS-FLIGHTGEAR.md)) |
 | `26_terrain_textures.py` | Rebuilds the ground textures, which are in git |
 | `30_planform.py c172 a320` | Aircraft ground-shadow shapes |
@@ -222,9 +224,11 @@ Things to know when changing the pipeline:
 
 ### Adding a region
 
+Adding an Indian state or union territory, from research to a published pack: follow [ADDING-A-STATE.md](ADDING-A-STATE.md). This section explains the build parts.
+
 A region is one file, `tools/regions/<id>.json`. The keys are documented at the top of `tools/region_defs.py`.
 
-1. Add the JSON file. `kind` is `grid` (a box) or `corridor` (a strip along a coast).
+1. Add the JSON file. `kind` is `grid` (a box), `corridor` (a strip along a coast) or `zones` (circles round airports and sights, with only the coarse ring between them: Gujarat, South Kerala).
 2. Fetch its raw data. `01d_fetch_corridor.py` does this for a corridor. A region outside the western and southern OSM extracts needs a new entry in `osm_regions.PBFS`.
 3. If it lies beyond the outer ring, widen `OUTER_TOTAL` or `OUTER_SOUTH` in `tools/common.py`.
 4. Run the pipeline. The game finds the new terrain by itself.
@@ -242,6 +246,14 @@ tools/.venv/bin/python tools/11_landclass.py --region leh
 ```
 
 then `./run.sh --setup-only --force-step=19` for the rest. It sees the region's new OSM file and runs the steps that read it (04, 13, 17, 20, 27) and those that follow from them. It does not see that you ran 11 by hand, so 19 (WorldCover) is forced; the buildings read its classes. Step 40 is not part of `run.sh`, which is why the list above is run by hand. Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
+
+**A `zones` region** (`tools/regions/gujarat.json`, `kerala_south.json`) is built the same way, but its pictures and heights come in pieces, which can run side by side: `39_fetch_region.py <id> dem`, `dem90`, `img` and `outer`. The base map's outer ring grew with it: `01d_fetch_corridor.py dem90` and `outer` fetch the added north, west and east strips.
+
+**Buildings OSM does not have.** OSM is thin in Gujarat (two or three thousand buildings within 10 km of Bhuj, Jamnagar or Bhavnagar airport). A region with `"open_buildings": {"min_confidence": 0.7}` also gets the outlines of [Google Open Buildings](https://sites.research.google/gr/open-buildings/) (CC BY 4.0 or ODbL): `tools/43_open_buildings.py <id>` reads the big files as a stream and keeps only what lies in the region's circles, and step 04 adds them (`tools/open_buildings.py`). OSM always wins, nothing is put on a runway, an apron or water, small sheds far from any airport are left out, and outlines are added only until a tile holds 24,000 buildings, largest first (OSM's own are never cut), so that no filled city is much heavier to draw than Mumbai. Class, height and look follow the same rules as for an untagged OSM building. `"zones"` limits it to the named circles. Test: `tools/test_open_buildings.py`.
+
+**Airport facts.** `tools/aip_aerodromes.py <ICAO> ...` reads runways, declared distances and lights of an Indian airport from the AAI eAIP into `tools/ref/aerodromes_aip.json` (entries marked `"auto"`; those read by hand are never touched; `--compare` checks one against the other). `tools/aip_obstacles.py` does the obstacles. `tools/mag_grid.py` makes the magnetic variation grid from NOAA's WMM2025.
+
+**Special buildings.** `tools/special_buildings.py <id> --top 60` lists the forts, temples, stadiums, lighthouses and towers OSM knows in a region. Research them, then add them to `tools/ref/landmarks_reference.json`. A place OSM draws only as an area carries its own `ring` or `size_m`.
 
 The look of its buildings is a style card in `tools/ref/building_styles.json`, with its colours in `game/world/building_looks.json` (BUILDINGS-PLAN.md "Regional looks"). Real ILS and airways exist for India only; elsewhere airports get a simulated ILS, except where a straight-in 3° path would hit terrain (`NO_SIMULATED` in `tools/14_ils.py`: Leh). Test with `tools/.venv/bin/python tools/test_regions.py`.
 
@@ -1730,7 +1742,7 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 - The AIP gives a position, a top and whether it is lit or marked. The plan of a missing building, the width of a mast and the roof under a rod are estimates.
 - Lit obstacles get red lights at night (`obstacles.json`, `world/obstacle_lights.gd`): steady below 45 m, flashing from 45 m, after Annex 14 Chapter 6. The AIP does not say which kind. They are part of the airport's lights, so they appear and go with them.
 - Without `obstacles.json` (older scenery) there are no obstacle lights and nothing else changes.
-- `run.sh` rebuilds step 10 when the extract or the stands (step 13) change or the file is missing, and `tools/package/make_release.sh` packs it into the starter region (Mumbai–Pune).
+- `run.sh` rebuilds step 10 when the extract or the stands (step 13) change or the file is missing, and `tools/package/make_release.sh` packs it into the starter region (Maharashtra).
 - Tests: `tools/test_aip_obstacles.py`, `test_aip_lights.gd`, `test_aip_runway_data.gd`.
 
 ### Godot quirks
@@ -1839,16 +1851,21 @@ A packaged game comes without scenery and installs it by region. A source folder
 
 | Region | Download | On disk |
 |---|---|---|
-| Mumbai–Pune, always installed | 0.68 GB | 0.92 GB |
-| Konkan and Goa | 0.36 GB | 0.49 GB |
-| Karnataka coast | 0.25 GB | 0.34 GB |
-| Kerala | 0.76 GB | 0.90 GB |
+| Maharashtra, always installed | 1.04 GB | 1.37 GB |
+| Goa | 0.05 GB | 0.07 GB |
+| Karnataka | 0.37 GB | 0.48 GB |
+| Kerala and Lakshadweep, with Kanyakumari in Tamil Nadu | 0.97 GB | 1.17 GB |
+| Gujarat with Daman and Diu, an add-on | 0.96 GB | 1.13 GB |
 | Ladakh, an add-on | 0.17 GB | 0.19 GB |
+
+The regions a player downloads (`game/core/scenery/regions.json`) are not the regions the pipeline builds (`tools/regions/`): `kerala_south` (Thiruvananthapuram, Kanyakumari, Agatti) is built on its own and goes into the Kerala and Lakshadweep download, and the coast from Vasai to Dahanu is built with `gujarat` and goes into Maharashtra.
+
+**One state, one pack.** Every state or union territory is in exactly one download, its own or one with a neighbour, and the download's name or its line of places names it, so a player knows what they get and never needs two packs for one state. A new region follows this rule: join the pack its state already has, or give the state its own (`test_scenery.gd` `test_each_state_is_in_one_pack_that_names_it`). The ids (`mumbai_pune`, `konkan_goa`) are older than this and must stay, because installed games and their updater look for them.
 
 **What the player sees:**
 
-- **First start.** "Where do you want to fly?" lists the regions, before anything else. Add-ons are not listed: get Ladakh in Options → Scenery or by picking an airport there. Under the list, "Saves to" shows the whole path of the scenery folder (`SceneryStore.root()`), and **Change…** picks a folder for it (`SceneryFirstCard.use_folder`, which calls `SceneryStore.choose_root`). The game opens as soon as Mumbai–Pune is in; the rest follows in the background.
-- **An airport without its scenery** has a download symbol with the size at its right, in the list and in the field, and on the map. Fly becomes "Get Kerala". You cannot start there without the region, because the runway would sit in coarse land.
+- **First start.** "Where do you want to fly?" lists the regions, before anything else. Add-ons are not listed: get Ladakh in Options → Scenery or by picking an airport there. Under the list, "Saves to" shows the whole path of the scenery folder (`SceneryStore.root()`), and **Change…** picks a folder for it (`SceneryFirstCard.use_folder`, which calls `SceneryStore.choose_root`). The game opens as soon as Maharashtra is in; the rest follows in the background.
+- **An airport without its scenery** has a download symbol with the size at its right, in the list and in the field, and on the map. Fly becomes "Get Kerala and Lakshadweep". You cannot start there without the region, because the runway would sit in coarse land.
 - **A route over a missing region** asks before takeoff: download, fly anyway or go back. That land is shown from the coarse tiles, without buildings.
 - **Challenges, lessons and saved flights** ask for the region they start in.
 - **Options → Scenery** downloads and removes regions. Nothing can be removed during a flight.
@@ -1861,7 +1878,7 @@ A packaged game comes without scenery and installs it by region. A source folder
 - **Brought files.** "I have the file" takes the same files from another computer, several at once if you like.
 - **Checks.** Every file must match its size and SHA-256. A region counts as installed only when its last file is in place. A move that was interrupted is finished at the next start.
 - **Place.** `user://scenery/`: `data/` holds all regions together, `packs/<region>.json` lists the files of each. The player can choose another folder on the first start (Change… on "Where do you want to fly?") and while nothing is installed and the disk is full. The game makes `libresim-scenery` inside the folder picked and remembers it in `user://scenery.cfg`.
-- **Splitting.** `core/scenery/regions.json` holds the borders, on 30,720 m tile lines, and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Mumbai–Pune, so no file is in two regions.
+- **Splitting.** `core/scenery/regions.json` holds the borders (boxes and lines on 30,720 m tile borders, so a pack follows its state's border to about 15 km) and is read by the game and by `tools/package/scenery_pack.py`. Shared files, coarse tiles and everything in `terrain/meta.json` go to Maharashtra, so no file is in two regions. When a version moves a file to another pack, the pack that lost it leaves it where it is (`SceneryStore._others`).
 - **Ids.** `<id>` is a hash of the content, so versions share the regions that did not change. `make_release.sh` writes what a version needs into `core/scenery/need.json`, which is not in git.
 - **Not out yet.** A region in `regions.json` with no pack in the version's `need.json` (an add-on newer than the version's published scenery) is never queued: asking for it says it comes with a later version, and Options shows it without a size (`SceneryStore.out()`, test `test_scenery_later.gd`).
 
@@ -1909,7 +1926,7 @@ If you distribute a package, you must follow the GPL and include the source. The
 | The imagery download stops with HTTP errors | Run it again. The server sometimes limits requests |
 | No runway, or the aircraft starts in the wrong place | Run step 09 again |
 | Many script errors after pulling changes | Import again: `~/.local/bin/godot --headless --audio-driver Dummy --import --path game` |
-| A package: Fly says "Get Kerala" | That region's scenery is not installed. Press it, or choose an airport without a download symbol |
+| A package: Fly says "Get Kerala and Lakshadweep" | That region's scenery is not installed. Press it, or choose an airport without a download symbol |
 | A package: plain land without buildings | You are over a region that is not installed. Add it in Options → Scenery |
 | A package: the scenery download stops | Press **Try again**: it goes on from where it stopped. Or bring the files from another computer ("I have the file") |
 | A package: the disk is full | Remove a region in Options → Scenery. On the first start you can choose another folder |

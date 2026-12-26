@@ -1,0 +1,279 @@
+{
+ "icao": "VOBZ",
+ "iata": "VGA",
+ "name": "Vijayawada International Airport",
+ "city": "Gannavaram, Vijayawada",
+ "state": "Andhra Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, IndiGo, Fly91 (2026)",
+  "note": "A new ATC tower and technical block was opened in July 2026; the big new terminal was still under construction."
+ },
+ "terminals": [
+  {
+   "name": "Interim integrated terminal",
+   "status": "operational",
+   "opened": 2017,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "long narrow hall",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 12999,
+   "roof_form": "white roof with rounded ends curving down into the walls",
+   "roof_colour_hex": "#eceeee",
+   "roof_colour": "white",
+   "roof_material": "metal",
+   "facade_colour_hex": "#7fa8b4",
+   "facade_colour": "blue-green glass with louvres, white frame",
+   "facade_material": "glass and metal",
+   "glass_hex": "#6c9aa8",
+   "glass_share": 0.55,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "flat white canopies on tree-like posts",
+   "notable": [
+    "planted green wall with the airport name"
+   ],
+   "model": {
+    "eaves_m": 9,
+    "roof_top_m": 13,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "single-storey-plus hall judged from 2018 photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 51315,
+   "roof_form": "steel and glass; form not found",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 6,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "six aerobridges planned",
+    "about 80% complete in April 2026; deadlines of October and November 2026 passed with no opening found"
+   ],
+   "model": {
+    "eaves_m": 14,
+    "roof_top_m": 20,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "steel and glass building of 51315 m2 with departures above arrivals assumed"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "slim new tower seen only as a distant mast in 2018 photos; new one opened July 2026 not pictured",
+  "note": "Height not found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "tall national flag mast and garden in front; wide approach road with bougainvillea",
+  "surroundings": "flat farmland, palm groves and Gannavaram town along the Chennai-Kolkata highway"
+ },
+ "look": {
+  "summary": "Vijayawada and its fringe are dense blocks of three to six floor white, cream and pink concrete flats with balconies under flat roofs; delta villages around the airport are one to two floors with some tile.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat roofs, cream walls), but coastal Andhra is whiter and more pastel with open outside stairs, balconies and terrace rooms, and little exposed brick-red; deccan is basalt and pitched.",
+  "proposed_id": "andhra",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e4e1d9",
+    "what": "white and off-white"
+   },
+   {
+    "share": 0.34,
+    "hex": "#d9c29a",
+    "what": "cream, beige and pale ochre"
+   },
+   {
+    "share": 0.14,
+    "hex": "#c9978a",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.08,
+    "hex": "#8fb3c0",
+    "what": "pale blue and green"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a49c92",
+    "what": "stained or unpainted concrete"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.87,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.4,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled; sheet canopies on terraces",
+   "colours": [
+    {
+     "hex": "#a7a29a",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9c4f3c",
+     "what": "clay tile or red painted sheet"
+    },
+    {
+     "hex": "#8a9096",
+     "what": "grey metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "banded parapet and floor lines",
+   "window": "normal",
+   "other": "balconies on each floor, outside stairs, water tanks, compound walls; "
+  },
+  "storeys": {
+   "old_town": "3-4",
+   "new_housing": "4-6",
+   "villages": "1-2"
+  },
+  "towers": "No tall towers in the photos; many mid-rise apartment blocks of five to six floors in the city.",
+  "basis": "shares and colours are estimates from 2 daytime aerial photos of Yenamalakuduru and 2 night aerials; no village street photo of Gannavaram"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Andhra building rules (G.O.Ms.119 of 2017) call 18 m and over high-rise; not a cap."
+ },
+ "landmarks": [
+  {
+   "name": "Prakasam Barrage",
+   "lat": 16.50407,
+   "lon": 80.60457,
+   "height_m": null,
+   "what": "long barrage across the wide Krishna",
+   "source": "https://www.openstreetmap.org/way/146363785"
+  },
+  {
+   "name": "Kanaka Durga Temple",
+   "lat": 16.5154,
+   "lon": 80.60653,
+   "height_m": null,
+   "what": "temple on a rocky hill above the barrage",
+   "source": "https://www.openstreetmap.org/way/1413444562"
+  },
+  {
+   "name": "Gandhi Hill",
+   "lat": 16.51925,
+   "lon": 80.61696,
+   "height_m": null,
+   "what": "small hill with a memorial spire near the station",
+   "source": "https://www.openstreetmap.org/way/177626356"
+  }
+ ],
+ "ground": {
+  "land": "green irrigated delta: paddy, sugarcane, orchards; reddish soil",
+  "trees": "palmyra and coconut palms",
+  "water": "Krishna river and canals"
+ },
+ "flying": {
+  "terrain": "flat delta; rocky hills at Vijayawada about 20 km west",
+  "known_for": "winter morning fog (January 2019 photos)",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Vijayawada_Airport",
+   "title": "Wikipedia: Vijayawada Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://thenewsmill.com/2026/04/vijayawada-airport-new-terminal-80-complete-operational-in-five-months/",
+   "title": "The News Mill: terminal 80% complete, April 2026 (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://swarajyamag.com/news-brief/union-aviation-minister-inaugurates-new-atc-tower-at-vijayawada-airport-reviews-progress-of-integrated-terminal",
+   "title": "Swarajya: new ATC tower, July 2026 (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Vijayawada_Airport",
+   "title": "Wikimedia Commons photos: Vijayawada Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Skylines_of_Vijayawada",
+   "title": "Wikimedia Commons photos: Skylines of Vijayawada",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Aerial_photographs_of_Vijayawada",
+   "title": "Wikimedia Commons photos: Aerial photographs of Vijayawada",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower height and appearance",
+  "new terminal roof and facade, and whether it has opened",
+  "Gannavaram street photos",
+  "runway-side buildings"
+ ]
+}

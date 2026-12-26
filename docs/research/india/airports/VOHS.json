@@ -1,0 +1,250 @@
+{
+ "icao": "VOHS",
+ "iata": "HYD",
+ "name": "Rajiv Gandhi International Airport",
+ "city": "Hyderabad (Shamshabad)",
+ "state": "Telangana",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "GHIAL (GMR)",
+  "airlines_note": "Major domestic and international airport with one terminal, domestic in the eastern half and international in the western (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2008,
+   "expanded": 2024,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": "one very long hall with pier wings east and west along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 379370,
+   "roof_form": "long, very shallow curved metal roof with a thin overhanging edge",
+   "roof_colour_hex": "#6f757c",
+   "roof_colour": "grey",
+   "roof_material": "metal",
+   "facade_colour_hex": "#3d4f60",
+   "facade_colour": "dark blue-grey glass with fine mullions, grey panel base",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#3d4f60",
+   "glass_share": 0.75,
+   "jet_bridges": 44,
+   "tower_attached": false,
+   "kerb_canopy": "white fabric canopies over the kerb (Arup)",
+   "notable": [
+    "glazed fixed bridges on steel trusses to the aircraft",
+    "Aero Plaza and a Novotel hotel nearby"
+   ],
+   "model": {
+    "eaves_m": 18.0,
+    "roof_top_m": 23.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "airside photo: glass front about four times the jet bridge height above the apron"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "a GMR release gave 274,118 m2 operational area after the east extension; Wikipedia gives 379,370 m2 after both"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 75,
+  "look": "not seen in a photo",
+  "note": "Wikipedia gives 75 m; a presentation seen through search says 65 m"
+ },
+ "field": {
+  "hangars": "MRO hangars and cargo sheds on the airport land",
+  "notable": "large fenced site of about 2,200 ha with room for more runways; hotel, offices and an airport village",
+  "surroundings": "scrub, rocky ground and fields, Shamshabad town to the north, villa projects and warehouses, the Outer Ring Road"
+ },
+ "look": {
+  "summary": "Shamshabad and the villages build reinforced-concrete and brick houses with flat roofs, cream, white, beige and bright paint, two to four storeys with balconies, plus sheet-roofed sheds; gated villas and towers spread from the city.",
+  "fits_existing": null,
+  "fits_reason": "Same bright painted flat-roof concrete building as round Bengaluru; no existing card has it.",
+  "proposed_id": "metrosouth",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#dccfae",
+    "what": "cream and beige paint"
+   },
+   {
+    "share": 0.24,
+    "hex": "#ebe8e1",
+    "what": "white"
+   },
+   {
+    "share": 0.16,
+    "hex": "#c9a07c",
+    "what": "tan, stone colour and brick"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d9a3a0",
+    "what": "pink"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d8b45c",
+    "what": "yellow"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.3,
+    "metal": 0.55,
+    "cement_sheet": 0.15
+   },
+   "forms": "single slope and gabled sheds, a few old tile roofs",
+   "colours": [
+    {
+     "hex": "#aaa69d",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#9a5940",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#959da3",
+     "what": "metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.4,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "arcaded balconies and parapets on shop blocks, stair-head rooms, water tanks"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-5, villas of 3, towers towards the city",
+   "villages": "1-2"
+  },
+  "towers": "apartment towers mostly towards Hyderabad's western side, few near the field",
+  "basis": "estimates from 1 Shamshabad main-road photo, 1 temple photo and the 2011 census table for Rangareddy district (flat 61 %, sheet or thatch 22 %, tile/stone 17 %; burnt brick walls 77 %), which includes Hyderabad's suburbs"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Statue of Equality",
+   "lat": 17.1858,
+   "lon": 78.3332,
+   "height_m": null,
+   "what": "tall golden seated statue on a temple plinth south-west of the field",
+   "source": "https://www.openstreetmap.org/node/9468082609"
+  },
+  {
+   "name": "Himayat Sagar",
+   "lat": 17.3136,
+   "lon": 78.3572,
+   "height_m": null,
+   "what": "large reservoir between the airport and the city",
+   "source": "https://www.openstreetmap.org/relation/5411363"
+  },
+  {
+   "name": "Osman Sagar",
+   "lat": 17.3747,
+   "lon": 78.2997,
+   "height_m": null,
+   "what": "second large reservoir, further north-west",
+   "source": "https://www.openstreetmap.org/way/28130557"
+  },
+  {
+   "name": "Charminar",
+   "lat": 17.3616,
+   "lon": 78.4746,
+   "height_m": null,
+   "what": "four-minaret gateway in the dense old city",
+   "source": "https://www.openstreetmap.org/way/238186115"
+  }
+ ],
+ "ground": {
+  "land": "red and brown soil, granite boulders, scrub and crops, built over towards the city",
+  "trees": "scattered; rows of royal palms on the airport road",
+  "water": "Himayat Sagar, Osman Sagar and many tanks"
+ },
+ "flying": {
+  "terrain": "plateau near 600 m with low rocky hills",
+  "known_for": "busy hub; Begumpet airfield in the city nearby",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rajiv_Gandhi_International_Airport",
+   "title": "Rajiv Gandhi International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/hypderbadindia/",
+   "title": "airport-technology: Hyderabad airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.arup.com/projects/rajiv-gandhi-international-airport/",
+   "title": "Arup: the airport (seen through search)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:RGIA_26112021_2.jpg",
+   "title": "Airside photo of the terminal (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/TELANGANA_2018_7.pdf",
+   "title": "BMTPC Vulnerability Atlas, Rangareddy district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Shamshabad_mainroad.JPG",
+   "title": "Shamshabad main road (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "roof and eaves heights",
+  "control tower look",
+  "only one ordinary street photo; no village houses or aerial view",
+  "published building height limit"
+ ]
+}

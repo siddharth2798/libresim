@@ -1,0 +1,313 @@
+{
+ "icao": "VEGT",
+ "iata": "GAU",
+ "name": "Lokpriya Gopinath Bordoloi International Airport",
+ "city": "Guwahati",
+ "state": "Assam",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "Guwahati International Airport Ltd (Adani)",
+  "airlines_note": "IndiGo, Air India, Air India Express, Alliance Air, SpiceJet, Akasa Air, Drukair, Thai AirAsia (Wikipedia, read 2026-12-26).",
+  "note": "new Terminal 2 in use since 22 February 2026"
+ },
+ "terminals": [
+  {
+   "name": "Terminal 2 (The Bamboo Orchids)",
+   "status": "operational",
+   "opened": 2026,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 140000,
+   "roof_form": "flowing roof with skylights and a green roof part (from reports)",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 10,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "57 columns shaped like foxtail orchids",
+    "bamboo interiors",
+    "inaugurated 20 December 2025"
+   ],
+   "model": {
+    "eaves_m": 18.0,
+    "roof_top_m": 26.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "size of the building; no photo of the finished exterior and no published height"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 1",
+   "status": "old, kept",
+   "opened": 1958,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 28685,
+   "roof_form": "low pitched red roofs over white blocks",
+   "roof_colour_hex": "#96604c",
+   "roof_colour": "red-brown",
+   "roof_material": null,
+   "facade_colour_hex": "#e5e6e2",
+   "facade_colour": "white",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 4,
+   "tower_attached": true,
+   "kerb_canopy": null,
+   "notable": [
+    "to become a cargo building after Terminal 2 opened"
+   ],
+   "model": {
+    "eaves_m": 11.0,
+    "roof_top_m": 15.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "three levels; white walls and red pitched roofs in a 2011 photo"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "white block with a white shaft and a dark polygonal cab with a red-brown cap (2011 photo)",
+  "note": "stands south of the old terminal"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "shared with the Indian Air Force",
+  "surroundings": "Borjhar and Azara villages and town edge, wet fields, ponds, Deepor Beel wetland to the east, hills beyond"
+ },
+ "look": {
+  "summary": "Around Borjhar low houses with grey, red and rusty sheet roofs sit in thick green, with white and cream concrete blocks of two to five storeys; the city proper is a dense mix of white concrete flats and red or green roofs running up forested hills.",
+  "fits_existing": null,
+  "fits_reason": "No existing look fits: most low roofs are pitched metal sheet, not tile, and walls are white and pale paint; konkan has tile and laterite.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e3d8",
+    "what": "white plaster, both concrete blocks and Assam-type houses"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dfc99a",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d39a8c",
+    "what": "pink and terracotta paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a3c4a6",
+    "what": "pale green and blue paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a39a8e",
+    "what": "weathered concrete, brick and sheet-metal walls of shops and sheds"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.4,
+   "pitched": {
+    "tile": 0.02,
+    "metal": 0.94,
+    "cement_sheet": 0.04
+   },
+   "forms": "gabled and hipped with wide eaves, lean-to sheet verandahs and shop fronts",
+   "colours": [
+    {
+     "hex": "#9aa0a4",
+     "what": "grey galvanised corrugated sheet"
+    },
+    {
+     "hex": "#7b5646",
+     "what": "rusted sheet"
+    },
+    {
+     "hex": "#a2483d",
+     "what": "red painted sheet"
+    },
+    {
+     "hex": "#3f7d5c",
+     "what": "green painted sheet"
+    },
+    {
+     "hex": "#8b8880",
+     "what": "weathered flat concrete"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "Assam-type houses with white infill panels and dark or green trim; long low shop rows under one sheet roof; sheet canopies on flat roofs"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-6",
+   "villages": "1"
+  },
+  "towers": "a few white apartment towers in the city",
+  "basis": "shares are estimates from 4 photos of Guwahati and Azara (three from hills or roofs), 1 airfield photo and articles on Assam-type houses"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "zonal limits in the Guwahati building bye-laws; no single figure read"
+ },
+ "landmarks": [
+  {
+   "name": "Saraighat Bridge",
+   "lat": 26.17541,
+   "lon": 91.67226,
+   "height_m": null,
+   "what": "twin long bridges over the Brahmaputra",
+   "source": "https://www.openstreetmap.org/way/664483511"
+  },
+  {
+   "name": "Deepor Beel",
+   "lat": 26.12145,
+   "lon": 91.64883,
+   "height_m": null,
+   "what": "large shallow lake with weed mats",
+   "source": "https://www.openstreetmap.org/relation/9630968"
+  },
+  {
+   "name": "Kamakhya Temple",
+   "lat": 26.16511,
+   "lon": 91.70593,
+   "height_m": null,
+   "what": "beehive-domed temple on the forested Nilachal hill",
+   "source": "https://www.openstreetmap.org/node/6161176228"
+  }
+ ],
+ "ground": {
+  "land": "flat flood plain with paddy, red soil on the hills, very green in monsoon, hazy and browner in winter",
+  "trees": "areca and coconut palms, bamboo, dense broadleaf forest on hills",
+  "water": "Brahmaputra a few km north, Deepor Beel to the east, many ponds"
+ },
+ "flying": {
+  "terrain": "plain at about 50 m with isolated forested hills of a few hundred metres; the Meghalaya plateau rises to the south.",
+  "known_for": "dense winter fog and heavy monsoon; wetland birds nearby.",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Lokpriya_Gopinath_Bordoloi_International_Airport",
+   "title": "Wikipedia: Lokpriya Gopinath Bordoloi International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.adani.com/newsroom/media-releases/pm-modi-inaugurates-guwahati-terminal-setting-adani-benchmark-in-northeast-connectivity",
+   "title": "Adani media release on Terminal 2",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Guwahati_Airport_in_2011.jpg",
+   "title": "Commons photo: Guwahati Airport in 2011.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gandhi_Mandap_view_point.jpg",
+   "title": "Commons photo: Gandhi Mandap view point.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Guwahati.jpg",
+   "title": "Commons photo: Skyline of Guwahati.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Skyline_of_Guwahati_from_Nilachal_view_point.jpg",
+   "title": "Commons photo: Skyline of Guwahati from Nilachal view point.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Amazing_evening_view_in_Azara.jpg",
+   "title": "Commons photo: Amazing evening view in Azara.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Assam-type_architecture",
+   "title": "Wikipedia: Assam-type architecture",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/dense-fog-at-guwahati-airport-affects-18-flights/2459144",
+   "title": "ThePrint: fog at Guwahati airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal 2 height, exterior form and colours: no photo of the finished building seen",
+  "tower height",
+  "bird hazard reports",
+  "no daytime close photo of Borjhar village houses"
+ ]
+}

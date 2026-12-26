@@ -1,0 +1,19 @@
+{
+  "id": "kerala_south",
+  "label": "South Kerala and Lakshadweep",
+  "order": 4,
+  "kind": "zones",
+  "zones": [[76.92, 8.482, 25, "Thiruvananthapuram VOTV"],
+            [76.6, 8.9, 22, "coast: Kollam"],
+            [76.45, 9.25, 22, "coast: Kayamkulam"],
+            [76.35, 9.55, 22, "coast: Alappuzha"],
+            [77.54, 8.1, 12, "Kanyakumari"],
+            [72.176, 10.824, 18, "Agatti VOAT"]],
+  "raw_dir": "kerala_south",
+  "dem": {"source": "copernicus-glo30", "res_m": 30.0},
+  "imagery": {"source": "kerala_south/img/s2_kerala_south.vrt", "res_m": 20.0, "level": 1},
+  "outer": {"level": 4, "tiles": {"x": [1, 5], "y": [-10, -8]}, "levels": [3, 4], "imagery": "kerala_south/s2_kerala_south_outer.tif", "res_m": 80.0},
+  "open_buildings": {"min_confidence": 0.7, "zones": ["Kanyakumari", "Agatti VOAT"]},
+  "airports": {"icao_prefixes": ["VO"]},
+  "buildings": {"density": {"zone_airport_m": 8000.0, "zone_city_m": 6000.0, "zone_town_m": 3000.0, "small_m2": 60.0, "thin_every": 4, "airport_types": ["small_airport", "medium_airport", "large_airport"]}}
+}

@@ -1,0 +1,220 @@
+{
+ "icao": "VAJM",
+ "iata": "JGA",
+ "name": "Jamnagar Airport",
+ "city": "Jamnagar",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (airfield owned by the Indian Air Force)",
+  "airlines_note": "Wikipedia, December 2026: Air India, Air India Express and IndiGo to Mumbai (IndiGo also Navi Mumbai), Star Air to Ahmedabad and Surat.",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Civil terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "small block beside an apron for two A320-size aircraft",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "about 150 passengers at a time",
+    "parking for about 50 cars"
+   ],
+   "model": {
+    "eaves_m": 5.5,
+    "roof_top_m": 7.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "small single-hall terminal for 150 passengers; no photo seen (estimate)"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "air force tower; not found"
+ },
+ "field": {
+  "hangars": "military hangars and shelters likely; not checked",
+  "notable": "Indian Air Force station with two crossing runways",
+  "surroundings": "just west of Jamnagar city; open flat land, creeks and salt pans towards the Gulf of Kutch"
+ },
+ "look": {
+  "summary": "Concrete, brick and limestone houses with flat terraces, parapets and water tanks, painted white, cream and pale pastels. Villages keep single-storey masonry houses under clay-tile gables, with verandahs and courtyards. The old city has arcaded buildings with red-trimmed arches and balustrades.",
+  "fits_existing": null,
+  "fits_reason": "Nearest existing is pune, whose cream-and-brick flats with much brick red do not match. The proposed gujarat look (Surat: 93 % flat roofs, 20 % weathered grey, brick bands, tower belts, mostly sheet on the few pitched roofs) does not fit either: Census 2011 gives Saurashtra districts only 38 to 67 % flat roofs, mostly tile on the rest, and the towns are whiter with buff limestone. One look for all Saurashtra.",
+  "proposed_id": "kathiawar",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#e4e0d5",
+    "what": "white or off-white paint and limewash on plaster"
+   },
+   {
+    "share": 0.3,
+    "hex": "#dccca6",
+    "what": "cream and pale yellow paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#bfa77f",
+    "what": "buff limestone and dressed or rubble stone, bare or partly painted"
+   },
+   {
+    "share": 0.11,
+    "hex": "#d6b0a0",
+    "what": "pale pink and peach paint"
+   },
+   {
+    "share": 0.06,
+    "hex": "#a8c0c2",
+    "what": "pale blue and pale green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.8,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.1,
+    "cement_sheet": 0.3
+   },
+   "forms": "gabled and hipped clay tile on village houses; single slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b9b4a8",
+     "what": "flat concrete terrace, weathered pale grey"
+    },
+    {
+     "hex": "#9a5238",
+     "what": "Mangalore clay tile, darkening with age"
+    },
+    {
+     "hex": "#8c9092",
+     "what": "grey cement and metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.25,
+   "upper_room": 0.25,
+   "stilts": false,
+   "parapet_line": "#cfc8b8",
+   "window": "normal",
+   "other": "parapet walls, stair-head rooms and water tanks on terraces; chajja sunshades; compound walls; village verandahs on painted columns around a courtyard; old-town arcades and wooden balconies; temple domes and spires"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-7",
+   "villages": "1-2"
+  },
+  "towers": "mid-rise apartment blocks and a few taller ones in newer Jamnagar; no tower cluster seen",
+  "basis": "Estimates from 4 photos of Jamnagar (1 aerial, 1 rooftop view, 1 old market arcade, 1 public building). Census 2011 Jamnagar district: flat roofs 52 % (urban about 66 %), of sloping roofs tile/stone 80 %; the city within 15 km is urban."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single local figure: the 2017 state rules tie height to road width (up to 70 m in Rajkot and Jamnagar as reported by DeshGujarat) and were later amended for taller buildings. See also VASU.json."
+ },
+ "landmarks": [
+  {
+   "name": "Lakhota lake and palace",
+   "lat": 22.4668,
+   "lon": 70.0639,
+   "height_m": null,
+   "what": "large lake in the city centre with a round island palace on causeways",
+   "source": "https://www.openstreetmap.org/way/91588216"
+  },
+  {
+   "name": "Reliance Jamnagar refinery",
+   "lat": 22.3368,
+   "lon": 69.8545,
+   "height_m": null,
+   "what": "very large refinery with stacks and tank farms, about 22 km south-west",
+   "source": "https://www.openstreetmap.org/way/91585872"
+  }
+ ],
+ "ground": {
+  "land": "flat, dry, brown; crops inland, saline flats on the coast",
+  "trees": "urban shade trees; thorn scrub outside",
+  "water": "Gulf of Kutch to the north, creeks, salt pans, city lakes"
+ },
+ "flying": {
+  "terrain": "flat coastal plain",
+  "known_for": "military traffic; two runways",
+  "restrictions": "air force station"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Jamnagar_Airport",
+   "title": "Jamnagar Airport (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Jamnagar_Air_Force_Station",
+   "title": "Jamnagar Air Force Station (Wikipedia)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Guj21_Jamnagar_view_of_Lakhota_Lake_and_Fort_museum.jpg",
+   "title": "Wikimedia Commons: aerial view of Jamnagar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Darbar_Garh_Market_Jamnagar_-_panoramio.jpg",
+   "title": "Wikimedia Commons: Darbar Garh market",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/gj11.pdf",
+   "title": "BMTPC Vulnerability Atlas: houses by wall and roof material, Jamnagar district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size, year, storeys and appearance (no photo found)",
+  "jet bridges",
+  "control tower",
+  "air force buildings and shelters"
+ ]
+}

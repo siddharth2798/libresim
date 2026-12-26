@@ -6,7 +6,7 @@ extends RefCounted
 ## (tools/19_worldcover.py codes, 0 = unknown):
 ##   BROADLEAF  forest broadleaf: teak, ain, jamun and the semi-evergreen Ghat forest (WorldCover tree cover, uplands)
 ##   PALM       coconut palm: Konkan and Kerala lowlands, most of all around villages and paddies
-##   ACACIA     dry scrub: babul / khair acacia on the Deccan plateau, shrubland and bare laterite
+##   ACACIA     dry scrub: babul / khair acacia on the Deccan plateau, shrubland and bare laterite; most of Saurashtra and Kutch
 ##   SLIM       casuarina on the coast, eucalyptus plantations inland (few)
 ##   SPREAD     wide village and town trees: mango, banyan, peepal, rain tree (built-up and farmland)
 ## Heights come in families so a tree keeps its height whatever the WorldCover data says: BROADLEAF and SPREAD share
@@ -32,6 +32,7 @@ const WC_MANGROVE := 10
 static func palm_p(n: float, g: float, wc := 0) -> float:
 	var region := lerpf(0.10, 0.40, smoothstep(0.0, -150000.0, n))  # Mumbai: some; Konkan: many
 	region = lerpf(region, 0.45, smoothstep(-400000.0, -600000.0, n))  # Kerala: groves everywhere
+	region = lerpf(region, 0.02, smoothstep(120000.0, 300000.0, n))  # Gujarat: a few on the south coast, hardly any beyond
 	var upland := 1.0 - smoothstep(25.0, 160.0 if n > -400000.0 else 320.0, g)
 	var k := 1.0
 	match wc:
@@ -46,9 +47,15 @@ static func palm_p(n: float, g: float, wc := 0) -> float:
 	return minf(region * upland * k, 0.75)
 
 
+## How dry the low country is at north offset n: 0 up to Mumbai and Daman, 1 in Saurashtra and Kutch (thorn scrub; estimate).
+## Not above about 900 m (Ladakh).
+static func dry(n: float, g: float) -> float:
+	return smoothstep(180000.0, 400000.0, n) * (1.0 - smoothstep(600.0, 900.0, g))
+
+
 ## Share of scrub acacia among the trees that are not palms.
-static func acacia_p(g: float, wc: int) -> float:
-	var p := 0.22 if g > 400.0 else 0.05
+static func acacia_p(g: float, wc: int, n := 0.0) -> float:
+	var p := lerpf(0.22 if g > 400.0 else 0.05, 0.40, dry(n, g))
 	match wc:
 		WC_SHRUB, WC_BARE:
 			p = minf(p * 2.5 + 0.15, 0.7)
@@ -87,7 +94,7 @@ static func of(ci: int, cj: int, n: float, g: float, wc := 0) -> int:
 	if r < palm:
 		return PALM
 	r -= palm
-	var acacia := acacia_p(g, wc) * (1.0 - palm)
+	var acacia := acacia_p(g, wc, n) * (1.0 - palm)
 	if r < acacia:
 		return ACACIA
 	r -= acacia

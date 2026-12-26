@@ -1,0 +1,316 @@
+{
+ "icao": "VILK",
+ "name": "Chaudhary Charan Singh International Airport",
+ "iata": "LKO",
+ "city": "Lucknow",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Adani (Lucknow International Airport Ltd)",
+  "airlines_note": "Air India Express, Akasa, AirAsia, IndiGo, flydubai, flyadeal, Saudia, SalamAir, Star Air, Thai AirAsia per Wikipedia on 2026-12-26 (list marked incomplete)",
+  "note": "Terminal 3 opened 10 March 2024. Run by Lucknow International Airport Ltd (Adani). Further terminal (T4) and Terminal 1 demolition planned."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 3",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 111367,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 7,
+   "tower_attached": false,
+   "kerb_canopy": "elevated departure road separate from arrivals",
+   "notable": [
+    "Pascall+Watson concept",
+    "Chikankari and Mukaish motifs inside",
+    "extensive glass"
+   ],
+   "model": {
+    "eaves_m": 18.0,
+    "roof_top_m": 24.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from floor area and three levels; no exterior photo of T3 was seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "Floor area given as 88,000, 111,367 and 120,000 m2",
+    "Bridge count given as six or seven; operator release says seven"
+   ]
+  },
+  {
+   "name": "Terminal 2",
+   "status": "old, kept",
+   "opened": 2012,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 17000,
+   "roof_form": "flat roof about 200 m long with wing-like cantilevers",
+   "roof_colour_hex": "#b9bab8",
+   "roof_colour": "light grey (underside seen)",
+   "roof_material": null,
+   "facade_colour_hex": "#8fa6a0",
+   "facade_colour": "green-grey glass",
+   "facade_material": "glass curtain wall with slim columns",
+   "glass_hex": "#8fa6a0",
+   "glass_share": 0.8,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": "deep cantilevered canopy over the kerb",
+   "notable": [
+    "frosted chikankari patterns on the glass",
+    "may become offices"
+   ],
+   "model": {
+    "eaves_m": 14.0,
+    "roof_top_m": 17.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 1 kerb photo: tall glass wall under a deep canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no height or clear photo found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "cargo terminal (2022); metro station at the terminal; aerocity planned between T3 and the metro",
+  "surroundings": "Amausi on the south-west edge of the city: houses and roads on the city side, farmland and villages beyond"
+ },
+ "look": {
+  "summary": "A large Gangetic-plain city: dense flat-roofed brick and concrete houses of two to four storeys, cream and pastel plaster with bare brick at the sides; the old city (Chowk) has thick-walled lime-plastered havelis with jharokhas; Hazratganj is uniform cream with arches; Gomti Nagar has wide roads, glass offices and tall apartment towers.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.92,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.35,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.3,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "4-12",
+   "villages": "1-2"
+  },
+  "towers": "yes: gated apartment towers in Gomti Nagar and its extension (mostly under 25 floors, a few approved at 35-42), office blocks along main roads",
+  "basis": "shares are estimates from 8 Commons photos (streets, skyline, monuments) and 2 web searches on Chowk and Gomti Nagar"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply)."
+ },
+ "landmarks": [
+  {
+   "name": "Bara Imambara",
+   "lat": 26.8692,
+   "lon": 80.9128,
+   "height_m": null,
+   "what": "very long vaulted hall with domed corner turrets beside the mosque and Rumi Darwaza",
+   "source": "https://en.wikipedia.org/wiki/Bara_Imambara"
+  },
+  {
+   "name": "Ambedkar Memorial Park",
+   "lat": 26.8489,
+   "lon": 80.9779,
+   "height_m": null,
+   "what": "large pale red sandstone plaza with domes on the Gomti",
+   "source": "https://en.wikipedia.org/wiki/Ambedkar_Memorial_Park"
+  },
+  {
+   "name": "Ekana Cricket Stadium",
+   "lat": 26.8113,
+   "lon": 81.0179,
+   "height_m": null,
+   "what": "big oval stadium with floodlight masts",
+   "source": "https://www.openstreetmap.org/relation/7418678"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial farmland, wheat in winter and rice in the monsoon; grey-brown soil",
+  "trees": "dense avenue and park trees (neem, peepal, mango, palms along boulevards)",
+  "water": "Gomti river winding through the city; Sharda canal"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "dense winter fog with delays and diversions",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Chaudhary_Charan_Singh_International_Airport",
+   "title": "Chaudhary Charan Singh International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.adanienterprises.com/newsroom/media-releases/PM-inaugurates-integrated-terminal-T3-of--Chaudhary-Charan-Singh-International-Airport",
+   "title": "PM inaugurates T3 (operator release)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.sahapedia.org/many-lives-lucknows-houses",
+   "title": "The many lives of Lucknow's houses",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Gomti_Nagar",
+   "title": "Gomti Nagar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Terminal-2_at_Lucknow_International_Airport_at_Amausi.jpg",
+   "title": "Terminal-2 at Lucknow International Airport at Amausi.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gomti_nagar,_Lucknow.jpg",
+   "title": "Gomti nagar, Lucknow.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Streets_of_Lucknow.jpg",
+   "title": "Streets of Lucknow.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Lucknow_Skyline_From_Gomti_Nagar.jpg",
+   "title": "Lucknow Skyline From Gomti Nagar.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.amarujala.com/lucknow/fog-derailed-trains-flights-lucknow-news-c-13-1-lko1068-2061017-2026-12-21",
+   "title": "Fog disrupts trains and flights",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "Terminal 3 exterior: facade and roof colour, form and height",
+  "tower height",
+  "terminal lengths"
+ ]
+}

@@ -22,9 +22,10 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 - **Sound:** all aircraft sounds are data in `aircraft.json`, with distance and Doppler; airport vehicles, jetways, thunder, menu and loading music (USAGE "Model, cockpit, lights and audio").
 
 ### World
-- **Scenery:** five regions, Mumbai–Pune, Konkan and Goa, Karnataka coast, Kerala and the Ladakh add-on (Leh). Built by `./run.sh`, which redoes a step only when the content it was made from changed ([RUN-SH.md](RUN-SH.md)).
+- **Scenery:** six downloads by state, each state in one only: Maharashtra (the starter), Goa, Karnataka, Kerala and Lakshadweep (with Kanyakumari in Tamil Nadu), and the add-ons Ladakh (Leh) and Gujarat with Daman and Diu.
+  - 2026-12-26: Gujarat with Daman and Diu (12 airports), Thiruvananthapuram and Agatti are phase 1 of the India maps ([WORLD-PLAN.md](WORLD-PLAN.md)): AIP runways, lights and obstacles, 71 more landmarks, 13 airports' terminals, Google Open Buildings outlines where OSM is thin, magnetic variation from WMM2025. Their packs are not on GitHub yet and nobody has looked at them in the running game yet. Generated parking no longer stands beyond a runway's end (14 spots at Belagavi did). Research for all 105 planned airports is in [research/india](research/india/FORMAT.md). Built by `./run.sh`, which redoes a step only when the content it was made from changed ([RUN-SH.md](RUN-SH.md)).
 - **One ground (2026-12-17):** field relief is in the height tiles, so the flight model and the picture use the same surface.
-- **Buildings:** classes, roofs and massing from OSM, with seven regional looks ([BUILDINGS-PLAN.md](BUILDINGS-PLAN.md)). Islands in lakes and backwaters are land (2026-12-16).
+- **Buildings:** classes, roofs and massing from OSM, with eleven regional looks ([BUILDINGS-PLAN.md](BUILDINGS-PLAN.md)). Islands in lakes and backwaters are land (2026-12-16).
 - **Airports:** stands, taxi routes, follow-me, pushback, ramp crew, jetways, terminals ([TERMINALS.md](TERMINALS.md)). Runways, declared distances, one-way use, lights, PAPI, landing Ts and windsocks follow the eAIP; its AD 2.10 obstacles are in the building tiles. Findings: [knowledge/airports/](knowledge/airports/).
 - **Weather:** volumetric cloud with cumulonimbus towers, icing, turbulence, snow line, opt-in live weather ([LIVE-WEATHER-PLAN.md](LIVE-WEATHER-PLAN.md)). Cloud base is a height above the departure airport. The altimeter has temperature error.
 - **Navigation:** VOR, ILS, DME, ADF, GPS, routes, SIDs and STARs. Directions shown or spoken are magnetic at the aircraft or station (USAGE "North references").
@@ -41,7 +42,7 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 ### App
 - **Start screen:** home, then a map with four numbered steps (Where, Aircraft, Conditions, Extras) and Back / Next ([UI-PLAN-C.md](UI-PLAN-C.md), USAGE "Start screen").
 - **Flight tools:** saved flights, replay, session recording, joystick and Captain Pack support, key rebinding, UI scale 100 to 200 %.
-- **Scenery by region:** the first start needs Mumbai–Pune only (0.7 GB); the rest is downloaded when wanted or brought as files (USAGE "Scenery in a package").
+- **Scenery by region:** the first start needs Maharashtra only (1.0 GB); the rest is downloaded when wanted or brought as files (USAGE "Scenery in a package").
 - **Updates:** asked once, signed release list, swap with roll back on macOS and Linux (USAGE "Updates").
 - **Releases:** GitHub tests, builds and drafts for Linux and macOS; the owner signs and publishes (USAGE "Making a release").
 - **Security audit (2026-12-20):** USAGE "Where your files are", `tests/test_security.gd`.

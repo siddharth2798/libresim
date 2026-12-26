@@ -72,14 +72,14 @@ def pick_channel(k, blocked, taken):
     return round(FREQS[k % len(FREQS)], 2)
 
 
-def build(rw, airports, corr, recs, pages, fwd):
-    """-> (ils list, log lines). rw: runways.json records; airports: ICAO -> (x, y); corr: corridor ICAOs."""
+def build(rw, airports, batch, recs, pages, fwd):
+    """-> (ils list, log lines). rw: runways.json records; airports: ICAO -> (x, y); batch: ICAO -> its place in the order
+    the simulated channels are handed out (0 when missing; batches())."""
     real, log = ils_real.match(rw, recs, fwd)
     out, k = [], 0
     real_ap = {a for a, _ in real}
     taken = {}  # airport -> frequencies of its own simulated ILS, so they stay distinct
-    # Mumbai-Pune first so its (simulated) channels stay stable; then the corridor
-    for r in sorted(rw, key=lambda r: (r["airport"] in corr, r["airport"], -r["length"])):
+    for r in sorted(rw, key=lambda r: (batch.get(r["airport"], 0), r["airport"], -r["length"])):
         ap = r["airport"]
         for i in (0, 1):
             end = r["ends"][i]["ident"]
@@ -99,15 +99,20 @@ def build(rw, airports, corr, recs, pages, fwd):
     return out, log
 
 
+def batches(airports, orders):
+    """ICAO -> 0 for Mumbai-Pune, 1 for the coast to Kochi and Ladakh (numbered together from the start), then every later
+    region by itself: a new region never moves the simulated channels of the airports that were there before it."""
+    return {a["icao"] or a["ident"]: max(orders[a["region"]] - 1, 1) for a in airports if a.get("region")}
+
+
 def main():
     rw = json.loads((c.OUT / "runways.json").read_text())["runways"]
     ap = json.loads((c.OUT / "airports.json").read_text())
-    corr = {a["icao"] or a["ident"] for a in ap if a.get("region")}  # airports outside the base region
     airports = {a["icao"] or a["ident"]: (a["x"], a["y"]) for a in ap}
     aip_file = c.OUT / "ils_aip.json"
     aip = json.loads(aip_file.read_text()) if aip_file.exists() else None
     recs, pages = ils_real.records(aip, ils_real.load_overrides(c.ROOT / "tools" / "ils_overrides.json"))
-    out, log = build(rw, airports, corr, recs, pages, c.transformer())
+    out, log = build(rw, airports, batches(ap, {r.id: r.order for r in c.REGISTRY.regions}), recs, pages, c.transformer())
     (c.OUT / "ils.json").write_text(json.dumps(out, indent=1))
     for line in log:
         print("ils: " + line)

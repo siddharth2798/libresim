@@ -1,0 +1,259 @@
+{
+ "icao": "VEGY",
+ "iata": "GAY",
+ "name": "Gaya International Airport",
+ "city": "Gaya (Bodh Gaya)",
+ "state": "Bihar",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Per Wikipedia as read on 2026-12-26: Air India (Delhi), IndiGo (Delhi, Kolkata, Bangkok), and seasonal or international Thai Airways, Thai AirAsia, Drukair, Bhutan Airlines, Myanmar Airways International, Sky Angkor",
+  "note": "Traffic is strongly seasonal (Buddhist pilgrims, Hajj)."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2002,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "low long block with porch and two pagoda-roofed pavilions",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 7500,
+   "roof_form": "flat, with tiered Buddhist-style pavilion roofs",
+   "roof_colour_hex": "#9c7840",
+   "roof_colour": "golden brown pavilion roofs, flat grey elsewhere",
+   "roof_material": null,
+   "facade_colour_hex": "#d2a667",
+   "facade_colour": "ochre and beige",
+   "facade_material": "plastered masonry with a columned porch",
+   "glass_hex": null,
+   "glass_share": 0.15,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "pagoda-like roofs",
+    "gold finial",
+    "Buddhist styling"
+   ],
+   "model": {
+    "eaves_m": 8.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: one photo of the front; pavilion roofs rise about half again above the parapet"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no figure or clear photo found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "runway extension land being acquired; a new terminal is planned",
+  "surroundings": "open farmland and villages; Bodh Gaya about 5 km south-east, Gaya city about 10 km north-east"
+ },
+ "look": {
+  "summary": "Brick-and-concrete houses of one to four storeys with flat roofs, much of the brick left bare, painted fronts in white, pink, ochre and turquoise over ground-floor shops. Villages mix mud and brick walls with tile and sheet roofs; Bodh Gaya adds hotels and monasteries with Asian temple roofs.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but lacks the bare red brick and the pink, ochre and turquoise paint of Bihar and Jharkhand towns, and its tower share is too high.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#ddd4c0",
+    "what": "cream and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.17,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#7fb5ac",
+    "what": "pale turquoise, green and blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.8,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.3,
+    "cement_sheet": 0.3
+   },
+   "forms": "gabled and single-slope sheds",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.08,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low solid or pierced parapet, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, black water tanks, chajjas, balconies over shop fronts, brick compound walls, tin awnings"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "none to speak of",
+  "basis": "shares are estimates from 8 Commons photos (town streets in Gaya and Bodh Gaya, houses, countryside) and 2011 urban census figures: Gaya concrete roofs 69%, hand-made tile 9%; Bodh Gaya 54% and 19%; burnt brick walls about 70-80%"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Secondary documents quote 44 ft (13.4 m) within 2 km of the Mahabodhi Temple from the Bodh Gaya plan; primary text not seen. It does not cover the airport surroundings."
+ },
+ "landmarks": [
+  {
+   "name": "Mahabodhi Temple",
+   "lat": 24.696,
+   "lon": 84.9913,
+   "height_m": 55.0,
+   "what": "tall tapering pale stone tower among trees in Bodh Gaya",
+   "source": "https://en.wikipedia.org/wiki/Mahabodhi_Temple"
+  },
+  {
+   "name": "Great Buddha Statue",
+   "lat": 24.6905,
+   "lon": 84.9818,
+   "height_m": null,
+   "what": "large seated Buddha west of Bodh Gaya's centre",
+   "source": "https://www.openstreetmap.org/node/2789509304"
+  },
+  {
+   "name": "Vishnupad Temple",
+   "lat": 24.7774,
+   "lon": 85.0093,
+   "height_m": null,
+   "what": "temple spire on the Phalgu riverbank in old Gaya",
+   "source": "https://www.openstreetmap.org/way/313423568"
+  },
+  {
+   "name": "Brahmayoni Hill",
+   "lat": 24.7702,
+   "lon": 84.9846,
+   "height_m": null,
+   "what": "bare rocky hill on the south side of Gaya",
+   "source": "https://www.openstreetmap.org/way/162046084"
+  },
+  {
+   "name": "Dungeshwari hills",
+   "lat": 24.7367,
+   "lon": 85.0476,
+   "height_m": null,
+   "what": "rocky ridge east of the Phalgu",
+   "source": "https://www.openstreetmap.org/node/4569334758"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvium with paddy and wheat; dry sandy river beds and dusty brown soil outside the monsoon",
+  "trees": "scattered toddy palms, mango and large shade trees, groves round villages",
+  "water": "Phalgu river, a broad sand bed for most of the year, with a rubber dam at Gaya"
+ },
+ "flying": {
+  "terrain": "flat plain at about 116 m with isolated rocky hills a few hundred metres high nearby",
+  "known_for": "busy winter pilgrim season and winter haze",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gaya_Airport",
+   "title": "Gaya Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/10/34",
+   "title": "SECC 2011 urban roof material, Gaya district",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gaya_Airport_GAY.jpg",
+   "title": "Gaya Airport terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Streets_of_Bihar.jpg",
+   "title": "Street in Gaya",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:New_hotels_in_Bodh_Gaya,_11-2009_-_panoramio.jpg",
+   "title": "Houses at Bodh Gaya",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Mahabodhi_Temple",
+   "title": "Mahabodhi Temple",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal length, width and heights",
+  "control tower height and look",
+  "hangars",
+  "fog and bird reports",
+  "primary text of the Bodh Gaya height rule"
+ ]
+}

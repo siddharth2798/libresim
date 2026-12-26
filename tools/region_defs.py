@@ -1,15 +1,17 @@
 """Region definitions as data: one json per region in tools/regions/, loaded once.
 
-A region is either a "grid" (a lon/lat bbox plus a rectangle of level-0 tiles) or a "corridor" (a
-coast polyline widened by sea_deg to the west and land_deg to the east). Regions are ordered by
+A region is a "grid" (a lon/lat bbox plus a rectangle of level-0 tiles), a "corridor" (a coast polyline widened by
+sea_deg to the west and land_deg to the east) or "zones" (circles round airports and sights, with only the coarse
+ring between them: gujarat). Regions are ordered by
 their "order" field; a tile or point belongs to the first region that covers it, so a later
 region never re-builds an earlier one's tiles. The pipeline tools take every number from here
 (through common.py, which re-exports the old constants).
 
 Keys of a region file (docs/USAGE.md "Adding a region"):
-  id, label, order, kind                 name (= file name), display name, sort key, grid | corridor
+  id, label, order, kind                 name (= file name), display name, sort key, grid | corridor | zones
   grid:     bbox [lon0, lat0, lon1, lat1], tiles {"x": [tx0, tx1), "y": [ty0, ty1)} level-0 tile range
   corridor: coast [[lon, lat], ...] north to south, sea_deg, land_deg
+  zones:    zones [[lon, lat, radius_km, "what"], ...]
   dem       {source, res_m}              must equal the world tile resolution (common.DEM_RES)
   imagery   {source, res_m, level}       source relative to data/raw; level = first level with imagery
   terrain_meta                           file under data/processed/terrain (default meta_<id>.json)
@@ -23,16 +25,22 @@ Optional, for a region far from the others (leh):
             downloads are not inputs of the base steps in run.sh
   outer     {level, tiles {"x", "y"}, levels [..], imagery, res_m}: the region's own coarse ring, the
             level-`level` tile range, built at `levels` (39_region_outer.py) from GLO-90 and 80 m imagery
+  open_buildings  {min_confidence, zones}: zones regions only; Google Open Buildings outlines fill what OSM lacks
+            in the named circles (43_open_buildings.py fetches, open_buildings.py merges)
   osm       an OSM extract (relative to data/raw) read beside the Geofabrik ones (osm_regions.PBFS)
+  extracts  ["northern-zone", ..]: Geofabrik extracts of India it needs besides the western and southern zone
+            (39_fetch_region.py <region> osm fetches them; add each file to run.sh where leh.osm.pbf stands)
 No import of common here (common imports this)."""
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
 REGION_DIR = Path(__file__).resolve().parent / "regions"
-KINDS = ("grid", "corridor")
+KINDS = ("grid", "corridor", "zones")
 _COMMON = ("id", "label", "order", "kind", "dem", "imagery", "airports", "buildings")
-_NEEDS = {"grid": ("bbox", "tiles"), "corridor": ("coast", "sea_deg", "land_deg")}
+_NEEDS = {"grid": ("bbox", "tiles"), "corridor": ("coast", "sea_deg", "land_deg"),
+          "zones": ("zones",)}
 _DENSITY = ("zone_airport_m", "zone_city_m", "zone_town_m", "small_m2", "thin_every", "airport_types")
 
 
@@ -56,18 +64,25 @@ class Region:
     coast: tuple = ()
     sea_deg: float = 0.0
     land_deg: float = 0.0
+    zones: tuple = ()
+    zone_names: tuple = ()
+    open_buildings: dict | None = None
     raw_dir: str = ""
     outer: dict | None = None
     osm: str = ""
+    extracts: tuple = ()
     _cache: dict = field(default_factory=dict, repr=False)
 
     def lonlat_polygon(self):
-        """Corridor polygon in lon/lat (shapely Polygon, prepared); None for a grid."""
-        if self.kind != "corridor":
+        """Outline in lon/lat, prepared: a corridor's Polygon or the union of a region's zones; None for a grid."""
+        if self.kind == "grid":
             return None
         if "poly" not in self._cache:
             import shapely
             from shapely.geometry import Polygon
+            if self.kind == "zones":
+                self._cache["poly"] = _circles(self.zones)
+                return self._cache["poly"]
             west = [(lon - self.sea_deg, lat) for lon, lat in self.coast]
             east = [(lon + self.land_deg, lat) for lon, lat in self.coast]
             poly = Polygon(west + east[::-1])
@@ -84,6 +99,10 @@ class Region:
             self._cache[key] = g
         return self._cache[key]
 
+    def bounds(self):
+        """(lon0, lat0, lon1, lat1) round the whole region."""
+        return tuple(self.bbox) if self.kind == "grid" else self.lonlat_polygon().bounds
+
     def contains(self, lon, lat, pad=0.0):
         """Inside the bbox / corridor polygon, both padded by pad degrees."""
         if self.kind == "grid":
@@ -97,6 +116,21 @@ class Region:
             self._cache["bounds"] = poly.bounds
         bd = self._cache["bounds"]
         return bd[0] <= lon <= bd[2] and bd[1] <= lat <= bd[3] and bool(shapely.contains_xy(poly, lon, lat))
+
+
+def _circles(zones):
+    """Union of the zones' circles (km on the ground, so ellipses in degrees), prepared."""
+    import shapely
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    rings = []
+    for lon, lat, km in zones:
+        ry = km / 110.8
+        rx = ry / math.cos(math.radians(lat))
+        rings.append(Polygon([(lon + rx * math.cos(t * math.pi / 32), lat + ry * math.sin(t * math.pi / 32)) for t in range(64)]))
+    out = unary_union(rings)
+    shapely.prepare(out)
+    return out
 
 
 class Registry:
@@ -165,6 +199,12 @@ def _region(d, where):
     if kind == "grid":
         kw = {"bbox": tuple(float(v) for v in d["bbox"]),
               "tiles_x": tuple(int(v) for v in d["tiles"]["x"]), "tiles_y": tuple(int(v) for v in d["tiles"]["y"])}
+    elif kind == "zones":
+        kw = {"zones": tuple((float(z[0]), float(z[1]), float(z[2])) for z in d["zones"]),
+              "zone_names": tuple(str(z[3]) for z in d["zones"]), "open_buildings": d.get("open_buildings")}
+        unknown = set((kw["open_buildings"] or {}).get("zones", ())) - set(kw["zone_names"])
+        if unknown:
+            raise ValueError(f"{where}: open_buildings names no such zone: {sorted(unknown)}")
     else:
         kw = {"coast": tuple((float(a), float(b)) for a, b in d["coast"]),
               "sea_deg": float(d["sea_deg"]), "land_deg": float(d["land_deg"])}
@@ -174,7 +214,7 @@ def _region(d, where):
                   img_source=im["source"], img_res_m=float(im["res_m"]), img_level=int(im["level"]),
                   terrain_meta=d.get("terrain_meta") or f"meta_{d['id']}.json",
                   icao_prefixes=tuple(d["airports"]["icao_prefixes"]),
-                  density=dens, raw_dir=d.get("raw_dir", ""), outer=d.get("outer"), osm=d.get("osm", ""), **kw)
+                  density=dens, raw_dir=d.get("raw_dir", ""), outer=d.get("outer"), osm=d.get("osm", ""), extracts=tuple(d.get("extracts", ())), **kw)
 
 
 def load(source=REGION_DIR):

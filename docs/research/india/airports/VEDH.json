@@ -1,0 +1,307 @@
+{
+ "icao": "VEDH",
+ "iata": "DBR",
+ "name": "Darbhanga Airport",
+ "city": "Darbhanga",
+ "state": "Bihar",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave); airfield belongs to the Indian Air Force",
+  "airlines_note": "Per Wikipedia as read on 2026-12-26: IndiGo, SpiceJet, Akasa Air to Delhi, Mumbai, Navi Mumbai, Bengaluru, Hyderabad",
+  "note": "New civil enclave terminal under construction: 71% done in August 2026, target November 2026, no opening report found."
+ },
+ "terminals": [
+  {
+   "name": "Interim terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "low rectangle with a deep canopy on columns",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 1400,
+   "roof_form": "flat canopy",
+   "roof_colour_hex": "#8f969c",
+   "roof_colour": "grey sheet with a bright blue fascia",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#e4e2dc",
+   "facade_colour": "white walls, dark glazing, blue fascia",
+   "facade_material": "prefabricated",
+   "glass_hex": null,
+   "glass_share": 0.35,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "full-width canopy on slim white columns",
+   "notable": [],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: 2 photos; single storey judged against people and a car"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New civil enclave terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "not known",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 51800,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 5,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "design refers to Darbhanga Fort and Mithila painting"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 16.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: two storeys of a mid-size AAI terminal; no drawing or photo of the design seen"
+   },
+   "confidence": {
+    "floor_area_m2": "low",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "floor area reported as 51,800, 53,250 and 62,800 m2",
+    "two or three storeys depending on the source"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "a new ATC tower is part of the expansion"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "Indian Air Force station; 2,743 m runway to be extended; large new apron under construction",
+  "surroundings": "Darbhanga town to the south and west, paddy fields and ponds elsewhere, NH-27 nearby"
+ },
+ "look": {
+  "summary": "A low Mithila town of brick houses, mostly one to three storeys with flat roofs, among many ponds, with more tile and sheet roofs than Patna. Villages are brick, mud or bamboo under sheet, tile and thatch inside dense orchards and bamboo. The former Darbhanga Raj left large dark-red palaces and fort walls.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but lacks the bare red brick and the pink, ochre and turquoise paint of Bihar and Jharkhand towns, and its tower share is too high.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#ddd4c0",
+    "what": "cream and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.17,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#7fb5ac",
+    "what": "pale turquoise, green and blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.65,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.35,
+    "cement_sheet": 0.3
+   },
+   "forms": "gabled and single-slope sheds",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.12,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low solid or pierced parapet, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, black water tanks, chajjas, balconies over shop fronts, brick compound walls, tin awnings"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "none to speak of",
+  "basis": "shares are estimates from 9 Commons photos (lakes, streets, village road, countryside, monuments) and 2011 urban census figures: Darbhanga city roofs about 45% concrete, 16% sheet, 14% hand-made tile"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No Darbhanga-specific rule found; the draft Bihar Building Byelaws 2026 have no general cap and defer to the airfield zoning map."
+ },
+ "landmarks": [
+  {
+   "name": "Darbhanga Fort",
+   "lat": 26.1607,
+   "lon": 85.8941,
+   "height_m": null,
+   "what": "long red brick ramparts in the town",
+   "source": "https://en.wikipedia.org/wiki/Darbhanga_Fort"
+  },
+  {
+   "name": "Lalit Narayan Mithila University (Raj palaces)",
+   "lat": 26.1627,
+   "lon": 85.8986,
+   "height_m": null,
+   "what": "large dark-red palace with domes and gardens",
+   "source": "https://www.openstreetmap.org/way/1411418969"
+  },
+  {
+   "name": "Kameshwar Singh Sanskrit University",
+   "lat": 26.1674,
+   "lon": 85.8961,
+   "height_m": null,
+   "what": "red palace block with a clock tower beside a tank",
+   "source": "https://www.openstreetmap.org/way/1007537009"
+  },
+  {
+   "name": "Harahi Pokhari",
+   "lat": 26.1559,
+   "lon": 85.9053,
+   "height_m": null,
+   "what": "large rectangular pond near the railway station",
+   "source": "https://www.openstreetmap.org/way/738304336"
+  },
+  {
+   "name": "Darbhanga Medical College and Hospital",
+   "lat": 26.1346,
+   "lon": 85.9044,
+   "height_m": null,
+   "what": "large hospital campus at Laheriasarai",
+   "source": "https://www.openstreetmap.org/way/688917294"
+  }
+ ],
+ "ground": {
+  "land": "very flat flood plain; bright green paddy in the monsoon, fodder grass, wet hollows",
+  "trees": "dense mango orchards, bamboo clumps, palms and banana round villages",
+  "water": "many large ponds in and around the town, Bagmati and Kamla river system, seasonal floods"
+ },
+ "flying": {
+  "terrain": "flat, about 50 m AMSL",
+  "known_for": "winter fog cancelling flights",
+  "restrictions": "military airfield"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Darbhanga_Airport",
+   "title": "Darbhanga Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://centreforaviation.com/news/darbhanga-airport-on-track-to-commission-new-passenger-terminal-by-nov-2026-1348525",
+   "title": "Darbhanga new terminal target",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://secc.gov.in/getPredominantMaterialOfRoofUrbanDistrictReport.htm/10/13",
+   "title": "SECC 2011 urban roof material, Darbhanga district",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:DBR_Airport.jpg",
+   "title": "Darbhanga terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Harahi_Lake,_Darbhanga.jpg",
+   "title": "Harahi lake",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ratanpur_Abhiman_Village%27s_Entrance_Gate.jpg",
+   "title": "Village road, Darbhanga district",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Darbhanga_Fort",
+   "title": "Darbhanga Fort",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "whether the new terminal has opened",
+  "new terminal heights, roof and facade",
+  "control tower",
+  "hangars and military buildings",
+  "few photos of ordinary town streets"
+ ]
+}

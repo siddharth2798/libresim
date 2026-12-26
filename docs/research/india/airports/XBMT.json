@@ -1,0 +1,243 @@
+{
+ "icao": "XBMT",
+ "iata": null,
+ "name": "Baramati Airport (Dadasaheb Ajit Anantrao Pawar Airport)",
+ "city": "Baramati",
+ "state": "Maharashtra",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "none",
+  "operator": "MIDC owner; MADC now leads upgrades",
+  "airlines_note": "No scheduled flights; flying training (Academy of Carver Aviation) and private flights.",
+  "note": "Renamed after the 28 January 2026 Learjet crash that killed Ajit Pawar. Reports disagree on whether MIDC, MADC or Reliance Airport Developers operates it."
+ },
+ "terminals": [
+  {
+   "name": "Terminal building",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 148,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "expansion planned in the 64 crore rupee upgrade"
+   ],
+   "model": {
+    "eaves_m": 3.5,
+    "roof_top_m": 4.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "a single small room-scale building of 112 to 148 m2; no photo found"
+   },
+   "confidence": {
+    "floor_area_m2": "low"
+   },
+   "conflicts": [
+    "148 m2 (Free Press Journal, November 2026) against 112 m2 (Wikipedia)"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Advisory radio on 129.25 MHz run by the flying school; an upgraded tower is planned."
+ },
+ "field": {
+  "hangars": "flying school beside the aprons",
+  "notable": "two aprons (180 x 100 m and 100 x 75 m), parked Cessna trainers",
+  "surroundings": "farmland at Gojubavi and the MIDC industrial estate, about 12 km from Baramati town"
+ },
+ "look": {
+  "summary": "Baramati is a low, well-off town of cream and white houses, bungalows and small apartment blocks with flat roofs, with large institutional campuses and industry on the Bhigwan road. Villages are low flat or sheet-roofed houses among sugarcane.",
+  "fits_existing": "pune",
+  "fits_reason": "The pune card was made for exactly this: cream, white and brick-toned blocks with flat concrete roofs and few pitched roofs. It fits; its tile-heavy pitched share is a little high for the villages out here, and its 10% tower share only suits the city.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d8cbb0",
+    "what": "cream or pale yellow painted plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#dddbd4",
+    "what": "white to off-white paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a9a59c",
+    "what": "grey bare plaster, concrete or dark stone"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a8775f",
+    "what": "exposed brick and red-brown paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d3a796",
+    "what": "pink and peach paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.45,
+    "metal": 0.45,
+    "cement_sheet": 0.1
+   },
+   "forms": "mostly flat concrete; gabled tile on old river-side and temple-town buildings, single-slope or gabled sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b0aca2",
+     "what": "concrete flat roof"
+    },
+    {
+     "hex": "#9c4a35",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9aa0a3",
+     "what": "corrugated metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.15,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "wide campuses; sugar factories with chimneys"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "none",
+  "basis": "shares are estimates for the Pune-district plateau: from 3 Commons photos of Baramati (market road seen from above, a tree-lined main road, a temple hall) and 2 web pages"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building height rule for this town was found and read."
+ },
+ "landmarks": [
+  {
+   "name": "Baramati town",
+   "lat": 18.1479,
+   "lon": 74.5734,
+   "height_m": null,
+   "what": "the town south of the field, canal through its middle",
+   "source": "https://www.openstreetmap.org/way/128913691"
+  },
+  {
+   "name": "Vidya Pratishthan campus",
+   "lat": 18.1772,
+   "lon": 74.614,
+   "height_m": null,
+   "what": "large college buildings in green grounds",
+   "source": "https://www.openstreetmap.org/way/1218934442"
+  }
+ ],
+ "ground": {
+  "land": "sugarcane under canal irrigation, dry brown scrub elsewhere",
+  "trees": "moderate near canals, thin on dry ground",
+  "water": "Nira Left Bank Canal; Nira river to the south, Ujani backwater further east"
+ },
+ "flying": {
+  "terrain": "flat plateau near 600 m",
+  "known_for": "student training traffic; no navaids or night lighting; visual approaches only",
+  "restrictions": "advisory service only"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Baramati_Airport",
+   "title": "Wikipedia: Baramati Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.freepressjournal.in/mumbai/maharashtra-pushes-to-open-latur-baramati-airports-for-all-weather-flight-operations",
+   "title": "Free Press Journal: Latur and Baramati upgrades",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Baramati",
+   "title": "Wikipedia: Baramati",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Market_Yard_Rd%2C_Baramati..jpg",
+   "title": "Commons photo: Market Yard Rd, Baramati..jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Station_Road%2C_Baramati..jpg",
+   "title": "Commons photo: Station Road, Baramati..jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:SANT_SAWATAMALI_MANDIR.jpg",
+   "title": "Commons photo: SANT SAWATAMALI MANDIR.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://housing.com/in/buy/pune/flat-baramati",
+   "title": "Housing listings, Baramati",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the terminal",
+  "few photos of Baramati houses",
+  "tower and hangar appearance",
+  "who operates the airport today",
+  "published building height limit"
+ ]
+}

@@ -225,6 +225,7 @@ static func merge(region: String) -> String:
 			return "The scenery is not complete."
 		if DirAccess.rename_absolute(src, dst) != OK:
 			return "The scenery could not be saved."
+	wanted.merge(_others(region))
 	for rel in old.get("files", []):
 		if not wanted.has(rel) and rel_ok(rel):
 			DirAccess.remove_absolute(data_dir().path_join(str(rel)))
@@ -234,6 +235,17 @@ static func merge(region: String) -> String:
 	_infos = {}
 	remove_tree(from)
 	return ""
+
+
+## {path: true} of every file the other installed packs name. A later version may move a file to another pack (0.5.0 cut the
+## packs by state): the pack that lost it must not delete it from the one that has it now.
+static func _others(region: String) -> Dictionary:
+	var out := {}
+	for r in SceneryRegions.ids():
+		if r != region:
+			for rel in _read(_list_path(r)).get("files", []):
+				out[rel] = true
+	return out
 
 
 ## Staged packs of the version now running go in: an update brought them, or a move was interrupted. Others are deleted.
@@ -252,8 +264,9 @@ static func remove(region: String) -> void:
 	var d := _read(_list_path(region))
 	DirAccess.remove_absolute(_list_path(region))
 	_infos = {}
+	var keep_ := _others(region)
 	for rel in d.get("files", []):
-		if rel_ok(rel):
+		if rel_ok(rel) and not keep_.has(rel):
 			DirAccess.remove_absolute(data_dir().path_join(str(rel)))
 
 

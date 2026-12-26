@@ -1,0 +1,257 @@
+{
+ "icao": "VEGK",
+ "name": "Gorakhpur Airport",
+ "iata": "GOP",
+ "city": "Gorakhpur",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI",
+  "airlines_note": "Akasa, Alliance Air, IndiGo, SpiceJet per Wikipedia on 2026-12-26",
+  "note": "Civil enclave on the Air Force station (Jaguar squadrons and Mi-17 unit). A new, much larger terminal on 42 acres of Air Force land was agreed in June 2025; construction not confirmed."
+ },
+ "terminals": [
+  {
+   "name": "Civil enclave terminal",
+   "status": "operational",
+   "opened": 2017,
+   "expanded": 2021,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "small rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 3500,
+   "roof_form": "flat, deep canopy fascia on round columns",
+   "roof_colour_hex": "#c6c6c4",
+   "roof_colour": "light grey",
+   "roof_material": null,
+   "facade_colour_hex": "#2e3a38",
+   "facade_colour": "dark glass wall behind silver columns with copper capitals",
+   "facade_material": "glass curtain wall",
+   "glass_hex": "#2e3a38",
+   "glass_share": 0.75,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "full-width canopy on tall columns",
+   "notable": [],
+   "model": {
+    "eaves_m": 8.0,
+    "roof_top_m": 10.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 1 front photo: one tall glazed front with a first floor, judged against people and cars"
+   },
+   "confidence": {
+    "floor_area_m2": "low"
+   },
+   "conflicts": [
+    "Original building given as 1,890 or about 2,180 m2; extension 3,440 m2; total also given as nearly 3,500 m2",
+    "Opening year 2017 or 2018"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no height or clear photo found"
+ },
+ "field": {
+  "hangars": "Air Force hangars and shelters (not surveyed)",
+  "notable": "fighter base: Jaguars and Mi-17s",
+  "surroundings": "Air Force land, city edge to the west, woodland and farmland"
+ },
+ "look": {
+  "summary": "A terai city: two to four storey flat-roofed brick and concrete houses painted white, cream, mint, pink and blue, with many unfinished bare-brick buildings; villages are brick with flat or sheet and tile roofs among dense green.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.13,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.11,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.88,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.3,
+    "cement_sheet": 0.35
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "a few apartment blocks near Ramgarh Tal and Civil Lines",
+  "basis": "shares are estimates from 1 Commons lakeside photo of Gorakhpur (very few; public buildings seen are white with red trim) plus the plain-wide pattern; mint and blue paint seen but not given a wall entry"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply)."
+ },
+ "landmarks": [
+  {
+   "name": "Ramgarh Tal",
+   "lat": 26.7333,
+   "lon": 83.4167,
+   "height_m": null,
+   "what": "large lake with a promenade just west of the field",
+   "source": "https://en.wikipedia.org/wiki/Ramgarh_Tal_Lake"
+  },
+  {
+   "name": "Gorakhnath Temple",
+   "lat": 26.774,
+   "lon": 83.3577,
+   "height_m": null,
+   "what": "white temple complex with shikhara and tank",
+   "source": "https://www.openstreetmap.org/way/744244610"
+  },
+  {
+   "name": "HURL fertiliser plant prilling tower",
+   "lat": 26.8222,
+   "lon": 83.363,
+   "height_m": 149.2,
+   "what": "very tall concrete shaft, about 149 m, north of the city",
+   "source": "https://www.gem.wiki/Hindustan_Urvarak_%26_Rasayan_Gorakhpur_Ammonia_Plant"
+  }
+ ],
+ "ground": {
+  "land": "flat, moist, very green farmland: rice, wheat, sugarcane",
+  "trees": "dense; Kushmi sal forest east of the city",
+  "water": "Ramgarh Tal, Rapti and Rohin rivers"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "military traffic sharing the field; winter fog",
+  "restrictions": "Air Force field"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gorakhpur_Airport",
+   "title": "Gorakhpur Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://indianinfrastructure.com/2025/06/26/mou-signed-for-new-terminal-building-at-gorakhpur-airport/",
+   "title": "MoU for new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Front_view_of_new_terminal_Gorakhpur_Airport.jpg",
+   "title": "Front view of new terminal Gorakhpur Airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Ramgarh_Tal_Lake,_Gorakhpur,_8_Apr_2019.jpg",
+   "title": "Ramgarh Tal Lake, Gorakhpur, 8 Apr 2019.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Front_gate_of_Gorakhpur_Junction_railway_station.jpg",
+   "title": "Front gate of Gorakhpur Junction railway station.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Gorakhpur",
+   "title": "Gorakhpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "ground",
+    "landmarks"
+   ]
+  },
+  {
+   "url": "https://hurl.net.in/gorakhpur-project/",
+   "title": "HURL Gorakhpur unit",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "terminal dimensions",
+  "street and village photos of Gorakhpur",
+  "winter fog not separately sourced",
+  "tower height of the fertiliser plant is 149.2 to 149.5 m and its position is from a third-party wiki"
+ ]
+}

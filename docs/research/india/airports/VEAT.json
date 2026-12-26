@@ -1,0 +1,238 @@
+{
+ "icao": "VEAT",
+ "iata": "IXA",
+ "name": "Maharaja Bir Bikram Airport",
+ "city": "Agartala",
+ "state": "Tripura",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India Express, Akasa Air (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "New Integrated Terminal",
+   "status": "operational",
+   "opened": 2022,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long straight block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 30000,
+   "roof_form": "broad white metal roof curving down at the ends",
+   "roof_colour_hex": "#c9cbcd",
+   "roof_colour": "light grey white",
+   "roof_material": "metal",
+   "facade_colour_hex": "#d8d8d4",
+   "facade_colour": "white frame, blue glass and brown bamboo-pattern screens",
+   "facade_material": "metal cladding, glass, jaali panels",
+   "glass_hex": "#365a86",
+   "glass_share": 0.45,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": true,
+   "notable": [
+    "inaugurated 4 January 2022"
+   ],
+   "model": {
+    "eaves_m": 14.0,
+    "roof_top_m": 18.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "two levels, judged from a kerbside photo"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": ""
+ },
+ "field": {
+  "hangars": "",
+  "notable": "close to the Bangladesh border",
+  "surroundings": "Singerbhil villages, paddy, ponds and tea gardens; city about 12 km south-east; Bangladesh just west"
+ },
+ "look": {
+  "summary": "Agartala is a low town: cream, white and pink concrete buildings of two to four storeys among one-storey shop rows and houses with grey or rusty corrugated sheet roofs, ponds and many trees.",
+  "fits_existing": null,
+  "fits_reason": "Not konkan or pune: the low stock is sheet-roofed; close enough to the Assam plain to share its card.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e3d8",
+    "what": "white plaster, both concrete blocks and Assam-type houses"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dfc99a",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d39a8c",
+    "what": "pink and terracotta paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a3c4a6",
+    "what": "pale green and blue paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a39a8e",
+    "what": "weathered concrete, brick and sheet-metal walls of shops and sheds"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.45,
+   "pitched": {
+    "tile": 0.02,
+    "metal": 0.94,
+    "cement_sheet": 0.04
+   },
+   "forms": "gabled and hipped with wide eaves, lean-to sheet verandahs and shop fronts",
+   "colours": [
+    {
+     "hex": "#9aa0a4",
+     "what": "grey galvanised corrugated sheet"
+    },
+    {
+     "hex": "#7b5646",
+     "what": "rusted sheet"
+    },
+    {
+     "hex": "#a2483d",
+     "what": "red painted sheet"
+    },
+    {
+     "hex": "#3f7d5c",
+     "what": "green painted sheet"
+    },
+    {
+     "hex": "#8b8880",
+     "what": "weathered flat concrete"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "Assam-type houses with white infill panels and dark or green trim; long low shop rows under one sheet roof; sheet canopies on flat roofs"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-5",
+   "villages": "1"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 4 photos of Agartala (streets, a flyover, a civic building) and search summaries; no aerial view"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Tripura Building Rules 2017: above 18 m needs state government permission; not a cap"
+ },
+ "landmarks": [
+  {
+   "name": "Ujjayanta Palace",
+   "lat": 23.83699,
+   "lon": 91.28275,
+   "height_m": null,
+   "what": "white domed palace with garden tanks in front",
+   "source": "https://www.openstreetmap.org/way/160915819"
+  }
+ ],
+ "ground": {
+  "land": "low plain and small mounds, paddy and tea, red-brown soil, green",
+  "trees": "bamboo, areca and coconut, rubber on low hills",
+  "water": "many ponds, small rivers (Haora)"
+ },
+ "flying": {
+  "terrain": "flat, about 14 m; low north-south hill ranges to the east.",
+  "known_for": "border airspace close west; monsoon rain and winter fog.",
+  "restrictions": "international border next to the field"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Agartala_Airport",
+   "title": "Wikipedia: Agartala Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.airport-technology.com/projects/maharaja-bir-bikram-airports-new-terminal-agartala-india/",
+   "title": "Airport Technology: Agartala new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Mbb_airport.jpg",
+   "title": "Commons photo: Mbb airport.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Agartala_%2827%29.JPG",
+   "title": "Commons photo: Agartala (27).JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Agartala_Flyover.jpg",
+   "title": "Commons photo: Agartala Flyover.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Agartala_town_Hall.JPG",
+   "title": "Commons photo: Agartala town Hall.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.thc.nic.in/Tripura%20State%20Lagislation%20Rules/Building%20Rules,%20Tripura,%20%202017%20(As%20Amended%20upto%205th%20Amendment%20dt.%2005.07.2025).pdf",
+   "title": "Tripura Building Rules 2017",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "no aerial or village photo",
+  "terminal length and width",
+  "only one landmark with a checked position"
+ ]
+}

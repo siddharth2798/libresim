@@ -1,0 +1,188 @@
+{
+ "icao": "XBJK",
+ "iata": null,
+ "name": "Baljek Airport (Tura)",
+ "city": "Tura",
+ "state": "Meghalaya",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "none",
+  "operator": "Government of Meghalaya (agreement signed with AAI, November 2026)",
+  "airlines_note": "No scheduled or regular flights as of late 2026.",
+  "note": "opened 2008 but never used commercially; upgrade for small aircraft planned, target September 2027. Wikipedia gives ICAO code VETU; the batch used XBJK because no code had been confirmed."
+ },
+ "terminals": [],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no tower found"
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "short single runway 16/34, about 1,000 m",
+  "surroundings": "rural West Garo Hills about 33 km by road from Tura: forested low hills, small villages, fields"
+ },
+ "look": {
+  "summary": "Garo Hills villages are single-storey houses of bamboo, timber and concrete under corrugated sheet roofs among dense trees; Tura adds painted two to four storey concrete buildings, mostly sheet-roofed.",
+  "fits_existing": null,
+  "fits_reason": "No existing look fits sheet-roofed hill houses in forest; shares the Meghalaya card with Shillong.",
+  "proposed_id": "meghalaya",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e8e5dc",
+    "what": "white plaster and limewash"
+   },
+   {
+    "share": 0.2,
+    "hex": "#ddcda6",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.14,
+    "hex": "#9fbfcd",
+    "what": "pale blue and green paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9c9890",
+    "what": "grey concrete and unpainted block"
+   },
+   {
+    "share": 0.12,
+    "hex": "#8a6a55",
+    "what": "timber plank and dark painted frame"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.2,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 1.0,
+    "cement_sheet": 0.0
+   },
+   "forms": "gabled and hipped sheet roofs stepped up the slope",
+   "colours": [
+    {
+     "hex": "#a5443c",
+     "what": "red corrugated sheet"
+    },
+    {
+     "hex": "#3e7d5e",
+     "what": "green sheet"
+    },
+    {
+     "hex": "#8f9499",
+     "what": "grey galvanised sheet"
+    },
+    {
+     "hex": "#80584a",
+     "what": "rusted brown sheet"
+    },
+    {
+     "hex": "#35699c",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.45,
+   "upper_room": 0.15,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "large",
+   "other": "Assam-type timber-framed cottages, bands of windows, verandahs, buildings on posts or retaining walls on slopes"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "none",
+  "basis": "shares are estimates from 3 photos of Tura (a stilted school, a street, a college) and articles on Garo houses; no photo of the villages round the strip"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no rule found for this area"
+ },
+ "landmarks": [
+  {
+   "name": "Tura Peak",
+   "lat": 25.5048,
+   "lon": 90.24393,
+   "height_m": null,
+   "what": "forested ridge above Tura town",
+   "source": "https://www.openstreetmap.org/node/10728002132"
+  }
+ ],
+ "ground": {
+  "land": "low hills with shifting-cultivation patches, red-brown soil, green",
+  "trees": "dense broadleaf forest, bamboo, areca palm",
+  "water": "small streams; no large water near the strip"
+ },
+ "flying": {
+  "terrain": "strip at about 536 m in the Garo Hills; Nokrek range to 1,412 m to the south.",
+  "known_for": "short runway in hills; monsoon cloud.",
+  "restrictions": "not in regular use"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Baljek_Airport",
+   "title": "Wikipedia: Baljek Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.morungexpress.com/meghalaya-govt-to-hand-over-tura-airport-to-aai-eyes-sep-2027-commissioning",
+   "title": "Morung Express: Tura airport handover to AAI",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Stilt_Building_CGHSS_Tura_Meghalaya_Oct24_A7CR_03795.jpg",
+   "title": "Commons photo: Stilt Building CGHSS Tura Meghalaya Oct24 A7CR 03795.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Tura_Government_College.JPG",
+   "title": "Commons photo: Tura Government College.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Private_Bus_Asanang_Tura_Oct24_A7CR_03808.jpg",
+   "title": "Commons photo: Private Bus Asanang Tura Oct24 A7CR 03808.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://westgarohills.gov.in/culture-heritage/",
+   "title": "West Garo Hills district: culture and heritage",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "whether there is a terminal building and what it looks like: no source or photo found",
+  "no photo of the airstrip",
+  "confirmation of the ICAO code",
+  "only one landmark with a checked position"
+ ]
+}

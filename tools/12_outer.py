@@ -18,6 +18,7 @@ from osgeo import gdal
 
 import bc1
 import common as c
+import regions as R
 
 gdal.UseExceptions()
 T = c.OUT / "terrain"
@@ -68,7 +69,7 @@ def height_grid():
 
 def imagery_grid(res):
     """Real outer imagery (uint8, 0 = none) at res metres over OUTER_TOTAL; row 0 = north."""
-    srcs = [str(p) for p in (c.RAW / "imagery" / "s2_outer.tif", c.RAW / "imagery" / "s2_outer_south.tif") if p.exists()]
+    srcs = [str(p) for p in R.OUTER_IMG if p.exists()]
     w, hgt = int((X1 - X0) / res), int((Y1 - Y0) / res)
     if not srcs:
         return np.zeros((hgt, w, 3), np.uint8)

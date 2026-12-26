@@ -1,0 +1,292 @@
+{
+ "icao": "VEIM",
+ "iata": "IMF",
+ "name": "Bir Tikendrajit International Airport",
+ "city": "Imphal",
+ "state": "Manipur",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India Express, Alliance Air and IndiGo to Delhi, Kolkata, Guwahati, Bengaluru, Agartala and nearby north-east towns (Wikipedia, read 2026-12-26).",
+  "note": "Also called Tulihal. New integrated terminal under construction; a December 31, 2026 target was reported, progress about 50 % in June 2026."
+ },
+ "terminals": [
+  {
+   "name": "Present terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long low front with two 2-storey wings and a taller central block",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 7500,
+   "roof_form": "Many small green pyramidal sheet roofs over wings and canopy",
+   "roof_colour_hex": "#7fae94",
+   "roof_colour": "pale sea-green sheet",
+   "roof_material": "corrugated metal",
+   "facade_colour_hex": "#dfe3e2",
+   "facade_colour": "white with blue bands",
+   "facade_material": null,
+   "glass_hex": "#2f3a40",
+   "glass_share": 0.2,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "flat-roofed open canopy with small green pyramids",
+   "notable": [
+    "tiled-pattern pyramid roofs are the signature",
+    "dark glazed central block",
+    "open departure canopy on red-and-white columns"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 18.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "3 photos: wings about 2 storeys, central glazed block about 4-5 storeys"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New integrated terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "not published",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 22000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "four aerobridges planned",
+    "about 22,000 m2",
+    "design said to be culture-inspired"
+   ],
+   "model": {
+    "eaves_m": 13.0,
+    "roof_top_m": 18.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "nothing published on height; taken as a two-level terminal with aerobridges"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "Wikipedia gives 28,125 m2; Assam Tribune (June 2026) about 22,000 m2"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "white tower with red bands in the old complex (from a photo title; not viewed)",
+  "note": "A new ATC tower (ground plus six floors) was reported complete in December 2025."
+ },
+ "field": {
+  "hangars": "new aircraft hangar under construction (reported December 2025)",
+  "notable": "cargo terminal under construction",
+  "surroundings": "flat rice paddies, fish ponds and villages in the Imphal valley; town spreads north towards Imphal, about 8 km"
+ },
+ "look": {
+  "summary": "Valley villages and suburbs are low pitched sheet-roofed houses in tree-filled plots among paddies; Imphal's centre is 2-4 storey concrete. Traditional Meitei yumjao (gabled, once thatched) are now rare in town.",
+  "fits_existing": null,
+  "fits_reason": "Nearest are kerala and konkan/goa, but those carry red or dark clay tile and hip roofs on tiled houses; here there is almost no tile: low houses have grey, rust, red, blue or green metal sheet roofs, walls are plaster or bamboo panel, and town centres are flat-roofed concrete. None of the seven looks has that mix. Meitei building differs in detail from Assamese, but from the air it reads the same.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.45,
+    "hex": "#e6e0d2",
+    "what": "white or cream painted plaster"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b8c9bd",
+    "what": "pale green, blue or yellow paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9d968c",
+    "what": "unpainted grey concrete and brick"
+   },
+   {
+    "share": 0.15,
+    "hex": "#c4ab8c",
+    "what": "mud-plastered bamboo or reed panels on timber frames"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.25,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 0.97,
+    "cement_sheet": 0.03
+   },
+   "forms": "low gabled and hipped sheet roofs with wide eaves, some single slope",
+   "colours": [
+    {
+     "hex": "#a3a8a9",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#8c4a3c",
+     "what": "red and rust sheet"
+    },
+    {
+     "hex": "#4f7fb5",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#5f9476",
+     "what": "green sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.05,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "bamboo lattice fences, betel palms and bamboo in the yards, wide eaves, gable ends often closed with woven bamboo"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4",
+   "villages": "1"
+  },
+  "towers": "no residential towers seen",
+  "basis": "shares are estimates from 7 photos (2 aerial, terminal and night views; no daytime street photo found) and 2 articles"
+ },
+ "height_limit": {
+  "m": null,
+  "class": null,
+  "source": null,
+  "note": "Manipur building bye-laws exist; no height figure was read."
+ },
+ "landmarks": [
+  {
+   "name": "Shree Govindajee Temple",
+   "lat": 24.7979,
+   "lon": 93.9485,
+   "height_m": null,
+   "what": "white temple with two gilded domes beside the old palace and Kangla",
+   "source": "https://www.openstreetmap.org/way/665563325"
+  },
+  {
+   "name": "Khuman Lampak Main Stadium",
+   "lat": 24.8227,
+   "lon": 93.9522,
+   "height_m": null,
+   "what": "large stadium",
+   "source": "https://www.openstreetmap.org/way/336091917"
+  },
+  {
+   "name": "Marjing polo statue",
+   "lat": 24.8793,
+   "lon": 93.954,
+   "height_m": null,
+   "what": "tall rider statue north of the city",
+   "source": "https://www.openstreetmap.org/node/13185815342"
+  },
+  {
+   "name": "Langol",
+   "lat": 24.838,
+   "lon": 93.9059,
+   "height_m": null,
+   "what": "wooded hill ridge on the north-west edge of the city",
+   "source": "https://www.openstreetmap.org/node/13250685907"
+  },
+  {
+   "name": "Loktak Lake",
+   "lat": 24.5584,
+   "lon": 93.8132,
+   "height_m": null,
+   "what": "large lake with floating mats, south-southwest",
+   "source": "https://www.openstreetmap.org/relation/9207024"
+  }
+ ],
+ "ground": {
+  "land": "flat valley of rice paddies, flooded and brown in early monsoon, green later",
+  "trees": "clumps of trees and bamboo around every village, wooded ridges",
+  "water": "Imphal river, many ponds, Loktak Lake"
+ },
+ "flying": {
+  "terrain": "flat valley floor ringed by high forested hills on all sides",
+  "known_for": "cloud on the surrounding hills in the monsoon",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Bir_Tikendrajit_International_Airport",
+   "title": "Wikipedia: Bir Tikendrajit International Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://assamtribune.com/north-east/imphal-airport-set-for-major-expansion-with-cargo-hub-new-terminal-1612715",
+   "title": "Assam Tribune: Imphal Airport expansion (14 June 2026)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://www.granthaalayahpublication.org/Arts-Journal/ShodhKosh/article/view/1347",
+   "title": "A study of Meitei Yumjao construction methods (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.thesangaiexpress.com/Encyc/2020/11/11/My-memories-of-Imphal-from-1941-Part-7.html",
+   "title": "Sangai Express: memories of Imphal, on the yumjao (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Imphal",
+   "title": "Wikimedia Commons: Imphal photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "new terminal height, roof and facade",
+  "tower height",
+  "daytime photos of Imphal streets",
+  "published building height limit",
+  "verandah and roof shares are not from a survey"
+ ]
+}

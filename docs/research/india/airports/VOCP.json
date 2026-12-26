@@ -1,0 +1,283 @@
+{
+ "icao": "VOCP",
+ "iata": "CDP",
+ "name": "Kadapa Airport",
+ "city": "Kadapa",
+ "state": "Andhra Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo only; Wikipedia's destination lists disagree (Chennai, Hyderabad, Vijayawada, or Bengaluru, Hyderabad, Visakhapatnam), read 2026-12-26.",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Terminal (2015)",
+   "status": "operational",
+   "opened": 2015,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "small flat-roofed box",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 949,
+   "roof_form": "flat roof with a straight panelled fascia",
+   "roof_colour_hex": "#8a93a6",
+   "roof_colour": "grey-blue fascia",
+   "roof_material": "composite panel",
+   "facade_colour_hex": "#8b8f9e",
+   "facade_colour": "grey panel piers with dark-framed gridded windows, blue name board",
+   "facade_material": "pre-fabricated panels and glass",
+   "glass_hex": "#5e6670",
+   "glass_share": 0.5,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [],
+   "model": {
+    "eaves_m": 5.0,
+    "roof_top_m": 6.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "entrance photo: one tall storey with a fascia"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "high"
+   },
+   "conflicts": [
+    "Wikipedia gives about 1,250 m2; an AAI tender summary 948.64 m2"
+   ]
+  },
+  {
+   "name": "New terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "not seen",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 16455,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 3,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "foundation stone March 2024, east of the old one; due 2026/27"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 16.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "two-level terminal with aerobridges assumed; no drawing seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "16,455, 16,550 and 12,900 m2 are all reported"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "not seen",
+  "note": "an ATC tower and technical block stand beside the terminal (Wikipedia)"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "",
+  "surroundings": "farmland and scrub about 12 km north-west of the city near the Penna river plain, hills around"
+ },
+ "look": {
+  "summary": "Kadapa is a low dense town of two to four storey flat-roofed concrete buildings in white and cream with coloured bands; villages use brick and local limestone slab, with flat concrete or slab roofs, sheet and thatch.",
+  "fits_existing": null,
+  "fits_reason": "Flat pale town on limestone country, like Kurnool and Kalaburagi; no existing card has it.",
+  "proposed_id": "slabstone",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e2d3ac",
+    "what": "cream paint"
+   },
+   {
+    "share": 0.32,
+    "hex": "#e9e6de",
+    "what": "white"
+   },
+   {
+    "share": 0.14,
+    "hex": "#99958a",
+    "what": "bare stone"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d3926a",
+    "what": "orange and peach"
+   },
+   {
+    "share": 0.08,
+    "hex": "#8fb3c8",
+    "what": "pale blue"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.3,
+    "metal": 0.5,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and single slope",
+   "colours": [
+    {
+     "hex": "#aaa69b",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#8b887e",
+     "what": "stone slab"
+    },
+    {
+     "hex": "#99a0a6",
+     "what": "sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "parapets with painted bands, stair-head rooms, compound walls"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "none seen",
+  "basis": "estimates from 3 town photos (a montage, a main road, the bus station) and the 2011 census table for Y.S.R. district (flat 58 %, sheet or thatch 31 %, tile/stone 11 %; burnt brick walls 76 %, unmortared stone 11 %)"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published building-height rule for the town was found; aerodrome obstacle limits are not a building rule and were not used."
+ },
+ "landmarks": [
+  {
+   "name": "Devuni Kadapa tank",
+   "lat": 14.4916,
+   "lon": 78.8279,
+   "height_m": null,
+   "what": "large temple tank on the city's edge",
+   "source": "https://www.openstreetmap.org/way/1360706472"
+  },
+  {
+   "name": "Siddavatam Fort",
+   "lat": 14.4669,
+   "lon": 78.9679,
+   "height_m": null,
+   "what": "rectangular stone fort on the Penna bank, just over 20 km east-south-east",
+   "source": "https://www.openstreetmap.org/way/497204232"
+  }
+ ],
+ "ground": {
+  "land": "black and red soils, groundnut, cotton and gram, green scrub after the monsoon",
+  "trees": "low scrub and neem; wooded hill slopes",
+  "water": "Penna river to the north, tanks"
+ },
+ "flying": {
+  "terrain": "low plain about 130 m with the Palkonda, Nallamala and Lankamala ranges around, rising steeply",
+  "known_for": "hills close on several sides; very hot summers",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kadapa_Airport",
+   "title": "Kadapa Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.passengerterminaltoday.com/news/construction-architecture/terminal-opens-at-kadapa-airport-in-india.html",
+   "title": "Passenger Terminal Today: terminal opens",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://mysuruinfrahub.com/new-domestic-terminal-for-kadapa-airport/",
+   "title": "New domestic terminal tender (seen through search)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kadapa_Airport_terminal.jpeg",
+   "title": "Photo of the terminal (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/ap11.pdf",
+   "title": "BMTPC Vulnerability Atlas, Y.S.R. district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kadapa_Montage.png",
+   "title": "Kadapa town photos (Commons)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Kadapa",
+   "title": "Kadapa",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "ground",
+    "flying"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal heights",
+  "control tower look",
+  "new terminal design and progress",
+  "village photos",
+  "published building height limit"
+ ]
+}

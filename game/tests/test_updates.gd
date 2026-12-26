@@ -142,8 +142,8 @@ func test_an_update_brings_only_installed_regions_that_changed() -> String:
 
 
 func test_the_card_says_which_scenery_comes() -> String:
-	for c in [[[], ["mumbai_pune"], " Your scenery has not changed, so it is kept."], [["mumbai_pune"], ["mumbai_pune"], " It brings new scenery for Mumbai–Pune."],
-			[["mumbai_pune"], ["mumbai_pune", "kerala"], " It brings new scenery for Mumbai–Pune. Kerala has not changed, so it is kept."]]:
+	for c in [[[], ["mumbai_pune"], " Your scenery has not changed, so it is kept."], [["mumbai_pune"], ["mumbai_pune"], " It brings new scenery for Maharashtra."],
+			[["mumbai_pune"], ["mumbai_pune", "kerala"], " It brings new scenery for Maharashtra. Kerala and Lakshadweep has not changed, so it is kept."]]:
 		if UpdateCard.scenery_text(c[0], c[1]) != c[2]:
 			return "%s: %s" % [c[0], UpdateCard.scenery_text(c[0], c[1])]
 	return ""

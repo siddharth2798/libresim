@@ -4,7 +4,8 @@ extends Node
 ## tools/package/test_update_flow.py. The cards and screens: test_scenery_ui.gd. Scratch folders only.
 
 const DIR := "user://scenery_test"
-const ALL := ["leh", "mumbai_pune", "konkan_goa", "karnataka", "kerala"]
+const ALL := ["leh", "gujarat", "mumbai_pune", "konkan_goa", "karnataka", "kerala"]
+const ADD_ONS := ["leh", "gujarat"]
 const COAST := ["mumbai_pune", "konkan_goa", "karnataka", "kerala"]
 
 var _fx: SceneryFixture
@@ -38,21 +39,28 @@ func test_regions_run_from_north_to_south() -> String:
 	if SceneryRegions.ids() != ALL or SceneryRegions.starter() != "mumbai_pune":
 		return "regions: %s, starter %s" % [SceneryRegions.ids(), SceneryRegions.starter()]
 	var last := INF
-	for r in SceneryRegions.all():
+	for r in SceneryRegions.all().filter(func(q): return q.has("south_m")):
 		var s := float(r.south_m)
 		if s >= last or (s > -1e8 and fmod(s, 30720.0) != 0.0 and fmod(s, 7680.0) != 0.0):
 			return "%s ends at %s: below the one before, on a tile border" % [r.id, s]
 		last = s
-	for c in [[1.7e6, "leh"], [983040.0, "leh"], [983039.0, "mumbai_pune"], [0.0, "mumbai_pune"], [-53760.0, "mumbai_pune"], [-53761.0, "konkan_goa"], [-430081.0, "karnataka"], [-675841.0, "kerala"], [-2e6, "kerala"]]:
-		if SceneryRegions.at(0.0, c[0]) != c[1]:
-			return "%s m north is in %s, not %s" % [c[0], SceneryRegions.at(0.0, c[0]), c[1]]
-	return "" if SceneryRegions.labels(["konkan_goa", "kerala"]) == "Konkan and Goa, Kerala" else SceneryRegions.labels(["konkan_goa", "kerala"])
+	for r in SceneryRegions.all().filter(func(q): return q.has("boxes")):
+		for b in r.boxes:
+			# Goa's top edge meets the starter, which is always there: a level-0 border will do
+			if b.any(func(v): return fmod(float(v), 7680.0 if r.id == "konkan_goa" else 30720.0) != 0.0):
+				return "%s: the box %s is not on tile borders" % [r.id, b]
+	for c in [[1.7e6, "leh"], [983041.0, "leh"], [983039.0, "gujarat"], [153600.0, "gujarat"], [153599.0, "mumbai_pune"], [0.0, "mumbai_pune"], [-337920.0, "mumbai_pune"], [-337921.0, "konkan_goa"], [-399361.0, "karnataka"], [-675841.0, "kerala"], [-1013759.0, "kerala"], [-1013760.0, "kerala"], [-1.2e6, "kerala"]]:
+		if SceneryRegions.at(-60000.0, c[0]) != c[1]:  # along the coast: inland the states' boxes decide
+			return "%s m north is in %s, not %s" % [c[0], SceneryRegions.at(-60000.0, c[0]), c[1]]
+	if SceneryRegions.at(-134000.0, -877000.0) != "kerala":
+		return "Agatti's island comes with Kerala: 2 MB is no download of its own"
+	return "" if SceneryRegions.labels(["konkan_goa", "kerala"]) == "Goa, Kerala and Lakshadweep" else SceneryRegions.labels(["konkan_goa", "kerala"])
 
 
 ## Ladakh is an add-on: the first start never offers it, only a flight that needs it asks for it.
 func test_an_add_on_is_never_offered_at_the_first_start() -> String:
-	if not SceneryRegions.addon("leh") or SceneryRegions.addon(SceneryRegions.starter()):
-		return "leh must be an add-on and the starter must not"
+	if not ADD_ONS.all(func(r): return SceneryRegions.addon(r)) or SceneryRegions.addon(SceneryRegions.starter()):
+		return "%s must be add-ons and the starter must not" % [ADD_ONS]
 	return "" if SceneryRegions.offered() == COAST else "first start offers %s" % [SceneryRegions.offered()]
 
 
@@ -60,16 +68,33 @@ func test_a_line_names_every_region_it_crosses_once() -> String:
 	var down := SceneryRegions.along([Vector2(0, 0), Vector2(250000, -950000)])
 	if down != COAST:
 		return "Mumbai to Kochi: %s" % [down]
-	if SceneryRegions.along([Vector2(0, 0), Vector2(0, -60000), Vector2(0, 0)]) != ["mumbai_pune", "konkan_goa"]:
+	if SceneryRegions.along([Vector2(0, 0), Vector2(0, -345000), Vector2(0, 0)]) != ["mumbai_pune", "konkan_goa"]:
 		return "there and back names each region once"
 	return "" if SceneryRegions.along([Vector2(0, -900000)]) == ["kerala"] else "one point, one region"
 
 
 func test_every_airport_is_in_the_region_a_player_expects() -> String:
-	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"], ["VILH", "leh"]]:
+	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VARG", "mumbai_pune"], ["VOSR", "mumbai_pune"], ["VAKP", "mumbai_pune"], ["VA1M", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOGA", "konkan_goa"], ["VOBM", "karnataka"], ["VOSH", "karnataka"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"], ["VILH", "leh"], ["VASU", "gujarat"], ["VABJ", "gujarat"], ["VADU", "gujarat"], ["VADN", "gujarat"], ["VOTV", "kerala"], ["VOAT", "kerala"]]:
 		if SceneryRegions.of_airport(c[0]) != c[1]:
 			return "%s is in '%s', not %s" % [c[0], SceneryRegions.of_airport(c[0]), c[1]]
 	return "" if SceneryRegions.of_airport("XXXX") == "" else "an unknown airport has no region"
+
+
+## The user's rule: a state or union territory is in one pack only, and the pack's name or its line of places says which.
+func test_each_state_is_in_one_pack_that_names_it() -> String:
+	var states := {"Ladakh": "leh", "Gujarat": "gujarat", "Daman and Diu": "gujarat", "Maharashtra": "mumbai_pune", "Goa": "konkan_goa",
+		"Karnataka": "karnataka", "Kerala": "kerala", "Lakshadweep": "kerala", "Tamil Nadu": "kerala"}
+	for s in states:
+		var named := SceneryRegions.all().filter(func(r): return s in str(r.label) or s in str(r.about)).map(func(r): return r.id)
+		if named != [states[s]]:
+			return "%s is named by %s, not only %s" % [s, named, states[s]]
+	for r in SceneryRegions.all():
+		if not states.keys().any(func(s): return s in str(r.label)):
+			return "the name '%s' says no state" % r.label
+	for c in [[-60000.0, 135000.0, "mumbai_pune"], [-58000.0, 186000.0, "gujarat"], [40000.0, -333000.0, "konkan_goa"], [40000.0, -325000.0, "mumbai_pune"], [235000.0, 248000.0, "mumbai_pune"], [380000.0, -155000.0, "karnataka"], [77000.0, -418000.0, "karnataka"]]:  # Dahanu, Daman, Mopa, north of the Terekhol, Jalgaon, Kalaburagi, Karwar
+		if SceneryRegions.at(c[0], c[1]) != c[2]:
+			return "%s, %s is in %s, not %s" % [c[0], c[1], SceneryRegions.at(c[0], c[1]), c[2]]
+	return ""
 
 
 ## The first start installs only the starter: the lessons and most challenges must be there.
@@ -116,7 +141,7 @@ func test_a_source_checkout_has_every_region_and_never_asks() -> String:
 func test_installed_means_this_versions_pack() -> String:
 	_begin(["mumbai_pune"])
 	_fx.put("kerala", {}, SceneryFixture.OTHER)
-	if SceneryStore.installed() != ["mumbai_pune"] or SceneryStore.lacking(ALL) != ["leh", "konkan_goa", "karnataka", "kerala"]:
+	if SceneryStore.installed() != ["mumbai_pune"] or SceneryStore.lacking(ALL) != ["leh", "gujarat", "konkan_goa", "karnataka", "kerala"]:
 		return "installed %s" % [SceneryStore.installed()]
 	if SceneryStore.ids() != {"mumbai_pune": SceneryFixture.ID, "kerala": SceneryFixture.OTHER}:
 		return "the updater must hear of both: %s" % SceneryStore.ids()
@@ -139,6 +164,26 @@ func test_a_pack_goes_in_beside_the_others_and_replaces_its_old_one() -> String:
 	if FileAccess.get_file_as_string(d.path_join("terrain/a.bin")) != "base" or not SceneryStore.has("kerala"):
 		return "the other region must stay, and this one count as installed"
 	return "" if not DirAccess.dir_exists_absolute(SceneryStore.root().path_join("staged/kerala")) else "the staged copy should be gone"
+
+
+## 0.5.0 cut the packs by state: Belagavi went from the pack that is now Goa to Karnataka, and Ratnagiri to Maharashtra.
+func test_a_file_that_moved_to_another_pack_stays() -> String:
+	_begin()
+	_fx.put("konkan_goa", {"terrain/goa.bin": "old", "terrain/belagavi.bin": "old", "terrain/gone.bin": "old"}, SceneryFixture.OTHER)
+	_fx.put_staged("karnataka", {"terrain/belagavi.bin": "new"})
+	_fx.put_staged("konkan_goa", {"terrain/goa.bin": "new"})
+	for r in ["karnataka", "konkan_goa"]:  # the order of adopt()
+		var why := SceneryStore.merge(r)
+		if why != "":
+			return why
+	var d := SceneryStore.data_dir()
+	if FileAccess.get_file_as_string(d.path_join("terrain/belagavi.bin")) != "new":
+		return "Karnataka's new file went with Goa's old pack"
+	if FileAccess.file_exists(d.path_join("terrain/gone.bin")):
+		return "a file no pack has must go"
+	_fx.put("konkan_goa", {"terrain/belagavi.bin": "new"}, SceneryFixture.OTHER)
+	SceneryStore.remove("konkan_goa")
+	return "" if FileAccess.file_exists(d.path_join("terrain/belagavi.bin")) else "removing a pack must leave the others' files"
 
 
 func test_an_interrupted_move_is_finished_at_the_next_start() -> String:

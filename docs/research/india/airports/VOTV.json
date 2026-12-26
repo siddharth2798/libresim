@@ -1,0 +1,348 @@
+{
+ "icao": "VOTV",
+ "iata": "TRV",
+ "name": "Thiruvananthapuram International Airport",
+ "city": "Thiruvananthapuram",
+ "state": "Kerala",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "Adani (TIAL); AAI owns",
+  "airlines_note": "Air India, Air India Express, IndiGo and Gulf and South-East Asian carriers (Wikipedia, read 2026-12-26).",
+  "note": "Indian Air Force (Southern Air Command) and Coast Guard use the field. The runway closes twice a year for temple processions that cross it."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 2 (international, Chacka side)",
+   "status": "operational",
+   "opened": 2011,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 3,
+   "plan_shape": "long curved glass front with a deep metal canopy over the kerb",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 35000,
+   "roof_form": "curved roof behind a flat, deep steel canopy",
+   "roof_colour_hex": "#b9bdc0",
+   "roof_colour": "pale grey metal",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#5d7388",
+   "facade_colour": "blue-grey curved curtain wall",
+   "facade_material": "glass on a steel grid",
+   "glass_hex": "#4f6a82",
+   "glass_share": 0.75,
+   "jet_bridges": 4,
+   "tower_attached": false,
+   "kerb_canopy": "deep steel canopy on raked white latticed columns",
+   "notable": [
+    "raked white columns along the kerb",
+    "a footbridge spans the kerb road at one end"
+   ],
+   "model": {
+    "eaves_m": 15.0,
+    "roof_top_m": 19.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "photos show a tall curved glass wall about three levels high under a deep flat canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium",
+    "storeys": "low"
+   },
+   "conflicts": [
+    "The Wikipedia page also speaks of three further jetways; the basic count of four bridges is used."
+   ]
+  },
+  {
+   "name": "Terminal 1 (domestic, Shangumugham side)",
+   "status": "old, kept",
+   "opened": 1992,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "low white blocks facing the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 9200,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": "#e6e6e2",
+   "facade_colour": "white render",
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "handles domestic flights",
+    "two remote gates besides the two bridges"
+   ],
+   "model": {
+    "eaves_m": 8.0,
+    "roof_top_m": 11.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "low white apron-side buildings in one apron photo; storeys not published"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal expansion (Project Anantha, at the international terminal)",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 92552,
+   "roof_form": "stepped, temple-inspired terraces in published renderings (not seen)",
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "foundation stone laid October 2026"
+   ],
+   "model": {
+    "eaves_m": 18.0,
+    "roof_top_m": 24.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "announced size only; design drawings not seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Reports give different sizes and dates for the expansion (44,000 m2 in 2023; 92,552 m2 in October 2026; completion 2027 to 2030)."
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": 18,
+  "look": "old tower: white office block with a glazed cab, red and white chequered band below it, many antennas",
+  "note": "A new tower of about 49 m is planned near the international terminal; no sign it is built."
+ },
+ "field": {
+  "hangars": "IAF and Coast Guard hangars and apron; flying academy",
+  "notable": "single runway; temple processions cross it twice a year",
+  "surroundings": "Dense city on three sides, the beach and sea (Shangumugham, Valiyathura) just west"
+ },
+ "look": {
+  "summary": "A very dense, green coastal city: two to four storey concrete houses in white and pastels with many red and blue metal roofs over flat slabs, old clay-tiled hipped buildings in the centre, and scattered white towers.",
+  "fits_existing": "kerala",
+  "fits_reason": "White and pastel walls, dark clay tile and red or blue sheet roofs match. Differences: more flat concrete roofs in the city, and apartment towers exist although the card has tower_share 0.",
+  "proposed_id": null,
+  "walls": [
+   {
+    "share": 0.45,
+    "hex": "#e8e6e0",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e3d3ae",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.13,
+    "hex": "#c98d78",
+    "what": "salmon, pink and terracotta"
+   },
+   {
+    "share": 0.12,
+    "hex": "#9fc0d4",
+    "what": "pale blue and green"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9c5f45",
+    "what": "exposed laterite or brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.5,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.57,
+    "cement_sheet": 0.03
+   },
+   "forms": "hipped and gabled tile; low gabled or single-slope sheet over a flat slab",
+   "colours": [
+    {
+     "hex": "#b8433a",
+     "what": "red sheet"
+    },
+    {
+     "hex": "#3f7fc0",
+     "what": "blue sheet"
+    },
+    {
+     "hex": "#9a5238",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#8d8a84",
+     "what": "bare concrete slab"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.35,
+   "upper_room": 0.0,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "compound walls, sun shades over windows, temple gate arches, coconut palms between houses; coast has packed fishing houses, painted boats and large mosques and churches"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "2-4, towers 10-20",
+   "villages": "1-2"
+  },
+  "towers": "White apartment and office towers scattered through the centre and north; none near the airport fence in the photos.",
+  "basis": "Shares are estimates from 9 photos viewed (two high aerials, one helicopter view, street, gate and coast views) and the Sahapedia and Onmanorama leads."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No city-wide height cap found; airport height clearance (NOC) applies within 20 km."
+ },
+ "landmarks": [
+  {
+   "name": "Sree Padmanabhaswamy Temple",
+   "lat": 8.48278,
+   "lon": 76.94361,
+   "height_m": 30,
+   "what": "seven-tier stone gateway tower beside a square tank",
+   "source": "https://en.wikipedia.org/wiki/Padmanabhaswamy_Temple"
+  },
+  {
+   "name": "Niyamasabha (state assembly)",
+   "lat": 8.5067,
+   "lon": 76.9487,
+   "height_m": null,
+   "what": "large square complex with a pink dome",
+   "source": "https://en.wikipedia.org/wiki/Niyamasabha_Mandiram"
+  },
+  {
+   "name": "Lulu Mall",
+   "lat": 8.51528,
+   "lon": 76.89861,
+   "height_m": null,
+   "what": "very large mall roof beside the highway at Aakkulam",
+   "source": "https://www.wikipedia.org/wiki/LuLu_Mall_Trivandrum"
+  },
+  {
+   "name": "Vizhinjam lighthouse",
+   "lat": 8.38307,
+   "lon": 76.97974,
+   "height_m": 36,
+   "what": "lighthouse on the Kovalam headland",
+   "source": "https://en.wikipedia.org/wiki/Vizhinjam_Lighthouse"
+  }
+ ],
+ "ground": {
+  "land": "built-up and coconut garden land, red laterite soil where bare; green all year",
+  "trees": "coconut palms and broad-leaved trees, very dense",
+  "water": "Arabian Sea and sandy beach to the west, lagoons and the Veli / Akkulam lake to the north-west"
+ },
+ "flying": {
+  "terrain": "Flat coast; low wooded hills inland, the Western Ghats about 40 km east (estimate).",
+  "known_for": "Runway beside the sea and temple-festival closures; heavy monsoon rain.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Thiruvananthapuram_International_Airport",
+   "title": "Thiruvananthapuram International Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower",
+    "status"
+   ]
+  },
+  {
+   "url": "https://en.channeliam.com/2026/10/16/thiruvananthapuram-airport-expansion-project-anantha/",
+   "title": "Project Anantha, October 2026",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://aviationa2z.com/index.php/2023/05/19/adani-to-construct-new-air-traffic-tower-5-star-hotel-near-thiruvananthapuram-airport/",
+   "title": "New ATC tower plan",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Cityscapes_of_Thiruvananthapuram",
+   "title": "Commons city photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Aerial_photographs_of_Thiruvananthapuram",
+   "title": "Commons aerial photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.sahapedia.org/bungalows-travancore-study-architectural-typology",
+   "title": "Bungalows of Travancore",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Trivandrum_International_Airport",
+   "title": "Commons airport photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal lengths, widths and roof heights",
+  "a current official floor area for the existing terminals",
+  "design drawings of the new terminal",
+  "photos of the streets right beside the airport fence (Valiyathura, Vallakkadavu)",
+  "a district roof-material figure"
+ ]
+}

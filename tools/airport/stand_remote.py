@@ -23,6 +23,9 @@ AXIS_TOL_DEG = 25.0
 APRON_EDGE_M = 15.0   # a lane this close to the apron polygon counts (OSM taxiways run along its edge)
 MAX_REMOTE = 30
 GA_TAXI_CLEAR_M = 15.0   # a C172 tie-down: 9 m taxiway half width plus a wing
+GA_RUNWAY_CLEAR_M = 45.0  # tie-downs of a small field whose mapped apron lies beside the runway (Agatti)
+RUNWAY_AHEAD_M = 400.0   # the same clearance holds this far beyond the runway ends (turning pads there are mapped as aprons)
+RUNWAY_PIECE_M = 150.0
 GA_LANE_CLEAR_M = 11.0   # ... 5 m taxilane half width plus a wing
 GA_OBSTACLE_CLEAR_M = 8.0
 GA_EDGE_M = 9.0          # a tie-down this far inside the apron polygon: its edge is not survey-grade and
@@ -34,6 +37,13 @@ def _long_axis(poly):
     c = list(poly.minimum_rotated_rectangle.exterior.coords)
     sides = [(math.dist(c[i], c[i + 1]), G.bearing(c[i + 1][0] - c[i][0], c[i + 1][1] - c[i][1])) for i in range(2)]
     return max(sides)[1] % 180.0
+
+
+def _longer(line, m):
+    """The two-point line, m metres longer at both ends."""
+    (ax, ay), (bx, by) = line.coords[0], line.coords[-1]
+    k = m / max(line.length, 1e-6)
+    return LineString([(ax - (bx - ax) * k, ay - (by - ay) * k), (bx + (bx - ax) * k, by + (by - ay) * k)])
 
 
 class Site:
@@ -50,6 +60,8 @@ class Site:
         self.lanes = unary_union(lanes) if lanes else None   # taxilanes: narrower, tie-downs may stand closer
         self.ways = unary_union(ways) if ways else None
         self.runways = unary_union(runs) if runs else None
+        self.paths = unary_union(  # short pieces (turning loops, joints) point elsewhere
+            [_longer(ln, RUNWAY_AHEAD_M) if ln.length >= RUNWAY_PIECE_M else ln for ln in runs]) if runs else None
         self.apron = unary_union(aprons).buffer(-1.0) if aprons else None
         self.axis = _long_axis(max(aprons, key=lambda a: a.area)) if aprons else None
         self.obstacles = obstacles
@@ -79,7 +91,7 @@ class Site:
         t = self.taken_union()
         return t is None or not bay.intersects(t)
 
-    def ga_ok(self, x, y):
+    def ga_ok(self, x, y, runway_m=RUNWAY_CLEAR_M):
         """A GA tie-down point: off the taxiways, runways, buildings and the airliner stands."""
         pt = Point(x, y)
         if self.ga_area is not None and not self.ga_area.contains(pt):
@@ -88,7 +100,8 @@ class Site:
             return False
         if self.lanes is not None and self.lanes.distance(pt) < GA_LANE_CLEAR_M:
             return False
-        if self.runways is not None and self.runways.distance(pt) < RUNWAY_CLEAR_M:
+        if self.runways is not None and (self.runways.distance(pt) < runway_m or
+                                         self.paths.distance(pt) < min(runway_m, GA_RUNWAY_CLEAR_M)):
             return False
         if self.obstacles is not None and self.obstacles.distance(pt) < GA_OBSTACLE_CLEAR_M:
             return False

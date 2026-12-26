@@ -1,0 +1,279 @@
+{
+ "icao": "VIGR",
+ "iata": "GWL",
+ "name": "Rajmata Vijaya Raje Scindia Airport (Gwalior)",
+ "city": "Gwalior",
+ "state": "Madhya Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI; air base of the Indian Air Force at Maharajpur",
+  "airlines_note": "Air India Express (Bengaluru), Akasa Air (Ahmedabad, Delhi), IndiGo (Delhi, Mumbai) (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "New terminal",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "rectangular glass box under one wide flat roof",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 20000,
+   "roof_form": "flat slab roof with deep overhang all round",
+   "roof_colour_hex": "#b4573a",
+   "roof_colour": "terracotta orange fascia",
+   "roof_material": null,
+   "facade_colour_hex": "#2e4155",
+   "facade_colour": "dark blue glass between sandstone-coloured piers",
+   "facade_material": "glass with stone-coloured end walls",
+   "glass_hex": "#2c4258",
+   "glass_share": 0.65,
+   "jet_bridges": null,
+   "tower_attached": null,
+   "kerb_canopy": "separate white canopies and solar-panel car shelters in front",
+   "notable": [
+    "Opened 10 March 2024",
+    "Large flat terracotta-edged roof",
+    "Statue in the forecourt"
+   ],
+   "model": {
+    "eaves_m": 14.0,
+    "roof_top_m": 16.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from one kerbside photo: tall double-height glass under a deep roof"
+   },
+   "confidence": {
+    "floor_area_m2": "high"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Old terminal",
+   "status": "old, kept",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 3500,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "About 3,500 m2; present use not found"
+   ],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 7.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from the floor area"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air base tower not researched."
+ },
+ "field": {
+  "hangars": "Air force side not researched",
+  "notable": "Fighter base at Maharajpur (Mirage 2000 association from the 1980s); apron for 13 aircraft on the civil side",
+  "surroundings": "Flat farmland and the air base, about 10 km north-east of the city."
+ },
+ "look": {
+  "summary": "Very dense low flat-roofed houses of red brick and plaster in white, pale blue and buff, one to three storeys, with many trees; buff sandstone for old buildings, and the fort on its long rock above the city.",
+  "fits_existing": null,
+  "fits_reason": "The pune look is cream flats with some stilted blocks. Here the mix is bare red brick, whitewash and pale blue with stone-slab flat roofs and sandstone, almost no pitched roofs.",
+  "proposed_id": "chambal",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#e4e2dc",
+    "what": "whitewash and white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#99503e",
+    "what": "exposed red brick"
+   },
+   {
+    "share": 0.17,
+    "hex": "#cdb08a",
+    "what": "buff sandstone and cream"
+   },
+   {
+    "share": 0.15,
+    "hex": "#a9c0d4",
+    "what": "pale blue wash"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d59c8c",
+    "what": "pink and ochre paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.92,
+   "pitched": {
+    "tile": 0.55,
+    "metal": 0.35,
+    "cement_sheet": 0.1
+   },
+   "forms": "single slope",
+   "colours": [
+    {
+     "hex": "#a79f93",
+     "what": "flat concrete and stone slab"
+    },
+    {
+     "hex": "#8b5445",
+     "what": "red brick and sandstone terrace"
+    },
+    {
+     "hex": "#3f6fae",
+     "what": "blue tarpaulin or sheet, scattered"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.2,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "small",
+   "other": "parapets, roof rooms, jharokhas and chajjas on older fronts, painted balconies in the old bazaars"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "No residential towers seen in the fort views.",
+  "basis": "Shares are estimates from 3 views over the city from the fort plus 1 terminal photo, and the Census 2011 district table (58% tile or stone roof, which includes flat stone slabs; 28% brick or concrete flat)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No single published maximum found: the state rules tie building height to road width and zone."
+ },
+ "landmarks": [
+  {
+   "name": "Gwalior Fort",
+   "lat": 26.2236,
+   "lon": 78.1665,
+   "height_m": null,
+   "what": "long steep-sided rock carrying walls, towers and palaces above the city",
+   "source": "https://www.openstreetmap.org/way/171185148"
+  },
+  {
+   "name": "Jai Vilas Palace",
+   "lat": 26.2047,
+   "lon": 78.1686,
+   "height_m": null,
+   "what": "large white palace in gardens",
+   "source": "https://en.wikipedia.org/wiki/Jai_Vilas_Palace"
+  },
+  {
+   "name": "Captain Roop Singh Stadium",
+   "lat": 26.2106,
+   "lon": 78.1836,
+   "height_m": null,
+   "what": "stadium in the centre",
+   "source": "https://www.openstreetmap.org/way/665616188"
+  }
+ ],
+ "ground": {
+  "land": "Flat dry plain with rocky hills; green in the monsoon, dusty brown in summer",
+  "trees": "scattered through the city and along roads",
+  "water": "seasonal streams; no large lake near the field checked"
+ },
+ "flying": {
+  "terrain": "Plain with flat-topped rocky hills including the fort rock; heights not checked.",
+  "known_for": "Dense winter fog; military fighter traffic.",
+  "restrictions": "Military airfield: civil flights use an enclave."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Gwalior_Airport",
+   "title": "Wikipedia: Gwalior Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gwalior_Airport_New_Terminal.jpg",
+   "title": "Wikimedia Commons photo: Gwalior Airport New Terminal.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/MADHYAPRADESH_2018_5.pdf",
+   "title": "BMTPC Vulnerability Atlas: Gwalior district houses by wall and roof material (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gwalior_city_viewed_from_Gwalior_Fort_2011-08-14_02.jpg",
+   "title": "Wikimedia Commons photo: Gwalior city viewed from Gwalior Fort 2011-08-14 02.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Gwalior_city_viewed_from_Gwalior_Fort_2011-08-14_07.jpg",
+   "title": "Wikimedia Commons photo: Gwalior city viewed from Gwalior Fort 2011-08-14 07.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.sahapedia.org/invisible-architectures",
+   "title": "Sahapedia: Gwalior's old merchant houses (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "Jet bridge count at the new terminal",
+  "Tower height and look",
+  "Air force side buildings and shelters",
+  "Terminal dimensions",
+  "Landmark heights"
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "icao": "VEKA",
+ "name": "Kanpur Airport (Chakeri)",
+ "iata": "KNU",
+ "city": "Kanpur",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI",
+  "airlines_note": "IndiGo only (Bengaluru, Delhi, Hyderabad, Mumbai) per Wikipedia on 2026-12-26",
+  "note": "New civil terminal inaugurated 26 May 2023, in use from 7 June 2023. Chakeri is an Air Force station with repair depots and HAL's transport aircraft division."
+ },
+ "terminals": [
+  {
+   "name": "New civil enclave terminal",
+   "status": "operational",
+   "opened": 2023,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "long rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 6243,
+   "roof_form": "flat slab with a wide cantilevered fascia",
+   "roof_colour_hex": "#b4b6b4",
+   "roof_colour": "light grey",
+   "roof_material": null,
+   "facade_colour_hex": "#dccfae",
+   "facade_colour": "cream stone arches",
+   "facade_material": "arcade with temple-inspired lattice",
+   "glass_hex": null,
+   "glass_share": 0.4,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "roof slab overhangs the arcade",
+   "notable": [
+    "facade after Bhitargaon and JK temples",
+    "garden forecourt"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 1 front photo: one tall arcaded level under a deep roof slab"
+   },
+   "confidence": {
+    "floor_area_m2": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no height or clear photo found"
+ },
+ "field": {
+  "hangars": "Air Force repair depot and HAL hangars",
+  "notable": "An-32 overhaul depot, Dornier 228 production; civil side near the eastern runway threshold off NH-19",
+  "surroundings": "south-east edge of Kanpur: cantonment and Air Force land, highway, suburbs and farmland"
+ },
+ "look": {
+  "summary": "A dense industrial Gangetic city: two to four storey flat-roofed frame and brick houses in cream, white and yellowed plaster with much bare brick and grey cement, shop blocks covered in signboards on main roads, many trees, a few towers in the distance.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.38,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.22,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.92,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.35,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-6",
+   "villages": "1-2"
+  },
+  "towers": "few: isolated apartment towers in the west and along main roads",
+  "basis": "shares are estimates from 3 Commons street and rooftop photos of Kanpur and the plain-wide pattern"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply)."
+ },
+ "landmarks": [
+  {
+   "name": "JK Temple",
+   "lat": 26.473,
+   "lon": 80.307,
+   "height_m": null,
+   "what": "white temple with several tall shikharas in gardens",
+   "source": "https://en.wikipedia.org/wiki/JK_Temple"
+  },
+  {
+   "name": "Green Park Stadium",
+   "lat": 26.4819,
+   "lon": 80.3478,
+   "height_m": null,
+   "what": "large cricket ground with floodlights on the Ganga bank",
+   "source": "https://en.wikipedia.org/wiki/Green_Park_Stadium"
+  },
+  {
+   "name": "Ganga Barrage",
+   "lat": 26.5101,
+   "lon": 80.3187,
+   "height_m": null,
+   "what": "long gated barrage and road across the Ganga",
+   "source": "https://www.openstreetmap.org/way/313316069"
+  },
+  {
+   "name": "Kanpur Central station",
+   "lat": 26.4539,
+   "lon": 80.3512,
+   "height_m": null,
+   "what": "large railway station with long platform roofs and yards",
+   "source": "https://www.openstreetmap.org/node/2669094331"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial farmland and built-up land",
+  "trees": "many shade trees in cantonment and colonies",
+  "water": "the Ganga to the north-east with wide sandbanks; Ganga canal through the city"
+ },
+ "flying": {
+  "terrain": "flat plain",
+  "known_for": "winter fog",
+  "restrictions": "shared Air Force field"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kanpur_Airport",
+   "title": "Kanpur Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://pib.gov.in/PressReleasePage.aspx?PRID=1927609",
+   "title": "PIB: new civil enclave at Kanpur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kanpur_Airport_new_terminal_building.webp",
+   "title": "Kanpur Airport new terminal building.webp",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Arya_Nagar_Chauraha_-_Kanpur_20240329_165234.jpg",
+   "title": "Arya Nagar Chauraha - Kanpur 20240329 165234.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Arya_Nagar_Chauraha_-_Kanpur_20240329_180445.jpg",
+   "title": "Arya Nagar Chauraha - Kanpur 20240329 180445.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kanpur_City.jpg",
+   "title": "Kanpur City.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://skymetweather.com/content/weather-news-and-analysis/uttar-pradesh-fog-alert-zero-visibility-train-delays-and-cold-day-conditions",
+   "title": "UP fog alert",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower",
+  "terminal storeys, length and height",
+  "published description of Kanpur's house types"
+ ]
+}

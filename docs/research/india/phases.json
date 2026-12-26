@@ -1,0 +1,23 @@
+{
+ "_doc": "The airports with scheduled flights in India that the sim does not have yet (OurAirports, October 2026), in the order they are built. One research file per airport: airports/<ICAO>.json. frame: the map projection the phase needs (west = today's, 73.4 E; central = 82 E; east = 92 E). batch: who researches them together (neighbours share their building look). Rendered to phase-<n>.md by tools/india_research.py.",
+ "phases": [
+  {"n": 1, "id": "west_coast", "title": "West coast", "frame": "west", "about": "Gujarat from Surat to Bhuj, Diu, Thiruvananthapuram and Agatti: with today's map, the whole west coast.",
+   "batches": [["VASU", "VABV", "VABO", "VAAH", "VADU"], ["VAHS", "VAJM", "VAPR", "VAKS", "VAKE", "VABJ"], ["VOTV", "VOAT", "VOTK", "VOMD", "VOCB", "VOMY"]]},
+  {"n": 2, "id": "south", "title": "South inland", "frame": "west", "about": "Bengaluru, Hyderabad, Coimbatore, Madurai and the Deccan.",
+   "batches": [["VOBL", "VOHB", "VOGB", "VOKU", "VOHS", "VOCP"]]},
+  {"n": 3, "id": "maharashtra_mp", "title": "Maharashtra and Madhya Pradesh", "frame": "west", "about": "Nashik, Shirdi, Aurangabad, Indore, Bhopal, Gwalior.",
+   "batches": [["VAOZ", "VASD", "VAAU", "VAJL", "XBMT", "VALT"], ["VAAM", "VOND", "VAID", "VABP", "VIGR", "VANP", "VAGD"]]},
+  {"n": 4, "id": "delhi_rajasthan", "title": "Delhi and Rajasthan", "frame": "west", "about": "Delhi, Noida, Agra, Jaipur, Jodhpur, Jaisalmer, Udaipur.",
+   "batches": [["VIDP", "VIND", "VIDX", "VIAG", "VIHR"], ["VIJP", "VIJO", "VIJR", "VAUD", "VIKG"]]},
+  {"n": 5, "id": "punjab_himalaya", "title": "Punjab and the Himalaya", "frame": "west", "about": "Chandigarh, Amritsar, Srinagar, Jammu, Kullu, Kangra, Dehradun.",
+   "batches": [["VICG", "VIAR", "VIAX", "VIHX", "VIPK"], ["VISR", "VIJU", "VIBR", "VIGG", "VIDN"]]},
+  {"n": 6, "id": "east_coast", "title": "South-east coast", "frame": "central", "about": "Chennai to Visakhapatnam and Bhubaneswar.",
+   "batches": [["VOMM", "VOPC", "VOTR", "VOTP", "VOBZ", "VORY", "VOVI"]]},
+  {"n": 7, "id": "central_north", "title": "Central and north plains", "frame": "central", "about": "Uttar Pradesh, Bihar, Jharkhand, Chhattisgarh, Odisha.",
+   "batches": [["VILK", "VEKA", "VEAY", "VEAB", "VEBN", "VEGK", "VISV"], ["VIBY", "VIMB", "VIPT", "VEKO", "VAJB", "VA1G"], ["VEPT", "VEGY", "VEDH", "VEDO", "VERC", "VEDG"], ["VEBS", "VEJH", "VEUK", "VERP", "VEBU", "VEJR", "XAHA"]]},
+  {"n": 8, "id": "east", "title": "East and north-east", "frame": "east", "about": "Kolkata, Assam, the hill states and Port Blair.",
+   "batches": [["VECC", "VEBD", "VEGT", "VEBI", "XBJK", "VEAT", "VOPB", "VETZ"], ["VEIM", "VELP", "VEMR", "VEHO", "VEJT", "VEKU", "VELR", "VEMN"]]}
+ ],
+ "no_icao": {"XBMT": "Baramati (OurAirports IN-0024)", "XAHA": "Maa Mahamaya, Ambikapur (IN-0393)", "XBJK": "Baljek, Tura (IN-0015)"},
+ "phase_of": {"_doc": "Researched with neighbours in another batch, built in this phase.", "VOTK": 2, "VOMD": 2, "VOCB": 2, "VOMY": 2, "VOCP": 6, "VANP": 7, "VAGD": 7, "VEDG": 8, "VOTR": 6}
+}

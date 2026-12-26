@@ -1,0 +1,331 @@
+{
+ "icao": "VEBS",
+ "iata": "BBI",
+ "name": "Biju Patnaik International Airport",
+ "city": "Bhubaneswar",
+ "state": "Odisha",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, Akasa Air, IndiGo, IndiaOne Air and Star Air listed on Wikipedia, read 2026-12-26",
+  "note": "Indian Coast Guard air enclave with a Dornier squadron since 2014."
+ },
+ "terminals": [
+  {
+   "name": "Terminal 1",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long hall with airside bridges",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 18240,
+   "roof_form": "shallow curved metal roof over the kerb canopy",
+   "roof_colour_hex": "#8c8f93",
+   "roof_colour": "metal grey",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#dfe0de",
+   "facade_colour": "white panels and glass",
+   "facade_material": "glass with cladding",
+   "glass_hex": "#7f9bb0",
+   "glass_share": 0.5,
+   "jet_bridges": 4,
+   "tower_attached": null,
+   "kerb_canopy": "high metal canopy on curved white ladder-like steel ribs",
+   "notable": [
+    "curved white steel ribs at the kerb",
+    "Odisha art and sand sculpture inside"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 14.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "estimate: two storeys with a tall kerb canopy seen in photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "Terminal 2",
+   "status": "old, kept",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 6264,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "1960s domestic building refurbished for international flights in 2013"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 9.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: small older terminal, not seen clearly in photos"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "One search result gave 2013 as its opening; Wikipedia says it dates from the mid-1960s and was refurbished then."
+   ]
+  },
+  {
+   "name": "Link building between T1 and T2",
+   "status": "operational",
+   "opened": 2024,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 3360,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 0,
+   "tower_attached": null,
+   "kerb_canopy": null,
+   "notable": [
+    "joins international passengers to the Terminal 1 bridges"
+   ],
+   "model": {
+    "eaves_m": 8.0,
+    "roof_top_m": 10.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "no photo or figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "Coast Guard air enclave; business aircraft parking seen on the apron; a third terminal of about 65,000 m2 is approved on paper beside Terminal 1, not reported under construction",
+  "surroundings": "city on all sides, dense housing and trees"
+ },
+ "look": {
+  "summary": "A planned state capital grown into a dense low and mid-rise city: painted rendered concrete frames of two to four storeys with flat roofs, parapets, balconies, sunshade bands and roof water tanks, among heavy tree cover and coconut palms. Newer apartment blocks and some towers stand on the north and west side; temple towers and red-brown stone mark the old town.",
+  "fits_existing": null,
+  "fits_reason": "The pune look is nearest (flat concrete roofs, few pitched ones) but its cream and brick set lacks the pink, green, peach and white paint and the coconut-palm, balcony-band streets of the coastal Odisha plain.",
+  "proposed_id": "utkal",
+  "walls": [
+   {
+    "share": 0.35,
+    "hex": "#e6dcc0",
+    "what": "cream or pale yellow painted render"
+   },
+   {
+    "share": 0.25,
+    "hex": "#ebe9e2",
+    "what": "white or off-white render"
+   },
+   {
+    "share": 0.18,
+    "hex": "#dcae98",
+    "what": "pink, peach or salmon paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#9cbf9a",
+    "what": "pale green or blue paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a29d91",
+    "what": "bare or weathered grey cement"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.9,
+   "pitched": {
+    "tile": 0.5,
+    "metal": 0.4,
+    "cement_sheet": 0.1
+   },
+   "forms": "mostly flat slabs with parapet; small hipped tile caps and sheet sheds",
+   "colours": [
+    {
+     "hex": "#6f6c68",
+     "what": "weathered concrete slab"
+    },
+    {
+     "hex": "#b8603f",
+     "what": "red-orange tile or painted cap"
+    },
+    {
+     "hex": "#8fa9bd",
+     "what": "blue-grey sheet on sheds and stations"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": true,
+   "parapet_line": "coloured slab and sunshade edges",
+   "window": "normal",
+   "other": "balconies, chajjas, black or cream roof water tanks, compound walls"
+  },
+  "storeys": {
+   "old_town": "1-3",
+   "new_housing": "4-5, with some blocks of 10 or more",
+   "villages": "1-2"
+  },
+  "towers": "a few residential towers, mostly on the northern and western growth edges; a 27-floor one was announced in 2017, completion not confirmed",
+  "basis": "shares are estimates from 4 photos (two aerial, one rooftop, one apartment site) and 3 web searches; no survey"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "A news opinion piece says Bhubaneswar has no general cap on high-rise height. Special heritage zone and airport height clearance rules apply locally; no single figure taken."
+ },
+ "landmarks": [
+  {
+   "name": "Lingaraj Temple",
+   "lat": 20.23833,
+   "lon": 85.83361,
+   "height_m": 55,
+   "what": "tall curved brown stone temple tower by the Bindusagar tank",
+   "source": "https://en.wikipedia.org/wiki/Lingaraja_Temple"
+  },
+  {
+   "name": "Dhauli",
+   "lat": 20.19237,
+   "lon": 85.83949,
+   "height_m": null,
+   "what": "hill with a white peace pagoda above the Daya river plain",
+   "source": "https://en.wikipedia.org/wiki/Dhauli"
+  },
+  {
+   "name": "Kalinga Stadium",
+   "lat": 20.28806,
+   "lon": 85.82381,
+   "height_m": null,
+   "what": "large sports complex with stadium ovals",
+   "source": "https://en.wikipedia.org/wiki/Kalinga_Stadium"
+  },
+  {
+   "name": "Udayagiri and Khandagiri hills",
+   "lat": 20.26283,
+   "lon": 85.78603,
+   "height_m": null,
+   "what": "two small wooded hills with caves on the western edge",
+   "source": "https://en.wikipedia.org/wiki/Udayagiri_and_Khandagiri_Caves"
+  },
+  {
+   "name": "Bhubaneswar railway station",
+   "lat": 20.2656,
+   "lon": 85.8431,
+   "height_m": null,
+   "what": "long rail yard with blue platform roofs next to Master Canteen square",
+   "source": "https://en.wikipedia.org/wiki/Bhubaneswar_railway_station"
+  }
+ ],
+ "ground": {
+  "land": "flat coastal-plain edge with reddish lateritic ground, green after the monsoon, rice fields outside the city",
+  "trees": "dense broadleaf street and garden trees, coconut palms",
+  "water": "Kuakhai and Daya rivers to the east and south; temple tanks"
+ },
+ "flying": {
+  "terrain": "flat, low hills to the west",
+  "known_for": "winter morning fog with diversions (1 January 2026), bird strikes, cyclones (terminal area damaged by Fani in 2019)",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Biju_Patnaik_International_Airport",
+   "title": "Biju Patnaik International Airport, Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Biju_Patnaik_International_Airport",
+   "title": "Commons photos of the airport (3 viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Bhubaneswar",
+   "title": "Commons photos of the city (4 viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://odishabytes.com/art-of-destroying-bhubaneswar-theres-no-individual-effort-or-a-community-glue/",
+   "title": "Opinion on Bhubaneswar's high-rises (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://theprint.in/india/flight-service-affected-at-bhubaneswar-airport-due-to-dense-fog/2816446",
+   "title": "Fog disrupts Bhubaneswar flights (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal roof heights and footprint",
+  "control tower height and look",
+  "hangars",
+  "Terminal 2 storeys and appearance",
+  "published general building height limit"
+ ]
+}

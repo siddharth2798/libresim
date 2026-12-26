@@ -1,0 +1,260 @@
+{
+ "icao": "VEDG",
+ "iata": "RDP",
+ "name": "Kazi Nazrul Islam Airport",
+ "city": "Durgapur (Andal)",
+ "state": "West Bengal",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "Bengal Aerotropolis Projects Ltd (private greenfield airport); Wikipedia lists AAI as operator",
+  "airlines_note": "IndiGo only as of October 2026: Delhi, Mumbai, Bengaluru, Hyderabad, Chennai",
+  "note": "Inaugurated 2013, scheduled flights from May 2015."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2015,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "rectangular glass box",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5750,
+   "roof_form": "large flat cantilevered steel roof with a slotted edge on thin paired columns",
+   "roof_colour_hex": "#a9adb0",
+   "roof_colour": "silver grey",
+   "roof_material": "standing-seam galvalume on steel",
+   "facade_colour_hex": "#3f6f6a",
+   "facade_colour": "blue-green glass",
+   "facade_material": "full-height structural glazing, aluminium-clad columns",
+   "glass_hex": "#3f6f6a",
+   "glass_share": 0.85,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "the roof overhang covers the whole kerb",
+   "notable": [
+    "single tall storey",
+    "36 columns"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: 2 front photos; glass about five times a person's height plus roof depth"
+   },
+   "confidence": {
+    "floor_area_m2": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "separate tower with a glazed cab, seen only in the distance",
+  "note": "it has a lift; no height found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "four parking bays and a helipad; 2,800 m runway",
+  "surroundings": "flat fields and scrub, colliery villages of the Andal area, NH-19; Durgapur city about 15 km south-east"
+ },
+ "look": {
+  "summary": "Planned steel-town quarters of two-to-four-storey cream and grey blocks among avenues of trees, newer glass commercial buildings and apartment towers in City Centre, and busy lanes of painted houses with compound walls. Villages have red, pink and white rendered houses under pitched cement-sheet, tin and tile roofs.",
+  "fits_existing": null,
+  "fits_reason": "No existing look has Bengal's mix of painted flat-roofed town houses and sheet-roofed red village houses; pune lacks the sheet roofs and colours, the coastal looks are far too pitched and tiled.",
+  "proposed_id": "bengal",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#dedbd0",
+    "what": "white and off-white paint, often mildew-streaked"
+   },
+   {
+    "share": 0.25,
+    "hex": "#d9a86c",
+    "what": "peach and ochre paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#b05a4c",
+    "what": "brick red and pink paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9e9b93",
+    "what": "weathered grey cement"
+   },
+   {
+    "share": 0.1,
+    "hex": "#8fb7c4",
+    "what": "pale blue and green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.68,
+   "pitched": {
+    "tile": 0.25,
+    "metal": 0.3,
+    "cement_sheet": 0.45
+   },
+   "forms": "gabled and single slope",
+   "colours": [
+    {
+     "hex": "#a7a398",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#b9b7b0",
+     "what": "cement or tin sheet"
+    },
+    {
+     "hex": "#94503a",
+     "what": "clay tile"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": "short parapet, dark drip line",
+   "window": "normal",
+   "other": "chajjas, painted compound walls and gates, open drains, roadside sheet-roofed shops"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-4 (towers 10-14 at City Centre)",
+   "villages": "1-2"
+  },
+  "towers": "a few apartment towers near City Centre and Bamunara",
+  "basis": "shares are estimates from 9 Commons photos of Durgapur (city centre aerial and skyline, lane, roadside shops, village from above) and planning summaries of the steel township"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no rule found for Andal or Durgapur"
+ },
+ "landmarks": [
+  {
+   "name": "Durgapur Steel Plant",
+   "lat": 23.5348,
+   "lon": 87.2581,
+   "height_m": null,
+   "what": "very large works with chimneys, sheds and steam",
+   "source": "https://www.openstreetmap.org/way/64690594"
+  },
+  {
+   "name": "Durgapur Barrage",
+   "lat": 23.4762,
+   "lon": 87.3029,
+   "height_m": null,
+   "what": "long barrage and wide reservoir on the Damodar",
+   "source": "https://www.openstreetmap.org/way/118653425"
+  },
+  {
+   "name": "Mejia Thermal Power Station",
+   "lat": 23.4605,
+   "lon": 87.1355,
+   "height_m": null,
+   "what": "tall chimneys and cooling towers across the Damodar",
+   "source": "https://www.openstreetmap.org/way/118746349"
+  },
+  {
+   "name": "Andal Junction",
+   "lat": 23.5791,
+   "lon": 87.1815,
+   "height_m": null,
+   "what": "wide railway yard",
+   "source": "https://www.openstreetmap.org/node/7575839240"
+  }
+ ],
+ "ground": {
+  "land": "flat red laterite soil, paddy, scrub and patches of disturbed coalfield ground",
+  "trees": "dense roadside and township trees, palms, sal woodland remnants",
+  "water": "Damodar river to the south, ponds in villages"
+ },
+ "flying": {
+  "terrain": "flat, gently undulating, about 90 m AMSL",
+  "known_for": "quiet single-airline field with industrial haze and chimneys to the south",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kazi_Nazrul_Islam_Airport",
+   "title": "Kazi Nazrul Islam Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.constructionworld.in/articles/special-report/Airborne-/13669",
+   "title": "Construction World: Airborne",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "tower"
+   ]
+  },
+  {
+   "url": "https://www.uniindia.com/east-india/transport-delhi-andal-indigo/226636",
+   "title": "UNI: IndiGo adds Delhi flight from Andal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.scribd.com/document/716596150/Group-2-Transportation-and-Land-Use",
+   "title": "IIEST Shibpur planning report on Durgapur",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kazi_Nazrul_Islam_Airport_on_November_2020.jpg",
+   "title": "Terminal front",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Durgapur_City_Centre_aerial_view.jpg",
+   "title": "City Centre from above",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:A_view_from_Parabartak_flats_6th_floor_-_Bamunara_-_panoramio.jpg",
+   "title": "Village near Durgapur from above",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal dimensions",
+  "jet bridges (none reported)",
+  "control tower height",
+  "hangars",
+  "height rule",
+  "fog and bird reports",
+  "no photos of villages right beside the airfield"
+ ]
+}

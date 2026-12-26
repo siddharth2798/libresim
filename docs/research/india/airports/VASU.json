@@ -1,0 +1,65 @@
+{
+ "icao": "VASU", "iata": "STV", "name": "Surat International Airport", "city": "Surat", "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {"scheduled": true, "military": "none", "operator": "AAI",
+   "airlines_note": "IndiGo, Air India Express (incl. Dubai, Sharjah) and Star Air, per Wikipedia as read 2026-12-26.",
+   "note": "Declared international and new integrated terminal opened December 2023."},
+ "terminals": [
+  {"name": "Integrated Terminal Building (old 2009 terminal expanded on both sides)", "status": "operational", "opened": 2009, "expanded": 2023,
+   "roof_top_m": null, "eaves_m": null, "storeys": 2, "plan_shape": "long bar parallel to the apron: a curved-roof middle (2009) with wings added both sides", "length_m": null, "width_m": null,
+   "footprint_m2": null, "floor_area_m2": 25520, "roof_form": "Low flat roof with a deep carved cornice on the city side; the airside keeps a shallow curved dark roof",
+   "roof_colour_hex": "#4a4540", "roof_colour": "dark grey-brown", "roof_material": "double insulated roofing system",
+   "facade_colour_hex": "#6b5a47", "facade_colour": "dark brown", "facade_material": "columns and screens in the style of the carved wooden houses of Rander, with glass and steel",
+   "glass_hex": "#33414f", "glass_share": 0.5, "jet_bridges": 5, "tower_attached": false,
+   "kerb_canopy": "separate white tensile-fabric canopy along the forecourt",
+   "notable": ["GRIHA rated", "airport name in Gujarati, Hindi and English letters on the roof edge", "tall slender brown columns along the whole city front"],
+   "model": {"eaves_m": 13.0, "roof_top_m": 15.0, "roof": "flat", "recipe": "generic", "basis": "estimate: two tall levels judged from one city-side photo and one long airside photo"},
+   "confidence": {"floor_area_m2": "high", "jet_bridges": "high", "storeys": "low", "glass_share": "low"},
+   "conflicts": ["Sources give 3.5 million and 5.5 million passengers a year."]}
+ ],
+ "tower": {"height_m": null, "look": "Slender white shaft with darker bands and a wider many-sided glazed cab with a flat cap", "note": "Stands beside the terminal on the apron side (from a long-lens photo)."},
+ "field": {"hangars": "Not found.", "notable": "Single runway 04/22, 2905 m. Apron beside the terminal. A cargo terminal opened in 2020.",
+   "surroundings": "Magdalla on the south-western edge of Surat: scrub and fields round the runway, the Dumas road, the Tapi estuary and Hazira industry to the north-west, and the Vesu residential towers to the east and north-east."},
+ "look": {
+  "summary": "A dense plains city of flat-roofed reinforced-concrete buildings: the old core is packed 3 to 5 storey blocks in cream and grey plaster, much weathered, while the newer west and south-west (Vesu, Althan, Piplod, Pal, Adajan) has white and cream bungalows, 5-storey society blocks and large clusters of 12 to 14 storey towers in beige, cream and white with darker vertical bands. Village edges add exposed brick and sheet-roofed sheds.",
+  "fits_existing": null,
+  "fits_reason": "The nearest, pune, has the flat roofs and cream walls, but its brick and few tiled pitched roofs and 10% towers do not give Surat's grey-cream old core, white bungalows and dense tower belts.",
+  "proposed_id": "gujarat",
+  "walls": [
+   {"share": 0.35, "hex": "#e6e0d2", "what": "white and off-white paint over cement plaster"},
+   {"share": 0.25, "hex": "#d3bd95", "what": "cream and beige paint, common on towers and society blocks"},
+   {"share": 0.2, "hex": "#96928a", "what": "weathered and unpainted grey plaster, black monsoon staining"},
+   {"share": 0.1, "hex": "#d4ab97", "what": "faded pink and peach paint"},
+   {"share": 0.1, "hex": "#9a6650", "what": "exposed brick and maroon trim bands"}],
+  "roofs": {"flat_share": 0.93, "pitched": {"tile": 0.3, "metal": 0.45, "cement_sheet": 0.25}, "forms": "flat with parapet, water tanks and stair cabins; sheet lean-tos on sheds; a few gabled tile roofs on old houses",
+   "colours": [{"hex": "#a7a39a", "what": "grey concrete terrace"}, {"hex": "#e0ddd4", "what": "whitewashed terrace"}, {"hex": "#8d9396", "what": "galvanised or cement sheet"}, {"hex": "#9a5139", "what": "old Mangalore tile"}]},
+  "features": {"verandah": 0.1, "upper_room": 0.2, "stilts": true, "parapet_line": "solid parapet, about 1 m, often white", "window": "normal",
+   "other": "projecting balconies and concrete sun shades; stair cabins and water tanks on roofs; compound walls round bungalows; flyovers and river bridges"},
+  "storeys": {"old_town": "3-5", "new_housing": "5 in societies, 12-14 in tower clusters", "villages": "1-3"},
+  "towers": "Yes, many. Residential tower clusters in Vesu, Althan and Bharthana, Piplod and the Dumas road east and north-east of the airport; also Pal and Adajan across the Tapi and Varachha in the north-east. Mostly 12 to 14 storeys; a 40-storey tower at Pal was approved in August 2026.",
+  "basis": "Shares are estimates from 10 photos of Surat (aerial, rooftop, street and tower views) and 4 articles."
+ },
+ "height_limit": {"m": 70, "class": "all", "source": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+   "note": "Gujarat CGDCR 2017, table 6.23: in category D1 (includes Surat) height goes by road width, 70 m on roads of 36 m and more, lower on narrower ones; old walled city and village cores at most 25 m. A 2021 amendment lets specially approved tall buildings exceed 100 m, so 70 m is not absolute. Airport obstacle limits also apply near the field."},
+ "landmarks": [
+  {"name": "Surat Diamond Bourse", "lat": 21.1100, "lon": 72.7951, "height_m": null, "what": "very large comb of nine linked stone-coloured office blocks about 5 km east of the field", "source": "https://www.openstreetmap.org/way/1238631789"},
+  {"name": "Hazira port and industrial coast", "lat": 21.0808, "lon": 72.6355, "height_m": null, "what": "cranes, tanks and plants on the coast to the south-west of the estuary", "source": "https://www.openstreetmap.org/way/1328092584"},
+  {"name": "KRIBHCO Hazira", "lat": 21.1663, "lon": 72.7051, "height_m": null, "what": "large fertiliser and power works with stacks north-west of the field", "source": "https://www.openstreetmap.org/way/1145455077"},
+  {"name": "Surat Castle", "lat": 21.1963, "lon": 72.8177, "height_m": null, "what": "square fort on the Tapi bank in the old city", "source": "https://www.openstreetmap.org/way/553850674"},
+  {"name": "Surat Municipal Corporation, Muglisara", "lat": 21.2002, "lon": 72.8212, "height_m": null, "what": "old white-and-cream civic building with a clock tower in the dense core", "source": "https://www.openstreetmap.org/way/257390066"}
+ ],
+ "ground": {"land": "flat coastal plain: fields, scrub and open building plots, grey-brown soil; green in and after the monsoon, dusty tan by spring",
+   "trees": "scattered broadleaf trees, palms in gardens, thorny scrub on open land", "water": "the wide, muddy Tapi river winding through the city to its estuary; Arabian Sea coast at Dumas and Hazira"},
+ "flying": {"terrain": "flat, a few metres above sea level", "known_for": "tall buildings off the Vesu (north-eastern) end that have cut the usable runway, haze, and animal and bird hazard (a 737 struck a buffalo on the runway in 2014)",
+   "restrictions": "AAI listed 28 buildings breaking obstacle limitation surfaces (2025); cases are before the Gujarat High Court. Take declared distances from the eAIP."},
+ "sources": [
+  {"url": "https://deshgujarat.com/2023/12/16/pm-modi-to-inaugurate-surat-international-airports-new-integrated-terminal-building/", "title": "Surat airport's new integrated terminal building", "accessed": "2026-12-26", "used_for": ["terminals"]},
+  {"url": "https://en.wikipedia.org/wiki/Surat_International_Airport", "title": "Surat Airport (Wikipedia)", "accessed": "2026-12-26", "used_for": ["terminals", "status", "flying"]},
+  {"url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Surat", "title": "Commons photos of Surat buildings and aerial views", "accessed": "2026-12-26", "used_for": ["look", "ground"]},
+  {"url": "https://umcasia.org/wp-content/uploads/03_0146.-GIS-based-mapping-of-living-heritage_Rander-2009_UMC.pdf", "title": "Mapping of living heritage, Rander", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://deshgujarat.com/2026/08/26/surat-set-for-tallest-building-as-40-storey-tower-gets-govt-approval/", "title": "40-storey tower approved in Surat", "accessed": "2026-12-26", "used_for": ["look"]},
+  {"url": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf", "title": "Gujarat CGDCR 2017, planning regulations", "accessed": "2026-12-26", "used_for": ["height_limit"]},
+  {"url": "https://www.tribuneindia.com/news/india/28-high-rise-structures-near-surat-airport-breach-aviation-safety-norms-centre", "title": "28 high-rise structures near Surat airport breach safety norms", "accessed": "2026-12-26", "used_for": ["flying"]}
+ ],
+ "gaps": ["Terminal dimensions, roof height and published storey count.", "Control tower height.", "Hangars.", "Coordinates for the cable-stayed bridge and Dumas beach.", "Whether the runway is still displaced today (check the eAIP)."]
+}

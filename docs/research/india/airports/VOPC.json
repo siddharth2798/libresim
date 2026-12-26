@@ -1,0 +1,242 @@
+{
+ "icao": "VOPC",
+ "iata": "PNY",
+ "name": "Puducherry Airport",
+ "city": "Puducherry",
+ "state": "Puducherry",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "IndiGo ATR flights to Bengaluru and Hyderabad (reported early 2026); a flying training school",
+  "note": "Coast Guard air enclave with helicopters since August 2024. Runway extension of about 1100 m planned, land being acquired."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2013,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 2350,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "opened early 2013 for ATR/Q400 service"
+   ],
+   "model": {
+    "eaves_m": 6,
+    "roof_top_m": 8,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "single small building of 2350 m2; no photo found, heights assumed for a regional terminal"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "opening date given as 17 or 18 January and 9 February 2013",
+    "peak capacity 150 or 300 passengers an hour"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Not found."
+ },
+ "field": {
+  "hangars": null,
+  "notable": "apron about 100 by 150 m",
+  "surroundings": "the dense suburb of Lawspet with colleges and schools wraps the field"
+ },
+ "look": {
+  "summary": "Flat-roofed painted concrete houses of one to three floors in the suburbs and villages, shop streets of three to four. The old French quarter on the shore has mustard-yellow and white colonial houses with arched gates and long compound walls under big trees.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (flat concrete roofs, cream walls), but its brick-red flats miss the white, pink, turquoise and blue paint, the stair rooms on open terraces and the coconut-thick low-rise of the Tamil coast and plains; goa, konkan and kerala are mostly pitched tile.",
+  "proposed_id": "tamil",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#e6e2d8",
+    "what": "white and off-white paint"
+   },
+   {
+    "share": 0.26,
+    "hex": "#dcc78f",
+    "what": "cream and pale yellow"
+   },
+   {
+    "share": 0.18,
+    "hex": "#cf9a8c",
+    "what": "pink, peach and salmon"
+   },
+   {
+    "share": 0.14,
+    "hex": "#80b5be",
+    "what": "turquoise, blue and mint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a89e90",
+    "what": "weathered or bare plaster and brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.86,
+   "pitched": {
+    "tile": 0.4,
+    "metal": 0.45,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled and single slope; sheet canopies over parts of flat terraces",
+   "colours": [
+    {
+     "hex": "#a8a49c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#4f7fb0",
+     "what": "blue painted metal sheet"
+    },
+    {
+     "hex": "#9a553b",
+     "what": "clay tile on old houses"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted parapet in a contrasting band",
+   "window": "normal",
+   "other": "stair head room with water tank on the roof, sunshades over windows, compound walls; French quarter: yellow and white walls, tall compound walls"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "No residential towers seen; temple gopurams stand above the old town.",
+  "basis": "shares are the shared Tamil look; 10 photos looked at, mostly the old town and market streets, none of Lawspet itself"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "No published general height limit found in the Puducherry bye-laws of 2012; they could not be read."
+ },
+ "landmarks": [
+  {
+   "name": "Matrimandir, Auroville",
+   "lat": 12.00702,
+   "lon": 79.81063,
+   "height_m": null,
+   "what": "golden sphere in a round garden",
+   "source": "https://www.openstreetmap.org/way/45781323"
+  },
+  {
+   "name": "Pondicherry University campus",
+   "lat": 12.02286,
+   "lon": 79.85094,
+   "height_m": null,
+   "what": "large wooded campus near the coast",
+   "source": "https://www.openstreetmap.org/way/294564973"
+  },
+  {
+   "name": "Sacred Heart Basilica",
+   "lat": 11.92618,
+   "lon": 79.82707,
+   "height_m": null,
+   "what": "large red and white church",
+   "source": "https://www.openstreetmap.org/way/285876085"
+  },
+  {
+   "name": "Manakula Vinayagar Temple",
+   "lat": 11.93583,
+   "lon": 79.83359,
+   "height_m": null,
+   "what": "centre of the old French town grid by the sea front",
+   "source": "https://www.openstreetmap.org/node/7016742495"
+  }
+ ],
+ "ground": {
+  "land": "paddy and groves outside town, red soil toward Auroville",
+  "trees": "coconut, casuarina, big street trees",
+  "water": "Bay of Bengal to the east, Ousteri lake to the west, tanks and canals"
+ },
+ "flying": {
+  "terrain": "flat coast; field elevation about 41 m on a low plateau",
+  "known_for": "short 1500 m runway 07/25",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Pondicherry_Airport",
+   "title": "Wikipedia: Pondicherry Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://www.millenniumpost.in/puducherry-airports-new-terminal-takes-off-20263",
+   "title": "Millennium Post: new terminal, 2013 (search extract)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Lawspet",
+   "title": "Wikipedia: Lawspet",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Streets_in_Pondicherry",
+   "title": "Wikimedia Commons photos: Streets in Pondicherry",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Streets_in_Puducherry",
+   "title": "Wikimedia Commons photos: Streets in Puducherry",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "no photo of the terminal or field",
+  "storeys, roof and facade of the terminal",
+  "control tower",
+  "no aerial or Lawspet house photos",
+  "published height limit",
+  "current flight schedule as of December 2026"
+ ]
+}

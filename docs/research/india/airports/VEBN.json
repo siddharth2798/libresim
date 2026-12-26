@@ -1,0 +1,283 @@
+{
+ "icao": "VEBN",
+ "name": "Lal Bahadur Shastri International Airport",
+ "iata": "VNS",
+ "city": "Varanasi",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "Air India, Air India Express, Akasa, Buddha Air, IndiGo, SpiceJet per Wikipedia on 2026-12-26",
+  "note": "At Babatpur, about 26 km north-west of the city. New terminal, longer runway and a road tunnel under it are under construction."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": "long rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat with a deep fascia; a small curved crown seen at one end",
+   "roof_colour_hex": "#cfc8b8",
+   "roof_colour": "cream",
+   "roof_material": null,
+   "facade_colour_hex": "#5b7f9c",
+   "facade_colour": "blue-green glass upper floor, cream ground floor",
+   "facade_material": "glass curtain wall, round columns",
+   "glass_hex": "#5b7f9c",
+   "glass_share": 0.6,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": "cantilevered canopy on tapered brackets over the departure kerb",
+   "notable": [
+    "has jet bridges (count not confirmed)"
+   ],
+   "model": {
+    "eaves_m": 15.0,
+    "roof_top_m": 18.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate from 2 kerb photos: two tall levels plus deep fascia, judged against cars"
+   },
+   "confidence": {},
+   "conflicts": [
+    "Wikipedia gives only 3,900 m2, which does not match the building seen, so area is left empty"
+   ]
+  },
+  {
+   "name": "New terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 75000,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "6 million passengers a year",
+    "completion reported for July 2027"
+   ],
+   "model": {
+    "eaves_m": 20.0,
+    "roof_top_m": 28.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "guess from 75,000 m2 and shikhara-inspired design; no drawing with heights seen"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": [
+    "Area given as 75,000, 75,600 and 99,500 m2",
+    "Design inspiration given as the Kashi Vishwanath shikhara or the ghats"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "a new ATC tower and technical block are part of the project; no height found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "runway extension to 4,075 m with NH-31 moved into a tunnel; new apron",
+  "surroundings": "farmland, villages and the Babatpur highway"
+ },
+ "look": {
+  "summary": "The old city is packed stone, brick and plaster buildings of three to five storeys above the Ganga ghats, with flat terraces, parapets, stair rooms, carved balconies and colour-washed walls (white, blue, pink, ochre); round Babatpur it is one to three storey brick village and highway houses, often unplastered.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but it is stuccoed Maharashtrian flats: it lacks the large share of bare red brick and the pink, yellow and pastel paint of Uttar Pradesh towns, and it has towers these places mostly lack. Same group as Patna.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#ddd4c0",
+    "what": "cream, white and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.14,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a8a69e",
+    "what": "grey unpainted or weathered cement"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.93,
+   "pitched": {
+    "tile": 0.35,
+    "metal": 0.35,
+    "cement_sheet": 0.3
+   },
+   "forms": "single slope or gabled sheds, lean-tos on houses and shops",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "solid or pierced parapet or balcony rail, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, water tanks, chajjas, projecting upper floors, compound walls with iron gates, shop shutters under sheet awnings, temple shikharas and mosque minarets; jharokhas, painted doorways, ghats and many temple spires"
+  },
+  "storeys": {
+   "old_town": "3-5",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "none in the old city; a few apartment and hotel blocks in the cantonment and suburbs",
+  "basis": "shares are estimates from 5 Commons photos (rooftops, old-city facades, a suburban street); two are of the old riverfront, 26 km from the field"
+ },
+ "height_limit": {
+  "m": 15.0,
+  "class": "residential",
+  "source": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+  "note": "UP Model Building Byelaws for Development Authorities 2025, 3.2.3: single-unit plotted houses 15 m, multi-unit plotted 17.5 m; group housing, commercial and institutional have no height cap (AAI clearance, monument and funnel rules still apply)."
+ },
+ "landmarks": [
+  {
+   "name": "Dhamek Stupa, Sarnath",
+   "lat": 25.3808,
+   "lon": 83.0245,
+   "height_m": null,
+   "what": "massive round brick and stone stupa in open lawns",
+   "source": "https://en.wikipedia.org/wiki/Dhamek_Stupa"
+  }
+ ],
+ "ground": {
+  "land": "flat alluvial farmland, wheat, rice and vegetables",
+  "trees": "scattered large trees and groves",
+  "water": "the Ganga east of the city with a wide sandbank opposite the ghats; Varuna river"
+ },
+ "flying": {
+  "terrain": "flat plain, field about 82 m AMSL",
+  "known_for": "winter fog with diversions to Lucknow",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Lal_Bahadur_Shastri_Airport",
+   "title": "Lal Bahadur Shastri Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.pmindia.gov.in/en/news_updates/cabinet-approves-development-of-lal-bahadur-shastri-international-airport-varanasi/",
+   "title": "Cabinet approves Varanasi airport development",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:The_facade_of_Varanasi_Airport,_Varanasi.jpg",
+   "title": "The facade of Varanasi Airport, Varanasi.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:The_rooftop_of_Shiva_Guesthouse,_Varanasi_-_panoramio.jpg",
+   "title": "The rooftop of Shiva Guesthouse, Varanasi - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Blick_auf_Varanasi_02.jpg",
+   "title": "Blick auf Varanasi 02.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Dumraon_Colony,_Varanasi,_Uttar_Pradesh_221005,_India_-_panoramio.jpg",
+   "title": "Dumraon Colony, Varanasi, Uttar Pradesh 221005, India - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.uniindia.com/north-india/dense-fog-disrupts-flights-in-varanasi-as-cold-weather-tightens-grip-on-up/233112",
+   "title": "Dense fog disrupts flights in Varanasi",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "flying"
+   ]
+  },
+  {
+   "url": "https://invest.up.gov.in/wp-content/uploads/2026/08/Model_Building_Byla_250826.pdf",
+   "title": "UP Model Building Byelaws 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower height and look",
+  "existing terminal area and jet bridge count",
+  "new terminal roof form and height",
+  "photos of villages right round Babatpur",
+  "other tall landmarks within 20 km"
+ ]
+}

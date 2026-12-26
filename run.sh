@@ -36,6 +36,7 @@ PIPELINE=(05 28 29 31 04 02 03 06 09 11 12 19 13 15 17 20 21 09 27 14 16 10)
 # OUT: first entry is the sentinel used when no stamp exists yet (a dir means "a file in it").
 # IN : files/globs whose change makes the step stale (script + raw data + helper modules). A far region's own OSM file (leh)
 #      stands in every step that reads all extracts (osm_regions.iter_osm; tools/test_run_inputs.py); not fetched = no input.
+#      The same holds for Google's building outlines (tools/43_open_buildings.py), which only step 04 reads.
 # DEP: upstream steps; if one ran this session (or its stamp is newer), this step re-runs.
 declare -A OUT IN DEP
 OUT[05]="data/processed/airports.json data/processed/navaids.json"
@@ -47,7 +48,7 @@ IN[29]="tools/29_ils_aip.py tools/ils_aip.py tools/aai_eaip.py";  DEP[29]="05"
 OUT[31]="data/processed/procedures.json"
 IN[31]="tools/31_procedures.py tools/procedures_aip.py tools/aai_eaip.py";  DEP[31]="05 28"
 OUT[04]="data/processed/osm/aeroways.json data/processed/osm/roads.json data/processed/osm/water.json data/processed/osm/buildings data/processed/osm/landuse data/processed/osm/structures"
-IN[04]="tools/04_osm_extract.py tools/building/tags.py tools/building/structure_tags.py tools/building_density.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf data/raw/leh/leh.osm.pbf"
+IN[04]="tools/04_osm_extract.py tools/building/tags.py tools/building/structure_tags.py tools/building_density.py tools/open_buildings.py tools/water_polys.py data/raw/osm/western-zone-latest.osm.pbf data/raw/leh/leh.osm.pbf data/raw/gujarat/open_buildings/*.npz data/raw/kerala_south/open_buildings/*.npz"
 OUT[02]="data/processed/terrain/h/0 data/processed/terrain/meta.json"
 IN[02]="tools/02_dem_tiles.py tools/flatten.py data/raw/dem/*.tif data/raw/dem90/*.tif";  DEP[02]="04 05"
 OUT[03]="data/processed/terrain/img/0"

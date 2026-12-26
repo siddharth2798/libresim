@@ -1,0 +1,224 @@
+{
+ "icao": "VELP",
+ "iata": "AJL",
+ "name": "Lengpui Airport",
+ "city": "Aizawl",
+ "state": "Mizoram",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI (airport owned by the Government of Mizoram)",
+  "airlines_note": "Alliance Air and IndiGo to Guwahati, Kolkata, Imphal, Dimapur, Silchar, Shillong, Agartala and Delhi (Wikipedia, read 2026-12-26).",
+  "note": "The Indian Air Force is reported to plan basing fighters here. A renovation of the terminal began in April 2021."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long white block parallel to the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "Red pitched roof with a row of white folded-plate gables oversailing the apron side",
+   "roof_colour_hex": "#9c4a40",
+   "roof_colour": "red",
+   "roof_material": null,
+   "facade_colour_hex": "#ece9df",
+   "facade_colour": "white",
+   "facade_material": "painted concrete",
+   "glass_hex": "#27333d",
+   "glass_share": 0.3,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "deep concrete slab",
+   "notable": [
+    "sawtooth row of white eaves fins",
+    "balcony slab over the ground floor",
+    "glazed elevated walkway at one end"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 13.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "3 photos: two tall floors with gable glazing above"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "small white tower with a ring of dark windows and a flat cap, a short way from the terminal",
+  "note": ""
+ },
+ "field": {
+  "hangars": "",
+  "notable": "tabletop runway with ground falling away",
+  "surroundings": "ridge-top strip among steep forested hills, Lengpui town just south"
+ },
+ "look": {
+  "summary": "Aizawl is a dense city draped over ridges: 3-6 storey concrete buildings on posts, painted white, cream and pastels, under coloured sheet roofs; villages such as Lengpui are lower versions of the same.",
+  "fits_existing": null,
+  "fits_reason": "No existing look builds tall concrete frames stepped down steep slopes under coloured metal sheet. kerala has tile and low houses, ladakh flat mud roofs, mumbai tarpaulin and towers on flat ground.",
+  "proposed_id": "nehills",
+  "walls": [
+   {
+    "share": 0.45,
+    "hex": "#e4ded2",
+    "what": "white and cream paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#c99f98",
+    "what": "pink, maroon and ochre paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#9db6c6",
+    "what": "pale blue and green paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#9a948b",
+    "what": "grey concrete and sheet-clad or timber walls"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.3,
+   "pitched": {
+    "tile": 0.0,
+    "metal": 1.0,
+    "cement_sheet": 0.0
+   },
+   "forms": "shallow gabled and single-slope sheet roofs, often a light sheet roof raised over a flat concrete terrace",
+   "colours": [
+    {
+     "hex": "#9aa0a2",
+     "what": "weathered galvanised sheet"
+    },
+    {
+     "hex": "#7d3f36",
+     "what": "rust red sheet"
+    },
+    {
+     "hex": "#5f8f7a",
+     "what": "green sheet"
+    },
+    {
+     "hex": "#5d7fa8",
+     "what": "blue sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.1,
+   "upper_room": 0.3,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "large",
+   "other": "downhill side on concrete or timber posts, many windows and balconies, black water tanks, dense stepping with no setbacks"
+  },
+  "storeys": {
+   "old_town": "3-6 (more on the downhill side)",
+   "new_housing": "3-5",
+   "villages": "1-2"
+  },
+  "towers": "no free-standing residential towers; the height comes from stacked hillside blocks",
+  "basis": "shares are estimates from 4 town photos (2 aerial-style views, 2 streets) and 2 articles"
+ },
+ "height_limit": {
+  "m": 19.0,
+  "class": "all",
+  "source": "Aizawl Municipal Council Building Regulations, 2012, reg. 39(2): 19 m (22 m with a whole parking floor); 12.85 m on plots under 93 m2, 16 m on 93-130 m2. https://amcmizoram.com/uploads/files/amc-building-regulations_21042017023756.pdf",
+  "note": "Applies inside the Aizawl municipal area; a later amendment raises commercial and allows some industrial limits. Many older buildings look taller on the downhill side."
+ },
+ "landmarks": [
+  {
+   "name": "Solomon's Temple",
+   "lat": 23.7478,
+   "lon": 92.6884,
+   "height_m": null,
+   "what": "large white church with towers on a ridge at Aizawl",
+   "source": "https://www.openstreetmap.org/way/662506609"
+  },
+  {
+   "name": "Lengpui town",
+   "lat": 23.8314,
+   "lon": 92.6288,
+   "height_m": null,
+   "what": "roofs strung along the ridge beside the runway",
+   "source": "https://www.openstreetmap.org/node/245716313"
+  },
+  {
+   "name": "Reiek village",
+   "lat": 23.6993,
+   "lon": 92.6069,
+   "height_m": null,
+   "what": "village below the high Reiek ridge",
+   "source": "https://www.openstreetmap.org/node/6824936286"
+  }
+ ],
+ "ground": {
+  "land": "steep ridges and deep valleys, red-brown cuts",
+  "trees": "dense forest and bamboo almost everywhere outside the towns",
+  "water": "rivers deep in the valleys"
+ },
+ "flying": {
+  "terrain": "parallel north-south hill ridges; the field is at about 405 m",
+  "known_for": "tabletop runway needing a precise approach; in January 2024 a Myanmar Army aircraft left the runway into a ravine",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Lengpui_Airport",
+   "title": "Wikipedia: Lengpui Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "flying"
+   ]
+  },
+  {
+   "url": "https://amcmizoram.com/uploads/files/amc-building-regulations_21042017023756.pdf",
+   "title": "AMC Building Regulations 2012",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit",
+    "look"
+   ]
+  },
+  {
+   "url": "https://scroll.in/roving/151/scroll_in",
+   "title": "Scroll: Mizoram's hill houses (search summary)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Aizawl",
+   "title": "Wikimedia Commons: Aizawl and Lengpui photos",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "terminals"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area and opening year",
+  "tower height",
+  "whether the 2021 renovation is finished"
+ ]
+}

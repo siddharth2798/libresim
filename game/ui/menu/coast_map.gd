@@ -1,13 +1,13 @@
 class_name CoastMap
 extends Control
-## The small map of the scenery regions (core/scenery/regions.json): the coast from Mumbai to Kochi, each region filled by what
+## The small map of the scenery regions (core/scenery/regions.json): the coast from Kutch to Kanyakumari, each region filled by what
 ## it is doing: chosen (accent), installed (green), on its way (faint accent), not there (a dashed outline). Drawn once per
 ## change; no images.
 
 const SIZE := Vector2(190, 330)
-const LON_0 := 72.35
-const LAT_0 := 19.55
-const K := 33.0  # px a degree of latitude
+const LON_0 := 68.3
+const LAT_0 := 24.1
+const K := 20.0  # px a degree of latitude
 
 var states := {}:  # region id -> "on" | "ok" | "half"; missing = not there
 	set(v):

@@ -1,0 +1,236 @@
+{
+ "icao": "VAKE",
+ "iata": "IXY",
+ "name": "Kandla Airport",
+ "city": "Gandhidham (Anjar)",
+ "state": "Gujarat",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": false,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "SpiceJet was the only airline listed: its Mumbai flight was dropped about June 2026 and it stopped all flying on 3 December 2026. No scheduled service confirmed as of 26 December 2026.",
+  "note": "The airport is in Anjar taluka, 7.5 km north-west of Gandhidham and 20 km from Kandla."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "compact two-storey block with a long lower wing; control tower at one end",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat with parapet",
+   "roof_colour_hex": "#bfb4a2",
+   "roof_colour": "pale flat roof (not seen from above)",
+   "roof_material": null,
+   "facade_colour_hex": "#c99e82",
+   "facade_colour": "salmon tan",
+   "facade_material": "painted render",
+   "glass_hex": null,
+   "glass_share": 0.15,
+   "jet_bridges": 0,
+   "tower_attached": true,
+   "kerb_canopy": null,
+   "notable": [
+    "about 100 passengers at a time",
+    "apron 90 by 60 m for two ATR 72s"
+   ],
+   "model": {
+    "eaves_m": 7.5,
+    "roof_top_m": 8.5,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "two storeys plus parapet, judged from 1 photo (estimate)"
+   },
+   "confidence": {
+    "jet_bridges": "high"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "tan square shaft on the terminal with a dark-glazed cab that widens upward, antennas",
+  "note": "about 15 m judged from 1 photo (estimate)"
+ },
+ "field": {
+  "hangars": "low sheds beside the terminal",
+  "notable": "boundary wall, two floodlight masts",
+  "surroundings": "dry open land with thorn scrub, Anjar and Gandhidham nearby, industry and salt pans towards the creeks"
+ },
+ "look": {
+  "summary": "Gandhidham and Adipur are a planned town from the 1950s: low white and cream flat-roofed buildings, wide roads, trees. Anjar, rebuilt after 2001, and the villages have low houses in cream and stone, many tiled.",
+  "fits_existing": null,
+  "fits_reason": "Nearest existing is pune, but Kutch was largely rebuilt after the 2001 earthquake as low houses under an 11 m limit, with cream walls, buff stone and many tiled roofs; no flats skyline or towers. The proposed gujarat look (towers, 93 % flat, grey weathered blocks) is wrong here. Colours are close to kathiawar, but the height limit needs its own card.",
+  "proposed_id": "kutch",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e2d6b4",
+    "what": "cream paint on rebuilt brick and concrete-block houses"
+   },
+   {
+    "share": 0.28,
+    "hex": "#e6e3da",
+    "what": "white paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#b39a70",
+    "what": "buff and brown Kutch sandstone, bare"
+   },
+   {
+    "share": 0.12,
+    "hex": "#dab468",
+    "what": "yellow and ochre paint"
+   },
+   {
+    "share": 0.08,
+    "hex": "#cc9482",
+    "what": "pink and terracotta paint, often as bands"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.7,
+   "pitched": {
+    "tile": 0.65,
+    "metal": 0.2,
+    "cement_sheet": 0.15
+   },
+   "forms": "low hipped and gabled clay or cement tile; many houses mix a tiled roof with flat terrace wings",
+   "colours": [
+    {
+     "hex": "#beb6a4",
+     "what": "flat concrete terrace, dusty"
+    },
+    {
+     "hex": "#a2583c",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#c9c0a6",
+     "what": "pale painted or cement tile"
+    },
+    {
+     "hex": "#8c9092",
+     "what": "grey sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.4,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": "#c98f7a",
+   "window": "normal",
+   "other": "low detached and row houses in walled plots; regular grids in post-2001 relocation layouts; railed terraces"
+  },
+  "storeys": {
+   "old_town": "1-2",
+   "new_housing": "2-3",
+   "villages": "1"
+  },
+  "towers": "none; Gandhidham has low commercial blocks, some glass-fronted",
+  "basis": "Estimates from 3 Gandhidham street photos, 4 photos from Bhuj and Kutch, and Census 2011 Kachchh district: flat roofs 45 % (urban about 64 %, rural 35 %), of sloping roofs tile/stone 66 %; concrete walls 24 % (far above the Saurashtra districts). Gandhidham is urban and planned."
+ },
+ "height_limit": {
+  "m": 11.0,
+  "class": "all",
+  "source": "https://www.auda.org.in/uploads/Assets/rdp/test02142019031627184.pdf",
+  "note": "Gujarat CGDCR 2017, table 6.23: 11 m on every road width in category D6, which the text names as Gandhidham. The news of the rules gave 10 m (https://deshgujarat.com/2017/06/05/gujarat-govt-announces-common-gdcr/). Later amendments were not read."
+ },
+ "landmarks": [
+  {
+   "name": "Kandla port",
+   "lat": 23.0047,
+   "lon": 70.2163,
+   "height_m": null,
+   "what": "docks, cranes, oil tank farms and ships on the creek, about 17 km south-south-east",
+   "source": "https://www.openstreetmap.org/node/1063724947"
+  }
+ ],
+ "ground": {
+  "land": "flat, sandy to saline, tan and pale grey; salt pans as large pale rectangles with low bunds along the creeks",
+  "trees": "Prosopis juliflora scrub; street trees in town",
+  "water": "Kandla creek and Gulf of Kutch with mangroves and mudflats"
+ },
+ "flying": {
+  "terrain": "flat",
+  "known_for": "salt pans and port as visual markers",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Kandla_Airport",
+   "title": "Kandla Airport (Wikipedia, with building photo)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Kandla_Airport_building.jpg",
+   "title": "Wikimedia Commons: Kandla airport building",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Tagore_Road.jpg",
+   "title": "Wikimedia Commons: Gandhidham streets",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://vai.bmtpc.org/risk_tables/pdf/gj2.pdf",
+   "title": "BMTPC Vulnerability Atlas: houses by wall and roof material, Kachchh district (Census 2011)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2017/06/05/gujarat-govt-announces-common-gdcr/",
+   "title": "DeshGujarat: common GDCR height limits (2017)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "height"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/05/20/spicejet-to-suspend-mumbai-delhi-flights-from-ahmedabad-kandla-mumbai-route-also-hit/",
+   "title": "DeshGujarat: Kandla-Mumbai dropped",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  },
+  {
+   "url": "https://deshgujarat.com/2026/12/04/spicejet-halts-nationwide-operations-all-its-ahmedabad-flights-unavailable/",
+   "title": "DeshGujarat: SpiceJet halts operations",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "status"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size and year",
+  "roof seen from above",
+  "extent and position of the salt pans near the field (take from map data)",
+  "Anjar street photos",
+  "whether any other airline still flies (a Delhi service was announced for October 2025)"
+ ]
+}

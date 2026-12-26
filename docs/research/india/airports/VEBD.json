@@ -1,0 +1,292 @@
+{
+ "icao": "VEBD",
+ "iata": "IXB",
+ "name": "Bagdogra International Airport",
+ "city": "Siliguri",
+ "state": "West Bengal",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil enclave at Air Force Station Bagdogra)",
+  "airlines_note": "IndiGo, Air India Express, Akasa Air, SpiceJet, Drukair (Wikipedia, read 2026-12-26).",
+  "note": ""
+ },
+ "terminals": [
+  {
+   "name": "Existing terminal",
+   "status": "operational",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long low block along the apron",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "flat blocks with a dark raised roof over the middle and a steel space-frame kerb canopy",
+   "roof_colour_hex": "#55565a",
+   "roof_colour": "dark grey",
+   "roof_material": null,
+   "facade_colour_hex": "#e4c48e",
+   "facade_colour": "cream and peach with orange-brown V-shaped columns",
+   "facade_material": "painted plaster and cladding",
+   "glass_hex": null,
+   "glass_share": 0.25,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": true,
+   "notable": [
+    "blue name band across the airside front"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 12.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "two storeys in photos, judged against an A320 tail"
+   },
+   "confidence": {
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  },
+  {
+   "name": "New civil enclave terminal",
+   "status": "under construction",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 70390,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": 6,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "designed by CP Kukreja Architects with a Himalayan theme",
+    "completion reported as March 2027"
+   ],
+   "model": {
+    "eaves_m": 16.0,
+    "roof_top_m": 22.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "size of building only; no height or roof drawing read"
+   },
+   "confidence": {
+    "floor_area_m2": "medium",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "first phase 70,390 m2 against about 50,000 m2 in another report",
+    "six bridges in the first phase of ten in all"
+   ]
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "air traffic control is run by the Air Force"
+ },
+ "field": {
+  "hangars": "Air Force side with hangars and shelters",
+  "notable": "IAF 20 Wing base",
+  "surroundings": "Bagdogra town, tea gardens, villages, army and air force land; Siliguri about 12 km north-east"
+ },
+ "look": {
+  "summary": "Siliguri and Bagdogra mix painted flat-roofed two to four storey concrete houses with many corrugated sheet roofs, sheds and sheet canopies on top, among palms and tea gardens; villages are almost all low sheet-roofed houses.",
+  "fits_existing": null,
+  "fits_reason": "No existing look has grey and painted metal sheet on most low buildings with painted flat blocks between; shares one card with the Assam plain.",
+  "proposed_id": "assam",
+  "walls": [
+   {
+    "share": 0.4,
+    "hex": "#e6e3d8",
+    "what": "white plaster, both concrete blocks and Assam-type houses"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dfc99a",
+    "what": "cream and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#d39a8c",
+    "what": "pink and terracotta paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#a3c4a6",
+    "what": "pale green and blue paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#a39a8e",
+    "what": "weathered concrete, brick and sheet-metal walls of shops and sheds"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.45,
+   "pitched": {
+    "tile": 0.02,
+    "metal": 0.94,
+    "cement_sheet": 0.04
+   },
+   "forms": "gabled and hipped with wide eaves, lean-to sheet verandahs and shop fronts",
+   "colours": [
+    {
+     "hex": "#9aa0a4",
+     "what": "grey galvanised corrugated sheet"
+    },
+    {
+     "hex": "#7b5646",
+     "what": "rusted sheet"
+    },
+    {
+     "hex": "#a2483d",
+     "what": "red painted sheet"
+    },
+    {
+     "hex": "#3f7d5c",
+     "what": "green painted sheet"
+    },
+    {
+     "hex": "#8b8880",
+     "what": "weathered flat concrete"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.3,
+   "upper_room": 0.15,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "Assam-type houses with white infill panels and dark or green trim; long low shop rows under one sheet roof; sheet canopies on flat roofs"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "3-6",
+   "villages": "1"
+  },
+  "towers": "few; low apartment blocks in Siliguri",
+  "basis": "shares are estimates from 4 photos of Siliguri (streets and roofs) and the airport photos, with search summaries"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Air Force zoning limits apply near the field; no published building figure found"
+ },
+ "landmarks": [
+  {
+   "name": "ISKCON Temple, Siliguri",
+   "lat": 26.72912,
+   "lon": 88.44341,
+   "height_m": null,
+   "what": "large white and ochre temple with domes",
+   "source": "https://www.openstreetmap.org/way/461616361"
+  },
+  {
+   "name": "Kanchenjunga Stadium",
+   "lat": 26.71353,
+   "lon": 88.42719,
+   "height_m": null,
+   "what": "stadium oval in central Siliguri",
+   "source": "https://www.openstreetmap.org/way/1391345209"
+  }
+ ],
+ "ground": {
+  "land": "flat Terai plain, tea gardens in even rows with shade trees, paddy; green, sandy river beds",
+  "trees": "shade trees over tea, sal forest patches, palms and bamboo",
+  "water": "braided Mahananda and Balason rivers; Teesta to the east"
+ },
+ "flying": {
+  "terrain": "flat at about 126 m; the Darjeeling Himalaya rise steeply about 15 to 20 km north.",
+  "known_for": "civil traffic shares a fighter base; monsoon cloud against the hills and winter haze.",
+  "restrictions": "military airfield"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Bagdogra_Airport",
+   "title": "Wikipedia: Bagdogra Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.outlooktraveller.com/News/bagdogra-airport-expansion-new-eco-friendly-terminal-to-handle-1000-passengers-per-hour",
+   "title": "Outlook Traveller: Bagdogra new terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:014._BAGDOGRA_INTERNATIONAL_AIRPORT_-_OUTSIDE_VIEW_OF_DEPARTURE_TERMINAL.jpg",
+   "title": "Commons photo: 014. BAGDOGRA INTERNATIONAL AIRPORT - OUTSIDE VIEW OF DEPARTURE TERMINAL.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:01-MAY-2023_-_6E5174_DEL-IXB_%28A320_-_VT-IFL%29_%2804%29.jpg",
+   "title": "Commons photo: 01-MAY-2023 - 6E5174 DEL-IXB (A320 - VT-IFL) (04).jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Bhanu_Nagar%2C_Siliguri%2C_West_Bengal_734001%2C_India_-_panoramio.jpg",
+   "title": "Commons photo: Bhanu Nagar, Siliguri, West Bengal 734001, India - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:July_sky%2C_ashram_para%2C_siliguri_-_panoramio.jpg",
+   "title": "Commons photo: July sky, ashram para, siliguri - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Jyoti_Nagar%2C_Bankim_Nagar%2C_Siliguri%2C_West_Bengal%2C_India_-_panoramio.jpg",
+   "title": "Commons photo: Jyoti Nagar, Bankim Nagar, Siliguri, West Bengal, India - panoramio.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "current terminal floor area",
+  "height and roof form of the new terminal",
+  "progress of the new terminal in 2026",
+  "tower",
+  "landmarks near the field: only two with a checked position",
+  "no aerial photo of the villages"
+ ]
+}

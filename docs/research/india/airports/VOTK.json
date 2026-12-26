@@ -1,0 +1,226 @@
+{
+ "icao": "VOTK",
+ "iata": "TCR",
+ "name": "Thoothukudi (Tuticorin) Airport",
+ "city": "Thoothukudi",
+ "state": "Tamil Nadu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo to Chennai and Bengaluru (Wikipedia, read 2026-12-26).",
+  "note": "New terminal, tower and longer runway opened July 2025. Land set aside for the Air Force and Coast Guard."
+ },
+ "terminals": [
+  {
+   "name": "New integrated terminal",
+   "status": "operational",
+   "opened": 2025,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long shallow rectangle, arched colonnade on the city side, glass wall on the airside",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 17341,
+   "roof_form": "flat, with a balustrade parapet on the city side and a white fascia on the airside",
+   "roof_colour_hex": "#d9d6cf",
+   "roof_colour": "pale grey-white",
+   "roof_material": null,
+   "facade_colour_hex": "#e9ddc4",
+   "facade_colour": "cream with maroon columns; white fascia and teal glass airside",
+   "facade_material": "painted masonry arcade; curtain glass",
+   "glass_hex": "#1f5f68",
+   "glass_share": 0.6,
+   "jet_bridges": 3,
+   "tower_attached": false,
+   "kerb_canopy": "arcade with painted fan lights; tensile umbrellas in the forecourt",
+   "notable": [
+    "ship model on a plinth in front",
+    "three white jet bridge rotundas on the airside"
+   ],
+   "model": {
+    "eaves_m": 12.0,
+    "roof_top_m": 15.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "airside and kerb photos: about three storeys of glass and arches, people and jet bridges for scale"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "high",
+    "storeys": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": "white waisted shaft with a vertical teal glass strip, two stacked glazed rings and a flat cap, between two three-storey beige blocks",
+  "note": "new with the 2025 terminal"
+ },
+ "field": {
+  "hangars": "none seen",
+  "notable": "new apron with three bridge stands; flight training aircraft seen in older photos",
+  "surroundings": "open flat red soil, scrub and farmland with a boundary wall; wind turbines and palmyra palms in the distance"
+ },
+ "look": {
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#eae2cc",
+    "what": "cream and off-white paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e8c9a6",
+    "what": "peach, yellow and ochre paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#c4d8bc",
+    "what": "pale green"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d79a94",
+    "what": "pink and terracotta"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a9c6de",
+    "what": "pale blue"
+   }
+  ],
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted band in a contrasting colour (maroon, green) round parapets and floors",
+   "window": "normal",
+   "other": "sun shades (chajjas) over windows, sometimes small red tiled ones; outside staircases; stair-head rooms and water tanks on the roof; compound walls with metal gates; painted temple towers and churches"
+  },
+  "summary": "Two to three storey flat-roofed concrete houses painted cream, green, pink and blue with contrasting bands, small red tiled sun shades; churches in white and blue, industry, salt pans and a thermal power station on the coast.",
+  "fits_existing": null,
+  "proposed_id": "tamil",
+  "fits_reason": "The nearest look is pune (flat concrete roofs, cream walls) but Tamil towns are painted in stronger pastels with contrasting trim, outside stairs and stair-head rooms; deccan is far too dark.",
+  "roofs": {
+   "flat_share": 0.8,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.25,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled tile on old houses, single-slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b9b3a8",
+     "what": "concrete slab"
+    },
+    {
+     "hex": "#a8503a",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9aa0a3",
+     "what": "metal and cement sheet"
+    }
+   ]
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-3",
+   "villages": "1-2"
+  },
+  "towers": "none seen; church towers, chimneys and cooling towers stand out",
+  "basis": "Estimates from 10 photos (two house and street views, church street, salt pans, night aerial, airport views); few photos of ordinary streets. No district roof figures were read."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Tamil Nadu building rules set a non-high-rise limit of about 18.3 m (raised for some classes in 2026); not a town-specific cap, so not applied."
+ },
+ "landmarks": [
+  {
+   "name": "Basilica of Our Lady of Snows",
+   "lat": 8.79944,
+   "lon": 78.15639,
+   "height_m": null,
+   "what": "white and blue church with a tall grey tower by the old port",
+   "source": "https://en.wikipedia.org/wiki/Basilica_of_Our_Lady_of_Snows,_Thoothukudi"
+  },
+  {
+   "name": "Tuticorin Thermal Power Station",
+   "lat": 8.76252,
+   "lon": 78.17598,
+   "height_m": null,
+   "what": "chimneys, cooling tower and coal yard on the shore",
+   "source": "https://www.gem.wiki/Tuticorin_power_station"
+  }
+ ],
+ "ground": {
+  "land": "flat, red soil, dry for much of the year; white salt pans near the city",
+  "trees": "palmyra palms and thorn scrub, sparse",
+  "water": "Gulf of Mannar to the east, salt pans, tanks"
+ },
+ "flying": {
+  "terrain": "Flat coastal plain.",
+  "known_for": "Strong dry wind and wind farms nearby; hot.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Tuticorin_Airport",
+   "title": "Tuticorin Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://www.newsonair.gov.in/prime-minister-modi-inaugurates-new-airport-terminal-building-at-tuticorin",
+   "title": "Terminal inauguration, July 2025",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Thoothukudi",
+   "title": "Commons Thoothukudi photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look",
+    "ground"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Thoothukudi",
+   "title": "Commons buildings photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Basilica_of_Our_Lady_of_Snows,_Thoothukudi",
+   "title": "Commons basilica photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal length, width and roof height",
+  "tower height",
+  "photos of villages round the airport",
+  "district roof and wall figures",
+  "chimney heights"
+ ]
+}

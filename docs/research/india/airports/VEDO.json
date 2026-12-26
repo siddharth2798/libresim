@@ -1,0 +1,249 @@
+{
+ "icao": "VEDO",
+ "iata": "DGH",
+ "name": "Deoghar Airport",
+ "city": "Deoghar",
+ "state": "Jharkhand",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI (Deoghar Airport Limited, AAI 51% and Jharkhand 49%)",
+  "airlines_note": "Per Wikipedia as read on 2026-12-26: IndiGo only (Kolkata, Delhi, Patna, Mumbai, Bengaluru and Guwahati, the last added in 2026)",
+  "note": "Opened 12 July 2022. A much larger new terminal is planned (DPR, 450 crore)."
+ },
+ "terminals": [
+  {
+   "name": "Passenger terminal",
+   "status": "operational",
+   "opened": 2022,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "symmetrical long rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 4000,
+   "roof_form": "thin flat roof plates, projecting canopy over the kerb",
+   "roof_colour_hex": "#e9e6df",
+   "roof_colour": "off white",
+   "roof_material": null,
+   "facade_colour_hex": "#2f8a8c",
+   "facade_colour": "teal glass with pale pierced screen panels",
+   "facade_material": "glass with white jali panels shaped round temple-spire outlines",
+   "glass_hex": "#2f8a8c",
+   "glass_share": 0.6,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "raised forecourt with a long flat canopy",
+   "notable": [
+    "motifs from the Baidyanath shikhara",
+    "tall flag mast"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 11.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "estimate: one front photo; two levels, proportions against the canopy columns"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "low"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "there is an ATC tower; no figure found"
+ },
+ "field": {
+  "hangars": "",
+  "notable": "apron for two narrow-body aircraft, 2,500 m runway",
+  "surroundings": "fields, red soil and villages; Deoghar town about 5 km north"
+ },
+ "look": {
+  "summary": "A pilgrim town of crowded two-to-four-storey brick and concrete buildings with flat roofs round the Baidyanath temple, with old whitewashed villas with pillared verandahs and tiled outbuildings in the leafy quarters. Villages keep tiled and sheet roofs.",
+  "fits_existing": null,
+  "fits_reason": "Pune is closest (flat concrete roofs, cream and brick) but lacks the bare red brick and the pink, ochre and turquoise paint of Bihar and Jharkhand towns, and its tower share is too high. Deoghar builds like the Bihar towns next to it.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.3,
+    "hex": "#ddd4c0",
+    "what": "cream and off-white plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#a9604a",
+    "what": "bare red brick"
+   },
+   {
+    "share": 0.17,
+    "hex": "#d8a596",
+    "what": "pink and salmon paint"
+   },
+   {
+    "share": 0.15,
+    "hex": "#d8bc72",
+    "what": "yellow ochre paint"
+   },
+   {
+    "share": 0.1,
+    "hex": "#7fb5ac",
+    "what": "pale turquoise, green and blue paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.2,
+    "cement_sheet": 0.2
+   },
+   "forms": "gabled and single-slope sheds",
+   "colours": [
+    {
+     "hex": "#aca79c",
+     "what": "weathered concrete terrace"
+    },
+    {
+     "hex": "#9a5236",
+     "what": "clay tile"
+    },
+    {
+     "hex": "#9ea4a6",
+     "what": "galvanised or cement sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": "low solid or pierced parapet, often a different colour",
+   "window": "normal",
+   "other": "stair-head rooms, black water tanks, chajjas, balconies over shop fronts, brick compound walls, tin awnings"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "3-5",
+   "villages": "1"
+  },
+  "towers": "none to speak of",
+  "basis": "shares are estimates from 7 Commons photos of Deoghar streets, old houses, the clock tower and countryside"
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "Deoghar has a colour-coded airport zoning map with limits above sea level (265 to 385 m by zone; field 242 m), not a general building height."
+ },
+ "landmarks": [
+  {
+   "name": "Baidyanath Temple",
+   "lat": 24.4925,
+   "lon": 86.7,
+   "height_m": null,
+   "what": "stone temple spire in a tight cluster of shrines and lanes",
+   "source": "https://en.wikipedia.org/wiki/Baidyanath_Temple"
+  },
+  {
+   "name": "Trikut Parvat",
+   "lat": 24.4983,
+   "lon": 86.8368,
+   "height_m": null,
+   "what": "three-peaked forested hill east of town",
+   "source": "https://www.openstreetmap.org/node/6192569863"
+  },
+  {
+   "name": "AIIMS Deoghar",
+   "lat": 24.4361,
+   "lon": 86.613,
+   "height_m": null,
+   "what": "large new campus of multi-storey blocks west of the airport",
+   "source": "https://commons.wikimedia.org/wiki/File:AIIMS_Deoghar_Campus.jpg"
+  },
+  {
+   "name": "Ramakrishna Mission Vidyapith",
+   "lat": 24.5044,
+   "lon": 86.6954,
+   "height_m": null,
+   "what": "wide green school campus north of the town",
+   "source": "https://www.openstreetmap.org/way/397964140"
+  }
+ ],
+ "ground": {
+  "land": "rolling plateau edge with terraced paddy, red-brown soil, dry grass after the harvest",
+  "trees": "date and toddy palms, sal, mango and large shade trees, fairly open",
+  "water": "small rivers and village ponds"
+ },
+ "flying": {
+  "terrain": "gently rolling at about 242 m; Trikut hill rises to the east",
+  "known_for": "heavy pilgrim traffic in the Shravan month",
+  "restrictions": ""
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Deoghar_Airport",
+   "title": "Deoghar Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status",
+    "field"
+   ]
+  },
+  {
+   "url": "https://www.hardeepsinghpuri.com/single-media/the-telegraph-deoghar-frames-building-norms-keeping-airport-in-mind",
+   "title": "The Telegraph: Deoghar frames building norms",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "height_limit"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:DeogharAirportT.jpg",
+   "title": "Deoghar terminal photo",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Streets_in_Deoghar_town_in_Jharkhand_03.jpg",
+   "title": "Street in Deoghar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Old_houses_in_Deoghar_town_in_Jharkhand_04.jpg",
+   "title": "Old house in Deoghar",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Baidyanath_Temple",
+   "title": "Baidyanath Temple",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "landmarks"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal dimensions and heights",
+  "control tower",
+  "fog and bird reports",
+  "temple spire height",
+  "village house photos near the airport"
+ ]
+}

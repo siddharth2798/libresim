@@ -1,0 +1,278 @@
+{
+ "icao": "VOMD",
+ "iata": "IXM",
+ "name": "Madurai International Airport",
+ "city": "Madurai",
+ "state": "Tamil Nadu",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "shared",
+  "operator": "AAI",
+  "airlines_note": "IndiGo, Air India Express and SriLankan (Wikipedia, read 2026-12-26).",
+  "note": "Listed as an Air Force station too. New control tower opened March 2026. Runway extension waits for land."
+ },
+ "terminals": [
+  {
+   "name": "Integrated terminal",
+   "status": "operational",
+   "opened": 2010,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "long low block with a wide projecting canopy along the kerb",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 17600,
+   "roof_form": "near-flat metal roof with a deep canopy on steel trusses, masts and tie rods above the edge",
+   "roof_colour_hex": "#b7babd",
+   "roof_colour": "grey metal",
+   "roof_material": "metal sheet on steel trusses",
+   "facade_colour_hex": "#c8c3b8",
+   "facade_colour": "light grey-beige with dark glass",
+   "facade_material": "glass and clad piers",
+   "glass_hex": "#3d5662",
+   "glass_share": 0.55,
+   "jet_bridges": 2,
+   "tower_attached": false,
+   "kerb_canopy": "deep flat canopy on paired white columns, steel space frame underside",
+   "notable": [
+    "masts and tie rods over the canopy"
+   ],
+   "model": {
+    "eaves_m": 10.0,
+    "roof_top_m": 14.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "kerb photos: about two tall storeys under a projecting canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": [
+    "A second Wikipedia mirror lists three bridges; the live article says two."
+   ]
+  },
+  {
+   "name": "Old terminal (cargo)",
+   "status": "old, kept",
+   "opened": null,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": null,
+   "plan_shape": null,
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": null,
+   "roof_colour_hex": null,
+   "roof_colour": null,
+   "roof_material": null,
+   "facade_colour_hex": null,
+   "facade_colour": null,
+   "facade_material": null,
+   "glass_hex": null,
+   "glass_share": null,
+   "jet_bridges": null,
+   "tower_attached": false,
+   "kerb_canopy": null,
+   "notable": [
+    "cargo terminal since 2017"
+   ],
+   "model": {
+    "eaves_m": 6.0,
+    "roof_top_m": 8.0,
+    "roof": "flat",
+    "recipe": "generic",
+    "basis": "old small terminal now used for cargo; no photo"
+   },
+   "confidence": {},
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "A new tower was inaugurated on 14 March 2026; no photo or height found."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "single runway; national highway and land acquisition limit the planned extension",
+  "surroundings": "farmland, villages and the southern edge of the city (Avaniyapuram, Perungudi); Thiruparankundram hill to the west"
+ },
+ "look": {
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#eae2cc",
+    "what": "cream and off-white paint"
+   },
+   {
+    "share": 0.22,
+    "hex": "#e8c9a6",
+    "what": "peach, yellow and ochre paint"
+   },
+   {
+    "share": 0.18,
+    "hex": "#c4d8bc",
+    "what": "pale green"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d79a94",
+    "what": "pink and terracotta"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a9c6de",
+    "what": "pale blue"
+   }
+  ],
+  "features": {
+   "verandah": 0.2,
+   "upper_room": 0.4,
+   "stilts": false,
+   "parapet_line": "painted band in a contrasting colour (maroon, green) round parapets and floors",
+   "window": "normal",
+   "other": "sun shades (chajjas) over windows, sometimes small red tiled ones; outside staircases; stair-head rooms and water tanks on the roof; compound walls with metal gates; painted temple towers and churches"
+  },
+  "summary": "A dense old temple city of two to four storey flat-roofed buildings, weathered cream and painted pastel, with shop signs, a few old arcaded balcony houses; new suburbs of two to three storey painted concrete houses.",
+  "fits_existing": null,
+  "proposed_id": "tamil",
+  "fits_reason": "The nearest look is pune (flat concrete roofs, cream walls) but Tamil towns are painted in stronger pastels with contrasting trim, outside stairs and stair-head rooms; deccan is far too dark.",
+  "roofs": {
+   "flat_share": 0.82,
+   "pitched": {
+    "tile": 0.6,
+    "metal": 0.25,
+    "cement_sheet": 0.15
+   },
+   "forms": "gabled tile on old lane houses, single-slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#b3aca0",
+     "what": "weathered concrete slab"
+    },
+    {
+     "hex": "#9c5a42",
+     "what": "old clay tile"
+    },
+    {
+     "hex": "#8f969b",
+     "what": "sheet"
+    }
+   ]
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "temple gopurams up to about 50 m dominate; few tall blocks",
+  "basis": "Estimates from 9 Madurai street and building photos; no aerial photo was found. No district roof figures were read."
+ },
+ "height_limit": {
+  "m": 9.0,
+  "class": "all",
+  "source": "Tamil Nadu government order of January 1997: 9 m within the Meenakshi temple area only (reported by Business Standard / PTI), https://www.business-standard.com/article/pti-stories/547-buildings-around-meenakshi-temple-violated-g-o-114022801424_1.html",
+  "note": "Applies only close round the temple, and is widely exceeded. Not for the rest of the city."
+ },
+ "landmarks": [
+  {
+   "name": "Meenakshi Amman Temple",
+   "lat": 9.9197,
+   "lon": 78.1194,
+   "height_m": 52,
+   "what": "tall painted gateway towers in a square walled compound at the city centre",
+   "source": "https://en.wikipedia.org/wiki/Meenakshi_Temple"
+  },
+  {
+   "name": "Thirumalai Nayakkar Palace",
+   "lat": 9.9148,
+   "lon": 78.1243,
+   "height_m": null,
+   "what": "large old palace roofs south-east of the temple",
+   "source": "https://en.wikipedia.org/wiki/Thirumalai_Nayakkar_Mahal"
+  },
+  {
+   "name": "Thiruparankundram hill",
+   "lat": 9.8823,
+   "lon": 78.072,
+   "height_m": null,
+   "what": "bare rock hill about 150 m above the plain, close west of the airport",
+   "source": "https://en.wikipedia.org/wiki/Thiruparankundram"
+  }
+ ],
+ "ground": {
+  "land": "flat farmland with red-brown soil, green after the north-east monsoon, dry in summer",
+  "trees": "neem, tamarind, coconut groves, thorn scrub",
+  "water": "Vaigai river (often dry) through the city; many irrigation tanks"
+ },
+ "flying": {
+  "terrain": "Flat plain with isolated rock hills; higher ranges far to the west and north.",
+  "known_for": "Rock hills near the approaches; hot.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Madurai_Airport",
+   "title": "Madurai Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://swarajyamag.com/amp/story/news-brief/chennai-terminal-madurai-atc-tower-regional-airports-rammohan-naidu-outlines-aviation-infrastructure-expansion-in-tamil-nadu",
+   "title": "New Madurai tower, March 2026",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "tower"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Madurai_International_Airport",
+   "title": "Commons airport photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Madurai",
+   "title": "Commons building photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Madurai",
+   "title": "Commons city photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://www.business-standard.com/article/pti-stories/547-buildings-around-meenakshi-temple-violated-g-o-114022801424_1.html",
+   "title": "Temple height rule",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal size in plan and roof height",
+  "the new tower's height and look",
+  "aerial photos of the suburbs",
+  "district roof and wall figures"
+ ]
+}

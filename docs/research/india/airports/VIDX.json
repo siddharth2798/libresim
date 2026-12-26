@@ -1,0 +1,230 @@
+{
+ "icao": "VIDX",
+ "iata": "HDO",
+ "name": "Hindon Airport (civil enclave of Hindan Air Force Station)",
+ "city": "Ghaziabad",
+ "state": "Uttar Pradesh",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "military airfield with a civil enclave",
+  "operator": "AAI (civil terminal), Indian Air Force (airfield)",
+  "airlines_note": "IndiGo and Star Air (Wikipedia, read December 2026); Air India Express said it would leave at the end of March 2026",
+  "note": "About 1.1 million passengers in 2025-26."
+ },
+ "terminals": [
+  {
+   "name": "Civil terminal",
+   "status": "operational",
+   "opened": 2019,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 1,
+   "plan_shape": "plain rectangle",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": 5425,
+   "roof_form": "shallow single-slope metal roof overhanging the entrance on steel beams",
+   "roof_colour_hex": "#8f9aa3",
+   "roof_colour": "grey metal",
+   "roof_material": "metal sheet",
+   "facade_colour_hex": "#e4e2dc",
+   "facade_colour": "white and light grey panels with a green-glass front",
+   "facade_material": "pre-engineered panels and glass",
+   "glass_hex": "#4f6f5e",
+   "glass_share": 0.45,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "deep steel canopy, blue-grey beams",
+   "notable": [
+    "Built as an interim terminal",
+    "Only two civil parking bays"
+   ],
+   "model": {
+    "eaves_m": 7.0,
+    "roof_top_m": 9.0,
+    "roof": "pitched",
+    "recipe": "generic",
+    "basis": "photo: a single tall storey pre-engineered shed with a shallow sloped roof and a cantilevered front canopy"
+   },
+   "confidence": {
+    "floor_area_m2": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "Air Force control; not researched"
+ },
+ "field": {
+  "hangars": "large Air Force hangars (not surveyed)",
+  "notable": "one runway 09/27, 2,743 m; home of heavy transport aircraft (general knowledge, not confirmed by the pages read)",
+  "surroundings": "dense Ghaziabad suburbs and villages, the Hindon river to the east"
+ },
+ "look": {
+  "summary": "Dense flat-roofed brick and plaster colonies and villages of two to four floors, with large clusters of cream and white apartment towers in Indirapuram and Raj Nagar Extension.",
+  "fits_existing": null,
+  "fits_reason": "Nearest is pune (cream and brick flats with concrete roofs), but it lacks the large share of bare red brick, the pink and pale blue paint, the roof-top stair rooms and tanks and the flat brick-village fabric of the north Indian plain.",
+  "proposed_id": "gangetic",
+  "walls": [
+   {
+    "share": 0.32,
+    "hex": "#d6c9ad",
+    "what": "cream and off-white paint or plaster"
+   },
+   {
+    "share": 0.28,
+    "hex": "#9e5b43",
+    "what": "bare red-brown fired brick"
+   },
+   {
+    "share": 0.2,
+    "hex": "#d3a48f",
+    "what": "pink, peach and yellow paint"
+   },
+   {
+    "share": 0.12,
+    "hex": "#a39d92",
+    "what": "weathered grey cement render"
+   },
+   {
+    "share": 0.08,
+    "hex": "#9dbccb",
+    "what": "pale blue or green paint"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.94,
+   "pitched": {
+    "tile": 0.05,
+    "metal": 0.65,
+    "cement_sheet": 0.3
+   },
+   "forms": "almost all flat behind a parapet; single-slope sheet on sheds, shops and stair rooms; a few thatched huts in fields",
+   "colours": [
+    {
+     "hex": "#a29b90",
+     "what": "weathered concrete"
+    },
+    {
+     "hex": "#a8765e",
+     "what": "brick tile and dust"
+    },
+    {
+     "hex": "#3f7fb5",
+     "what": "blue painted sheet or tarpaulin"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.05,
+   "upper_room": 0.55,
+   "stilts": true,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "brick or plaster parapets, stair-head room and black water tank on the roof, chajja ledges over windows, iron balcony grilles, compound walls with metal gates, shop fronts with awnings on main streets"
+  },
+  "storeys": {
+   "old_town": "2-4",
+   "new_housing": "14-25 in tower clusters",
+   "villages": "2-3"
+  },
+  "towers": "yes: cream and white slab-and-tower groups of 14 to 25 floors (Indirapuram, Vaishali, Raj Nagar Extension)",
+  "basis": "Shares are estimates from 2 Ghaziabad photos, 1 aerial of the Hindon plain and 2 Delhi aerials."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "no published town-wide rule found"
+ },
+ "landmarks": [
+  {
+   "name": "Signature Bridge",
+   "lat": 28.70554,
+   "lon": 77.23323,
+   "height_m": null,
+   "what": "tall leaning white pylon with cables over the Yamuna",
+   "source": "https://www.openstreetmap.org/way/1162564498"
+  },
+  {
+   "name": "Swaminarayan Akshardham",
+   "lat": 28.61252,
+   "lon": 77.27732,
+   "height_m": 43,
+   "what": "pink stone temple and gardens beside the Yamuna",
+   "source": "https://www.openstreetmap.org/way/400921719"
+  },
+  {
+   "name": "Hindon weir",
+   "lat": 28.6656,
+   "lon": 77.39997,
+   "height_m": null,
+   "what": "barrage across the Hindon river",
+   "source": "https://www.openstreetmap.org/way/852325016"
+  }
+ ],
+ "ground": {
+  "land": "flat plain, built-up with leftover farm plots",
+  "trees": "moderate, thicker along the river and the air base",
+  "water": "Hindon river and canal; Yamuna 12 km west"
+ },
+ "flying": {
+  "terrain": "flat, about 215 m elevation",
+  "known_for": "winter fog; close to Delhi's traffic",
+  "restrictions": "civil flights do not land at night (Air Force restriction)"
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Hindon_Airport",
+   "title": "Wikipedia: Hindon Airport",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Hindon_Airport.jpg",
+   "title": "Photo of the civil terminal",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:A_View_Of_Ghaziabad.jpg",
+   "title": "Wikimedia Commons photo: A View Of Ghaziabad.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Indirapuram.jpg",
+   "title": "Wikimedia Commons photo: Indirapuram.jpg",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:River_Hindon_-_Aerial_View_-_Ghaziabad_2016-08-04_5764.JPG",
+   "title": "Wikimedia Commons photo: River Hindon - Aerial View - Ghaziabad 2016-08-04 5764.JPG",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "tower height and look",
+  "terminal dimensions and published heights",
+  "military units and shelters",
+  "no close photo of Ghaziabad's low-rise streets"
+ ]
+}

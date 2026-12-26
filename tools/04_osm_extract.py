@@ -12,7 +12,8 @@ Prints tag coverage counts for Mumbai-Pune and the corridor (buildings plan B0).
 Covers the Mumbai-Pune BBOX and the Konkan-Kerala corridor, reading both Geofabrik extracts
 (western + southern zone, de-duplicated by OSM id). Corridor buildings follow the density policy in
 building_density.py (run 05 first: airport zones). Thinning is off by default (the full corridor is
-~1.8 M buildings, ~0.3 GB of meshes). Usage: 04_osm_extract.py [--thin]
+~1.8 M buildings, ~0.3 GB of meshes). A region with "open_buildings" also gets Google's outlines
+where OSM has none (43_open_buildings.py, open_buildings.py). Usage: 04_osm_extract.py [--thin]
 """
 import json
 import math
@@ -23,6 +24,7 @@ from collections import defaultdict
 import osmium
 
 import building_density
+import open_buildings as OB
 from building import tags as BT
 import common as c
 import osm_regions as R
@@ -51,7 +53,7 @@ def write_tiles(d, items, magic):
 def main():
     fwd = c.transformer()
     policy = building_density.Policy(fwd, thin="--thin" in sys.argv)
-    tiles_ok = R.grid_tiles() | R.corridor_tiles()
+    tiles_ok = R.all_tiles()
 
     def line_xy(nodes):
         pts = []
@@ -64,6 +66,7 @@ def main():
     aero_lines, aero_areas, roads, water = [], [], [], []
     buildings, landuse, structures = defaultdict(list), defaultdict(list), defaultdict(list)
     cover = BT.Coverage()
+    fill, osm_rings = OB.Fill(fwd, tiles_ok), defaultdict(list)  # Google Open Buildings where a region asks for them
     n_bld = n_lu = n_st = 0
 
     def add_structure(oid, kind, tags, x, y, ring=()):
@@ -138,6 +141,8 @@ def main():
                     continue
                 b = BT.from_tags(obj.id, tags, bring, part)
                 buildings[key].append(BT.pack(b))
+                if not part and any(k in fill.tiles for k in ((key[0] + dx, key[1] + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))):
+                    osm_rings[key] += [outer for outer, _ in bring]
                 cover.add(R.tile_region(*key), b)
                 n_bld += 1
             elif (lu := BT.landuse_class(tags)):
@@ -153,6 +158,7 @@ def main():
                                 landuse[(tx, ty)].append(rec)
                     n_lu += 1
 
+    fill.add(buildings, osm_rings, OB.pavement(aero_lines, aero_areas, water))
     OUTD.mkdir(parents=True, exist_ok=True)
     (OUTD / "aeroways.json").write_text(json.dumps({"lines": aero_lines, "areas": aero_areas}))
     (OUTD / "roads.json").write_text(json.dumps(roads))
@@ -164,6 +170,7 @@ def main():
           f"roads {len(roads)}, water {len(water)}, buildings and parts {n_bld} in {len(buildings)} tiles, "
           f"landuse polygons {n_lu} in {len(landuse)} tiles, structures {n_st} in {len(structures)} tiles")
     policy.report()
+    fill.report()
     cover.report()
 
 

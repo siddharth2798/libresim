@@ -1,0 +1,240 @@
+{
+ "icao": "VOMY",
+ "iata": "MYQ",
+ "name": "Mysuru (Mandakalli) Airport",
+ "city": "Mysuru",
+ "state": "Karnataka",
+ "researched": "2026-12-26",
+ "status": {
+  "scheduled": true,
+  "military": "none",
+  "operator": "AAI",
+  "airlines_note": "IndiGo to Chennai and Hyderabad (Wikipedia, read 2026-12-26); services here have been small and changeable.",
+  "note": "Runway extension from 1,740 m is planned, with a road tunnel; land still being acquired in April 2026."
+ },
+ "terminals": [
+  {
+   "name": "Terminal",
+   "status": "operational",
+   "opened": 2010,
+   "expanded": null,
+   "roof_top_m": null,
+   "eaves_m": null,
+   "storeys": 2,
+   "plan_shape": "symmetrical block: three wave-like roof humps over a long rounded canopy band",
+   "length_m": null,
+   "width_m": null,
+   "footprint_m2": null,
+   "floor_area_m2": null,
+   "roof_form": "rounded silver metal vaults, a higher one in the middle",
+   "roof_colour_hex": "#a9adb1",
+   "roof_colour": "silver grey",
+   "roof_material": "ribbed metal",
+   "facade_colour_hex": "#3f8f86",
+   "facade_colour": "teal green glass with grey metal",
+   "facade_material": "curtain glass",
+   "glass_hex": "#3f8f86",
+   "glass_share": 0.65,
+   "jet_bridges": 0,
+   "tower_attached": false,
+   "kerb_canopy": "long rounded metal band across the front",
+   "notable": [
+    "capacity of 200 passengers",
+    "long paved walk through a lawn to the door"
+   ],
+   "model": {
+    "eaves_m": 9.0,
+    "roof_top_m": 14.0,
+    "roof": "curved",
+    "recipe": "generic",
+    "basis": "front photo: two storeys of glass under rounded metal roof bands, lamp post and door heights for scale"
+   },
+   "confidence": {
+    "storeys": "high",
+    "jet_bridges": "medium"
+   },
+   "conflicts": []
+  }
+ ],
+ "tower": {
+  "height_m": null,
+  "look": null,
+  "note": "No photo of the tower found."
+ },
+ "field": {
+  "hangars": "none found",
+  "notable": "small single-runway field; a national highway runs past the eastern end",
+  "surroundings": "farmland and villages on the southern edge of Mysuru, Chamundi Hill to the north"
+ },
+ "look": {
+  "summary": "A green, low garden city: two to four storey concrete houses and shop blocks with flat roofs, painted cream, yellow, white and pink, some exposed brick and orange tiled villas; heritage buildings in cream with domes.",
+  "fits_existing": null,
+  "proposed_id": "metrosouth",
+  "fits_reason": "Builds like the painted flat-roofed concrete towns round Bengaluru (same proposed look). Pune's cream and brick flats come close but miss the yellow and pink paint. Differences: hardly any towers here and more trees.",
+  "walls": [
+   {
+    "share": 0.34,
+    "hex": "#e6dcc4",
+    "what": "cream and off-white paint"
+   },
+   {
+    "share": 0.2,
+    "hex": "#eceae4",
+    "what": "white"
+   },
+   {
+    "share": 0.2,
+    "hex": "#dcc170",
+    "what": "yellow and ochre"
+   },
+   {
+    "share": 0.16,
+    "hex": "#d4a08e",
+    "what": "pink and salmon"
+   },
+   {
+    "share": 0.1,
+    "hex": "#99614a",
+    "what": "exposed brick"
+   }
+  ],
+  "roofs": {
+   "flat_share": 0.75,
+   "pitched": {
+    "tile": 0.75,
+    "metal": 0.2,
+    "cement_sheet": 0.05
+   },
+   "forms": "gabled and hipped tile on old houses and villas, single slope sheet on sheds",
+   "colours": [
+    {
+     "hex": "#c07a45",
+     "what": "orange Mangalore tile"
+    },
+    {
+     "hex": "#a9a49a",
+     "what": "concrete terrace"
+    },
+    {
+     "hex": "#8c979e",
+     "what": "metal sheet"
+    }
+   ]
+  },
+  "features": {
+   "verandah": 0.15,
+   "upper_room": 0.35,
+   "stilts": false,
+   "parapet_line": null,
+   "window": "normal",
+   "other": "compound walls with gates, balconies with metal rails, water tanks on roofs, palace-style arches and domes on public buildings"
+  },
+  "storeys": {
+   "old_town": "2-3",
+   "new_housing": "2-4",
+   "villages": "1-2"
+  },
+  "towers": "almost none; palace towers and cathedral spires are the high points",
+  "basis": "Estimates from 10 photos (three from Chamundi Hill, streets, a villa, heritage buildings)."
+ },
+ "height_limit": {
+  "m": null,
+  "class": "all",
+  "source": null,
+  "note": "A Mysuru zoning document seen only through a search snippet caps new building near listed heritage sites; its area was not confirmed."
+ },
+ "landmarks": [
+  {
+   "name": "Chamundi Hill and temple",
+   "lat": 12.273,
+   "lon": 76.67,
+   "height_m": null,
+   "what": "isolated wooded hill about 300 m above the city with a temple on top, a few km north of the runway",
+   "source": "https://en.wikipedia.org/wiki/Chamundi_Hills"
+  },
+  {
+   "name": "Mysore Palace",
+   "lat": 12.30389,
+   "lon": 76.65444,
+   "height_m": 44,
+   "what": "large domed palace in a walled garden",
+   "source": "https://en.wikipedia.org/wiki/Mysore_Palace"
+  },
+  {
+   "name": "St. Philomena's Cathedral",
+   "lat": 12.32114,
+   "lon": 76.65828,
+   "height_m": 53,
+   "what": "twin pale spires",
+   "source": "https://en.wikipedia.org/wiki/St._Philomena%27s_Cathedral,_Mysore"
+  }
+ ],
+ "ground": {
+  "land": "red-brown soil, cropped fields, green in and after the monsoon",
+  "trees": "large avenue trees, coconut palms, wooded hill; dense",
+  "water": "several city lakes; Kaveri river to the north"
+ },
+ "flying": {
+  "terrain": "Plateau about 700 m above sea level; Chamundi Hill (about 1,060 m) stands just north of the field.",
+  "known_for": "A short runway with the hill close by.",
+  "restrictions": null
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Mysore_Airport",
+   "title": "Mysore Airport - Wikipedia",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals",
+    "status"
+   ]
+  },
+  {
+   "url": "https://starofmysore.com/mysore-airport-runway-expansion-dpr-ready-for-500-mts-tunnel-under-runway/amp",
+   "title": "Runway expansion report",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "field"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Mysore_Airport",
+   "title": "Commons airport photo (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "terminals"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Views_from_the_Chamundi_Hills",
+   "title": "Commons views from Chamundi Hill (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Buildings_in_Mysore",
+   "title": "Commons building photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Mysore",
+   "title": "Commons city photos (viewed)",
+   "accessed": "2026-12-26",
+   "used_for": [
+    "look"
+   ]
+  }
+ ],
+ "gaps": [
+  "terminal floor area and dimensions",
+  "the control tower's height and look",
+  "photos of villages round Mandakalli",
+  "district roof figures",
+  "a confirmed height rule"
+ ]
+}

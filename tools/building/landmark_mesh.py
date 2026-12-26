@@ -8,6 +8,10 @@ Positions are world metres (x east, y north), heights metres above sea level.
   spire        square shaft and a pyramid top (clock towers, belfries, church spires), aligned to the footprint
   shikhara     curved North Indian temple tower with a kalash finial
   gopuram      stepped, tapering South Indian gate tower (rectangular, aligned to the footprint)
+  lighthouse   tapered round tower with painted bands, a gallery and a lantern room
+  statue       a standing robed figure on a stepped pedestal (Statue of Unity)
+  hip          a hipped roof with a short ridge over the whole footprint (Kerala temples and palaces)
+  fort         curtain walls with a wall walk along the outline and round bastions at its corners; the inside stays open
   bowl         stadium: outer wall, raked stands from the pitch edge up to the rim, optional roof ring
 Every piece returns its collision volume [(ring (n, 2), z bottom, z top)].
 """
@@ -159,3 +163,81 @@ def bowl(em, ring, z0, stand_h, depth, rgb, seat_rgb, roof="none", roof_rgb=(232
                 em.v(x, y, zr - 0.8, roof_rgb)
         acc.walls(b, b + n, n)  # underside, facing down
     return [(ring, z0, rim + (max(3.0, 0.15 * stand_h) if roof != "none" else 0.0))]
+
+
+def lighthouse(em, cx, cy, z0, h, w, rgb, band_rgb=None, bands=0, top_rgb=(200, 60, 45)):
+    """A round tower of base width w tapering to 60 %, `bands` painted bands, gallery and lantern; tip at z0 + h."""
+    r, lantern = w * 0.5, min(max(0.14 * h, 2.5), 6.0)
+    hs = h - lantern
+    n = max(2 * bands + 1, 1) if bands and band_rgb else 1
+    at = lambda z: r * (1.0 - 0.4 * z / hs)
+    for k in range(n):
+        lo, hi = hs * k / n, hs * (k + 1) / n
+        lathe(em, cx, cy, [(at(lo), lo), (at(hi), hi)], z0, 12, band_rgb if k % 2 else rgb)
+    g = at(hs) * 1.45
+    lathe(em, cx, cy, [(g, hs - 0.3), (g, hs + 0.9)], z0, 12, rgb)
+    lathe(em, cx, cy, [(g * 0.6, hs + 0.9), (g * 0.6, h - lantern * 0.35), (g * 0.35, h - lantern * 0.12)], z0, 10, top_rgb, apex=h)
+    return foot(cx, cy, max(r, g), z0, z0 + h)
+
+
+def statue(em, cx, cy, z0, h, w, rgb, base_rgb, pedestal_h=0.0):
+    """A standing figure in a long robe: feet, robe, shoulders, neck and head as one turned shape of width w, on a stepped
+    pedestal; the top of the head at z0 + h."""
+    if pedestal_h > 0.5:
+        lathe(em, cx, cy, [(w * 1.1, 0.0), (w * 1.1, pedestal_h * 0.3), (w * 0.85, pedestal_h * 0.32), (w * 0.8, pedestal_h)], z0, 8, base_rgb)
+    f, r = h - pedestal_h, w * 0.5
+    prof = [(0.62, 0.0), (0.66, 0.05), (0.72, 0.3), (0.80, 0.55), (1.0, 0.76), (0.94, 0.81), (0.40, 0.845), (0.32, 0.865),
+            (0.44, 0.90), (0.46, 0.94), (0.34, 0.98)]
+    lathe(em, cx, cy, [(r * a, pedestal_h + f * z) for a, z in prof], z0, 12, rgb, apex=h)
+    return foot(cx, cy, w * 1.1 if pedestal_h > 0.5 else r, z0, z0 + h)
+
+
+def hip(em, cen, u, v, a, b, z0, h, rgb, over=1.06):
+    """A hipped roof on the rectangle (half sizes a >= b along u, v) with its eaves at z0 and its ridge at z0 + h."""
+    a, b = a * over, b * over
+    ridge = max(a - b, 0.02 * a)
+    eaves = [cen + sa * a * u + sb * b * v for sa, sb in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    tops = [cen + s * ridge * u for s in (-1, 1)]
+    for face in ((eaves[0], eaves[1], tops[1], tops[0]), (eaves[1], eaves[2], tops[1]), (eaves[2], eaves[3], tops[0], tops[1]),
+                 (eaves[3], eaves[0], tops[0])):
+        i = [em.v(p[0], p[1], z0 + (h if any(p is t for t in tops) else 0.0), rgb) for p in face]
+        for k in range(1, len(i) - 1):
+            em.acc.ccw(i[0], i[k], i[k + 1])
+    return [(np.asarray(eaves), z0, z0 + h * 0.6)]
+
+
+def fort(em, ring, z_at, wall_h, thick, bastion_d, bastion_h, rgb, corner_deg=28.0):
+    """Curtain walls `thick` wide along a CCW outline, each piece standing on its own ground, and a round bastion at every
+    corner turning more than corner_deg (at most one per 1.5 diameters)."""
+    acc, ring, col = em.acc, np.asarray(ring, float), []
+    n, last = len(ring), None
+    for k in range(n):
+        p, q = ring[k], ring[(k + 1) % n]
+        d = float(np.hypot(*(q - p)))
+        if d < 0.5:
+            continue
+        t = (q - p) / d
+        inn = np.array([-t[1], t[0]]) * thick
+        parts = max(1, math.ceil(d / 20.0))  # short pieces: a long wall steps down a slope
+        for j in range(parts):
+            s0, s1 = p + t * d * j / parts, p + t * d * (j + 1) / parts
+            quad = np.array([s0, s1, s1 + inn, s0 + inn])
+            zs = z_at(quad[:, 0], quad[:, 1])
+            lo, hi = float(np.min(zs)) - 0.5, float(np.max(zs)) + wall_h
+            i0 = len(acc.pos)
+            for z, g in ((lo, True), (hi, False)):
+                for x, y in quad:
+                    em.v(x, y, z, rgb, ground=g)
+            acc.walls(i0, i0 + 4, 4)
+            acc.ccw(i0 + 4, i0 + 5, i0 + 6)
+            acc.ccw(i0 + 4, i0 + 6, i0 + 7)
+            col.append((quad, lo, hi))
+        o = p - ring[k - 1]
+        turn = abs(math.degrees(math.atan2(o[0] * t[1] - o[1] * t[0], o[0] * t[0] + o[1] * t[1])))
+        if bastion_d > 0.5 and turn > corner_deg and (last is None or np.hypot(*(p - last)) > 1.5 * bastion_d):
+            z = float(np.min(z_at(p[:1], p[1:2]))) - 0.5
+            r = bastion_d * 0.5
+            lathe(em, p[0], p[1], [(r * 1.08, 0.0), (r, bastion_h * 0.9), (r * 1.06, bastion_h * 0.92), (r * 1.06, bastion_h + 0.5)], z, 12, rgb)
+            col += foot(p[0], p[1], r, z, z + bastion_h + 0.5)
+            last = p
+    return col

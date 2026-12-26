@@ -1,5 +1,5 @@
 {
-"regions": ["mumbai_pune", "konkan_kerala", "leh"],
+"regions": ["mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south"],
 "bbox": [72.75, 18.3, 74.1, 19.3],
 "xy": [-69120.0, 76800.0, -53760.0, 61440.0],
 "coast": "e13fe63aa8c4c4d1",
@@ -14,6 +14,12 @@
 "tiles_leh_0": [144, "bc6d5f730addf9c8", [44, 216], [55, 227]],
 "tiles_leh_1": [36, "b8d311353a5ccba8", [22, 108], [27, 113]],
 "tiles_leh_2": [9, "83e90cb6d3bed853", [11, 54], [13, 56]],
+"tiles_gujarat_0": [786, "36fd2a797da13793", [-62, 49], [5, 45]],
+"tiles_gujarat_1": [251, "9745089eb32e6d6d", [-31, 24], [2, 23]],
+"tiles_gujarat_2": [97, "a4e64996b03ad6ea", [-16, 12], [1, 11]],
+"tiles_kerala_south_0": [190, "114b082be4d04ef2", [-20, -116], [61, -153]],
+"tiles_kerala_south_1": [64, "9b00fdf87733a583", [-10, -59], [30, -76]],
+"tiles_kerala_south_2": [24, "f71e8cd234863bdc", [-5, -30], [15, -38]],
 "ll_bounds": [72.52, 9.8, 77.28999999999999, 18.4],
 "ll_area": 11.609999999999948,
 "w_bounds": [-92986.94933735035, -989209.9169647486, 427066.6115075216, -38515.05077046346],
@@ -32,8 +38,8 @@
 "pt_delhi": [[false, false, false], [false, false, false], [false, false, false], "konkan_kerala"],
 "pt_north_edge": [[false, false, false], [true, false, true], [true, true, true], "konkan_kerala"],
 "pt_grid_corner": [[true, true, true], [true, true, true], [true, true, true], "mumbai_pune"],
-"sweep_0.0": "d09860908404fce9",
-"sweep_0.1": "fcf010018cb01f76",
-"sweep_1.0": "9acae5507b935973",
-"sweep_of": "4ad6d0f0529f743e"
+"sweep_0.0": "727a6ad5b6b0b482",
+"sweep_0.1": "d44947078739d0e6",
+"sweep_1.0": "823fcd03eb7bd8f0",
+"sweep_of": "f1e44e696347f2a7"
 }
