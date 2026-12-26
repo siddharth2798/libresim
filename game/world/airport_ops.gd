@@ -35,6 +35,7 @@ func setup(t: TerrainQuadtree) -> void:
 	var hd := HlodDirector.new()  # draw-distance zoom and occlusion on / off (world/hlod_director.gd)
 	hd.height_at = _h
 	add_child(hd)
+	AirportWalls.add(self, t.cache)  # perimeter walls and fences (world/airport_walls.gd)
 	_yellow.albedo_color = Color(0.95, 0.78, 0.15)
 	_yellow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_bridge_mat.albedo_color = Color(0.72, 0.74, 0.76)

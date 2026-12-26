@@ -43,7 +43,9 @@ Every number has a reference. "not found" means no primary source was found; not
 | Fence distance from runways and taxiways | as far as practicable from the centrelines; heavy remote-controlled gates outside operational areas and away from the extended centreline; "crash gates" give ARFF exits | | 9157-6 §2.1.15–2.1.16 |
 | Frangibility | normally not frangible but segmented; a lightweight frangible fence between frangible approach-light towers or around ILS critical areas | | 9157-6 §3.1.11–3.1.12 |
 | Wildlife fence | complete perimeter fence; buried below ground where possible; cattle grids at vehicle gates; gates kept closed | | 9137-3 §4.3.3.1–4.3.3.3 |
-| Fence height | **not found** in the sources read | | — |
+| Fence height, ICAO | **not found** in the ICAO sources read | | — |
+| Perimeter wall, India | wall 2.438 m (8 ft) with an overhung fence of 0.457 m (1.5 ft) on top | every aerodrome operator, unless BCAS orders otherwise; where it stands and how real ones look: india_all_aerodromes.md §5 | Aircraft (Security) Rules 2023, r 17 |
+| Watch tower, India | platform 2.44 m above the ground, cabin at least 2.10 m high, clear of the strip | AAI airports | BCAS 2002, quoted in CAG Report 13 of 2019 §1.2.4.1 |
 
 ## 3. Buildings and masts
 
@@ -104,7 +106,7 @@ Derived list: each object is one these sources require or describe. The order an
 | Approach light stands (frangible; top 12 m frangible beyond 300 m) | extended centreline | A14 §5.3.1.4 | see lighting files |
 | Met sensors: anemometer masts 6–10 m; transmissometers 1.5–4.5 m high, 60–120 m from the centreline; ceilometer ≤ 1.5 m | strip edge or outside it | 9157-6 §2.1.12–2.1.14 | low, frangible |
 | Signs (frangible), markings | taxiway and runway edges | A14 §5.4.1.3 | signs.md, markings.md |
-| Perimeter fence, inside perimeter road, crash gates, security lighting | aerodrome boundary | A14 §9.11–9.12; 9157-6 §2.1.16 | boundary mesh |
+| Perimeter fence, inside perimeter road, crash gates, security lighting | aerodrome boundary | A14 §9.11–9.12; 9157-6 §2.1.16 | wall or fence drawn (`world/airport_walls.gd`); no road, crash gates or lighting yet |
 | Emergency access roads to 1000 m before the thresholds | approach areas | A14 §9.2.33 | |
 | Fire station with a direct run to the runway; ARFF vehicles (1 for cat 1–5, 2 for 6–7, 3 for 8–10) | airside, near mid-runway | A14 §9.2.36–9.2.40, Table 9-1 | A320 = cat 6 if fuselage width ≤ 5 m (length 37.57 m per Doc 9157 Pt 2 4th ed. 2005 Table 3-1, https://skybrary.aero/sites/default/files/bookshelf/3090.pdf; fuselage width not checked) |
 | Apron floodlight masts | apron edges, not blocking the tower's view | 9157-4 §14.4.1 | night lighting |
