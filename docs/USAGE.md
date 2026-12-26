@@ -1277,7 +1277,7 @@ This is the section other documents call "Aircraft data: model, cockpit, lights,
 
 **Model normals.** Every vertex normal must point to the side its face is on. If not, the pixel turns black on the Mobile renderer and pale on the others. To repair a part, run `tools/blender/crease_normals_glb.py <glb> <node>` and import again. `tests/test_exterior_normals.gd` checks all three aircraft.
 
-**C172 exterior.** `tools/blender/c172_hires/` rebuilds `exterior.glb` from the converted FlightGear model: it smooths the skin and replaces the gear, propeller, spinner, lamps and small parts, with sizes from [c172_exterior.md](knowledge/aircraft/c172_exterior.md). Node and pivot names stay the same; `span.py` brings the wing to the published span, and the propeller is built square to the thrust line, which is 5.2° off the drawing's own axis (`model.pitch_deg`). `test_c172_stance.gd` checks attitude, span and the stance on the ground against the manual. What was changed is listed in `third_party/c172p/SOURCE.md`.
+**C172 exterior.** `tools/blender/c172_hires/` rebuilds `exterior.glb` from the converted FlightGear model: it smooths the skin and replaces the gear, propeller, spinner, lamps and small parts, with sizes from [c172_exterior.md](knowledge/aircraft/c172_exterior.md). Node and pivot names stay the same; `span.py` brings the wing to the published span, `incidence.py` turns each wing section to the 172's incidence and washout (+1.5° inboard, 3°37′ less at the tip) with everything that hangs on it and lifts the cabin top to stay against it, and the propeller is built square to the thrust line, which is 5.2° off the drawing's own axis (`model.pitch_deg`). `test_c172_stance.gd` checks attitude, span, wing angles, the lights and crash outline on the wing, and the stance on the ground against the manual. What was changed is listed in `third_party/c172p/SOURCE.md`.
 
 **C172 panel.** `tools/blender/c172_interior_pivots.py` adds the pivots of `interior.glb`, the 16 circuit breakers (`brk_<id>`) included, and the plates that close unused holes. Places are in `aircraft.json` `cockpit.spots`; `test_c172_panel.gd` checks them against the manual's drawing and the holes in the panel mesh. The engine dials are `ui/gauges/engine_strip.gd`, with `clock_gauge.gd` and `compass_gauge.gd`.
 
@@ -1370,6 +1370,7 @@ Lights at the start: by day, only the beacon. At night, nav and beacon, plus str
 - The choice is kept in `Session.setup.livery`, and presets in `user://liveries/<aircraft>/`.
 - The A320's wings and tailplane are one region, because their top and bottom share the same part of the texture. `tools/41_a320_atlas_fix.py` removes two black patches and stray fin blue from the shipped texture and the one inside `exterior.glb`; `tools/35_a320_textures.py` has the same fix for a rebuild.
 - If you change a mask or the colour rule, raise `KEY_VERSION` in `aircraft/common/livery.gd`.
+- The C172's masks and boxes are tied to the UV layout of its `exterior.glb`: a rebuild may move vertices, but it must keep the UVs, mesh names, materials and embedded images. `tests/test_livery_uv.gd` fails when the wing, struts or registration boxes no longer match.
 
 Check the result with `tests/debug_livery.tscn` (textures), `tests/debug_livery_thumbs.tscn -- --aircraft=<id> --out=<dir> [--picture=<png>]` (four views of every design, or of one picture over both sides and the fin) and `tests/debug_livery_flight.tscn` (in flight). More in [LIVERY-PLAN.md](LIVERY-PLAN.md).
 
@@ -1383,8 +1384,8 @@ Screens are drawn in code from properties (`ui/displays/` for the A320, `ui/gaug
 - An open breaker takes its share of the load off the bus and sets `systems/electrical/feeds/<consumer>` false. A module that needs power asks `CircuitBreakers.feed("nav1")`, which is true on aircraft without breakers.
 - Current over the rating trips it: 10 % over in about a minute and a half, a short circuit in a fraction of a second. Pushed in with the fault still there, it trips again.
 - Failures: `overvoltage` (the regulator goes past 31.5 V and ALT FLD opens every time), `overvoltage_spike` (once: one reset cures it), `short_flap`, `short_pitot_ht`, `short_ldg_lt`, `short_radio_1`. A short needs its circuit switched on.
-- Published: flap 10 A, pitot heat 5 A, the 31.5 V trip and one reset. The other ratings and which radio is on which breaker are estimates (`_doc` in the file).
-- A replay does not record the breakers: lamps in it follow the breakers as they are now.
+- Published: every rating (172S wiring diagrams; the shared landing and taxi breaker from the older 172's), the 31.5 V trip and one reset. The trip times follow a published curve of a similar breaker (`test_c172_breaker_ratings.gd`). Which radio is on which RADIO breaker is an estimate (`_doc` in the file).
+- A replay records them (see [Replay and saved flights](#replay-and-saved-flights)).
 
 In `panel.json`, each gauge has a `script` and a `cell` in the grid, or a `rect` in pixels. `"kind": "display"` marks a glass screen. Preview them with `tests/debug_displays.tscn`. `overlay` lists the pieces of each outside-view layout (`items`, `anchor`, `height`, and `lift` to stack one above another) and `pieces` what Options > Screen layout offers. Full must show every item and leave the middle of the screen clear, and every item needs a piece (`tests/test_panel_layouts.gd`).
 
@@ -1441,7 +1442,7 @@ The protections cover angle of attack, high speed, bank (67°), pitch (−15° t
 
 ### Replay and saved flights
 
-**Replay** records a fixed list of values for the Cessna (`systems/replay_layout.gd`, never change it) plus the `replay` section of `aircraft.json`. The keys are `lerp`, `rad`, `deg`, `bool`, `int`, `enums`, `units` and `fcs`.
+**Replay** records a fixed list of values for the Cessna (`systems/replay_layout.gd`, never change it) plus the `replay` section of `aircraft.json`. The keys are `lerp`, `rad`, `deg`, `bool`, `int`, `enums`, `units` and `fcs`. Circuit breakers are not in the frames: `systems/replay_breakers.gd` keeps one entry (time, one bit per breaker) each time one opens or closes, and playback sets the buttons and the circuits they feed from it. A recording without such entries plays as before and leaves the breakers alone; an aircraft without `breakers.json` records none. Recordings live in memory only.
 
 **The saveable rule.** A system that remembers something between ticks must save it. Join the group `saveable` in `_ready`, and write `save_key()`, `save_state()` and `load_state(d)`. Every key must be optional when loading, so old saves still work. Properties under `engines/`, `ap/`, `apu/`, `fcu/` and `hyd/` are saved by themselves.
 
@@ -1513,7 +1514,7 @@ The Caravan (`c208`) has a PT6A-140 turboprop of 867 shp, a cargo pod and a G100
 - A weak battery cranks slower and starts hotter. In the air the engine can restart without the starter from 100 KIAS (`fdm/turboprop_start.gd`).
 - The standby alternator holds the bus 1 V lower and carries it only when the generator cannot. STBY PWR ON shows above 10 A.
 - The starter drops out by itself at 46 % Ng (`starter_cutout_ng`). Switch it OFF at 52 %: the generator comes on line only then.
-- Cabin bleed heat (`controls/cabin_heat`; the CABIN HEAT knob low in the centre of the panel, CABIN HT on the switch row, or a key you bind) costs 65 to 80 ft-lb below the torque limit and raises ITT. Left on for a start it gives a hot start. The knob itself does not move in 3D (`fdm/turboprop_bleed.gd`).
+- Cabin bleed heat (`controls/cabin_heat`; the CABIN HEAT knob low in the centre of the panel, CABIN HT on the switch row, or a key you bind) costs 65 to 80 ft-lb below the torque limit and raises ITT. Left on for a start it gives a hot start. The knob slides out of the panel with it (`fdm/turboprop_bleed.gd`).
 - Rudder trim is Alt+Z / Alt+X, aileron trim Alt+, / Alt+. ; either can go on an axis. The autopilot engages from 80 to 175 KIAS, and not in a stall.
 
 **Handling** (`tests/test_c208_handling.gd`; numbers and sources in [C208-DATA.md](C208-DATA.md), "Handling"):
@@ -1576,7 +1577,7 @@ tools/.venv/bin/python tools/32_c208_sounds.py       # sounds
 
 `run.sh` does not track these steps, so run them by hand after changing a script.
 
-**Not modelled:** opening doors, aileron trim, cabin bleed heat, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
+**Not modelled:** opening doors, de-icing boots, vertical navigation (VNV), WAAS approaches. CWS has a key but no button in the 3D cockpit.
 
 ## 7. World and graphics
 

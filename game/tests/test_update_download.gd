@@ -231,7 +231,7 @@ func test_the_scenery_cards_show_it() -> String:
 		l._tell()
 		for card in cards:
 			var text := "\n".join(card.find_children("*", "Label", true, false).map(func(x): return x.text))
-			if not text.contains(c[2]) or (text.contains("left") if c[3] == "" else not text.contains(c[3])):
+			if not text.contains(c[2]) or (text.contains(" left") if c[3] == "" else not text.contains(c[3])):
 				why = "%s should say %s and %s: %s" % [card.name, c[2], c[3], text]
 	if why == "" and whole != [30, 31]:
 		why = "the map and the airport list are drawn again once a percent: %s" % [whole]

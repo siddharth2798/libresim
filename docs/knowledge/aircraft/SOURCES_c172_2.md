@@ -20,6 +20,19 @@ Extends SOURCES.md. All read on 2026-12-25 unless marked. Facts and numbers only
 | [EAA] | Engine cooling tips | https://www.eaa.org/eaa/aircraft-building/builderresources/while-youre-building/building-articles/engines-and-firewalls/engine-cooling-tips | page |
 | | AOPA Pilot, July 2000, Airframe and Powerplant (hot starts of injected engines) | https://www.aopa.org/news-and-media/all-news/2000/july/pilot/airframe-and-powerplant-(7) | page |
 
+Added 2026-12-26 for the breakers and the wing. They are out-of-date reference copies on third-party sites; read at the page:
+
+| What | Where |
+|---|---|
+| Wiring Diagram Manual 172RWD07 Rev 7 (172R, 172S), 24-61-01 and 24-62: every breaker's part number and rating | https://mxdocs.thrustinstitute.com/wp-content/uploads/2025/06/172RWD07-compressed-1.pdf |
+| 172S handbook, steam panel, Figure 7-7 (7-30A): what each breaker feeds | https://www.befa.org/wp-content/uploads/2019/12/POH-Cessna-172S.pdf |
+| 172 Service Manual D2065-3-13 (1977–86), 20-47 and 20-48: panel with RADIO 1–5, shared 15 A landing and taxi breaker; 18-8: wing twist | http://www.aeroelectric.com/Reference_Docs/Cessna/cessna-maintenance-manuals/Cessna_172_1977-1986_MM_D2065-3-13.pdf |
+| Structural Repair Manual SESR04 (1996 on), 57-22-00 p. 601: washout 3°37′ | http://www.aeroelectric.com/Reference_Docs/Cessna/cessna-maintenance-manuals/Cessna_Single_1996on_structural_repair_MM_SESR04.pdf |
+| Mechanical Products Series 16 breaker data sheet, p. 3: trip times | https://datasheet.sic-components.com/file-28895967.pdf |
+| Klixon 7274 / 7277 catalogue, p. 21–22: trip times (at twice the rating 2 to 20 and 2 to 35 s) | https://www.aptecelectronics.com/manuals/Klixon-ACB-Catalog.pdf |
+
+Not found in them: a trip curve for Cessna's own S1360 and CM3589 breakers, a DME breaker, and what sits on RADIO 1–5.
+
 ## Known only from a search extract (page not readable)
 
 | Item | URL |

@@ -247,7 +247,7 @@ func test_c208_afcs_hover_notes() -> String:
 	return ""
 
 
-## Cabin bleed heat: a hotspot on the panel's CABIN HEAT knob (its mesh does not move), picked from the pilot's seat.
+## Cabin bleed heat: the panel's CABIN HEAT knob, picked from the pilot's seat.
 func test_c208_cabin_heat_knob_is_clickable() -> String:
 	_keep(["controls/cabin_heat"])
 	var e: Array = AircraftDef.load_def("c208").section("cockpit").eye
@@ -271,8 +271,26 @@ func test_c208_cabin_heat_knob_is_clickable() -> String:
 	var on := Props.get_b("controls/cabin_heat")
 	r[0].free()
 	if near > 0.013:
-		return "the hotspot is %.0f mm from any drawn part" % (near * 1000.0)
+		return "the control is %.0f mm from any drawn part" % (near * 1000.0)
 	if hit != "cabin_heat" or not on:
 		return "a click from the seat picked %s, heat on: %s" % [hit, on]
 	var card := CockpitTipText.card("cabin_heat", "controls/cabin_heat", true, KeyBindings.defaults())
 	return "" if card.begins_with("Cabin bleed heat") and card.ends_with("On") else "hover note: %s" % card
+
+
+## The CABIN HEAT knob's own mesh follows its property: 35 mm out of the panel (glb frame, x aft) with the heat on, then home.
+func test_c208_cabin_heat_knob_moves_with_the_heat() -> String:
+	_keep(["controls/cabin_heat"])
+	var r := _rig()
+	var it := _item(r[1], "cabin_heat")
+	var meshes: Array = [] if it.is_empty() else (it.node as Node).find_children("*", "MeshInstance3D", true, false)
+	var at := PackedVector3Array()
+	for on in [false, true, false]:
+		Props.set_v("controls/cabin_heat", on)
+		for i in 60 if meshes else 0:
+			it.value = CockpitLevers.step(it.value, CockpitLevers.target(it), it.lag, it.rate, 1.0 / 60.0)
+			CockpitLevers.apply(it, it.value)
+		at.append(meshes[0].global_position if meshes else Vector3.ZERO)
+	r[0].free()
+	var ok := absf(at[1].distance_to(at[0]) - 0.035) < 0.001 and at[1].x - at[0].x > 0.034 and at[2].distance_to(at[0]) < 0.0005
+	return "" if ok else "the CABIN HEAT knob (%d meshes) stands at %s with the heat off, on, off" % [meshes.size(), at]

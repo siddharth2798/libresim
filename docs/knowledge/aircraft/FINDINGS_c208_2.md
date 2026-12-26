@@ -23,13 +23,13 @@ list below is the state **before** the fixes.
 | 19, 20, 28 | Fixed with the model: one exhaust on the right, wheelbase 4.06 m, two lamps per switch |
 | 21 | Improved: 19 ft-lb at the 400 ft-lb check (book about 25) |
 | 22 | Fixed: the reservoir holds 9.5 kg and burns at the engine's own flow: 183 s at high power, about 9.7 min at LOW IDLE (book 3 and 9 min; it was 16.7 min before C208-30). RSVR FUEL LOW added |
-| 23 | Fixed: rudder trim (35 % of the travel) and aileron trim (20 %), both estimates. Keys or an axis; no wheels in the 3D cockpit |
+| 23 | Fixed: rudder trim (35 % of the travel) and aileron trim (20 %), both still estimates: the TCDS (A37CE) gives the aileron tab's ±15° and its servo action (50 % of the aileron travel), and the handbook (7-9) says rudder trim works through the nose-wheel bungee, but neither says how much roll or yaw the trims hold. Keys or an axis; no wheels in the 3D cockpit |
 | 24 | Fixed: restarts without the starter from 100 KIAS |
 | 25 | Weak battery cranks slower and starts hotter; a caution after 30 s of cranking. The starter drops out at 46 % Ng with the switch still on; the generator waits for the switch |
 | 26 | Fixed: 38 Ah |
-| 27 | Fixed: CABIN HEAT takes 65 ft-lb standing and 80 in climb and cruise below the torque limit, nothing at it, +7 lb/h book (+5 sim) at the same torque; left on for a start the ITT peaks at 1,114 °C (789 °C without). The ITT figures are estimates |
+| 27 | Fixed, with a knob that slides 35 mm out of the panel (the travel is an estimate): CABIN HEAT takes 65 ft-lb standing and 80 in climb and cruise below the torque limit, nothing at it, +7 lb/h book (+5 sim) at the same torque; left on for a start the ITT peaks at 1,114 °C (789 °C without). The ITT figures are estimates |
 | 29 | Fixed: 1 V lower, takes over only when the generator cannot carry the bus; STBY PWR ON and INOP |
-| 30 | Fixed as an estimate: 130 lb/h at LOW IDLE, 140 at HIGH IDLE, 96 to 136 during a start. No published idle flow was found; the start range and the 9 min reservoir agree on it. Climb and cruise flows did not move |
+| 30 | Fixed as an estimate: 130 lb/h at LOW IDLE, 140 at HIGH IDLE, 96 to 136 during a start. No published PT6A-140 or -114A idle flow was found (second search 2026-12-26: list in SOURCES_c208_2.md). The nearest is 114 lb/h (0.0144 kg/s at 7 % power) for the smaller 680 shp PT6A-27, from an operator's copy of an engine data sheet. The start range and the 9 min reservoir agree on 130. Climb and cruise flows did not move |
 | 31 | Fixed: engages from 80 to 175 KIAS, drops out in a stall |
 | 32, 33, 34 | Fixed: tab ±15°, normal checks added, nine emergency lists with the icing speeds |
 
