@@ -213,7 +213,7 @@ func test_registration_stamp_steps_wipes_then_stamps_on_a_painted_image() -> Str
 	for y in range(15, 25):
 		for x in range(20, 60):
 			img.set_pixel(x, y, Color(0.1, 0.1, 0.1))  # the old number
-	var sec := {"texture": "a.png", "targets": [{"erase": [10, 10, 60, 20], "text": [20, 12, 40, 16], "align": "center", "color": [0.0, 0.0, 1.0]}]}
+	var sec := {"texture": "a.png", "targets": [{"erase": [10, 10, 60, 20], "text": [20, 12, 40, 16], "align": "center", "color": [1.0, 1.0, 0.0]}]}
 	var g := Image.create(20, 10, false, Image.FORMAT_RGBA8)
 	g.fill(Color.WHITE)
 	RegistrationPaint.stamp_steps(img, RegistrationPaint.plan(sec, "ab"), {true: g})
@@ -222,6 +222,6 @@ func test_registration_stamp_steps_wipes_then_stamps_on_a_painted_image() -> Str
 	var outside := img.get_pixel(2, 2)
 	if absf(corner.r - 0.8) > 0.01 or absf(corner.b - 0.1) > 0.01:
 		return "the old number is wiped to the paint around it: %s" % [corner]
-	if mid.b < 0.95 or mid.r > 0.05:
+	if mid.b > 0.05 or mid.g < 0.95:
 		return "the new number is stamped on top: %s" % [mid]
 	return "" if absf(outside.r - 0.8) < 0.01 else "outside the wipe nothing changes: %s" % [outside]

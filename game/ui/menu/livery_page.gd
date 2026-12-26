@@ -6,6 +6,7 @@ signal changed
 
 var _gallery: GridContainer
 var _regions: VBoxContainer
+var _number: VBoxContainer
 var _slots: VBoxContainer
 var _preview: SubViewportContainer
 var _presets: OptionButton
@@ -17,6 +18,7 @@ var _id := ""
 var _ready_key := ""  # the ready-made livery under the pilot's colours and pictures (LiveryReady)
 var _colors := {}
 var _placed := {}
+var _ink: Variant = null  # the pilot's colour for the tail number, null = automatic
 var _filling := false
 var _slot := ""
 
@@ -58,6 +60,9 @@ func _ready() -> void:
 	_regions = preload("res://ui/menu/livery_regions.gd").new()
 	_regions.picked.connect(set_region)
 	right.add_child(_regions)
+	_number = preload("res://ui/menu/livery_number.gd").new()
+	_number.chosen.connect(set_number)
+	right.add_child(_number)
 	right.add_child(MenuTheme.heading("Pictures"))
 	_slots = preload("res://ui/menu/livery_slots.gd").new()
 	_slots.edited.connect(_on_slot)
@@ -103,6 +108,15 @@ func set_region(key: String, color: Color) -> void:
 	_preview.set_paint(Livery.entry(Session.setup.get("livery"), _id))
 
 
+## The colour of the tail number; null = automatic.
+func set_number(ink: Variant) -> void:
+	if _filling or _id == "":
+		return
+	_ink = ink
+	_store()
+	_preview.set_paint(Livery.entry(Session.setup.get("livery"), _id))
+
+
 ## "" when the preset was saved, otherwise one line for the page.
 func save_preset(preset_name: String) -> String:
 	_ensure()
@@ -142,6 +156,7 @@ func reset_livery() -> void:
 	_ready_key = ""
 	_colors = {}
 	_placed = {}
+	_ink = null
 	_store()
 	_sync()
 
@@ -182,9 +197,14 @@ func _sync() -> void:
 	_colors = e.colors.duplicate() if e.get("colors") is Dictionary else {}
 	_placed = e.stickers.duplicate(true) if e.get("stickers") is Dictionary else {}
 	_ready_key = str(e.get("ready", ""))
+	_ink = Livery.number_of(e)
 	_empty.visible = lv.regions.is_empty() and lv.stickers.is_empty()
 	_gallery.bind(_id, _ready_key if _ready_key != "" or e.is_empty() else "-")
 	_regions.bind(lv, Livery.colors_of(lv, e), _ready_key != "")
+	var marks := RegistrationPaint.plan(def.section("registration"), "X")
+	_number.visible = not marks.is_empty()
+	if _number.visible:
+		_number.bind_number(_ink, marks[0].color)
 	_slots.bind(lv.stickers, _placed, not lv.view.is_empty())
 	_fill_presets()
 	_preview.show_aircraft(def)
@@ -206,6 +226,8 @@ func _store() -> void:
 		e["ready"] = _ready_key
 	if not _placed.is_empty():
 		e["stickers"] = _placed.duplicate(true)
+	if _ink != null:
+		e["number"] = Livery.to_hex(_ink)
 	if e.is_empty():
 		all.erase(_id)
 	else:
