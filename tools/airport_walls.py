@@ -9,9 +9,10 @@ few metres of nearly all of them, so it is a trace of the wall and not only a la
   aip   a surveyed wall or fence point lies within NEAR_M along the line
   map   OSM tags it as a wall or fence
   est   only the outline is known: an estimate
-A line that runs along a road is moved off its carriageway. Cut out: gates where a road crosses, buildings that are the boundary themselves, water, and what would stand on taxiways,
-aprons or stands. An estimated stretch inside the graded strip of a runway is left out too (a published or mapped one stays:
-Mumbai's real fence stands inside its strip). An airport without an outline gets no wall.
+The wall is closed: it opens only for a gate where a road crosses, a building that is the boundary itself (it ends at its
+face, never inside) and water. A line that runs along a road is moved off its carriageway. A line that would stand on an apron,
+a taxiway or a stand goes round it; one beside an apron stays (satellite pictures of Kannur and Kochi). An estimated stretch inside the graded strip of a runway is left out too (a published or mapped one stays:
+Mumbai's real fence stands inside its strip), unless only a corner of the strip clips the line. An airport without an outline gets no wall.
 How each wall looks and how high it is comes from tools/ref/airport_wall_looks.json: dated photos, or marked as an estimate.
 Test: tools/test_airport_walls.py.
 """
@@ -32,6 +33,9 @@ OUTLINE_WAYS = {"VILH": 104798732, "VOCC": 59097088}  # not in osm/aerodromes.js
 NEAR_M = 30.0  # a surveyed point vouches for this much of the line on each side
 ON_M = 8.0  # as near as this, a surveyed point or a tagged barrier is the same wall as the line
 MIN_PIECE = 6.0
+CLIP_M = 30.0  # an estimated line shorter than this inside the strip only clips its corner: no hole
+GRAZE_M = 2.0  # a building corner that takes less than this out of the line only touches the wall: no slit
+SLAB_M = 1.1  # a drawn volume this thin is a canopy on posts (building/structure_mesh.py): the wall runs under it
 ROAD_KINDS = 8  # ways_extract kinds below this are roads for vehicles (service roads included, tracks not)
 
 
@@ -100,6 +104,34 @@ def off_roads(line, roads, area):
     return LineString(pts)
 
 
+def distinct(rings):
+    """The outlines without repeats: one way can reach us both through osm/aerodromes.json and through OUTLINE_WAYS."""
+    out = []
+    for r in rings:
+        a = Polygon(r).buffer(0)
+        if all(a.symmetric_difference(Polygon(o).buffer(0)).area > 0.02 * a.area for o in out):
+            out.append(r)
+    return out
+
+
+def go_round(ring, pavement):
+    """The outline with the pavement it touches inside it, so that the wall goes round an apron and leaves no hole."""
+    line = LineString(ring)
+    out = Polygon(ring).buffer(0)
+    for g in getattr(pavement, "geoms", [pavement]):
+        if g.intersects(line):
+            out = out.union(g)
+    out = max(getattr(out, "geoms", [out]), key=lambda g: g.area)
+    return list(orient(Polygon(out.exterior)).exterior.coords)
+
+
+def long_cuts(line, zone, least):
+    """What a zone takes out of the line, without the stretches shorter than least."""
+    cut = line.intersection(zone)
+    cut = shapely.line_merge(cut) if cut.geom_type == "MultiLineString" else cut
+    return shapely.union_all([g.buffer(0.01) for g in getattr(cut, "geoms", [cut]) if g.length >= least])
+
+
 def pieces(geom):
     """The lines of a geometry, joined where they touch, at least MIN_PIECE long."""
     ls = [g for g in getattr(geom, "geoms", [geom]) if g.geom_type == "LineString" and g.length > 0.0]
@@ -111,22 +143,25 @@ def pieces(geom):
 
 def wall(ring, surveyed, tagged, all_tagged, roads, solid, pavement, strips):
     """(lines, {"aip", "map", "est": metres}) of one outline. all_tagged: the outline itself is tagged as a wall.
-    solid: buildings and water. pavement: taxiways, aprons and stands with their clearance."""
-    ring = orient(Polygon(ring)).exterior.coords  # anticlockwise: outside is on the right of every piece (the wire leans out)
-    line = LineString(ring)
+    solid: buildings and water. pavement: taxiways, aprons and stands with the room they need."""
+    ring = go_round(orient(Polygon(ring)).exterior.coords, pavement)  # anticlockwise: outside is on the right of every piece (the wire leans out)
+    line, area = LineString(ring), Polygon(ring).buffer(0)
     aip, mapped = evidence(line, surveyed, tagged)
     if all_tagged:
         mapped = line.difference(aip.buffer(0.01)) if not aip.is_empty else line
     known = shapely.union_all([aip.buffer(0.05), mapped.buffer(0.05)])
-    keep = line.difference(solid.union(pavement).union(gates(line, roads)))
-    keep = keep.difference(strips.difference(known))
-    out = pieces(keep)
-    total = sum(g.length for g in out)
-    area = Polygon(ring).buffer(0)
-    moved = [off_roads(g, roads, area) for g in out]
-    m = {k: sum(g.intersection(e.buffer(0.05)).length for g in out) if not e.is_empty else 0.0 for k, e in (("aip", aip), ("map", mapped))}
+    keep = line.difference(gates(line, roads).union(long_cuts(line, solid, GRAZE_M)).union(long_cuts(line, strips.difference(known), CLIP_M)))
+    out = []
+    for g in pieces(keep):
+        m = off_roads(g, roads, area)  # moved: it may now meet another road or building
+        got = pieces(m.difference(gates(m, roads).union(long_cuts(m, solid.union(pavement.buffer(-0.5)), GRAZE_M)))) if m is not g else [g]
+        out += [(h, h.length * g.length / m.length) for h in got]
+    total = sum(n for _, n in out)
+    share = {k: sum(g.intersection(e.buffer(0.05)).length for g in pieces(keep)) if not e.is_empty else 0.0 for k, e in (("aip", aip), ("map", mapped))}
+    whole = max(sum(g.length for g in pieces(keep)), 1e-6)
+    m = {k: v * total / whole for k, v in share.items()}
     m["est"] = max(0.0, total - m["aip"] - m["map"])
-    return moved, {k: round(v) for k, v in m.items()}
+    return [h for h, _ in out], {k: round(v) for k, v in m.items()}
 
 
 # --- reading data/
@@ -167,31 +202,30 @@ def ways_in(z, box):
     return out
 
 
-def solids(ring, water):
-    """Buildings on the line and water, as one geometry."""
+def solids(line, water):
+    """The buildings as the game draws them (their collision volumes, 10_buildings.py) near the line, and water."""
     import common as c
-    from building import tags as BT
-    line = LineString(ring)
-    x0, y0, x1, y1 = line.bounds
-    out = [w for w in water if w.intersects(line)]
+    from building import obstacle_lights as OL
+    near = line.buffer(15.0)  # off_roads moves the line by less
+    x0, y0, x1, y1 = near.bounds
+    out = [w for w in water if w.intersects(near)]
     for ty in range(int(y0 // c.TILE_SIZE), int(y1 // c.TILE_SIZE) + 1):
         for tx in range(int(x0 // c.TILE_SIZE), int(x1 // c.TILE_SIZE) + 1):
-            f = c.OUT / "osm" / "buildings" / f"{tx}_{ty}.bin"
-            for b in BT.read_tile(f) if f.exists() else []:
-                for outer, _ in b.rings:
-                    if len(outer) > 2:
-                        p = Polygon(outer).buffer(0.5)
-                        if p.intersects(line):
-                            out.append(p)
+            for ring, z0, z1 in OL.read_col(c.OUT / "buildings" / f"{tx}_{ty}.col"):
+                if len(ring) > 2 and z1 - z0 > SLAB_M:
+                    p = Polygon(ring).buffer(0.5)
+                    if p.intersects(near):
+                        out.append(p)
     return shapely.union_all(out) if out else Polygon()
 
 
 def pavement(ops, aero, box):
-    """Taxiways, aprons and stands with room for a wing."""
+    """Taxiways, aprons and stands, each with the room it needs. A real wall stands at the very edge of some aprons. Tie-downs that
+    13_airport_ops.py made up ("synth") get only a Caravan's half wing: they may not push a real wall aside."""
     b = shapely.box(*box)
-    out = [LineString(l["pts"]).buffer(20.0) for l in aero["lines"] if len(l["pts"]) > 1 and l["kind"] == "taxiway"]
-    out += [Polygon(a["pts"]).buffer(8.0) for a in aero["areas"] if len(a["pts"]) > 3]
-    out += [Point(s["x"], s["y"]).buffer(30.0) for s in ops.get("stands", [])]
+    out = [LineString(l["pts"]).buffer(20.0, cap_style="flat") for l in aero["lines"] if len(l["pts"]) > 1 and l["kind"] == "taxiway"]
+    out += [Polygon(a["pts"]).buffer(1.5) for a in aero["areas"] if len(a["pts"]) > 3 and a["kind"] == "apron"]
+    out += [Point(s["x"], s["y"]).buffer(10.0 if s.get("src") == "synth" else 20.0) for s in ops.get("stands", [])]
     out = [g for g in out if g.intersects(b)]
     return shapely.union_all(out) if out else Polygon()
 
@@ -219,6 +253,7 @@ def main():
         mid = MultiLineString(ends)
         rings = [p for p in outlines if Polygon(p).buffer(0).intersects(mid)]
         rings += [b["pts"] for b in bars if b["id"] == OUTLINE_WAYS.get(icao)]
+        rings = distinct(rings)
         if not rings:
             print(f"{icao}: no outline, no wall")
             continue
@@ -231,8 +266,9 @@ def main():
         for ring in rings:
             box = LineString(ring).buffer(50.0).bounds
             own = any(b["id"] == OUTLINE_WAYS.get(icao) and b["wall"] for b in bars)
-            got, m = wall(ring, surveyed, tagged, own, ways_in(ways, box), solids(ring, [w for w in lakes if w.intersects(shapely.box(*box))]),
-                          pavement(ops.get(icao, {}), aero, box), shapely.union_all([strip_zone(e) for e in ends]))
+            pave = pavement(ops.get(icao, {}), aero, box)
+            solid = solids(LineString(go_round(ring, pave)), [w for w in lakes if w.intersects(shapely.box(*box))])
+            got, m = wall(ring, surveyed, tagged, own, ways_in(ways, box), solid, pave, shapely.union_all([strip_zone(e) for e in ends]))
             lines += got
             metres = {k: metres[k] + m[k] for k in metres}
         groups = {icao: lines}
