@@ -813,7 +813,8 @@ When code needs an object rather than a value (the replay, the failure manager, 
 ### Automated tests
 
 ```bash
-tools/test_all.sh                          # everything, in parallel. Run this before a commit
+tools/test_all.sh --changed                # before a commit: the quick suites, and the slow ones your changes can affect
+tools/test_all.sh                          # before a merge: everything, in parallel
 TEST_JOBS=2 tools/test_all.sh              # with 2 workers
 tools/test_all.sh --suite=test_replay      # only suites whose name contains this
 ```
@@ -826,7 +827,7 @@ The same tests in a single process, which is the reference run:
 
 Add `-- --only=fdm` for tests named `test_fdm*`, or `-- --suite=NAME`. On Windows, or without bash, start the parallel run with `godot --headless --audio-driver Dummy --path game -s res://tests/parallel/run_parallel.gd`.
 
-On an Apple M4, the parallel run took 3.4 minutes with 8 workers; the single process takes about 12.
+Measured on Apple M4 only (18 cores, 17 workers, 2026-12-26): the full run took 144 to 170 s, a `--changed` run with no slow suite about 35 s, and a full run on code that already passed 3 s. The single process takes about 12 minutes or more.
 
 **How the parallel run works**
 
@@ -835,6 +836,15 @@ On an Apple M4, the parallel run took 3.4 minutes with 8 workers; the single pro
 - It fails on any failed test, script error, crash or timeout, and on any test that did not report.
 - Timings are kept in `.cache/tests/timings.json` to plan the next run, and logs in `.cache/tests/logs/`. Both can be deleted.
 - A long test can be split: declare it as `test_x(part := 0, parts := 1)` and check only the cases where `index % parts == part`.
+- A suite whose tests each fly for minutes can run one job per test: add it to `SPLIT` in `tests/parallel/par_plan.gd`.
+
+**Fewer and shorter runs**
+
+- `--changed` compares your files with the last commit; `--changed=origin/main` compares them with where the branch left main. The slow suites and the files that affect them are listed in `tests/parallel/slow_suites.gd`. `tests/test_run_gate.gd` fails if a suite uses a script its line does not cover. A suite that is not listed always runs.
+- `--changed` cannot see a rebuild of `data/`. Run everything after one.
+- Runs started in several checkouts or worktrees wait for each other, oldest first. A run that died or froze is passed over after at most 30 seconds. `TEST_QUEUE=0` does not wait. Runs with `--suite=`, or with `TEST_JOBS` of at most half the cores, never wait.
+- A full run ends at once if the same code and data already passed on this computer, in any checkout. `TEST_FORCE=1` runs it again. Documents do not count, except `docs/LICENSING.md`, which a test reads. A run during which files changed is not remembered as passed.
+- The queue and the list of passed code are in the system's cache folder under `libresim-tests` (on a Mac, `~/Library/Caches/libresim-tests`). It can be deleted.
 
 **Rules for a test**
 
@@ -853,7 +863,7 @@ Two leaks come from Godot 4.7.2 itself and appear only outside the suite: one ob
 
 **Tests that need `data/`.** A clean checkout has no `data/`. `TEST_SKIP_DATA=1 tools/test_all.sh` skips the tests listed in `tests/needs_data.gd`. Add a new test there if it needs data, or CI fails. After pulling a change to `tools/`, run `./run.sh --setup-only` before the suite.
 
-**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a commit.
+**CI.** `.github/workflows/tests.yml` is started by hand, and runs in every release (see [Making a release](#making-a-release)). It runs the Python tests and the suite on Linux, without `data/`. It does not replace a full local run before a merge.
 
 **Flight-model test cards** (`tests/test_fdm_cards.gd`): the Cessna 172 at 2,550 lb, sea level, standard day, against its handbook (POH).
 

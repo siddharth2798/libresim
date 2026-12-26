@@ -51,6 +51,7 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 - **Security audit (2026-12-20):** USAGE "Where your files are", `tests/test_security.gd`.
 
 ### Tests
+- 2026-12-26, shorter test runs: `tools/test_all.sh --changed` before a commit, the full suite once before a merge. The full run took 144 to 170 s instead of 282 s (measured on Apple M4 only), because the four logged flights run side by side; runs in several checkouts queue, and code that already passed is not run again (USAGE "Automated tests"). It passed 2,720 of 2,720.
 - The full suite passed 2,479 of 2,479 on 2026-12-25 (commit 69acd76). CI runs it on Linux x86_64 without the tests that need `data/`.
 - On 2026-12-26 GitHub's test steps passed in a clean checkout of 3e1c9f8 without `data/`: 33 of 33 Python test files and 2,396 of 2,396 game tests. Run on a Mac, not on Linux.
 - End-to-end re-run on 2026-12-25 (`tools/e2e.sh`): 1,442 of 1,470 checks passed. One was a fault in the game, an air start inside the mountain at Leh, now fixed. The rest were outdated checks, since corrected, and a broken `ffprobe` on the test machine.
