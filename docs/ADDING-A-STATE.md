@@ -372,7 +372,7 @@ Fly one flight per group of airports, on Low and on High, by day and by night. L
 1. **Set the version** in `game/project.godot`: `make_release.sh` takes only that one.
 2. **Commit** after the full suite passed on that tree (new scenery changes `data/`, which `--changed` cannot see). Show the owner the diff of the trusted test scripts first.
 3. **Build the packs** with `tools/package/make_release.sh`. Write the sizes it prints into the tables.
-4. **Upload** after the owner's yes: `tools/package/publish_release.sh scenery <version>`. Then commit and push `packaging/scenery.json`.
+4. **Upload** after the owner's yes: `tools/package/publish_release.sh scenery <version>`. Then commit and push `packaging/scenery.json`. An add-on that is not ready can stay behind: leave its entry out of `build/scenery-need.json` before the upload, and the game shows it as "not out yet" (Gujarat, 2026-12-26). The other packs cannot go one by one: the runway list and the terrain index of every airport are in Maharashtra's pack, and tiles move between neighbours when a border moves.
 5. **Make the draft:** the Release workflow on GitHub (USAGE.md "Making a release", step 2) builds the game with the new packs.
 6. **Install the draft** and try it: download the new pack, start at one of its airports, remove it, download it again.
 7. **The owner signs** the draft (the same section, step 4). Until then no player sees the new state.
