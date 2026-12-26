@@ -13,6 +13,7 @@ const MINIMAP := "minimap"
 const REF := Vector2(1920.0, 1080.0)  # the screen the anchors are laid out on for the defaults
 const MIN_H := 0.05
 const MAX_H := 0.9
+const CREDITS_H := 38.0  # px at the bottom centre for the map credits, always shown (ui/credits_screen.gd: two lines)
 const HUD_W := 0.34  # bar size on the reference screen at scale 1, as fractions of it
 const HUD_H := 0.068
 const HUD_MIN := 0.6
@@ -59,7 +60,7 @@ static func anchor_pos(anchor: String, w: float, h: float, vs: Vector2) -> Vecto
 	match anchor:
 		"bl": return Vector2(8, vs.y - h - 8)
 		"br": return Vector2(vs.x - w - 8, vs.y - h - 8)
-		"bc": return Vector2((vs.x - w) * 0.5, vs.y - h)
+		"bc": return Vector2((vs.x - w) * 0.5, vs.y - h - CREDITS_H)
 		"tr": return Vector2(vs.x - w - 8, 30)
 		"tl": return Vector2(8, 30)
 		"tc": return Vector2((vs.x - w) * 0.5, 70)  # under the speed readout

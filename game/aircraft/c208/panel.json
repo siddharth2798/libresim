@@ -21,7 +21,7 @@
     "afcs": {"label": "Autopilot keys (GFC 700)", "items": ["afcs"], "anchor": "bc", "height": 0.08, "on": true}
   },
   "overlay": {
-    "Full": [{"items": ["pfd_l", "mfd", "sby_asi", "sby_ai", "sby_alt", "radios", "switches", "afcs"], "anchor": "bc", "height": 0.6}],
+    "Full": [{"items": ["pfd_l"], "anchor": "bl", "height": 0.31}, {"items": ["sby_asi", "sby_ai", "sby_alt"], "anchor": "bl", "height": 0.135, "lift": 0.32}, {"items": ["mfd"], "anchor": "br", "height": 0.31}, {"items": ["radios"], "anchor": "br", "height": 0.15, "lift": 0.32}, {"items": ["switches"], "anchor": "bc", "height": 0.042}, {"items": ["afcs"], "anchor": "bc", "height": 0.054, "lift": 0.045}],
     "Split": [{"items": ["pfd_l"], "anchor": "bl", "height": 0.40}, {"items": ["mfd"], "anchor": "br", "height": 0.40}],
     "Compact": [{"items": ["pfd_l"], "anchor": "bl", "height": 0.32}],
     "Minimal": [{"items": ["pfd_l"], "anchor": "tr", "height": 0.2}]
