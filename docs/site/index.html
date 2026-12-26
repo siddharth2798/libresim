@@ -1908,6 +1908,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li>The apron is flattened so a gate is somewhere you can park.</li>
   <li>At a jetway gate: a ground power unit, a baggage tug, and sometimes a fuel truck. The jetway meets the airliner and stays short of the terminal for the smaller aircraft. Elsewhere there are fuel trucks, apron buses and a fire truck by the tower. Only the pushback tug and the follow-me car drive.</li>
   <li>A control-tower cab stands at each published tower, with the aerodrome beacon on the roof.</li>
+  <li>A wall with a wire top runs round the airport, with gaps where roads go in. At 17 airports its look follows real pictures: grey stone at Mumbai, brick red with white piers at Kannur, streaked plaster at Pune and Goa, a fence at Hadapsar. Karad and Kolhapur have a plain wall, as no picture was found. The line follows the mapped boundary, so parts of it are estimates. Aamby Valley and the helipads have none.</li>
 </ul>
 
 <h3 id="airports-taxi">Taxi and pushback</h3>
@@ -1949,8 +1950,8 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
 <p>Not modelled on any aircraft: tyre bursts, bird strikes, and engine damage from temperature or RPM.</p>
 
 <h3 id="limits-hit">What you can hit</h3>
-<p>Touching a solid with any part of the airframe ends the flight, in the air or on the ground, at any speed. The card names the part and the thing. Solids are trees as drawn, 3D buildings, landmark terminals, retracted jetways, parked vehicles, floodlight masts and windsock poles. You can taxi under an 8 m canopy; you cannot taxi through a wall.</p>
-<p>Runway lights, PAPIs, signs, the follow-me car, the pushback tug and an extended jetway are not solid. On stands, the pushback swing, taxiways and runways, buildings and trees that the map put in the way are forgiven, and an overlap that exists while you are parked is forgiven until you drive away.</p>
+<p>Touching a solid with any part of the airframe ends the flight, in the air or on the ground, at any speed. The card names the part and the thing. Solids are trees as drawn, 3D buildings, landmark terminals, retracted jetways, parked vehicles, floodlight masts, windsock poles and the perimeter wall or fence. You can taxi under an 8 m canopy; you cannot taxi through a wall.</p>
+<p>Runway lights, PAPIs, signs, the follow-me car, the pushback tug and an extended jetway are not solid. On stands, the pushback swing, taxiways and runways, buildings, trees and walls that the map put in the way are forgiven, and an overlap that exists while you are parked is forgiven until you drive away.</p>
 
 <h3 id="limits-wb">Weight and balance</h3>
 <p>The flight model uses the weight and centre of gravity you loaded. An aft centre of gravity makes pitch light and less stable. The chart turns red outside the envelope and Fly anyway asks before you go. <span class="only-c172">The Cessna chart is the handbook's normal and utility envelope. The empty Cessna weighs 1,663 lb (the handbook's standard empty weight), so you plus full fuel is about 2,180 lb.</span> <span class="only-a320">The airliner chart is an approximate public shape, in percent of mean aerodynamic chord.</span></p>
@@ -2154,7 +2155,7 @@ footer { margin-top: 2.5rem; padding-top: 0.7rem; border-top: 1px solid var(--ru
   <li><strong>Fields</strong> have gentle swells of up to 2 m on every preset. They are real ground: the wheels roll over them, and an aircraft set down in a field touches the ground you see. Runways, airfields and water are level.</li>
   <li><strong>Ground effects.</strong> Rain splashes, wheel spray, propeller wash and dust use more particles on higher presets. Low keeps only the rain rings on wet pavement.</li>
   <li><strong>Your aircraft's shadow.</strong> Every preset draws one. On Low it is drawn from the aircraft's outline, since the sun casts none.</li>
-  <li><strong>Small airport objects</strong> (vehicles, signs, lamp masts) are drawn only while they are big enough to see. Terminals, windsocks, runway and apron lights stay at every distance. Zooming in brings the small things back.</li>
+  <li><strong>Small airport objects</strong> (vehicles, signs, lamp masts, perimeter walls) are drawn only while they are big enough to see. Terminals, windsocks, runway and apron lights stay at every distance. Zooming in brings the small things back.</li>
 </ul>
 <p>Press <kbd>F3</kbd> for the performance overlay. If frames come late, drop a preset or choose a fixed render resolution.</p>
 <p class="note"><span class="label">Read-only installs</span>AppImage and Flatpak cannot save a renderer. Pass <code>--rendering-method forward_plus</code> on the command line.</p>

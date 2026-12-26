@@ -228,6 +228,14 @@ A region is one file, `tools/regions/<id>.json`. The keys are documented at the 
 2. Fetch its raw data. `01d_fetch_corridor.py` does this for a corridor. A region outside the western and southern OSM extracts needs a new entry in `osm_regions.PBFS`.
 3. If it lies beyond the outer ring, widen `OUTER_TOTAL` or `OUTER_SOUTH` in `tools/common.py`.
 4. Run the pipeline. The game finds the new terrain by itself.
+5. For every airport, strip and helipad in it, follow the rules for Indian aerodromes ([india_all_aerodromes.md](knowledge/airports/india_all_aerodromes.md), section 11) and add its sheet to `tools/ref/airport_sheets.json`:
+
+```bash
+tools/.venv/bin/python tools/airport_rules.py VOML       # one airport: class, official facts, heights allowed, what it must have, its sheet
+tools/.venv/bin/python tools/airport_rules.py --audit    # every airport with a runway in the built data: sheet complete, runways as published
+```
+
+The official facts come from `tools/ref/aerodromes_india.json`: 136 aerodromes from the AAI eAIP. For a new AIRAC cycle, run `tools/aip_india.py DD-MM-YYYY`; it downloads the pages it does not have (`tools/aai_eaip.py`) into `data/raw/aai/`. `tools/test_airport_rules.py` fails when an airport in `aerodromes_aip.json` has no complete sheet.
 
 **A far region** (Ladakh, `tools/regions/leh.json`) lies outside the outer ring and the Geofabrik extracts, so it brings its own raw data and coarse ring. It names `raw_dir` (its files under `data/raw/<raw_dir>/`, so the main steps' cached inputs do not change), `osm` (its own extract) and `outer` (a box of coarse tiles at levels 3 and 4 around it). Build it with:
 
@@ -1722,6 +1730,16 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Occlusion culling.** Terminals hide what is behind them, only while the camera is below about 150 m. `--no-occlusion` turns it off.
 
 **Memory.** The number of ground tiles kept is 120 on Low, 150 on Medium and 400 from High. Helper maps shrink on distant tiles: categories by nearest value, never blended.
+
+### Perimeter walls
+
+- `tools/airport_walls.py` works out each airport's wall line and writes `game/world/airport_walls.json` (committed, 50 KB). Run it by hand after adding an airport or renewing the OSM extracts; `--fresh` reads the extracts again (minutes instead of about 25 s). It is not a step of `run.sh`.
+- The line is the OSM aerodrome outline. It prints how many metres a surveyed AAI point or a tagged OSM barrier backs; the rest is an estimate. It leaves gaps where roads, buildings, water, taxiways and aprons are, and keeps estimated walls out of the graded strip.
+- `world/airport_walls.gd` draws them: 500 m chunks, one material a look, built at once at the start airport and on a worker elsewhere, freed when far. `world/wall_mesh.gd` makes the shape: a wall with a wire top leaning out, or a fence (mesh or bars) on a low wall. Wall thickness and lean are estimates.
+- **Looks:** `tools/ref/airport_wall_looks.json` gives each airport its material (plaster, stone, panels), colours, streaks, heights and wire, with the dated pictures they come from (`seen`) or `"basis": "estimate"`. Heights are read off level street pictures (`px`: rows of wire top, wall top and foot; the horizon is at the camera's height), good to about 0.5 m. Values left out come from `default`, the law's 2.438 m and 0.457 m. `front` gives one stretch another look (Shivamogga's railing). After a change run `tools/airport_walls.py`. The test fails on a look with neither a source nor an estimate mark. No picture is stored.
+- They are solid (the crash card says "the perimeter wall") and forgiven inside a taxiway or runway corridor, like other map data.
+- Cost, measured on Apple M4 only: 20 to 28 ms once for the largest airports, about 43 chunks each.
+- Tests: `tools/test_airport_walls.py`, `test_airport_walls.gd`.
 
 ### Real obstacles (AD 2.10)
 

@@ -1,0 +1,361 @@
+{
+ "_doc": "One sheet per aerodrome with a runway in the sim: what is official, and where the sim stands on each topic of airport_rules.json ([status, note]). Edited by hand, checked by tools/airport_rules.py --audit and tools/test_airport_rules.py. How to fill one in: docs/knowledge/airports/india_all_aerodromes.md section 11. runways: official ends: [length, width] in metres where the AIP has no page. known: accepted differences between the built and the official runway.",
+ "aerodromes": {
+  "IN-0224": {
+   "name": "Reliance Corporate Park Heliport",
+   "class": "heliport",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "private pad: no operator or DGCA paper was searched for"],
+   "checked": "web 2026-12-26",
+   "topics": {
+    "heights": ["gap", "trees are kept under the surfaces, but ols.py leaves IN- strips out, so generated buildings are not"],
+    "strip_resa": ["estimate", "drawn as a 294 m runway from the source data, not as FATO, TLOF and safety area"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["gap", "no cordon or fence is drawn"],
+    "equipment": ["estimate", "1 windsock(s), placed from OSM or by rule; no official list of equipment was found"],
+    "lights_markings": ["gap", "runway paint, not the heliport H; no lights"],
+    "rff": ["gap", "no extinguisher or fire cover is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "IN-0259": {
+   "name": "BKT Heliport",
+   "class": "heliport",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "private: no operator or DGCA paper was searched for"],
+   "checked": "web 2026-12-26",
+   "topics": {
+    "heights": ["gap", "trees are kept under the surfaces, but ols.py leaves IN- strips out, so generated buildings are not"],
+    "strip_resa": ["estimate", "drawn as a 992 m runway from the source data; if aeroplanes use it, the unlicensed strip rules apply"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["gap", "no cordon or fence is drawn"],
+    "equipment": ["gap", "no windsock; not in the airport operations data"],
+    "lights_markings": ["gap", "runway paint, not the heliport H; no lights"],
+    "rff": ["gap", "no extinguisher or fire cover is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "IN-0404": {
+   "name": "Hadapsar Gliding Centre",
+   "class": "unlicensed",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "AAIB report VT-GLK (2016): one runway 09/27, 3566 ft; non-standard markings; no night landing; only a wind sock"],
+   "checked": "web 2026-12-26",
+   "runways": {"10/28": [1087.0, null]},
+   "known": {"length 10/28": "986 m from OSM; AAIB gives 3566 ft (1087 m) and numbers it 09/27", "runway 09/27": "not Hadapsar: this 1501 m strip lies in the OSM outline 'NDA Gliderdrome', 17 km west, and carries Hadapsar's code in the sim's data"},
+   "topics": {
+    "heights": ["gap", "trees are kept under the surfaces, but ols.py leaves IN- strips out, so generated buildings are not"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["estimate", "fence drawn, 7.9 km: 0 m at surveyed points, 0 m tagged in OSM, 7917 m on the OSM outline alone (estimate); both gliding fields filed under this code are fenced; no official description of the boundary was found; look: mesh, 1.8 m, from 4 pictures (2026-02 to 2026-12); estimates: both heights; four kinds of fence were seen, one is drawn (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "1 windsock, as AAIB describes"],
+    "lights_markings": ["partial", "no lights, as AAIB describes; the markings are standard, AAIB calls the real ones non-standard"],
+    "rff": ["gap", "no fire cover is drawn; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VA1M": {
+   "name": "Karad Airport",
+   "class": "unlicensed",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "MADC, https://madcindia.org/karad_overview: runway 10/28, 1280 x 30 m; VIP, corporate and flying-club use"],
+   "checked": "web 2026-12-26",
+   "runways": {"10/28": [1280.0, 30.0]},
+   "known": {"width 10/28": "OSM gives no width, so the sim uses its 45 m default; MADC says 30 m"},
+   "topics": {
+    "heights": ["partial", "generated buildings and trees stay under the approach and transitional surfaces for the runway's length; no official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["partial", "wall drawn, 3.1 km: 0 m at surveyed points, 3051 m tagged in OSM, 0 m on the OSM outline alone (estimate); no official description of the boundary was found; look: the law's wall, 2.438 m + 0.457 m wire (estimate): no photo of the boundary found (no Street View there). MADC's own pictures show only a red and white pipe rail beside the apron; a compound wall was funded in December 2023 (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["estimate", "1 windsock(s), placed from OSM or by rule; no official list of equipment was found"],
+    "lights_markings": ["estimate", "runway lights are drawn because it is coded and over 600 m; no official source for lights or markings was found; secondary sources say it has no night landing facility"],
+    "rff": ["gap", "no fire cover is drawn; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VAAV": {
+   "name": "Aamby Valley Airport",
+   "class": "unlicensed",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "private strip: no operator, state or DGCA paper was searched out beyond one AAIB search, which found none"],
+   "checked": "web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings and trees stay under the approach and transitional surfaces for the runway's length; no official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["gap", "no fence is drawn; no official description of the boundary was found"],
+    "equipment": ["estimate", "1 windsock(s), placed from OSM or by rule; no official list of equipment was found"],
+    "lights_markings": ["estimate", "runway lights are drawn because it is coded and over 600 m; no official source for lights or markings was found"],
+    "rff": ["gap", "no fire cover is drawn; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VABB": {
+   "name": "Chhatrapati Shivaji Maharaj International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VABB", "DGCA licence AL/PUB/005, valid to 02.05.2029", "AD 2.23: DGCA exemptions to 31.12.2026 (security fence and buildings inside the strip, hangars and an ATS block through the transitional surfaces)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 2898 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 14/32 2991 x 280 m; 09/27 3568 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 13.4 km: 1735 m at surveyed points, 4163 m tagged in OSM, 7542 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 69 wall or fence points published (AD 2.10), middle value 119 m from the centreline beside the runway; the real fence stands inside the strip at the starts of 27 and 14 (exempted); look: stone, 2.6 m + 0.9 m wire, from 3 pictures (2026-02 to 2026-03); estimates: brightness of the colours. Height agrees with AAI: the 69 published wall tops stand 3.5 m (median) above the sim's ground (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 4 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 10; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VAJJ": {
+   "name": "Juhu Aerodrome",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VAJJ", "DGCA licence AL/PUB/067, valid to 07.02.2029"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 191 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 1252 x 80 m; 16/34 785 x 60 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures; the published RESA is NIL"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 5.3 km: 233 m at surveyed points, 0 m tagged in OSM, 5045 m on the OSM outline alone (estimate); two of the published points are about 150 m inside the line; no patrol road, perimeter lights or watch towers; 10 wall or fence points published (AD 2.10), middle value 547 m from the centreline beside the runway; look: plaster, 2.6 m + 0.8 m wire, from 1 picture (2026-03); estimates: brightness; the split of the height into wall and wire (AAI's 10 published tops stand 3.4 m, median, above the sim's ground) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "none: AD 2.14 publishes no lights, and the sim leaves the runway dark; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 4; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VAKP": {
+   "name": "Kolhapur Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VAKP", "DGCA licence AL/PUB/074, valid to 14.12.2028"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 70 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 07/25 1900 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 6.8 km: 0 m at surveyed points, 304 m tagged in OSM, 6487 m on the OSM outline alone (estimate); the published fence point lies 160 m inside the line drawn; no patrol road, perimeter lights or watch towers; 1 wall or fence points published (AD 2.10), middle value 152 m from the centreline beside the runway; look: the law's wall, 2.438 m + 0.457 m wire (estimate): no photo of the boundary found (no Street View there; press pictures show the terminal only). A boundary wall exists: Rajya Sabha answer 265 of 29 July 2024 lists it as finished (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 5; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VANM": {
+   "name": "Navi Mumbai International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VANM", "DGCA licence AL/PUB/112, valid to 29.09.2030"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 229 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 3820 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 15.6 km: 0 m at surveyed points, 7560 m tagged in OSM, 7997 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: panel, 3.4 m + 0.8 m wire, from 3 pictures (2026-02 to 2026-04); estimates: brightness; the raised verge it stands on (0.3 m) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 2 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 10; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VAPO": {
+   "name": "Pune International Airport",
+   "class": "defence",
+   "official": ["AAI eAIP AD 2 VAPO", "no licence in AD 1.5 (Indian Air Force)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 12 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 10/28 2660 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures; no RESA is published, because of the barriers"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 9.4 km: 0 m at surveyed points, 383 m tagged in OSM, 9060 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: plaster, 4.1 m + 1 m wire, from 2 pictures (2026-01 to 2026-02); estimates: brightness; height of the wire (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 3 windsock(s) (OSM, or filled where it has none), control tower; the arresting barriers at both ends (AD 2.12) are not drawn"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 7; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VARG": {
+   "name": "Ratnagiri Airport",
+   "class": "unlicensed",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "searched for MIDC, state and Coast Guard papers: no runway or boundary figures found"],
+   "checked": "web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings and trees stay under the approach and transitional surfaces for the runway's length; no official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["estimate", "wall drawn, 5.1 km: 0 m at surveyed points, 0 m tagged in OSM, 5118 m on the OSM outline alone (estimate); on the Mazgaon Road side a photo shows the real wall well inside the line drawn (distance not measured); no official description of the boundary was found; look: plaster, 2.438 m + 0.457 m wire, from 2 pictures (2023-04 to 2023-11); estimates: height (the law's); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["estimate", "2 windsock(s), placed from OSM or by rule; no official list of equipment was found"],
+    "lights_markings": ["estimate", "runway lights are drawn because it is coded and over 600 m; no official source for lights or markings was found"],
+    "rff": ["gap", "no fire cover is drawn; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VILH": {
+   "name": "Leh Kushok Bakula Rimpochee Airport",
+   "class": "defence",
+   "official": ["AAI eAIP AD 2 VILH", "no licence in AD 1.5 (civil enclave)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 1 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 07/25 3537 x 150 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures; the published RESA is NIL"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 11.0 km: 0 m at surveyed points, 10987 m tagged in OSM, 0 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: plaster, 3.6 m + 0.8 m wire, from 2 pictures (2023-10); estimates: brightness; the raised verge (0.2 m) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 7; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOBM": {
+   "name": "Belagavi Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOBM", "DGCA licence AL/PUB/052, valid to 17.11.2028", "AD 2.23: DGCA strip exemption, printed end date 2025"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 20 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 2420 x 300 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 11.5 km: 59 m at surveyed points, 32 m tagged in OSM, 11360 m on the OSM outline alone (estimate); two of the published points are 70 and 113 m off the line; no patrol road, perimeter lights or watch towers; 3 wall or fence points published (AD 2.10); look: plaster, 2.438 m + 0.457 m wire, from 1 picture (2025-12); estimates: height (the law's 2.9 m; AAI's 3 published tops stand 2.7 m above the sim's ground); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 6; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOCC": {
+   "name": "INS Garuda / Willingdon Island Naval Air Station",
+   "class": "defence",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "Indian Navy (INS Garuda): the Navy publishes no aerodrome data that was found"],
+   "checked": "web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings and trees stay under the approach and transitional surfaces for the runway's length; no official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["estimate", "wall drawn, 6.3 km: 0 m at surveyed points, 0 m tagged in OSM, 6304 m on the OSM outline alone (estimate); the line is the edge of the naval base, not of the airfield alone; no official description of the boundary was found; look: plaster, 3.7 m + 1 m wire, from 3 pictures (2026-01); estimates: brightness; the raised verge (0.2 m) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["estimate", "1 windsock(s), placed from OSM or by rule; control tower from OSM; no official list of equipment was found"],
+    "lights_markings": ["estimate", "runway lights are drawn because it is coded and over 600 m; no official source for lights or markings was found"],
+    "rff": ["partial", "one fire truck beside the tower; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOCI": {
+   "name": "Cochin International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOCI", "DGCA licence AL/PUB/003, valid to 29.12.2028"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 1 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 09/27 3520 x 300 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 11.9 km: 0 m at surveyed points, 0 m tagged in OSM, 11900 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: plaster, 2.7 m + 1.2 m wire, from 1 picture (2023-06); estimates: brightness; height of the wire; the raised verge (0.2 m) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 3 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 9; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOCL": {
+   "name": "Calicut International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOCL", "DGCA licence AL/PUB/019, valid to 28.06.2028", "AD 2.23: DGCA strip-width exemption to 07.09.2027"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 43 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 10/28 2980 x 150 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 8.2 km: 60 m at surveyed points, 35 m tagged in OSM, 8095 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 1 wall or fence points published (AD 2.10), middle value 134 m from the centreline beside the runway; look: plaster, 2.438 m + 0.457 m wire, from 1 picture (2026-02); estimates: height (the law's); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 4 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 8; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOGA": {
+   "name": "Manohar International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOGA", "DGCA licence AL/PUB/096, valid to 25.10.2027"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 7 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 10/28 3620 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 21.0 km: 0 m at surveyed points, 19355 m tagged in OSM, 1691 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: panel, 2.438 m + 0.457 m wire, from 1 picture (undated); estimates: height and wire (the law's); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 2 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 9; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOGO": {
+   "name": "Goa Dabolim International Airport",
+   "class": "defence",
+   "official": ["AAI eAIP AD 2 VOGO", "no licence in AD 1.5 (Indian Navy)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 127 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 3746 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures; the published RESA is NIL"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 10.0 km: 0 m at surveyed points, 0 m tagged in OSM, 10006 m on the OSM outline alone (estimate); the published fence point lies 460 m inside the line drawn: another fence; no patrol road, perimeter lights or watch towers; 1 wall or fence points published (AD 2.10), middle value 132 m from the centreline beside the runway; look: plaster, 3.1 m + 1.2 m wire, from 3 pictures (2022-09 to 2026-01); estimates: brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 2 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 8; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOKN": {
+   "name": "Kannur International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOKN", "DGCA licence AL/PUB/082, valid to 02.10.2027"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 20 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 07/25 3170 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 8.8 km: 0 m at surveyed points, 8810 m tagged in OSM, 0 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: plaster, 2.438 m + 0.457 m wire, from 1 picture (2019-07); estimates: height (the law's: it stands on a bank); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 2 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 7; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOML": {
+   "name": "Mangaluru International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOML", "DGCA licence AL/PUB/023, valid to 15.09.2028", "AD 2.23: DGCA exemption to 30 Sep 2027 (150 m strip; trees south of 06/24 through the transitional surface)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 44 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 06/24 2450 x 150 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 10.0 km: 640 m at surveyed points, 2638 m tagged in OSM, 6747 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 12 wall or fence points published (AD 2.10), middle value 91 m from the centreline beside the runway; look: plaster, 2.438 m + 0.457 m wire, from 2 pictures (2026-02); estimates: height (the law's 2.9 m; AAI's 12 published tops stand 3.0 m above the sim's ground); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15, 4 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 7; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOSH": {
+   "name": "Rashtrakavi Kuvempu Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOSH", "DGCA licence AL/PUB/97, valid to 23.02.2028"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 9 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 3170 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 14.1 km: 0 m at surveyed points, 14110 m tagged in OSM, 0 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: the law's wall, 2.438 m + 0.457 m wire (estimate): only the front on SH 57 was seen; elsewhere the law's wall is drawn (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "none: AD 2.14 publishes no lights, and the sim leaves the runway dark; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 7; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOSR": {
+   "name": "Sindhudurg Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOSR", "DGCA licence AL/PUB/092, valid to 16.09.2028"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 51 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 09/27 2620 x 280 m; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 10.6 km: 61 m at surveyed points, 10578 m tagged in OSM, 0 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 1 wall or fence points published (AD 2.10); OSM tags it as a fence, a 2018 photo shows a slab wall; look: panel, 2.438 m + 0.457 m wire, from 1 picture (2018-07); estimates: height (the law's); brightness (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon and landing T from AD 2.15, 1 windsock(s) (OSM, or filled where it has none); no control tower in the data"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 7; no fire truck or fire station is drawn"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  }
+ }
+}
