@@ -73,6 +73,7 @@ class Pack(unittest.TestCase):
         self.assertEqual(sp.region_at(131000.0, -320000.0, sp.regions()), "karnataka")  # Belagavi, at Goa's latitude
         self.assertEqual(sp.region_at(467000.0, -610000.0, sp.regions()), "karnataka")  # Bengaluru, east of every box
         self.assertEqual(sp.region_at(378000.0, -156000.0, sp.regions()), "karnataka")  # Kalaburagi, at Ratnagiri's latitude
+        self.assertEqual(sp.region_at(522240.0, -768000.0, sp.regions()), "karnataka")  # the far ground south-east of Bengaluru
 
     def test_a_new_state_wins_its_land_wherever_it_stands_in_the_list(self):
         """Until 2026-12-26 Gujarat's box reached to Jaipur and Indore and Karnataka's to Kurnool: a pack added after them got nothing."""

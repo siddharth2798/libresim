@@ -357,7 +357,10 @@ It compares the packs with the state borders in OSM and names every airport that
 
 ### How a pack is made
 
-**Make the packs once as a trial and read which are "new".** Only the state's own pack and Maharashtra (the shared files) should be. Inland Karnataka also changed Kerala's: 28 far, coarse ground tiles east of it now exist, and three height samples at the common edge moved. A new id means that every player of that state downloads it again, so the owner decides.
+**Make the packs once as a trial and read which are "new".** Only the state's own pack and Maharashtra (the shared files) should be. A new id means that every player of that state downloads it again. Inland Karnataka first changed Kerala's too, for two reasons to look for:
+
+- **Far ground outside every box.** 28 coarse tiles south-east of Bengaluru, in Tamil Nadu, fell to Kerala, the last line in the list, so somebody with only Karnataka had a gap there. Karnataka has a box for them now (`[491520, -860160, 614400, -675840]`). It is lent: when Tamil Nadu gets its pack, take it out again, since boxes otherwise hold only the pack's own state.
+- **A few height samples at the common edge** (six in three tiles, at most 0.7 m). The published tiles were put back.
 
 `tools/package/scenery_pack.py` sorts the built files into packs, writes the licence text into each and compresses them. Parts stay under GitHub's 2 GiB per file, so a large state is sent in parts and is still one download. A pack's id is made from its content: an unchanged pack is not uploaded or downloaded again.
 
