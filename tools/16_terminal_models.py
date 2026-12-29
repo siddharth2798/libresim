@@ -60,10 +60,15 @@ class GroundFn:
         return out
 
 
+def origin(terminals):
+    """Model origin (ENU): the middle of the large terminals, or of all of them where none is over 5,000 m2 (Mysuru)."""
+    big = [t for t in terminals if t["area_m2"] > 5000.0] or terminals
+    return np.mean([t["centroid"] for t in big], 0)
+
+
 def build(icao):
     d = json.loads((DIR / f"{icao}.json").read_text())
-    big = [t for t in d["terminals"] if t["area_m2"] > 5000.0]
-    o = np.mean([t["centroid"] for t in big], 0)
+    o = origin(d["terminals"])
 
     def poly(f):
         shells = [Polygon(np.asarray(r) - o) for r in f["outers"]]

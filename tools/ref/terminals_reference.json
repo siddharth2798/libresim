@@ -3659,6 +3659,660 @@
      ]
     }
    ]
+  },
+  {
+   "icao": "VOBL",
+   "airport": "Kempegowda International Airport, Bengaluru",
+   "icao_note": "VOBL / IATA BLR. Terminal 1 domestic only since 12 September 2023, Terminal 2 domestic from 15 January 2023 and international from 12 September 2023.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal 1",
+     "osm": [
+      "way/60046909"
+     ],
+     "status": "operational",
+     "opened": 2008,
+     "expanded": 2013,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "long hall parallel to the apron under one wavy roof",
+     "length_m": 714,
+     "width_m": 210,
+     "footprint_m2": 91118,
+     "floor_area_m2": 150556,
+     "roof_form": "large undulating curved roof overhanging the kerb",
+     "roof_colour_hex": "#d8dade",
+     "roof_colour": "pale silver-white",
+     "roof_material": "colour-coated aluminium on steel",
+     "facade_colour_hex": "#3f5570",
+     "facade_colour": "dark blue glass behind white branching columns",
+     "facade_material": "glass curtain wall",
+     "glass_hex": "#3f5570",
+     "glass_share": 0.7,
+     "jet_bridges": 15,
+     "tower_attached": false,
+     "kerb_canopy": "roof edge carried on white Y and V shaped struts",
+     "notable": [
+      "white tree-like struts along the kerb",
+      "glass end walls about 20 m high (HOK)"
+     ],
+     "confidence": {
+      "floor_area_m2": "medium",
+      "jet_bridges": "medium",
+      "footprint_m2": "high",
+      "roof_colour": "medium"
+     },
+     "conflicts": [
+      "jet bridge figure is a count of the gate numbers Wikipedia lists as having bridges",
+      "15 boarding bridges (Airport Technology) against the research file's count of 25 gates",
+      "HOK gives 134,000 m2 for the expansion; Wikipedia 150,556 m2 after 2013",
+      "no roof height published; HOK's glass end walls of about 65 ft (20 m) are the only height, from the architect's page"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "way/60046909, 91,118 m2, 714 x 210 m, version of January 2024: the present building with the 2013 expansion.",
+     "model": {
+      "eaves_m": 17.0,
+      "roof_top_m": 23.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "the architect gives about 20 m glass end walls; one kerb photo"
+     },
+     "sources": [
+      {
+       "url": "https://hok.com/projects/view/kempegowda-international-airport-bengaluru-terminal-1-expansion",
+       "title": "Terminal 1 expansion (HOK)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "model",
+        "roof_form",
+        "glass_share"
+       ]
+      },
+      {
+       "url": "https://www.airport-technology.com/projects/kempegowda-international-airport-terminal-1-a-expansion/",
+       "title": "Terminal 1A expansion (Airport Technology)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "jet_bridges",
+        "roof_material",
+        "roof_form"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Kempegowda_International_Airport",
+       "title": "Kempegowda International Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "floor_area_m2",
+        "opened",
+        "expanded"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/way/60046909",
+       "title": "OSM way 60046909",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "Terminal 2",
+     "osm": [
+      "relation/13779616"
+     ],
+     "status": "operational",
+     "opened": 2022,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "long low building with garden courts and forecourt gardens",
+     "length_m": 520,
+     "width_m": 464,
+     "footprint_m2": 96513,
+     "floor_area_m2": 255645,
+     "roof_form": "flat, thin roof plate with deep eaves on tall columns, a grid of skylights",
+     "roof_colour_hex": "#c2c3bf",
+     "roof_colour": "grey-white from above; bronze-tan edge and soffit",
+     "roof_material": "Kalzip metal sheet on steel",
+     "facade_colour_hex": "#9a5f43",
+     "facade_colour": "terracotta and bamboo tones with glass",
+     "facade_material": "glass, bamboo-clad steel columns, terracotta-coloured cladding",
+     "glass_hex": "#5a6b6e",
+     "glass_share": 0.5,
+     "jet_bridges": 22,
+     "tower_attached": false,
+     "kerb_canopy": "colonnade of slim bamboo-clad columns under the roof",
+     "notable": [
+      "planted forecourt with palms and bougainvillea",
+      "phase 2 expansion planned, completion reported for 2028",
+      "columns on an 18 m grid, each four bamboo-clad posts",
+      "inside: engineered bamboo ceiling, granite floor, brick walls"
+     ],
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "low",
+      "footprint_m2": "high",
+      "roof_form": "high",
+      "roof_colour": "medium",
+      "storeys": "low"
+     },
+     "conflicts": [
+      "SOM lists 28 gates and 380,000 m2 gross; PIB gives 255,645 m2; 22 is airport-technology's phase-one contact gates",
+      "storeys: OSM tags 4 levels, the research file said 2; no source that states it",
+      "no height published (SOM, Architectural Record and Dezeen looked at)"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "relation/13779616, 96,513 m2, 520 x 464 m, version of November 2024: phase 1 as open today. Phase 2 is not in it. The VIP terminal is a separate building, way/616362496, 1,410 m2.",
+     "model": {
+      "eaves_m": 16.0,
+      "roof_top_m": 21.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate: heights from the research file (tall halls, one photo); flat because the photo, the satellite picture and OSM's roof:shape all show it"
+     },
+     "sources": [
+      {
+       "url": "https://www.som.com/projects/kempegowda-international-airport-bengaluru-terminal-2/",
+       "title": "Kempegowda International Airport, Terminal 2 (SOM)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "floor_area_m2",
+        "facade_material"
+       ]
+      },
+      {
+       "url": "https://www.architecturalrecord.com/articles/16665-a-new-airport-terminal-in-bengaluru-brings-nature-inside",
+       "title": "Architectural Record on Terminal 2",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "roof_material",
+        "notable",
+        "facade_material"
+       ]
+      },
+      {
+       "url": "https://www.dezeen.com/2024/01/19/kempegowda-international-airport-som/",
+       "title": "Dezeen on Terminal 2 (photo)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "roof_form",
+        "roof_colour",
+        "kerb_canopy"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/relation/13779616",
+       "title": "OSM relation 13779616",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOBG",
+   "airport": "HAL Airport, Bengaluru",
+   "icao_note": "VOBG. No scheduled flights: they left on 24 May 2008 and have not come back (Deccan Herald, 29 July 2026: the ministry has not decided; BIAL's exclusivity runs to May 2033). Used by HAL and Indian Air Force test flights, charters, VIP flights and training.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Old passenger terminal (general aviation)",
+     "osm": [
+      "way/985631075"
+     ],
+     "status": "closed to scheduled flights since 2008; charter and VIP use of the airport",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": null,
+     "plan_shape": "near-square hall beside an older red-roofed block",
+     "length_m": 75,
+     "width_m": 62,
+     "footprint_m2": 3887,
+     "floor_area_m2": null,
+     "roof_form": "flat, projecting over the front as a rounded silver band",
+     "roof_colour_hex": "#c9bda6",
+     "roof_colour": "beige from above; silver metal edge",
+     "roof_material": null,
+     "facade_colour_hex": "#1f4a57",
+     "facade_colour": "dark blue-green glass",
+     "facade_material": "glass curtain wall",
+     "glass_hex": "#1f4a57",
+     "glass_share": 0.85,
+     "jet_bridges": null,
+     "tower_attached": false,
+     "kerb_canopy": "roof edge on white Y-shaped struts",
+     "notable": [
+      "name band along the roof edge",
+      "a 1999 international terminal is on record; which building it is was not established"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "way/985631075, 3,887 m2, 75 x 62 m, version of October 2025, tagged terminal. way/1229905683 beside it (7,250 m2, 2 levels, red roof) is not tagged as a terminal and is not linked.",
+     "model": {
+      "eaves_m": 11.0,
+      "roof_top_m": 13.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate: one kerb photo, a glass front several times door height under a flat band"
+     },
+     "confidence": {
+      "footprint_m2": "high",
+      "facade_colour": "high",
+      "roof_colour": "medium",
+      "opened": "low"
+     },
+     "conflicts": [
+      "Wikipedia counts two aerobridges at the international terminal; whether they still stand was not seen",
+      "the airport's master plan would demolish the terminal in 2030 if airline flights are approved"
+     ],
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/HAL_Airport",
+       "title": "HAL Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "status",
+        "opened"
+       ]
+      },
+      {
+       "url": "https://www.deccanherald.com/india/karnataka/bengaluru/bengalurus-hal-airport-set-to-get-instrument-landing-system-upgrade-after-29-years-4090997",
+       "title": "Deccan Herald, 29 July 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "status"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:HAL_Airport_terminal_exterior_July_19.jpg",
+       "title": "Terminal front, July 2019 (Wikimedia Commons)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "facade_colour",
+        "roof_form",
+        "kerb_canopy"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/way/985631075",
+       "title": "OSM way 985631075",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOMY",
+   "airport": "Mysuru (Mandakalli) Airport",
+   "icao_note": "VOMY / IATA MYQ. Completed September 2009, opened May 2010.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal",
+     "osm": [
+      "way/462534885"
+     ],
+     "status": "operational",
+     "opened": 2010,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "symmetrical block: three wave-like roof humps over a long rounded canopy band",
+     "length_m": 77,
+     "width_m": 70,
+     "footprint_m2": 4865,
+     "floor_area_m2": null,
+     "roof_form": "rounded silver metal vaults, a higher one in the middle",
+     "roof_colour_hex": "#a9adb1",
+     "roof_colour": "silver grey",
+     "roof_material": "ribbed metal",
+     "facade_colour_hex": "#3f8f86",
+     "facade_colour": "teal green glass with grey metal",
+     "facade_material": "curtain glass",
+     "glass_hex": "#3f8f86",
+     "glass_share": 0.65,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": "long rounded metal band across the front",
+     "notable": [
+      "capacity of 200 passengers",
+      "long paved walk through a lawn to the door"
+     ],
+     "confidence": {
+      "storeys": "high",
+      "jet_bridges": "medium",
+      "footprint_m2": "high"
+     },
+     "conflicts": [
+      "floor area 3,250 m2 appears only in search summaries; no page opened states it, so it stays null",
+      "roof looks beige-grey from above, silver grey from the ground"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "way/462534885, 4,865 m2, 77 x 70 m, version of March 2023: the present building.",
+     "model": {
+      "eaves_m": 9.0,
+      "roof_top_m": 14.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "front photo: two storeys of glass under rounded metal roof bands, lamp post and door heights for scale"
+     },
+     "sources": [
+      {
+       "url": "https://en.wikipedia.org/wiki/Mysore_Airport",
+       "title": "Mysore Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "opened",
+        "notable"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/Category:Mysore_Airport",
+       "title": "Mysore Airport photos (Wikimedia Commons)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "roof_form",
+        "facade_colour"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/way/462534885",
+       "title": "OSM way 462534885",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOHB",
+   "airport": "Hubballi Airport",
+   "icao_note": "VOHB / IATA HBX.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal (2017)",
+     "osm": [
+      "way/508361026"
+     ],
+     "status": "operational",
+     "opened": 2017,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 1,
+     "plan_shape": "curved-roofed block with a tall glass front and a side colonnade",
+     "length_m": 91,
+     "width_m": 70,
+     "footprint_m2": 6414,
+     "floor_area_m2": 3600,
+     "roof_form": "shallow arched roof with a deep grey fascia",
+     "roof_colour_hex": "#a9adb0",
+     "roof_colour": "light grey",
+     "roof_material": "metal",
+     "facade_colour_hex": "#233a5e",
+     "facade_colour": "dark blue glass with pale grey columns and frame",
+     "facade_material": "glass and composite panel",
+     "glass_hex": "#233a5e",
+     "glass_share": 0.7,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": "roof carried out on round columns along one side",
+     "notable": [
+      "to be renovated and joined to the new terminal"
+     ],
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "medium",
+      "footprint_m2": "high"
+     },
+     "conflicts": [],
+     "osm_reflects_current": true,
+     "osm_note": "way/508361026, 6,414 m2, 91 x 70 m, version of 2021, named New Terminal in OSM: this is the 2017 building, in use today, not the one under construction. The older terminal, way/162176618 (1,102 m2), has been the cargo building since 2021.",
+     "model": {
+      "eaves_m": 7.5,
+      "roof_top_m": 11.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "one kerb photo: a tall single hall, about three times door height and more"
+     },
+     "sources": [
+      {
+       "url": "https://www.deccanherald.com/india/karnataka/hubballi-airport-new-terminal-to-showcase-heritage-of-north-karnataka-region-4228899",
+       "title": "Deccan Herald, 23 November 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "floor_area_m2",
+        "status"
+       ]
+      },
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Hubballi_Airport_new_Terminal.jpg",
+       "title": "The 2017 terminal (Wikimedia Commons)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "roof_form",
+        "facade_colour"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Hubli_Airport",
+       "title": "Hubli Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "opened"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/way/508361026",
+       "title": "OSM way 508361026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    },
+    {
+     "name": "New terminal",
+     "osm": [],
+     "status": "under construction (about 95 % done on 23 November 2026, due 15 December 2026; no report of an opening found by 26 December 2026)",
+     "opened": null,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 2,
+     "plan_shape": "L-shaped shell directly east of and in front of the 2017 building, front bar roughly 200 m long (read off a satellite picture)",
+     "length_m": null,
+     "width_m": null,
+     "footprint_m2": null,
+     "floor_area_m2": 19600,
+     "roof_form": null,
+     "roof_colour_hex": "#e6e6e2",
+     "roof_colour": "white from above",
+     "roof_material": null,
+     "facade_colour_hex": null,
+     "facade_colour": null,
+     "facade_material": null,
+     "glass_hex": null,
+     "glass_share": null,
+     "jet_bridges": 4,
+     "tower_attached": false,
+     "kerb_canopy": "entrance with Kalyani Chalukya style pillars",
+     "notable": [
+      "foundation stone March 2024; slated for the end of 2026",
+      "new control tower, technical block, fire station and apron in the same works"
+     ],
+     "confidence": {
+      "floor_area_m2": "high",
+      "jet_bridges": "high",
+      "roof_colour": "medium",
+      "storeys": "medium"
+     },
+     "conflicts": [
+      "The Hindu gives 15,950 m2 and four bridges (seen through search only); Wikipedia 20,000 m2 and three",
+      "19,600 m2 (Deccan Herald, the airport director's figures) taken over 20,000 and 15,950 m2",
+      "four aerobridges (Deccan Herald, and four fingers in the satellite picture) taken over Wikipedia's three"
+     ],
+     "osm_reflects_current": false,
+     "osm_note": "Not linked: the building is not in OSM, only a construction area, way/1552479379 (37,656 m2). It stands about 15.3572, 75.0855.",
+     "model": {
+      "eaves_m": 12.0,
+      "roof_top_m": 16.0,
+      "roof": "curved",
+      "recipe": "generic",
+      "basis": "two levels and aerobridges; no drawing seen"
+     },
+     "sources": [
+      {
+       "url": "https://www.deccanherald.com/india/karnataka/hubballi-airport-new-terminal-to-showcase-heritage-of-north-karnataka-region-4228899",
+       "title": "Deccan Herald, 23 November 2026",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "status",
+        "floor_area_m2",
+        "jet_bridges",
+        "facade_material"
+       ]
+      },
+      {
+       "url": "https://thebengalurulive.com/hubballi-airport-international-status-sought-by-karnataka-remains-domestic-centre-rajya-sabha/",
+       "title": "Bengaluru Live, 23 December 2026 (says nothing of an opening)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "status"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Hubli_Airport",
+       "title": "Hubli Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "storeys"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "icao": "VOGB",
+   "airport": "Kalaburagi Airport",
+   "icao_note": "VOGB / IATA GBI. Opened 22 November 2019.",
+   "has_passenger_terminal": true,
+   "terminals": [
+    {
+     "name": "Terminal",
+     "osm": [
+      "way/890948890"
+     ],
+     "status": "operational",
+     "opened": 2019,
+     "expanded": null,
+     "roof_top_m": null,
+     "eaves_m": null,
+     "storeys": 1,
+     "plan_shape": "shallow V with a long covered arm along the drive",
+     "length_m": 134,
+     "width_m": 64,
+     "footprint_m2": 3950,
+     "floor_area_m2": 2173,
+     "roof_form": "low, nearly flat, projecting far over the kerb",
+     "roof_colour_hex": "#e4e5e3",
+     "roof_colour": "white from above; dark underside",
+     "roof_material": "metal sheet (judged from the photo)",
+     "facade_colour_hex": "#2f4a6b",
+     "facade_colour": "dark blue glass, white end wall",
+     "facade_material": "glass front, plain end walls",
+     "glass_hex": "#2f4a6b",
+     "glass_share": 0.7,
+     "jet_bridges": 0,
+     "tower_attached": false,
+     "kerb_canopy": "deep canopy along the whole front on dark columns",
+     "notable": [
+      "blue name boards on the roof edge"
+     ],
+     "confidence": {
+      "floor_area_m2": "low",
+      "jet_bridges": "high",
+      "footprint_m2": "high",
+      "roof_form": "high",
+      "facade_colour": "high"
+     },
+     "conflicts": [
+      "a larger 20,000 m2 terminal has been mentioned as planned (Deccan Herald)",
+      "2,173 m2 of floor comes from the research file and search results; the PIB page answered 403"
+     ],
+     "osm_reflects_current": true,
+     "osm_note": "way/890948890, 3,950 m2, 134 x 64 m, version of January 2021: the present building, canopies included.",
+     "model": {
+      "eaves_m": 6.0,
+      "roof_top_m": 8.0,
+      "roof": "flat",
+      "recipe": "generic",
+      "basis": "estimate: single-storey hall; one front photo with cars and people for scale agrees"
+     },
+     "sources": [
+      {
+       "url": "https://commons.wikimedia.org/wiki/File:Kalaburagi_Airport.png",
+       "title": "Terminal front, uploaded July 2021 (Wikimedia Commons)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "roof_form",
+        "facade_colour",
+        "storeys",
+        "kerb_canopy"
+       ]
+      },
+      {
+       "url": "https://en.wikipedia.org/wiki/Kalaburagi_Airport",
+       "title": "Kalaburagi Airport (Wikipedia)",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "opened"
+       ]
+      },
+      {
+       "url": "https://www.openstreetmap.org/way/890948890",
+       "title": "OSM way 890948890",
+       "accessed": "2026-12-26",
+       "used_for": [
+        "footprint_m2",
+        "length_m",
+        "width_m"
+       ]
+      }
+     ]
+    }
+   ]
   }
  ]
 }

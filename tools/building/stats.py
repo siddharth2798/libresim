@@ -12,13 +12,21 @@ from pathlib import Path
 import numpy as np
 
 from building import classes as bc
+from building import tile_file
 import common as c
 import osm_regions as R
 
 
 def tile_stats(path):
-    """(magic, vertices, indices, class histogram of buildings or None) of one mesh tile."""
+    """(magic, vertices, indices, class histogram of buildings or None) of one mesh tile (its cells added up)."""
     b = gzip.decompress(path.read_bytes())
+    parts = [block_stats(q) for q in tile_file.blocks(b)]
+    hists = [q[3] for q in parts if q[3] is not None]
+    return b[:4].decode("ascii", "replace"), sum(q[1] for q in parts), sum(q[2] for q in parts), np.sum(hists, 0) if hists else None
+
+
+def block_stats(b):
+    """The same of one block."""
     magic = b[:4].decode("ascii", "replace")
     nv, ni = struct.unpack_from("<II", b, 4)
     hist = None

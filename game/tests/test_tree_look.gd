@@ -25,6 +25,22 @@ func test_coral_islands_are_coconut_palms() -> String:
 	return "" if share[0] > 0.85 and share[1] < 0.8 else "palms at Agatti and in Kerala: %s" % [share]
 
 
+## Inland Karnataka: thorn scrub round Kalaburagi, coconut gardens round Mysuru; Belagavi, near the Ghats, has neither.
+func test_inland_karnataka_is_dry_in_the_north_and_has_coconuts_in_the_south() -> String:
+	var share := {}
+	for c in [["Kalaburagi", 378000.0, -156000.0, 470.0], ["Mysuru", 354000.0, -719000.0, 720.0], ["Belagavi", 130000.0, -320000.0, 750.0]]:
+		var counts := [0, 0]
+		for j in 50:
+			for i in 50:
+				var sp := TreeSpecies.of(int(c[1] / 10.0) + i, j, c[2], c[3], TreeSpecies.WC_CROP)
+				counts[0] += int(sp == TreeSpecies.PALM)
+				counts[1] += int(sp == TreeSpecies.ACACIA)
+		share[c[0]] = [counts[0] / 2500.0, counts[1] / 2500.0]
+	var ok: bool = share.Kalaburagi[0] == 0.0 and share.Kalaburagi[1] > 0.33 and share.Mysuru[0] > 0.1 and share.Mysuru[0] < 0.25 \
+		and share.Belagavi[0] == 0.0 and share.Belagavi[1] < 0.28
+	return "" if ok else "[palms, acacias]: %s" % [share]
+
+
 func test_species_follow_land_cover_and_region() -> String:
 	var konkan_village := _mix(-250000.0, 15.0, TreeSpecies.WC_BUILT)
 	var ghat_forest := _mix(-100000.0, 700.0, TreeSpecies.WC_TREE)

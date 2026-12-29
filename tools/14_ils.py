@@ -19,6 +19,9 @@ import common as c
 import ils_real
 
 GS_ALONG, GS_SIDE, LOC_BEYOND = 300.0, 120.0, 300.0
+# Height of the glide path over the threshold: ICAO Annex 10 asks for 15 m and allows 3 m more. The AIP's rounded antenna
+# positions and the height model come out up to RDH_SEEN_M; above that the antenna's own ground is lower than the runway.
+RDH_MAX_M, RDH_SEEN_M = 18.0, 20.2
 
 MIN_LENGTH = 2000.0
 ICAO_PREFIXES = c.REGISTRY.icao_prefixes()  # ("VA", "VO"): union of the regions' airports.icao_prefixes
@@ -47,12 +50,17 @@ def record(r, i, ident, freq, gs_deg, simulated, category=None, source=None, rea
         if real.get("loc"):
             lx, ly = fwd(real["loc"]["lon"], real["loc"]["lat"])
             loc_along = max((lx - end["x"]) * ux + (ly - end["y"]) * uy, L)
+    gs_h = h_at(gs_along)
+    rise = math.hypot(gs_along - t, gs_right) * math.tan(math.radians(gs_deg)) - h_at(t)
+    if not simulated and gs_h + rise > RDH_SEEN_M:  # VOGB 27: 388 m in, on a runway that climbs away from the threshold
+        print(f'{r["airport"]} {end["ident"]}: glide path antenna set {gs_h + rise - RDH_MAX_M:.1f} m lower (path {gs_h + rise:.1f} m over the threshold)')
+        gs_h = RDH_MAX_M - rise
     out = {
         "airport": r["airport"], "runway": end["ident"], "ident": ident, "freq_mhz": round(freq, 2),
         "course_true": round(math.degrees(math.atan2(ux, uy)) % 360.0, 2),
         "loc": {"x": round(end["x"] + ux * loc_along, 1), "y": round(end["y"] + uy * loc_along, 1), "h": far["h"]},
         "gs": {"x": round(end["x"] + ux * gs_along + uy * gs_right, 1), "y": round(end["y"] + uy * gs_along - ux * gs_right, 1),
-               "h": round(h_at(gs_along), 2)},
+               "h": round(gs_h, 2)},
         "threshold": thr,
         "gs_deg": gs_deg, "simulated": simulated,
     }

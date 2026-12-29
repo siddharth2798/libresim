@@ -1,5 +1,5 @@
 {
-"regions": ["mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south"],
+"regions": ["mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south", "karnataka_inland"],
 "bbox": [72.75, 18.3, 74.1, 19.3],
 "xy": [-69120.0, 76800.0, -53760.0, 61440.0],
 "coast": "e13fe63aa8c4c4d1",
@@ -20,6 +20,9 @@
 "tiles_kerala_south_0": [190, "114b082be4d04ef2", [-20, -116], [61, -153]],
 "tiles_kerala_south_1": [64, "9b00fdf87733a583", [-10, -59], [30, -76]],
 "tiles_kerala_south_2": [24, "f71e8cd234863bdc", [-5, -30], [15, -38]],
+"tiles_karnataka_inland_0": [258, "7d1441233704c3ee", [21, -49], [64, -78]],
+"tiles_karnataka_inland_1": [88, "163926f3b901c47c", [10, -23], [32, -39]],
+"tiles_karnataka_inland_2": [36, "22e24ffcf38a4333", [6, -13], [16, -20]],
 "ll_bounds": [72.52, 9.8, 77.28999999999999, 18.4],
 "ll_area": 11.609999999999948,
 "w_bounds": [-92986.94933735035, -989209.9169647486, 427066.6115075216, -38515.05077046346],
@@ -34,12 +37,12 @@
 "pt_kolhapur": [[true, true, false], [true, true, false], [true, true, false], "konkan_kerala"],
 "pt_open_sea": [[false, false, false], [false, false, false], [false, false, false], "konkan_kerala"],
 "pt_sea_in_corridor": [[true, true, false], [true, true, false], [true, true, false], "konkan_kerala"],
-"pt_bengaluru": [[false, false, false], [false, false, false], [false, false, false], "konkan_kerala"],
+"pt_bengaluru": [[true, false, false], [true, false, false], [true, false, false], "karnataka_inland"],
 "pt_delhi": [[false, false, false], [false, false, false], [false, false, false], "konkan_kerala"],
 "pt_north_edge": [[false, false, false], [true, false, true], [true, true, true], "konkan_kerala"],
 "pt_grid_corner": [[true, true, true], [true, true, true], [true, true, true], "mumbai_pune"],
-"sweep_0.0": "727a6ad5b6b0b482",
-"sweep_0.1": "d44947078739d0e6",
-"sweep_1.0": "823fcd03eb7bd8f0",
-"sweep_of": "f1e44e696347f2a7"
+"sweep_0.0": "b83a8c130da2ce10",
+"sweep_0.1": "e3084efae745c7ab",
+"sweep_1.0": "87f5ce50e4599d5a",
+"sweep_of": "b99fbf37d7b31745"
 }

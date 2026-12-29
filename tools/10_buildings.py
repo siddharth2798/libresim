@@ -18,6 +18,7 @@ Output: data/processed/buildings/<tx>_<ty>.bin (gzip) = b"BLD4", u32 nverts, u32
         colour set in bits 4-5, religion in a place of worship's pid, roof type 3 = tagged roof:colour).
         The game still reads BLD2 and the old BLD1 (no CUSTOM1). After the indices: b"LOOK", u8 regional look
         (game/world/building_looks.json index); older games stop reading before it.
+        A tile of more than 1.2 million triangles is b"BLD5": 4 x 4 such blocks (building/tile_file.py).
         data/processed/buildings/<tx>_<ty>.col (gzip) for collisions: b"COL1", u32 count, then
         per building u16 n, f32 base, f32 top, n * (f32 east, f32 north) world metres.
 Footprints in terminals/landmarks.json (16_terminal_models.py) are skipped in the mesh but kept
@@ -35,7 +36,6 @@ import gzip
 import json
 import math
 import os
-import struct
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
@@ -55,6 +55,7 @@ from building import ols as OLS
 from building import roofs as br
 from building import stats as building_stats
 from building import styles as BS
+from building import tile_file
 import common as c
 import osm_regions as R
 from building import structure_mesh as sm
@@ -257,11 +258,9 @@ def build_tile(path):
     names = [m.name for m in marks.values()]
     if not acc.pos:
         return path.stem, 0, 0, names
-    p, ix = np.asarray(acc.pos, "<f4"), np.asarray(acc.idx, "<u4")
-    data = (b"BLD4" + struct.pack("<II", len(p), len(ix)) + p.tobytes() + np.asarray(acc.c0, np.uint8).tobytes()
-            + np.asarray(acc.c1, np.uint8).tobytes() + ix.tobytes() + b"LOOK" + bytes([card.palette]))
+    data = tile_file.pack(acc.pos, acc.c0, acc.c1, acc.idx, card.palette, c.TILE_SIZE)  # a very dense tile in cells
     write_atomic(DST / f"{path.stem}.bin", gzip.compress(data, 6))
-    return path.stem, len(p), len(ix), names
+    return path.stem, len(acc.pos), len(acc.idx), names
 
 
 def main():

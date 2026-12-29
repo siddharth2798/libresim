@@ -95,7 +95,7 @@ def test_loaded_values():
     mp, kk = reg["mumbai_pune"], reg["konkan_kerala"]
     check("kinds/order", [(r.id, r.kind, r.order) for r in reg.regions] == [
         ("mumbai_pune", "grid", 0), ("konkan_kerala", "corridor", 1), ("leh", "grid", 2),
-        ("gujarat", "zones", 3), ("kerala_south", "zones", 4)])
+        ("gujarat", "zones", 3), ("kerala_south", "zones", 4), ("karnataka_inland", "zones", 5)])
     check("dem 30 m", mp.dem_res_m == kk.dem_res_m == c.DEM_RES == 30.0)
     check("imagery", (mp.img_source, mp.img_res_m, mp.img_level) == ("imagery/s2.tif", 10.0, 0)
           and (kk.img_source, kk.img_res_m, kk.img_level) == ("imagery/corridor/s2_corridor.vrt", 20.0, 1))
@@ -115,7 +115,8 @@ def test_loaded_values():
           and R.grid_tiles() == set(c.region_tiles("mumbai_pune", 0)) | set(c.region_tiles("leh", 0))
           and all(R.tile_region(*t) == "konkan_kerala" for t in R.corridor_tiles()))
     import building_density
-    check("thinned regions", [r.id for r in building_density.thinned_regions()] == ["konkan_kerala", "gujarat", "kerala_south"])
+    check("thinned regions", [r.id for r in building_density.thinned_regions()] == [
+        "konkan_kerala", "gujarat", "kerala_south", "karnataka_inland"])
 
 
 def test_zones():
@@ -124,7 +125,8 @@ def test_zones():
     import region_defs
     reg = region_defs.default()
     for rid, inside, between in (("gujarat", ((72.63, 23.07), (72.74, 21.11), (69.67, 23.29)), (71.6, 23.6)),
-                                 ("kerala_south", ((76.92, 8.48), (72.18, 10.82)), (74.5, 9.6))):
+                                 ("kerala_south", ((76.92, 8.48), (72.18, 10.82)), (74.5, 9.6)),
+                                 ("karnataka_inland", ((77.71, 13.20), (76.66, 12.23), (75.08, 15.36), (76.96, 17.31)), (76.4, 14.2))):
         check(f"{rid}: its airports are inside", all(reg[rid].contains(*p) and reg.region_of(*p) == rid for p in inside))
         check(f"{rid}: the land or sea between them is not", not reg[rid].contains(*between))
         check(f"{rid}: a pad widens the circles", reg[rid].contains(*between, pad=2.0))
@@ -161,9 +163,10 @@ def common_fields(rid, order, **kw):
     return d
 
 
-THROWAWAY = [common_fields("test_gulf", 5, kind="corridor", sea_deg=0.3, land_deg=0.8,
+# orders far above the real regions', so a new region does not collide with them
+THROWAWAY = [common_fields("test_gulf", 90, kind="corridor", sea_deg=0.3, land_deg=0.8,
                            coast=[[82.60, 22.30], [82.50, 21.00], [82.70, 20.20]]),  # where no real region is
-             common_fields("test_chennai", 6, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
+             common_fields("test_chennai", 91, kind="grid", bbox=[79.5, 13.0, 80.2, 13.5],
                            tiles={"x": [88, 95], "y": [-82, -78]})]
 
 
@@ -185,7 +188,7 @@ def test_third_region():
     import region_defs
     with tempfile.TemporaryDirectory() as t:
         reg = region_defs.load(write_dir(Path(t), extra=THROWAWAY))
-        real = ("mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south")
+        real = ("mumbai_pune", "konkan_kerala", "leh", "gujarat", "kerala_south", "karnataka_inland")
         check("the new regions come last, in order", reg.ids == real + ("test_gulf", "test_chennai"))
         for lv in range(3):  # earlier regions are untouched by later ones
             for rid in c.REGIONS:
@@ -215,9 +218,9 @@ def test_third_region():
 
 def test_validation():
     import region_defs
-    bad = [common_fields("x_bad_kind", 5, kind="blob"),
-           common_fields("x_no_coast", 5, kind="corridor", sea_deg=0.1, land_deg=0.1),
-           {k: v for k, v in common_fields("x_no_dem", 5, kind="grid", bbox=[0, 0, 1, 1], tiles={"x": [0, 1], "y": [0, 1]}).items() if k != "dem"}]
+    bad = [common_fields("x_bad_kind", 90, kind="blob"),
+           common_fields("x_no_coast", 90, kind="corridor", sea_deg=0.1, land_deg=0.1),
+           {k: v for k, v in common_fields("x_no_dem", 90, kind="grid", bbox=[0, 0, 1, 1], tiles={"x": [0, 1], "y": [0, 1]}).items() if k != "dem"}]
     for d in bad:
         with tempfile.TemporaryDirectory() as t:
             try:
@@ -228,7 +231,7 @@ def test_validation():
                 check(f"{d['id']} rejected", False)
     with tempfile.TemporaryDirectory() as t:
         write_dir(Path(t))
-        (Path(t) / "wrong_name.json").write_text(json.dumps(common_fields("other", 9, kind="grid", bbox=[0, 0, 1, 1], tiles={"x": [0, 1], "y": [0, 1]})))
+        (Path(t) / "wrong_name.json").write_text(json.dumps(common_fields("other", 92, kind="grid", bbox=[0, 0, 1, 1], tiles={"x": [0, 1], "y": [0, 1]})))
         try:
             region_defs.load(Path(t))
         except ValueError as e:

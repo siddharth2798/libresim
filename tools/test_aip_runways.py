@@ -122,10 +122,59 @@ def test_no_ils_on_an_end_closed_to_landing():
     assert [s["runway"] for s in out] == ["09"], [s["runway"] for s in out]
 
 
+def test_an_earth_strip_beside_a_runway_is_not_paved():
+    """Jakkur: OSM's unnamed 671 m "ground" strip came out as a second asphalt runway."""
+    way = lambda ref, surface, x, n: {"ref": ref, "surface": surface, "pts": [[x, 0.0], [x + n, 0.0]]}
+    paved, strip = way("08/26", "asphalt", 0.0, 593.0), way("", "ground", 400.0, 671.0)
+    assert rw09.without_earth_strips([paved, strip]) == [paved]
+    far, named = way("", "ground", 90000.0, 700.0), way("05/23", "ground", 400.0, 700.0)
+    assert rw09.without_earth_strips([paved, far, named]) == [paved, far, named]  # a field's only strip, a published one
+
+
+def test_a_runway_known_from_another_official_paper():
+    """Jakkur has no AIP page: it came out 45 m wide (the default) with no displaced threshold; AAIB says 20 m and 242 m."""
+    ref = json.loads(rw09.AIP_FILE.read_text())
+    assert "VOJK" not in ref["aerodromes"] and "http" in ref["other_papers"]["VOJK"]["source"]
+    rw, fwd = rw09.published(ref)["VOJK"]["runways"][0], rw09.c.transformer()
+    p0, p1 = np.array([455127.2, -624132.4]), np.array([456072.6, -623898.5])  # OSM's pavement, 974 m
+    names = rw09.aip_match(p0, p1, rw, fwd)
+    assert names == {0: "08", 1: "26"} and rw["width"] == 20.0
+    a, b = (rw09.aip_end(p0, p1, i, rw, names, fwd) for i in (0, 1))
+    assert abs(a["thr"] - a["rex"] - 242.0) < 1.0 and abs(b["thr"] - b["rex"]) < 1.0, (a, b)
+    assert a["lights"]["edge_m"] == 0 and (a["lda"], b["tora"]) == (612.0, 612.0)
+
+
+def test_a_runway_far_from_every_airport_is_not_theirs():
+    """Vijayapura's new runway (not open in 2026) went to Gulbarga Heliport, 122 km away."""
+    a = [{"ident": "IN-0191", "x": 366212.0, "y": -154326.0}, {"ident": "IN-0404", "x": 0.0, "y": 0.0}]
+    assert rw09.airport_of(a, np.array([256558.0, -206821.0])) is None
+    assert rw09.airport_of(a, np.array([16900.0, 0.0]))["ident"] == "IN-0404"
+
+
+def test_a_space_before_the_decimal_point():
+    """VOBG's page writes "125655 . 63N" and "2877 .0FT"; without tidy() it had no runway at all."""
+    import aip_aerodromes as aa
+    cell = aa.tidy("THR: 125655 . 63N 0773914 . 31E RWY END: 125705.26N 0774103.55E")
+    assert aa.coord(cell, "THR:") == [12.9487861, 77.6539750] and aa.coord(cell, "END:") == [12.9514611, 77.6843194]
+    assert aa.tidy("THR: 2877 .0FT") == "THR: 2877.0FT" and aa.tidy("a) 90 M. b) 75 M") == "a) 90 M. b) 75 M"
+
+
+def test_a_second_read_keeps_what_a_person_placed():
+    import aip_aerodromes as aa
+    ldi = {"lit": True, "at": [1.0, 2.0], "est": "words"}
+    old = {"lights": {"beacon": None, "ldi": ldi, "wdi_lit": True}}
+    new = aa.keep_placed(old, {"arp": [1, 2], "lights": {"beacon": {"fpm": 24}}})
+    assert new["lights"] == {"beacon": {"fpm": 24}, "ldi": ldi, "wdi_lit": True} and new["arp"] == [1, 2]
+    read = {"lit": False, "at": [3.0, 4.0]}  # a published position wins
+    assert aa.keep_placed(old, {"lights": {"ldi": read}})["lights"]["ldi"] == read
+    assert aa.keep_placed(None, {"lights": {}}) == {"lights": {}}
+
+
 def test_the_committed_aip_extract():
     d = json.loads(rw09.AIP_FILE.read_text())["aerodromes"]
-    assert len(d) == 26 and d == ap05.aip_aerodromes()  # 15 read by hand, 11 by aip_aerodromes.py
-    assert {k for k, a in d.items() if a.get("auto")} == set("VASU VABV VABO VAAH VAHS VAPR VAKS VAKE VADN VOTV VOAT".split())
+    assert len(d) == 31 and d == ap05.aip_aerodromes()  # 15 read by hand, 16 by aip_aerodromes.py
+    assert {k for k, a in d.items() if a.get("auto")} == set(
+        "VASU VABV VABO VAAH VAHS VAPR VAKS VAKE VADN VOTV VOAT VOBL VOMY VOHB VOGB VOBG".split())
     assert abs(d["VANM"]["elev_ft"] - 33.0) < 0.1 and abs(d["VILH"]["elev_ft"] - 10839.0) < 0.1  # AD 2.2, not OurAirports
     for icao, a in d.items():
         assert len(a["arp"]) == 2, icao

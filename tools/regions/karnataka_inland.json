@@ -1,0 +1,21 @@
+{
+  "id": "karnataka_inland",
+  "label": "Karnataka inland",
+  "order": 5,
+  "kind": "zones",
+  "zones": [[77.706, 13.199, 27, "Bengaluru VOBL"],
+            [77.594, 12.972, 20, "Bengaluru city, HAL VOBG"],
+            [76.656, 12.2325, 25, "Mysuru VOMY"],
+            [75.084, 15.362, 25, "Hubballi VOHB, Dharwad"],
+            [76.957, 17.31, 25, "Kalaburagi VOGB"],
+            [76.462, 15.335, 14, "Hampi"],
+            [75.75, 15.94, 16, "Badami, Pattadakal"],
+            [75.736, 16.83, 12, "Vijayapura"]],
+  "raw_dir": "karnataka_inland",
+  "dem": {"source": "copernicus-glo30", "res_m": 30.0},
+  "imagery": {"source": "karnataka_inland/img/s2_karnataka_inland.vrt", "res_m": 20.0, "level": 1},
+  "outer": {"level": 4, "tiles": {"x": [4, 5], "y": [-7, 0]}, "levels": [3, 4], "imagery": "karnataka_inland/s2_karnataka_inland_outer.tif", "res_m": 80.0},
+  "open_buildings": {"min_confidence": 0.7},
+  "airports": {"icao_prefixes": ["VO"]},
+  "buildings": {"density": {"zone_airport_m": 8000.0, "zone_city_m": 6000.0, "zone_town_m": 3000.0, "small_m2": 60.0, "thin_every": 4, "airport_types": ["small_airport", "medium_airport", "large_airport"]}}
+}
