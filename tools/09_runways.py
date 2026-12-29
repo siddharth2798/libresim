@@ -29,6 +29,7 @@ MISSING = set()  # level-0 height tiles not generated yet (heights 0 there)
 AIP_FILE = c.ROOT / "tools" / "ref" / "aerodromes_aip.json"
 AIP_SNAP = 15.0  # offsets below this are survey noise: the paved end is the threshold
 AIP_EXTEND = 60.0  # a published end + stopway beyond the paved end by more than this moves the end out
+FAR_M = 50_000.0  # a runway farther than this from every listed airport is none of theirs (airport_of)
 AIP_ACROSS = 60.0  # both AIP thresholds within this of the sim axis: that runway
 
 
@@ -70,6 +71,26 @@ def on_segment(pts, p0, p1, tol=40.0):
         if abs(float(d[0] * u[1] - d[1] * u[0])) > tol or not -tol <= float(d @ u) <= L + tol:
             return False
     return True
+
+
+def published(ref):
+    """{ICAO: entry}: the AIP's aerodromes, and those known from another official paper only ("other_papers")."""
+    return {**ref.get("other_papers", {}), **ref["aerodromes"]}
+
+
+def without_earth_strips(lines, near=2000.0):
+    """The runway ways without unnamed bare-earth strips beside a longer runway (VOJK): the game's runways are all paved."""
+    span = lambda l: math.dist(l["pts"][0], l["pts"][-1])
+    earth = lambda l: not l["ref"] and l.get("surface") in ("ground", "earth", "dirt")
+    return [l for l in lines if not (earth(l) and any(
+        not earth(o) and span(o) > 0 and math.dist(o["pts"][0], l["pts"][0]) < near for o in lines))]
+
+
+def airport_of(airports, mid):
+    """The airport whose reference point is nearest to a runway's middle, None when that is over FAR_M away: a field no
+    list has yet (Vijayapura, paved but not open in 2026) must not get the name of a heliport 120 km off."""
+    ap = min(airports, key=lambda a: math.hypot(a["x"] - mid[0], a["y"] - mid[1]))
+    return ap if math.hypot(ap["x"] - mid[0], ap["y"] - mid[1]) <= FAR_M else None
 
 
 def drop_shadow_runways(merged, max_offset=300.0, max_angle_deg=5.0):
@@ -211,7 +232,7 @@ def main():
     h = load_heights()
     osm = json.loads((c.OUT / "osm" / "aeroways.json").read_text())
     airports = json.loads((c.OUT / "airports.json").read_text())
-    rwy_lines = [l for l in osm["lines"] if l["kind"] == "runway"]
+    rwy_lines = without_earth_strips([l for l in osm["lines"] if l["kind"] == "runway"])
     runways = []
     merged = []
     for p0, p1, w in flatten.merge_runways(rwy_lines):
@@ -219,11 +240,15 @@ def main():
         refs = [l["ref"] for l in rwy_lines if "/" in l["ref"] and on_segment(l["pts"], p0, p1)]
         merged.append((p0, p1, w, refs))
     merged, shadows = drop_shadow_runways(merged)
-    aip = json.loads(AIP_FILE.read_text())["aerodromes"] if AIP_FILE.exists() else {}
+    aip = published(json.loads(AIP_FILE.read_text())) if AIP_FILE.exists() else {}
     fwd = c.transformer()
     for p0, p1, w, refs in merged:
         mid = (p0 + p1) / 2
-        ap = min(airports, key=lambda a: math.hypot(a["x"] - mid[0], a["y"] - mid[1]))
+        ap = airport_of(airports, mid)
+        if ap is None:
+            print(f"a {np.hypot(*(p1 - p0)):.0f} m runway at ({mid[0]:.0f}, {mid[1]:.0f}) belongs to no listed airport: kept as pavement")
+            shadows.append((p0, p1, w))
+            continue
         names, extra, icao = None, [{}, {}], ap["icao"] or ap["ident"]
         if icao in aip:
             hit = [(r, m) for r in aip[icao]["runways"] for m in [aip_match(p0, p1, r, fwd)] if m]

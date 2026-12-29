@@ -581,6 +581,121 @@
     "rff": ["partial", "AD 2.6 category 9; one fire truck beside the tower, no fire station"],
     "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
    }
+  },
+  "VOBL": {
+   "name": "Kempegowda International Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOBL", "DGCA licence AL/PUB/022, valid to 14.05.2029"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 18 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strips 09L/27R and 09R/27L 4120 x 280 m, RESA 240 x 90 m at all four ends; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 17.9 km: 0 m at surveyed points, 17938 m tagged in OSM, 0 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: panel, 2.8 m + 0.457 m wire, from 3 pictures (2022-02 to 2026-01); estimates: brightness (hue from the picture, some walls in shade); height between the two measured sides (3.0 m south, 2.6 m north, each ±0.5 m); the thin strands are not drawn as a coil; west side not seen (planting only) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15 (the T's place is an estimate from its words), 5 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 10; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOMY": {
+   "name": "Mysuru (Mandakalli) Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOMY", "DGCA licence AL/PUB/027, valid to 28.09.2027"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 23 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 09/27 1860 x 150 m, RESA 90 x 90 m at 09 and 150 x 90 m at 27; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 6.9 km: 204 m at surveyed points, 1410 m tagged in OSM, 5313 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 4 wall and fence points published (AD 2.10); look: plaster, 3 m + 0.6 m wire, from 2 pictures (2025-12 to 2026-01); estimates: brightness (hue from the picture, some walls in shade); wire height from one picture (±0.5 m); north, west and south sides not seen (no Street View there) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon at the published 11 rotations a minute (its colours are not published); landing T 87.1 m south-east of the runway and taxiway A as AD 2.15 says (which link is A is an estimate); 1 windsock(s) (OSM, or filled where it has none), control tower"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md; the AIP gives the runway surface as concrete, the sim paints it as asphalt"],
+    "rff": ["partial", "AD 2.6 category 5; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOHB": {
+   "name": "Hubballi Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOHB", "DGCA licence AL/PUB/047, valid to 11.08.2028", "AD 2.23: permanent DGCA exemption for the place of a runway exit sign (letter of 11.08.2015)"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 37 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 08/26 2720 x 300 m, RESA 240 x 90 m at both ends; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["partial", "wall drawn, 13.8 km: 0 m at surveyed points, 12263 m tagged in OSM, 1550 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; look: plaster, 3.4 m + 1.4 m wire, from 4 pictures (2022-11 to 2025-12); estimates: brightness (hue from the picture, some walls in shade); height of wall and wire from one picture (3.4 m and 1.4 m, each ±0.5 m) (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["built", "beacon and landing T from AD 2.15 (the T's place is an estimate from its words), 3 windsock(s) (OSM, or filled where it has none); OSM maps 3 towers, one of them tagged ATC"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md; the exempted runway exit sign stands where the rule puts it, not where it really is"],
+    "rff": ["partial", "AD 2.6 category 6; one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOGB": {
+   "name": "Kalaburagi Airport",
+   "class": "licensed",
+   "official": ["AAI eAIP AD 2 VOGB", "DGCA licence AL/PUB/086, valid to 30.10.2028"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 36 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 09/27 3295 x 280 m, RESA 240 x 90 m at both ends; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet"],
+    "boundary": ["estimate", "wall drawn, 9.8 km: 0 m at surveyed points, 0 m tagged in OSM, 9848 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; 4 wall points published (AD 2.10), none of them along the OSM outline; look: stone, 2.4 m + 0.9 m wire, from 3 pictures (2022-10); estimates: brightness (hue from the picture, some walls in shade); height between 2.1 and 2.6 m along one picture; north and east sides not seen (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "beacon from AD 2.15, which gives no rate (24 flashes a minute is an estimate); landing T beside the windsock, an estimate; 1 windsock(s) (OSM, or filled where it has none); no control tower in the data, though the AIP names one"],
+    "lights_markings": ["built", "PAPI and runway lights per end from AD 2.14, no approach lights (VFR aerodrome); markings by markings.md"],
+    "rff": ["gap", "AD 2.6 category 6; no fire truck or fire station is drawn (no control tower in the data)"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOBG": {
+   "name": "HAL Airport Bengaluru",
+   "class": "defence",
+   "official": ["AAI eAIP AD 2 VOBG", "AD 2.2: civil enclave"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; 111 AD 2.10 obstacles at their published tops; the NOCAS grid heights were not read"],
+    "strip_resa": ["partial", "published strip 09/27 3426 x 280 m, RESA 240 x 122 m at both ends; the sim keeps trees and generated buildings off a strip and RESA sized by runway length, not by the published figures"],
+    "objects": ["partial", "the sim's own signs, lights, windsocks and navaid huts follow airport_objects.md; mapped roads and buildings inside the strip were not checked for this sheet; the arrester barriers 40 m beyond both ends (military use only) are not drawn"],
+    "boundary": ["estimate", "wall drawn, 11.0 km: 0 m at surveyed points, 0 m tagged in OSM, 10983 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no wall points published in AD 2.10; the services publish no wall specification; look: stone, 3.1 m + 0.457 m wire, from 5 pictures (2024-11 to 2026-03); estimates: brightness (hue from the picture, some walls in shade); one height for all sides (the east side's 3.1 m; north and south are higher); strands of wire not drawn as a coil (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "no beacon, as AD 2.15 says; 2 windsock(s) (OSM, or filled where it has none); the tower in OSM stands 540 m north of the runway, which does not fit AD 2.15 (anemometer on the ATS office 1000 m north of the tower), so the landing T published 560 m north of the tower is not drawn; helipad Bravo is not drawn"],
+    "lights_markings": ["built", "approach lights, PAPI and runway lights per end from AD 2.14; markings by markings.md"],
+    "rff": ["partial", "AD 2.6 category 7 (9 on request); one fire truck beside the tower, no fire station"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOYK": {
+   "name": "Air Force Station Yelahanka",
+   "class": "defence",
+   "official": ["no AIP page (AIRAC 29-10-2026)", "GSR 751(E) of 30.09.2015, page 94, row 87: Indian Air Force, 09/27 2440 x 45 m, 928.6 m; later amendments were not opened"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "runways": {"09/27": [2440.0, 45.0]},
+   "topics": {
+    "heights": ["partial", "generated buildings (ols.py) and trees (tree_clear.gd) stay under the approach and transitional surfaces; no obstacle list or official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA is published; trees are kept off a strip sized by runway length; the runway is built 2452 m from OSM against the gazette's 2440 m"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["estimate", "wall drawn, 9.2 km: 0 m at surveyed points, 0 m tagged in OSM, 9231 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; no official description of the boundary was found; look: stone, 3 m + 0.8 m wire, from 4 pictures (2025-12 to 2026-10); estimates: brightness (hue from the picture, some walls in shade); the south side's stone is drawn all round, at a height between the two measured sides (3.3 m south, 2.8 m east, each ±0.5 m), and so is the wire (1.0 and 0.5 m); west side hidden by bushes (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["estimate", "2 windsock(s), placed from OSM or by rule; no control tower in the data; no beacon; no official list of equipment was found"],
+    "lights_markings": ["estimate", "runway lights are drawn because it is coded and over 600 m; no official source for lights or markings was found"],
+    "rff": ["gap", "no fire truck or fire station is drawn; no official category was found"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
+  },
+  "VOJK": {
+   "name": "Jakkur Aerodrome",
+   "class": "unlicensed",
+   "official": ["no AIP page (AIRAC 29-10-2026); no aerodrome licence found (the DGCA approval to July 2031 is the flying school's)", "AAIB final report VT-ETU (accident of 17.04.2022): 08/26 854 x 20 m, 08 displaced 242 m for a flyover, LDA 08 612 m, take-off run 26 612 m; Government Flying Training School, Karnataka; VFR by day", "GSR 751(E) of 30.09.2015, page 89, row 55: 854 x 21 m"],
+   "checked": "AIRAC 29-10-2026; web 2026-12-26",
+   "runways": {"08/26": [854.0, 20.0]},
+   "known": {"length 08/26": "974 m is all the pavement; without the 62 m and 58 m of paving beyond the runway ends it is the 854 m AAIB publishes"},
+   "topics": {
+    "heights": ["partial", "generated buildings and trees stay under the approach and transitional surfaces for the runway's length; the 12.1 m flyover west of the runway (AAIB) was not checked in the scenery; no official height map found"],
+    "strip_resa": ["estimate", "no strip or RESA figure was taken from the report; trees are kept off a strip sized by runway length"],
+    "objects": ["not_found", "no obstacle list is published; mapped objects on the strip were not checked"],
+    "boundary": ["estimate", "wall drawn, 3.6 km: 0 m at surveyed points, 0 m tagged in OSM, 3580 m on the OSM outline alone (estimate); no patrol road, perimeter lights or watch towers; the AAIB report (2022) says that about 144 m of wall are missing on the north-east and that it is broken in places; the sim closes it; look: plaster, 3.2 m + 1.4 m wire, from 3 pictures (2026-01 to 2026-11); estimates: brightness (hue from the picture, some walls in shade); red and white squares drawn as panels in turn; strands not drawn as a coil; wire height from one picture (±0.5 m); how far round the painted part runs (tools/ref/airport_wall_looks.json)"],
+    "equipment": ["partial", "1 windsock(s), placed from OSM or by rule; no control tower in the data, though the AAIB report names one (122.5 MHz); no beacon"],
+    "lights_markings": ["built", "no runway lights, PAPI or approach lights: day VFR only in the AAIB report; night lights were planned in 2022 and nothing shows they were finished"],
+    "rff": ["built", "no fire cover is drawn: the AAIB report says that the field has no crash tender of its own"],
+    "surroundings": ["gap", "rubbish and slaughter sites within 10 km, and roads and railways within 1 km of the wall, were not checked"]
+   }
   }
  }
 }

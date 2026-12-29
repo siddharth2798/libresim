@@ -181,7 +181,7 @@ def test_drawn_looks_are_the_recorded_ones():
     drawn = {k: sum(DOC["airports"][k]["metres"].values()) for k in ("VADN", "VADU")}
     assert drawn["VADN"] > 6000 and drawn["VADU"] > 7000, f"pictures show the walls of Daman and Diu in the strip: {drawn}"
     two = {k for k, v in want.items() if v["body2"] != v["body"]}
-    assert two == {"VAAH", "VAHS", "VAKE", "VAKS", "VAPR"}, f"painted in two colours in turn: {two}"
+    assert two == {"VAAH", "VAHS", "VAKE", "VAKS", "VAPR", "VOJK"}, f"painted in two colours in turn: {two}"
 
 
 def test_sheets_match():

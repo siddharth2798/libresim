@@ -16,15 +16,15 @@
   },
   {
    "region": "mumbai_pune",
-   "id": "1d928115487d025b",
-   "count": 9417,
-   "bytes": 1374013269,
+   "id": "bd93bc390706d614",
+   "count": 9488,
+   "bytes": 1383899911,
    "files": [
     {
-     "name": "libresim-scenery-mumbai_pune-1d928115487d025b.tar.gz",
-     "size": 1044059755,
-     "sha256": "e26621d7f4376ee392838f7cb79f266acbda9896e4e64e03264c351d40e66b02",
-     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-mumbai_pune-1d928115487d025b/libresim-scenery-mumbai_pune-1d928115487d025b.tar.gz"
+     "name": "libresim-scenery-mumbai_pune-bd93bc390706d614.tar.gz",
+     "size": 1052386346,
+     "sha256": "b1db40b423ce9472a2a547361f77ba213a028eeb9a298ff0e87e310cc96104d1",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-mumbai_pune-bd93bc390706d614/libresim-scenery-mumbai_pune-bd93bc390706d614.tar.gz"
     }
    ]
   },
@@ -44,15 +44,15 @@
   },
   {
    "region": "karnataka",
-   "id": "1b91c28c56b740eb",
-   "count": 4829,
-   "bytes": 501740106,
+   "id": "cadc6289c292ac30",
+   "count": 6839,
+   "bytes": 1125993270,
    "files": [
     {
-     "name": "libresim-scenery-karnataka-1b91c28c56b740eb.tar.gz",
-     "size": 384135200,
-     "sha256": "21c0307bcc0a5105f8b8417596874d74baae9f2c66714f448402879d2775935d",
-     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-karnataka-1b91c28c56b740eb/libresim-scenery-karnataka-1b91c28c56b740eb.tar.gz"
+     "name": "libresim-scenery-karnataka-cadc6289c292ac30.tar.gz",
+     "size": 941803945,
+     "sha256": "b7ad08d8b3154c7ea579079efbacdfef914445fd538307d6ede9990b84871a1f",
+     "url": "https://github.com/siddharth2798/libresim/releases/download/scenery-karnataka-cadc6289c292ac30/libresim-scenery-karnataka-cadc6289c292ac30.tar.gz"
     }
    ]
   },

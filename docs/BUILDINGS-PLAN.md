@@ -269,7 +269,7 @@ procedurally, and classify neighbourhoods from land-use data**. Our shader alrea
 
 ### Regional looks (2026-12-25)
 
-Eleven looks instead of three, from photos and articles about the towns round each airport; colours and shares are
+Thirteen looks instead of three (the last two, for inland Karnataka, came on 2026-12-26), from photos and articles about the towns round each airport; colours and shares are
 estimates, not surveys.
 
 | Look | Where | What it changes |
@@ -283,6 +283,10 @@ estimates, not surveys.
 | mumbai (card `mumbai_north`) | Gujarat region south of 19.53 N (Virar) | as mumbai |
 | gujarat (card `daman_coast`) | 19.53 to 20.90 N on the mainland (Palghar, Dahanu, Daman, Valsad) | the gujarat colours with more tile and sheet pitched roofs, verandahs, no towers (about 10 photos) |
 | gujarat | the rest of the Gujarat region | white, cream and weathered grey flat-roofed houses and flats with maroon and pink among them, whitewashed terraces, some upper rooms, towers (from photos of Surat and Vadodara, docs/research/india/airports) |
+| slabstone | Karnataka inland region north of 16.60 N (Kalaburagi; Vijayapura is an estimate) | grey stone-slab and pale painted walls, small windows, flat stone and concrete roofs, few pitched ones |
+| deccan (card `deccan_south`) | the same region, 14.50 to 16.60 N (Hubballi, Hampi, Badami) | the deccan colours, with more hipped tile roofs, some verandahs and upper rooms |
+| metrosouth (card `mysuru`) | the same region south of 12.60 N | the metrosouth colours with more clay tile and no towers |
+| metrosouth | the rest of it (Bengaluru) | cream, white, pink, ochre and blue-grey houses with flat terraces and upper rooms, flats on stilts, towers. No published height limit was found, so none is set |
 | kerala (card `lakshadweep`) | the same regions west of 74 E (Agatti) | the kerala colours with fewer pitched roofs, mostly tile, and one or two storeys nearly everywhere (`height_scale`, an estimate from Street View and 11 photos; no published limit was found) |
 | kerala | corridor south of 12.79 N, and the Kerala South region (Thiruvananthapuram) | white and pastel walls, dark tile, red, blue and green sheet roofs, verandahs |
 | deccan | corridor inland of the Ghats | dark basalt and earth walls, flat and shallow roofs |
@@ -296,6 +300,7 @@ estimates, not surveys.
 - **Colours** are data: `game/world/building_looks.json`, same order as the cards' `palettes`. Each look is one shared
   material (`world/building_looks.gd`), and a tile has one look, so there are no extra draw calls. Places of worship
   and industry keep one national palette in the shader.
+- **Very dense tiles** (more than 1.2 million triangles; so far only central Bengaluru) are BLD5: up to 4 x 4 BLD4 blocks, each a mesh with its own draw distance (`tools/building/tile_file.py`).
 - **Tile format.** The `.bin` stays BLD4 and ends with `LOOK` + one byte. An older game ignores it and reads the old
   colour set in bits 4-5 (`legacy_regions`); this game shows older tiles in the Mumbai, Konkan or Kerala colours.
 - **House shapes.** `tools/building/shapes.py` gives some houses a verandah (Goa, Konkan, Kerala) or a set-back upper room

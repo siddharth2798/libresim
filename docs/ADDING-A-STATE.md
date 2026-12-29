@@ -40,7 +40,9 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
 
 ## 1. Scope
 
-- **Airports.** `docs/research/india/phases.json` lists the 105 airports with scheduled flights that were missing, by phase, and all are researched. Take every airport of the state from it, including ones in another phase. Fields without scheduled flights (Daman, flying clubs, air bases) are not in it: look for them in OurAirports.
+- **Airports.** `docs/research/india/phases.json` lists the 105 airports with scheduled flights that were missing, by phase, and all are researched. Take every airport of the state from it, including ones in another phase. Fields without scheduled flights (Daman, flying clubs, air bases) are not in it: look for them in OurAirports, and in `tools/ref/aerodromes_india.json` for those that have an official page. Decide for each one whether it is built, and say which are not. In Karnataka six stayed outside the circles: Bidar and Vidyanagar, which have official pages, and Ballari, Raichur, Koppal and Harihar.
+- **A circle round a sight can hold an airport too.** Vijayapura's circle has the city's new airport: paved, on OSM, on no list, and not open (the DGCA inspects it in January 2027). Look at the names step 9 prints (`09_runways.py`). A runway over 50 km from every listed airport stays in the scenery as pavement. When it opens it needs its facts, wall and sheet.
+- **A circle brings in more airfields than you planned.** The circles round Bengaluru also hold HAL (VOBG), Yelahanka (VOYK) and Jakkur (VOJK). Each needs its runway facts, wall and sheet like any other, so list them before you start.
 - **The pack.** Look for the state in `game/core/scenery/regions.json`.
   - The state has a pack already: the new area joins it. Nagpur goes into Maharashtra, Bengaluru into Karnataka.
   - It has none: give it a pack, or join a small neighbour. Say in the name who is in it, as in "Kerala and Lakshadweep".
@@ -53,7 +55,7 @@ Written from the west coast work of December 2026 (Gujarat, Daman and Diu, South
   4. A state that a file's edge cuts needs its districts in `BY_DISTRICT` in `state_check.py`.
 
   Extracts may overlap anywhere. Each file says how far it reaches, and an object that two of them hold is built once.
-- **The region file.** Steps 5 and 6 need it, so write it now: `tools/regions/<region>.json`. The keys are explained at the top of `tools/region_defs.py`, and `gujarat.json` is the example to copy. Use `"kind": "zones"`: a circle of about 25 km round each airport and 12 to 22 km round a sight, with coarse land between them. A build region need not be a whole state, because the packs are cut later. Give it its own `outer`, as `gujarat.json` has: then the shared outer ring (`OUTER_TOTAL`, `OUTER_REST`, `OUTER_SOUTH` in `tools/common.py`) stays as it is.
+- **The region file.** Steps 5 and 6 need it, so write it now: `tools/regions/<region>.json`. The keys are explained at the top of `tools/region_defs.py`, and `gujarat.json` is the example to copy. Use `"kind": "zones"`: a circle of about 25 km round each airport and 12 to 22 km round a sight, with coarse land between them. A build region need not be a whole state, because the packs are cut later. Give it its own `outer`, as `gujarat.json` has: then the shared outer ring (`OUTER_TOTAL`, `OUTER_REST`, `OUTER_SOUTH` in `tools/common.py`) stays as it is. The shared ring ends at x = 491 km, so a region reaching further east always needs its own, and two regions must not claim the same level-4 tile (122,880 m).
 - **Its tests.** Add the region to the lists in `tools/test_regions.py`, and to the `where.regions` of a card in `tools/ref/building_styles.json`.
 
 ## 2. Research
@@ -105,6 +107,7 @@ tools/.venv/bin/python tools/aip_obstacles.py
 
 1. `--compare` first: it holds the script against the airports read by hand, so a changed page layout shows up.
 2. Read every new entry once against its page. Look for closed ends, thresholds described only in words, and amended text.
+   If a runway or a figure is missing, look at how the page writes it before you blame the page: HAL's has spaces inside its numbers ("125655 . 63N"), which `tidy()` now removes.
 3. **Use the newest AIRAC cycle for all airports or for none.** One file holds one cycle.
 4. Name only airports that have an eAIP page: one without a page stops the script, and nothing of that call is written. An airport with none is usually military (Bhuj, Jamnagar) or small (Diu, Ratnagiri). Its runway comes from OSM. Say so in the research file's `gaps`.
 5. A real ILS fact found elsewhere goes in `tools/ils_overrides.json` with its source. An airport where a straight-in 3° path meets a hill goes in `NO_SIMULATED` in `tools/14_ils.py`.
@@ -114,7 +117,8 @@ tools/.venv/bin/python tools/aip_obstacles.py
 
 Air force fields and small ones often have no eAIP page. For them:
 
-1. Search once for a paper of the operator, the ministry or the state. A web directory is not one: directories copy each other, and a search engine's summary of a paper is not the paper.
+1. Look in two official papers first. The height rules gazette, [GSR 751(E) of 2015](https://www.civilaviation.gov.in/sites/default/files/migration/GSR%20751(E)%20-%20Bilingual.pdf), lists defence and state airfields with runway, length, width, elevation and owner (Yelahanka page 94, Jakkur page 89). An AAIB accident report at the field describes its runway, thresholds, wall, tower and fire cover. Put such figures under `other_papers` in `tools/ref/aerodromes_aip.json`, with the source: row 4 then builds them like the AIP's. Jakkur came out 45 m wide without that; AAIB says 20 m.
+   Then search once for a paper of the operator, the ministry or the state. A web directory is not one: directories copy each other, and a search engine's summary of a paper is not the paper.
 2. After row 4 of the build, look at the pavement:
 
    ```bash
@@ -122,6 +126,7 @@ Air force fields and small ones often have no eAIP page. For them:
    ```
 
    Red rings are the built ends, blue ones OurAirports. Pavement out to the red rings means that OSM traced something real. The picture cannot show whether all of it is runway or partly overrun.
+   Look at every runway of the field, not only the main one. An unnamed bare-earth strip beside a paved runway is left out (`without_earth_strips` in `tools/09_runways.py`), because the game paves every runway: Jakkur's came out as a second asphalt one.
 3. Keep the length from OSM if it is paved. Do not cut it to a directory's figure, and do not call either one official.
 4. Write "not found", where you looked and both lengths in the airport's sheet.
 
@@ -142,6 +147,7 @@ tools/.venv/bin/python tools/airport_rules.py <ICAO>
 5. Check these against the build before you write `built`. Each was wrong or missing at some west coast airport:
    - **Wall:** a `gap` until the wall is drawn (row 16 of the build).
    - **Beacon:** `aip_aerodromes.py` uses 24 flashes, white and green, when it does not understand the wording. Keshod (red and green), Thiruvananthapuram (every 5 s) and Agatti (28 a minute) came out wrong.
+   - **Landing T:** the reader takes it only where AD 2.15 gives coordinates, which it rarely does. Place it by hand from the words, as `at` with `est` (the reason) in `aerodromes_aip.json`; a second read keeps it. OSM's taxiway letters and windsocks help: at Bengaluru the windsock stands exactly where the AIP describes it. Leave the T out where the map does not fit the words: at HAL the AIP measures from a tower that is not the one in OSM. `wdi_lit` for lit windsocks goes the same way.
    - **Fire truck:** the game draws one only beside a control tower that OSM has.
    - **Exemptions** (AD 2.23) have an end date. Bhavnagar's ended on 31.07.2026.
    - **Length:** the built length is all the pavement. If it is longer than published because of stopways, say so under `known`.
@@ -227,9 +233,11 @@ Add `"open_buildings": {"min_confidence": 0.7}` to the region file, then:
 tools/.venv/bin/python tools/43_open_buildings.py <region>
 ```
 
+- It streams far more than it keeps, so tell the owner both numbers. Inland Karnataka was estimated at 3.7 GB of traffic for everything together, mostly this; 0.9 GB stayed on disk.
+- If photos or a neighbour already show that OSM is thin, fetch the outlines before the first pass and build once. Around Kalaburagi OSM has 29 buildings within 10 km and Google adds 21,531; Bengaluru's centre needed almost none.
 - Then add `data/raw/<region>/open_buildings/*.npz` to `IN[04]` in `run.sh`, and build again from row 2.
 - It works for `zones` regions only. The first coast (`konkan_kerala`, a `corridor`) and the Mumbai area (a `grid`) cannot use it yet, although Mangaluru, Goa, Belagavi, Kolhapur and Ratnagiri are thin.
-- A tile holds at most 24,000 buildings, largest first. OSM's own are never cut.
+- A tile holds at most 24,000 buildings, largest first. OSM's own are never cut. A tile of more than 1.2 million triangles is written in 4 x 4 cells with a draw distance each (`tools/building/tile_file.py`). Central Bengaluru, with 92,000 OSM buildings in a tile, needed it: Low would have drawn 6.4 million triangles there, now about 2.6, as in Mumbai (counted, not timed).
 - The licence line for Google's data must be on the pack ([step 9](#9-the-pack)).
 
 ## 6. Special buildings and terminals
@@ -239,7 +247,7 @@ tools/.venv/bin/python tools/special_buildings.py <region> --top 60
 ```
 
 1. Take the temples, mosques, churches, forts, palaces, stadiums, towers, stations, lighthouses and bridges that stand out from the air. Those marked "have" are done.
-2. Add the landmarks named in the research files. A place that OSM draws only as an area carries its own `ring` or `size_m`.
+2. Add the landmarks named in the research files. A place that OSM draws only as an area carries its own `ring` or `size_m`. So does a building tagged `building=roof` (Bengaluru's Glass House): step 4 leaves roofs out, so no footprint holds its point.
 3. Write each to `tools/ref/landmarks_reference.json`: height from OSM or a published source, and a `basis` that says what is estimated.
 4. Terminals go in `tools/ref/terminals_reference.json`, linked to their OSM outline. A large airport gets `"recipe": "generic"`; [TERMINALS.md](TERMINALS.md) section 6 explains the rest.
 5. Look at every new shape once in a rendered picture before the build.
@@ -258,7 +266,7 @@ About 1 GB per state for heights and pictures. Say how much before a large downl
 tools/.venv/bin/python tools/39_fetch_region.py <region>
 ```
 
-It continues where it stopped. The parts `dem`, `dem90`, `img` and `outer` can run side by side.
+It continues where it stopped. The parts `dem`, `dem90`, `img` and `outer` can run side by side, and the Google outlines beside them. Afterwards look for `*.part` and empty files, and at the mosaic once as a small picture: a black hole in it is a missing piece.
 
 ### Build, in this order
 
@@ -284,6 +292,18 @@ Only the two scripts of row 9 can run at the same time. The rest go one after an
 | 16 | `airport_walls.py --fresh` | perimeter walls |
 
 Run each as `tools/.venv/bin/python tools/<script>`. Stop at the first error. `airport_walls.py` draws from the wall points in AD 2.10, then OSM's walls and fences, then the airport's outline in OSM (an estimate); an airport without an outline gets no wall. Rows 9 to 15 take about 15 minutes for all regions together (measured on Apple M4 only); the first pass is longer.
+
+**Finish step 6 first.** Row 9 makes terminal outlines only for airports that are in `terminals_reference.json` when it starts, and row 10 levels the ground round them. For airports added later run `15_terminals.py <ICAO> ...`, then again from row 10.
+
+**After a second row 10, look at what it changed.** Compare a fingerprint of the height tiles before and after. Rows 11 to 16 read them, so run those again, in order, if any tile differs. For Karnataka the five new terminals moved five tiles at HAL.
+
+**Walls stop at the first airport without a look.** `airport_walls.py` ends there and writes nothing, so give every airport of the new data its entry in `airport_wall_looks.json` first. An airport that another branch is still adding stops it too (Rajkot's old airport did).
+
+**A coral island's land cover depends on the order.** Row 19 reads the land-class tile that row 17 has changed by then or not, so Agatti's two `terrain/wc` tiles come out differently (103 pixels round the runway) after a second build. That alone gives the Kerala and Lakshadweep pack a new id. Compare them with the published ones before packing.
+
+**Row 14 needs the internet.** Without it the row still ends well, and its log says `chart list: ... urlopen error` for each airport it missed. Look, and run it again. It reads the departures of Mumbai, Navi Mumbai and Pune only: Bengaluru's 44 files with coded tables are not read yet.
+
+**On a busy computer** the background priority (`taskpolicy -b`) can stop a build almost entirely: rows 9 to 14 took nine hours for inland Karnataka. `nice -n 19` alone is enough.
 
 **After changing how a step reads its data**, compare its output for the old regions before and after, on the real files. A test on a small made-up file does not show a lost building.
 
@@ -337,11 +357,18 @@ It compares the packs with the state borders in OSM and names every airport that
 
 ### How a pack is made
 
+**Make the packs once as a trial and read which are "new".** Only the state's own pack and Maharashtra (the shared files) should be. A new id means that every player of that state downloads it again. Inland Karnataka first changed Kerala's too, for two reasons to look for:
+
+- **Far ground outside every box.** 28 coarse tiles south-east of Bengaluru, in Tamil Nadu, fell to Kerala, the last line in the list, so somebody with only Karnataka had a gap there. Karnataka has a box for them now (`[491520, -860160, 614400, -675840]`). It is lent: when Tamil Nadu gets its pack, take it out again, since boxes otherwise hold only the pack's own state.
+- **A few height samples at the common edge** (six in three tiles, at most 0.7 m). The published tiles were put back.
+
 `tools/package/scenery_pack.py` sorts the built files into packs, writes the licence text into each and compresses them. Parts stay under GitHub's 2 GiB per file, so a large state is sent in parts and is still one download. A pack's id is made from its content: an unchanged pack is not uploaded or downloaded again.
 
 ### Tests to extend
 
 - `game/tests/test_scenery.gd`: each new airport in its pack, and the state in `test_each_state_is_in_one_pack_that_names_it`. A new pack also goes in `ALL` and, if it is one, `ADD_ONS`.
+- An area that joins an existing pack changes that pack's line of places, outline, licence (Google's line, if it is new there) and size. A town label on the small map may collide with one that is there: look before you add it.
+- `tools/test_regions.py` makes throwaway regions: give them orders far above the real ones (90 and up).
 - `game/tests/scenery_fixture.gd`: the new pack's sizes in `BYTES`.
 - `tools/package/test_scenery_pack.py`: one tile of the pack in `TILES`, and its licence.
 - `game/tests/test_scenery_ui.gd`: `test_the_longest_pack_name_fits_its_buttons`, if the name is long.
@@ -389,9 +416,9 @@ All of these are researched. The order follows the map frame and the packs that 
 
 | Order | State | Pack | Needs first |
 |---|---|---|---|
-| 1 | Karnataka inland (Bengaluru, Mysuru, Hubballi, Kalaburagi) | joins Karnataka | nothing: its boxes are set |
+| done | Karnataka inland (Bengaluru, Mysuru, Hubballi, Kalaburagi) | joined Karnataka | built 2026-12-29; its runways and looks are the nearest example |
 | 2 | Tamil Nadu west (Coimbatore, Madurai, Thoothukudi) | new; takes Kanyakumari from Kerala | nothing |
-| 3 | Maharashtra inland (Nashik, Shirdi, Aurangabad and more) | joins Maharashtra | a decision: the first download grows beyond 1.04 GB |
+| 3 | Maharashtra inland (Nashik, Shirdi, Aurangabad and more) | joins Maharashtra | a decision: the first download grows beyond 1.05 GB |
 | 4 | Telangana, Kurnool in Andhra Pradesh | new | nothing |
 | 5 | Madhya Pradesh west, Rajasthan, Delhi, Haryana, Punjab, Chandigarh, Himachal, Jammu and Kashmir, Uttarakhand, Uttar Pradesh west | new, some shared | more OSM extracts (step 1) |
 | 6 | Everything east of 78.6° E | new, or joins its state | the central and east map frames |

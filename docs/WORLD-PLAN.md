@@ -1,6 +1,6 @@
 # Map plan: all of India, then abroad
 
-Status 2026-12-26: phase 0 (research, 105 airports) is done; phase 1 (west coast) is built, not released; research and phases: [research/india](research/india/FORMAT.md). "Measured" means counted or timed on that day; everything marked "estimate" is not.
+Status 2026-12-29: phase 0 (research, 105 airports) is done; phase 1 (west coast) is out with 0.5.0, without Gujarat; of phase 2, inland Karnataka is built; research and phases: [research/india](research/india/FORMAT.md). "Measured" means counted or timed on that day; everything marked "estimate" is not.
 
 ## Decisions this plan proposes
 

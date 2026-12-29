@@ -71,6 +71,9 @@ class Pack(unittest.TestCase):
         self.assertEqual(sp.region_at(-382000.0, 507000.0, sp.regions()), "gujarat")
         self.assertEqual(sp.region_at(-60000.0, 135000.0, sp.regions()), "mumbai_pune")  # Dahanu, built with Gujarat, is Maharashtra
         self.assertEqual(sp.region_at(131000.0, -320000.0, sp.regions()), "karnataka")  # Belagavi, at Goa's latitude
+        self.assertEqual(sp.region_at(467000.0, -610000.0, sp.regions()), "karnataka")  # Bengaluru, east of every box
+        self.assertEqual(sp.region_at(378000.0, -156000.0, sp.regions()), "karnataka")  # Kalaburagi, at Ratnagiri's latitude
+        self.assertEqual(sp.region_at(522240.0, -768000.0, sp.regions()), "karnataka")  # the far ground south-east of Bengaluru
 
     def test_a_new_state_wins_its_land_wherever_it_stands_in_the_list(self):
         """Until 2026-12-26 Gujarat's box reached to Jaipur and Indore and Karnataka's to Kurnool: a pack added after them got nothing."""
@@ -119,14 +122,14 @@ class Pack(unittest.TestCase):
     def test_a_licence_of_one_region_is_in_its_pack_and_changes_no_other_id(self):
         regs, out = sp.regions(), self.out("out")
         packs = {p["region"]: p for p in sp.pack_all(self.data, out, regs)["packs"]}
-        for region, has in [("gujarat", True), ("kerala", True), ("mumbai_pune", True), ("karnataka", False), ("konkan_goa", False)]:
+        for region, has in [("gujarat", True), ("kerala", True), ("mumbai_pune", True), ("karnataka", True), ("konkan_goa", False)]:
             with tarfile.open(out / packs[region]["files"][0]["name"]) as t:
                 text = t.extractfile("DATA-LICENSES.txt").read().decode()
             self.assertTrue(text.startswith("licences"))
             self.assertEqual("Open Buildings v3 by Google" in text, has, region)
         bare = [{k: v for k, v in r.items() if k != "licence"} for r in regs]
         without = {p["region"]: p["id"] for p in sp.pack_all(self.data, self.out("bare"), bare)["packs"]}
-        self.assertEqual({r for r in without if without[r] != packs[r]["id"]}, {"gujarat", "kerala", "mumbai_pune"})
+        self.assertEqual({r for r in without if without[r] != packs[r]["id"]}, {"gujarat", "karnataka", "kerala", "mumbai_pune"})
 
     def test_big_pack_comes_in_parts(self):
         make_data(self.data, big=30000)

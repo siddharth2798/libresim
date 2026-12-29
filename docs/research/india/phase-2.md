@@ -68,7 +68,7 @@ Map frame: west. Researched: 9 of 9. Made by `tools/india_research.py --render` 
 - **Buildings:** Devanahalli, Doddaballapur side and the villages build reinforced-concrete frame and brick houses with flat roofs and parapets, painted cream, white and bright pastels, one to four storeys; older village houses keep clay-tile roofs. Gated villas, apartment towers and large industrial sheds are spreading around the airport. Look: metrosouth. Pune is nearest (flat concrete roofs, towers) but its walls are cream and exposed brick; deccan has dark basalt walls and mostly pitched roofs. Neither has the bright painted south Indian concrete town.
 - **Landmarks:** Nandi Hills; Kempegowda statue (Statue of Prosperity); Devanahalli Fort
 - **Flying:** plateau near 900 m; Nandi Hills and neighbouring granite hills to the north-west high elevation; winter morning fog; monsoon cloud
-- **Not found:** no roof or eaves heights for either terminal; control tower height and look; no close photo of an ordinary Devanahalli street or village house; Devanahalli fort coordinates are approximate (from the town article); published building height limit
+- **Not found:** no roof or eaves heights for either terminal; control tower height and look; no close photo of an ordinary Devanahalli street or village house; Devanahalli fort coordinates are approximate (from the town article); published building height limit; in the sim: the coded RNAV SIDs and STARs of the AIP (44 files) are not read yet
 
 ## VOHB Hubballi Airport
 
@@ -80,7 +80,7 @@ Map frame: west. Researched: 9 of 9. Made by `tools/india_research.py --render` 
 - **Buildings:** Hubballi and Dharwad are leafy towns of two to four storey concrete buildings painted white, cream and pink, with clay-tile roofs still common on older houses; villages around have earth, stone and brick houses under tile or sheet roofs, some flat. Look: deccan. Census roofs for Dharwad district (tile or stone 39 %, sheet or thatch 31 %, flat 30 %) and its walls (32 % earth, 45 % burnt brick) match the deccan card's mix of pitched tile, sheet, earth and brick. The city centre is lighter and flatter-roofed than the card; an estimate.
 - **Landmarks:** Nrupatunga Betta; Unkal Lake; Siddharoodha Math
 - **Flying:** rolling plateau near 660 m, low hills monsoon low cloud and rain
-- **Not found:** heights of both terminals; how the new terminal looks and whether it has opened; control tower; village photos; published building height limit
+- **Not found:** heights of both terminals; how the new terminal looks and whether it has opened; control tower; village photos; published building height limit; in the sim: only the 2017 terminal stands; the new one has no outline in OSM
 
 ## VOGB Kalaburagi Airport
 

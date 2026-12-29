@@ -60,9 +60,9 @@ Scenery is a separate download, one file per region:
 
 | Region | Download | On disk |
 |---|---|---|
-| Maharashtra (Mumbai, Pune, Konkan, Kolhapur), always included | 1.0 GB | 1.4 GB |
+| Maharashtra (Mumbai, Pune, Konkan, Kolhapur), always included | 1.1 GB | 1.4 GB |
 | Goa | 0.05 GB | 0.1 GB |
-| Karnataka | 0.4 GB | 0.5 GB |
+| Karnataka | 0.9 GB | 1.1 GB |
 | Kerala and Lakshadweep, with Kanyakumari in Tamil Nadu | 1.0 GB | 1.2 GB |
 | Gujarat with Daman and Diu, add-on | not out yet | |
 | Ladakh, add-on | 0.2 GB | 0.2 GB |

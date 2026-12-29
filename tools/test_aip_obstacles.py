@@ -207,7 +207,7 @@ def test_landing_t_sites():
             assert math.hypot(ldi["at"][0] - a["arp"][0], ldi["at"][1] - a["arp"][1]) < 0.02, f"{icao}: on the aerodrome"
             out = rw.aerodrome_facts(icao, a["lights"], a, [], fwd)["ldi"]
             assert abs(out["y"] - ldi["at"][0] * 1000.0) < 0.1 and out.get("est") == ldi.get("est"), icao
-    assert n == 13
+    assert n == 17
     assert "est" not in aip["VOML"]["lights"]["ldi"], "VOML's position is published (AD 2.10)"
     assert aip["VILH"]["lights"]["ldi"]["lit"], "VILH: lighted since AMDT 06-2026"
 

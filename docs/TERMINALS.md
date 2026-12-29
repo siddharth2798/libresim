@@ -347,6 +347,11 @@ models: **VASU** Surat, **VABO** Vadodara (both terminals), **VAAH** Ahmedabad (
 and VADU. All their heights are estimates from photos. The Bhuj roof pavilions (chhatris), Rajkot's pointed arches and the domes of
 Vadodara's old terminal are not modelled. Agatti has no footprint in OSM, so it has no terminal building.
 
+Inland Karnataka (2026-12-26): full `generic` models for **VOBL** Bengaluru (T1 and T2), **VOBG** HAL's old terminal, **VOMY** Mysuru,
+**VOHB** Hubballi (the 2017 building) and **VOGB** Kalaburagi. No roof height is published for any of them: all heights are estimates,
+Bengaluru T1's from its architect's figure of about 20 m for the glass end walls. OSM calls Hubballi's 2017 building "New Terminal"; the
+really new one (19,600 m², four aerobridges) was 95 % done in November 2026, has no outline in OSM and is not built.
+
 Not linked on purpose: VAKP (the OSM outline, 1,405 m², looks like the old terminal), VARG (new civil
 terminal under construction; the OSM building is the small existing one), VOBM Terminal 2 (not built in
 OSM), VAJJ (only the ONGC helicopter terminal is mapped). VAAV and VA1M are strips without a terminal;

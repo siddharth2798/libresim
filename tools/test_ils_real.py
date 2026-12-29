@@ -100,6 +100,19 @@ def test_course_check():
     assert log and log[0].startswith("unmatched")
 
 
+def test_the_path_crosses_the_threshold_at_a_legal_height():
+    """VOGB 27: antenna 388 m in, runway climbing 0.7 %: the path crossed 23 m up. Within the usual scatter nothing moves."""
+    def crossing(gp_m, climb):
+        w = runway("VOZZ", "09", "27", 0.0, 0.0)
+        w["ends"][1]["h"] = 10.0 + climb
+        r = {**rec("VOZZ", "09", "IZZZ", 108.3, gs=3.0), "gp": {"lon": gp_m / DEG, "lat": 120.0 / DEG}, "course_ok": True}
+        s = ils14.record(w, 0, "IZZZ", 108.3, 3.0, False, real=r, fwd=fwd)
+        d = ((s["gs"]["x"] - s["threshold"]["x"]) ** 2 + (s["gs"]["y"] - s["threshold"]["y"]) ** 2) ** 0.5
+        return s["gs"]["h"] + d * 0.0524078 - s["threshold"]["h"]
+    assert abs(crossing(370.0, 22.0) - 18.0) < 0.05
+    assert 17.0 < crossing(310.0, 0.0) < 17.8
+
+
 def test_overrides():
     rw = [runway("VAAA", "09", "27", 0.0, 0.0)]
     base = {"cycle": "t", "pages": ["VAAA"], "records": [rec("VAAA", "09", "IOLD", 109.1)]}
@@ -112,13 +125,14 @@ def test_overrides():
 def test_a_new_region_moves_no_simulated_channel():
     """Gujarat (order 3) sorts before the Konkan strips by ICAO; Shivamogga and Sindhudurg must keep their channels."""
     old = [runway("VOSH", "08", "26", 0.0, 0.0), runway("VOSR", "09", "27", 90000.0, 0.0), runway("VILH", "07", "25", 0.0, 9e6)]
-    new = [*old, runway("VABJ", "05", "23", 0.0, 5e6), runway("VOTV", "14", "32", 0.0, -9e6)]
-    orders = {"konkan_kerala": 1, "leh": 2, "gujarat": 3, "kerala_south": 4}
-    where = {"VOSH": "konkan_kerala", "VOSR": "konkan_kerala", "VILH": "leh", "VABJ": "gujarat", "VOTV": "kerala_south", "VABB": None}
+    new = [*old, runway("VABJ", "05", "23", 0.0, 5e6), runway("VOTV", "14", "32", 0.0, -9e6), runway("VOGB", "09", "27", 9e6, 0.0)]
+    orders = {"konkan_kerala": 1, "leh": 2, "gujarat": 3, "kerala_south": 4, "karnataka_inland": 5}
+    where = {"VOSH": "konkan_kerala", "VOSR": "konkan_kerala", "VILH": "leh", "VABJ": "gujarat", "VOTV": "kerala_south",
+             "VOGB": "karnataka_inland", "VABB": None}
     b = ils14.batches([{"icao": k, "ident": k, "region": v} for k, v in where.items()], orders)
-    assert b == {"VOSH": 1, "VOSR": 1, "VILH": 1, "VABJ": 2, "VOTV": 3}
+    assert b == {"VOSH": 1, "VOSR": 1, "VILH": 1, "VABJ": 2, "VOTV": 3, "VOGB": 4}
     freqs = [{(s["airport"], s["runway"]): s["freq_mhz"] for s in ils14.build(rws, {}, b, {}, set(), fwd)[0]} for rws in (old, new)]
-    assert len(freqs[1]) == len(freqs[0]) + 4 and all(freqs[1][k] == f for k, f in freqs[0].items())
+    assert len(freqs[1]) == len(freqs[0]) + 6 and all(freqs[1][k] == f for k, f in freqs[0].items())
 
 
 def test_schema_stays_compatible():

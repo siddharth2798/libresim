@@ -74,7 +74,7 @@ func test_a_line_names_every_region_it_crosses_once() -> String:
 
 
 func test_every_airport_is_in_the_region_a_player_expects() -> String:
-	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VARG", "mumbai_pune"], ["VOSR", "mumbai_pune"], ["VAKP", "mumbai_pune"], ["VA1M", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOGA", "konkan_goa"], ["VOBM", "karnataka"], ["VOSH", "karnataka"], ["VOML", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"], ["VILH", "leh"], ["VASU", "gujarat"], ["VABJ", "gujarat"], ["VADU", "gujarat"], ["VADN", "gujarat"], ["VOTV", "kerala"], ["VOAT", "kerala"]]:
+	for c in [["VABB", "mumbai_pune"], ["VAPO", "mumbai_pune"], ["VAAV", "mumbai_pune"], ["VARG", "mumbai_pune"], ["VOSR", "mumbai_pune"], ["VAKP", "mumbai_pune"], ["VA1M", "mumbai_pune"], ["VOGO", "konkan_goa"], ["VOGA", "konkan_goa"], ["VOBM", "karnataka"], ["VOSH", "karnataka"], ["VOML", "karnataka"], ["VOBL", "karnataka"], ["VOBG", "karnataka"], ["VOMY", "karnataka"], ["VOHB", "karnataka"], ["VOGB", "karnataka"], ["VOCI", "kerala"], ["VOKN", "kerala"], ["VILH", "leh"], ["VASU", "gujarat"], ["VABJ", "gujarat"], ["VADU", "gujarat"], ["VADN", "gujarat"], ["VOTV", "kerala"], ["VOAT", "kerala"]]:
 		if SceneryRegions.of_airport(c[0]) != c[1]:
 			return "%s is in '%s', not %s" % [c[0], SceneryRegions.of_airport(c[0]), c[1]]
 	return "" if SceneryRegions.of_airport("XXXX") == "" else "an unknown airport has no region"
@@ -91,7 +91,7 @@ func test_each_state_is_in_one_pack_that_names_it() -> String:
 	for r in SceneryRegions.all():
 		if not states.keys().any(func(s): return s in str(r.label)):
 			return "the name '%s' says no state" % r.label
-	for c in [[-60000.0, 135000.0, "mumbai_pune"], [-58000.0, 186000.0, "gujarat"], [40000.0, -333000.0, "konkan_goa"], [40000.0, -325000.0, "mumbai_pune"], [235000.0, 248000.0, "mumbai_pune"], [380000.0, -155000.0, "karnataka"], [77000.0, -418000.0, "karnataka"]]:  # Dahanu, Daman, Mopa, north of the Terekhol, Jalgaon, Kalaburagi, Karwar
+	for c in [[-60000.0, 135000.0, "mumbai_pune"], [-58000.0, 186000.0, "gujarat"], [40000.0, -333000.0, "konkan_goa"], [40000.0, -325000.0, "mumbai_pune"], [235000.0, 248000.0, "mumbai_pune"], [380000.0, -155000.0, "karnataka"], [77000.0, -418000.0, "karnataka"], [467000.0, -610000.0, "karnataka"], [329000.0, -375000.0, "karnataka"]]:  # Dahanu, Daman, Mopa, north of the Terekhol, Jalgaon, Kalaburagi, Karwar, Bengaluru, Hampi
 		if SceneryRegions.at(c[0], c[1]) != c[2]:
 			return "%s, %s is in %s, not %s" % [c[0], c[1], SceneryRegions.at(c[0], c[1]), c[2]]
 	return ""

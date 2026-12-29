@@ -27,8 +27,12 @@ NONE = re.compile(r"^(NIL|N/?A|NOT AVBL|NOT AVAILABLE|NOT APPLICABLE|NONE|-*)\.?
 def rows(page, sec):
     out = []
     for tr in re.findall(r"<tr\b[^>]*>(.*?)</tr>", ob.section(page, sec), flags=re.S | re.I):
-        out.append([ob.text_of(x) for x in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)])
+        out.append([tidy(ob.text_of(x)) for x in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)])
     return [r for r in out if r]
+
+
+def tidy(s):
+    return re.sub(r"(\d)\s+\.\s*(\d)", r"\1.\2", s)  # VOBG: "125655 . 63N", "2877 .0FT"
 
 
 def coord(s, tag=""):
@@ -206,6 +210,13 @@ def dump(entry):
     return json.dumps(head, ensure_ascii=False)[:-1] + ', "runways": [\n' + ",\n".join(rw) + "\n  ]}"
 
 
+def keep_placed(old, e):
+    """e with what a person added to the old entry: a landing T placed from the AIP's words ("est" or "from"), lit windsocks."""
+    was = (old or {}).get("lights", {})
+    kept = {k: was[k] for k in ("ldi", "wdi_lit") if k in was and k not in e["lights"]}
+    return {**e, "lights": {**e["lights"], **kept}}
+
+
 def write(new):
     text = REF.read_text()
     old = json.loads(text)
@@ -213,7 +224,7 @@ def write(new):
         if k in old["aerodromes"] and not old["aerodromes"][k].get("auto"):
             print(f"{k}: read by hand, left alone")
             continue
-        old["aerodromes"][k] = {**e, "auto": True}
+        old["aerodromes"][k] = {**keep_placed(old["aerodromes"].get(k), e), "auto": True}
     hand = text[:text.index(' "aerodromes": {')]
     body = ",\n".join(f'  "{k}": {dump(e)}' for k, e in old["aerodromes"].items())
     REF.write_text(f'{hand} "aerodromes": {{\n{body}\n }}\n}}\n')

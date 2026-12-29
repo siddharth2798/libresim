@@ -67,7 +67,11 @@ PLACES = [("mumbai_pune", 72.868, 19.089, "mumbai"), ("mumbai_pune", 72.834, 19.
           ("gujarat", 72.810, 19.460, "mumbai_north"), ("gujarat", 72.730, 19.970, "daman_coast"),  # Virar, Dahanu
           ("gujarat", 72.843, 20.434, "daman_coast"), ("gujarat", 72.930, 20.610, "daman_coast"),  # Daman, Valsad
           ("gujarat", 70.100, 23.113, "kutch"), ("gujarat", 69.670, 23.288, "kutch"),  # Kandla, Bhuj
-          ("kerala_south", 76.920, 8.482, "kerala"), ("kerala_south", 72.176, 10.824, "lakshadweep")]  # Trivandrum, Agatti
+          ("kerala_south", 76.920, 8.482, "kerala"), ("kerala_south", 72.176, 10.824, "lakshadweep"),  # Trivandrum, Agatti
+          ("karnataka_inland", 77.706, 13.199, "metrosouth"), ("karnataka_inland", 77.668, 12.950, "metrosouth"),  # VOBL, HAL
+          ("karnataka_inland", 76.656, 12.232, "mysuru"), ("karnataka_inland", 76.655, 12.304, "mysuru"),  # VOMY, Mysuru
+          ("karnataka_inland", 75.084, 15.362, "deccan_south"), ("karnataka_inland", 76.462, 15.335, "deccan_south"),  # VOHB, Hampi
+          ("karnataka_inland", 76.957, 17.310, "slabstone"), ("karnataka_inland", 75.736, 16.830, "slabstone")]  # VOGB, Vijayapura
 
 
 def test_places_get_their_own_look():

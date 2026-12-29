@@ -230,7 +230,7 @@ Adding an Indian state or union territory, from research to a published pack: fo
 A region is one file, `tools/regions/<id>.json`. The keys are documented at the top of `tools/region_defs.py`.
 
 1. Add the JSON file. `kind` is `grid` (a box), `corridor` (a strip along a coast) or `zones` (circles round airports and sights, with only the coarse ring between them: Gujarat, South Kerala).
-2. Fetch its raw data. `01d_fetch_corridor.py` does this for a corridor. A region outside the western and southern OSM extracts needs a new entry in `osm_regions.PBFS`.
+2. Fetch its raw data. `01d_fetch_corridor.py` does this for a corridor, `39_fetch_region.py` for a region with its own `raw_dir` (Leh, Gujarat, South Kerala, inland Karnataka). A region outside the western and southern OSM extracts needs a new entry in `osm_regions.PBFS`.
 3. If it lies beyond the outer ring, widen `OUTER_TOTAL` or `OUTER_SOUTH` in `tools/common.py`.
 4. Run the pipeline. The game finds the new terrain by itself.
 5. For every airport, strip and helipad in it, follow the rules for Indian aerodromes ([india_all_aerodromes.md](knowledge/airports/india_all_aerodromes.md), section 11) and add its sheet to `tools/ref/airport_sheets.json`:
@@ -256,7 +256,7 @@ tools/.venv/bin/python tools/11_landclass.py --region leh
 
 then `./run.sh --setup-only --force-step=19` for the rest. It sees the region's new OSM file and runs the steps that read it (04, 13, 17, 20, 27) and those that follow from them. It does not see that you ran 11 by hand, so 19 (WorldCover) is forced; the buildings read its classes. Step 40 is not part of `run.sh`, which is why the list above is run by hand. Without `data/raw/leh` the pipeline skips the region. In a package it is an add-on (`"addon": true` in `core/scenery/regions.json`): never offered at the first start nor by "Download everything", fetched when a flight there asks for it or from its own row in Options → Scenery.
 
-**A `zones` region** (`tools/regions/gujarat.json`, `kerala_south.json`) is built the same way, but its pictures and heights come in pieces, which can run side by side: `39_fetch_region.py <id> dem`, `dem90`, `img` and `outer`. The base map's outer ring grew with it: `01d_fetch_corridor.py dem90` and `outer` fetch the added north, west and east strips.
+**A `zones` region** (`tools/regions/gujarat.json`, `kerala_south.json`, `karnataka_inland.json`) is built the same way, but its pictures and heights come in pieces, which can run side by side: `39_fetch_region.py <id> dem`, `dem90`, `img` and `outer`. The base map's outer ring grew with it: `01d_fetch_corridor.py dem90` and `outer` fetch the added north, west and east strips.
 
 **Buildings OSM does not have.** OSM is thin in Gujarat (two or three thousand buildings within 10 km of Bhuj, Jamnagar or Bhavnagar airport). A region with `"open_buildings": {"min_confidence": 0.7}` also gets the outlines of [Google Open Buildings](https://sites.research.google/gr/open-buildings/) (CC BY 4.0 or ODbL): `tools/43_open_buildings.py <id>` reads the big files as a stream and keeps only what lies in the region's circles, and step 04 adds them (`tools/open_buildings.py`). OSM always wins, nothing is put on a runway, an apron or water, small sheds far from any airport are left out, and outlines are added only until a tile holds 24,000 buildings, largest first (OSM's own are never cut), so that no filled city is much heavier to draw than Mumbai. Class, height and look follow the same rules as for an untagged OSM building. `"zones"` limits it to the named circles. Test: `tools/test_open_buildings.py`.
 
@@ -1774,7 +1774,7 @@ More in [BUILDINGS-PLAN.md](BUILDINGS-PLAN.md).
 **Airport lights.** Edge, centre line, approach and taxiway lights, PAPI and stop bars, built within 25 km. Apron floodlights are real lights near the camera and cheaper light volumes farther away. Jet bridges are lit at night.
 
 - At the 15 eAIP aerodromes the lights follow AD 2.14 / 2.15 (the `lights` of each end in `tools/ref/aerodromes_aip.json`): approach type (`cat2`, `cat1`, `sals`, `none`) and `approach_m`, PAPI side (`left`, `right`, `both`, `none`), `papi_deg` and, at VABB, `papi_m`; `centre_m` or `centreline: false`; `tdz`; `wing`; `stopway` (red stopway lights beyond that end, VAPO); an end with `edge_m` 0, no threshold, approach or PAPI is dark. Juhu (VAJJ) and Shirdi (VOSH) are unlit, as published.
-- The aerodrome facts (`beacon` {fpm, colours} or null, `ldi` landing T, `wdi_lit`) go to the `aerodromes` key of `runways.json`. Beacons flash at the published rate (white only at VOSR). A landing T stands at the 13 airports whose AIP lists one: VOCI, VOCL, VAKP and VOML have a published position, the other nine are estimated from the AIP's words (`at` with `est` in `tools/ref/aerodromes_aip.json`); windsocks are floodlit at VOCI, VOGA and VOGO. An airport whose OSM data maps no windsock gets one beside its longest runway (`tools/airport/windsock_fill.py`, step 13).
+- The aerodrome facts (`beacon` {fpm, colours} or null, `ldi` landing T, `wdi_lit`) go to the `aerodromes` key of `runways.json`. Beacons flash at the published rate (white only at VOSR). A landing T stands at 17 airports whose AIP lists one: VOCI, VOCL, VAKP and VOML have a published position, the other 13 are estimated from the AIP's words (`at` with `est` in `tools/ref/aerodromes_aip.json`); windsocks are floodlit at VOCI, VOGA, VOGO, VOBL and VOHB. An airport whose OSM data maps no windsock gets one beside its longest runway (`tools/airport/windsock_fill.py`, step 13).
 - Without AIP facts the old rules apply: approach lights on ILS ends (CAT I, 900 m) and on runways of 1,200 m or more (420 m), PAPI on the left at 3°.
 - Checks: the `test_aip_lights` and `test_aip_runway_data` suites, `tools/test_windsock_fill.py`.
 
@@ -1923,14 +1923,14 @@ A packaged game comes without scenery and installs it by region. A source folder
 
 | Region | Download | On disk |
 |---|---|---|
-| Maharashtra, always installed | 1.04 GB | 1.37 GB |
+| Maharashtra, always installed | 1.05 GB | 1.38 GB |
 | Goa | 0.05 GB | 0.07 GB |
-| Karnataka | 0.37 GB | 0.48 GB |
+| Karnataka | 0.94 GB | 1.12 GB |
 | Kerala and Lakshadweep, with Kanyakumari in Tamil Nadu | 0.97 GB | 1.17 GB |
 | Gujarat with Daman and Diu, an add-on (not uploaded yet) | 0.96 GB | 1.13 GB |
 | Ladakh, an add-on | 0.17 GB | 0.19 GB |
 
-The regions a player downloads (`game/core/scenery/regions.json`) are not the regions the pipeline builds (`tools/regions/`): `kerala_south` (Thiruvananthapuram, Kanyakumari, Agatti) is built on its own and goes into the Kerala and Lakshadweep download, and the coast from Vasai to Dahanu is built with `gujarat` and goes into Maharashtra.
+The regions a player downloads (`game/core/scenery/regions.json`) are not the regions the pipeline builds (`tools/regions/`): `kerala_south` (Thiruvananthapuram, Kanyakumari, Agatti) is built on its own and goes into the Kerala and Lakshadweep download, `karnataka_inland` (Bengaluru, Mysuru, Hubballi, Kalaburagi and the sights) joins the coast's tiles in the Karnataka download, and the coast from Vasai to Dahanu is built with `gujarat` and goes into Maharashtra.
 
 **One state, one pack.** Every state or union territory is in exactly one download, its own or one with a neighbour, and the download's name or its line of places names it, so a player knows what they get and never needs two packs for one state. A new region follows this rule: join the pack its state already has, or give the state its own (`test_scenery.gd` `test_each_state_is_in_one_pack_that_names_it`). The ids (`mumbai_pune`, `konkan_goa`) are older than this and must stay, because installed games and their updater look for them.
 

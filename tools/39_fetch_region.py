@@ -1,4 +1,4 @@
-"""Raw data for a region with its own raw_dir (tools/regions/<id>.json): a grid (leh) or zones (gujarat, kerala_south).
+"""Raw data for a region with its own raw_dir (tools/regions/<id>.json): a grid (leh) or zones (gujarat, kerala_south, karnataka_inland).
 Resumable; re-run to finish. Everything goes to data/raw/<raw_dir>/, so none of it is an input of the
 base steps in run.sh (their inputs are data/raw/dem/*.tif and the like).
 

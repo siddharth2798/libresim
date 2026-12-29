@@ -6,6 +6,11 @@ extends Node
 
 
 func _write_bld4(path: String, trailer := PackedByteArray()) -> void:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_buffer(_bld4(trailer).compress(FileAccess.COMPRESSION_GZIP))
+
+
+func _bld4(trailer := PackedByteArray()) -> PackedByteArray:
 	var b := "BLD4".to_ascii_buffer()
 	var head := PackedByteArray()
 	head.resize(8)
@@ -18,8 +23,53 @@ func _write_bld4(path: String, trailer := PackedByteArray()) -> void:
 	b.append_array(PackedByteArray([233, 4, 0, 0, 233, 4, 0, 255, 233, 4, 200, 255]))
 	b.append_array(PackedInt32Array([0, 1, 2]).to_byte_array())
 	b.append_array(trailer)
-	var f := FileAccess.open(path, FileAccess.WRITE)
+	return b
+
+
+## A very dense tile comes in cells (BLD5, tools/building/tile_file.py): each is a mesh with a draw distance that follows the
+## preset's, all of them move with the floating origin and go with the tile; an ordinary tile stays one mesh without a limit.
+func test_a_dense_tile_is_drawn_cell_by_cell() -> String:
+	var dir := OS.get_user_data_dir().path_join("bld5_test_%d" % OS.get_process_id())
+	DirAccess.make_dir_recursive_absolute(dir)
+	var trailer := "LOOK".to_ascii_buffer()
+	trailer.append(BuildingLooks.index_of("ladakh"))
+	var cell := _bld4(trailer)
+	var b := "BLD5".to_ascii_buffer()
+	b.append_array(PackedInt32Array([3]).to_byte_array())
+	for _i in 3:
+		b.append_array(PackedInt32Array([cell.size()]).to_byte_array())
+		b.append_array(cell)
+	var f := FileAccess.open(dir.path_join("7_7.bin"), FileAccess.WRITE)
 	f.store_buffer(b.compress(FileAccess.COMPRESSION_GZIP))
+	f.close()
+	_write_bld4(dir.path_join("8_7.bin"), trailer)
+	var bl := Buildings.new()
+	bl._dir = dir
+	bl.radius = 4000.0
+	for k in [Vector2i(7, 7), Vector2i(8, 7)]:
+		bl._tiles[k] = null
+		bl._load(k)
+	for d in bl._done:
+		bl._add(d[0], [d[1]] + d[3], d[2])
+	var err := ""
+	var dense: Array = bl._tiles[Vector2i(7, 7)] if bl._tiles[Vector2i(7, 7)] != null else []
+	var plain: Array = bl._tiles[Vector2i(8, 7)] if bl._tiles[Vector2i(8, 7)] != null else []
+	if dense.size() != 3 or plain.size() != 1:
+		err = "expected 3 cells and 1 mesh, got %d and %d" % [dense.size(), plain.size()]
+	elif plain[0].visibility_range_end != 0.0:
+		err = "an ordinary tile got a draw distance of its own"
+	else:
+		bl.radius = 6000.0
+		for mi: MeshInstance3D in dense:
+			if mi.visibility_range_end < 6000.0 + 1357.0 or mi.visibility_range_end > 7500.0:
+				err = "a cell's draw distance is %.0f m at a radius of 6,000 m" % mi.visibility_range_end
+			elif mi.position != dense[0].position or mi.material_override != plain[0].material_override:
+				err = "the cells of a tile share its place and its look"
+	for name in ["7_7.bin", "8_7.bin"]:
+		DirAccess.remove_absolute(dir.path_join(name))
+	DirAccess.remove_absolute(dir)
+	bl.free()
+	return err
 
 
 func test_bld4_tiles_load_and_decode_class_and_region() -> String:

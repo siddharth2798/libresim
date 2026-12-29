@@ -6,15 +6,23 @@ extends Node3D
 ## Hidden above HIDE_AGL to save GPU when flying high (they'd be sub-pixel anyway).
 ## Collision footprints are separate (BuildingCollision): they follow the aircraft, not the camera.
 
-var radius := 9000.0  # graphics presets
+var radius := 9000.0:  # graphics presets
+	set(v):
+		radius = v
+		for k in _tiles:
+			if _tiles[k] != null:
+				_set_range(_tiles[k])
 const HIDE_AGL := 2500.0
 const MAX_LOADS := 2  # tiles finished per frame
 const FORMATS := ["BLD1", "BLD2", "BLD3", "BLD4"]
+## A very dense tile (central Bengaluru) comes as BLD5: up to 4 x 4 BLD4 blocks (tools/building/tile_file.py), each its
+## own mesh. Only the cells within `radius` are drawn, where the whole tile would be twice Mumbai's triangles.
+const CELLS := 4
 ## Building classes of BLD3 / BLD4 tiles (tools/ref/building_classes.json "classes", same order).
 const CLASSES := ["unclassified", "house", "informal", "apartment", "tower", "commercial", "industrial", "warehouse",
 	"institution", "worship", "farm", "shed", "airport"]
 
-var _tiles := {}  # Vector2i -> MeshInstance3D (or null while loading)
+var _tiles := {}  # Vector2i -> Array of MeshInstance3D: one, or a dense tile's cells (null while loading)
 var _done: Array = []
 var _mutex := Mutex.new()
 var _mats := {}  # regional look index -> its shared ShaderMaterial (BuildingLooks)
@@ -56,7 +64,7 @@ func _process(dt: float) -> void:
 	_done = _done.slice(MAX_LOADS)
 	_mutex.unlock()
 	for item in batch:
-		_add(item[0], item[1], item[2])
+		_add(item[0], [item[1]] + item[3], item[2])
 	var nt := NightSky.night_level(Props.get_f("environment/sun_elev_deg", 30.0))
 	if absf(nt - _night) > 0.004 or (nt != _night and (nt == 0.0 or nt == 1.0)):  # write on change only (rule 10)
 		_night = nt
@@ -87,7 +95,8 @@ func _process(dt: float) -> void:
 			WorkerThreadPool.add_task(_load.bind(k))
 	for k in _tiles.keys():
 		if not want.has(k) and _tiles[k] != null:
-			_tiles[k].queue_free()
+			for mi: MeshInstance3D in _tiles[k]:
+				mi.queue_free()
 			_tiles.erase(k)
 
 
@@ -97,10 +106,39 @@ func _path(k: Vector2i) -> String:
 
 func _load(k: Vector2i) -> void:
 	var raw := FileAccess.get_file_as_bytes(_path(k))
-	var b := raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)
+	var meshes: Array = []
+	var look := 0
+	for b: PackedByteArray in blocks(raw.decompress_dynamic(-1, FileAccess.COMPRESSION_GZIP)):
+		var got := _mesh(b)
+		if got.is_empty():
+			return
+		meshes.append(got[0])
+		look = got[1]
+	if meshes.is_empty():
+		return
+	_mutex.lock()
+	_done.append([k, meshes[0], look, meshes.slice(1)])
+	_mutex.unlock()
+
+
+## The blocks of a tile file: the file itself, or the cells of a BLD5 one.
+static func blocks(b: PackedByteArray) -> Array:
+	if b.size() < 12 or b.slice(0, 4).get_string_from_ascii() != "BLD5":
+		return [b]
+	var out := []
+	var o := 8
+	for _i in b.decode_u32(4):
+		var n := b.decode_u32(o)
+		out.append(b.slice(o + 4, o + 4 + n))
+		o += 4 + n
+	return out
+
+
+## [mesh, regional look] of one BLD1 to BLD4 block; empty when it is something else.
+func _mesh(b: PackedByteArray) -> Array:
 	var magic := b.slice(0, 4).get_string_from_ascii() if b.size() >= 12 else ""
 	if not magic in FORMATS:
-		return
+		return []
 	var nv := b.decode_u32(4)
 	var ni := b.decode_u32(8)
 	var o := 12
@@ -130,9 +168,7 @@ func _load(k: Vector2i) -> void:
 		rgba = Mesh.ARRAY_CUSTOM_RGBA_FLOAT
 	var fmt := (rgba << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (rgba << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, fmt)
-	_mutex.lock()
-	_done.append([k, mesh, look])
-	_mutex.unlock()
+	return [mesh, look]
 
 
 ## RGBA8 custom bytes (nv x 4) as RGBA floats with the same 0..1 values (nv x 4 floats), converted natively.
@@ -197,17 +233,29 @@ func _exit_tree() -> void:
 	collision.wait_all()
 
 
-func _add(k: Vector2i, mesh: ArrayMesh, look := 0) -> void:
+func _add(k: Vector2i, meshes: Array, look := 0) -> void:
 	if not _tiles.has(k):
 		return
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = material(look)
-	mi.cast_shadow = SceneryQuality.mode_for(self)  # graphics presets (world/scenery_quality.gd)
-	mi.set_meta("tile", k)
-	add_child(mi)
-	_tiles[k] = mi
-	_place(mi, k)
+	var out := []
+	for mesh: ArrayMesh in meshes:
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = material(look)
+		mi.cast_shadow = SceneryQuality.mode_for(self)  # graphics presets (world/scenery_quality.gd)
+		mi.set_meta("tile", k)
+		add_child(mi)
+		out.append(mi)
+		_place(mi, k)
+	_tiles[k] = out
+	_set_range(out)
+
+
+## A dense tile's cells are drawn while any part of them can be within `radius` (Godot measures to a mesh's middle, so half
+## a cell's diagonal is added). A tile of one mesh has no limit of its own: it goes when it is unloaded.
+func _set_range(cells: Array) -> void:
+	if cells.size() > 1:
+		for mi: MeshInstance3D in cells:
+			mi.visibility_range_end = radius + TerrainTileCache.TILE_SIZE_DEFAULT / CELLS * 0.71
 
 
 func _place(mi: MeshInstance3D, k: Vector2i) -> void:
@@ -219,4 +267,5 @@ func _place(mi: MeshInstance3D, k: Vector2i) -> void:
 func _reposition() -> void:
 	for k in _tiles:
 		if _tiles[k] != null:
-			_place(_tiles[k], k)
+			for mi: MeshInstance3D in _tiles[k]:
+				_place(mi, k)
