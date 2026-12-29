@@ -51,7 +51,7 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 - **Scenery by region:** the first start needs Maharashtra only (1.1 GB); the rest is downloaded when wanted or brought as files (USAGE "Scenery in a package").
 - **Updates:** asked once, signed release list, swap with roll back on macOS and Linux (USAGE "Updates").
 - **Releases:** GitHub tests, builds and drafts for Linux and macOS; the owner signs and publishes (USAGE "Making a release").
-- **Fedora (2026-12-26):** a package of its own (`.rpm`) is made with every release and updated with one `dnf` command that the update card shows; `run.sh`, `launch.sh` and the voice note know Fedora's packages and terminals (USAGE "Making a release", "Fedora package"). The first release with it will be 0.5.0.
+- **Fedora (2026-12-26):** a package of its own (`.rpm`) is made with every release and updated with one `dnf` command that the update card shows; `run.sh`, `launch.sh` and the voice note know Fedora's packages and terminals (USAGE "Making a release", "Fedora package"). First published with 0.5.0 (2026-12-26); GitHub built it, installed it in a clean Fedora container and started it there.
 - **Security audit (2026-12-20):** USAGE "Where your files are", `tests/test_security.gd`.
 
 ### Tests
@@ -65,7 +65,7 @@ State on 2026-12-26: the latest public release is 0.4.1 (2026-12-20). The next i
 
 Not tried:
 - An update of a real package on a Linux PC, and on a Mac that downloaded it.
-- The Fedora package on a real PC with a screen, and its build and check on GitHub (`release.yml`). In a clean Fedora 45 container it installed, started without a window, updated over HTTP and was removed (2026-12-26, the 0.4.1 files).
+- The Fedora package on a real PC with a screen. In a clean Fedora 45 container it installed, started without a window, updated over HTTP and was removed (2026-12-26, the 0.4.1 files).
 - The first flight's shader compile on Windows, Linux, other graphics cards and in a packaged app. On High it still stops for up to about 20 s behind the loading film.
 - Lessons 1 to 4 with real beginners.
 
